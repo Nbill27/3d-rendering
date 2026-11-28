@@ -27,6 +27,7 @@ import { Video21 } from "./videos/v21/Video21";
 import { Video22 } from "./videos/v22/Video22";
 import { Video22Fail2Install } from "./videos/v22-fail2install/Video22Fail2Install";
 import { Video23 } from "./videos/v23/Video23";
+import { Video24 } from "./videos/v24/Video24";
 import { Video23Vcenter } from "./videos/v23-vcenter/Video23Vcenter";
 
 export const MyComposition = () => {
@@ -67,7 +68,7 @@ export const MyComposition = () => {
       <Composition
         id="VideoChibi"
         component={VideoChibi}
-        durationInFrames={1800}
+        durationInFrames={1680}
         fps={30}
         width={1080}
         height={1920}
@@ -75,15 +76,7 @@ export const MyComposition = () => {
       <Composition
         id="MotionSample"
         component={MotionSample}
-        durationInFrames={180}
-        fps={30}
-        width={1080}
-        height={1920}
-      />
-      <Composition
-        id="Video02"
-        component={Video02}
-        durationInFrames={1800}
+        durationInFrames={2250}
         fps={30}
         width={1080}
         height={1920}
@@ -91,6 +84,14 @@ export const MyComposition = () => {
       <Composition
         id="Video01"
         component={Video01}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Video02"
+        component={Video02}
         durationInFrames={1800}
         fps={30}
         width={1080}
@@ -153,17 +154,17 @@ export const MyComposition = () => {
         height={1920}
       />
       <Composition
-        id="Video10"
+        id="TobaTest"
         component={TobaTest}
-        durationInFrames={1622}
+        durationInFrames={1800}
         fps={30}
         width={1080}
         height={1920}
       />
       <Composition
-        id="Video11"
+        id="TobaTestV2"
         component={TobaTestV2}
-        durationInFrames={1396}
+        durationInFrames={1800}
         fps={30}
         width={1080}
         height={1920}
@@ -187,7 +188,7 @@ export const MyComposition = () => {
       <Composition
         id="Video12"
         component={Video12}
-        durationInFrames={1680}
+        durationInFrames={1800}
         fps={30}
         width={1080}
         height={1920}
@@ -225,16 +226,8 @@ export const MyComposition = () => {
         height={1920}
       />
       <Composition
-        id="DiBalikLayarRaceCondition"
+        id="Video21"
         component={Video21}
-        durationInFrames={1800}
-        fps={30}
-        width={1080}
-        height={1920}
-      />
-      <Composition
-        id="DiBalikLayarFail2Install"
-        component={Video22Fail2Install}
         durationInFrames={1800}
         fps={30}
         width={1080}
@@ -249,8 +242,24 @@ export const MyComposition = () => {
         height={1920}
       />
       <Composition
+        id="Video22Fail2Install"
+        component={Video22Fail2Install}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
         id="Video23"
         component={Video23}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Video24"
+        component={Video24}
         durationInFrames={1800}
         fps={30}
         width={1080}
@@ -263,7 +272,7 @@ export const MyComposition = () => {
         fps={30}
         width={1080}
         height={1920}
-    />
-           </>
+      />
+    </>
   );
 };
