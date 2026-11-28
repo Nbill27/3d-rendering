@@ -17,9 +17,18 @@
 // diucapkan yang tampil, maksimal 2 baris, font 40px. Waktu tiap kata
 // masih ESTIMASI proporsional (captions23.ts); setelah VO direkam diganti
 // hasil WhisperX per baris seperti EP 01.
-// Motion: Corporate 200-400ms, easing cubic-bezier(0.2,0,0,1), tiga layer,
-// reveal node lalu edge lalu label, stagger 6-10 frame, hard cut antar slide.
-// Kamera LOCKED-OFF kecuali satu push-in lambat di slide 2.
+// Motion v2 (29 Nov 2026, perintah bill "full animasi", opening dirombak):
+// Corporate 200-400ms, easing cubic-bezier(0.2,0,0,1), tiga layer,
+// reveal node lalu edge lalu label, stagger 6-10 frame.
+// V2 MENAMBAH: elemen masuk satu-satu (staggered), hero punch (spring),
+// angka hero 9.8 dan 2012 dihitung naik (count-up), panah antar langkah
+// tergambar (draw), titik rel bergerak mengikuti slide aktif, strip kode
+// mengetik masuk, pil muncul dengan pop, transisi antar slide geser naik
+// + fade (14 frame) dan push-in tambahan di momen penting.
+// Perintah bill ini MENGESAMPINGKAN aturan lama "kamera hampir selalu diam,
+// hanya 2 push-in" KHUSUS untuk v2 ini. Tetap tanpa pan/tilt/shake.
+// Perbaikan v2: transform yang tertimpa di v1 (spring hero dan rotate kartu
+// tertimpa spread enterStyle) digabung dalam satu transform.
 // Semua diagram dari div/SVG, tanpa prop GLB, tanpa karakter, tanpa watermark
 // (watermark "newdev" tengah ditempel belakangan pakai ffmpeg seperti EP 01).
 // FAKTA (laporan riset 28 Nov 2026): skor 9.8 dari Broadcom; penyerang
@@ -94,6 +103,122 @@ const enterStyle = (
     opacity: e,
     transform: `translateY(${(1 - e) * rise}px)`,
   };
+};
+
+// Pop dengan spring (pil, badge, lingkaran angka): scale 0.6 ke 1 dengan
+// overshoot kecil, opacity ikut. Dipakai v2 untuk elemen kecil.
+const popStyle = (local: number, delay: number): React.CSSProperties => {
+  const raw = spring({
+    frame: local - delay,
+    fps: FPS,
+    config: { damping: 11, stiffness: 220, mass: 0.6 },
+  });
+  const s = Math.min(1.12, Math.max(0, raw));
+  return {
+    opacity: interpolate(s, [0, 1], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    }),
+    transform: `scale(${0.6 + 0.4 * s})`,
+  };
+};
+
+// Pop + miring kertas dalam satu transform (badge sobek).
+const popRotateStyle = (
+  local: number,
+  delay: number,
+  tilt: number,
+): React.CSSProperties => {
+  const p = popStyle(local, delay);
+  return { opacity: p.opacity, transform: `${p.transform} rotate(${tilt}deg)` };
+};
+
+// Hero: fade + naik + punch spring dalam SATU transform (v1: scale spring
+// tertimpa spread enterStyle sehingga punch-nya mati).
+const heroStyle = (local: number, delay: number): React.CSSProperties => {
+  const e = enter(local, delay);
+  const raw = spring({
+    frame: local - delay,
+    fps: FPS,
+    config: { damping: 12, stiffness: 180, mass: 0.5 },
+  });
+  const s = Math.min(1.08, Math.max(0, raw));
+  return {
+    opacity: e,
+    transform: `translateY(${(1 - e) * 10}px) scale(${0.9 + 0.1 * s})`,
+  };
+};
+
+// Kartu miring kertas: rise + rotate dalam SATU transform (v1: rotate
+// tertimpa spread enterStyle sehingga kartu jadi lurus).
+const tiltStyle = (
+  local: number,
+  delay: number,
+  tilt: number,
+  rise = 16,
+): React.CSSProperties => {
+  const e = enter(local, delay);
+  return {
+    opacity: e,
+    transform: `translateY(${(1 - e) * rise}px) rotate(${tilt}deg)`,
+  };
+};
+
+// Count-up angka hero: 0 ke target selama dur frame, ease-out cubic.
+const countValue = (
+  local: number,
+  delay: number,
+  dur: number,
+  target: number,
+): number => {
+  const p = interpolate(local - delay, [0, dur], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  return target * p;
+};
+
+// Panah tergambar (draw): garis SVG muncul dari kiri ke kanan.
+const DrawArrow: React.FC<{ local: number; delay: number }> = ({
+  local,
+  delay,
+}) => {
+  const p = interpolate(local - delay, [0, 14], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const len = 36;
+  return (
+    <svg
+      width={48}
+      height={24}
+      viewBox="0 0 48 24"
+      style={{ opacity: interpolate(p, [0, 0.15], [0, 1]) }}
+    >
+      <line
+        x1={2}
+        y1={12}
+        x2={38}
+        y2={12}
+        stroke={ACCENT}
+        strokeWidth={4}
+        strokeLinecap="round"
+        strokeDasharray={len}
+        strokeDashoffset={len * (1 - p)}
+      />
+      <path
+        d="M31 4 L43 12 L31 20"
+        fill="none"
+        stroke={ACCENT}
+        strokeWidth={4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity={p}
+      />
+    </svg>
+  );
 };
 
 /* ---------------------------------------------------------------- */
@@ -236,6 +361,14 @@ const Rail: React.FC<{ active: number; local: number }> = ({
 }) => {
   const dots = [340, 480, 620, 760, 900];
   const pulse = 1 + Math.sin(local * 0.12) * 0.06; // ambient, denyut pelan
+  // v2: titik penanda BERGERAK dari titik sebelumnya ke titik aktif
+  // selama 24 frame pertama slide, bukan pindah seketika.
+  const prevY = active === 0 ? dots[0] : dots[active - 1];
+  const travelY = interpolate(local, [0, 24], [prevY, dots[active]], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
   return (
     <div style={{ position: "absolute", left: 0, top: 0 }}>
       <div
@@ -246,6 +379,19 @@ const Rail: React.FC<{ active: number; local: number }> = ({
           width: 2,
           height: 560,
           background: PANEL_LINE,
+        }}
+      />
+      {/* Penanda bergerak: cincin oranye yang meluncur di rel. */}
+      <div
+        style={{
+          position: "absolute",
+          left: 78 - 21,
+          top: travelY - 21,
+          width: 42,
+          height: 42,
+          borderRadius: "50%",
+          border: `3px solid ${ACCENT}`,
+          boxShadow: `0 0 18px ${ACCENT}88`,
         }}
       />
       {dots.map((y, i) => {
@@ -293,9 +439,12 @@ const Rail: React.FC<{ active: number; local: number }> = ({
   );
 };
 
-// Strip kode dengan tepi atas sobek (effect paper).
+// Strip kode dengan tepi atas sobek (effect paper) dan efek MENGETIK (v2):
+// tiap baris muncul karakter demi karakter, baris kedua mulai setelah
+// baris pertama selesai mengetik. Di still (local jauh di atas 60) semua
+// teks sudah lengkap seperti v1.
 const CodeStrip: React.FC<{
-  lines: React.ReactNode[];
+  lines: { text: string; color?: string }[];
   local: number;
   dividerAfter?: number;
 }> = ({ lines, local, dividerAfter }) => (
@@ -326,31 +475,54 @@ const CodeStrip: React.FC<{
     >
       KODE
     </div>
-    {lines.map((line, i) => (
-      <div key={i}>
-        {dividerAfter === i && (
+    {lines.map((line, i) => {
+      const typeStart = 30 + i * 26;
+      const shown = Math.floor(
+        interpolate(local - typeStart, [0, 28], [0, line.text.length], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }),
+      );
+      const typing =
+        local > typeStart && shown < line.text.length;
+      return (
+        <div key={i}>
+          {dividerAfter === i && (
+            <div
+              style={{
+                borderTop: `2px dashed ${RED}`,
+                margin: "10px 0",
+                opacity: 0.9,
+              }}
+            />
+          )}
           <div
             style={{
-              borderTop: `2px dashed ${RED}`,
-              margin: "10px 0",
-              opacity: 0.9,
+              fontFamily: MONO,
+              fontSize: 28,
+              fontWeight: 500,
+              lineHeight: 1.5,
+              color: line.color ?? INK,
+              whiteSpace: "nowrap",
             }}
-          />
-        )}
-        <div
-          style={{
-            fontFamily: MONO,
-            fontSize: 28,
-            fontWeight: 500,
-            lineHeight: 1.5,
-            color: INK,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {line}
+          >
+            {line.text.slice(0, shown)}
+            {typing && (
+              <span
+                style={{
+                  display: "inline-block",
+                  width: 16,
+                  height: 30,
+                  background: ACCENT,
+                  marginLeft: 4,
+                  verticalAlign: -4,
+                }}
+              />
+            )}
+          </div>
         </div>
-      </div>
-    ))}
+      );
+    })}
   </div>
 );
 
@@ -400,7 +572,10 @@ const Caption: React.FC<{
         fontWeight: 700,
         letterSpacing: -0.5,
         color: INK,
-        ...enterStyle(local, 40, 12),
+        // v2: caption masuk sejak frame 0 slide (dulu delay 40 frame,
+        // sehingga kalimat pertama tiap slide tidak terlihat selama
+        // ~1,3 detik pertama padahal VO sudah berbicara).
+        ...enterStyle(local, 0, 12),
       }}
     >
       {active.map((w, i) => {
@@ -419,7 +594,7 @@ const Chrome: React.FC<{
   title: string;
   activeStep: number;
   local: number;
-  code?: React.ReactNode[];
+  code?: { text: string; color?: string }[];
   dividerAfter?: number;
   caption: KaraokeWord[];
   children: React.ReactNode;
@@ -564,25 +739,60 @@ const Label: React.FC<{ children: React.ReactNode; color?: string }> = ({
 );
 
 /* ---------------------------------------------------------------- */
-/* Slide 1: hook. vCenter ruang kendali semua VM dan host, direbut   */
-/* tanpa password. Hero kata DIREBUT merah, badge TANPA PASSWORD.      */
+/* Slide 1: hook DIROBAK (v2). Ancaman jadi dominan: judul "Admin     */
+/* Tanpa Password", hero "JADI ADMIN", strip CVE-2026-123890 sejak    */
+/* awal, panel vCenter sebagai pendukung. Push-in lambat ke hero.      */
 /* ---------------------------------------------------------------- */
 
 const Slide1: React.FC<{ local: number }> = ({ local }) => {
-  const heroPop = spring({
-    frame: local - 24,
-    fps: FPS,
-    config: { damping: 12, stiffness: 180, mass: 0.5 },
+  // Push-in lambat ke hero sepanjang slide 1.
+  const zoom = interpolate(local, [0, 270], [1, 1.05], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
   });
   return (
     <Chrome
-      title="Ruang Kendali"
+      title="Admin Tanpa Password"
       activeStep={0}
       local={local}
       time={local / FPS}
+      stageScale={zoom}
       caption={CAPTIONS[0]}
     >
-      <Panel x={0} y={10} w={870} h={150} style={enterStyle(local, 6, 16)}>
+      {/* Strip CVE: langsung ketahuan ini cerita kerentanan nyata. */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 870,
+          boxSizing: "border-box",
+          display: "flex",
+          alignItems: "center",
+          gap: 16,
+          background: "rgba(229,72,77,0.10)",
+          border: `1px solid ${RED}`,
+          borderRadius: 12,
+          padding: "12px 20px",
+          ...enterStyle(local, 0, 12),
+        }}
+      >
+        <span
+          style={{
+            fontFamily: MONO,
+            fontSize: 26,
+            fontWeight: 700,
+            color: RED,
+          }}
+        >
+          CVE-2026-123890
+        </span>
+        <span style={{ fontSize: 24, color: SLATE }}>
+          auth bypass · skor 9.8 Broadcom
+        </span>
+      </div>
+      <Panel x={0} y={74} w={870} h={140} style={enterStyle(local, 8, 16)}>
         <div style={{ fontSize: 40, fontWeight: 800, color: INK }}>
           vCenter
         </div>
@@ -600,6 +810,7 @@ const Slide1: React.FC<{ local: number }> = ({ local }) => {
             padding: "10px 20px",
             fontSize: 28,
             fontWeight: 800,
+            ...popStyle(local, 16),
           }}
         >
           KONTROL PENUH
@@ -609,29 +820,28 @@ const Slide1: React.FC<{ local: number }> = ({ local }) => {
         style={{
           position: "absolute",
           left: 0,
-          top: 190,
+          top: 240,
           width: 870,
           textAlign: "center",
           fontFamily: DISPLAY,
-          fontSize: 190,
+          fontSize: 150,
           lineHeight: 1,
           fontWeight: 400,
           color: RED,
-          transform: `scale(${heroPop})`,
-          ...enterStyle(local, 18, 10),
+          whiteSpace: "nowrap",
+          ...heroStyle(local, 20),
         }}
       >
-        DIREBUT
+        JADI ADMIN
       </div>
       <div
         style={{
           position: "absolute",
           left: 0,
-          top: 400,
+          top: 420,
           width: 870,
           display: "flex",
           justifyContent: "center",
-          ...enterStyle(local, 30, 12),
         }}
       >
         <div
@@ -644,7 +854,7 @@ const Slide1: React.FC<{ local: number }> = ({ local }) => {
             fontSize: 32,
             fontWeight: 800,
             letterSpacing: 3,
-            transform: "rotate(-1.5deg)",
+            ...popRotateStyle(local, 34, -1.5),
           }}
         >
           TANPA PASSWORD
@@ -652,17 +862,17 @@ const Slide1: React.FC<{ local: number }> = ({ local }) => {
       </div>
       <Panel
         x={0}
-        y={500}
+        y={530}
         w={870}
-        h={170}
+        h={150}
         border={RED}
-        style={enterStyle(local, 42, 20)}
+        style={enterStyle(local, 46, 20)}
       >
         <div style={{ fontSize: 40, fontWeight: 800, color: INK }}>
           Penyerang
         </div>
         <div style={{ fontSize: 26, color: SLATE, marginTop: 10 }}>
-          jadi admin tanpa login
+          orang asing jadi admin, tanpa login
         </div>
         <div
           style={{
@@ -675,6 +885,7 @@ const Slide1: React.FC<{ local: number }> = ({ local }) => {
             padding: "10px 20px",
             fontSize: 26,
             fontWeight: 800,
+            ...popStyle(local, 54),
           }}
         >
           TANPA LOGIN
@@ -692,8 +903,8 @@ const Slide1: React.FC<{ local: number }> = ({ local }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide2: React.FC<{ local: number }> = ({ local }) => {
-  // Satu push-in lambat, 1 ke 1.08, saat kunci sesi diminta.
-  const zoom = interpolate(local, [90, 300], [1, 1.08], {
+  // Push-in ke angka hero 2012, sedikit lebih dalam di v2.
+  const zoom = interpolate(local, [90, 320], [1, 1.1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
@@ -703,6 +914,8 @@ const Slide2: React.FC<{ local: number }> = ({ local }) => {
     { n: "2", t: "MINTA KUNCI" },
     { n: "3", t: "JADI ADMIN" },
   ];
+  // v2: angka hero dihitung naik 0 ke 2012 selama 48 frame.
+  const hero2012 = Math.round(countValue(local, 30, 48, 2012));
   return (
     <Chrome
       title="Kunci Sesi Dicuri"
@@ -711,10 +924,11 @@ const Slide2: React.FC<{ local: number }> = ({ local }) => {
       time={(270 + local) / FPS}
       stageScale={zoom}
       code={[
-        <>DCE/RPC : 2012</>,
-        <span key="r" style={{ color: SLATE }}>
-          kunci sesi login diberikan tanpa bukti password
-        </span>,
+        { text: "DCE/RPC : 2012" },
+        {
+          text: "kunci sesi login diberikan tanpa bukti password",
+          color: SLATE,
+        },
       ]}
       caption={CAPTIONS[1]}
     >
@@ -744,8 +958,7 @@ const Slide2: React.FC<{ local: number }> = ({ local }) => {
                 justifyContent: "center",
                 boxShadow:
                   "0 2px 0 rgba(0,0,0,0.35), 6px 6px 0 #1D1409, 6px 6px 0 1px #3E301D, 10px 12px 24px rgba(0,0,0,0.45)",
-                transform: `rotate(${i % 2 === 0 ? -0.8 : 0.8}deg)`,
-                ...enterStyle(local, 6 + i * 10, 16),
+                ...tiltStyle(local, 6 + i * 10, i % 2 === 0 ? -0.8 : 0.8),
               }}
             >
               <div
@@ -760,6 +973,7 @@ const Slide2: React.FC<{ local: number }> = ({ local }) => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  ...popStyle(local, 10 + i * 10),
                 }}
               >
                 {s.n}
@@ -776,18 +990,7 @@ const Slide2: React.FC<{ local: number }> = ({ local }) => {
                 {s.t}
               </div>
             </div>
-            {i < 2 && (
-              <div
-                style={{
-                  fontSize: 40,
-                  fontWeight: 800,
-                  color: ACCENT,
-                  ...enterStyle(local, 14 + i * 10, 10),
-                }}
-              >
-                {"\u2192"}
-              </div>
-            )}
+            {i < 2 && <DrawArrow local={local} delay={16 + i * 10} />}
           </React.Fragment>
         ))}
       </div>
@@ -807,7 +1010,7 @@ const Slide2: React.FC<{ local: number }> = ({ local }) => {
           ...enterStyle(local, 30, 10),
         }}
       >
-        2012
+        {hero2012}
       </div>
       <div
         style={{
@@ -845,23 +1048,22 @@ const Slide2: React.FC<{ local: number }> = ({ local }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide3: React.FC<{ local: number }> = ({ local }) => {
-  const heroPop = spring({
-    frame: local - 90,
-    fps: FPS,
-    config: { damping: 12, stiffness: 180, mass: 0.5 },
+  // v2: push-in lambat ke hero SAML.
+  const zoom = interpolate(local, [60, 320], [1, 1.06], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
   });
-  const badgeIn = enter(local, 120, 10);
   return (
     <Chrome
       title="ARMORY CASTLE"
       activeStep={2}
       local={local}
       time={(660 + local) / FPS}
+      stageScale={zoom}
       code={[
-        <>CVE-2026-102764</>,
-        <span key="r" style={{ color: SLATE }}>
-          BeyondTrust, pintu masuk penyerang
-        </span>,
+        { text: "CVE-2026-102764" },
+        { text: "BeyondTrust, pintu masuk penyerang", color: SLATE },
       ]}
       caption={CAPTIONS[2]}
     >
@@ -883,6 +1085,7 @@ const Slide3: React.FC<{ local: number }> = ({ local }) => {
             padding: "10px 20px",
             fontSize: 26,
             fontWeight: 800,
+            ...popStyle(local, 14),
           }}
         >
           AGU 2026
@@ -900,7 +1103,7 @@ const Slide3: React.FC<{ local: number }> = ({ local }) => {
           lineHeight: 1,
           fontWeight: 400,
           color: RED,
-          transform: `scale(${heroPop})`,
+          ...heroStyle(local, 24),
         }}
       >
         SAML
@@ -925,8 +1128,6 @@ const Slide3: React.FC<{ local: number }> = ({ local }) => {
           width: 870,
           display: "flex",
           justifyContent: "center",
-          opacity: badgeIn,
-          transform: `translateY(${(1 - badgeIn) * 12}px)`,
         }}
       >
         <div
@@ -939,7 +1140,7 @@ const Slide3: React.FC<{ local: number }> = ({ local }) => {
             fontSize: 34,
             fontWeight: 800,
             letterSpacing: 3,
-            transform: "rotate(1deg)",
+            ...popRotateStyle(local, 120, 1),
           }}
         >
           LOLOS MFA
@@ -977,6 +1178,7 @@ const Slide3: React.FC<{ local: number }> = ({ local }) => {
             padding: "10px 20px",
             fontSize: 26,
             fontWeight: 800,
+            ...popStyle(local, 140),
           }}
         >
           DICURI
@@ -994,12 +1196,13 @@ const Slide3: React.FC<{ local: number }> = ({ local }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide4: React.FC<{ local: number }> = ({ local }) => {
-  const heroPop = spring({
-    frame: local - 12,
-    fps: FPS,
-    config: { damping: 12, stiffness: 180, mass: 0.5 },
+  // v2: push-in lambat ke angka hero 9.8, angka dihitung naik 0 ke 9.8.
+  const zoom = interpolate(local, [30, 320], [1, 1.06], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
   });
-  const badgeIn = enter(local, 60, 10);
+  const hero98 = countValue(local, 12, 48, 9.8).toFixed(1);
   const cards = [
     { big: "7.0", small: "TANPA PATCH PUBLIK" },
     { big: "23 NOV", small: "TENGGAT KEV LEWAT" },
@@ -1010,11 +1213,10 @@ const Slide4: React.FC<{ local: number }> = ({ local }) => {
       activeStep={3}
       local={local}
       time={(1080 + local) / FPS}
+      stageScale={zoom}
       code={[
-        <>CVE-2026-123890</>,
-        <span key="r" style={{ color: SLATE }}>
-          auth bypass, tanpa login
-        </span>,
+        { text: "CVE-2026-123890" },
+        { text: "auth bypass, tanpa login", color: SLATE },
       ]}
       caption={CAPTIONS[3]}
     >
@@ -1043,10 +1245,10 @@ const Slide4: React.FC<{ local: number }> = ({ local }) => {
           fontWeight: 400,
           color: RED,
           fontVariantNumeric: "tabular-nums",
-          transform: `scale(${heroPop})`,
+          ...enterStyle(local, 12, 10),
         }}
       >
-        9.8
+        {hero98}
       </div>
       <div
         style={{
@@ -1056,8 +1258,6 @@ const Slide4: React.FC<{ local: number }> = ({ local }) => {
           width: 870,
           display: "flex",
           justifyContent: "center",
-          opacity: badgeIn,
-          transform: `translateY(${(1 - badgeIn) * 12}px)`,
         }}
       >
         <div
@@ -1070,6 +1270,7 @@ const Slide4: React.FC<{ local: number }> = ({ local }) => {
             fontSize: 32,
             fontWeight: 800,
             letterSpacing: 3,
+            ...popStyle(local, 60),
           }}
         >
           CISA KEV, DIEKSPLOITASI
@@ -1100,8 +1301,7 @@ const Slide4: React.FC<{ local: number }> = ({ local }) => {
               justifyContent: "center",
               boxShadow:
                 "0 2px 0 rgba(0,0,0,0.35), 6px 6px 0 #1D1409, 6px 6px 0 1px #3E301D, 10px 12px 24px rgba(0,0,0,0.45)",
-              transform: `rotate(${i % 2 === 0 ? -0.8 : 0.8}deg)`,
-              ...enterStyle(local, 72 + i * 8, 16),
+              ...tiltStyle(local, 72 + i * 8, i % 2 === 0 ? -0.8 : 0.8),
             }}
           >
             <div
@@ -1138,10 +1338,11 @@ const Slide4: React.FC<{ local: number }> = ({ local }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide5: React.FC<{ local: number }> = ({ local }) => {
-  const heroPop = spring({
-    frame: local - 12,
-    fps: FPS,
-    config: { damping: 12, stiffness: 180, mass: 0.5 },
+  // v2: push-in halus sepanjang slide penutup.
+  const zoom = interpolate(local, [0, 320], [1, 1.04], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
   });
   const steps = [
     {
@@ -1167,11 +1368,10 @@ const Slide5: React.FC<{ local: number }> = ({ local }) => {
       activeStep={4}
       local={local}
       time={(1440 + local) / FPS}
+      stageScale={zoom}
       code={[
-        <>8.0 U3m / 9.0.2.0200 / 9.1.1.0200</>,
-        <span key="r" style={{ color: SLATE }}>
-          batasi port 2012 hanya untuk yang berhak
-        </span>,
+        { text: "8.0 U3m / 9.0.2.0200 / 9.1.1.0200" },
+        { text: "batasi port 2012 hanya untuk yang berhak", color: SLATE },
       ]}
       caption={CAPTIONS[4]}
     >
@@ -1187,8 +1387,7 @@ const Slide5: React.FC<{ local: number }> = ({ local }) => {
           lineHeight: 1,
           fontWeight: 400,
           color: GREEN,
-          transform: `scale(${heroPop})`,
-          ...enterStyle(local, 6, 10),
+          ...heroStyle(local, 6),
         }}
       >
         PATCH
@@ -1217,6 +1416,7 @@ const Slide5: React.FC<{ local: number }> = ({ local }) => {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
+              ...popStyle(local, 30 + i * 10),
             }}
           >
             {st.n}
@@ -1278,16 +1478,55 @@ const Slide5: React.FC<{ local: number }> = ({ local }) => {
 };
 
 /* ---------------------------------------------------------------- */
-/* Komposisi utama: hard cut antar slide.                            */
+/* Komposisi utama v2: transisi antar slide geser naik + fade         */
+/* (14 frame), bukan hard cut. Slide lama keluar ke atas sambil       */
+/* memudar, slide baru masuk dari bawah.                              */
 /* ---------------------------------------------------------------- */
+
+const TRANS = 14;
 
 export const Video23Vcenter: React.FC = () => {
   const frame = useCurrentFrame();
   const idx = slideIndex(frame);
   const local = frame - SLIDES[idx].start;
-  if (idx === 0) return <Slide1 local={local} />;
-  if (idx === 1) return <Slide2 local={local} />;
-  if (idx === 2) return <Slide3 local={local} />;
-  if (idx === 3) return <Slide4 local={local} />;
-  return <Slide5 local={local} />;
+  const renderSlide = (i: number, l: number) => {
+    if (i === 0) return <Slide1 local={l} />;
+    if (i === 1) return <Slide2 local={l} />;
+    if (i === 2) return <Slide3 local={l} />;
+    if (i === 3) return <Slide4 local={l} />;
+    return <Slide5 local={l} />;
+  };
+  if (idx > 0 && local < TRANS) {
+    const p = interpolate(local, [0, TRANS], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    });
+    const prevLen = SLIDES[idx].start - SLIDES[idx - 1].start;
+    return (
+      <>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            transform: `translateY(${-90 * p}px)`,
+            opacity: 1 - p,
+          }}
+        >
+          {renderSlide(idx - 1, prevLen + local)}
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            transform: `translateY(${90 * (1 - p)}px)`,
+            opacity: p,
+          }}
+        >
+          {renderSlide(idx, local)}
+        </div>
+      </>
+    );
+  }
+  return renderSlide(idx, local);
 };
