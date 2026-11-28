@@ -272,7 +272,7 @@ export const MyComposition = () => {
         fps={30}
         width={1080}
         height={1920}
-      />
-    </>
+    />
+           </>
   );
 };
