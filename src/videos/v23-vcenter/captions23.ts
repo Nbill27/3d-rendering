@@ -1,5 +1,5 @@
 // Timing kata HASIL WhisperX per baris (tiny, CPU, int8, bahasa id).
-// VO Casper direkam 28 Nov 2026, mix 60.000 dtk, -15.0 LUFS.
+// VO Casper direkam 28 Nov 2026; baris 1 direkam ulang 29 Nov 2026 (teks baru v2), mix 60.000 dtk, -15.0 LUFS.
 // Offset trim-corrected per baris (lihat audio/align_verbatim.py),
 // ujung kata dibatasi ke akhir ucapan terukur tiap baris.
 // Kata dan urutan kalimat TIDAK berubah dari naskah SCRIPT.md.
@@ -7,28 +7,23 @@ export type KaraokeWord = { t: string; start: number; end: number };
 
 export const CAPTIONS: KaraokeWord[][] = [
   [
-    { t: "vCenter ", start: 0.101, end: 0.642 },
-    { t: "itu ", start: 0.722, end: 0.882 },
-    { t: "ruang ", start: 0.922, end: 1.122 },
-    { t: "kendali ", start: 1.162, end: 1.502 },
-    { t: "semua ", start: 1.563, end: 1.783 },
-    { t: "mesin ", start: 1.803, end: 2.023 },
-    { t: "virtual ", start: 2.103, end: 2.483 },
-    { t: "dan ", start: 2.543, end: 2.643 },
-    { t: "host. ", start: 2.743, end: 3.044 },
-    { t: "Kalau ", start: 3.384, end: 3.564 },
-    { t: "ruang ", start: 3.604, end: 3.784 },
-    { t: "ini ", start: 3.824, end: 3.961 },
-    { t: "direbut, ", start: 3.961, end: 4.325 },
-    { t: "semua ", start: 4.545, end: 4.805 },
-    { t: "ikut ", start: 4.865, end: 5.065 },
-    { t: "direbut. ", start: 5.105, end: 5.446 },
-    { t: "Ada ", start: 5.846, end: 6.006 },
-    { t: "celah ", start: 6.066, end: 6.266 },
-    { t: "yang ", start: 6.306, end: 6.407 },
-    { t: "membukanya ", start: 6.427, end: 6.867 },
-    { t: "tanpa ", start: 6.947, end: 7.207 },
-    { t: "password.", start: 7.267, end: 7.68 },
+    { t: "Orang ", start: 0.062, end: 0.283 },
+    { t: "asing ", start: 0.363, end: 0.684 },
+    { t: "bisa ", start: 0.904, end: 1.105 },
+    { t: "jadi ", start: 1.185, end: 1.386 },
+    { t: "admin ", start: 1.466, end: 1.706 },
+    { t: "vCenter, ", start: 1.787, end: 2.248 },
+    { t: "tanpa ", start: 2.569, end: 3.19 },
+    { t: "password. ", start: 3.21, end: 3.451 },
+    { t: "vCenter ", start: 3.992, end: 4.393 },
+    { t: "itu ", start: 4.454, end: 4.734 },
+    { t: "ruang ", start: 4.955, end: 5.155 },
+    { t: "kendali ", start: 5.215, end: 5.576 },
+    { t: "semua ", start: 5.637, end: 5.857 },
+    { t: "mesin ", start: 5.897, end: 6.118 },
+    { t: "virtual ", start: 6.178, end: 6.599 },
+    { t: "dan ", start: 6.82, end: 6.96 },
+    { t: "host.", start: 7.04, end: 7.39 },
   ],
   [
     { t: "Begini ", start: 9.051, end: 9.352 },
