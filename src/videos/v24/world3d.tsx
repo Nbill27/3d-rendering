@@ -133,8 +133,8 @@ const lam = (color: string, map?: THREE.Texture | null, extra?: Partial<THREE.Me
   return m;
 };
 
-const basic = (color: string, opacity = 1): THREE.MeshBasicMaterial =>
-  new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, fog: false });
+const basic = (color: string, opacity = 1, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial =>
+  new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, fog: false, side });
 
 const B = ({ p, s, c, r, map, op }: { p: [number, number, number]; s: [number, number, number]; c: string; r?: [number, number, number]; map?: THREE.Texture | null; op?: number }) => (
   <mesh position={p} rotation={r ?? [0, 0, 0]} material={lam(c, map, op !== undefined ? { transparent: true, opacity: op } : undefined)}>
@@ -156,8 +156,8 @@ const Cone = ({ p, s, c, r, seg }: { p: [number, number, number]; s: [number, nu
     <coneGeometry args={[s[0], s[1], seg ?? 12]} />
   </mesh>
 );
-const Disc = ({ p, s, c, op, r }: { p: [number, number, number]; s: number; c: string; op?: number; r?: [number, number, number] }) => (
-  <mesh position={p} rotation={r ?? [0, 0, 0]} material={basic(c, op ?? 1)}>
+const Disc = ({ p, s, c, op, r, side }: { p: [number, number, number]; s: number; c: string; op?: number; r?: [number, number, number]; side?: THREE.Side }) => (
+  <mesh position={p} rotation={r ?? [0, 0, 0]} material={basic(c, op ?? 1, side ?? THREE.FrontSide)}>
     <circleGeometry args={[s, 32]} />
   </mesh>
 );
@@ -202,12 +202,19 @@ const Sky: React.FC<{ cfg: Cfg; local: number }> = ({ cfg }) => (
   </group>
 );
 
-/** Bintang malam: titik-titik putih kecil di langit. */
-const Stars: React.FC = () => {
+/** Bintang malam: titik-titik putih kecil di langit. `extra`: 34 bintang
+ *  tambahan (seed lain) untuk S4 yang langitnya kosong (bill 29 Nov). */
+const Stars: React.FC<{ extra?: boolean }> = ({ extra = false }) => {
   const pts: [number, number, number, number][] = [];
   const r = rng(99);
   for (let i = 0; i < 46; i++) {
     pts.push([-20 + r() * 40, 6 + r() * 12, -30 - r() * 18, 0.05 + r() * 0.09]);
+  }
+  if (extra) {
+    const r2 = rng(199);
+    for (let i = 0; i < 34; i++) {
+      pts.push([-20 + r2() * 40, 6 + r2() * 12, -32 - r2() * 14, 0.05 + r2() * 0.09]);
+    }
   }
   return (
     <group>
@@ -312,30 +319,82 @@ const WhooshRings = ({ x, y, z, local, color = "#cfe3f2" }: { x: number; y: numb
   </group>
 );
 
+/** Lidah api bentuk teardrop (lathe): lebar di pangkal, meruncing
+ *  LANCIP ke atas. Versi lama (kerucut + bola kuning di ujung) terbaca
+ *  seperti telur di atas cone lalu lintas — bill 29 Nov 00:15 "api blm
+ *  kaya api". Dipakai HANYA oleh api big S9; api biasa (S1/S5/S6/S8)
+ *  sudah disetujui bill dan tidak disentuh. */
+const flameProfile = (h: number, w: number): THREE.Vector2[] => [
+  new THREE.Vector2(0.001, 0),
+  new THREE.Vector2(w * 0.62, h * 0.06),
+  new THREE.Vector2(w, h * 0.26),
+  new THREE.Vector2(w * 0.88, h * 0.48),
+  new THREE.Vector2(w * 0.62, h * 0.68),
+  new THREE.Vector2(w * 0.34, h * 0.86),
+  new THREE.Vector2(w * 0.12, h * 0.96),
+  new THREE.Vector2(0.001, h),
+];
+
+const FlameTongue = ({ p, h, w, c, em, ei = 0.6, r, sy = 1 }: {
+  p: [number, number, number]; h: number; w: number; c: string; em: string;
+  ei?: number; r?: [number, number, number]; sy?: number;
+}) => {
+  const pts = useMemo(() => flameProfile(h, w), [h, w]);
+  return (
+    <mesh position={p} rotation={r ?? [0, 0, 0]} scale={[1, sy, 1]}
+      material={lam(c, null, { emissive: em, emissiveIntensity: ei })}>
+      <latheGeometry args={[pts, 16]} />
+    </mesh>
+  );
+};
+
 /** Api unggun kamp Jerman: bara + kayu bersilang + api berlapis yang
  *  berkedip (bukan satu kerucut oranye polos — itu terbaca seperti cone
  *  lalu lintas). Kayu sengaja menjulur keluar supaya terbaca kayu bakar.
- *  `big`: api versi besar untuk S9 — kerucut dalam LEBIH TINGGI dari
- *  kerucut luar supaya lapisan amber + ujung kuning terlihat dari jauh
- *  (di S9 versi biasa terbaca satu kerucut oranye polos). */
+ *  `big`: api S9 DIBANGUN ULANG total (bill 29 Nov 00:15) — tiga lidah
+ *  api teardrop berlapis (merah-oranye luar, amber tengah, kuning inti)
+ *  + satu lidah samping miring + asap tipis, tanpa bola kuning di atas. */
 const Campfire = ({ x, z, local, s = 1, big = false }: { x: number; z: number; local: number; s?: number; big?: boolean }) => {
   const flick = 1 + Math.sin(local * 0.5) * 0.08;
   const flick2 = 1 + Math.sin(local * 0.5 + 1.3) * 0.1;
+  const flick3 = 1 + Math.sin(local * 0.5 + 2.6) * 0.12;
   return (
     <group position={[x, 0, z]} scale={[s, s, s]}>
       <Disc p={[0, 0.06, 0]} s={1.3} c="#f2a93b" op={0.3} r={[-Math.PI / 2, 0, 0]} />
       {/* kayu bakar bersilang, menjulur keluar dari api */}
       {[0.5, -0.5, 0].map((dx, i) => (
-        <Cyl key={i} p={[dx, 0.22, 0.3 - i * 0.3]} s={[0.09, 0.09, 1.5, 0]} c="#4a3220" r={[0, 0, Math.PI / 2 - 0.4 + i * 0.35]} seg={6} />
+        <Cyl key={i} p={[dx, 0.22, 0.3 - i * 0.3]} s={[big ? 0.11 : 0.09, big ? 0.11 : 0.09, 1.5, 0]} c="#4a3220" r={[0, 0, Math.PI / 2 - 0.4 + i * 0.35]} seg={6} />
       ))}
       {/* bara */}
       <Sph p={[0, 0.12, 0]} s={[0.4, 0.16, 0.34]} c="#3a2a1a" />
-      {/* api berlapis: kerucut luar miring + kerucut dalam + ujung kuning.
-          Versi big: kerucut dalam lebih tinggi dari luar supaya lapisan
-          amber dan ujung kuning menonjol di atas oranye. */}
-      <Cone p={[0.05, (big ? 0.45 : 0.55) * flick, 0]} s={[big ? 0.45 : 0.42, (big ? 0.8 : 0.85) * flick, 0]} c="#e85d1a" r={[0, 0, 0.08]} seg={8} />
-      <Cone p={[-0.06, (big ? 0.55 : 0.42) * flick2, 0.05]} s={[big ? 0.3 : 0.28, (big ? 0.95 : 0.6) * flick2, 0]} c="#f2a93b" r={[0, 0, -0.1]} seg={8} />
-      <Sph p={[0, (big ? 1.0 : 0.85) * flick, 0]} s={big ? [0.22, 0.3, 0.22] : [0.14, 0.2, 0.14]} c="#ffd84a" />
+      {big ? (
+        <>
+          {/* api S9: lidah teardrop berlapis, ujung lancip, bukan telur */}
+          <FlameTongue p={[0.05, 0.05, 0]} h={1.25} w={0.42} c="#e85d1a" em="#c23a12" ei={0.55} r={[0, 0, 0.06]} sy={flick} />
+          <FlameTongue p={[-0.06, 0.05, 0.05]} h={1.05} w={0.27} c="#f2a93b" em="#e85d1a" ei={0.65} r={[0, 0, -0.1]} sy={flick2} />
+          <FlameTongue p={[0.04, 0.05, 0.02]} h={0.8} w={0.16} c="#ffd84a" em="#f2a93b" ei={0.8} r={[0, 0, 0.08]} sy={flick3} />
+          {/* lidah samping miring — api berkobar tidak simetris */}
+          <FlameTongue p={[0.28, 0.05, -0.05]} h={0.55} w={0.15} c="#f2a93b" em="#e85d1a" ei={0.6} r={[0, 0, 0.42]} sy={flick2} />
+          {/* bara menyala di pangkal */}
+          <Sph p={[-0.28, 0.16, 0.22]} s={[0.09, 0.06, 0.09]} c="#ff8a2a" />
+          <Sph p={[0.3, 0.15, -0.18]} s={[0.08, 0.05, 0.08]} c="#ff7a2a" />
+          <Sph p={[0.05, 0.15, 0.3]} s={[0.07, 0.05, 0.07]} c="#ffb03a" />
+          {/* asap tipis naik, memudar — deterministik dari `local` */}
+          {[0, 1].map((i) => {
+            const rise = (local * 0.015 + i * 0.5) % 1;
+            return (
+              <Sph key={i} p={[0.15 + drift(local, 0.12, 0.03, i * 2), 1.7 + rise * 0.9, 0.1]} s={[0.14 + rise * 0.1, 0.18 + rise * 0.12, 0.14]} c="#8a8a8a" op={0.22 * (1 - rise)} />
+            );
+          })}
+        </>
+      ) : (
+        <>
+          {/* api biasa — SUDAH DISETUJUI bill, jangan diubah */}
+          <Cone p={[0.05, 0.55 * flick, 0]} s={[0.42, 0.85 * flick, 0]} c="#e85d1a" r={[0, 0, 0.08]} seg={8} />
+          <Cone p={[-0.06, 0.42 * flick2, 0.05]} s={[0.28, 0.6 * flick2, 0]} c="#f2a93b" r={[0, 0, -0.1]} seg={8} />
+          <Sph p={[0, 0.85 * flick, 0]} s={[0.14, 0.2, 0.14]} c="#ffd84a" />
+        </>
+      )}
     </group>
   );
 };
@@ -351,9 +410,15 @@ const Searchlight = ({ x, z, local, s = 1 }: { x: number; z: number; local: numb
       <group position={[0, 1.9, 0]} rotation={[0, sweep, 0.5]}>
         <Cyl p={[0, 0, 0]} s={[0.55, 0.65, 0.9, 0]} c="#5a5648" r={[0, 0, Math.PI / 2]} seg={14} />
         <Disc p={[0.48, 0, 0]} s={0.5} c="#f2ead8" r={[0, Math.PI / 2, 0]} />
-        {/* sorot cahaya: kerucut tembus pandang ke arah langit */}
-        <mesh position={[1.8, 0.6, 0]} rotation={[0, 0, -0.6]} material={basic("#f2ead8", 0.16)}>
-          <coneGeometry args={[1.1, 5.5, 16, 1, true]} />
+        {/* sorot cahaya: DUA kerucut tembus pandang bersarang (luar sangat
+            samar, dalam lebih terang) + dipersempit dan dipanjangkan
+            supaya terbaca sebagai berkas cahaya yang memudar, bukan
+            segitiga abu-abu padat (bill 29 Nov — f1400 S8). */}
+        <mesh position={[2.6, 0.9, 0]} rotation={[0, 0, -0.6]} material={basic("#f2ead8", 0.07)}>
+          <coneGeometry args={[0.85, 7.5, 16, 1, true]} />
+        </mesh>
+        <mesh position={[2.2, 0.75, 0]} rotation={[0, 0, -0.6]} material={basic("#fff8e8", 0.16)}>
+          <coneGeometry args={[0.45, 6.5, 16, 1, true]} />
         </mesh>
       </group>
     </group>
@@ -373,6 +438,54 @@ const FallingBomb = ({ x, y0, z, drop, s = 1 }: { x: number; y0: number; z: numb
       <B p={[0, 0.45, 0]} s={[0.04, 0.18, 0.34]} c={METAL} />
     </group>
   );
+};
+
+/** Planform sayap dengan ujung MEMBULAT (bukan potongan kotak datar):
+ *  persegi panjang chord x span dengan keempat sudut membulat (r 0.4).
+ *  Versi lama (kotak) dari samping murni terbaca seperti pelat/papan
+ *  tanpa ujung — bill 29 Nov 00:40 bertanya "ini pesawat?" di f450 S3. */
+const wingShape = (chord: number, span: number): THREE.Shape => {
+  const s = new THREE.Shape();
+  const hc = chord / 2, hs = span / 2, r = 0.4;
+  s.moveTo(-hc + r, -hs);
+  s.lineTo(hc - r, -hs);
+  s.quadraticCurveTo(hc, -hs, hc, -hs + r);
+  s.lineTo(hc, hs - r);
+  s.quadraticCurveTo(hc, hs, hc - r, hs);
+  s.lineTo(-hc + r, hs);
+  s.quadraticCurveTo(-hc, hs, -hc, hs - r);
+  s.lineTo(-hc, -hs + r);
+  s.quadraticCurveTo(-hc, -hs, -hc + r, -hs);
+  s.closePath();
+  return s;
+};
+
+/** Sayap dari planform extrude: tebal 0.14 ke arah vertikal (sumbu y),
+ *  ujung membulat, bukan kotak. `p` = posisi tengah sayap. */
+const Wing = ({ p, chord, span, c }: { p: [number, number, number]; chord: number; span: number; c: string }) => {
+  const geo = useMemo(() => {
+    const g = new THREE.ExtrudeGeometry(wingShape(chord, span), { depth: 0.14, bevelEnabled: false });
+    g.translate(0, 0, -0.07);
+    return g;
+  }, [chord, span]);
+  return (
+    <mesh position={p} rotation={[-Math.PI / 2, 0, 0]} material={lam(c)} geometry={geo} />
+  );
+};
+
+/** Sirip ekor vertikal berbentuk sapuan ke belakang dengan puncak
+ *  membulat (bukan kotak datar): profil extrude di bidang XY, tebal
+ *  0.08. Versi lama (kotak 0.9 x 0.7) terbaca seperti papan di ujung
+ *  ekor — bill 29 Nov 00:40 di f450 S3. */
+const finShape = (): THREE.Shape => {
+  const s = new THREE.Shape();
+  s.moveTo(-0.5, 0);
+  s.lineTo(0.45, 0);
+  s.lineTo(0.45, 0.5);
+  s.quadraticCurveTo(0.15, 0.72, -0.3, 0.55);
+  s.lineTo(-0.5, 0.35);
+  s.closePath();
+  return s;
 };
 
 /** Biplan Po-2 (motif hero, acuan anatomy fig1 65 bagian + Hairline
@@ -405,6 +518,11 @@ const Po2Plane = ({
   );
   const darkWood = lit ? "#a08050" : WOOD_DARK;
   const strutWood = lit ? "#8a6a42" : WOOD_DARK;
+  const finGeo = useMemo(() => {
+    const g = new THREE.ExtrudeGeometry(finShape(), { depth: 0.08, bevelEnabled: false });
+    g.translate(0, 0, -0.04);
+    return g;
+  }, []);
   return (
     <group position={[x, y, z]} scale={[s, s, s]} rotation={[bank, yaw, 0]}>
       {/* badan kayu + hidung + ekor */}
@@ -413,15 +531,17 @@ const Po2Plane = ({
       </mesh>
       <B p={[2.2, 0.9, 0]} s={[0.5, 0.7, 0.8]} c={darkWood} />
       <B p={[-2.2, 0.9, 0]} s={[0.6, 0.6, 0.7]} c={darkWood} />
-      {/* ekor: stabilisator horizontal + sirip vertikal */}
-      <B p={[-2.5, 1.15, 0]} s={[1.0, 0.08, 1.6]} c={CANVAS} />
-      <B p={[-2.5, 1.5, 0]} s={[0.9, 0.7, 0.08]} c={CANVAS} />
+      {/* ekor: stabilisator horizontal ujung membulat + sirip vertikal
+          menyapu ke belakang dengan puncak membulat (bukan kotak datar) */}
+      <Wing p={[-2.5, 1.15, 0]} chord={1.0} span={1.6} c={CANVAS} />
+      <mesh position={[-2.5, 1.2, 0]} material={lam(CANVAS)} geometry={finGeo} />
       {/* bintang merah di badan (tanda Soviet) */}
       <Disc p={[0.6, 0.95, 0.48]} s={0.22} c={RED_STAR} r={[0, 0, 0]} />
       <Disc p={[0.6, 0.95, -0.48]} s={0.22} c={RED_STAR} r={[0, Math.PI, 0]} />
-      {/* sayap bawah + sayap atas (kanvas, rentang lebar) */}
-      <B p={[0.2, 0.55, 0]} s={[2.6, 0.14, 5.6]} c={CANVAS} />
-      <B p={[0.2, 2.15, 0]} s={[2.6, 0.14, 6.4]} c={CANVAS} />
+      {/* sayap bawah + sayap atas (kanvas, rentang lebar, UJUNG MEMBULAT
+          — kotak lama terbaca seperti pelat datar di f450 S3) */}
+      <Wing p={[0.2, 0.55, 0]} chord={2.6} span={5.6} c={CANVAS} />
+      <Wing p={[0.2, 2.15, 0]} chord={2.6} span={6.4} c={CANVAS} />
       <Disc p={[0.2, 2.23, 2.0]} s={0.2} c={RED_STAR} r={[-Math.PI / 2, 0, 0]} />
       <Disc p={[0.2, 2.23, -2.0]} s={0.2} c={RED_STAR} r={[-Math.PI / 2, 0, 0]} />
       {/* tiang antar-sayap (4 tiang, dipertebal supaya celah sayap terbaca) */}
@@ -438,29 +558,38 @@ const Po2Plane = ({
       {/* 2 bom di bawah sayap bawah: sumbu searah terbang (x), baja
           terang supaya terbaca bahkan di sisi bayangan, sirip ekor
           kecil di ujung belakang. */}
-      <Cyl p={[0.2, 0.12, 1.35]} s={[0.18, 0.18, 0.7, 0]} c="#77776e" r={[0, 0, Math.PI / 2]} seg={10} />
-      <Cyl p={[0.2, 0.12, -1.35]} s={[0.18, 0.18, 0.7, 0]} c="#77776e" r={[0, 0, Math.PI / 2]} seg={10} />
+      <Cyl p={[0.2, 0.12, 1.35]} s={[0.22, 0.22, 0.7, 0]} c="#9a9a90" r={[0, 0, Math.PI / 2]} seg={10} />
+      <Cyl p={[0.2, 0.12, -1.35]} s={[0.22, 0.22, 0.7, 0]} c="#9a9a90" r={[0, 0, Math.PI / 2]} seg={10} />
       <B p={[-0.2, 0.12, 1.35]} s={[0.3, 0.34, 0.04]} c="#55554e" />
       <B p={[-0.2, 0.12, 1.35]} s={[0.3, 0.04, 0.34]} c="#55554e" />
       <B p={[-0.2, 0.12, -1.35]} s={[0.3, 0.34, 0.04]} c="#55554e" />
       <B p={[-0.2, 0.12, -1.35]} s={[0.3, 0.04, 0.34]} c="#55554e" />
-      {/* roda pendarat tetap (baja terang supaya terbaca di malam hari) */}
-      <Cyl p={[1.2, 0.25, 0.6]} s={[0.32, 0.32, 0.12, 0]} c="#4a4a44" r={[Math.PI / 2, 0, 0]} seg={12} />
-      <Cyl p={[1.2, 0.25, -0.6]} s={[0.32, 0.32, 0.12, 0]} c="#4a4a44" r={[Math.PI / 2, 0, 0]} seg={12} />
-      <Disc p={[1.2, 0.25, 0.67]} s={0.12} c="#8a8a82" />
-      <Disc p={[1.2, 0.25, -0.67]} s={0.12} c="#8a8a82" r={[0, Math.PI, 0]} />
-      <Cyl p={[1.2, 0.55, 0.6]} s={[0.05, 0.05, 0.7, 0]} c={WOOD_DARK} r={[0.5, 0, 0.4]} seg={6} />
-      <Cyl p={[1.2, 0.55, -0.6]} s={[0.05, 0.05, 0.7, 0]} c={WOOD_DARK} r={[-0.5, 0, 0.4]} seg={6} />
-      {/* baling-baling di hidung: hub + 2 bilah kayu terang yang LEBAR
-          supaya terbaca dari samping; berputar kalau mesin hidup, diam
-          kalau mesin mati (S4). Blur hanya saat mesin hidup. */}
+      {/* roda pendarat tetap (baja TERANG supaya terbaca di malam hari —
+          roda lama #4a4a44 nyaris tidak kelihatan di f450 S3; roda kini
+          digeser ke depan (x 1.5) + ke luar (z ±1.5) supaya tidak
+          tertutup bom dari sudut 3/4, lebih besar (r 0.42) dan lebih
+          terang supaya terbaca jelas di bawah badan pesawat) */}
+      <Cyl p={[1.5, 0.35, 1.5]} s={[0.42, 0.42, 0.12, 0]} c="#a8a8a0" r={[Math.PI / 2, 0, 0]} seg={12} />
+      <Cyl p={[1.5, 0.35, -1.5]} s={[0.42, 0.42, 0.12, 0]} c="#a8a8a0" r={[Math.PI / 2, 0, 0]} seg={12} />
+      <Disc p={[1.5, 0.35, 1.57]} s={0.16} c="#f2ead8" />
+      <Disc p={[1.5, 0.35, -1.57]} s={0.16} c="#f2ead8" r={[0, Math.PI, 0]} />
+      <Cyl p={[1.5, 0.55, 1.5]} s={[0.05, 0.05, 0.7, 0]} c={WOOD_DARK} r={[0.5, 0, 0.4]} seg={6} />
+      <Cyl p={[1.5, 0.55, -1.5]} s={[0.05, 0.05, 0.7, 0]} c={WOOD_DARK} r={[-0.5, 0, 0.4]} seg={6} />
+      {/* baling-baling di hidung: hub + 2 bilah kayu TERANG yang LEBAR
+          dengan ujung bilah putih (penanda putaran) supaya terbaca
+          dari samping — di f450 S3 bilah lama (#a08050, tipis, diam di
+          sudut ~316°) terbaca seperti tiang penyangga diagonal (bill
+          29 Nov 00:40). Bilah kini lebih lebar + lebih terang, hub
+          lebih besar, cakram blur lebih besar + lebih jelas (op 0.45). */}
       <group position={[2.55, 0.9, 0]} rotation={[spin, 0, 0]}>
-        <Cyl p={[0, 0, 0]} s={[0.18, 0.18, 0.24, 0]} c={METAL} r={[0, 0, Math.PI / 2]} seg={10} />
-        <B p={[0, 0.85, 0]} s={[0.18, 1.7, 0.22]} c="#a08050" />
-        <B p={[0, -0.85, 0]} s={[0.18, 1.7, 0.22]} c="#a08050" />
+        <Cyl p={[0, 0, 0]} s={[0.22, 0.22, 0.26, 0]} c="#5a5a52" r={[0, 0, Math.PI / 2]} seg={10} />
+        <B p={[0, 0.85, 0]} s={[0.3, 1.7, 0.26]} c="#d8b078" />
+        <B p={[0, -0.85, 0]} s={[0.3, 1.7, 0.26]} c="#d8b078" />
+        <B p={[0, 1.6, 0]} s={[0.32, 0.26, 0.28]} c="#f2ead8" />
+        <B p={[0, -1.6, 0]} s={[0.32, 0.26, 0.28]} c="#f2ead8" />
       </group>
       {engine > 0.5 && (
-        <Disc p={[2.58, 0.9, 0]} s={1.35} c="#cfe3f2" op={0.2} r={[0, Math.PI / 2, 0]} />
+        <Disc p={[2.58, 0.9, 0]} s={1.55} c="#e8f2fa" op={0.2} r={[0, Math.PI / 2, 0]} side={THREE.DoubleSide} />
       )}
     </group>
   );
@@ -685,32 +814,41 @@ const CFGS: Cfg[] = [
   { skyTop: "#0e1a2e", skyHor: "#2a3a5a", fog: "#1a2a44", groundTex: () => grassTex("#3a4a2e", "#2a3a20"), groundColor: "#4a5a38", sunPos: [8, 15, -55], sunR: 2.6, sunColor: "#e8e8d0", camPos: [0, 3.2, 14], camLook: [0, 1.2, -5], fov: 46, dirColor: "#8aa0c0", dirPos: [-8, 12, 6], dirInt: 1.4, amb: 0.8, fogNear: 24, fogFar: 85 },
   // S2 lapangan terbang senja: lentera amber, Po-2 parkir (kamera lebih
   // rendah supaya sayap terlihat dari samping, bukan dari atas)
-  { skyTop: "#1a2440", skyHor: "#4a3a5a", fog: "#2a3048", groundTex: dirtTex, groundColor: "#5a4a34", sunPos: [8, 7, -55], sunR: 2.8, sunColor: "#f2a93b", camPos: [0, 2.3, 15], camLook: [0, 1.0, -5], fov: 46, dirColor: "#c9a06a", dirPos: [8, 10, 6], dirInt: 1.5, amb: 0.85, fogNear: 26, fogFar: 90 },
-  // S3 close-up Po-2: kamera setinggi SAYAP ATAS (y 2.0, sayap di
-  // y 2.08-2.22) supaya sayap terlihat edge-on sebagai garis tipis,
-  // bukan papan datar; badan, kokpit, roda, dan bom yang mendominasi.
-  // Kamera di z 12 supaya ujung sayap kanan masuk frame sepenuhnya
-  // (di z 9.5 dan 11 masih terpotong tepi kanan). Cahaya dari sisi
-  // kamera supaya sisi pesawat yang terlihat kena cahaya; tanah
-  // diterangkan
-  { skyTop: "#0e1a2e", skyHor: "#2a3a5a", fog: "#1a2a44", groundTex: dirtTex, groundColor: "#6a5a40", sunPos: [8, 14, -55], sunR: 2.4, sunColor: "#e8e8d0", camPos: [0, 2.0, 12], camLook: [0, 1.0, -4], fov: 46, dirColor: "#8aa0c0", dirPos: [6, 10, 8], dirInt: 2.0, amb: 1.1, fogNear: 22, fogFar: 80 },
+  { skyTop: "#1a2440", skyHor: "#4a3a5a", fog: "#2a3048", groundTex: dirtTex, groundColor: "#5a4a34", sunPos: [8, 7, -55], sunR: 2.8, sunColor: "#e8e8d0", camPos: [0, 2.3, 15], camLook: [0, 1.0, -5], fov: 46, dirColor: "#c9a06a", dirPos: [8, 10, 6], dirInt: 1.5, amb: 0.85, fogNear: 26, fogFar: 90 },
+  // S3 close-up Po-2: kamera DI ATAS sayap (y 2.7) + sedikit dari
+  // samping (x 2.5) supaya permukaan ATAS sayap terbaca (bukan edge-on
+  // seperti pelat datar) dan hidung/baling-baling masuk dari sudut 3/4
+  // — kamera lama setinggi sayap (y 2.0, x 0) membuat sayap terbaca
+  // seperti papan dan pesawat seperti peron kayu (bill 29 Nov 00:40
+  // "ini pesawat?" di f450). Iterasi ke-2: kamera diturunkan dari
+  // y 3.4 ke 2.7 dan dijauhkan ke z 12.5 supaya garis pandang ke
+  // baling-baling tidak tertutup ujung sayap dekat; bulan digeser ke
+  // [4, 16] supaya tidak terpotong tepi kanan atas (kamera x 2.5
+  // menggeser bulan ke kanan frame). Cahaya dari sisi kamera supaya
+  // sisi pesawat yang terlihat kena cahaya; tanah diterangkan
+  { skyTop: "#0e1a2e", skyHor: "#2a3a5a", fog: "#1a2a44", groundTex: dirtTex, groundColor: "#6a5a40", sunPos: [4, 16, -55], sunR: 2.4, sunColor: "#e8e8d0", camPos: [2.5, 2.7, 12.5], camLook: [0, 0.9, -4], fov: 46, dirColor: "#8aa0c0", dirPos: [6, 10, 8], dirInt: 2.0, amb: 1.1, fogNear: 22, fogFar: 80 },
   // S4 meluncur senyap: langit malam gelap, ladang di bawah, bulan
-  { skyTop: "#0a1424", skyHor: "#22304a", fog: "#16223a", groundTex: () => grassTex("#2e3a24", "#22301c"), groundColor: "#3e4a30", sunPos: [8, 15, -55], sunR: 2.6, sunColor: "#e8e8d0", camPos: [0, 3.4, 15], camLook: [0, 2.5, -6], fov: 46, dirColor: "#8aa0c0", dirPos: [8, 12, 6], dirInt: 1.2, amb: 0.7, fogNear: 24, fogFar: 85 },
+  { skyTop: "#0a1424", skyHor: "#22304a", fog: "#16223a", groundTex: () => grassTex("#2e3a24", "#22301c"), groundColor: "#3e4a30", sunPos: [8, 15, -55], sunR: 2.6, sunColor: "#e8e8d0", camPos: [0, 3.4, 15], camLook: [0, 2.5, -6], fov: 46, dirColor: "#8aa0c0", dirPos: [8, 12, 6], dirInt: 1.2, amb: 0.85, fogNear: 24, fogFar: 85 },
   // S5 kamp Jerman diserang: lampu sorot menyapu, api unggun, bom jatuh
-  { skyTop: "#0e1a2e", skyHor: "#2a3a5a", fog: "#1a2a44", groundTex: () => grassTex("#3a4a2e", "#2a3a20"), groundColor: "#4a5a38", sunPos: [-8, 15, -55], sunR: 2.4, sunColor: "#e8e8d0", camPos: [0, 3.2, 14], camLook: [0, 1.2, -5], fov: 46, dirColor: "#8aa0c0", dirPos: [-8, 12, 6], dirInt: 1.4, amb: 0.8, fogNear: 24, fogFar: 85 },
+  { skyTop: "#0e1a2e", skyHor: "#2a3a5a", fog: "#1a2a44", groundTex: () => grassTex("#3a4a2e", "#2a3a20"), groundColor: "#4a5a38", sunPos: [-8, 15, -55], sunR: 2.4, sunColor: "#e8e8d0", camPos: [0, 3.2, 14], camLook: [0, 1.2, -5], fov: 46, dirColor: "#8aa0c0", dirPos: [-8, 12, 6], dirInt: 1.4, amb: 0.95, fogNear: 24, fogFar: 85 },
   // S6 parit, prajurit terjaga: malam, papan penghitung misi, bulan
-  { skyTop: "#0e1a2e", skyHor: "#2a3a5a", fog: "#1a2a44", groundTex: () => grassTex("#3a4a2e", "#2a3a20"), groundColor: "#4a5a38", sunPos: [8, 14, -55], sunR: 2.6, sunColor: "#e8e8d0", camPos: [0, 3.2, 14], camLook: [0, 1.2, -5], fov: 46, dirColor: "#8aa0c0", dirPos: [8, 12, 6], dirInt: 1.25, amb: 0.7, fogNear: 24, fogFar: 85 },
+  { skyTop: "#0e1a2e", skyHor: "#2a3a5a", fog: "#1a2a44", groundTex: () => grassTex("#3a4a2e", "#2a3a20"), groundColor: "#4a5a38", sunPos: [8, 14, -55], sunR: 2.6, sunColor: "#e8e8d0", camPos: [0, 3.2, 14], camLook: [0, 1.2, -5], fov: 46, dirColor: "#8aa0c0", dirPos: [8, 12, 6], dirInt: 1.25, amb: 0.85, fogNear: 24, fogFar: 85 },
   // S7 di balik peta: lapangan terbang malam + papan medali. CAHAYA
   // DINAIKKAN (amb 0.75 -> 1.0, dirInt 1.1 -> 1.7, dirPos lebih frontal
   // [3,12,10]) supaya badan Po-2 parkir tidak tenggelam dalam gelap —
   // bill 28 Nov 23:58: penonton tidak tahu itu pesawat.
-  { skyTop: "#1a2440", skyHor: "#4a3a5a", fog: "#2a3048", groundTex: dirtTex, groundColor: "#5a4a34", sunPos: [-8, 10, -55], sunR: 2.6, sunColor: "#f2a93b", camPos: [0, 3.2, 14], camLook: [0, 1.2, -5], fov: 46, dirColor: "#c9a06a", dirPos: [3, 12, 10], dirInt: 1.7, amb: 1.0, fogNear: 26, fogFar: 90 },
+  { skyTop: "#1a2440", skyHor: "#4a3a5a", fog: "#2a3048", groundTex: dirtTex, groundColor: "#5a4a34", sunPos: [-8, 10, -55], sunR: 2.6, sunColor: "#e8e8d0", camPos: [0, 3.2, 14], camLook: [0, 1.2, -5], fov: 46, dirColor: "#c9a06a", dirPos: [3, 12, 10], dirInt: 1.7, amb: 1.0, fogNear: 26, fogFar: 90 },
   // S8 Iron Cross close-up: latar gelap, sorot dingin. Cahaya
   // DITERANGKAN (amb 0.75 -> 0.9, dirInt 1.2 -> 1.6) supaya salib
   // hitam dengan pinggiran perak terbaca kontras di latar malam —
   // versi lama terlalu gelap dan tidak terbaca sebagai medali
-  // (bill 29 Nov 00:06).
-  { skyTop: "#14141c", skyHor: "#2a2a34", fog: "#1a1a22", groundTex: () => grassTex("#3a3a32", "#2a2a26"), groundColor: "#3a3a32", sunPos: [-8, 12, -55], sunR: 2.0, sunColor: "#cfe3f2", camPos: [0, 2.6, 11], camLook: [0, 1.6, -3], fov: 46, dirColor: "#cfe3f2", dirPos: [-4, 10, 8], dirInt: 1.6, amb: 0.9, fogNear: 22, fogFar: 80 },
+  // (bill 29 Nov 00:06). 29 Nov: bulan digeser ke [-12, 16.5] supaya
+  // tidak menempel huruf I di kata IRON CROSS (geser pertama ke
+  // [-11, 14.5] masih menyentuh ujung bawah bulan ke huruf I); warna
+  // bulan disamakan putih #e8e8d0 dengan semua adegan malam lain
+  // (S2/S7 tadinya kuning #f2a93b); amb 0.9 -> 1.0 + isi tanah supaya
+  // paruh bawah tidak kosong gelap.
+  { skyTop: "#14141c", skyHor: "#2a2a34", fog: "#1a1a22", groundTex: () => grassTex("#3a3a32", "#2a2a26"), groundColor: "#3a3a32", sunPos: [-12, 16.5, -55], sunR: 2.0, sunColor: "#e8e8d0", camPos: [0, 2.6, 11], camLook: [0, 1.6, -3], fov: 46, dirColor: "#cfe3f2", dirPos: [-4, 10, 8], dirInt: 1.6, amb: 1.0, fogNear: 22, fogFar: 80 },
   // S9 matahari terbenam hangat amber — twist penutup (payoff)
   { skyTop: "#7a3a1a", skyHor: "#f2a93b", fog: "#c98a5a", groundTex: () => grassTex("#6a5a34", "#4a3a26"), groundColor: "#6a5a34", sunPos: [6, 3, -55], sunR: 4.0, sunColor: "#f2a93b", camPos: [0, 3.2, 14], camLook: [0, 1.0, -6], fov: 46, dirColor: "#ffcf9e", dirPos: [6, 8, 6], dirInt: 1.5, amb: 0.65, fogNear: 28, fogFar: 95 },
 ];
@@ -789,9 +927,12 @@ const Scene3World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => {
       <Ground cfg={cfg} />
       {/* landasan tanah terang di bawah pesawat */}
       <B p={[0, 0.03, -4]} s={[7.0, 0.06, 3.4]} c="#7a6a4a" />
-      {/* yaw 0.55 = tampilan 3/4 sejati: hidung + baling-baling masuk ke
-          frame, ekor menjorok ke depan kiri, kedua bom terpisah jelas */}
-      <Po2Plane x={0} z={-4} y={0} local={local} s={1.0} engine={1} yaw={0.55} />
+      {/* yaw 0.85 + lit: tampilan 3/4 sejati (hidung + baling-baling
+          menghadap kamera, permukaan atas sayap terlihat) dan badan
+          kayu TERANG melawan langit malam — mode lit yang sama seperti
+          S7. Yaw lama 0.55 + badan gelap membuat pesawat terbaca
+          seperti peron kayu (bill 29 Nov 00:40). */}
+      <Po2Plane x={0} z={-4} y={0} local={local} s={1.0} engine={1} yaw={0.85} lit />
       {/* peralatan lapangan terbang di belakang pesawat (di koridor
           pandang kamera; troli bom TIDAK dipakai di sini supaya tidak
           menabrak baling-baling di tepi kanan frame) */}
@@ -813,23 +954,43 @@ const Scene4World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => {
   // ladang gelap, MESIN MATI (engine=0: baling-baling diam, tanpa blur).
   // Jalur lurus ease-in-out, satu keyframe turun di tengah (dip 0.4),
   // tanpa bobbing. Bulan pucat + bintang.
+  // 29 Nov (bill): pesawat lama terlalu kecil (s 0.8, z -10) dan langit
+  // kosong — pesawat diperbesar (s 1.05, z -9), ditambah Po-2 kedua jauh
+  // di langit, awan kedua, dan bintang ekstra; tanah diisi pagar +
+  // jerami + rumput + lentera supaya paruh bawah tidak kosong gelap.
   const t = Math.min(Math.max(local / 150, 0), 1);
   const ease = t * t * (3 - 2 * t);
   const px = -9 + ease * 18;
-  const py = 7.5 - Math.sin(ease * Math.PI) * 0.4;
+  const py = 7.2 - Math.sin(ease * Math.PI) * 0.4;
   return (
     <group>
       <Sky cfg={cfg} local={local} />
-      <Stars />
+      <Stars extra />
       <Cloud x={-6} y={12} z={-34} s={0.9} local={local} phase={1} />
+      <Cloud x={6} y={13} z={-36} s={0.8} local={local} phase={3} />
       <Hills colors={["#141c14", "#101810", "#0c140c"]} z1={-34} trees={false} />
       <Ground cfg={cfg} />
-      <Po2Plane x={px} z={-10} y={py} local={local} s={0.8} engine={0} bank={0.05} />
-      {/* ladang gelap di bawah: pagar + tumpukan jerami supaya tidak kosong */}
+      <Po2Plane x={px} z={-9} y={py} local={local} s={1.05} engine={0} bank={0.05} />
+      {/* Po-2 kedua jauh di langit (siluet kecil, arah berlawanan) —
+          di sisi KIRI supaya tidak menempel bulan di kanan */}
+      <Po2Plane x={-6 + local * 0.03} z={-22} y={10.5} local={local} s={0.35} engine={0} bank={-0.05} />
+      {/* ladang gelap di bawah: pagar + tumpukan jerami + rumput + lentera
+          supaya paruh bawah tidak kosong (prop di ujung: x dijaga di
+          dalam frame, z dekat kamera mempersempit lebar pandang) */}
       <B p={[-3.5, 0.4, -2]} s={[3.0, 0.8, 0.3]} c="#3a2c1c" />
       <B p={[3.5, 0.4, -3]} s={[3.0, 0.8, 0.3]} c="#3a2c1c" />
+      {[-3.5, -2.5, -1.5, 0, 1.5, 2.5, 3.5].map((x, i) => (
+        <B key={i} p={[x, 0.5, -0.5]} s={[0.12, 1.0, 0.12]} c="#2a2016" />
+      ))}
+      <B p={[0, 0.85, -0.5]} s={[7.5, 0.1, 0.1]} c="#2a2016" />
       <Sph p={[-2.5, 0.35, 1]} s={[0.7, 0.45, 0.6]} c="#5a4a2a" />
       <Sph p={[2.5, 0.35, 0.5]} s={[0.6, 0.4, 0.55]} c="#5a4a2a" />
+      <Sph p={[-3.5, 0.3, 2]} s={[0.6, 0.4, 0.55]} c="#5a4a2a" />
+      <Sph p={[3.5, 0.3, 2.5]} s={[0.55, 0.38, 0.5]} c="#5a4a2a" />
+      {[[-3, 2.5], [-1.5, 3], [1, 2.2], [3, 3], [3.8, 1.8]].map(([x, z], i) => (
+        <Cone key={i} p={[x, 0.3, z]} s={[0.3, 0.6, 0]} c="#2a3a2a" seg={6} />
+      ))}
+      <Lantern x={-2.5} z={1.5} local={local} s={1.0} />
       <Foreground local={local} tone="dark" />
     </group>
   );
@@ -857,6 +1018,15 @@ const Scene5World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => {
       <Trench x={-1} z={-6} s={1.0} />
       <Bunker x={-5} z={-9} s={0.9} />
       <Campfire x={3.2} z={-4} local={local} s={1.0} />
+      {/* isi paruh bawah: peti + lentera + rumput supaya tanah kamp tidak
+          kosong gelap (bill 29 Nov — f900) */}
+      <B p={[-3.8, 0.35, -1.5]} s={[1.1, 0.7, 0.9]} c="#4a3a22" />
+      <B p={[-3.7, 0.9, -1.5]} s={[0.8, 0.5, 0.7]} c="#5a4a30" />
+      <B p={[2.2, 0.3, 1.5]} s={[1.0, 0.6, 0.8]} c="#4a3a22" />
+      <Lantern x={-2} z={1} local={local} s={1.0} />
+      {[-4.5, -3.5, -2.5, 3.8, 4.8].map((x, i) => (
+        <Cone key={i} p={[x, 0.3, 2.2]} s={[0.3, 0.6, 0]} c="#2a3a2a" seg={6} />
+      ))}
       {/* kilau ledakan: cakram amber memudar di tanah kamp */}
       {flash > 0 && (
         <Disc p={[0, 0.1, -5]} s={1.8} c="#f2a93b" op={0.5 * flash} r={[-Math.PI / 2, 0, 0]} />
@@ -883,6 +1053,21 @@ const Scene6World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => (
     <Searchlight x={4.5} z={-10} local={local} s={0.8} />
     <Campfire x={3.5} z={-2.5} local={local} s={0.9} />
     <Bunker x={-5} z={-10} s={0.85} />
+    {/* isi paruh bawah: peti + karung pasir + pagar + rumput + lentera
+        supaya tanah parit tidak kosong gelap (bill 29 Nov — f1000) */}
+    <B p={[3.8, 0.35, -1]} s={[1.1, 0.7, 0.9]} c="#4a3a22" />
+    <B p={[3.9, 0.9, -1]} s={[0.8, 0.5, 0.7]} c="#5a4a30" />
+    {[-4.5, -4, -3.5].map((dx, i) => (
+      <Sph key={i} p={[dx, 0.28, -0.5]} s={[0.5, 0.28, 0.35]} c="#8a7a52" />
+    ))}
+    {[-2.5, -1, 0.5, 2].map((x, i) => (
+      <B key={i} p={[x, 0.5, 1.5]} s={[0.12, 1.0, 0.12]} c="#2a2016" />
+    ))}
+    <B p={[-0.25, 0.85, 1.5]} s={[4.9, 0.1, 0.1]} c="#2a2016" />
+    <Lantern x={-2} z={1} local={local} s={1.0} />
+    {[[-4.8, 2.5], [-0.5, 3], [2.5, 2.2], [4.8, 2.8]].map(([x, z], i) => (
+      <Cone key={i} p={[x, 0.3, z]} s={[0.3, 0.6, 0]} c="#2a3a2a" seg={6} />
+    ))}
     <Foreground local={local} tone="dark" />
   </group>
 );
@@ -902,12 +1087,17 @@ const Scene7World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => (
         keduanya punya jarak aman ~20-60px. Dipakai mode `lit` + 2
         pointLight amber di atas tiap pesawat supaya badan kayu terbaca
         jelas sebagai biplan (bill 28 Nov 23:58). */}
-    <MedalBoard x={0} z={-6} s={1.1} />
-    <Po2Plane x={-2.0} z={-5} y={0} local={local} s={0.8} engine={0} yaw={0.25} lit />
-    <Po2Plane x={2.0} z={-5} y={0} local={local} s={0.8} engine={0} yaw={-0.25} lit />
+    {/* 29 Nov (bill): pesawat digeser ke x ±1.8, z -7 (dari ±2.0, z -5)
+        supaya ujung ekor tidak menyelinap di luar panel peta di f1220;
+        papan medali ikut mundur ke z -8 supaya pesawat tetap 1 unit
+        DI DEPAN papan (seperti tampilan f1150 yang sudah disetujui) —
+        sayap, badan, bintang merah, dan awak tetap terlihat penuh. */}
+    <MedalBoard x={0} z={-8} s={1.1} />
+    <Po2Plane x={-1.8} z={-7} y={0} local={local} s={0.8} engine={0} yaw={0.25} lit />
+    <Po2Plane x={1.8} z={-7} y={0} local={local} s={0.8} engine={0} yaw={-0.25} lit />
     {/* sorot lentera hangat tepat di atas tiap pesawat */}
-    <pointLight position={[-2.0, 3.0, -2.5]} color="#f2a93b" intensity={35} distance={16} decay={2} />
-    <pointLight position={[2.0, 3.0, -2.5]} color="#f2a93b" intensity={35} distance={16} decay={2} />
+    <pointLight position={[-1.8, 3.0, -2.5]} color="#f2a93b" intensity={35} distance={16} decay={2} />
+    <pointLight position={[1.8, 3.0, -2.5]} color="#f2a93b" intensity={35} distance={16} decay={2} />
     <Lantern x={-2} z={2.5} y={0} local={local} s={1.0} />
     <Lantern x={2} z={2.5} y={0} local={local} s={1.0} />
     <Foreground local={local} tone="dark" />
@@ -928,6 +1118,17 @@ const Scene8World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => (
     <Searchlight x={-4.5} z={-8} local={local} s={0.9} />
     <Bunker x={4.5} z={-9} s={0.9} />
     <Campfire x={-3.5} z={-2} local={local} s={0.9} />
+    {/* isi paruh bawah: peti + karung pasir + rumput supaya tanah S8
+        tidak kosong gelap (bill 29 Nov — f1400); tengah dibiarkan
+        kosong supaya Iron Cross tetap dominan */}
+    <B p={[4.2, 0.35, -1.5]} s={[1.1, 0.7, 0.9]} c="#4a3a22" />
+    <B p={[4.3, 0.9, -1.5]} s={[0.8, 0.5, 0.7]} c="#5a4a30" />
+    {[-5, -4.5, -4].map((dx, i) => (
+      <Sph key={i} p={[dx, 0.28, 0.5]} s={[0.5, 0.28, 0.35]} c="#8a7a52" />
+    ))}
+    {[[-3, 2], [-1, 2.5], [1.5, 2], [3.5, 2.5]].map(([x, z], i) => (
+      <Cone key={i} p={[x, 0.3, z]} s={[0.3, 0.6, 0]} c="#2a3a2a" seg={6} />
+    ))}
     <Foreground local={local} tone="dark" />
   </group>
 );
