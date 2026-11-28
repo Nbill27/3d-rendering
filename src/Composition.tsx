@@ -68,7 +68,7 @@ export const MyComposition = () => {
       <Composition
         id="VideoChibi"
         component={VideoChibi}
-        durationInFrames={1680}
+        durationInFrames={1800}
         fps={30}
         width={1080}
         height={1920}
@@ -76,15 +76,7 @@ export const MyComposition = () => {
       <Composition
         id="MotionSample"
         component={MotionSample}
-        durationInFrames={2250}
-        fps={30}
-        width={1080}
-        height={1920}
-      />
-      <Composition
-        id="Video01"
-        component={Video01}
-        durationInFrames={1800}
+        durationInFrames={180}
         fps={30}
         width={1080}
         height={1920}
@@ -92,6 +84,14 @@ export const MyComposition = () => {
       <Composition
         id="Video02"
         component={Video02}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Video01"
+        component={Video01}
         durationInFrames={1800}
         fps={30}
         width={1080}
@@ -154,17 +154,17 @@ export const MyComposition = () => {
         height={1920}
       />
       <Composition
-        id="TobaTest"
+        id="Video10"
         component={TobaTest}
-        durationInFrames={1800}
+        durationInFrames={1622}
         fps={30}
         width={1080}
         height={1920}
       />
       <Composition
-        id="TobaTestV2"
+        id="Video11"
         component={TobaTestV2}
-        durationInFrames={1800}
+        durationInFrames={1396}
         fps={30}
         width={1080}
         height={1920}
@@ -188,7 +188,7 @@ export const MyComposition = () => {
       <Composition
         id="Video12"
         component={Video12}
-        durationInFrames={1800}
+        durationInFrames={1680}
         fps={30}
         width={1080}
         height={1920}
@@ -226,8 +226,16 @@ export const MyComposition = () => {
         height={1920}
       />
       <Composition
-        id="Video21"
+        id="DiBalikLayarRaceCondition"
         component={Video21}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="DiBalikLayarFail2Install"
+        component={Video22Fail2Install}
         durationInFrames={1800}
         fps={30}
         width={1080}
@@ -236,14 +244,6 @@ export const MyComposition = () => {
       <Composition
         id="Video22"
         component={Video22}
-        durationInFrames={1800}
-        fps={30}
-        width={1080}
-        height={1920}
-      />
-      <Composition
-        id="Video22Fail2Install"
-        component={Video22Fail2Install}
         durationInFrames={1800}
         fps={30}
         width={1080}
