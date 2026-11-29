@@ -1,7 +1,7 @@
 name: Render Video23Vcenter
 
-# Renders all 1800 frames of the DiBalikLayarVcenter composition
-# (Di Balik Layar EP 02, vCenter CVE-2026-123890) in 15
+# Renders all 2280 frames of the DiBalikLayarVcenter composition
+# (Di Balik Layar EP 02, vCenter CVE-2026-123890, v3: 76 detik) in 19
 # parallel jobs (120 frames each). Each job uploads its 120-frame mp4
 # as an artifact; the artifacts are concatenated and muxed with
 # audio/mix.wav locally afterwards. No frames are rendered locally
@@ -77,6 +77,18 @@ jobs:
           - job: 14
             start: 1680
             end: 1799
+          - job: 15
+            start: 1800
+            end: 1919
+          - job: 16
+            start: 1920
+            end: 2039
+          - job: 17
+            start: 2040
+            end: 2159
+          - job: 18
+            start: 2160
+            end: 2279
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -144,6 +156,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -l chunks/
-          test $(ls chunks/video23-chunk-*.mp4 | wc -l) = "15"
-          gh release create video23-render --title "Video23Vcenter render chunks" --notes "Di Balik Layar EP 02, vCenter CVE-2026-123890. 15 chunks of 120 frames." || true
+          test $(ls chunks/video23-chunk-*.mp4 | wc -l) = "19"
+          gh release create video23-render --title "Video23Vcenter render chunks" --notes "Di Balik Layar EP 02, vCenter CVE-2026-123890. 19 chunks of 120 frames (v3, 76 detik)." || true
           gh release upload video23-render chunks/video23-chunk-*.mp4 --clobber
