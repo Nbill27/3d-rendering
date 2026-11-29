@@ -10,7 +10,7 @@ on:
       - main
     paths:
       - ".github/workflows/render-v26-wprocket.yml"
-        workflow_dispatch:
+  workflow_dispatch:
 
 jobs:
   render-chunk:
