@@ -268,7 +268,7 @@ export const MyComposition = () => {
       <Composition
         id="DiBalikLayarVcenter"
         component={Video23Vcenter}
-        durationInFrames={1800}
+        durationInFrames={2280}
         fps={30}
         width={1080}
         height={1920}
