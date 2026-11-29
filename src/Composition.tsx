@@ -30,6 +30,7 @@ import { Video23 } from "./videos/v23/Video23";
 import { Video24 } from "./videos/v24/Video24";
 import { Video23Vcenter } from "./videos/v23-vcenter/Video23Vcenter";
 import { Video25 } from "./videos/v25/Video25";
+import { Video26Wprocket } from "./videos/v26-wprocket/Video26Wprocket";
 
 export const MyComposition = () => {
   return (
@@ -282,6 +283,14 @@ export const MyComposition = () => {
         width={1080}
         height={1920}
     />
-           </>
+      <Composition
+        id="DiBalikLayarWprocket"
+        component={Video26Wprocket}
+        durationInFrames={2280}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+    </>      
   );
 };
