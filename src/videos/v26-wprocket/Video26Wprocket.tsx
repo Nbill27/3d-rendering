@@ -1,6 +1,6 @@
 // "DiBalikLayarWprocket": format "Di Balik Layar" EP 03.
 // Topik: CVE-2026-125812, RCE tanpa login di WP Rocket (path traversal CWE-22).
-// 5 slide, 76 detik, 2280 frame @30fps. (VO 133 kata, 112.2 kata/mnt, durasi mengikuti VO)
+// 5 slide, 68 detik, 2040 frame @30fps. (VO 133 kata, 127.9 kata/mnt, durasi mengikuti VO)
 // Palet: sama seperti EP 01 dan EP 02 (Devnoobie). Latar cokelat-hitam #1B140D,
 // panel #251C12, oranye #EF7D1A, amber #F2A93B, merah #E5484D,
 // hijau mint #35C48D, teks putih hangat #F7F2E9, sekunder #AB9E8A.
@@ -82,17 +82,17 @@ const MONO = "'JetBrains Mono', Menlo, Consolas, monospace";
 
 const SLIDES = [
   { start: 0, title: "Dibobol Tanpa Login", step: 0 },
-  { start: 309, title: "Jalur File Dibelokkan", step: 1 },
-  { start: 893, title: "Dua Fitur Berbahaya", step: 2 },
-  { start: 1350, title: "Skor 9.8", step: 3 },
-  { start: 1756, title: "Update dan Periksa", step: 4 },
+  { start: 321, title: "Jalur File Dibelokkan", step: 1 },
+  { start: 782, title: "Dua Fitur Berbahaya", step: 2 },
+  { start: 1191, title: "Skor 9.8", step: 3 },
+  { start: 1584, title: "Update dan Periksa", step: 4 },
 ];
 
 const slideIndex = (frame: number): number => {
-  if (frame < 309) return 0;
-  if (frame < 893) return 1;
-  if (frame < 1350) return 2;
-  if (frame < 1756) return 3;
+  if (frame < 321) return 0;
+  if (frame < 782) return 1;
+  if (frame < 1191) return 2;
+  if (frame < 1584) return 3;
   return 4;
 };
 
@@ -830,7 +830,7 @@ const Label: React.FC<{ children: React.ReactNode; color?: string }> = ({
 const Slide1: React.FC<{ local: number }> = ({ local }) => {
   const g = local; // frame global (slide 1 mulai frame 0), untuk layangan.
   // Push-in lambat ke hero sepanjang slide 1.
-  const zoom = interpolate(local, [0, 309], [1, 1.05], {
+  const zoom = interpolate(local, [0, 321], [1, 1.05], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
@@ -996,7 +996,7 @@ const Slide1: React.FC<{ local: number }> = ({ local }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide2: React.FC<{ local: number }> = ({ local }) => {
-  const g = 309 + local; // frame global, untuk layangan.
+  const g = 321 + local; // frame global, untuk layangan.
   // Push-in ke hero .PHP, sedikit lebih dalam di v2.
   const zoom = interpolate(local, [90, 320], [1, 1.1], {
     extrapolateLeft: "clamp",
@@ -1013,7 +1013,7 @@ const Slide2: React.FC<{ local: number }> = ({ local }) => {
       title="Jalur File Dibelokkan"
       activeStep={1}
       local={local}
-      time={(309 + local) / FPS}
+      time={(321 + local) / FPS}
       stageScale={zoom}
       code={[
         { text: "path traversal : CWE-22" },
@@ -1146,7 +1146,7 @@ const Slide2: React.FC<{ local: number }> = ({ local }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide3: React.FC<{ local: number }> = ({ local }) => {
-  const g = 893 + local; // frame global, untuk layangan.
+  const g = 782 + local; // frame global, untuk layangan.
   // v2: push-in lambat ke hero 2 FITUR.
   const zoom = interpolate(local, [60, 320], [1, 1.06], {
     extrapolateLeft: "clamp",
@@ -1158,7 +1158,7 @@ const Slide3: React.FC<{ local: number }> = ({ local }) => {
       title="Dua Fitur Berbahaya"
       activeStep={2}
       local={local}
-      time={(893 + local) / FPS}
+      time={(782 + local) / FPS}
       stageScale={zoom}
       code={[
         { text: "sebelum 3.24.2" },
@@ -1317,7 +1317,7 @@ const Slide3: React.FC<{ local: number }> = ({ local }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide4: React.FC<{ local: number }> = ({ local }) => {
-  const g = 1350 + local; // frame global, untuk layangan.
+  const g = 1191 + local; // frame global, untuk layangan.
   // v2: push-in lambat ke angka hero 9.8, angka dihitung naik 0 ke 9.8.
   const zoom = interpolate(local, [30, 320], [1, 1.06], {
     extrapolateLeft: "clamp",
@@ -1334,7 +1334,7 @@ const Slide4: React.FC<{ local: number }> = ({ local }) => {
       title="Skor 9.8"
       activeStep={3}
       local={local}
-      time={(1350 + local) / FPS}
+      time={(1191 + local) / FPS}
       stageScale={zoom}
       code={[
         { text: "CVE-2026-125812" },
@@ -1466,7 +1466,7 @@ const Slide4: React.FC<{ local: number }> = ({ local }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide5: React.FC<{ local: number }> = ({ local }) => {
-  const g = 1756 + local; // frame global, untuk layangan.
+  const g = 1584 + local; // frame global, untuk layangan.
   // v2: push-in halus sepanjang slide penutup.
   const zoom = interpolate(local, [0, 320], [1, 1.04], {
     extrapolateLeft: "clamp",
@@ -1496,7 +1496,7 @@ const Slide5: React.FC<{ local: number }> = ({ local }) => {
       title="Update dan Periksa"
       activeStep={4}
       local={local}
-      time={(1756 + local) / FPS}
+      time={(1584 + local) / FPS}
       stageScale={zoom}
       code={[
         { text: "3.24.2 / atau lebih baru" },
