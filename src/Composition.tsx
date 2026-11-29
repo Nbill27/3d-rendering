@@ -323,13 +323,13 @@ export const MyComposition = () => {
         height={1920}
       />
       <Composition
-          id="Video31"
+      id="Video31"
         component={Video31}
         durationInFrames={1800}
         fps={30}
         width={1080}
         height={1920}
-        />
+    />
       <Composition
         id="Video29"
         component={Video29}
