@@ -19,8 +19,10 @@
 // Palet komplementer KONSISTEN: teal/biru malam dingin lawan kuning
 // hangat lampu jalan. Aksen merah: lampu rem + angka 7.
 // Motif yang diulang: SPION MOTOR (S7) + UANG 1987 (S11, S13).
-// Teks karaoke Poppins ExtraBold putih outline hitam tebal, 46px,
-// maxWidth 920, bottom 430 (spesifikasi Lustig v3 / Peshtigo / Wojtek).
+// Teks karaoke Poppins ExtraBold putih outline hitam tebal, 96-100px
+// (5-7% tinggi frame, ala Lorong Sebelas), maks 2 baris, kata kunci
+// kuning, bottom 150 (di bawah kaki karakter supaya tidak menutupi
+// badan). Vignette permanen + blur latar (bokeh) di close-up S5/S8/S13.
 // TOTAL_FRAMES = 1800. world3d.tsx dunia gang malam + rumah kosong.
 import React, { useId } from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
@@ -285,6 +287,9 @@ const BeanHead: React.FC<{
     pose === "point" ? [311, 166] : pose === "wave" ? [306, 140] : pose === "stop" ? [304, 120] : pose === "worried" ? [275, 322] : [253, 336];
 
   const bodyFill = kind === "joko" ? JACKET_GREEN : "#d8d2c2";
+  // Lengan TEBAL ala Lorong Sebelas (dulu garis tipis 8px + tangan
+  // bola r9, kebaca stickman): lengan = tabung berisi warna baju.
+  const armFill = kind === "penumpang" ? "#d8d2c2" : JACKET_GREEN;
   const skinFill = kind === "penumpang" ? "#e8e8e0" : SKIN;
 
   return (
@@ -306,16 +311,17 @@ const BeanHead: React.FC<{
           </clipPath>
         </defs>
 
-        {/* kaki: celana gelap + sepatu */}
+        {/* kaki: celana gelap TEBAL (dulu garis tipis 10-14px, kebaca
+            stickman) + sepatu lebih besar */}
         <g transform={`translate(0 ${-liftL})`}>
-          <line x1={160} y1={378} x2={157} y2={490} stroke={TROUSER_DARK} strokeWidth={14} strokeLinecap="round" />
-          <line x1={160} y1={378} x2={157} y2={490} stroke={TROUSER} strokeWidth={10} strokeLinecap="round" />
-          <rect x={138} y={484} width={40} height={18} rx={7} fill={BOOT} stroke={INK} strokeWidth={3.5} />
+          <line x1={160} y1={378} x2={157} y2={490} stroke={TROUSER_DARK} strokeWidth={26} strokeLinecap="round" />
+          <line x1={160} y1={378} x2={157} y2={490} stroke={TROUSER} strokeWidth={18} strokeLinecap="round" />
+          <rect x={136} y={482} width={46} height={20} rx={8} fill={BOOT} stroke={INK} strokeWidth={3.5} />
         </g>
         <g transform={`translate(0 ${-liftR})`}>
-          <line x1={200} y1={378} x2={203} y2={490} stroke={TROUSER_DARK} strokeWidth={14} strokeLinecap="round" />
-          <line x1={200} y1={378} x2={203} y2={490} stroke={TROUSER} strokeWidth={10} strokeLinecap="round" />
-          <rect x={184} y={484} width={40} height={18} rx={7} fill={BOOT} stroke={INK} strokeWidth={3.5} />
+          <line x1={200} y1={378} x2={203} y2={490} stroke={TROUSER_DARK} strokeWidth={26} strokeLinecap="round" />
+          <line x1={200} y1={378} x2={203} y2={490} stroke={TROUSER} strokeWidth={18} strokeLinecap="round" />
+          <rect x={182} y={482} width={46} height={20} rx={8} fill={BOOT} stroke={INK} strokeWidth={3.5} />
         </g>
 
         {/* badan kapsul, outline plum */}
@@ -381,17 +387,28 @@ const BeanHead: React.FC<{
         {/* wajah */}
         {brows()}
         {eyes()}
+        {/* pipi merona ala Lorong Sebelas (Joko saja; penumpang tetap
+            pipi pucat dingin dari PenumpangFace) */}
+        {kind === "joko" && (
+          <>
+            <ellipse cx={128} cy={146} rx={15} ry={9} fill="#f2a0a0" opacity={0.75} />
+            <ellipse cx={232} cy={146} rx={15} ry={9} fill="#f2a0a0" opacity={0.75} />
+          </>
+        )}
         {mouth()}
 
         {/* lengan digambar SETELAH kepala supaya tangan terangkat
-            terlihat di depan wajah. Tangan berkulit, bukan titik hitam. */}
+            terlihat di depan wajah. Lengan TEBAL (outline 30 + isi 22),
+            tangan r17 berkulit, bukan titik kecil. */}
         <g transform={`translate(0 ${-armLiftL})`}>
-          <path d={armLPath} fill="none" stroke={INK} strokeWidth={8} strokeLinecap="round" />
-          <circle cx={armLHand[0]} cy={armLHand[1]} r={9} fill={skinFill} stroke={INK} strokeWidth={3} />
+          <path d={armLPath} fill="none" stroke={INK} strokeWidth={30} strokeLinecap="round" />
+          <path d={armLPath} fill="none" stroke={armFill} strokeWidth={22} strokeLinecap="round" />
+          <circle cx={armLHand[0]} cy={armLHand[1]} r={17} fill={skinFill} stroke={INK} strokeWidth={4} />
         </g>
         <g transform={`translate(0 ${-armLiftR + waveY})`}>
-          <path d={armRPath} fill="none" stroke={INK} strokeWidth={8} strokeLinecap="round" />
-          <circle cx={armRHand[0]} cy={armRHand[1] + waveY} r={9} fill={skinFill} stroke={INK} strokeWidth={3} />
+          <path d={armRPath} fill="none" stroke={INK} strokeWidth={30} strokeLinecap="round" />
+          <path d={armRPath} fill="none" stroke={armFill} strokeWidth={22} strokeLinecap="round" />
+          <circle cx={armRHand[0]} cy={armRHand[1] + waveY} r={17} fill={skinFill} stroke={INK} strokeWidth={4} />
         </g>
       </svg>
     </div>
@@ -416,23 +433,66 @@ const ContactShadow: React.FC<{ x: number; y: number; scale?: number; foot?: num
   );
 };
 
-/** Karaoke text: satu frasa, Poppins ExtraBold, putih outline hitam tebal,
- *  satu baris, bawah-tengah (bottom 430, zona aman TikTok). */
-const fitFontSize = (phrase: string): number => {
-  const est = phrase.length * 0.68;
-  return Math.max(30, Math.min(46, Math.floor(920 / est)));
+/** Karaoke text ala Lorong Sebelas: huruf BESAR 96-100px (5-7% tinggi
+ *  frame 1920), sans-serif tebal membulat, putih outline hitam TEBAL,
+ *  kata kunci kuning, 2-5 kata per baris, maks 2 baris, rata tengah di
+ *  sepertiga bawah (bottom 150, di bawah kaki karakter supaya tidak
+ *  menutupi badan). Dulu 30-46px satu baris nowrap, kekecilan dan
+ *  meluber. Font mengecil sampai 64px hanya bila frasa butuh 3 baris. */
+const karaokeLayout = (phrase: string): { fontSize: number; lines: string[] } => {
+  const words = phrase.split(" ");
+  for (let fs = 100; fs >= 64; fs -= 4) {
+    const maxChars = Math.floor(980 / (fs * 0.55));
+    const lines: string[] = [];
+    let cur = "";
+    for (const w of words) {
+      const next = cur ? `${cur} ${w}` : w;
+      if (next.length <= maxChars) cur = next;
+      else {
+        lines.push(cur);
+        cur = w;
+      }
+    }
+    if (cur) lines.push(cur);
+    if (lines.length <= 2) return { fontSize: fs, lines };
+  }
+  return { fontSize: 64, lines: [phrase] };
 };
 
 const OUTLINE =
   "0 3px 0 #000000, 3px 0 0 #000000, -3px 0 0 #000000, 0 -3px 0 #000000, 2px 2px 0 #000000, -2px 2px 0 #000000, 2px -2px 0 #000000, -2px -2px 0 #000000, 0 6px 12px rgba(0,0,0,0.55)";
 
-const KaraokeText: React.FC<{ phrase: string }> = ({ phrase }) => (
-  <div style={{ position: "absolute", left: 0, right: 0, bottom: 430, display: "flex", justifyContent: "center", paddingLeft: 30, paddingRight: 30, textAlign: "center" }}>
-    <div style={{ fontFamily: "Poppins, 'Poppins ExtraBold', Arial, sans-serif", fontWeight: 800, fontSize: fitFontSize(phrase), lineHeight: 1.05, color: "#ffffff", textShadow: OUTLINE, whiteSpace: "nowrap" }}>
-      {phrase}
+const OUTLINE_BIG =
+  "0 5px 0 #000000, 5px 0 0 #000000, -5px 0 0 #000000, 0 -5px 0 #000000, 3px 3px 0 #000000, -3px 3px 0 #000000, 3px -3px 0 #000000, -3px -3px 0 #000000, 0 8px 16px rgba(0,0,0,0.6)";
+
+const KaraokeText: React.FC<{ phrase: string; highlight?: string }> = ({ phrase, highlight }) => {
+  const { fontSize, lines } = karaokeLayout(phrase);
+  const renderLine = (line: string, li: number) => {
+    if (!highlight || !line.includes(highlight)) {
+      return <span key={li}>{line}</span>;
+    }
+    const parts = line.split(highlight);
+    return (
+      <span key={li}>
+        {parts.map((p, i) => (
+          <React.Fragment key={i}>
+            {p}
+            {i < parts.length - 1 && <span style={{ color: "#ffd94a" }}>{highlight}</span>}
+          </React.Fragment>
+        ))}
+      </span>
+    );
+  };
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 150, display: "flex", flexDirection: "column", alignItems: "center", paddingLeft: 30, paddingRight: 30, textAlign: "center", zIndex: 6 }}>
+      {lines.map((line, li) => (
+        <div key={li} style={{ fontFamily: "Poppins, 'Poppins ExtraBold', Arial, sans-serif", fontWeight: 800, fontSize, lineHeight: 1.12, color: "#ffffff", textShadow: OUTLINE_BIG, whiteSpace: "nowrap" }}>
+          {renderLine(line, li)}
+        </div>
+      ))}
     </div>
-  </div>
-);
+  );
+};
 
 /** Label tahun + tempat (wajib sejak video 5): tampil di awal tiap beat. */
 const DateLabel: React.FC<{ text: string }> = ({ text }) => (
@@ -505,6 +565,12 @@ const BottomFill: React.FC<{ kind?: "asphalt" | "dust"; y?: number }> = ({ kind 
       </svg>
     )}
   </div>
+);
+
+/** Vignette PERMANEN ala Lorong Sebelas: tepi frame gelap lembut di
+ *  SEMUA shot (dulu hanya detak jantung di S8/S13). */
+const Vignette: React.FC = () => (
+  <div style={{ position: "absolute", inset: -40, background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(5,5,12,0.38) 100%)", zIndex: 4, pointerEvents: "none" }} />
 );
 
 /** Detak jantung visual: vignette mengencang seirama detak. */
@@ -776,20 +842,18 @@ const PenumpangFace: React.FC<{ x: number; y: number; scale?: number; local?: nu
 };
 
 /** Spion besar (S7): kaca memantulkan JOK BELAKANG KOSONG.
- *  Siluet motor + jok kosong di kaca, latar jalan + kabut di kaca,
- *  semua di-clip ke kaca supaya tidak bocor. */
+ *  DIBANGUN ULANG v2: dulu MirrorShot menutup seluruh frame dengan
+ *  latar #0a0e1a + lingkaran gelap + strip jalan mengambang, separuh
+ *  frame void kosong. Sekarang transparan: dunia 3D gang malam
+ *  (jalan, dinding, lampu, bulan) tembus di belakang kaca, hanya
+ *  spion + BottomFill yang digambar di depan. Pantulan di kaca dibuat
+ *  lebih terang: jok kosong jelas, lampu rem menyala, pantulan lampu
+ *  jalan kuning di sudut kaca, garis jalan terang. */
 const MirrorShot: React.FC<{ local: number }> = ({ local }) => {
   const shake = Math.sin(local * 0.35) * 1.5;
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, background: "#0a0e1a" }} />
-      <div style={{ position: "absolute", left: -60, top: 880, width: 260, height: 340, borderRadius: "50%", background: "#0a0e1a", zIndex: 1 }} />
-      <div style={{ position: "absolute", right: -60, top: 900, width: 240, height: 320, borderRadius: "50%", background: "#0a0e1a", zIndex: 1 }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 960, height: 130, background: "radial-gradient(ellipse at center, rgba(168,184,208,0.13) 0%, rgba(168,184,208,0) 70%)", zIndex: 2 }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1240, height: 130, background: "#3a2e20", zIndex: 1 }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 58, height: 10, background: "repeating-linear-gradient(90deg, #d8d2c2 0 60px, transparent 60px 140px)" }} />
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 430, width: 900, height: 640, transform: `rotate(${shake}deg)`, transformOrigin: "50% 50%", zIndex: 3, marginLeft: 90 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 480, width: 900, height: 640, transform: `rotate(${shake}deg)`, transformOrigin: "50% 50%", zIndex: 3, marginLeft: 90 }}>
         <svg width={800} height={560} viewBox="0 0 800 560">
           <defs>
             <clipPath id="mirrorGlass33">
@@ -800,29 +864,26 @@ const MirrorShot: React.FC<{ local: number }> = ({ local }) => {
           <ellipse cx={400} cy={260} rx={330} ry={210} fill="#c9c9c9" stroke={INK} strokeWidth={8} />
           <ellipse cx={400} cy={260} rx={300} ry={185} fill="#1a2438" stroke={INK} strokeWidth={4} />
           <g clipPath="url(#mirrorGlass33)">
-            {/* pantulan: jalan + kabut di kaca */}
-            <ellipse cx={400} cy={410} rx={280} ry={42} fill="#2a3048" opacity={0.9} />
-            <ellipse cx={300} cy={385} rx={90} ry={18} fill="#a8b8d0" opacity={0.14} />
-            <ellipse cx={520} cy={375} rx={70} ry={14} fill="#a8b8d0" opacity={0.1} />
+            {/* pantulan: langit malam + jalan + kabut di kaca, LEBIH TERANG */}
+            <ellipse cx={400} cy={410} rx={280} ry={42} fill="#3a4258" opacity={0.95} />
+            <ellipse cx={300} cy={385} rx={90} ry={18} fill="#a8b8d0" opacity={0.22} />
+            <ellipse cx={520} cy={375} rx={70} ry={14} fill="#a8b8d0" opacity={0.16} />
+            {/* pantulan lampu jalan kuning di sudut kiri atas kaca */}
+            <ellipse cx={180} cy={130} rx={70} ry={46} fill="#f2a93b" opacity={0.35} />
+            <circle cx={180} cy={130} r={18} fill="#ffd94a" opacity={0.85} />
             {/* jok belakang KOSONG dari belakang: jok lebar + sandaran
-                tegak + lampu rem + lengkung roda belakang, tidak ada orang */}
-            <path d="M250,300 L550,300 L560,340 L240,340 Z" fill="#14141a" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-            <path d="M270,300 L300,240 L500,240 L530,300 Z" fill="#1e1e22" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-            <path d="M300,240 Q400,210 500,240" fill="none" stroke="#2a2a26" strokeWidth={10} strokeLinecap="round" />
-            <ellipse cx={400} cy={360} rx={20} ry={10} fill="#c23a12" stroke={INK} strokeWidth={3} />
+                tegak + lampu rem MENYALA + lengkung roda belakang,
+                tidak ada orang. Siluet lebih terang supaya kebaca. */}
+            <path d="M250,300 L550,300 L560,340 L240,340 Z" fill="#2e2e34" stroke="#8a8f96" strokeWidth={4} strokeLinejoin="round" />
+            <path d="M270,300 L300,240 L500,240 L530,300 Z" fill="#3a3a40" stroke="#8a8f96" strokeWidth={3} strokeLinejoin="round" />
+            <path d="M300,240 Q400,210 500,240" fill="none" stroke="#565c68" strokeWidth={10} strokeLinecap="round" />
+            <ellipse cx={400} cy={360} rx={22} ry={11} fill="#e4572e" stroke={INK} strokeWidth={3} />
+            <ellipse cx={400} cy={360} rx={34} ry={18} fill="#e4572e" opacity={0.25} />
             <path d="M280,380 Q400,340 520,380" fill="none" stroke="#14141a" strokeWidth={16} strokeLinecap="round" />
-            {/* garis putus jalan di kaca */}
-            <line x1={200} y1={430} x2={600} y2={430} stroke="#d8d2c2" strokeWidth={6} strokeDasharray="40 30" opacity={0.7} />
+            {/* garis putus jalan di kaca, lebih terang */}
+            <line x1={200} y1={430} x2={600} y2={430} stroke="#e8e2d2" strokeWidth={7} strokeDasharray="40 30" opacity={0.85} />
           </g>
           <path d="M140,150 L260,110" stroke="#ffffff" strokeWidth={8} strokeLinecap="round" opacity={0.5} />
-        </svg>
-      </div>
-      <div style={{ position: "absolute", left: 340, top: 1290, zIndex: 3 }}>
-        <svg width={400} height={110} viewBox="0 0 400 110">
-          <line x1={10} y1={55} x2={390} y2={55} stroke={INK} strokeWidth={20} strokeLinecap="round" />
-          <line x1={10} y1={55} x2={390} y2={55} stroke="#3a3a34" strokeWidth={12} strokeLinecap="round" />
-          <circle cx={200} cy={55} r={34} fill={SKIN} stroke={INK} strokeWidth={6} />
-          <circle cx={200} cy={55} r={34} fill="none" stroke="#e8eaf2" strokeWidth={2} opacity={0.5} />
         </svg>
       </div>
       <BottomFill y={1500} />
@@ -839,27 +900,28 @@ const ColdHand: React.FC<{ x: number; y: number; local: number; scale?: number }
   const chill = Math.sin(local * 0.12) * 3;
   return (
     <div style={{ position: "absolute", left: x, top: y + chill, opacity: enter, zIndex: 5, pointerEvents: "none", transform: `scale(${scale})`, transformOrigin: "top left" }}>
-      <svg width={260} height={300} viewBox="0 0 260 300">
-        {/* pergelangan + lengan bawah datang dari belakang leher (kanan atas):
-            penanda utama ini tangan, bukan laba-laba */}
-        <path d="M196,-8 L248,4 L196,84 L152,66 Z" fill="#e8e8e0" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-        {/* telapak PIPIH miring menempel di atas bahu, bukan bundar */}
-        <ellipse cx={122} cy={92} rx={66} ry={36} fill="#e8e8e0" stroke={INK} strokeWidth={5} transform="rotate(-10 122 92)" />
-        {/* ibu jari pendek di sisi leher (kiri), melengkung ke dalam */}
-        <path d="M62,96 Q38,118 36,146" fill="none" stroke={INK} strokeWidth={15} strokeLinecap="round" />
-        <path d="M62,96 Q38,118 36,146" fill="none" stroke="#e8e8e0" strokeWidth={9} strokeLinecap="round" />
-        {/* 4 jari PENDEK, panjang beda jelas, kipas menyebar dan melengkung
-            ke kiri melewati bahu (tengah terpanjang, kelingking terpendek) */}
+      <svg width={300} height={320} viewBox="0 0 300 320">
+        {/* pergelangan + lengan bawah datang dari belakang leher (kanan
+            atas), LEBAR dan MENEMPEL ke telapak tanpa celah: ini tangan,
+            bukan laba-laba (bug still v2fix: lengan lama tipis terpisah) */}
+        <path d="M200,-10 L296,12 L262,128 L182,108 Z" fill="#e8e8e0" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+        {/* telapak BESAR miring menempel di atas bahu */}
+        <ellipse cx={140} cy={122} rx={78} ry={46} fill="#e8e8e0" stroke={INK} strokeWidth={5} transform="rotate(-12 140 122)" />
+        {/* ibu jari TEBAL di sisi kiri, melengkung ke dalam */}
+        <path d="M72,118 Q44,142 42,174" fill="none" stroke={INK} strokeWidth={23} strokeLinecap="round" />
+        <path d="M72,118 Q44,142 42,174" fill="none" stroke="#e8e8e0" strokeWidth={15} strokeLinecap="round" />
+        {/* 4 jari TEBAL dan PENDEK, mencengkeram ke bawah melewati bahu,
+            jarak rapat (bukan kipas lebar), ujung melengkung ke dalam */}
         {[
-          { fx: 82, dx: -26, len: 168, w: 11 },
-          { fx: 108, dx: -18, len: 182, w: 12 },
-          { fx: 134, dx: -8, len: 166, w: 11 },
-          { fx: 158, dx: 2, len: 142, w: 9 },
+          { fx: 96, dx: -14, len: 200, w: 17 },
+          { fx: 122, dx: -8, len: 214, w: 18 },
+          { fx: 148, dx: 0, len: 204, w: 17 },
+          { fx: 172, dx: 6, len: 184, w: 15 },
         ].map((f, i) => {
-          const d = `M ${f.fx} ${120} Q ${f.fx - 4} ${152} ${f.fx + f.dx} ${f.len}`;
+          const d = `M ${f.fx} ${152} Q ${f.fx - 2} ${180} ${f.fx + f.dx} ${f.len}`;
           return (
             <g key={i}>
-              <path d={d} fill="none" stroke={INK} strokeWidth={f.w + 6} strokeLinecap="round" />
+              <path d={d} fill="none" stroke={INK} strokeWidth={f.w + 7} strokeLinecap="round" />
               <path d={d} fill="none" stroke="#e8e8e0" strokeWidth={f.w} strokeLinecap="round" />
             </g>
           );
@@ -941,8 +1003,8 @@ const Scene3: React.FC<{ local: number }> = ({ local }) => (
   // terangkat melambai (pose wave). Lampu berkedip dari 3D di atasnya.
   <AbsoluteFill>
     <BottomFill y={1560} />
-    <ContactShadow x={360} y={780} scale={1.7} />
-    <BeanHead x={360} y={780} scale={1.7} kind="penumpang" pose="wave" expr="sad" local={local} />
+    <ContactShadow x={360} y={640} scale={1.7} />
+    <BeanHead x={360} y={640} scale={1.7} kind="penumpang" pose="wave" expr="sad" local={local} />
   </AbsoluteFill>
 );
 
@@ -951,8 +1013,8 @@ const Scene4: React.FC<{ local: number }> = ({ local }) => (
   // bukan tangan melayang. Dulu WavingHand saja, lengan tanpa badan.
   <AbsoluteFill>
     <BottomFill y={1560} />
-    <ContactShadow x={300} y={650} scale={2.0} />
-    <BeanHead x={300} y={650} scale={2.0} kind="penumpang" pose="wave" expr="sad" local={local} />
+    <ContactShadow x={300} y={500} scale={2.0} />
+    <BeanHead x={300} y={500} scale={2.0} kind="penumpang" pose="wave" expr="sad" local={local} />
   </AbsoluteFill>
 );
 
@@ -1075,13 +1137,40 @@ const Scene12: React.FC<{ local: number }> = ({ local }) => (
 
 const Scene13: React.FC<{ local: number }> = ({ local }) => (
   // Close-up tangan Joko memegang uang 1987 + wajahnya shock di atas.
-  // Uang besar di bawah, JokoProfile kecil di atas kanan.
+  // Uang besar di bawah, JokoProfile kecil di atas kanan. Tangan memegang
+  // dari bawah, jari menutupi tepi bawah uang (uang tidak melayang).
   <AbsoluteFill>
     <BottomFill kind="dust" y={1500} />
     <JokoProfile x={430} y={340} scale={0.8} local={local} expr="shock" />
     <Money1987 x={300} y={1150} scale={1.2} rotate={-6} />
+    <HoldingHand x={430} y={1330} />
     <HeartbeatVignette local={local} period={18} />
   </AbsoluteFill>
+);
+
+/** Tangan Joko memegang uang dari bawah (S13): lengan hijau, telapak
+ *  kulit, 4 jari TEBAL menekuk ke atas menutupi tepi bawah uang. */
+const HoldingHand: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+  <div style={{ position: "absolute", left: x, top: y, zIndex: 5, pointerEvents: "none" }}>
+    <svg width={260} height={230} viewBox="0 0 260 230">
+      {/* lengan bawah hijau dari bawah frame */}
+      <path d="M112,230 L112,150 C112,128 104,118 98,106" fill="none" stroke={INK} strokeWidth={58} strokeLinecap="round" />
+      <path d="M112,230 L112,150 C112,128 104,118 98,106" fill="none" stroke={JACKET_GREEN} strokeWidth={46} strokeLinecap="round" />
+      {/* telapak */}
+      <ellipse cx={94} cy={94} rx={48} ry={34} fill={SKIN} stroke={INK} strokeWidth={5} transform="rotate(-8 94 94)" />
+      {/* 4 jari TEBAL menekuk ke atas menutupi tepi bawah uang */}
+      {[0, 1, 2, 3].map((f) => {
+        const fx = 58 + f * 23;
+        const d = `M ${fx} ${74} Q ${fx - 2} ${42} ${fx - 7} ${16}`;
+        return (
+          <g key={f}>
+            <path d={d} fill="none" stroke={INK} strokeWidth={20} strokeLinecap="round" />
+            <path d={d} fill="none" stroke={SKIN} strokeWidth={13} strokeLinecap="round" />
+          </g>
+        );
+      })}
+    </svg>
+  </div>
 );
 
 const Scene14: React.FC<{ local: number }> = ({ local }) => (
@@ -1158,17 +1247,23 @@ export const Video33: React.FC = () => {
   const phrase = KARAOKE.find((p) => frame >= p.startFrame && frame <= p.endFrame);
   const bw = BEAT_WORDS[scene];
   const showBeatWord = !!bw && local >= bw.at && local < bw.at + bw.dur;
+  // Close-up (S5 wajah penumpang, S8 profil Joko, S13 uang + wajah):
+  // latar 3D diburamkan (bokeh) supaya tokoh menonjol, ala Lorong Sebelas.
+  const isCloseUp = scene === 4 || scene === 7 || scene === 12;
 
   const Current = SCENES[scene];
   return (
     <AbsoluteFill style={{ background: "#0e1424" }}>
       <div style={{ position: "absolute", inset: 0, transform: `scale(${zoom})`, transformOrigin: "50% 55%" }}>
-        <World3D scene={scene} local={local} />
+        <div style={{ position: "absolute", inset: 0, filter: isCloseUp ? "blur(7px) brightness(0.88) saturate(1.15)" : undefined }}>
+          <World3D scene={scene} local={local} />
+        </div>
         <Current local={local} />
       </div>
+      <Vignette />
       {showLabel && label && <DateLabel text={label} />}
       {showBeatWord && bw && <BeatWord word={bw.word} local={local - bw.at} fontSize={bw.fontSize} top={bw.top} left={bw.left} />}
-      {phrase && <KaraokeText phrase={phrase.phrase} />}
+      {phrase && <KaraokeText phrase={phrase.phrase} highlight={phrase.highlight} />}
     </AbsoluteFill>
   );
 };

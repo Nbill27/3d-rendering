@@ -197,7 +197,7 @@ const Sky: React.FC<{ cfg: Cfg; local: number }> = ({ cfg }) => (
 const Stars: React.FC = () => {
   const pts: [number, number, number, number][] = [];
   const r = rng(99);
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 80; i++) {
     pts.push([-20 + r() * 40, 6 + r() * 12, -30 - r() * 18, 0.05 + r() * 0.09]);
   }
   return (
@@ -260,8 +260,10 @@ const AlleyWall: React.FC<{ x: number; z: number; w?: number; h?: number; winLit
   <group position={[x, 0, z]}>
     <B p={[0, h / 2, 0]} s={[w, h, 0.5]} c={WALL} map={wallTex()} />
     <B p={[0, h + 0.15, 0]} s={[w + 0.4, 0.3, 0.7]} c={WOOD_DARK} />
-    {/* jendela kecil: gelap, atau menyala redup kalau winLit */}
-    <B p={[-w / 4, 2.4, 0.28]} s={[1.1, 1.3, 0.08]} c={winLit ? "#f2a93b" : "#10141f"} />
+    {/* jendela kecil: gelap, atau menyala hangat kalau winLit, lengkap
+        dengan glow kuning di sekelilingnya (bokeh hangat di close-up) */}
+    <B p={[-w / 4, 2.4, 0.28]} s={[1.1, 1.3, 0.08]} c={winLit ? "#ffd94a" : "#10141f"} />
+    {winLit && <B p={[-w / 4, 2.4, 0.32]} s={[3.0, 2.9, 0.02]} c="#f2a93b" op={0.18} />}
     <B p={[-w / 4, 2.4, 0.32]} s={[0.1, 1.3, 0.05]} c={WOOD_DARK} />
     <B p={[-w / 4, 2.4, 0.32]} s={[1.1, 0.1, 0.05]} c={WOOD_DARK} />
     <B p={[w / 4, 2.4, 0.28]} s={[1.1, 1.3, 0.08]} c="#10141f" />
@@ -269,6 +271,19 @@ const AlleyWall: React.FC<{ x: number; z: number; w?: number; h?: number; winLit
     <B p={[w / 4, 2.4, 0.32]} s={[1.1, 0.1, 0.05]} c={WOOD_DARK} />
   </group>
 );
+
+/** Glow lampu radial (tekstur kanvas, seperti moonGlowTex): pusat kuning
+ *  hangat yang memudar ke transparan. Dipakai lampu jalan supaya
+ *  glow-nya lembut, bukan cakram cokelat berlumpur (bug still v2fix). */
+const lampGlowTex = () =>
+  canvasTex("lampglow33", 128, 128, (g) => {
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, "rgba(255,214,100,0.6)");
+    gr.addColorStop(0.4, "rgba(242,169,59,0.25)");
+    gr.addColorStop(1, "rgba(242,169,59,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+  });
 
 /** Tiang lampu jalan + lampu berkedip (fl = 0..1, berkedip kasar). */
 const StreetLamp3D: React.FC<{ x: number; z: number; local: number; s?: number }> = ({ x, z, local, s = 1 }) => {
@@ -278,9 +293,13 @@ const StreetLamp3D: React.FC<{ x: number; z: number; local: number; s?: number }
       <Cyl p={[0, 2.2, 0]} s={[0.12, 0.16, 4.4, 0]} c="#1a1a18" seg={8} />
       <B p={[0.5, 4.4, 0]} s={[1.1, 0.12, 0.12]} c="#1a1a18" />
       <Cone p={[1.0, 4.2, 0]} s={[0.4, 0.18, 0]} c="#2a2a26" seg={10} />
-      <Sph p={[1.0, 4.0, 0]} s={[0.26 * fl + 0.08, 0.3 * fl + 0.08, 0.26 * fl + 0.08]} c="#ffd94a" />
-      <Sph p={[1.0, 4.0, 0]} s={[0.7, 0.7, 0.7]} c="#f2a93b" op={0.16 * fl} />
-      <B p={[1.0, 0.06, 0]} s={[2.4, 0.04, 1.6]} c={LAMP} op={0.2 * fl} />
+      <Sph p={[1.0, 4.0, 0]} s={[0.3 * fl + 0.1, 0.34 * fl + 0.1, 0.3 * fl + 0.1]} c="#ffd94a" />
+      {/* glow: bidang bertekstur radial (lembut, tepi memudar), bukan bola
+          Lambert yang jadi cakram cokelat berlumpur di render */}
+      <mesh position={[1.0, 4.0, 0.05]} material={new THREE.MeshBasicMaterial({ map: lampGlowTex(), transparent: true, fog: false, depthWrite: false, opacity: fl })}>
+        <planeGeometry args={[2.8, 2.8]} />
+      </mesh>
+      <B p={[1.0, 0.06, 0]} s={[3.6, 0.04, 2.4]} c={LAMP} op={0.32 * fl} />
     </group>
   );
 };
@@ -292,6 +311,58 @@ const DarkTree: React.FC<{ x: number; z: number; s?: number }> = ({ x, z, s = 1 
     <Sph p={[0, 4.6, 0]} s={[2.6, 1.8, 2.0]} c="#101a10" />
     <Sph p={[-1.8, 3.8, 0.5]} s={[1.6, 1.2, 1.4]} c="#141f12" />
     <Sph p={[1.8, 3.9, -0.4]} s={[1.5, 1.1, 1.3]} c="#0e160e" />
+  </group>
+);
+
+/** Rangkaian bohlam kuning hangat melintang di atas gang (aksen hangat
+ *  ala lapak pasar Lorong Sebelas; saat close-up diblur jadi bokeh).
+ *  Kabel melengkung ke bawah, 7 bohlam, satu-dua berkedip pelan. */
+const BulbString: React.FC<{ x?: number; y?: number; z?: number; w?: number; sag?: number; local: number }> = ({ x = 0, y = 5.4, z = -6, w = 11, sag = 0.9, local }) => {
+  const n = 7;
+  const pts: [number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    pts.push([x - w / 2 + t * w, y - Math.sin(t * Math.PI) * sag]);
+  }
+  return (
+    <group position={[0, 0, z]}>
+      {pts.slice(0, -1).map(([px, py], i) => {
+        const [qx, qy] = pts[i + 1];
+        const mx = (px + qx) / 2;
+        const my = (py + qy) / 2;
+        const len = Math.hypot(qx - px, qy - py);
+        const ang = Math.atan2(qy - py, qx - px);
+        return <B key={`seg${i}`} p={[mx, my, 0]} s={[len + 0.06, 0.05, 0.05]} c="#141410" r={[0, 0, ang]} />;
+      })}
+      {pts.map(([px, py], i) => {
+        const fl = Math.sin(local * 0.4 + i * 1.7) > -0.6 ? 1 : 0.35;
+        return (
+          <group key={`bulb${i}`}>
+            <Sph p={[px, py - 0.24, 0]} s={[0.13, 0.17, 0.13]} c="#ffd94a" />
+            <Sph p={[px, py - 0.24, 0]} s={[0.42, 0.42, 0.42]} c="#f2a93b" op={0.24 * fl} />
+          </group>
+        );
+      })}
+    </group>
+  );
+};
+
+/** Tanaman pot di depan dinding gang (prop tengah, isi frame). */
+const PotPlant: React.FC<{ x: number; z: number; s?: number }> = ({ x, z, s = 1 }) => (
+  <group position={[x, 0, z]} scale={[s, s, s]}>
+    <Cyl p={[0, 0.35, 0]} s={[0.45, 0.35, 0.7, 0]} c="#7a3a22" seg={10} />
+    <Sph p={[0, 1.0, 0]} s={[0.7, 0.55, 0.6]} c="#1e3a1e" />
+    <Sph p={[0.4, 0.8, 0.2]} s={[0.45, 0.35, 0.4]} c="#2a4a26" />
+    <Sph p={[-0.4, 0.85, -0.1]} s={[0.4, 0.32, 0.35]} c="#16241a" />
+  </group>
+);
+
+/** Tong sampah besi di tepi gang (prop tengah, isi frame). */
+const TrashBin: React.FC<{ x: number; z: number; s?: number }> = ({ x, z, s = 1 }) => (
+  <group position={[x, 0, z]} scale={[s, s, s]}>
+    <Cyl p={[0, 0.55, 0]} s={[0.5, 0.42, 1.1, 0]} c="#2a2a26" seg={12} />
+    <Cyl p={[0, 1.15, 0]} s={[0.54, 0.54, 0.12, 0]} c="#1e1e1c" seg={12} />
+    <B p={[0, 0.9, 0.48]} s={[0.3, 0.2, 0.04]} c="#4a3a28" />
   </group>
 );
 
@@ -339,7 +410,7 @@ const NIGHT: Omit<Cfg, "camPos" | "camLook"> = {
 };
 const NIGHT_DARK: Omit<Cfg, "camPos" | "camLook"> = {
   ...NIGHT, skyTop: "#0a0e1a", skyHor: "#1a2233", fog: "#10141f",
-  sunR: 1.4, sunColor: "#d8dce8", dirColor: "#b9c4dd", dirInt: 0.65, amb: 0.72,
+  sunR: 1.4, sunColor: "#d8dce8", dirColor: "#b9c4dd", dirInt: 0.8, amb: 0.82,
   fogNear: 20, fogFar: 65,
 };
 const NIGHT_WARM: Omit<Cfg, "camPos" | "camLook"> = {
@@ -392,6 +463,9 @@ const GangBase: React.FC<{ local: number; cfg: Cfg; lampX?: number }> = ({ local
     <AlleyWall x={-6.5} z={-8} w={9} h={4.5} winLit={false} />
     <AlleyWall x={5.5} z={-9} w={9} h={4.5} winLit />
     <StreetLamp3D x={lampX} z={-4} local={local} />
+    <BulbString z={-6} local={local} />
+    <PotPlant x={-4.2} z={-6.5} />
+    <TrashBin x={4.6} z={-6.5} />
     <DarkTree x={-6.8} z={-10} s={1.1} />
     <DarkTree x={7.2} z={-12} s={0.9} />
     <FogPuff x={-3} y={0.8} z={-6} local={local} s={1.2} phase={0} />
@@ -415,6 +489,9 @@ const Scene3World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => (
     <AlleyWall x={5.5} z={-9} w={9} h={4.5} winLit />
     {/* lampu TEPAT di atas perempuan (x=0): sorot kuning dari atas */}
     <StreetLamp3D x={0.4} z={-4.5} local={local} />
+    <BulbString z={-6} local={local} />
+    <PotPlant x={-4.2} z={-6.5} />
+    <TrashBin x={4.6} z={-6.5} />
     <DarkTree x={-6.8} z={-10} s={1.1} />
     <FogPuff x={-2} y={0.8} z={-5} local={local} s={1.1} phase={1} />
     <FogPuff x={2.5} y={0.9} z={-8} local={local} s={1.0} phase={3} />
@@ -427,15 +504,22 @@ const Scene4World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => (
     <RoadH />
     <AlleyWall x={0} z={-8} w={12} h={4.5} />
     <StreetLamp3D x={0.4} z={-4.5} local={local} />
+    <BulbString z={-6} local={local} />
+    <PotPlant x={-4.2} z={-6.5} />
+    <TrashBin x={4.6} z={-6.5} />
     <FogPuff x={0} y={0.8} z={-5} local={local} s={1.0} phase={0} />
   </group>
 );
 const Scene5World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => (
   <group>
     <Sky cfg={cfg} local={local} />
+    <Stars />
     <Ground cfg={cfg} />
-    <AlleyWall x={0} z={-8} w={12} h={4.5} />
+    <AlleyWall x={-6.5} z={-8} w={9} h={4.5} />
+    <AlleyWall x={5.5} z={-9} w={9} h={4.5} winLit />
     <StreetLamp3D x={0.4} z={-4.5} local={local} />
+    <BulbString z={-6} local={local} />
+    <PotPlant x={-4.2} z={-6.5} />
     <FogPuff x={-2} y={0.8} z={-5} local={local} s={1.2} phase={0} />
     <FogPuff x={2} y={0.9} z={-7} local={local} s={1.0} phase={2} />
   </group>
@@ -450,26 +534,45 @@ const Scene6World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => (
     <AlleyWall x={5.5} z={-9} w={9} h={4.5} winLit />
     <StreetLamp3D x={3.2} z={-4} local={local} />
     <StreetLamp3D x={-4.5} z={-7} local={local} />
+    <BulbString z={-6} local={local} />
+    <PotPlant x={-4.2} z={-6.5} />
+    <TrashBin x={4.6} z={-6.5} />
     <DarkTree x={-6.8} z={-10} s={1.1} />
     <FogPuff x={-3} y={0.8} z={-6} local={local} s={1.2} phase={0} />
   </group>
 );
 const Scene7World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => (
+  // DIBANGUN ULANG v2: dulu hanya 1 dinding + kabut, latar spion void.
+  // Sekarang gang malam penuh: 2 dinding (satu jendela menyala),
+  // lampu jalan, rangkaian bohlam, tanaman, pohon, kabut, bulan.
   <group>
     <Sky cfg={cfg} local={local} />
     <Stars />
     <Ground cfg={cfg} />
     <RoadH />
     <AlleyWall x={-6.5} z={-8} w={9} h={4.5} />
+    <AlleyWall x={5.5} z={-9} w={9} h={4.5} winLit />
+    <StreetLamp3D x={3.2} z={-4} local={local} />
+    <BulbString z={-6} local={local} />
+    <PotPlant x={-4.2} z={-6.5} />
+    <TrashBin x={4.6} z={-6.5} />
+    <DarkTree x={-6.8} z={-10} s={1.1} />
+    <DarkTree x={7.2} z={-12} s={0.9} />
     <FogPuff x={-2} y={0.8} z={-5} local={local} s={1.1} phase={1} />
+    <FogPuff x={2.5} y={0.9} z={-8} local={local} s={1.0} phase={3} />
   </group>
 );
 const Scene8World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => (
   <group>
     <Sky cfg={cfg} local={local} />
+    <Stars />
     <Ground cfg={cfg} />
     <RoadH />
-    <AlleyWall x={0} z={-8} w={12} h={4.5} />
+    <AlleyWall x={-6.5} z={-8} w={9} h={4.5} />
+    <AlleyWall x={5.5} z={-9} w={9} h={4.5} winLit />
+    <StreetLamp3D x={3.2} z={-4} local={local} />
+    <BulbString z={-6} local={local} />
+    <PotPlant x={-4.2} z={-6.5} />
     <FogPuff x={-2} y={0.8} z={-5} local={local} s={1.2} phase={0} />
   </group>
 );
@@ -482,6 +585,10 @@ const Scene9World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => (
     <DarkTree x={-6.5} z={-10} s={1.2} />
     <DarkTree x={6.8} z={-11} s={1.0} />
     <RoadH />
+    {/* lampu jalan hangat di depan rumah gelap (kontras dingin-hangat) */}
+    <StreetLamp3D x={-4.5} z={-4} local={local} />
+    <BulbString z={-6} local={local} />
+    <PotPlant x={4.6} z={-6.5} />
     <FogPuff x={-3} y={0.7} z={-5} local={local} s={1.1} phase={0} />
     <FogPuff x={3} y={0.8} z={-8} local={local} s={1.0} phase={2} />
   </group>
@@ -492,6 +599,8 @@ const Scene10World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => 
     <Ground cfg={cfg} />
     <EmptyHouse x={0} z={-8} local={local} s={1.05} />
     <RoadH />
+    <StreetLamp3D x={-4.5} z={-4} local={local} />
+    <BulbString z={-6} local={local} />
     <FogPuff x={0} y={0.7} z={-5} local={local} s={1.0} phase={1} />
   </group>
 );
@@ -501,6 +610,8 @@ const Scene11World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => 
     <Ground cfg={cfg} />
     <EmptyHouse x={0} z={-8} local={local} s={1.05} />
     <RoadH />
+    <StreetLamp3D x={-4.5} z={-4} local={local} />
+    <BulbString z={-6} local={local} />
     <FogPuff x={-2} y={0.7} z={-5} local={local} s={0.9} phase={0} />
   </group>
 );
@@ -512,6 +623,9 @@ const Scene12World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => 
     <EmptyHouse x={0} z={-8} local={local} s={1.05} />
     <DarkTree x={-6.5} z={-10} s={1.2} />
     <RoadH />
+    <StreetLamp3D x={-4.5} z={-4} local={local} />
+    <BulbString z={-6} local={local} />
+    <PotPlant x={4.6} z={-6.5} />
     <FogPuff x={3} y={0.7} z={-5} local={local} s={1.0} phase={2} />
   </group>
 );
@@ -521,6 +635,8 @@ const Scene13World: React.FC<{ local: number; cfg: Cfg }> = ({ local, cfg }) => 
     <Ground cfg={cfg} />
     <EmptyHouse x={0} z={-8} local={local} s={1.05} />
     <RoadH />
+    <StreetLamp3D x={-4.5} z={-4} local={local} />
+    <BulbString z={-6} local={local} />
     <FogPuff x={0} y={0.7} z={-5} local={local} s={0.9} phase={0} />
   </group>
 );
