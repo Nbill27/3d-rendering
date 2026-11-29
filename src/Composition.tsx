@@ -286,7 +286,7 @@ export const MyComposition = () => {
       <Composition
         id="DiBalikLayarWprocket"
         component={Video26Wprocket}
-        durationInFrames={2280}
+        durationInFrames={2040}
         fps={30}
         width={1080}
         height={1920}
