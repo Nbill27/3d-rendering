@@ -12,7 +12,7 @@ export type Caption = { start: number; end: number; text: string };
 export const CAPTIONS: Caption[] = [
   { start: 0.86, end: 4.93, text: "Three men were thrown out of a window. It started a war that lasted thirty years." },
   { start: 6.17, end: 12.39, text: "May 1618. Prague. The Protestant lords of Bohemia were done being ruled by Catholic Vienna." },
-  { start: 13.57, end: 19.11, text: "They stormed Prague Castle and dragged two royal regents to the window: Jaroslav Martinice and Vilem Slavata." },
+  { start: 12.91, end: 19.9, text: "They stormed Prague Castle and dragged two royal regents to the window: Jaroslav Martinice and Vilem Slavata." },
   { start: 20.2, end: 25.66, text: "Then they threw them out. Twenty-one metres down. And their secretary, Philip Fabricius, went after them." },
   { start: 26.64, end: 28.86, text: "All three should have died. All three survived." },
   { start: 30.07, end: 34.05, text: "The Catholics said angels caught them. The Protestants said they landed in a dung heap." },
