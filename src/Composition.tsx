@@ -32,6 +32,7 @@ import { Video23Vcenter } from "./videos/v23-vcenter/Video23Vcenter";
 import { Video25 } from "./videos/v25/Video25";
 import { Video26Wprocket } from "./videos/v26-wprocket/Video26Wprocket";
 import { Video26 } from "./videos/v26/Video26";
+import { Video27Realvnc } from "./videos/v27-realvnc/Video27Realvnc";
 
 export const MyComposition = () => {
   return (
@@ -292,6 +293,14 @@ export const MyComposition = () => {
         width={1080}
         height={1920}
       />
+      <Composition
+        id="DiBalikLayarRealvnc"
+        component={Video27Realvnc}
+        durationInFrames={2040}
+        fps={30}
+        width={1080}
+        height={1920}
+    />
       <Composition
         id="Video26"
         component={Video26}
