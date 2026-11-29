@@ -1,6 +1,6 @@
 // "DiBalikLayarVcenter": format "Di Balik Layar" EP 02.
 // Topik: CVE-2026-123890, auth bypass di VMware Directory Service (vmdird).
-// 5 slide, 60 detik, 1800 frame @30fps, 1080x1920.
+// 5 slide, 76 detik, 2280 frame @30fps, 1080x1920. (v3: VO dipelankan, naskah 138 kata dipertahankan, durasi 76 dtk)
 // Palet: sama seperti EP 01 (Devnoobie). Latar cokelat-hitam #1B140D,
 // panel #251C12, oranye #EF7D1A, amber #F2A93B, merah #E5484D,
 // hijau mint #35C48D, teks putih hangat #F7F2E9, sekunder #AB9E8A.
@@ -71,17 +71,17 @@ const MONO = "'JetBrains Mono', Menlo, Consolas, monospace";
 
 const SLIDES = [
   { start: 0, title: "Ruang Kendali", step: 0 },
-  { start: 270, title: "Kunci Sesi Dicuri", step: 1 },
-  { start: 660, title: "ARMORY CASTLE", step: 2 },
-  { start: 1080, title: "Skor 9.8", step: 3 },
-  { start: 1440, title: "Patch dan Berburu", step: 4 },
+  { start: 285, title: "Kunci Sesi Dicuri", step: 1 },
+  { start: 803, title: "ARMORY CASTLE", step: 2 },
+  { start: 1358, title: "Skor 9.8", step: 3 },
+  { start: 1763, title: "Patch dan Berburu", step: 4 },
 ];
 
 const slideIndex = (frame: number): number => {
-  if (frame < 270) return 0;
-  if (frame < 660) return 1;
-  if (frame < 1080) return 2;
-  if (frame < 1440) return 3;
+  if (frame < 285) return 0;
+  if (frame < 803) return 1;
+  if (frame < 1358) return 2;
+  if (frame < 1763) return 3;
   return 4;
 };
 
@@ -746,7 +746,7 @@ const Label: React.FC<{ children: React.ReactNode; color?: string }> = ({
 
 const Slide1: React.FC<{ local: number }> = ({ local }) => {
   // Push-in lambat ke hero sepanjang slide 1.
-  const zoom = interpolate(local, [0, 270], [1, 1.05], {
+  const zoom = interpolate(local, [0, 285], [1, 1.05], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
@@ -921,7 +921,7 @@ const Slide2: React.FC<{ local: number }> = ({ local }) => {
       title="Kunci Sesi Dicuri"
       activeStep={1}
       local={local}
-      time={(270 + local) / FPS}
+      time={(285 + local) / FPS}
       stageScale={zoom}
       code={[
         { text: "DCE/RPC : 2012" },
@@ -1059,7 +1059,7 @@ const Slide3: React.FC<{ local: number }> = ({ local }) => {
       title="ARMORY CASTLE"
       activeStep={2}
       local={local}
-      time={(660 + local) / FPS}
+      time={(803 + local) / FPS}
       stageScale={zoom}
       code={[
         { text: "CVE-2026-102764" },
@@ -1212,7 +1212,7 @@ const Slide4: React.FC<{ local: number }> = ({ local }) => {
       title="Skor 9.8"
       activeStep={3}
       local={local}
-      time={(1080 + local) / FPS}
+      time={(1358 + local) / FPS}
       stageScale={zoom}
       code={[
         { text: "CVE-2026-123890" },
@@ -1367,7 +1367,7 @@ const Slide5: React.FC<{ local: number }> = ({ local }) => {
       title="Patch dan Berburu"
       activeStep={4}
       local={local}
-      time={(1440 + local) / FPS}
+      time={(1763 + local) / FPS}
       stageScale={zoom}
       code={[
         { text: "8.0 U3m / 9.0.2.0200 / 9.1.1.0200" },
