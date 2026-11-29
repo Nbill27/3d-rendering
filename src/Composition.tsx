@@ -35,6 +35,7 @@ import { Video26 } from "./videos/v26/Video26";
 import { Video27Realvnc } from "./videos/v27-realvnc/Video27Realvnc";
 import { Video28Nplusone } from "./videos/v28-nplusone/Video28Nplusone";
 import { Video29 } from "./videos/v29/Video29";
+import { Video31 } from "./videos/v31/Video31";
 
 export const MyComposition = () => {
   return (
@@ -322,6 +323,14 @@ export const MyComposition = () => {
       <Composition
         id="Video29"
         component={Video29}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Video31"
+        component={Video31}
         durationInFrames={1800}
         fps={30}
         width={1080}
