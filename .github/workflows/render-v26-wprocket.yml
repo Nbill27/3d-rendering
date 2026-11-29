@@ -71,12 +71,6 @@ jobs:
           - job: 16
             start: 1920
             end: 2039
-          - job: 17
-            start: 2040
-            end: 2159
-          - job: 18
-            start: 2160
-            end: 2279
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -116,5 +110,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -l chunks/
-          test $(ls chunks/video26-chunk-*.mp4 | wc -l) = "19"
+          test $(ls chunks/video26-chunk-*.mp4 | wc -l) = "17"
           gh release upload video23-render chunks/video26-chunk-*.mp4 --clobber
