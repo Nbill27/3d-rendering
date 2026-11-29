@@ -29,6 +29,7 @@ import { Video22Fail2Install } from "./videos/v22-fail2install/Video22Fail2Insta
 import { Video23 } from "./videos/v23/Video23";
 import { Video24 } from "./videos/v24/Video24";
 import { Video23Vcenter } from "./videos/v23-vcenter/Video23Vcenter";
+import { Video25 } from "./videos/v25/Video25";
 
 export const MyComposition = () => {
   return (
@@ -260,6 +261,14 @@ export const MyComposition = () => {
       <Composition
         id="Video24"
         component={Video24}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Video25"
+        component={Video25}
         durationInFrames={1800}
         fps={30}
         width={1080}
