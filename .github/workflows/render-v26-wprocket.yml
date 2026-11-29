@@ -1,0 +1,81 @@
+# Render DiBalikLayarWprocket composition (Di Balik Layar EP 03, WP Rocket CVE-2026-125812)
+# 2280 frames (76 detik) di 30 fps, 1080x1920.
+# 19 job paralel @ 120 frame (frame 0-2279), hasil berupa 19 chunk MP4
+# yang diunggah ke release video23-render (dipakai bersama EP 02).
+name: Render Video26Wprocket
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/render-v26-wprocket.yml"
+
+jobs:
+  render-chunk:
+    name: Render frames ${{ matrix.job }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        job:
+          - { start: 0, end: 119 }
+          - { start: 120, end: 239 }
+          - { start: 240, end: 359 }
+          - { start: 360, end: 479 }
+          - { start: 480, end: 599 }
+          - { start: 600, end: 719 }
+          - { start: 720, end: 839 }
+          - { start: 840, end: 959 }
+          - { start: 960, end: 1079 }
+          - { start: 1080, end: 1199 }
+          - { start: 1200, end: 1319 }
+          - { start: 1320, end: 1439 }
+          - { start: 1440, end: 1559 }
+          - { start: 1560, end: 1679 }
+          - { start: 1680, end: 1799 }
+          - { start: 1800, end: 1919 }
+          - { start: 1920, end: 2039 }
+          - { start: 2040, end: 2159 }
+          - { start: 2160, end: 2279 }
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Render chunk
+        run: npx remotion render DiBalikLayarWprocket video26-chunk-${{ matrix.job }}.mp4 --frames=${{ matrix.job.start }}-${{ matrix.job.end }}
+
+      - name: Upload chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: video26-chunk-${{ matrix.job }}
+          path: video26-chunk-${{ matrix.job }}.mp4
+
+  publish:
+    name: Publish chunks to release
+    needs: render-chunk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download all chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: video26-chunk-*
+          merge-multiple: true
+          path: .
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload video23-render video26-chunk-*.mp4 --clobber --repo Nbill27/3d-rendering
