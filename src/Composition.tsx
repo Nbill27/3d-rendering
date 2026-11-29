@@ -37,6 +37,7 @@ import { Video27Realvnc } from "./videos/v27-realvnc/Video27Realvnc";
 import { Video28Nplusone } from "./videos/v28-nplusone/Video28Nplusone";
 import { Video29 } from "./videos/v29/Video29";
 import { Video32 } from "./videos/v32/Video32";
+import { Video33 } from "./videos/v33/Video33";
 
 export const MyComposition = () => {
   return (
@@ -341,6 +342,14 @@ export const MyComposition = () => {
         id="YangIkutPulang120"
         component={Video32}
         durationInFrames={3600}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="PenumpangTerakhir"
+        component={Video33}
+        durationInFrames={1800}
         fps={30}
         width={1080}
         height={1920}
