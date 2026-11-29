@@ -2,10 +2,12 @@
 // 12 adegan (S1 L1 hook, S2 L2, S3 L3, S4 L4, S5 L5, S6 L6, S7 L7, S8 L8 peta,
 // S9 L9 montase, S10 L9 foto Merian, S11 L10 jendela kosong, S12 end card),
 // 3 beat, 2 lokasi (Kastil Praha + Eropa).
-// Timing adegan = onset TERUKUR WhisperX (audio/TIMING.md, 29 Nov 2026 —
-// L1 0.86-4.93, L2 6.17-12.39, L3 13.57-19.11, L4 20.20-25.66, L5 26.64-28.86,
+// Timing adegan = onset TERUKUR WhisperX (audio/TIMING.md — v2, 29 Nov 2026:
+// L1 0.86-4.93, L2 6.17-12.39, L3 12.91-19.90, L4 20.20-25.66, L5 26.64-28.86,
 // L6 30.07-34.05, L7 35.47-38.55, L8 39.81-44.96, L9 46.24-52.24,
-// L10 53.44-57.48; mix md5 ac33f4e8852be4ecf8fc9c9154d5c3bc).
+// L10 53.44-57.48; mix v2 md5 ee27557d01f0ede8f95b90751e5ec617).
+// v2 hanya mengubah L3 (rekam ulang nama Ceko dengan ejaan fonetik);
+// baris lain identik dengan v1 (mix v1 md5 ac33f4e8852be4ecf8fc9c9154d5c3bc).
 // MAP_A/MAP_B = 1290-1385 (di dalam S8, L8: peta Bohemia di Kekaisaran Romawi
 // Suci + Eropa).
 // PHOTO_A = 1494 (S10 = frame ukiran Merian; di dalam L9).
@@ -51,9 +53,9 @@ export const HEIGHT = 1920;
 
 export const SHOTS: Shot[] = [
   { scene: 1, line: 1, startFrame: 0, endFrame: 182, beat: 1, location: "Castle", shot: "Hook: jendela kastil malam, tiga siluet jatuh dari ambang, bulan + atap Praha di belakang; kata besar OUT THE WINDOW", camera: "Locked-off + fast push-in hook (1 -> 1.16)", keyAction: "Hook: tiga orang dilempar dari jendela. Itu memulai perang tiga puluh tahun; label 'May 23, 1618, Prague Castle'" },
-  { scene: 2, line: 2, startFrame: 183, endFrame: 394, beat: 1, location: "Castle", shot: "Kastil Praha siang: tembok + menara + katedral St Vitus, para lord Protestan berbaris ke gerbang; kata besar PRAGUE 1618", camera: "Locked-off", keyAction: "Mei 1618, Praha. Para lord Protestan Bohemia sudah muak diperintah Wina Katolik; label 'May 1618, Prague, Bohemia'" },
-  { scene: 3, line: 3, startFrame: 395, endFrame: 583, beat: 1, location: "Castle", shot: "Ruang sidang: dua regent diseret ke jendela oleh para lord, obor di dinding, karpet merah; pill MARTINICE / SLAVATA", camera: "Locked-off", keyAction: "Mereka menyerbu Kastil Praha dan menyeret dua regent kerajaan ke jendela: Jaroslav Martinice dan Vilem Slavata; label 'May 23, 1618, Prague Castle'" },
-  { scene: 4, line: 4, startFrame: 584, endFrame: 769, beat: 1, location: "Castle", shot: "Lemparan: tiga orang jatuh 21 meter dari jendela, jatuh searah putaran, tinggi akhir beda; kata besar 21 METRES", camera: "Locked-off", keyAction: "Lalu mereka melempar ketiganya. Dua puluh satu meter ke bawah. Sekretaris mereka, Philip Fabricius, menyusul; label 'May 23, 1618, Prague Castle'" },
+  { scene: 2, line: 2, startFrame: 183, endFrame: 386, beat: 1, location: "Castle", shot: "Kastil Praha siang: tembok + menara + katedral St Vitus, para lord Protestan berbaris ke gerbang; kata besar PRAGUE 1618", camera: "Locked-off", keyAction: "Mei 1618, Praha. Para lord Protestan Bohemia sudah muak diperintah Wina Katolik; label 'May 1618, Prague, Bohemia'" },
+  { scene: 3, line: 3, startFrame: 387, endFrame: 597, beat: 1, location: "Castle", shot: "Ruang sidang: dua regent diseret ke jendela oleh para lord, obor di dinding, karpet merah; pill MARTINICE / SLAVATA", camera: "Locked-off", keyAction: "Mereka menyerbu Kastil Praha dan menyeret dua regent kerajaan ke jendela: Jaroslav Martinice dan Vilem Slavata; label 'May 23, 1618, Prague Castle'" },
+  { scene: 4, line: 4, startFrame: 598, endFrame: 769, beat: 1, location: "Castle", shot: "Lemparan: tiga orang jatuh 21 meter dari jendela, jatuh searah putaran, tinggi akhir beda; kata besar 21 METRES", camera: "Locked-off", keyAction: "Lalu mereka melempar ketiganya. Dua puluh satu meter ke bawah. Sekretaris mereka, Philip Fabricius, menyusul; label 'May 23, 1618, Prague Castle'" },
   { scene: 5, line: 5, startFrame: 770, endFrame: 892, beat: 1, location: "Courtyard", shot: "Ketiganya berdiri di bawah di halaman kastil, kerumunan terdiam kaget; kata besar THEY LIVED", camera: "Locked-off", keyAction: "Ketiganya seharusnya mati. Ketiganya selamat; label 'May 23, 1618, Prague Castle'" },
   { scene: 6, line: 6, startFrame: 893, endFrame: 1085, beat: 1, location: "Courtyard", shot: "Split dua klaim: kiri malaikat bersayap di awan emas, kanan tumpukan kotoran dengan lalat; kata besar ANGELS? / DUNG?", camera: "Locked-off", keyAction: "Katolik bilang malaikat menangkap mereka. Protestan bilang mereka mendarat di tumpukan kotoran — keduanya KLAIM; label 'Two claims, 1618'" },
   { scene: 7, line: 7, startFrame: 1086, endFrame: 1185, beat: 2, location: "Bohemia", shot: "Pemberontakan: panji Bohemia (putih-merah + mahkota) diangkat tinggi, kerumunan mengangkat tangan; kata besar BOHEMIA RISES", camera: "Locked-off", keyAction: "Bagaimanapun, para lelaki itu pergi. Dan Bohemia bangkit memberontak; label '1618, Bohemia'" },
