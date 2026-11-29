@@ -297,7 +297,7 @@ export const MyComposition = () => {
       <Composition
         id="DiBalikLayarRealvnc"
         component={Video27Realvnc}
-        durationInFrames={2040}
+        durationInFrames={2136}
         fps={30}
         width={1080}
         height={1920}

@@ -1,6 +1,6 @@
 // "DiBalikLayarRealvnc": format "Di Balik Layar" EP 04.
 // Topik: CVE-2026-137738, RCE tanpa login di RealVNC (CWE-787, out-of-bounds write di koneksi UDP).
-// 5 slide, 68.000 dtk, 2040 frame @30fps. (VO 130 kata, 123.9 kata/mnt, durasi mengikuti VO)
+// 5 slide, 71.200 dtk, 2136 frame @30fps. (VO v2 129 kata, 117.0 kata/mnt, durasi mengikuti VO)
 // Palet: sama seperti EP 01 dan EP 02 (Devnoobie). Latar cokelat-hitam #1B140D,
 // panel #251C12, oranye #EF7D1A, amber #F2A93B, merah #E5484D,
 // hijau mint #35C48D, teks putih hangat #F7F2E9, sekunder #AB9E8A.
@@ -15,7 +15,7 @@
 // Subtitle karaoke per kalimat sejak awal (pelajaran EP 01): kalimat
 // penjelas adalah naskah VO PERSIS kata per kata, hanya kalimat yang sedang
 // diucapkan yang tampil, maksimal 2 baris, font 40px. Waktu tiap kata
-// HASIL WhisperX per baris (captions27.ts), offset trim-corrected.
+// HASIL WhisperX per baris (captions27_v2.ts), offset trim-corrected.
 // Motion (perintah bill EP 02 v2 "full animasi", dipertahankan di EP 04):
 // Corporate 200-400ms, easing cubic-bezier(0.2,0,0,1), tiga layer,
 // reveal node lalu edge lalu label, stagger 6-10 frame.
@@ -63,7 +63,7 @@ import "@fontsource/poppins/800.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/700.css";
-import { CAPTIONS, type KaraokeWord } from "./captions27";
+import { CAPTIONS, type KaraokeWord } from "./captions27_v2";
 
 const FPS = 30;
 const BG = "#1B140D";
@@ -84,14 +84,14 @@ const SLIDES = [
   { start: 370, title: "Tulisan Meluber", step: 1 },
   { start: 823, title: "Tidak Semua Kena", step: 2 },
   { start: 1136, title: "Skor 9.8", step: 3 },
-  { start: 1579, title: "Update Semuanya", step: 4 },
+  { start: 1624, title: "Perbarui Semuanya", step: 4 },
 ];
 
 const slideIndex = (frame: number): number => {
   if (frame < 370) return 0;
   if (frame < 823) return 1;
   if (frame < 1136) return 2;
-  if (frame < 1579) return 3;
+  if (frame < 1624) return 3;
   return 4;
 };
 
@@ -595,7 +595,7 @@ const CodeStrip: React.FC<{
 // Subtitle karaoke per kalimat (pelajaran EP 01, diterapkan sejak awal):
 // hanya kalimat yang sedang diucapkan VO yang tampil di layar, maks 2 baris.
 // Kata-kata tetap naskah VO PERSIS, waktu tiap kata HASIL WhisperX per baris
-// (captions27.ts, offset trim-corrected). Kalimat ditentukan dari kata yang
+// (captions27_v2.ts, offset trim-corrected). Kalimat ditentukan dari kata yang
 // diakhiri titik atau tanda tanya. Di jeda antar kalimat tidak ada subtitle
 // yang tampil, kalimat berikutnya muncul saat kata pertamanya mulai diucapkan.
 // Hanya kata yang sedang diucapkan yang oranye, kata lain putih hangat.
@@ -1310,7 +1310,7 @@ const Slide3: React.FC<{ local: number }> = ({ local }) => {
 
 /* ---------------------------------------------------------------- */
 /* Slide 4: kenapa ini parah. Hero 9.8 merah, badge BELUM            */
-/* DIEKSPLOITASI, dua kartu: 19 Nov perbaikan rilis, 27 Nov nomor     */
+/* DIEKSPLOITASI, dua kartu: 19 Nov perbaikan rilis, 27 Nov CVE        */
 /* CVE keluar. Atribusi skor: 9.8 di advisory vendor RealVNC (vektor  */
 /* CVSS 3.1 dari CNA MITRE di NVD; NVD belum memberi skor sendiri).   */
 /* ---------------------------------------------------------------- */
@@ -1326,7 +1326,7 @@ const Slide4: React.FC<{ local: number }> = ({ local }) => {
   const hero98 = countValue(local, 12, 48, 9.8).toFixed(1);
   const cards = [
     { big: "19 NOV", small: "PERBAIKAN RILIS" },
-    { big: "27 NOV", small: "NOMOR CVE KELUAR" },
+    { big: "27 NOV", small: "CVE KELUAR" },
   ];
   return (
     <Chrome
@@ -1459,13 +1459,13 @@ const Slide4: React.FC<{ local: number }> = ({ local }) => {
 };
 
 /* ---------------------------------------------------------------- */
-/* Slide 5: solusi. Hero UPDATE hijau, tiga kartu langkah, strip      */
-/* peringatan amber tepi sobek: update semua aplikasi, Viewer, HP,    */
+/* Slide 5: solusi. Hero PERBARUI hijau, tiga kartu langkah, strip      */
+/* peringatan amber tepi sobek: perbarui semua aplikasi, Viewer, HP,    */
 /* dan On-Demand Assist juga rentan, bukan cuma Server.               */
 /* ---------------------------------------------------------------- */
 
 const Slide5: React.FC<{ local: number }> = ({ local }) => {
-  const g = 1579 + local; // frame global, untuk layangan.
+  const g = 1624 + local; // frame global, untuk layangan.
   // v2: push-in halus sepanjang slide penutup.
   const zoom = interpolate(local, [0, 320], [1, 1.04], {
     extrapolateLeft: "clamp",
@@ -1475,27 +1475,27 @@ const Slide5: React.FC<{ local: number }> = ({ local }) => {
   const steps = [
     {
       n: "1",
-      t: "Update Server ke 7.19.1",
+      t: "Perbarui Server ke 7.19.1",
       s: "dan Viewer ke 8.6.2",
     },
     {
       n: "2",
-      t: "Update aplikasi HP",
+      t: "Perbarui aplikasi HP",
       s: "Viewer 4.9.6, Server HP terbaru",
     },
     {
       n: "3",
       t: "Pakai TCP saja dulu",
-      s: "kalau belum bisa update",
+      s: "kalau belum bisa perbarui",
     },
   ];
   const warnIn = enter(local, 96, 12);
   return (
     <Chrome
-      title="Update dan Periksa"
+      title="Perbarui dan Periksa"
       activeStep={4}
       local={local}
-      time={(1579 + local) / FPS}
+      time={(1624 + local) / FPS}
       stageScale={zoom}
       code={[
         { text: "Server 7.19.1 / Viewer 8.6.2" },
@@ -1518,7 +1518,7 @@ const Slide5: React.FC<{ local: number }> = ({ local }) => {
           ...heroStyle(local, 6),
         }}
       >
-        UPDATE
+        PERBARUI
       </div>
       {steps.map((st, i) => (
         <Panel
@@ -1595,7 +1595,7 @@ const Slide5: React.FC<{ local: number }> = ({ local }) => {
             color: AMBER,
           }}
         >
-          Update semua aplikasi
+          Perbarui semua aplikasi
         </div>
         <div style={{ fontSize: 24, color: INK, marginTop: 6 }}>
           Viewer, HP, dan On-Demand Assist juga rentan
