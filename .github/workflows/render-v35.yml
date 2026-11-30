@@ -1,3 +1,4 @@
+# re-trigger: Composition.tsx now registers Video35
 name: Render Video35
 
 # Renders all 1800 frames of the Video35 composition in 15 parallel
