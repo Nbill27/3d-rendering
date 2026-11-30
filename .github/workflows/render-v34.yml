@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - .github/workflows/render-v31.yml
+          - .github/workflows/render-v34.yml
 
 jobs:
   render:
