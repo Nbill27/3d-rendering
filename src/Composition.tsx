@@ -35,6 +35,7 @@ import { Video26Wprocket } from "./videos/v26-wprocket/Video26Wprocket";
 import { Video26 } from "./videos/v26/Video26";
 import { Video27Realvnc } from "./videos/v27-realvnc/Video27Realvnc";
 import { Video28Nplusone } from "./videos/v28-nplusone/Video28Nplusone";
+import { Video37Umami } from "./videos/v37-umami/Video37Umami";
 import { Video29 } from "./videos/v29/Video29";
 import { Video32 } from "./videos/v32/Video32";
 import { Video33 } from "./videos/v33/Video33";
@@ -312,6 +313,14 @@ export const MyComposition = () => {
         id="DiBalikLayarNplusone"
         component={Video28Nplusone}
         durationInFrames={2100}
+        fps={30}
+        width={1080}
+        height={1920}
+    />
+      <Composition
+        id="DiBalikLayarUmami"
+        component={Video37Umami}
+        durationInFrames={1860}
         fps={30}
         width={1080}
         height={1920}
