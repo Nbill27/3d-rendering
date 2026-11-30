@@ -7,9 +7,10 @@
 // putih #F7F2E9 / abu-abu #AB9E8A, merah terang #E5484D.
 // Dua latar sebagai tanda baca: krem = hook (S1), bukti (S4), penutup;
 // hitam = narasi cepat (S2, S3, S5).
-// Tipografi 3 tingkat, satu font tebal: konteks kecil abu-abu
-// (Poppins 28-32px), isi besar (Poppins 60px bold), kata kunci jauh
-// lebih besar merah (Anton 130-260px) plus underline coretan merah.
+// Tipografi 3 tingkat, satu font tebal: isi besar (Poppins 60px bold),
+// kata kunci jauh lebih besar merah (Anton 130-260px) plus underline
+// coretan merah. (Label konteks kecil abu-abu di bawah header sudah
+// disembunyikan 30 Nov 2026 atas permintaan bill; lihat Chrome.)
 // Teks adalah visual utama: kata muncul satu per satu pop/scale
 // 0,2-0,4 detik sinkron VO (timing kata HASIL WhisperX, captions37.ts),
 // BUKAN karaoke (tidak ada bar caption terpisah, tidak ada highlight
@@ -19,10 +20,19 @@
 // satu per satu (satu-satunya pelambatan). Punchline diulang visual
 // ("DIBACA TANPA IZIN" di kartu S4). Penutup: tanda tanya raksasa
 // merah di belakang pertanyaan besar plus ajakan komentar.
-// Pacing: hard cut antar slide, tanpa gerak kamera; pop kata
-// ease-out-back (overshoot 15%), kata kunci ease-out-expo (25%),
-// pil geser masuk 250ms, underline tergambar 300ms, tekstur kertas
-// drift 8 detik per siklus sine. Zona aman bawah 400px kosong.
+// Pacing: transisi masuk tiap slide 14 frame (fade + naik 16px,
+// ease-out-cubic, pola EP 01-05; perbaikan 30 Nov 2026 atas permintaan
+// bill, sebelumnya hard cut); pop kata ease-out-back (overshoot 15%),
+// kata kunci ease-out-expo (25%), pil geser masuk 250ms, underline
+// tergambar 300ms, tekstur kertas drift 8 detik per siklus sine.
+// Zona aman bawah 400px kosong.
+// PERBAIKAN TRANSISI + LABEL 30 Nov 2026 (permintaan bill: label
+// konteks HOOK/MEKANISME/... terlihat penonton dan cut antar slide
+// terasa kasar): label konteks di Chrome disembunyikan
+// (visibility hidden, elemen dipertahankan supaya layout tidak
+// bergeser); tiap slide masuk dengan transisi 14 frame (slide baru
+// opacity 0 ke 1 + naik 16px ke 0, slide lama naik 90px + fade out,
+// pola TRANS dari EP 01-05). Timing, VO, mix, caption TIDAK berubah.
 // PERBAIKAN LATAR 30 Nov 2026 (permintaan bill: latar terasa sepi):
 // grain kertas diperkuat (opacity krem 0.11, hitam 0.08,
 // baseFrequency 0.5, 3 oktaf), latar hitam ditambah 4 busur konsentris
@@ -328,6 +338,11 @@ const Chrome: React.FC<{
           fontWeight: 700,
           letterSpacing: 6,
           color: cream ? "rgba(13,13,13,0.55)" : GREY,
+          // Label konteks (HOOK/MEKANISME/...) adalah penanda internal
+          // dan DISEMBUNYIKAN atas permintaan bill 30 Nov 2026: penonton
+          // tidak boleh melihatnya. Elemen dipertahankan (bukan dihapus)
+          // supaya posisi semua elemen lain tidak bergeser.
+          visibility: "hidden",
           ...enterStyle(frame - SLIDES[slideIndex(frame)], 6, 10),
         }}
       >
@@ -1021,18 +1036,65 @@ const Closing: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 /* ---------------------------------------------------------------- */
-/* Komposisi utama: hard cut antar slide (tanpa transisi).            */
+/* Komposisi utama: transisi masuk tiap slide (perbaikan 30 Nov 2026, */
+/* permintaan bill: hard cut terasa kasar, kembali ke nuansa EP 01-  */
+/* 05). Pola EP 01-05 (TRANS 14 frame, ease-out-cubic): slide baru   */
+/* masuk opacity 0 ke 1 + naik 16px ke 0; slide lama naik 90px +     */
+/* fade out di bawahnya. Slide 1 di frame 0 masuk dengan fade + naik */
+/* yang sama (tanpa slide lama). Durasi total, penempatan slide,     */
+/* timing kata, mix, caption TIDAK berubah.                          */
 /* ---------------------------------------------------------------- */
+
+const TRANS = 14;
 
 export const Video37Umami: React.FC = () => {
   const frame = useCurrentFrame();
   const idx = slideIndex(frame);
-  if (idx === 0) return <Slide1 frame={frame} />;
-  if (idx === 1) return <Slide2 frame={frame} />;
-  if (idx === 2) return <Slide3 frame={frame} />;
-  if (idx === 3) return <Slide4 frame={frame} />;
-  if (idx === 4) return <Slide5 frame={frame} />;
-  return <Closing frame={frame} />;
+  const local = frame - SLIDES[idx];
+  const renderSlide = (i: number, f: number) => {
+    if (i === 0) return <Slide1 frame={f} />;
+    if (i === 1) return <Slide2 frame={f} />;
+    if (i === 2) return <Slide3 frame={f} />;
+    if (i === 3) return <Slide4 frame={f} />;
+    if (i === 4) return <Slide5 frame={f} />;
+    return <Closing frame={f} />;
+  };
+  if (local < TRANS) {
+    const p = interpolate(local, [0, TRANS], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    });
+    const entering = (
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          opacity: p,
+          transform: `translateY(${((1 - p) * 16).toFixed(1)}px)`,
+        }}
+      >
+        {renderSlide(idx, frame)}
+      </div>
+    );
+    if (idx === 0) return entering;
+    return (
+      <>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            transform: `translateY(${(-90 * p).toFixed(1)}px)`,
+            opacity: 1 - p,
+          }}
+        >
+          {renderSlide(idx - 1, SLIDES[idx] + local)}
+        </div>
+        {entering}
+      </>
+    );
+  }
+  return renderSlide(idx, frame);
 };
 
 export const VIDEO37_DURATION = DURATION;
