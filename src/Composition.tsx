@@ -321,7 +321,7 @@ export const MyComposition = () => {
       <Composition
         id="DiBalikLayarUmami"
         component={Video37Umami}
-        durationInFrames={1995}
+        durationInFrames={2025}
         fps={30}
         width={1080}
         height={1920}
