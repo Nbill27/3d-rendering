@@ -1,7 +1,8 @@
 // "DiBalikLayarUmami": format "Di Balik Layar" EP 06, gaya KINETIC TYPE.
 // Topik: umami CVE-2026-138445, SQL injection di Reports API.
-// 5 slide + penutup, 62 detik, 1860 frame @30fps. (VO 124 kata,
-// 137.3 kata/mnt, mix 59.000 dtk; 3 detik penutup tanpa VO.)
+// 5 slide + penutup, 66,5 detik, 1995 frame @30fps. (VO 136 kata,
+// 135.9 kata/mnt, mix v3 66.500 dtk; penutup dibacakan VO L6,
+// tail 2,40 dtk pola EP 07.)
 // Gaya dipelajari 30 Nov 2026 dari TikTok @anonimustz (Alfaraby).
 // Palet HANYA 4 warna: hitam pekat #0D0D0D, krem kertas #F2EAD8,
 // putih #F7F2E9 / abu-abu #AB9E8A, merah terang #E5484D.
@@ -55,8 +56,9 @@
 // TIDAK dipakai: jumlah host terekspos, jumlah serangan, EPSS, klaim
 // dieksploitasi aktif, nomor versi perbaikan.
 // VO: ElevenLabs Alvar (8py0rPdIK626Y4I858QV), eleven_v4, 1 take per
-// baris, spread median pitch 1.44 st, pace 137.3 kata/mnt (lihat
-// audio/PITCH.md; di atas target sekitar 120, dicatat untuk parent).
+// baris, spread median pitch 1.91 st (L1-L5 127-138 Hz, L6 142 Hz),
+// pace 135.9 kata/mnt (lihat audio/PITCH.md; di atas target sekitar
+// 120, dicatat untuk parent). L6 direkam 1 Des 2026 (v3).
 // Semua diagram dari div/SVG, tanpa prop GLB, tanpa karakter, tanpa
 // watermark (watermark "</> newdev" ditempel belakangan pakai ffmpeg).
 import React from "react";
@@ -89,9 +91,10 @@ const SANS = "'Poppins', Arial, Helvetica, sans-serif";
 const MONO = "'JetBrains Mono', monospace";
 
 // Slide dimulai di frame: S1 0, S2 259, S3 659, S4 988, S5 1345,
-// penutup 1721 (saat VO L5 berakhir, 57.37 dtk). Durasi total 1860.
+// penutup 1721 (saat VO L5 berakhir, 57.37 dtk). Durasi total 1995
+// (VO L6 58.07-64.10 dtk, tail 2,40 dtk, pola EP 07).
 const SLIDES = [0, 259, 659, 988, 1345, 1721];
-const DURATION = 1860;
+const DURATION = 1995;
 
 const slideIndex = (frame: number): number => {
   if (frame < 259) return 0;
@@ -922,15 +925,21 @@ const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
 /* ---------------------------------------------------------------- */
 /* Penutup: krem, tanda tanya raksasa merah di belakang pertanyaan   */
 /* besar plus ajakan komentar.                                        */
+/* Perbaikan v3 (1 Des 2026, pola EP 07, permintaan bill): pertanyaan */
+/* penutup DIBACAKAN VO L6, kata muncul satu per satu mengikuti VO   */
+/* (KineticText, CAPTIONS[5] kata 1-9); pil "Tulis di komentar" masuk  */
+/* setelah kata "dicabut?" selesai (local 161 = 62.75 dtk); pil rekap */
+/* masuk setelah kata terakhir L6 selesai (local 202 = 64.10 dtk);   */
+/* hold 2,40 dtk.                                                    */
 /* ---------------------------------------------------------------- */
 
 const Closing: React.FC<{ frame: number }> = ({ frame }) => {
   const local = frame - 1721;
   // Napas halus tanda tanya (audit "jangan slideshow" 30 Nov 2026):
-  // penutup 3 detik tanpa VO, entri terakhir (pil rekap) selesai di
-  // frame lokal 57, jadi 2,7 detik terakhir hanya grain drift yang
-  // nyaris tak terlihat. Skala 1 ke 1.015, periode 2,5 detik, hanya
-  // ambient, tidak mengubah layout, teks, timing, atau mix.
+  // penutup kini dibacakan VO L6 (58.07-64.10 dtk), napas tetap
+  // memberi gerak selama hold 2,40 dtk. Skala 1 ke 1.015, periode
+  // 2,5 detik, hanya ambient, tidak mengubah layout, teks, timing,
+  // atau mix.
   const qBreathe = 1 + 0.015 * Math.sin((2 * Math.PI * local) / 75);
   return (
     <Chrome cream context="PENUTUP">
@@ -951,23 +960,14 @@ const Closing: React.FC<{ frame: number }> = ({ frame }) => {
       >
         ?
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 90,
-          top: 560,
-          width: 900,
-          textAlign: "center",
-          fontSize: 66,
-          fontWeight: 800,
-          lineHeight: 1.3,
-          color: BLACK,
-          ...enterStyle(local, 10, 16),
-        }}
-      >
-        Menurutmu, token berbagi laporanmu aman, atau sudah waktunya
-        dicabut?
-      </div>
+      {/* Pertanyaan dibacakan VO L6, kata per kata (CAPTIONS[5] kata 1-9). */}
+      <KineticText
+        words={CAPTIONS[5].slice(0, 9)}
+        frame={frame}
+        color={BLACK}
+        size={66}
+        top={560}
+      />
       <div
         style={{
           position: "absolute",
@@ -976,7 +976,7 @@ const Closing: React.FC<{ frame: number }> = ({ frame }) => {
           width: 1080,
           display: "flex",
           justifyContent: "center",
-          ...enterStyle(local, 30, 16),
+          ...enterStyle(local, 161, 16),
         }}
       >
         <div
@@ -1001,7 +1001,7 @@ const Closing: React.FC<{ frame: number }> = ({ frame }) => {
           display: "flex",
           justifyContent: "center",
           gap: 20,
-          ...enterStyle(local, 45, 16),
+          ...enterStyle(local, 202, 16),
         }}
       >
         <div
