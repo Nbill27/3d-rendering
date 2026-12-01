@@ -1,7 +1,7 @@
 // "DiBalikLayarUmami": format "Di Balik Layar" EP 06, gaya KINETIC TYPE.
 // Topik: umami CVE-2026-138445, SQL injection di Reports API.
-// 5 slide + penutup, 66,5 detik, 1995 frame @30fps. (VO 136 kata,
-// 135.9 kata/mnt, mix v3 66.500 dtk; penutup dibacakan VO L6,
+// 5 slide + penutup, 67,5 detik, 2025 frame @30fps. (VO 136 kata,
+// 135.9 kata/mnt, mix v4 67.500 dtk; penutup dibacakan VO L6,
 // tail 2,40 dtk pola EP 07.)
 // Gaya dipelajari 30 Nov 2026 dari TikTok @anonimustz (Alfaraby).
 // Palet HANYA 4 warna: hitam pekat #0D0D0D, krem kertas #F2EAD8,
@@ -90,18 +90,18 @@ const DISPLAY = "'Anton', 'Arial Narrow', sans-serif";
 const SANS = "'Poppins', Arial, Helvetica, sans-serif";
 const MONO = "'JetBrains Mono', monospace";
 
-// Slide dimulai di frame: S1 0, S2 259, S3 659, S4 988, S5 1345,
-// penutup 1721 (saat VO L5 berakhir, 57.37 dtk). Durasi total 1995
-// (VO L6 58.07-64.10 dtk, tail 2,40 dtk, pola EP 07).
-const SLIDES = [0, 259, 659, 988, 1345, 1721];
-const DURATION = 1995;
+// Slide dimulai di frame: S1 0, S2 289, S3 689, S4 1018, S5 1375,
+// penutup 1751 (saat VO L5 berakhir, 58.37 dtk). Durasi total 2025
+// (VO L6 59.07-65.10 dtk, tail 2,40 dtk, pola EP 07).
+const SLIDES = [0, 289, 689, 1018, 1375, 1751];
+const DURATION = 2025;
 
 const slideIndex = (frame: number): number => {
-  if (frame < 259) return 0;
-  if (frame < 659) return 1;
-  if (frame < 988) return 2;
-  if (frame < 1345) return 3;
-  if (frame < 1721) return 4;
+  if (frame < 289) return 0;
+  if (frame < 689) return 1;
+  if (frame < 1018) return 2;
+  if (frame < 1375) return 3;
+  if (frame < 1751) return 4;
   return 5;
 };
 
@@ -520,7 +520,7 @@ const Slide1: React.FC<{ frame: number }> = ({ frame }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 259;
+  const local = frame - 289;
   const kw = CAPTIONS[1][29].start; // "perintah"
   const pills = [
     { t: "FILTER", red: false },
@@ -634,7 +634,7 @@ const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 659;
+  const local = frame - 689;
   const kw = CAPTIONS[2][18].start; // "Tidak"
   return (
     <Chrome cream={false} context="SYARAT">
@@ -760,7 +760,7 @@ const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide4: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 988;
+  const local = frame - 1018;
   const kw = CAPTIONS[3][1].start; // "9.4"
   return (
     <Chrome cream context="SKOR DAN BUKTI">
@@ -928,15 +928,16 @@ const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
 /* Perbaikan v3 (1 Des 2026, pola EP 07, permintaan bill): pertanyaan */
 /* penutup DIBACAKAN VO L6, kata muncul satu per satu mengikuti VO   */
 /* (KineticText, CAPTIONS[5] kata 1-9); pil "Tulis di komentar" masuk  */
-/* setelah kata "dicabut?" selesai (local 161 = 62.75 dtk); pil rekap */
-/* masuk setelah kata terakhir L6 selesai (local 202 = 64.10 dtk);   */
-/* hold 2,40 dtk.                                                    */
+/* setelah kata "dicabut?" selesai (local 161 = 63.75 dtk); pil rekap */
+/* masuk setelah kata terakhir L6 selesai (local 202 = 65.10 dtk);   */
+/* hold 2,40 dtk. Perbaikan v4 (1 Des 2026): hold +1.00 dtk setelah */
+/* L1, penutup geser 1721 ke 1751; local timing tidak berubah.        */
 /* ---------------------------------------------------------------- */
 
 const Closing: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 1721;
+  const local = frame - 1751;
   // Napas halus tanda tanya (audit "jangan slideshow" 30 Nov 2026):
-  // penutup kini dibacakan VO L6 (58.07-64.10 dtk), napas tetap
+  // penutup kini dibacakan VO L6 (59.07-65.10 dtk), napas tetap
   // memberi gerak selama hold 2,40 dtk. Skala 1 ke 1.015, periode
   // 2,5 detik, hanya ambient, tidak mengubah layout, teks, timing,
   // atau mix.
