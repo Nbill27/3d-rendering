@@ -6,9 +6,9 @@
 // with their source; the grade is display-referred, so it comes after tone mapping.
 // Framing changes ONLY via hard cut (no crossfades); on-screen text (shots 5 and 19 only) is an
 // HTML overlay, not part of the 3D world.
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, getInputProps, useCurrentFrame } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, getInputProps, interpolate, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
@@ -81,33 +81,69 @@ const Inner: React.FC = () => {
 
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
 
-/** on-screen text for shots 5 and 19 (the only text in the video, per the bible) */
+/** on-screen text for shots 5 and 19 (the only text in the video, per the bible).
+ * Kinetic-word style, NO background box (user feedback 2026-12-01: the cream box
+ * made the type look plain): Anton, white fill, thick black stroke + hard black
+ * drop shadow, so it reads over bright savanna and pale sky alike. Wording is
+ * locked facts: only the line breaks may change. No em dash anywhere (user rule). */
 const ShotText: React.FC = () => {
   const f = useCurrentFrame();
   const s = shotAt(f);
   if (!s.text) return null;
+  // Closing card (shot 19): full black screen, only the hashtag, centred.
+  if (s.id === 19) {
+    const fade = interpolate(f - s.a, [0, 12], [0, 1], { extrapolateRight: "clamp" });
+    return (
+      <AbsoluteFill style={{ background: "#000000", justifyContent: "center", alignItems: "center", pointerEvents: "none" }}>
+        <div style={{
+          color: "#FFFFFF",
+          fontFamily: '"Anton", "Archivo Black", "Arial Black", sans-serif',
+          fontWeight: 400, fontSize: 150, lineHeight: 1, letterSpacing: 2,
+          opacity: fade,
+        }}>
+          {s.text}
+        </div>
+      </AbsoluteFill>
+    );
+  }
   const lines = s.text.split(" / ");
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 220, pointerEvents: "none" }}>
-      <div style={{
-        background: "#FFF8E7", border: "6px solid #1A1A1A", borderRadius: 10, padding: "22px 34px",
-        textAlign: "center", maxWidth: 920,
-      }}>
-        {lines.map((ln, i) => (
-          <div key={i} style={{
-            color: "#1A1A1A", fontFamily: "Arial, sans-serif",
-            fontWeight: 800, fontSize: i === 0 ? 64 : 34, lineHeight: 1.25,
-            letterSpacing: 1,
-          }}>
-            {ln}
-          </div>
-        ))}
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 200, pointerEvents: "none" }}>
+      <div style={{ textAlign: "center", maxWidth: 1020, padding: "0 16px" }}>
+        {lines.map((ln, i) => {
+          // Long lines shrink so they fit on one line; short lines go huge.
+          const size = ln.length > 18 ? (i === 0 ? 84 : 56) : (i === 0 ? 108 : 62);
+          const stroke = Math.max(3, Math.round(size * 0.055));
+          const drop = Math.max(4, Math.round(size * 0.075));
+          return (
+            <div key={i} style={{
+              color: "#FFFFFF",
+              fontFamily: '"Anton", "Archivo Black", "Arial Black", sans-serif',
+              fontWeight: 400, // Anton / Archivo Black are single-weight black cuts
+              fontSize: size, lineHeight: 1.08, letterSpacing: 1.5,
+              WebkitTextStroke: `${stroke}px #0B0B0B`,
+              paintOrder: "stroke fill",
+              textShadow: `${drop}px ${drop}px 0 #0B0B0B`,
+            }}>
+              {ln}
+            </div>
+          );
+        })}
       </div>
     </AbsoluteFill>
   );
 };
 
 export const PapuaShort: React.FC = () => {
+  // Don't render until the bundled Anton label font is actually loaded,
+  // otherwise the first frames fall back to Arial and the stills lie.
+  const [fontHandle] = useState(() => delayRender("Loading Anton label font"));
+  useEffect(() => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; continueRender(fontHandle); } };
+    document.fonts.load('100px "Anton"').then(finish).catch(finish);
+    return () => { done = true; };
+  }, [fontHandle]);
   return (
     <AbsoluteFill style={{ background: "#b8d0ec" }}>
       <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}

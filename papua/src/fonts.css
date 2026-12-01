@@ -1,0 +1,22 @@
+/* Bundled display fonts for the on-screen kinetic labels (shots 5 and 19).
+   Local files in public/fonts/ (relative URL so the bundler includes them):
+   no webfont CDN, so the GitHub Actions runners (and the offline VM still
+   renders) load them from the bundle. Anton (OFL, Anton Project) is the
+   primary label face: ultra-condensed, single-weight black display cut, the
+   TikTok kinetic-word look. Archivo Black (OFL, Omnibus-Type) is the fallback
+   if Anton fails. */
+@font-face {
+  font-family: "Anton";
+  src: url("../public/fonts/Anton-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Archivo Black";
+  src: url("../public/fonts/ArchivoBlack-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
