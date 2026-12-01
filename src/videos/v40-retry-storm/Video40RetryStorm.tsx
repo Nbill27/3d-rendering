@@ -56,6 +56,11 @@
 // REVISI v2 (1 Des 2026 11:46 WIB, bill menolak dari stills): Glitch S1
 // dan Wave 5C DIBUANG ("jlk bgt", "jelek bgtt"). Scramble S3 dan Liquid
 // fill 5A dipertahankan.
+// REVISI v2 KEDUA (1 Des 2026 11:58 WIB, bill menolak v2 "apa adanya":
+// "lah jng apa adanya"): S1 dan 5C tambah denyut HALUS pada kata kunci
+// setelah pop settle (breathing scale 1 ke 1.02, periode 2,5 dtk).
+// Scramble S3 dan Liquid fill 5A TIDAK disentuh. Coretan bawah sudah
+// digambar masuk 10 frame sejak v1 (bukan instan), tidak diubah.
 // FAKTA (riset 1 Des 2026, lihat REFERENCES.md): retry storm = satu
 // layanan melambat lalu semua client retry barengan, retry adalah beban
 // baru yang melipatgandakan beban; Google SRE Book Bab 22: 3 lapis
@@ -126,7 +131,12 @@ const floatY = (frame: number, phase = 0, amp = 4, period = 105): number =>
 // kata kunci 15 persen lebih lebar dari kotak layoutnya sehingga celah
 // antar kata kunci termakan dan "retry"+"storm." menyatu jadi
 // "retrystorm.", "beban"+"baru," jadi "bebanbaru," di still v1 EP 09).
-const popStyle = (frame: number, startF: number, big = false): React.CSSProperties => {
+// Denyut halus (revisi v2 kedua, 1 Des 2026, hanya kata kunci S1/5C):
+// setelah pop settle, scale berdenyut pelan 1 ke 1.02 (breathe periode
+// 75 frame = 2,5 dtk), bobot naik 0 ke 1 pada frame lokal 18-33 supaya
+// tidak melawan overshoot spring. Amplitudo 2 persen muat dalam margin
+// samping kata kunci 14 px, jadi tidak ada huruf menumpuk.
+const popStyle = (frame: number, startF: number, big = false, breatheKey = false): React.CSSProperties => {
   const raw = spring({
     frame: frame - startF,
     fps: FPS,
@@ -135,12 +145,20 @@ const popStyle = (frame: number, startF: number, big = false): React.CSSProperti
   const s = Math.min(big ? 1.3 : 1.08, Math.max(0, raw));
   const base = big ? 0.5 : 0.6;
   const span = big ? 0.5 : 0.4;
+  let scale = base + span * s;
+  if (breatheKey) {
+    const w = interpolate(frame - startF, [18, 33], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    });
+    scale *= 1 + 0.02 * breathe(frame, 75) * w;
+  }
   return {
     opacity: interpolate(raw, [0, 0.6], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     }),
-    transform: `scale(${(base + span * s).toFixed(4)})`,
+    transform: `scale(${scale.toFixed(4)})`,
   };
 };
 
@@ -467,7 +485,8 @@ const Word: React.FC<{
   onCream: boolean;
   frame: number;
   fx?: Fx;
-}> = ({ word, role, onCream, frame, fx }) => {
+  breatheKey?: boolean;
+}> = ({ word, role, onCream, frame, fx, breatheKey }) => {
   const startF = Math.round(word.start * FPS);
   const g = frame - startF;
   const text = word.t.trim();
@@ -476,7 +495,7 @@ const Word: React.FC<{
     fx === "scramble" && g >= 0 && g < 8
       ? scrambleText(text, g, startF)
       : text;
-  const style = popStyle(frame, startF, role === "key");
+  const style = popStyle(frame, startF, role === "key", breatheKey === true);
   const base: React.CSSProperties =
     role === "key"
       ? {
@@ -548,7 +567,8 @@ const WordFlow: React.FC<{
   frame: number;
   slice?: [number, number];
   fx?: (Fx | undefined)[];
-}> = ({ slide, roles, onCream, frame, slice, fx }) => {
+  breathe?: (boolean | undefined)[];
+}> = ({ slide, roles, onCream, frame, slice, fx, breathe }) => {
   const all = CAPTIONS[slide];
   const words = slice ? all.slice(slice[0], slice[1]) : all;
   const items: React.ReactNode[] = [];
@@ -567,6 +587,7 @@ const WordFlow: React.FC<{
         onCream={onCream}
         frame={frame}
         fx={fx?.[i]}
+        breatheKey={breathe?.[i]}
       />,
     );
   });
@@ -795,7 +816,19 @@ const Slide1: React.FC<{ frame: number }> = ({ frame }) => {
           justifyContent: "center",
         }}
       >
-        <WordFlow slide={0} roles={roles} onCream frame={frame} />
+        {/* Denyut halus revisi v2 kedua: kata kunci "retry" (idx 14)
+            dan "storm." (idx 15) berdenyut pelan setelah pop settle. */}
+        <WordFlow
+          slide={0}
+          roles={roles}
+          onCream
+          frame={frame}
+          breathe={[
+            undefined, undefined, undefined, undefined, undefined, undefined,
+            undefined, undefined, undefined, undefined, undefined, undefined,
+            undefined, undefined, true, true,
+          ]}
+        />
       </div>
       {/* Kartu bukti ditempel di bawah kata kunci (aturan latar EP 06):
           masuk 1,2 dtk setelah kata kunci "retry", lalu melayang pelan. */}
@@ -1445,7 +1478,20 @@ const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
             gap: 40,
           }}
         >
-          <WordFlow slide={5} roles={qRoles} onCream frame={frame} slice={[0, 10]} />
+          {/* Denyut halus revisi v2 kedua: kata kunci "retry?" (idx 9
+              dalam slice) berdenyut pelan setelah pop settle, sama
+              seperti S1. Tanda "?" besar sudah berdenyut sejak v1. */}
+          <WordFlow
+            slide={5}
+            roles={qRoles}
+            onCream
+            frame={frame}
+            slice={[0, 10]}
+            breathe={[
+              undefined, undefined, undefined, undefined, undefined, undefined,
+              undefined, undefined, undefined, true,
+            ]}
+          />
         </div>
         {/* Pil "Tulis di komentar." */}
         <div
