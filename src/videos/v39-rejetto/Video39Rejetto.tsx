@@ -39,6 +39,16 @@
 // periode 12 dtk); chip EP glow berdenyut; tiap elemen masuk dengan
 // naik + fade + sedikit overshoot spring (livelyEnter), stagger antar
 // elemen. Caption (KineticText) dan strip kode TIDAK digerakkan.
+// ANIMASI TEKS v2 (1 Des 2026, permintaan bill: tambah animasi teks
+// seperti Glitch, Liquid fill, dan yang cocok; naskah, VO, mix,
+// caption, durasi TIDAK berubah): S3 nilai kolom merah "akses admin
+// penuh" scramble/decode 15 frame; S4 angka hero 9.8 liquid fill
+// naik 20 frame; S5 keyword UPDATE outline-to-fill 18 frame. Glitch
+// S1 DIBUANG 1 Des 2026 11:46 WIB: bill menolak efek yang sama di
+// EP 09 ("jlk bgt", "jelek bgtt"), jadi S1 kembali pop bersih v1.
+// Tiap slide maksimal 1 efek baru; S2 dan penutup tetap seperti v1.
+// Semua efek frame-driven via useCurrentFrame, transform digabung
+// jadi SATU per elemen (pelajaran EP 02).
 // FAKTA (riset 1 Des 2026, NVD + CISA KEV + VulnCheck + Horizon3):
 // CVE-2026-61500, CVSS 3.1 9.8 menurut VulnCheck (CVSS 4.0 9.3),
 // CWE-338 Weak PRNG, Rejetto HFS 3.0.0-3.2.0, kunci penanda sesi
@@ -143,6 +153,26 @@ const keywordPop = (
     transform: `scale(${(0.5 + 0.5 * s).toFixed(3)})`,
     display: "inline-block",
   };
+};
+
+// Scramble/decode (v2, S3): huruf acak lalu settle kiri ke kanan.
+// Deterministik dari nomor frame: karakter ke-i tampil asli setelah
+// resolveFrame(i), sebelumnya karakter semu dari SCRAMBLE_CHARS yang
+// berubah tiap frame. Spasi tidak pernah diacak.
+const SCRAMBLE_CHARS = "01#%&@$?/<>*+=~";
+const scrambleString = (text: string, f: number, dur: number): string => {
+  const letters = text.split("");
+  const total = letters.filter((c) => c !== " ").length;
+  let seen = 0;
+  return letters
+    .map((c, i) => {
+      if (c === " ") return c;
+      const resolveAt = Math.floor((seen * dur) / total);
+      seen += 1;
+      if (f >= resolveAt) return c;
+      return SCRAMBLE_CHARS[(i * 7 + f * 5) % SCRAMBLE_CHARS.length];
+    })
+    .join("");
 };
 
 // Masuk pelan (konteks, label, kartu): fade + naik 16px, 12 frame.
@@ -449,6 +479,9 @@ const KineticText: React.FC<{
 );
 
 // Kata kunci raksasa merah + coretan bawah.
+// effect "outlineFill" (v2, S5): outline dulu, lalu terisi penuh.
+// Glitch S1 DIBUANG 1 Des 2026 (bill menolak efek yang sama di EP 09);
+// keyword tanpa effect tampil pop bersih seperti v1.
 const Keyword: React.FC<{
   frame: number;
   startSec: number;
@@ -456,31 +489,131 @@ const Keyword: React.FC<{
   size: number;
   top: number;
   width: number;
-}> = ({ frame, startSec, text, size, top, width }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: 70,
-      top,
-      width: 940,
-      textAlign: "center",
-    }}
-  >
+  effect?: "outlineFill";
+}> = ({ frame, startSec, text, size, top, width, effect }) => {
+  const f = frame - Math.round(startSec * FPS);
+  const fillP =
+    effect === "outlineFill"
+      ? interpolate(f, [6, 24], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: Easing.out(Easing.cubic),
+        })
+      : 1;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 70,
+        top,
+        width: 940,
+        textAlign: "center",
+      }}
+    >
+      <div
+        style={{
+          fontFamily: DISPLAY,
+          fontSize: size,
+          lineHeight: 1,
+          color: RED,
+          whiteSpace: "nowrap",
+          position: "relative",
+          ...keywordPop(frame, startSec),
+        }}
+      >
+        {effect === "outlineFill" ? (
+          <>
+            <span style={{ color: "transparent", WebkitTextStroke: `3px ${RED}` }}>
+              {text}
+            </span>
+            <span
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                width: "100%",
+                color: RED,
+                opacity: fillP,
+              }}
+            >
+              {text}
+            </span>
+          </>
+        ) : (
+          text
+        )}
+      </div>
+      <Scribble frame={frame} startSec={startSec} width={width} />
+    </div>
+  );
+};
+
+// Liquid fill (v2, S4 angka hero 9.8): angka mulai outline saja,
+// lalu terisi merah solid dari bawah ke atas seperti cairan naik
+// selama f 4-24 dari keyword start. Lapisan isi berjangkar bawah
+// dengan tepi atas bergelombang (clip-path, amplitudo mengecil saat
+// isi penuh supaya tidak memotong puncak huruf). Posisi dipertahankan
+// sama seperti v1 (inline-block, rata kiri dalam kartu).
+const LiquidFill: React.FC<{
+  frame: number;
+  startSec: number;
+  text: string;
+}> = ({ frame, startSec, text }) => {
+  const f = frame - Math.round(startSec * FPS);
+  const p = interpolate(f, [4, 24], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const amp = 1 + 5 * (1 - p);
+  const wob = (i: number) =>
+    (amp * Math.sin(i * 1.7 + frame * 0.45)).toFixed(1);
+  return (
     <div
       style={{
         fontFamily: DISPLAY,
-        fontSize: size,
+        fontSize: 220,
         lineHeight: 1,
         color: RED,
-        whiteSpace: "nowrap",
+        textAlign: "center",
+        marginTop: 10,
+        position: "relative",
         ...keywordPop(frame, startSec),
       }}
     >
-      {text}
+      <span style={{ color: "transparent", WebkitTextStroke: `4px ${RED}` }}>
+        {text}
+      </span>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: `${(p * 100).toFixed(1)}%`,
+          overflow: "hidden",
+          clipPath:
+            p < 0.98
+              ? `polygon(0% ${wob(0)}px, 25% ${wob(1)}px, 50% ${wob(2)}px, 75% ${wob(3)}px, 100% ${wob(4)}px, 100% 100%, 0% 100%)`
+              : undefined,
+        }}
+      >
+        <span
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            color: RED,
+            textAlign: "center",
+          }}
+        >
+          {text}
+        </span>
+      </div>
     </div>
-    <Scribble frame={frame} startSec={startSec} width={width} />
-  </div>
-);
+  );
+};
 
 // Selotip untuk kartu bukti: strip putih tembus pandang, miring.
 const Tape: React.FC<{ left: number; top: number; rotate: number }> = ({
@@ -792,7 +925,10 @@ const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
               lineHeight: 1.25,
             }}
           >
-            akses admin penuh
+            {/* v2 scramble/decode: nilai kolom merah terurai dari huruf
+                acak selama 15 frame sejak kolom masuk (local 48),
+                lalu settle jadi "akses admin penuh". */}
+            {scrambleString("akses admin penuh", local - 48, 15)}
           </div>
         </div>
       </div>
@@ -892,19 +1028,7 @@ const Slide4: React.FC<{ frame: number }> = ({ frame }) => {
         >
           CVE-2026-61500
         </div>
-        <div
-          style={{
-            fontFamily: DISPLAY,
-            fontSize: 220,
-            lineHeight: 1,
-            color: RED,
-            textAlign: "center",
-            marginTop: 10,
-            ...keywordPop(frame, kw),
-          }}
-        >
-          9.8
-        </div>
+        <LiquidFill frame={frame} startSec={kw} text="9.8" />
         <div
           style={{
             fontSize: 32,
@@ -997,6 +1121,7 @@ const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
         size={200}
         top={940}
         width={560}
+        effect="outlineFill"
       />
       <div
         style={{
