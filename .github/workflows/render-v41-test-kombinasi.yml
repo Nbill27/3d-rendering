@@ -1,3 +1,4 @@
+# v2 render trigger
 # Render DiBalikLayarTestKombinasi composition (TEST KOMBINASI gaya galihry + Di Balik Layar, bukan EP baru)
 # 2025 frames (67,5 detik) di 30 fps, 1080x1920.
 # 17 job paralel: job 0-15 @ 120 frame (frame 0-1919), job 16 @ 105 frame (frame 1920-2024),
