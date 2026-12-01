@@ -1,7 +1,7 @@
 // "DiBalikLayarUmami": format "Di Balik Layar" EP 06, gaya KINETIC TYPE.
 // Topik: umami CVE-2026-138445, SQL injection di Reports API.
-// 5 slide + penutup, 67,5 detik, 2025 frame @30fps. (VO 136 kata,
-// 135.9 kata/mnt, mix v4 67.500 dtk; penutup dibacakan VO L6,
+// 5 slide + penutup, 68,16 detik, 2045 frame @30fps. (VO 136 kata,
+// 136.8 kata/mnt, mix v5 68.160 dtk; penutup dibacakan VO L6,
 // tail 2,40 dtk pola EP 07.)
 // Gaya dipelajari 30 Nov 2026 dari TikTok @anonimustz (Alfaraby).
 // Palet HANYA 4 warna: hitam pekat #0D0D0D, krem kertas #F2EAD8,
@@ -57,7 +57,7 @@
 // dieksploitasi aktif, nomor versi perbaikan.
 // VO: ElevenLabs Alvar (8py0rPdIK626Y4I858QV), eleven_v4, 1 take per
 // baris, spread median pitch 1.91 st (L1-L5 127-138 Hz, L6 142 Hz),
-// pace 135.9 kata/mnt (lihat audio/PITCH.md; di atas target sekitar
+// pace 136.8 kata/mnt (lihat audio/PITCH.md; di atas target sekitar
 // 120, dicatat untuk parent). L6 direkam 1 Des 2026 (v3).
 // Semua diagram dari div/SVG, tanpa prop GLB, tanpa karakter, tanpa
 // watermark (watermark "</> newdev" ditempel belakangan pakai ffmpeg).
@@ -90,18 +90,20 @@ const DISPLAY = "'Anton', 'Arial Narrow', sans-serif";
 const SANS = "'Poppins', Arial, Helvetica, sans-serif";
 const MONO = "'JetBrains Mono', monospace";
 
-// Slide dimulai di frame: S1 0, S2 289, S3 689, S4 1018, S5 1375,
-// penutup 1751 (saat VO L5 berakhir, 58.37 dtk). Durasi total 2025
-// (VO L6 59.07-65.10 dtk, tail 2,40 dtk, pola EP 07).
-const SLIDES = [0, 289, 689, 1018, 1375, 1751];
-const DURATION = 2025;
+// Slide dimulai di frame: S1 0, S2 279, S3 709, S4 1038, S5 1394,
+// penutup 1771 (saat VO L5 berakhir, 59.03 dtk). Durasi total 2045
+// (VO L6 59.73-65.76 dtk, tail 2,40 dtk, pola EP 07).
+// v5 (1 Des 2026): L1 rekam ulang (0,34 dtk lebih pendek), hold +1,00 dtk
+// setelah L2. S2 -10 frame, S3-S5 +20 frame, penutup +20 frame.
+const SLIDES = [0, 279, 709, 1038, 1394, 1771];
+const DURATION = 2045;
 
 const slideIndex = (frame: number): number => {
-  if (frame < 289) return 0;
-  if (frame < 689) return 1;
-  if (frame < 1018) return 2;
-  if (frame < 1375) return 3;
-  if (frame < 1751) return 4;
+  if (frame < 279) return 0;
+  if (frame < 709) return 1;
+  if (frame < 1038) return 2;
+  if (frame < 1394) return 3;
+  if (frame < 1771) return 4;
   return 5;
 };
 
@@ -520,7 +522,7 @@ const Slide1: React.FC<{ frame: number }> = ({ frame }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 289;
+  const local = frame - 279;
   const kw = CAPTIONS[1][29].start; // "perintah"
   const pills = [
     { t: "FILTER", red: false },
@@ -634,7 +636,7 @@ const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 689;
+  const local = frame - 709;
   const kw = CAPTIONS[2][18].start; // "Tidak"
   return (
     <Chrome cream={false} context="SYARAT">
@@ -760,7 +762,7 @@ const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
 /* ---------------------------------------------------------------- */
 
 const Slide4: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 1018;
+  const local = frame - 1038;
   const kw = CAPTIONS[3][1].start; // "9.4"
   return (
     <Chrome cream context="SKOR DAN BUKTI">
@@ -928,16 +930,18 @@ const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
 /* Perbaikan v3 (1 Des 2026, pola EP 07, permintaan bill): pertanyaan */
 /* penutup DIBACAKAN VO L6, kata muncul satu per satu mengikuti VO   */
 /* (KineticText, CAPTIONS[5] kata 1-9); pil "Tulis di komentar" masuk  */
-/* setelah kata "dicabut?" selesai (local 161 = 63.75 dtk); pil rekap */
-/* masuk setelah kata terakhir L6 selesai (local 202 = 65.10 dtk);   */
+/* setelah kata "dicabut?" selesai (local 161 = 64.41 dtk); pil rekap */
+/* masuk setelah kata terakhir L6 selesai (local 202 = 65.76 dtk);   */
 /* hold 2,40 dtk. Perbaikan v4 (1 Des 2026): hold +1.00 dtk setelah */
 /* L1, penutup geser 1721 ke 1751; local timing tidak berubah.        */
+/* Perbaikan v5 (1 Des 2026): L1 rekam ulang + hold +1.00 dtk setelah */
+/* L2, penutup geser 1751 ke 1771; local timing tidak berubah.        */
 /* ---------------------------------------------------------------- */
 
 const Closing: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 1751;
+  const local = frame - 1771;
   // Napas halus tanda tanya (audit "jangan slideshow" 30 Nov 2026):
-  // penutup kini dibacakan VO L6 (59.07-65.10 dtk), napas tetap
+  // penutup kini dibacakan VO L6 (59.73-65.76 dtk), napas tetap
   // memberi gerak selama hold 2,40 dtk. Skala 1 ke 1.015, periode
   // 2,5 detik, hanya ambient, tidak mengubah layout, teks, timing,
   // atau mix.
