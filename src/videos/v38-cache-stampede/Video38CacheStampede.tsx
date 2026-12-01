@@ -309,36 +309,6 @@ const Header: React.FC<{ onCream: boolean; frame: number }> = ({
   </>
 );
 
-// Kombinasi (elemen 3): pil langkah bernomor di tiap slide.
-// Pil kecil merah isi putih, kiri 70, atas 138, di bawah header.
-// Warna identitas kita (merah), bukan oranye galihry. Posisi atas
-// 138 (bukan 150): baris pertama S3 (L3, 27 kata, layout tak terlihat
-// paling tinggi) mulai sekitar y=210, jadi pil harus berakhir sebelum
-// itu; font 22px supaya tidak menabrak huruf kapital baris pertama.
-const StepPill: React.FC<{ label: string; frame: number }> = ({
-  label,
-  frame,
-}) => (
-  <div
-    style={{
-      position: "absolute",
-      left: 70,
-      top: 138,
-      backgroundColor: RED,
-      color: WHITE,
-      borderRadius: 999,
-      padding: "8px 18px",
-      fontFamily: SANS,
-      fontSize: 22,
-      fontWeight: 800,
-      letterSpacing: 2,
-      ...enterStyle(frame, 2, 10),
-    }}
-  >
-    {label}
-  </div>
-);
-
 // Kombinasi (elemen 1): jendela mockup UI dari div.
 // Bilah judul: 3 titik + nama jendela mono + pil status kanan.
 const MockWindow: React.FC<{
@@ -584,7 +554,6 @@ const SLIDE_STARTS = [0, 239, 483, 885, 1436];
 // 35.64 dtk (frame 1069).
 const SPLIT3 = 615;
 const SPLIT4 = 1062;
-const STEP_LABELS = ["LANGKAH 1", "LANGKAH 2", "LANGKAH 3", "LANGKAH 4", "LANGKAH 5"];
 
 const SlideShell: React.FC<{ index: number; children: React.ReactNode }> = ({
   index,
@@ -611,9 +580,6 @@ const SlideShell: React.FC<{ index: number; children: React.ReactNode }> = ({
         });
   const opacity = Math.min(inP, outP);
   const rise = (1 - inP) * 16 + (1 - outP) * 90;
-  // Pil langkah disembunyikan saat penutup 5C (frame >= 1832),
-  // karena cabang 5C menampilkan pil "PENUTUP" sendiri.
-  const showStep = !(index === 4 && frame >= 1832);
   return (
     <div
       style={{
@@ -624,7 +590,6 @@ const SlideShell: React.FC<{ index: number; children: React.ReactNode }> = ({
       }}
     >
       {children}
-      {showStep && <StepPill label={STEP_LABELS[index]} frame={frame} />}
     </div>
   );
 };
@@ -1657,7 +1622,6 @@ const Slide5C: React.FC = () => {
         <CreamArcs />
         <GrainLayer frame={frame} />
         <Header onCream frame={frame} />
-        <StepPill label="PENUTUP" frame={frame} />
         <div
           style={{
             position: "absolute",
