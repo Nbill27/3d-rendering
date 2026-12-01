@@ -1,3 +1,4 @@
+# Run #2: label restyle (Anton, no box) + black closing card #PAPUADIBAKAR
 # Render PapuaShort ("API DI PAPUA SELATAN") — 15 parallel jobs, 1800 frames @ 30 fps, 1080x1920.
 # Trigger: pushing this file to branch remotion-api-papua, or manual Run workflow.
 # Each render job renders one 120-frame chunk as a JPEG sequence and uploads it as an artifact.
