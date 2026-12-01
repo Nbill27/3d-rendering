@@ -1,9 +1,11 @@
 // Timing kata HASIL WhisperX per baris (tiny, CPU, int8, bahasa id).
-// VO ElevenLabs Alvar direkam 30 Nov 2026 (1 take per baris, tag
-// "[calm, steady, clear narration]", spread median pitch 1.44 st), mix
-// 59.000 dtk, -15.0 LUFS, naskah 124 kata, 137.3 kata/mnt.
+// VO ElevenLabs Alvar direkam 30 Nov 2026 (L1-L5, 1 take per baris, tag
+// "[calm, steady, clear narration]", spread median pitch 1.44 st); L6
+// direkam 1 Des 2026 (take 1, median 142 Hz, spread total 1.91 st). Mix
+// v3 66.500 dtk, -15.0 LUFS, naskah 136 kata, 135.9 kata/mnt.
 // L1 dipotong di pass pertama (7.94 dtk, ulangan ekor dibuang),
 // L2 dipotong di akhir "SQL." (12.63 dtk, gumaman ekor dibuang).
+// L6 ujung trim dikoreksi ke 6.05 dtk (lihat audio/align_verbatim.py).
 // Offset trim-corrected per baris (lihat audio/align_verbatim.py),
 // ujung kata dibatasi ke akhir ucapan terukur tiap baris.
 // Kata dan urutan kalimat TIDAK berubah dari naskah SCRIPT.md.
@@ -143,5 +145,19 @@ export const CAPTIONS: KaraokeWord[][] = [
     { t: "periksa ", start: 56.23, end: 56.52 },
     { t: "data ", start: 56.52, end: 56.69 },
     { t: "laporanmu.", start: 56.75, end: 57.37 },
+  ],
+  [
+    { t: "Menurutmu, ", start: 58.14, end: 58.76 },
+    { t: "token ", start: 59.1, end: 59.34 },
+    { t: "berbagi ", start: 59.38, end: 59.72 },
+    { t: "laporanmu ", start: 59.74, end: 60.24 },
+    { t: "aman, ", start: 60.32, end: 60.71 },
+    { t: "atau ", start: 61.13, end: 61.61 },
+    { t: "sudah ", start: 61.73, end: 61.91 },
+    { t: "waktunya ", start: 61.97, end: 62.27 },
+    { t: "dicabut? ", start: 62.29, end: 62.75 },
+    { t: "Tulis ", start: 63.23, end: 63.43 },
+    { t: "di ", start: 63.47, end: 63.51 },
+    { t: "komentar.", start: 63.57, end: 64.1 },
   ],
 ];
