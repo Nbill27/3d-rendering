@@ -37,6 +37,7 @@ import { Video27Realvnc } from "./videos/v27-realvnc/Video27Realvnc";
 import { Video28Nplusone } from "./videos/v28-nplusone/Video28Nplusone";
 import { Video37Umami } from "./videos/v37-umami/Video37Umami";
 import { Video38CacheStampede } from "./videos/v38-cache-stampede/Video38CacheStampede";
+import { Video39Rejetto } from "./videos/v39-rejetto/Video39Rejetto";
 import { Video29 } from "./videos/v29/Video29";
 import { Video32 } from "./videos/v32/Video32";
 import { Video33 } from "./videos/v33/Video33";
@@ -330,6 +331,14 @@ export const MyComposition = () => {
         id="DiBalikLayarCacheStampede"
         component={Video38CacheStampede}
         durationInFrames={2025}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="DiBalikLayarRejetto"
+        component={Video39Rejetto}
+        durationInFrames={2332}
         fps={30}
         width={1080}
         height={1920}
