@@ -48,6 +48,14 @@
 // 1503-1677 (label + strip kode + diagram dua kolom; strip adalah visual
 // untuk token kode yang dibacakan frame 1513-1648, jadi strip tinggal di
 // 5B seperti EP 07), 5C frame 1678-1928 (penutup krem).
+// v2 (1 Des 2026, permintaan bill: animasi teks Glitch, Liquid fill, dan
+// yang cocok): S1 glitch pada "retry storm." (f195-217), S3 scramble pada
+// "64 percobaan" (f703-731), 5A liquid fill pada JITTER (f1352-1372),
+// 5C wave per huruf pada "retry?" (f1810-1834). Naskah, VO, mix, caption,
+// dan durationInFrames 1929 TIDAK berubah.
+// REVISI v2 (1 Des 2026 11:46 WIB, bill menolak dari stills): Glitch S1
+// dan Wave 5C DIBUANG ("jlk bgt", "jelek bgtt"). Scramble S3 dan Liquid
+// fill 5A dipertahankan.
 // FAKTA (riset 1 Des 2026, lihat REFERENCES.md): retry storm = satu
 // layanan melambat lalu semua client retry barengan, retry adalah beban
 // baru yang melipatgandakan beban; Google SRE Book Bab 22: 3 lapis
@@ -425,13 +433,49 @@ const Header: React.FC<{
 
 // Satu kata kinetik: pop saat waktunya tiba, lalu diam.
 type Role = "body" | "ctx" | "key";
+
+// Efek animasi teks v2 (1 Des 2026, permintaan bill: Glitch, Liquid fill,
+// dan yang cocok). Satu efek baru per slide, hanya pada kata kunci.
+// REVISI 1 Des 2026 11:46 WIB: Glitch (S1) dan Wave (5C) DIBUANG atas
+// penolakan bill dari stills; yang tersisa S3 scramble dan 5A liquid fill
+// (di BigKeyword). Semua frame-driven via useCurrentFrame (deterministik
+// untuk render). Caption dan strip kode TIDAK digerakkan; naskah, timing
+// kata, dan penempatan slide tidak berubah.
+type Fx = "scramble";
+
+// Scramble/decode: 8 frame, huruf acak lalu settle kiri ke kanan.
+// Cocok tema sistem/retry. Karakter acak deterministik dari seed
+// (startF kata) + frame + posisi huruf.
+const SCRAMBLE_CHARS = "0123456789#%&@$!?<>/";
+const scrambleText = (text: string, g: number, seed: number): string => {
+  const reveal = Math.floor(((g + 1) / 8) * text.length);
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    if (i < reveal) {
+      out += text[i];
+    } else {
+      out +=
+        SCRAMBLE_CHARS[(seed + g * 5 + i * 7) % SCRAMBLE_CHARS.length];
+    }
+  }
+  return out;
+};
+
 const Word: React.FC<{
   word: KaraokeWord;
   role: Role;
   onCream: boolean;
   frame: number;
-}> = ({ word, role, onCream, frame }) => {
+  fx?: Fx;
+}> = ({ word, role, onCream, frame, fx }) => {
   const startF = Math.round(word.start * FPS);
+  const g = frame - startF;
+  const text = word.t.trim();
+  // Scramble aktif 8 frame pertama kata kunci (S3).
+  const display =
+    fx === "scramble" && g >= 0 && g < 8
+      ? scrambleText(text, g, startF)
+      : text;
   const style = popStyle(frame, startF, role === "key");
   const base: React.CSSProperties =
     role === "key"
@@ -471,7 +515,7 @@ const Word: React.FC<{
   });
   return (
     <span style={{ ...base, ...style }}>
-      {word.t.trim()}
+      {display}
       {role === "key" && (
         <span
           style={{
@@ -503,7 +547,8 @@ const WordFlow: React.FC<{
   onCream: boolean;
   frame: number;
   slice?: [number, number];
-}> = ({ slide, roles, onCream, frame, slice }) => {
+  fx?: (Fx | undefined)[];
+}> = ({ slide, roles, onCream, frame, slice, fx }) => {
   const all = CAPTIONS[slide];
   const words = slice ? all.slice(slice[0], slice[1]) : all;
   const items: React.ReactNode[] = [];
@@ -515,7 +560,14 @@ const WordFlow: React.FC<{
       );
     }
     items.push(
-      <Word key={i} word={w} role={role} onCream={onCream} frame={frame} />,
+      <Word
+        key={i}
+        word={w}
+        role={role}
+        onCream={onCream}
+        frame={frame}
+        fx={fx?.[i]}
+      />,
     );
   });
   return (
@@ -626,19 +678,37 @@ const Dots: React.FC<{
 
 // Kata kunci visual (bukan kata caption, misal "JITTER" di S5A): Anton
 // 150px merah + underline coretan, entrance pop saat `startF`.
+// Liquid fill (v2, 5A): kata mulai outline saja, lalu terisi merah dari
+// bawah ke atas seperti cairan naik selama 20 frame, tepi atas bergelombang
+// pelan. Lapisan isi adalah salinan teks yang sama di atas lapisan outline,
+// dipotong polygon yang naik; transform entrance tetap satu di div luar.
 const BigKeyword: React.FC<{
   frame: number;
   startF: number;
   label: string;
   top: number;
   phase?: number;
-}> = ({ frame, startF, label, top, phase = 0 }) => {
+  liquid?: boolean;
+}> = ({ frame, startF, label, top, phase = 0, liquid = false }) => {
   const st = enterPopStyle(frame - startF, 0, frame, phase, 20);
   const u = interpolate(frame - startF - 8, [0, 10], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
+  const fill = liquid
+    ? interpolate(frame - startF, [0, 20], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 1;
+  const topY = (1 - fill) * 100;
+  const waveY = (x: number) =>
+    (
+      topY +
+      3 * Math.sin((x / 100) * Math.PI * 2 + (frame - startF) * 0.35)
+    ).toFixed(1);
+  const fillClip = `polygon(0% ${waveY(0)}%, 20% ${waveY(20)}%, 40% ${waveY(40)}%, 60% ${waveY(60)}%, 80% ${waveY(80)}%, 100% ${waveY(100)}%, 100% 100%, 0% 100%)`;
   return (
     <div
       style={{
@@ -658,10 +728,26 @@ const BigKeyword: React.FC<{
           fontFamily: DISPLAY,
           fontSize: 150,
           lineHeight: 1.05,
-          color: RED,
+          color: liquid ? "transparent" : RED,
+          WebkitTextStroke: liquid ? `3px ${RED}` : undefined,
         }}
       >
         {label}
+        {liquid && (
+          <span
+            aria-hidden
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              color: RED,
+              whiteSpace: "nowrap",
+              clipPath: fillClip,
+            }}
+          >
+            {label}
+          </span>
+        )}
         <span
           style={{
             position: "absolute",
@@ -932,6 +1018,14 @@ const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
     "body", "body", "body", "body", "key", "key", "body", "body",
     "body", "body", "body", "body", "body", "body", "body",
   ];
+  // Scramble v2: kata kunci "64" (f703) dan "percobaan" (f724) masuk
+  // sebagai decode 8 frame, huruf settle kiri ke kanan.
+  const fx: (Fx | undefined)[] = [
+    undefined, undefined, undefined, undefined, undefined, undefined,
+    undefined, undefined, undefined, undefined, undefined, undefined,
+    "scramble", "scramble", undefined, undefined, undefined, undefined,
+    undefined, undefined, undefined, undefined, undefined,
+  ];
   const local = frame - SLIDES[2];
   const rows = [
     { label: "JAVASCRIPT", tag: "×4", bg: "transparent", color: WHITE, border: `3px solid ${WHITE}`, enter: 140 },
@@ -956,7 +1050,7 @@ const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
           justifyContent: "center",
         }}
       >
-        <WordFlow slide={2} roles={roles} onCream={false} frame={frame} />
+        <WordFlow slide={2} roles={roles} onCream={false} frame={frame} fx={fx} />
       </div>
       {/* Diagram lapis (y 1080): baris masuk berurutan setelah "satu
           klik jadi" (local 140-170). Rel vertikal di kiri dengan titik
@@ -1594,8 +1688,10 @@ const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
       >
         <WordFlow slide={4} roles={rolesA} onCream={false} frame={frame} slice={[0, 18]} />
       </div>
-      {/* Kata kunci visual JITTER, masuk saat "acak" diucapkan (f1352). */}
-      <BigKeyword frame={frame} startF={1352} label="JITTER" top={1060} phase={10} />
+      {/* Kata kunci visual JITTER, masuk saat "acak" diucapkan (f1352).
+          Liquid fill v2: outline dulu, lalu terisi dari bawah selama
+          20 frame (f1352-1372). */}
+      <BigKeyword frame={frame} startF={1352} label="JITTER" top={1060} phase={10} liquid />
       {/* Chip dua langkah (pengisi area kosong bawah, kata verbatim L5). */}
       <div
         style={{
