@@ -1203,7 +1203,8 @@ const Slide3: React.FC = () => {
 /* Slide 4: dampak, latar krem. Revisi v2: dipecah 4A/4B (hard cut  */
 /* frame 1062) dan ditambah kinetic text L4 seperti slide lain.     */
 /* 4A: kalimat pertama + kartu scrapbook FACEBOOK/DOWN 2,5 JAM      */
-/* yang dipadatkan. 4B: kalimat rumus + ilustrasi + visual rumus:   */
+/* yang dipadatkan + subtitle v3 (kalimat pertama L4 utuh) di bawah */
+/* kartu, y1240. 4B: kalimat rumus + ilustrasi + visual rumus:      */
 /* titik merah menyusuri baris pil, pil hasil berdenyut, angka       */
 /* 40.000 menghitung naik, kartu melayang pelan. Baris kecil        */
 /* abu-abu y1330 v1 DIHAPUS karena sudah diganti kinetic text.      */
@@ -1333,6 +1334,25 @@ const Slide4A: React.FC = () => {
             Sumber: engineering.fb.com
           </div>
         </div>
+      </div>
+      {/* Subtitle v3: kalimat pertama L4 utuh di bawah kartu FACEBOOK. */}
+      <div
+        style={{
+          position: "absolute",
+          top: 1240,
+          left: 80,
+          right: 80,
+          opacity: cardE,
+          fontFamily: SANS,
+          fontWeight: 500,
+          fontSize: 30,
+          lineHeight: 1.4,
+          color: GREY_DARK,
+          textAlign: "center",
+        }}
+      >
+        Facebook pernah down dua setengah jam karena herd seperti ini, 23
+        September 2010.
       </div>
     </AbsoluteFill>
   );
