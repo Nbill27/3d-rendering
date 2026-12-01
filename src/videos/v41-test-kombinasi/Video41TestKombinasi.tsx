@@ -8,7 +8,10 @@
 // keyword raksasa Anton, kinetic type pop sinkron VO, kartu bukti
 // ditempel, "?" raksasa + "Tulis di komentar", zona aman bawah 400 px.
 // JANGAN: transisi blur geser, glitch/wave, palet oranye, ubah naskah.
-// Transisi antar slide halus 14 frame (pola EP 06 v2), bukan hard cut.
+// Transisi antar slide halus 14 frame (pola EP 06 v2). Pecah dalam
+// slide (3A/3B, 4A/4B, 5A/5B) hard cut, seperti 5A ke 5B. Revisi v2
+// 1 Des 2026: S3 dipecah 3A/3B, S4 dipecah 4A/4B + kinetic text L4
+// + animasi rumus (titik, denyut pil, count-up 40.000, kartu melayang).
 // Semua diagram dari div/SVG, tanpa prop GLB, tanpa karakter, tanpa
 // watermark (watermark ditempel belakangan pakai ffmpeg, dan video ini
 // TIDAK di-render penuh, hanya stills verifikasi).
@@ -541,6 +544,13 @@ const Pill: React.FC<{
 // + memudar di bawahnya. Dipakai SlideShell di komponen utama.
 const TRANS = 14;
 const SLIDE_STARTS = [0, 239, 483, 885, 1436];
+// Hard cut di dalam slide (pola 5A/5B), revisi v2 1 Des 2026.
+// 3A -> 3B frame 615: "cepat." berakhir 20.29 dtk (frame 609),
+// "Cache" mulai 20.73 dtk (frame 622). 4A -> 4B frame 1062:
+// "2010." berakhir 35.18 dtk (frame 1055), "Rumusnya:" mulai
+// 35.64 dtk (frame 1069).
+const SPLIT3 = 615;
+const SPLIT4 = 1062;
 const STEP_LABELS = ["LANGKAH 1", "LANGKAH 2", "LANGKAH 3", "LANGKAH 4", "LANGKAH 5"];
 
 const SlideShell: React.FC<{ index: number; children: React.ReactNode }> = ({
@@ -942,15 +952,46 @@ const Slide2: React.FC = () => {
 };
 
 /* ---------------------------------------------------------------- */
-/* Slide 3: kenapa tidak terasa, latar hitam. "1.000" dicoret jadi "1". */
+/* Slide 3: kenapa tidak terasa, latar hitam. Revisi v2: dipecah    */
+/* 3A/3B (hard cut frame 615) karena 27 kata sekaligus terlalu      */
+/* panjang. 3A: kalimat pertama saja. 3B: kalimat kedua + ketiga    */
+/* + mockup DB MONITOR. "1.000" dicoret jadi "1".                   */
 /* ---------------------------------------------------------------- */
-const Slide3: React.FC = () => {
+// 3A frame 483-614: kalimat pertama L3 (kata 0-10).
+const Slide3A: React.FC = () => {
   const frame = useCurrentFrame();
-  const roles: Role[] = [
-    "body", "body", "body", "body", "body", "body", "body", "body",
-    "body", "body", "body", "ctx", "ctx", "ctx", "ctx", "body", "body",
-    "body", "body", "body", "ctx", "ctx", "ctx", "key", "key", "key",
-    "body",
+  const rolesA: Role[] = new Array(11).fill("body");
+  return (
+    <AbsoluteFill style={{ backgroundColor: BLACK }}>
+      <BlackArcs />
+      <GrainLayer frame={frame} dark />
+      <Header onCream={false} frame={frame} />
+      <div
+        style={{
+          position: "absolute",
+          top: 240,
+          left: 64,
+          right: 64,
+          bottom: 500,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <WordFlow slide={2} roles={rolesA} onCream={false} slice={[0, 11]} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// 3B frame 615-884: kalimat kedua dan ketiga L3 (kata 11-26) +
+// mockup DB MONITOR. Timing mockup tetap absolut (vis 815, strike
+// 827, pil kaki 827) karena timing VO tidak berubah.
+const Slide3B: React.FC = () => {
+  const frame = useCurrentFrame();
+  const rolesB: Role[] = [
+    "ctx", "ctx", "ctx", "ctx", "body", "body", "body", "body", "body",
+    "ctx", "ctx", "ctx", "key", "key", "key", "body",
   ];
   // Kata kunci "1" mulai frame 815 (27.17 dtk).
   const vis = enter(frame, 815, 10);
@@ -967,16 +1008,16 @@ const Slide3: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          top: 300,
+          top: 220,
           left: 64,
           right: 64,
-          height: 640,
+          height: 600,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <WordFlow slide={2} roles={roles} onCream={false} />
+        <WordFlow slide={2} roles={rolesB} onCream={false} slice={[11, 27]} />
       </div>
       {/* TEST (elemen kombinasi 1): "1.000 dicoret jadi 1" dibungkus
           jendela monitor DB, dengan pil "HIT RATE 99,9%" dan pil kaki
@@ -1110,13 +1151,39 @@ const Slide3: React.FC = () => {
   );
 };
 
+// Slide 3: 3A [483,615), 3B [615,885). Hard cut di frame 615:
+// "cepat." berakhir 20.29 dtk (frame 609), "Cache" mulai 20.73 dtk
+// (frame 622).
+const Slide3: React.FC = () => {
+  const frame = useCurrentFrame();
+  const renderA = frame >= 483 && frame < SPLIT3;
+  const renderB = frame >= SPLIT3 && frame < 885;
+  return (
+    <>
+      {renderA && <Slide3A />}
+      {renderB && <Slide3B />}
+    </>
+  );
+};
+
 /* ---------------------------------------------------------------- */
-/* Slide 4: dampak, latar krem. Kartu bukti scrapbook Facebook.      */
+/* Slide 4: dampak, latar krem. Revisi v2: dipecah 4A/4B (hard cut  */
+/* frame 1062) dan ditambah kinetic text L4 seperti slide lain.     */
+/* 4A: kalimat pertama + kartu scrapbook FACEBOOK/DOWN 2,5 JAM      */
+/* yang dipadatkan. 4B: kalimat rumus + ilustrasi + visual rumus:   */
+/* titik merah menyusuri baris pil, pil hasil berdenyut, angka       */
+/* 40.000 menghitung naik, kartu melayang pelan. Baris kecil        */
+/* abu-abu y1330 v1 DIHAPUS karena sudah diganti kinetic text.      */
 /* ---------------------------------------------------------------- */
-const Slide4: React.FC = () => {
+// 4A frame 885-1061: kalimat pertama L4 (kata 0-12) + kartu
+// scrapbook FACEBOOK/DOWN 2,5 JAM yang dipadatkan (tanggal tetap).
+const Slide4A: React.FC = () => {
   const frame = useCurrentFrame();
   const local = frame - 885;
-  // Kata pemicu: down frame 906, Rumusnya 1069, Ilustrasi 1218, 40.000 1385.
+  const rolesA: Role[] = new Array(13).fill("body");
+  // Kartu melayang pelan +-3 px, periode 240 frame (8 dtk), fase 0.
+  const floatY = 3 * Math.sin((2 * Math.PI * frame) / 240);
+  const cardE = enter(local, 0);
   return (
     <AbsoluteFill style={{ backgroundColor: CREAM }}>
       <CreamArcs />
@@ -1125,7 +1192,21 @@ const Slide4: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          top: 260,
+          top: 280,
+          left: 64,
+          right: 64,
+          height: 460,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <WordFlow slide={3} roles={rolesA} onCream slice={[0, 13]} />
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          top: 800,
           left: 80,
           right: 80,
           display: "flex",
@@ -1135,12 +1216,12 @@ const Slide4: React.FC = () => {
       >
         <div
           style={{
-            ...enterStyle(local, 0, 24),
+            opacity: cardE,
             width: 920,
             backgroundColor: PAPER,
             borderRadius: 8,
             padding: "52px 56px 44px",
-            transform: `translateY(${((1 - enter(local, 0)) * 24).toFixed(1)}px) rotate(-2deg)`,
+            transform: `translateY(${((1 - cardE) * 24 + floatY).toFixed(1)}px) rotate(-2deg)`,
             boxShadow: "0 18px 40px rgba(18,17,16,0.28)",
             position: "relative",
           }}
@@ -1209,42 +1290,6 @@ const Slide4: React.FC = () => {
           </div>
           <div
             style={{
-              ...enterStyle(local, 184, 16),
-              fontFamily: MONO,
-              fontSize: 36,
-              fontWeight: 500,
-              color: BLACK,
-              marginTop: 30,
-            }}
-          >
-            query = laju request × waktu rebuild
-          </div>
-          <div
-            style={{
-              ...enterStyle(local, 500, 16),
-              fontFamily: DISPLAY,
-              fontSize: 128,
-              lineHeight: 1.05,
-              color: RED,
-              marginTop: 26,
-            }}
-          >
-            40.000 QUERY
-          </div>
-          <div
-            style={{
-              ...enterStyle(local, 333, 12),
-              fontFamily: SANS,
-              fontWeight: 600,
-              fontSize: 32,
-              color: GREY_DARK,
-              marginTop: 18,
-            }}
-          >
-            Ilustrasi: 50.000 request/detik × 0,8 detik
-          </div>
-          <div
-            style={{
               fontFamily: SANS,
               fontWeight: 500,
               fontSize: 26,
@@ -1256,23 +1301,199 @@ const Slide4: React.FC = () => {
           </div>
         </div>
       </div>
-      {/* Baris rumus sebagai pil (pengisi area kosong bawah, aturan EP 06):
-          masuk saat kata "40.000" diucapkan (local 500), isi dari L4. */}
+    </AbsoluteFill>
+  );
+};
+
+// 4B frame 1062-1435: kalimat rumus + ilustrasi L4 (kata 13-34) +
+// visual rumus: kartu rumus (count-up 40.000), rel titik di atas
+// baris pil, pil hasil berdenyut. Hanya "40.000" kata kunci (kata
+// "query." tetap body supaya frasa muat satu baris).
+const Slide4B: React.FC = () => {
+  const frame = useCurrentFrame();
+  const local = frame - 1062;
+  const rolesB: Role[] = [
+    "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+    "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+    "key", "body",
+  ];
+  // Kartu rumus melayang pelan +-3 px, periode 240 frame, fase 120
+  // (beda dengan kartu 4A supaya tidak serempak).
+  const floatY = 3 * Math.sin((2 * Math.PI * (frame + 120)) / 240);
+  const cardE = enter(local, 0);
+  // Count-up 40.000: 0 ke 40.000 selama frame 1385-1415, sinkron
+  // dengan kata "40.000" (diucapkan 1385-1404) + "query." (1405-1415).
+  const countE = interpolate(frame - 1385, [0, 30], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const countVal = Math.round(40000 * countE);
+  // Denyut pil hasil: mulai saat kata "40.000" diucapkan (1385),
+  // berdenyut pelan sesudahnya (periode 75 frame).
+  const pulse = frame >= 1385 ? breathe(frame, 75) : 0;
+  // Titik merah menyusuri baris pil rumus, sinkron kata yang
+  // diucapkan: "50.000" 1247, "0,8" 1325, "40.000" 1385.
+  const dotX = interpolate(
+    frame,
+    [1247, 1325, 1385],
+    [262, 575, 853],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    },
+  );
+  const dotScale = frame >= 1385 ? 1 + 0.15 * breathe(frame, 75) : 1;
+  // Masuk pil hasil, sinkron kata "40.000" (1385).
+  const resE = enter(frame, 1385, 8);
+  return (
+    <AbsoluteFill style={{ backgroundColor: CREAM }}>
+      <CreamArcs />
+      <GrainLayer frame={frame} />
+      <Header onCream frame={frame} />
+      <div
+        style={{
+          position: "absolute",
+          top: 190,
+          left: 64,
+          right: 64,
+          height: 800,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <WordFlow slide={3} roles={rolesB} onCream slice={[13, 35]} />
+      </div>
+      {/* Kartu rumus */}
+      <div
+        style={{
+          position: "absolute",
+          top: 1010,
+          left: 80,
+          right: 80,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <div
+          style={{
+            opacity: cardE,
+            width: 920,
+            backgroundColor: PAPER,
+            borderRadius: 8,
+            padding: "40px 56px 36px",
+            transform: `translateY(${((1 - cardE) * 24 + floatY).toFixed(1)}px) rotate(-1deg)`,
+            boxShadow: "0 18px 40px rgba(18,17,16,0.28)",
+            position: "relative",
+          }}
+        >
+          {/* Selotip */}
+          <div
+            style={{
+              position: "absolute",
+              top: -22,
+              left: 60,
+              width: 180,
+              height: 44,
+              backgroundColor: "rgba(255,255,255,0.55)",
+              transform: "rotate(-4deg)",
+              boxShadow: "0 2px 6px rgba(18,17,16,0.18)",
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              top: -22,
+              right: 60,
+              width: 180,
+              height: 44,
+              backgroundColor: "rgba(255,255,255,0.55)",
+              transform: "rotate(5deg)",
+              boxShadow: "0 2px 6px rgba(18,17,16,0.18)",
+            }}
+          />
+          <div
+            style={{
+              ...enterStyle(frame, 1069, 16),
+              fontFamily: MONO,
+              fontSize: 36,
+              fontWeight: 500,
+              color: BLACK,
+            }}
+          >
+            query = laju request × waktu rebuild
+          </div>
+          <div
+            style={{
+              ...enterStyle(frame, 1385, 10),
+              fontFamily: DISPLAY,
+              fontSize: 128,
+              lineHeight: 1.05,
+              color: RED,
+              marginTop: 22,
+            }}
+          >
+            {countVal.toLocaleString("id-ID")} QUERY
+          </div>
+          <div
+            style={{
+              ...enterStyle(frame, 1218, 12),
+              fontFamily: SANS,
+              fontWeight: 600,
+              fontSize: 32,
+              color: GREY_DARK,
+              marginTop: 18,
+            }}
+          >
+            Ilustrasi: 50.000 request/detik × 0,8 detik
+          </div>
+        </div>
+      </div>
+      {/* Rel titik di atas baris pil rumus */}
+      <div
+        style={{
+          position: "absolute",
+          left: 100,
+          right: 100,
+          top: 1392,
+          height: 4,
+          backgroundColor: "#D8CCAF",
+          borderRadius: 2,
+          opacity: enter(frame, 1218, 10),
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: dotX - 9,
+          top: 1385,
+          width: 18,
+          height: 18,
+          borderRadius: 9,
+          backgroundColor: RED,
+          opacity: frame >= 1247 ? 1 : 0,
+          transform: `scale(${dotScale.toFixed(3)})`,
+          boxShadow: `0 0 12px ${RED}`,
+        }}
+      />
+      {/* Baris pil rumus */}
       <div
         style={{
           position: "absolute",
           left: 72,
           right: 72,
-          top: 1150,
+          top: 1410,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           gap: 14,
-          ...enterStyle(local, 505, 12),
         }}
       >
         <div
           style={{
+            ...enterStyle(frame, 1247, 12),
             background: PAPER,
             border: `2px solid ${BLACK}`,
             borderRadius: 999,
@@ -1286,9 +1507,19 @@ const Slide4: React.FC = () => {
         >
           50.000 req/detik
         </div>
-        <span style={{ fontFamily: DISPLAY, fontSize: 40, color: RED }}>×</span>
+        <span
+          style={{
+            ...enterStyle(frame, 1290, 12),
+            fontFamily: DISPLAY,
+            fontSize: 40,
+            color: RED,
+          }}
+        >
+          ×
+        </span>
         <div
           style={{
+            ...enterStyle(frame, 1325, 12),
             background: PAPER,
             border: `2px solid ${BLACK}`,
             borderRadius: 999,
@@ -1302,9 +1533,21 @@ const Slide4: React.FC = () => {
         >
           0,8 DETIK
         </div>
-        <span style={{ fontFamily: DISPLAY, fontSize: 40, color: RED }}>=</span>
+        <span
+          style={{
+            ...enterStyle(frame, 1360, 12),
+            fontFamily: DISPLAY,
+            fontSize: 40,
+            color: RED,
+          }}
+        >
+          =
+        </span>
         <div
           style={{
+            opacity: resE,
+            transform: `translateY(${((1 - resE) * 24).toFixed(1)}px) scale(${(1 + 0.04 * pulse).toFixed(4)})`,
+            boxShadow: `0 0 ${(18 * pulse).toFixed(0)}px rgba(229,72,77,${(0.45 * pulse).toFixed(2)})`,
             background: RED,
             border: `2px solid ${RED}`,
             borderRadius: 999,
@@ -1319,23 +1562,22 @@ const Slide4: React.FC = () => {
           40.000 QUERY
         </div>
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 72,
-          right: 72,
-          top: 1330,
-          textAlign: "center",
-          fontFamily: SANS,
-          fontWeight: 600,
-          fontSize: 30,
-          color: GREY_DARK,
-          ...enterStyle(local, 520, 12),
-        }}
-      >
-        Facebook pernah down dua setengah jam karena herd seperti ini.
-      </div>
     </AbsoluteFill>
+  );
+};
+
+// Slide 4: 4A [885,1062), 4B [1062,1436). Hard cut di frame 1062:
+// "2010." berakhir 35.18 dtk (frame 1055), "Rumusnya:" mulai
+// 35.64 dtk (frame 1069).
+const Slide4: React.FC = () => {
+  const frame = useCurrentFrame();
+  const renderA = frame >= 885 && frame < SPLIT4;
+  const renderB = frame >= SPLIT4 && frame < 1436;
+  return (
+    <>
+      {renderA && <Slide4A />}
+      {renderB && <Slide4B />}
+    </>
   );
 };
 
