@@ -1,0 +1,98 @@
+# Render PapuaShort ("API DI PAPUA SELATAN") — 15 parallel jobs, 1800 frames @ 30 fps, 1080x1920.
+# Trigger: pushing this file to branch remotion-api-papua, or manual Run workflow.
+# Each render job renders one 120-frame chunk as a JPEG sequence and uploads it as an artifact.
+# The assemble job downloads all 15 chunks, renames frames to a global 0-1799 sequence,
+# encodes with ffmpeg and muxes the approved VO mix (papua/audio/mix.wav, stored as
+# base64 parts because the push path is text-only; decoded in the assemble job).
+# Repo is public, so Actions minutes are free. 15 jobs < 20 concurrent-job limit.
+name: Render PapuaShort (15 parallel)
+
+on:
+  push:
+    branches:
+      - remotion-api-papua
+    paths:
+      - ".github/workflows/render-papua-remotion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-api-papua
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: papua
+        run: npm ci
+      - name: Install headless Chrome for Remotion
+        working-directory: papua
+        run: npx remotion browser install
+      - name: Render chunk frames
+        working-directory: papua
+        run: |
+          START=$(( ${{ matrix.chunk }} * 120 ))
+          END=$(( START + 119 ))
+          echo "chunk ${{ matrix.chunk }}: frames $START-$END"
+          mkdir -p frames
+          npx remotion render src/index.ts PapuaShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          echo "frames rendered: $(ls frames/*.jpeg | wc -l)"
+          test "$(ls frames/*.jpeg | wc -l)" = "120"
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: papua-frames-chunk-${{ matrix.chunk }}
+          path: papua/frames/
+          retention-days: 1
+
+  assemble:
+    name: assemble final video
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-api-papua
+      - name: Download all frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: papua-frames-chunk-*
+          path: frames
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode VO audio
+        run: |
+          cat papua/audio/mix.wav.b64.part* | base64 -d > mix.wav
+          ls -l mix.wav
+          ffprobe -hide_banner mix.wav
+      - name: Assemble frames + encode + mux
+        run: |
+          python3 papua/scripts/assemble.py frames frames-seq
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_API_DI_PAPUA_remotion.mp4
+          ffprobe -hide_banner FINAL_API_DI_PAPUA_remotion.mp4
+          ls -lh FINAL_API_DI_PAPUA_remotion.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_API_DI_PAPUA_remotion
+          path: FINAL_API_DI_PAPUA_remotion.mp4
+          retention-days: 30
