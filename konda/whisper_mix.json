@@ -1,0 +1,1576 @@
+{
+ "language": "id",
+ "language_probability": 1,
+ "duration": 134.52,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 5.68,
+   "text": "Bayangkan, suatu hari nanti, kita hanya bisa melihat hutan ini melalui foto dan video.",
+   "words": [
+    {
+     "w": " Bayangkan,",
+     "start": 0.0,
+     "end": 0.56
+    },
+    {
+     "w": " suatu",
+     "start": 1.18,
+     "end": 1.56
+    },
+    {
+     "w": " hari",
+     "start": 1.56,
+     "end": 1.82
+    },
+    {
+     "w": " nanti,",
+     "start": 1.82,
+     "end": 2.26
+    },
+    {
+     "w": " kita",
+     "start": 2.8,
+     "end": 3.12
+    },
+    {
+     "w": " hanya",
+     "start": 3.12,
+     "end": 3.34
+    },
+    {
+     "w": " bisa",
+     "start": 3.34,
+     "end": 3.58
+    },
+    {
+     "w": " melihat",
+     "start": 3.58,
+     "end": 3.94
+    },
+    {
+     "w": " hutan",
+     "start": 3.94,
+     "end": 4.2
+    },
+    {
+     "w": " ini",
+     "start": 4.2,
+     "end": 4.5
+    },
+    {
+     "w": " melalui",
+     "start": 4.5,
+     "end": 4.92
+    },
+    {
+     "w": " foto",
+     "start": 4.92,
+     "end": 5.16
+    },
+    {
+     "w": " dan",
+     "start": 5.16,
+     "end": 5.38
+    },
+    {
+     "w": " video.",
+     "start": 5.38,
+     "end": 5.68
+    }
+   ]
+  },
+  {
+   "start": 6.56,
+   "end": 11.02,
+   "text": "Bukan karena musim berganti, bukan pula karena bencana alam semata.",
+   "words": [
+    {
+     "w": " Bukan",
+     "start": 6.56,
+     "end": 7.12
+    },
+    {
+     "w": " karena",
+     "start": 7.12,
+     "end": 7.36
+    },
+    {
+     "w": " musim",
+     "start": 7.36,
+     "end": 7.64
+    },
+    {
+     "w": " berganti,",
+     "start": 7.64,
+     "end": 8.02
+    },
+    {
+     "w": " bukan",
+     "start": 8.72,
+     "end": 9.18
+    },
+    {
+     "w": " pula",
+     "start": 9.18,
+     "end": 9.56
+    },
+    {
+     "w": " karena",
+     "start": 9.56,
+     "end": 9.92
+    },
+    {
+     "w": " bencana",
+     "start": 9.92,
+     "end": 10.36
+    },
+    {
+     "w": " alam",
+     "start": 10.36,
+     "end": 10.68
+    },
+    {
+     "w": " semata.",
+     "start": 10.68,
+     "end": 11.02
+    }
+   ]
+  },
+  {
+   "start": 11.98,
+   "end": 16.22,
+   "text": "Tetapi karena hutan yang seharusnya kita jaga, kini dilalap api.",
+   "words": [
+    {
+     "w": " Tetapi",
+     "start": 11.98,
+     "end": 12.46
+    },
+    {
+     "w": " karena",
+     "start": 12.46,
+     "end": 12.66
+    },
+    {
+     "w": " hutan",
+     "start": 12.66,
+     "end": 13.08
+    },
+    {
+     "w": " yang",
+     "start": 13.08,
+     "end": 13.34
+    },
+    {
+     "w": " seharusnya",
+     "start": 13.34,
+     "end": 13.86
+    },
+    {
+     "w": " kita",
+     "start": 13.86,
+     "end": 14.04
+    },
+    {
+     "w": " jaga,",
+     "start": 14.04,
+     "end": 14.8
+    },
+    {
+     "w": " kini",
+     "start": 15.08,
+     "end": 15.4
+    },
+    {
+     "w": " dilalap",
+     "start": 15.4,
+     "end": 15.86
+    },
+    {
+     "w": " api.",
+     "start": 15.86,
+     "end": 16.22
+    }
+   ]
+  },
+  {
+   "start": 17.52,
+   "end": 22.98,
+   "text": "Inilah kabar kebakaran hutan dan lahan di Konda, kabupaten Konawe Selatan Sulawesi Tenggara.",
+   "words": [
+    {
+     "w": " Inilah",
+     "start": 17.52,
+     "end": 17.96
+    },
+    {
+     "w": " kabar",
+     "start": 17.96,
+     "end": 18.38
+    },
+    {
+     "w": " kebakaran",
+     "start": 18.38,
+     "end": 18.8
+    },
+    {
+     "w": " hutan",
+     "start": 18.8,
+     "end": 19.14
+    },
+    {
+     "w": " dan",
+     "start": 19.14,
+     "end": 19.36
+    },
+    {
+     "w": " lahan",
+     "start": 19.36,
+     "end": 19.64
+    },
+    {
+     "w": " di",
+     "start": 19.64,
+     "end": 19.92
+    },
+    {
+     "w": " Konda,",
+     "start": 19.92,
+     "end": 20.28
+    },
+    {
+     "w": " kabupaten",
+     "start": 20.72,
+     "end": 21.08
+    },
+    {
+     "w": " Konawe",
+     "start": 21.08,
+     "end": 21.54
+    },
+    {
+     "w": " Selatan",
+     "start": 21.54,
+     "end": 21.92
+    },
+    {
+     "w": " Sulawesi",
+     "start": 21.92,
+     "end": 22.58
+    },
+    {
+     "w": " Tenggara.",
+     "start": 22.58,
+     "end": 22.98
+    }
+   ]
+  },
+  {
+   "start": 23.88,
+   "end": 29.78,
+   "text": "Dalam beberapa hari terakhir, video dan laporan mengenai kebakaran ini mulai beredar di media sosial.",
+   "words": [
+    {
+     "w": " Dalam",
+     "start": 23.88,
+     "end": 24.6
+    },
+    {
+     "w": " beberapa",
+     "start": 24.6,
+     "end": 24.92
+    },
+    {
+     "w": " hari",
+     "start": 24.92,
+     "end": 25.1
+    },
+    {
+     "w": " terakhir,",
+     "start": 25.1,
+     "end": 25.58
+    },
+    {
+     "w": " video",
+     "start": 26.0,
+     "end": 26.26
+    },
+    {
+     "w": " dan",
+     "start": 26.26,
+     "end": 26.5
+    },
+    {
+     "w": " laporan",
+     "start": 26.5,
+     "end": 26.98
+    },
+    {
+     "w": " mengenai",
+     "start": 26.98,
+     "end": 27.28
+    },
+    {
+     "w": " kebakaran",
+     "start": 27.28,
+     "end": 27.7
+    },
+    {
+     "w": " ini",
+     "start": 27.7,
+     "end": 27.94
+    },
+    {
+     "w": " mulai",
+     "start": 27.94,
+     "end": 28.58
+    },
+    {
+     "w": " beredar",
+     "start": 28.58,
+     "end": 29.0
+    },
+    {
+     "w": " di",
+     "start": 29.0,
+     "end": 29.12
+    },
+    {
+     "w": " media",
+     "start": 29.12,
+     "end": 29.3
+    },
+    {
+     "w": " sosial.",
+     "start": 29.3,
+     "end": 29.78
+    }
+   ]
+  },
+  {
+   "start": 30.62,
+   "end": 34.72,
+   "text": "Asap tebal terlihat membumbung, sementara kawasan hutan dilaporkan terbakar.",
+   "words": [
+    {
+     "w": " Asap",
+     "start": 30.62,
+     "end": 31.02
+    },
+    {
+     "w": " tebal",
+     "start": 31.02,
+     "end": 31.24
+    },
+    {
+     "w": " terlihat",
+     "start": 31.24,
+     "end": 31.62
+    },
+    {
+     "w": " membumbung,",
+     "start": 31.62,
+     "end": 32.2
+    },
+    {
+     "w": " sementara",
+     "start": 32.56,
+     "end": 33.12
+    },
+    {
+     "w": " kawasan",
+     "start": 33.12,
+     "end": 33.48
+    },
+    {
+     "w": " hutan",
+     "start": 33.48,
+     "end": 33.74
+    },
+    {
+     "w": " dilaporkan",
+     "start": 33.74,
+     "end": 34.26
+    },
+    {
+     "w": " terbakar.",
+     "start": 34.26,
+     "end": 34.72
+    }
+   ]
+  },
+  {
+   "start": 35.54,
+   "end": 41.84,
+   "text": "Bahkan muncul dukaan bahwa kebakaran ini berkaitan dengan aktivitas pembukaan lahan untuk perkebunan kelapa sawit.",
+   "words": [
+    {
+     "w": " Bahkan",
+     "start": 35.54,
+     "end": 36.16
+    },
+    {
+     "w": " muncul",
+     "start": 36.16,
+     "end": 36.94
+    },
+    {
+     "w": " dukaan",
+     "start": 36.94,
+     "end": 37.34
+    },
+    {
+     "w": " bahwa",
+     "start": 37.34,
+     "end": 37.54
+    },
+    {
+     "w": " kebakaran",
+     "start": 37.54,
+     "end": 37.92
+    },
+    {
+     "w": " ini",
+     "start": 37.92,
+     "end": 38.16
+    },
+    {
+     "w": " berkaitan",
+     "start": 38.16,
+     "end": 38.76
+    },
+    {
+     "w": " dengan",
+     "start": 38.76,
+     "end": 38.98
+    },
+    {
+     "w": " aktivitas",
+     "start": 38.98,
+     "end": 39.5
+    },
+    {
+     "w": " pembukaan",
+     "start": 39.5,
+     "end": 40.0
+    },
+    {
+     "w": " lahan",
+     "start": 40.0,
+     "end": 40.22
+    },
+    {
+     "w": " untuk",
+     "start": 40.22,
+     "end": 40.7
+    },
+    {
+     "w": " perkebunan",
+     "start": 40.7,
+     "end": 41.22
+    },
+    {
+     "w": " kelapa",
+     "start": 41.22,
+     "end": 41.44
+    },
+    {
+     "w": " sawit.",
+     "start": 41.44,
+     "end": 41.84
+    }
+   ]
+  },
+  {
+   "start": 42.4,
+   "end": 46.72,
+   "text": "Namun penyebab pastinya dan siapa yang bertanggung jawab masih perlu diselidiki.",
+   "words": [
+    {
+     "w": " Namun",
+     "start": 42.4,
+     "end": 43.04
+    },
+    {
+     "w": " penyebab",
+     "start": 43.04,
+     "end": 43.38
+    },
+    {
+     "w": " pastinya",
+     "start": 43.38,
+     "end": 43.94
+    },
+    {
+     "w": " dan",
+     "start": 43.94,
+     "end": 44.2
+    },
+    {
+     "w": " siapa",
+     "start": 44.2,
+     "end": 44.6
+    },
+    {
+     "w": " yang",
+     "start": 44.6,
+     "end": 44.76
+    },
+    {
+     "w": " bertanggung",
+     "start": 44.76,
+     "end": 45.1
+    },
+    {
+     "w": " jawab",
+     "start": 45.1,
+     "end": 45.5
+    },
+    {
+     "w": " masih",
+     "start": 45.5,
+     "end": 45.96
+    },
+    {
+     "w": " perlu",
+     "start": 45.96,
+     "end": 46.22
+    },
+    {
+     "w": " diselidiki.",
+     "start": 46.22,
+     "end": 46.72
+    }
+   ]
+  },
+  {
+   "start": 47.66,
+   "end": 53.94,
+   "text": "Jika benar ada pihak yang sengaja membakar hutan demi kepentingan pembukaan lahan, lalu membiarkan api meluas,",
+   "words": [
+    {
+     "w": " Jika",
+     "start": 47.66,
+     "end": 48.28
+    },
+    {
+     "w": " benar",
+     "start": 48.28,
+     "end": 48.6
+    },
+    {
+     "w": " ada",
+     "start": 48.6,
+     "end": 48.78
+    },
+    {
+     "w": " pihak",
+     "start": 48.78,
+     "end": 49.08
+    },
+    {
+     "w": " yang",
+     "start": 49.08,
+     "end": 49.28
+    },
+    {
+     "w": " sengaja",
+     "start": 49.28,
+     "end": 49.74
+    },
+    {
+     "w": " membakar",
+     "start": 49.74,
+     "end": 50.16
+    },
+    {
+     "w": " hutan",
+     "start": 50.16,
+     "end": 50.44
+    },
+    {
+     "w": " demi",
+     "start": 50.44,
+     "end": 50.68
+    },
+    {
+     "w": " kepentingan",
+     "start": 50.68,
+     "end": 51.2
+    },
+    {
+     "w": " pembukaan",
+     "start": 51.2,
+     "end": 51.66
+    },
+    {
+     "w": " lahan,",
+     "start": 51.66,
+     "end": 52.0
+    },
+    {
+     "w": " lalu",
+     "start": 52.3,
+     "end": 52.64
+    },
+    {
+     "w": " membiarkan",
+     "start": 52.64,
+     "end": 53.06
+    },
+    {
+     "w": " api",
+     "start": 53.06,
+     "end": 53.48
+    },
+    {
+     "w": " meluas,",
+     "start": 53.48,
+     "end": 53.94
+    }
+   ]
+  },
+  {
+   "start": 54.38,
+   "end": 57.14,
+   "text": "ini bukan sekadar tindakan yang tidak bertanggung jawab.",
+   "words": [
+    {
+     "w": " ini",
+     "start": 54.38,
+     "end": 54.92
+    },
+    {
+     "w": " bukan",
+     "start": 54.92,
+     "end": 55.16
+    },
+    {
+     "w": " sekadar",
+     "start": 55.16,
+     "end": 55.56
+    },
+    {
+     "w": " tindakan",
+     "start": 55.56,
+     "end": 55.9
+    },
+    {
+     "w": " yang",
+     "start": 55.9,
+     "end": 56.08
+    },
+    {
+     "w": " tidak",
+     "start": 56.08,
+     "end": 56.34
+    },
+    {
+     "w": " bertanggung",
+     "start": 56.34,
+     "end": 56.76
+    },
+    {
+     "w": " jawab.",
+     "start": 56.76,
+     "end": 57.14
+    }
+   ]
+  },
+  {
+   "start": 57.78,
+   "end": 63.96,
+   "text": "Ini adalah ancaman bagi lingkungan, kehidupan satua, sumber air dan masyarakat yang tinggal di sekitarnya.",
+   "words": [
+    {
+     "w": " Ini",
+     "start": 57.78,
+     "end": 58.18
+    },
+    {
+     "w": " adalah",
+     "start": 58.18,
+     "end": 58.42
+    },
+    {
+     "w": " ancaman",
+     "start": 58.42,
+     "end": 58.92
+    },
+    {
+     "w": " bagi",
+     "start": 58.92,
+     "end": 59.22
+    },
+    {
+     "w": " lingkungan,",
+     "start": 59.22,
+     "end": 59.78
+    },
+    {
+     "w": " kehidupan",
+     "start": 60.28,
+     "end": 60.66
+    },
+    {
+     "w": " satua,",
+     "start": 60.66,
+     "end": 61.04
+    },
+    {
+     "w": " sumber",
+     "start": 61.48,
+     "end": 61.88
+    },
+    {
+     "w": " air",
+     "start": 61.88,
+     "end": 62.16
+    },
+    {
+     "w": " dan",
+     "start": 62.16,
+     "end": 62.4
+    },
+    {
+     "w": " masyarakat",
+     "start": 62.4,
+     "end": 62.98
+    },
+    {
+     "w": " yang",
+     "start": 62.98,
+     "end": 63.08
+    },
+    {
+     "w": " tinggal",
+     "start": 63.08,
+     "end": 63.42
+    },
+    {
+     "w": " di",
+     "start": 63.42,
+     "end": 63.56
+    },
+    {
+     "w": " sekitarnya.",
+     "start": 63.56,
+     "end": 63.96
+    }
+   ]
+  },
+  {
+   "start": 64.46,
+   "end": 69.18,
+   "text": "Pertanyaannya sekarang, dimana penanganan terhadap kebakaran yang sedang dilaporkan warga?",
+   "words": [
+    {
+     "w": " Pertanyaannya",
+     "start": 64.46,
+     "end": 65.2
+    },
+    {
+     "w": " sekarang,",
+     "start": 65.2,
+     "end": 65.52
+    },
+    {
+     "w": " dimana",
+     "start": 66.36,
+     "end": 66.86
+    },
+    {
+     "w": " penanganan",
+     "start": 66.86,
+     "end": 67.36
+    },
+    {
+     "w": " terhadap",
+     "start": 67.36,
+     "end": 67.62
+    },
+    {
+     "w": " kebakaran",
+     "start": 67.62,
+     "end": 68.02
+    },
+    {
+     "w": " yang",
+     "start": 68.02,
+     "end": 68.18
+    },
+    {
+     "w": " sedang",
+     "start": 68.18,
+     "end": 68.42
+    },
+    {
+     "w": " dilaporkan",
+     "start": 68.42,
+     "end": 68.86
+    },
+    {
+     "w": " warga?",
+     "start": 68.86,
+     "end": 69.18
+    }
+   ]
+  },
+  {
+   "start": 69.96,
+   "end": 72.08,
+   "text": "Dimana penjelasan resmi pemerintah daerah?",
+   "words": [
+    {
+     "w": " Dimana",
+     "start": 69.96,
+     "end": 70.54
+    },
+    {
+     "w": " penjelasan",
+     "start": 70.54,
+     "end": 71.02
+    },
+    {
+     "w": " resmi",
+     "start": 71.02,
+     "end": 71.32
+    },
+    {
+     "w": " pemerintah",
+     "start": 71.32,
+     "end": 71.72
+    },
+    {
+     "w": " daerah?",
+     "start": 71.72,
+     "end": 72.08
+    }
+   ]
+  },
+  {
+   "start": 72.82,
+   "end": 74.88,
+   "text": "Sudah sejauh mana upaya pemadaman dilakukan?",
+   "words": [
+    {
+     "w": " Sudah",
+     "start": 72.82,
+     "end": 73.28
+    },
+    {
+     "w": " sejauh",
+     "start": 73.28,
+     "end": 73.58
+    },
+    {
+     "w": " mana",
+     "start": 73.58,
+     "end": 73.74
+    },
+    {
+     "w": " upaya",
+     "start": 73.74,
+     "end": 74.04
+    },
+    {
+     "w": " pemadaman",
+     "start": 74.04,
+     "end": 74.46
+    },
+    {
+     "w": " dilakukan?",
+     "start": 74.46,
+     "end": 74.88
+    }
+   ]
+  },
+  {
+   "start": 75.98,
+   "end": 82.32,
+   "text": "Hingga video ini dibuat, belum ditemukan keterangan resmi yang dapat memastikan perkembangan penanganan kebakaran terbaru ini,",
+   "words": [
+    {
+     "w": " Hingga",
+     "start": 75.98,
+     "end": 76.5
+    },
+    {
+     "w": " video",
+     "start": 76.5,
+     "end": 76.72
+    },
+    {
+     "w": " ini",
+     "start": 76.72,
+     "end": 76.94
+    },
+    {
+     "w": " dibuat,",
+     "start": 76.94,
+     "end": 77.36
+    },
+    {
+     "w": " belum",
+     "start": 77.8,
+     "end": 78.08
+    },
+    {
+     "w": " ditemukan",
+     "start": 78.08,
+     "end": 78.5
+    },
+    {
+     "w": " keterangan",
+     "start": 78.5,
+     "end": 78.88
+    },
+    {
+     "w": " resmi",
+     "start": 78.88,
+     "end": 79.3
+    },
+    {
+     "w": " yang",
+     "start": 79.3,
+     "end": 79.46
+    },
+    {
+     "w": " dapat",
+     "start": 79.46,
+     "end": 79.68
+    },
+    {
+     "w": " memastikan",
+     "start": 79.68,
+     "end": 80.22
+    },
+    {
+     "w": " perkembangan",
+     "start": 80.22,
+     "end": 80.76
+    },
+    {
+     "w": " penanganan",
+     "start": 80.76,
+     "end": 81.3
+    },
+    {
+     "w": " kebakaran",
+     "start": 81.3,
+     "end": 81.72
+    },
+    {
+     "w": " terbaru",
+     "start": 81.72,
+     "end": 82.12
+    },
+    {
+     "w": " ini,",
+     "start": 82.12,
+     "end": 82.32
+    }
+   ]
+  },
+  {
+   "start": 82.6,
+   "end": 84.62,
+   "text": "maupun penetapan status bencara nasional.",
+   "words": [
+    {
+     "w": " maupun",
+     "start": 82.6,
+     "end": 82.98
+    },
+    {
+     "w": " penetapan",
+     "start": 82.98,
+     "end": 83.46
+    },
+    {
+     "w": " status",
+     "start": 83.46,
+     "end": 83.76
+    },
+    {
+     "w": " bencara",
+     "start": 83.76,
+     "end": 84.18
+    },
+    {
+     "w": " nasional.",
+     "start": 84.18,
+     "end": 84.62
+    }
+   ]
+  },
+  {
+   "start": 85.5,
+   "end": 90.44,
+   "text": "Tetapi, apakah kita harus menunggu sampai semuanya semakin parah untuk memberikan perhatian?",
+   "words": [
+    {
+     "w": " Tetapi,",
+     "start": 85.5,
+     "end": 85.92
+    },
+    {
+     "w": " apakah",
+     "start": 86.54,
+     "end": 86.98
+    },
+    {
+     "w": " kita",
+     "start": 86.98,
+     "end": 87.2
+    },
+    {
+     "w": " harus",
+     "start": 87.2,
+     "end": 87.4
+    },
+    {
+     "w": " menunggu",
+     "start": 87.4,
+     "end": 87.86
+    },
+    {
+     "w": " sampai",
+     "start": 87.86,
+     "end": 88.1
+    },
+    {
+     "w": " semuanya",
+     "start": 88.1,
+     "end": 88.58
+    },
+    {
+     "w": " semakin",
+     "start": 88.58,
+     "end": 88.86
+    },
+    {
+     "w": " parah",
+     "start": 88.86,
+     "end": 89.36
+    },
+    {
+     "w": " untuk",
+     "start": 89.36,
+     "end": 89.58
+    },
+    {
+     "w": " memberikan",
+     "start": 89.58,
+     "end": 89.98
+    },
+    {
+     "w": " perhatian?",
+     "start": 89.98,
+     "end": 90.44
+    }
+   ]
+  },
+  {
+   "start": 91.48,
+   "end": 100.34,
+   "text": "Kami meminta pemerintah daerah, pemerintah provinsi, BBBD, dinastir kait, dan aparat penegak hukum untuk segera memberikan penjelasan terbuka.",
+   "words": [
+    {
+     "w": " Kami",
+     "start": 91.48,
+     "end": 92.0
+    },
+    {
+     "w": " meminta",
+     "start": 92.0,
+     "end": 92.44
+    },
+    {
+     "w": " pemerintah",
+     "start": 92.44,
+     "end": 92.88
+    },
+    {
+     "w": " daerah,",
+     "start": 92.88,
+     "end": 93.36
+    },
+    {
+     "w": " pemerintah",
+     "start": 93.72,
+     "end": 94.04
+    },
+    {
+     "w": " provinsi,",
+     "start": 94.04,
+     "end": 94.48
+    },
+    {
+     "w": " BBBD,",
+     "start": 95.02,
+     "end": 95.6
+    },
+    {
+     "w": " dinastir",
+     "start": 96.1,
+     "end": 96.48
+    },
+    {
+     "w": " kait,",
+     "start": 96.48,
+     "end": 96.76
+    },
+    {
+     "w": " dan",
+     "start": 97.12,
+     "end": 97.3
+    },
+    {
+     "w": " aparat",
+     "start": 97.3,
+     "end": 97.68
+    },
+    {
+     "w": " penegak",
+     "start": 97.68,
+     "end": 98.02
+    },
+    {
+     "w": " hukum",
+     "start": 98.02,
+     "end": 98.32
+    },
+    {
+     "w": " untuk",
+     "start": 98.32,
+     "end": 98.58
+    },
+    {
+     "w": " segera",
+     "start": 98.58,
+     "end": 99.08
+    },
+    {
+     "w": " memberikan",
+     "start": 99.08,
+     "end": 99.5
+    },
+    {
+     "w": " penjelasan",
+     "start": 99.5,
+     "end": 99.98
+    },
+    {
+     "w": " terbuka.",
+     "start": 99.98,
+     "end": 100.34
+    }
+   ]
+  },
+  {
+   "start": 100.94,
+   "end": 106.5,
+   "text": "Pastikan titik api ditangani, selidiki penyebabnya, usut jika ditemukan unsur kesengajaan,",
+   "words": [
+    {
+     "w": " Pastikan",
+     "start": 100.94,
+     "end": 101.44
+    },
+    {
+     "w": " titik",
+     "start": 101.44,
+     "end": 101.7
+    },
+    {
+     "w": " api",
+     "start": 101.7,
+     "end": 101.92
+    },
+    {
+     "w": " ditangani,",
+     "start": 101.92,
+     "end": 102.3
+    },
+    {
+     "w": " selidiki",
+     "start": 102.86,
+     "end": 103.28
+    },
+    {
+     "w": " penyebabnya,",
+     "start": 103.28,
+     "end": 103.88
+    },
+    {
+     "w": " usut",
+     "start": 104.48,
+     "end": 104.82
+    },
+    {
+     "w": " jika",
+     "start": 104.82,
+     "end": 105.12
+    },
+    {
+     "w": " ditemukan",
+     "start": 105.12,
+     "end": 105.48
+    },
+    {
+     "w": " unsur",
+     "start": 105.48,
+     "end": 105.86
+    },
+    {
+     "w": " kesengajaan,",
+     "start": 105.86,
+     "end": 106.5
+    }
+   ]
+  },
+  {
+   "start": 106.86,
+   "end": 111.1,
+   "text": "dan jangan biarkan hutan terus menjadi korban kepentingan manusia yang tidak bertanggung jawab.",
+   "words": [
+    {
+     "w": " dan",
+     "start": 106.86,
+     "end": 107.32
+    },
+    {
+     "w": " jangan",
+     "start": 107.32,
+     "end": 107.54
+    },
+    {
+     "w": " biarkan",
+     "start": 107.54,
+     "end": 107.9
+    },
+    {
+     "w": " hutan",
+     "start": 107.9,
+     "end": 108.22
+    },
+    {
+     "w": " terus",
+     "start": 108.22,
+     "end": 108.5
+    },
+    {
+     "w": " menjadi",
+     "start": 108.5,
+     "end": 108.84
+    },
+    {
+     "w": " korban",
+     "start": 108.84,
+     "end": 109.22
+    },
+    {
+     "w": " kepentingan",
+     "start": 109.22,
+     "end": 109.68
+    },
+    {
+     "w": " manusia",
+     "start": 109.68,
+     "end": 110.08
+    },
+    {
+     "w": " yang",
+     "start": 110.08,
+     "end": 110.2
+    },
+    {
+     "w": " tidak",
+     "start": 110.2,
+     "end": 110.38
+    },
+    {
+     "w": " bertanggung",
+     "start": 110.38,
+     "end": 110.72
+    },
+    {
+     "w": " jawab.",
+     "start": 110.72,
+     "end": 111.1
+    }
+   ]
+  },
+  {
+   "start": 112.06,
+   "end": 114.52,
+   "text": "Hutan bukan sekadar kumpulan pepohonan.",
+   "words": [
+    {
+     "w": " Hutan",
+     "start": 112.06,
+     "end": 112.46
+    },
+    {
+     "w": " bukan",
+     "start": 112.46,
+     "end": 113.16
+    },
+    {
+     "w": " sekadar",
+     "start": 113.16,
+     "end": 113.6
+    },
+    {
+     "w": " kumpulan",
+     "start": 113.6,
+     "end": 113.92
+    },
+    {
+     "w": " pepohonan.",
+     "start": 113.92,
+     "end": 114.52
+    }
+   ]
+  },
+  {
+   "start": 115.22,
+   "end": 118.78,
+   "text": "Didalamnya ada kehidupan yang tidak bisa bersuara untuk membelah dirinya sendiri.",
+   "words": [
+    {
+     "w": " Didalamnya",
+     "start": 115.22,
+     "end": 115.8
+    },
+    {
+     "w": " ada",
+     "start": 115.8,
+     "end": 115.94
+    },
+    {
+     "w": " kehidupan",
+     "start": 115.94,
+     "end": 116.44
+    },
+    {
+     "w": " yang",
+     "start": 116.44,
+     "end": 116.54
+    },
+    {
+     "w": " tidak",
+     "start": 116.54,
+     "end": 116.74
+    },
+    {
+     "w": " bisa",
+     "start": 116.74,
+     "end": 117.0
+    },
+    {
+     "w": " bersuara",
+     "start": 117.0,
+     "end": 117.54
+    },
+    {
+     "w": " untuk",
+     "start": 117.54,
+     "end": 117.74
+    },
+    {
+     "w": " membelah",
+     "start": 117.74,
+     "end": 118.22
+    },
+    {
+     "w": " dirinya",
+     "start": 118.22,
+     "end": 118.52
+    },
+    {
+     "w": " sendiri.",
+     "start": 118.52,
+     "end": 118.78
+    }
+   ]
+  },
+  {
+   "start": 119.68,
+   "end": 121.6,
+   "text": "Jangan tunggu sampai semuanya menjadi abu.",
+   "words": [
+    {
+     "w": " Jangan",
+     "start": 119.68,
+     "end": 120.04
+    },
+    {
+     "w": " tunggu",
+     "start": 120.04,
+     "end": 120.3
+    },
+    {
+     "w": " sampai",
+     "start": 120.3,
+     "end": 120.5
+    },
+    {
+     "w": " semuanya",
+     "start": 120.5,
+     "end": 120.94
+    },
+    {
+     "w": " menjadi",
+     "start": 120.94,
+     "end": 121.2
+    },
+    {
+     "w": " abu.",
+     "start": 121.2,
+     "end": 121.6
+    }
+   ]
+  },
+  {
+   "start": 122.5,
+   "end": 123.86,
+   "text": "Konda membutuhkan perhatian.",
+   "words": [
+    {
+     "w": " Konda",
+     "start": 122.5,
+     "end": 122.9
+    },
+    {
+     "w": " membutuhkan",
+     "start": 122.9,
+     "end": 123.4
+    },
+    {
+     "w": " perhatian.",
+     "start": 123.4,
+     "end": 123.86
+    }
+   ]
+  },
+  {
+   "start": 124.64,
+   "end": 126.7,
+   "text": "Sulawasi tenggara membutuhkan tindakan nyata.",
+   "words": [
+    {
+     "w": " Sulawasi",
+     "start": 124.64,
+     "end": 125.02
+    },
+    {
+     "w": " tenggara",
+     "start": 125.02,
+     "end": 125.42
+    },
+    {
+     "w": " membutuhkan",
+     "start": 125.42,
+     "end": 126.1
+    },
+    {
+     "w": " tindakan",
+     "start": 126.1,
+     "end": 126.4
+    },
+    {
+     "w": " nyata.",
+     "start": 126.4,
+     "end": 126.7
+    }
+   ]
+  },
+  {
+   "start": 127.36,
+   "end": 128.36,
+   "text": "Selamatkan hutan kita.",
+   "words": [
+    {
+     "w": " Selamatkan",
+     "start": 127.36,
+     "end": 127.9
+    },
+    {
+     "w": " hutan",
+     "start": 127.9,
+     "end": 128.12
+    },
+    {
+     "w": " kita.",
+     "start": 128.12,
+     "end": 128.36
+    }
+   ]
+  },
+  {
+   "start": 129.2,
+   "end": 134.12,
+   "text": "Karena ketika hutan kehilangan kehidupan, manusia juga akan kehilangan masa depannya.",
+   "words": [
+    {
+     "w": " Karena",
+     "start": 129.2,
+     "end": 129.48
+    },
+    {
+     "w": " ketika",
+     "start": 129.48,
+     "end": 130.3
+    },
+    {
+     "w": " hutan",
+     "start": 130.3,
+     "end": 130.58
+    },
+    {
+     "w": " kehilangan",
+     "start": 130.58,
+     "end": 131.04
+    },
+    {
+     "w": " kehidupan,",
+     "start": 131.04,
+     "end": 131.82
+    },
+    {
+     "w": " manusia",
+     "start": 132.26,
+     "end": 132.72
+    },
+    {
+     "w": " juga",
+     "start": 132.72,
+     "end": 132.9
+    },
+    {
+     "w": " akan",
+     "start": 132.9,
+     "end": 133.1
+    },
+    {
+     "w": " kehilangan",
+     "start": 133.1,
+     "end": 133.52
+    },
+    {
+     "w": " masa",
+     "start": 133.52,
+     "end": 133.74
+    },
+    {
+     "w": " depannya.",
+     "start": 133.74,
+     "end": 134.12
+    }
+   ]
+  }
+ ]
+}
