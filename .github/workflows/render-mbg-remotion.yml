@@ -1,0 +1,112 @@
+# Render MbgShort ("Makan Bergizi Gratis") — 15 parallel jobs, 4444 frames @ 30 fps, 1080x1920.
+# Trigger: pushing this file to branch remotion-mbg, or manual Run workflow.
+# Each render job renders one 296-frame chunk as a JPEG sequence and uploads it as an artifact
+# (chunk 14 renders 300 frames, covering the 4444-frame total: 14 x 296 + 300).
+# The assemble job downloads all 15 chunks, renames frames to a global 0-4443 sequence,
+# encodes with ffmpeg and muxes the approved final mix (mbg/audio/final_mix.wav, stored as
+# base64 parts because the push path is text-only; decoded in the assemble job).
+# Repo is public, so Actions minutes are free. 15 jobs < 20 concurrent-job limit.
+name: Render MbgShort (15 parallel)
+
+on:
+  push:
+    branches:
+      - remotion-mbg
+    paths:
+      - ".github/workflows/render-mbg-remotion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-mbg
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: mbg
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (mbg/public/fonts/*.ttf.b64) because the
+        # push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: mbg
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: mbg
+        run: npx remotion browser install
+      - name: Render chunk frames
+        working-directory: mbg
+        run: |
+          START=$(( ${{ matrix.chunk }} * 296 ))
+          if [ "${{ matrix.chunk }}" = "14" ]; then
+            END=4443
+            COUNT=300
+          else
+            END=$(( START + 295 ))
+            COUNT=296
+          fi
+          echo "chunk ${{ matrix.chunk }}: frames $START-$END"
+          mkdir -p frames
+          npx remotion render src/index.ts MbgShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          echo "frames rendered: $(ls frames/*.jpeg | wc -l)"
+          test "$(ls frames/*.jpeg | wc -l)" = "$COUNT"
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: mbg-frames-chunk-${{ matrix.chunk }}
+          path: mbg/frames/
+          retention-days: 1
+
+  assemble:
+    name: assemble final video
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-mbg
+      - name: Download all frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mbg-frames-chunk-*
+          path: frames
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat mbg/audio/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - name: Assemble frames + encode + mux
+        run: |
+          python3 mbg/scripts/assemble.py frames frames-seq
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_MBG.mp4
+          ffprobe -hide_banner FINAL_MBG.mp4
+          ls -lh FINAL_MBG.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_MBG
+          path: FINAL_MBG.mp4
+          retention-days: 30
