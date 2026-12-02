@@ -61,6 +61,17 @@
 // setelah pop settle (breathing scale 1 ke 1.02, periode 2,5 dtk).
 // Scramble S3 dan Liquid fill 5A TIDAK disentuh. Coretan bawah sudah
 // digambar masuk 10 frame sejak v1 (bukan instan), tidak diubah.
+// v3 (2 Des 2026, bill: gaya kombinasi EP 07 untuk EP 09; EP 08 tetap
+// gaya lama): TANPA pil langkah bernomor dan TANPA pil PENUTUP (bill
+// minta dihapus di EP 07 v4). Baru: (a) S3 dipecah 3A/3B hard cut frame
+// 703, 3A mockup SERVER LOAD (1 client, tenang), 3B kartu count-up 1
+// ke 64 + pil hasil "4 PANGKAT 3 = 64" berdenyut; (b) S2 bar beban
+// server naik 0 ke 100 persen selama cascade; (c) 5B strip kode jadi
+// jendela TERMINAL dengan efek ngetik sinkron token kode; (d) 5A
+// checklist 5 perbaikan dengan centang (BACKOFF + JITTER, CIRCUIT
+// BREAKER, RETRY BUDGET, TIMEOUT, IDEMPOTENCY), gantikan chip KUNCI
+// DULU/HITUNG ULANG v2. Naskah, VO, mix, caption, dan durationInFrames
+// 1929 TIDAK berubah.
 // FAKTA (riset 1 Des 2026, lihat REFERENCES.md): retry storm = satu
 // layanan melambat lalu semua client retry barengan, retry adalah beban
 // baru yang melipatgandakan beban; Google SRE Book Bab 22: 3 lapis
@@ -98,7 +109,6 @@ const WHITE = "#FFFFFF";
 const GREY = "#9A938A";
 const GREY_DARK = "#6E675C";
 const RED = "#E5484D";
-const PANEL_DARK = "#251C12";
 const DISPLAY = "'Anton', 'Arial Narrow', sans-serif";
 const SANS = "'Poppins', Arial, Helvetica, sans-serif";
 const MONO = "'JetBrains Mono', Menlo, Consolas, monospace";
@@ -448,6 +458,126 @@ const Header: React.FC<{
     </>
   );
 };
+
+// Jendela mockup UI kombinasi (elemen 1, pola EP 07 v2): jendela gelap
+// dengan tiga titik + judul mono + slot kanan, isi gelap.
+const MockWindow: React.FC<{
+  title: string;
+  right?: React.ReactNode;
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+}> = ({ title, right, children, style }) => (
+  <div
+    style={{
+      backgroundColor: "#1E1A16",
+      border: "3px solid #3A332C",
+      borderRadius: 18,
+      overflow: "hidden",
+      ...style,
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        padding: "14px 22px",
+        borderBottom: "2px solid #3A332C",
+      }}
+    >
+      <span
+        style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: RED }}
+      />
+      <span
+        style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: GREY }}
+      />
+      <span
+        style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: WHITE }}
+      />
+      <span
+        style={{
+          fontFamily: MONO,
+          fontSize: 24,
+          fontWeight: 700,
+          letterSpacing: 2,
+          color: GREY,
+          marginLeft: 8,
+        }}
+      >
+        {title}
+      </span>
+      <span style={{ flex: 1 }} />
+      {right}
+    </div>
+    <div style={{ padding: "24px 28px" }}>{children}</div>
+  </div>
+);
+
+// Kombinasi (elemen 4): lingkaran centang, pop dengan spring.
+const Check: React.FC<{ frame: number; startF: number; color: string }> = ({
+  frame,
+  startF,
+  color,
+}) => {
+  const s = popStyle(frame, startF, false);
+  return (
+    <span
+      style={{
+        width: 30,
+        height: 30,
+        borderRadius: 15,
+        backgroundColor: color,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+        ...s,
+      }}
+    >
+      <svg width={19} height={19} viewBox="0 0 22 22">
+        <polyline
+          points="4,11 9,16 18,6"
+          fill="none"
+          stroke={WHITE}
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  );
+};
+
+// Chip checklist kombinasi (elemen 4): border pil + centang pop.
+// startF/checkF frame absolut. Warna merah hanya chip pertama.
+const CheckChip: React.FC<{
+  frame: number;
+  startF: number;
+  checkF: number;
+  label: string;
+  red?: boolean;
+}> = ({ frame, startF, checkF, label, red }) => (
+  <div
+    style={{
+      border: `2px solid ${red ? RED : GREY}`,
+      borderRadius: 999,
+      padding: "10px 16px",
+      fontFamily: SANS,
+      fontSize: 20,
+      fontWeight: 800,
+      letterSpacing: 1,
+      color: red ? RED : PAPER,
+      display: "flex",
+      alignItems: "center",
+      whiteSpace: "nowrap",
+      gap: 12,
+      ...enterStyle(frame - startF, 0, 10),
+    }}
+  >
+    <Check frame={frame} startF={checkF} color={RED} />
+    {label}
+  </div>
+);
 
 // Satu kata kinetik: pop saat waktunya tiba, lalu diam.
 type Role = "body" | "ctx" | "key";
@@ -921,6 +1051,14 @@ const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
     "body", "body", "body", "body", "body", "body",
   ];
   const local = frame - SLIDES[1];
+  // Kombinasi v3: beban server naik 0 ke 100 persen selama cascade,
+  // dari "beban baru" (frame 375) sampai "retry." terakhir (frame 526).
+  const loadPct = Math.round(
+    interpolate(frame, [375, 526], [0, 100], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    }),
+  );
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
@@ -997,13 +1135,68 @@ const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
         </div>
         <Pill frame={frame} startF={SLIDES[1] + 26} label="BEBAN BARU" bg="transparent" color={RED} border={`3px solid ${RED}`} phase={70} activeF0={375} activeF1={406} />
       </div>
-      {/* Baris kecil verbatim L2 di y 1295. */}
+      {/* Kombinasi (elemen 1) v3: bar beban server, naik 0 ke 100 persen
+          selama cascade, merah penuh + label OVERLOAD saat mencapai
+          100 persen (frame 526). Posisi y1252 (BUKAN 1230: label di
+          1230 menimpa tepi bawah pil, terukur di still f450 v3; pil
+          berakhir ~1241, verbatim dan strip ikut digeser ke bawah). */}
       <div
         style={{
           position: "absolute",
           left: 72,
           right: 72,
-          top: 1295,
+          top: 1252,
+          ...enterFloatStyle(local, 110, frame, 40, 12),
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            fontFamily: SANS,
+            fontSize: 22,
+            fontWeight: 700,
+            letterSpacing: 2,
+            color: GREY,
+            marginBottom: 8,
+          }}
+        >
+          <span>BEBAN SERVER</span>
+          <span>
+            <span style={{ color: RED }}>{loadPct}%</span>
+            {loadPct >= 100 && (
+              <span style={{ color: RED, marginLeft: 16 }}>OVERLOAD</span>
+            )}
+          </span>
+        </div>
+        <div
+          style={{
+            height: 14,
+            backgroundColor: "#3A332C",
+            borderRadius: 7,
+            overflow: "hidden",
+          }}
+        >
+          <div
+            style={{
+              height: "100%",
+              width: `${loadPct}%`,
+              backgroundColor: RED,
+              borderRadius: 7,
+              boxShadow: loadPct >= 100 ? `0 0 16px ${RED}` : "none",
+            }}
+          />
+        </div>
+      </div>
+      {/* Baris kecil verbatim L2 di y 1312 (digeser dari 1295 karena bar
+          beban v3). */}
+      <div
+        style={{
+          position: "absolute",
+          left: 72,
+          right: 72,
+          top: 1312,
           textAlign: "center",
           fontFamily: SANS,
           fontWeight: 600,
@@ -1014,13 +1207,14 @@ const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
       >
         Retry itu beban baru
       </div>
-      {/* Strip skematik JetBrains Mono di y 1380 (panel #161616). */}
+      {/* Strip skematik JetBrains Mono di y 1398 (digeser dari 1380
+          karena bar beban v3; berakhir ~1510, masih di atas y=1520). */}
       <div
         style={{
           position: "absolute",
           left: 140,
           right: 140,
-          top: 1380,
+          top: 1398,
           backgroundColor: "#161616",
           border: "2px solid #2E2E2E",
           borderRadius: 8,
@@ -1045,27 +1239,17 @@ const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
 /* dengan titik turun sepanjang panah; chip "3 LAPIS" dan            */
 /* "4 PANGKAT 3 = 64".                                               */
 /* ---------------------------------------------------------------- */
-const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
-  const roles: Role[] = [
-    "body", "body", "body", "body", "body", "body", "body", "body",
-    "body", "body", "body", "body", "key", "key", "body", "body",
-    "body", "body", "body", "body", "body", "body", "body",
-  ];
-  // Scramble v2: kata kunci "64" (f703) dan "percobaan" (f724) masuk
-  // sebagai decode 8 frame, huruf settle kiri ke kanan.
-  const fx: (Fx | undefined)[] = [
-    undefined, undefined, undefined, undefined, undefined, undefined,
-    undefined, undefined, undefined, undefined, undefined, undefined,
-    "scramble", "scramble", undefined, undefined, undefined, undefined,
-    undefined, undefined, undefined, undefined, undefined,
-  ];
-  const local = frame - SLIDES[2];
-  const rows = [
-    { label: "JAVASCRIPT", tag: "×4", bg: "transparent", color: WHITE, border: `3px solid ${WHITE}`, enter: 140 },
-    { label: "FRONTEND", tag: "×4", bg: "transparent", color: WHITE, border: `3px solid ${WHITE}`, enter: 150 },
-    { label: "BACKEND", tag: "×4", bg: "transparent", color: WHITE, border: `3px solid ${WHITE}`, enter: 160 },
-    { label: "DATABASE: 64", tag: "", bg: RED, color: WHITE, border: undefined, enter: 170 },
-  ];
+/* ---------------------------------------------------------------- */
+/* Slide 3: pelipatgandaan, latar hitam. v3: dipecah 3A/3B hard cut  */
+/* frame 703 (pola EP 07). 3A: kalimat pertama saja + mockup SERVER  */
+/* LOAD yang tenang (1 client). 3B: kalimat kedua + kartu count-up   */
+/* 1 ke 64 + diagram lapis + chip.                                   */
+/* ---------------------------------------------------------------- */
+// 3A frame 550-702: kata 0-11 ("Di laptopmu tidak terasa, cuma satu
+// client. Di production, satu klik jadi").
+const Slide3A: React.FC<{ frame: number }> = ({ frame }) => {
+  const rolesA: Role[] = new Array(12).fill("body");
+  const dots = [0, 1, 2, 3, 4, 5, 6, 7];
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
@@ -1083,19 +1267,354 @@ const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
           justifyContent: "center",
         }}
       >
-        <WordFlow slide={2} roles={roles} onCream={false} frame={frame} fx={fx} />
+        <WordFlow slide={2} roles={rolesA} onCream={false} frame={frame} slice={[0, 12]} />
       </div>
-      {/* Diagram lapis (y 1080): baris masuk berurutan setelah "satu
-          klik jadi" (local 140-170). Rel vertikal di kiri dengan titik
-          yang turun sepanjang diagram (periode ~2 dtk, sine ping-pong).
-          Panah "↓" di celah antar baris DIHAPUS: celah hanya 14 px,
-          glyph 24 px menimpa label baris (still v1). */}
+      {/* Kombinasi (elemen 1) v3: mockup SERVER LOAD yang tenang,
+          cermin dashboard EP 07 S2 tapi keadaan normal: 1 request,
+          load 2 persen, kotak DB putih tidak bergetar. Masuk frame
+          560, saat "Di laptopmu tidak terasa" diucapkan. */}
       <div
         style={{
           position: "absolute",
           left: 72,
           right: 72,
           top: 1080,
+          opacity: enter(frame, 560, 12),
+        }}
+      >
+        <MockWindow
+          title="SERVER LOAD"
+          right={
+            <span
+              style={{
+                border: `2px solid ${GREY}`,
+                color: PAPER,
+                fontFamily: SANS,
+                fontSize: 24,
+                fontWeight: 800,
+                letterSpacing: 2,
+                padding: "8px 18px",
+                borderRadius: 999,
+              }}
+            >
+              1 CLIENT
+            </span>
+          }
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 24,
+            }}
+          >
+            {/* Counter request */}
+            <div style={{ width: 300, flexShrink: 0 }}>
+              <div
+                style={{
+                  fontFamily: DISPLAY,
+                  fontSize: 84,
+                  lineHeight: 1,
+                  color: WHITE,
+                }}
+              >
+                1
+              </div>
+              <div
+                style={{
+                  fontFamily: SANS,
+                  fontSize: 24,
+                  fontWeight: 700,
+                  letterSpacing: 2,
+                  color: GREY,
+                  marginTop: 10,
+                }}
+              >
+                REQUEST / DETIK
+              </div>
+            </div>
+            {/* Jalur titik request */}
+            <div
+              style={{
+                flex: 1,
+                height: 120,
+                position: "relative",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  top: 58,
+                  height: 4,
+                  backgroundColor: "#3A332C",
+                  borderRadius: 2,
+                }}
+              />
+              {dots.map((i) => {
+                const x = ((frame - 550) * 5 + i * 55) % 300;
+                const fade = interpolate(x, [220, 290], [1, 0], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                });
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      position: "absolute",
+                      left: x,
+                      top: 49,
+                      width: 22,
+                      height: 22,
+                      borderRadius: 11,
+                      backgroundColor: i % 2 === 0 ? WHITE : RED,
+                      opacity: fade,
+                    }}
+                  />
+                );
+              })}
+            </div>
+            {/* Kotak database, tenang (putih, tidak bergetar) */}
+            <div
+              style={{
+                width: 160,
+                height: 150,
+                flexShrink: 0,
+                border: `5px solid ${WHITE}`,
+                borderRadius: 18,
+                backgroundColor: BLACK,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+              }}
+            >
+              <div
+                style={{
+                  width: 90,
+                  height: 12,
+                  borderRadius: 6,
+                  backgroundColor: WHITE,
+                }}
+              />
+              <div
+                style={{
+                  width: 90,
+                  height: 12,
+                  borderRadius: 6,
+                  backgroundColor: WHITE,
+                }}
+              />
+              <div
+                style={{
+                  width: 90,
+                  height: 12,
+                  borderRadius: 6,
+                  backgroundColor: WHITE,
+                }}
+              />
+              <div
+                style={{
+                  fontFamily: MONO,
+                  fontSize: 24,
+                  fontWeight: 700,
+                  color: WHITE,
+                  marginTop: 8,
+                }}
+              >
+                DB
+              </div>
+            </div>
+          </div>
+          {/* Bar LOAD */}
+          <div style={{ marginTop: 22 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontFamily: SANS,
+                fontSize: 22,
+                fontWeight: 700,
+                letterSpacing: 2,
+                color: GREY,
+                marginBottom: 8,
+              }}
+            >
+              <span>LOAD</span>
+              <span>2%</span>
+            </div>
+            <div
+              style={{
+                height: 16,
+                backgroundColor: "#3A332C",
+                borderRadius: 8,
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  height: "100%",
+                  width: "2%",
+                  backgroundColor: WHITE,
+                  borderRadius: 8,
+                }}
+              />
+            </div>
+          </div>
+        </MockWindow>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// 3B frame 703-867: kata 12-22 ("64 percobaan ke database kalau tiga
+// lapis masing-masing retry tiga kali.") + kartu count-up + diagram
+// lapis + chip.
+const Slide3B: React.FC<{ frame: number }> = ({ frame }) => {
+  const local = frame - 703;
+  const rolesB: Role[] = [
+    "key", "key", "body", "body", "body", "body", "body", "body",
+    "body", "body", "body",
+  ];
+  // Scramble v2: kata kunci "64" (f703) dan "percobaan" (f724) masuk
+  // sebagai decode 8 frame, huruf settle kiri ke kanan.
+  const fxB: (Fx | undefined)[] = [
+    "scramble", "scramble", undefined, undefined, undefined, undefined,
+    undefined, undefined, undefined, undefined, undefined,
+  ];
+  // Count-up 1 ke 64 (ala kartu rumus EP 07 4B): selama frame 703-737,
+  // sinkron kata "64" (703-722) + "percobaan" (724-737).
+  const countE = interpolate(frame - 703, [0, 34], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const countVal = Math.round(1 + 63 * countE);
+  // Denyut pil hasil: mulai saat "4 PANGKAT 3 = 64" masuk (frame 790),
+  // berdenyut pelan sesudahnya (periode 75 frame).
+  const pulse = frame >= 790 ? breathe(frame, 75) : 0;
+  const resE = enter(frame, 790, 8);
+  const rows = [
+    { label: "JAVASCRIPT", tag: "×4", bg: "transparent", color: WHITE, border: `3px solid ${WHITE}`, enter: 10 },
+    { label: "FRONTEND", tag: "×4", bg: "transparent", color: WHITE, border: `3px solid ${WHITE}`, enter: 18 },
+    { label: "BACKEND", tag: "×4", bg: "transparent", color: WHITE, border: `3px solid ${WHITE}`, enter: 26 },
+    { label: "DATABASE: 64", tag: "", bg: RED, color: WHITE, border: undefined, enter: 34 },
+  ];
+  return (
+    <AbsoluteFill style={{ backgroundColor: BLACK }}>
+      <BlackArcs frame={frame} />
+      <GrainLayer frame={frame} dark />
+      <Header onCream={false} frame={frame} context="PELIPATGANDAAN" />
+      <div
+        style={{
+          position: "absolute",
+          top: 240,
+          left: 64,
+          right: 64,
+          height: 440,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <WordFlow slide={2} roles={rolesB} onCream={false} frame={frame} slice={[12, 23]} fx={fxB} />
+      </div>
+      {/* Kartu count-up (ala EP 07 4B): angka 1 ke 64 + label. */}
+      <div
+        style={{
+          position: "absolute",
+          top: 700,
+          left: 80,
+          right: 80,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <div
+          style={{
+            opacity: enter(frame, 703, 12),
+            width: 920,
+            backgroundColor: PAPER,
+            borderRadius: 8,
+            padding: "28px 48px 26px",
+            transform: `translateY(${((1 - enter(frame, 703, 12)) * 24).toFixed(1)}px) rotate(-1deg)`,
+            boxShadow: "0 18px 40px rgba(13,13,13,0.28)",
+            position: "relative",
+            textAlign: "center",
+          }}
+        >
+          {/* Selotip */}
+          <div
+            style={{
+              position: "absolute",
+              top: -22,
+              left: 60,
+              width: 180,
+              height: 44,
+              backgroundColor: "rgba(255,255,255,0.55)",
+              transform: "rotate(-4deg)",
+              boxShadow: "0 2px 6px rgba(13,13,13,0.18)",
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              top: -22,
+              right: 60,
+              width: 180,
+              height: 44,
+              backgroundColor: "rgba(255,255,255,0.55)",
+              transform: "rotate(5deg)",
+              boxShadow: "0 2px 6px rgba(13,13,13,0.18)",
+            }}
+          />
+          <div
+            style={{
+              fontFamily: SANS,
+              fontWeight: 700,
+              fontSize: 28,
+              letterSpacing: 3,
+              color: GREY_DARK,
+            }}
+          >
+            SATU KLIK JADI
+          </div>
+          <div
+            style={{
+              fontFamily: DISPLAY,
+              fontSize: 110,
+              lineHeight: 1.05,
+              color: RED,
+              marginTop: 10,
+            }}
+          >
+            {countVal} PERCOBAAN
+          </div>
+          <div
+            style={{
+              fontFamily: SANS,
+              fontWeight: 600,
+              fontSize: 28,
+              color: GREY_DARK,
+              marginTop: 10,
+            }}
+          >
+            KE DATABASE · 3 LAPIS × RETRY 3 KALI
+          </div>
+        </div>
+      </div>
+      {/* Diagram lapis (y 1000): baris masuk berurutan local 10-34.
+          Rel vertikal di kiri dengan titik yang turun sepanjang diagram
+          (periode ~2 dtk, sine ping-pong). */}
+      <div
+        style={{
+          position: "absolute",
+          left: 72,
+          right: 72,
+          top: 1000,
           display: "flex",
           gap: 20,
         }}
@@ -1150,16 +1669,19 @@ const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
           })}
         </div>
       </div>
-      {/* Chip di y 1350, melayang fase berbeda. Masuk saat kata yang
-          diwakilinya diucapkan: "3 LAPIS" saat "tiga" (local 226),
-          "4 PANGKAT 3 = 64" saat "masing-masing retry tiga kali"
-          (local 240). */}
+      {/* Chip di y 1380 (BUKAN 1310: diagram berakhir ~1350 karena
+          baris 72 px, chip di 1310 menimpa baris DATABASE, terukur di
+          still f830 v3; di v2 pun sama, chip y1350 vs diagram berakhir
+          ~1410, tidak pernah terverifikasi still). "3 LAPIS" masuk
+          saat "tiga" (frame 776), "4 PANGKAT 3 = 64" masuk saat
+          "masing-masing retry tiga kali" (frame 790) lalu berdenyut
+          sebagai pil hasil (ala EP 07 4B). */}
       <div
         style={{
           position: "absolute",
           left: 72,
           right: 72,
-          top: 1350,
+          top: 1380,
           display: "flex",
           justifyContent: "center",
           gap: 20,
@@ -1175,13 +1697,16 @@ const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
             fontWeight: 800,
             letterSpacing: 2,
             color: PAPER,
-            ...enterPopStyle(local, 226, frame, 10, 12),
+            ...enterPopStyle(local, 73, frame, 10, 12),
           }}
         >
           3 LAPIS
         </div>
         <div
           style={{
+            opacity: resE,
+            transform: `translateY(${((1 - resE) * 24).toFixed(1)}px) scale(${(1 + 0.04 * pulse).toFixed(4)})`,
+            boxShadow: `0 0 ${(18 * pulse).toFixed(0)}px rgba(229,72,77,${(0.45 * pulse).toFixed(2)})`,
             background: RED,
             borderRadius: 999,
             padding: "16px 28px",
@@ -1190,7 +1715,6 @@ const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
             fontWeight: 800,
             letterSpacing: 2,
             color: WHITE,
-            ...enterPopStyle(local, 240, frame, 45, 12),
           }}
         >
           4 PANGKAT 3 = 64
@@ -1198,6 +1722,14 @@ const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
       </div>
     </AbsoluteFill>
   );
+};
+
+// Slide 3: 3A [550,703), 3B [703,868). Hard cut di frame 703:
+// "jadi" berakhir 23.36 dtk (frame 701), "64" mulai 23.43 dtk
+// (frame 703). Pola pecah slide EP 07 (3A/3B, 4A/4B).
+const Slide3: React.FC<{ frame: number }> = ({ frame }) => {
+  if (frame >= 703) return <Slide3B frame={frame} />;
+  return <Slide3A frame={frame} />;
 };
 
 /* ---------------------------------------------------------------- */
@@ -1337,7 +1869,10 @@ const Slide4: React.FC<{ frame: number }> = ({ frame }) => {
           </div>
         </div>
       </div>
-      {/* Baris rumus pil di y 1150, masuk saat "30x" diucapkan. */}
+      {/* Baris rumus pil di y 1150, masuk saat "30x" diucapkan.
+          Operator × dan = ikut masuk bersama pil tetangganya (v3:
+          di v2 keduanya tanpa enter style sehingga melayang sendiri
+          di frame 868-1112, terukur di still f1000 v3). */}
       <div
         style={{
           position: "absolute",
@@ -1366,7 +1901,16 @@ const Slide4: React.FC<{ frame: number }> = ({ frame }) => {
         >
           1 GAGAL
         </div>
-        <span style={{ fontFamily: DISPLAY, fontSize: 40, color: RED }}>×</span>
+        <span
+          style={{
+            fontFamily: DISPLAY,
+            fontSize: 40,
+            color: RED,
+            ...enterPopStyle(local, 245, frame, 0, 12),
+          }}
+        >
+          ×
+        </span>
         <div
           style={{
             background: PAPER,
@@ -1383,7 +1927,16 @@ const Slide4: React.FC<{ frame: number }> = ({ frame }) => {
         >
           RETRY BARENGAN
         </div>
-        <span style={{ fontFamily: DISPLAY, fontSize: 40, color: RED }}>=</span>
+        <span
+          style={{
+            fontFamily: DISPLAY,
+            fontSize: 40,
+            color: RED,
+            ...enterPopStyle(local, 253, frame, 35, 12),
+          }}
+        >
+          =
+        </span>
         <div
           style={{
             background: RED,
@@ -1431,7 +1984,6 @@ const Slide4: React.FC<{ frame: number }> = ({ frame }) => {
 /*  5C frame 1678-1928: pertanyaan + ajakan komentar, latar krem.    */
 /* ---------------------------------------------------------------- */
 const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - SLIDES[4];
   if (frame >= 1678) {
     // Bagian C: penutup, latar krem, tanda tanya raksasa berdenyut.
     // Kata 0-9 (pertanyaan, "retry?" kata kunci), pil "Tulis di
@@ -1446,7 +1998,7 @@ const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
       <AbsoluteFill style={{ backgroundColor: CREAM }}>
         <CreamArcs frame={frame} />
         <GrainLayer frame={frame} />
-        <Header onCream frame={frame} context="PENUTUP" />
+        <Header onCream frame={frame} context="AKHIR" />
         <div
           style={{
             position: "absolute",
@@ -1574,6 +2126,15 @@ const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
       frame >= 1513
         ? 0.5 + 0.5 * Math.sin(((frame - 1513) * 2 * Math.PI) / 45)
         : 0;
+    // Kombinasi (elemen 2) v3: kode diketik huruf demi huruf selama
+    // token diucapkan (frame 1513-1648, 44 karakter, ~3,07 frame/huruf).
+    const CODE = "sleep = random(0, min(cap, base * 2**attempt))";
+    const typedCount = Math.max(
+      0,
+      Math.min(CODE.length, Math.floor((frame - 1513) / 3.07) + 1),
+    );
+    const typed = CODE.slice(0, typedCount);
+    const cursorOn = Math.floor(frame / 12) % 2 === 0;
     const bLocal = frame - 1503;
     return (
       <AbsoluteFill style={{ backgroundColor: BLACK }}>
@@ -1601,22 +2162,37 @@ const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
           >
             SATU BARIS KODE
           </div>
-          <div
-            style={{
-              ...enterStyle(bLocal, 0, 20),
-              backgroundColor: PANEL_DARK,
-              borderLeft: `10px solid ${RED}`,
-              borderRadius: 8,
-              padding: "26px 30px",
-              fontFamily: MONO,
-              fontWeight: 700,
-              fontSize: 32,
-              color: WHITE,
-              whiteSpace: "nowrap",
-              boxShadow: `0 0 ${(24 * tokenGlow).toFixed(0)}px rgba(229,72,77,${(0.35 * tokenGlow).toFixed(2)})`,
-            }}
-          >
-            sleep = random(0, min(cap, base * 2**attempt))
+          {/* Kombinasi (elemen 1+2) v3: strip kode jadi jendela TERMINAL
+              dan kodenya diketik huruf demi huruf dengan kursor blok
+              merah berkedip, sinkron dengan token yang diucapkan.
+              Denyut glow dipertahankan dari v2. */}
+          <div style={{ ...enterStyle(bLocal, 0, 20) }}>
+            <MockWindow title="TERMINAL">
+              <div
+                style={{
+                  fontFamily: MONO,
+                  fontWeight: 700,
+                  fontSize: 30,
+                  color: WHITE,
+                  whiteSpace: "nowrap",
+                  textShadow: `0 0 ${(24 * tokenGlow).toFixed(0)}px rgba(229,72,77,${(0.35 * tokenGlow).toFixed(2)})`,
+                }}
+              >
+                <span style={{ color: RED }}>&gt; </span>
+                {typed}
+                <span
+                  style={{
+                    display: "inline-block",
+                    width: 18,
+                    height: 34,
+                    backgroundColor: RED,
+                    marginLeft: 6,
+                    verticalAlign: "-6px",
+                    opacity: cursorOn ? 1 : 0,
+                  }}
+                />
+              </div>
+            </MockWindow>
           </div>
         </div>
         <div
@@ -1738,47 +2314,46 @@ const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
           Liquid fill v2: outline dulu, lalu terisi dari bawah selama
           20 frame (f1352-1372). */}
       <BigKeyword frame={frame} startF={1352} label="JITTER" top={1060} phase={10} liquid />
-      {/* Chip dua langkah (pengisi area kosong bawah, kata verbatim L5). */}
+      {/* Kombinasi (elemen 4) v3: checklist 5 perbaikan dengan centang,
+          gantikan chip KUNCI DULU/HITUNG ULANG v2 (bahasa EP 07, bukan
+          perbaikan EP 09). Chip masuk saat perbaikannya disebut:
+          BACKOFF + JITTER saat "tunggu" (f1284), CIRCUIT BREAKER saat
+          "Pasang" (f1408), RETRY BUDGET saat "batasi" (f1452); TIMEOUT
+          dan IDEMPOTENCY (tidak disebut VO, dari REFERENCES.md) masuk
+          berurutan setelahnya (f1440/f1452). Centang pop 10 frame
+          setelah chipnya. */}
       <div
         style={{
           position: "absolute",
           left: 72,
           right: 72,
-          top: 1350,
+          top: 1340,
           display: "flex",
-          justifyContent: "center",
-          gap: 20,
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 14,
         }}
       >
         <div
           style={{
-            border: `2px solid ${RED}`,
-            borderRadius: 999,
-            padding: "16px 28px",
-            fontFamily: SANS,
-            fontSize: 28,
-            fontWeight: 800,
-            letterSpacing: 2,
-            color: RED,
-            ...enterPopStyle(local, 158, frame, 0, 12),
+            display: "flex",
+            justifyContent: "center",
+            gap: 12,
           }}
         >
-          KUNCI DULU
+          <CheckChip frame={frame} startF={1284} checkF={1294} label="BACKOFF + JITTER" red />
+          <CheckChip frame={frame} startF={1408} checkF={1418} label="CIRCUIT BREAKER" />
+          <CheckChip frame={frame} startF={1452} checkF={1462} label="RETRY BUDGET" />
         </div>
         <div
           style={{
-            border: `2px solid ${GREY}`,
-            borderRadius: 999,
-            padding: "16px 28px",
-            fontFamily: SANS,
-            fontSize: 28,
-            fontWeight: 800,
-            letterSpacing: 2,
-            color: PAPER,
-            ...enterPopStyle(local, 166, frame, 35, 12),
+            display: "flex",
+            justifyContent: "center",
+            gap: 12,
           }}
         >
-          HITUNG ULANG
+          <CheckChip frame={frame} startF={1440} checkF={1450} label="TIMEOUT" />
+          <CheckChip frame={frame} startF={1452} checkF={1462} label="IDEMPOTENCY" />
         </div>
       </div>
     </AbsoluteFill>
