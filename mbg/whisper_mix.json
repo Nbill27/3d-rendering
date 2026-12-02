@@ -1,0 +1,1965 @@
+{
+ "language": "id",
+ "language_probability": 1,
+ "duration": 148.11,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 1.94,
+   "text": "Programnya makan bergizi gratis.",
+   "words": [
+    {
+     "w": " Programnya",
+     "start": 0.0,
+     "end": 0.6
+    },
+    {
+     "w": " makan",
+     "start": 0.6,
+     "end": 0.9
+    },
+    {
+     "w": " bergizi",
+     "start": 0.9,
+     "end": 1.32
+    },
+    {
+     "w": " gratis.",
+     "start": 1.32,
+     "end": 1.94
+    }
+   ]
+  },
+  {
+   "start": 2.42,
+   "end": 5.68,
+   "text": "Tapi kok ada anak-anak yang justru harus dirawat setelah makan?",
+   "words": [
+    {
+     "w": " Tapi",
+     "start": 2.42,
+     "end": 2.76
+    },
+    {
+     "w": " kok",
+     "start": 2.76,
+     "end": 2.92
+    },
+    {
+     "w": " ada",
+     "start": 2.92,
+     "end": 3.36
+    },
+    {
+     "w": " anak",
+     "start": 3.36,
+     "end": 3.6
+    },
+    {
+     "w": "-anak",
+     "start": 3.6,
+     "end": 3.88
+    },
+    {
+     "w": " yang",
+     "start": 3.88,
+     "end": 4.04
+    },
+    {
+     "w": " justru",
+     "start": 4.04,
+     "end": 4.32
+    },
+    {
+     "w": " harus",
+     "start": 4.32,
+     "end": 4.54
+    },
+    {
+     "w": " dirawat",
+     "start": 4.54,
+     "end": 5.08
+    },
+    {
+     "w": " setelah",
+     "start": 5.08,
+     "end": 5.5
+    },
+    {
+     "w": " makan?",
+     "start": 5.5,
+     "end": 5.68
+    }
+   ]
+  },
+  {
+   "start": 6.36,
+   "end": 10.4,
+   "text": "Bayangkan, program yang katanya ingin bikin anak-anak Indonesia lebih sehat,",
+   "words": [
+    {
+     "w": " Bayangkan,",
+     "start": 6.36,
+     "end": 7.02
+    },
+    {
+     "w": " program",
+     "start": 7.32,
+     "end": 7.68
+    },
+    {
+     "w": " yang",
+     "start": 7.68,
+     "end": 7.94
+    },
+    {
+     "w": " katanya",
+     "start": 7.94,
+     "end": 8.28
+    },
+    {
+     "w": " ingin",
+     "start": 8.28,
+     "end": 8.62
+    },
+    {
+     "w": " bikin",
+     "start": 8.62,
+     "end": 8.94
+    },
+    {
+     "w": " anak",
+     "start": 8.94,
+     "end": 9.12
+    },
+    {
+     "w": "-anak",
+     "start": 9.12,
+     "end": 9.36
+    },
+    {
+     "w": " Indonesia",
+     "start": 9.36,
+     "end": 9.7
+    },
+    {
+     "w": " lebih",
+     "start": 9.7,
+     "end": 9.98
+    },
+    {
+     "w": " sehat,",
+     "start": 9.98,
+     "end": 10.4
+    }
+   ]
+  },
+  {
+   "start": 10.8,
+   "end": 13.34,
+   "text": "justru punya persoalan mendasar soal keamanan makanan.",
+   "words": [
+    {
+     "w": " justru",
+     "start": 10.8,
+     "end": 11.06
+    },
+    {
+     "w": " punya",
+     "start": 11.06,
+     "end": 11.3
+    },
+    {
+     "w": " persoalan",
+     "start": 11.3,
+     "end": 11.7
+    },
+    {
+     "w": " mendasar",
+     "start": 11.7,
+     "end": 12.24
+    },
+    {
+     "w": " soal",
+     "start": 12.24,
+     "end": 12.54
+    },
+    {
+     "w": " keamanan",
+     "start": 12.54,
+     "end": 13.0
+    },
+    {
+     "w": " makanan.",
+     "start": 13.0,
+     "end": 13.34
+    }
+   ]
+  },
+  {
+   "start": 14.2,
+   "end": 15.58,
+   "text": "Agak ironis ya?",
+   "words": [
+    {
+     "w": " Agak",
+     "start": 14.2,
+     "end": 14.88
+    },
+    {
+     "w": " ironis",
+     "start": 14.88,
+     "end": 15.42
+    },
+    {
+     "w": " ya?",
+     "start": 15.42,
+     "end": 15.58
+    }
+   ]
+  },
+  {
+   "start": 16.4,
+   "end": 19.96,
+   "text": "Anak-anak berangkat sekolah untuk belajar dan mendapatkan makanan bergizi.",
+   "words": [
+    {
+     "w": " Anak",
+     "start": 16.4,
+     "end": 16.68
+    },
+    {
+     "w": "-anak",
+     "start": 16.68,
+     "end": 16.86
+    },
+    {
+     "w": " berangkat",
+     "start": 16.86,
+     "end": 17.22
+    },
+    {
+     "w": " sekolah",
+     "start": 17.22,
+     "end": 17.56
+    },
+    {
+     "w": " untuk",
+     "start": 17.56,
+     "end": 17.76
+    },
+    {
+     "w": " belajar",
+     "start": 17.76,
+     "end": 18.26
+    },
+    {
+     "w": " dan",
+     "start": 18.26,
+     "end": 18.68
+    },
+    {
+     "w": " mendapatkan",
+     "start": 18.68,
+     "end": 19.22
+    },
+    {
+     "w": " makanan",
+     "start": 19.22,
+     "end": 19.5
+    },
+    {
+     "w": " bergizi.",
+     "start": 19.5,
+     "end": 19.96
+    }
+   ]
+  },
+  {
+   "start": 20.54,
+   "end": 26.0,
+   "text": "Tapi di sujumlah daerah muncul kasus dugan keracunan setelah mereka mengonsumsi makanan dari program ini.",
+   "words": [
+    {
+     "w": " Tapi",
+     "start": 20.54,
+     "end": 21.0
+    },
+    {
+     "w": " di",
+     "start": 21.0,
+     "end": 21.22
+    },
+    {
+     "w": " sujumlah",
+     "start": 21.22,
+     "end": 21.52
+    },
+    {
+     "w": " daerah",
+     "start": 21.52,
+     "end": 21.88
+    },
+    {
+     "w": " muncul",
+     "start": 21.88,
+     "end": 22.52
+    },
+    {
+     "w": " kasus",
+     "start": 22.52,
+     "end": 22.86
+    },
+    {
+     "w": " dugan",
+     "start": 22.86,
+     "end": 23.2
+    },
+    {
+     "w": " keracunan",
+     "start": 23.2,
+     "end": 23.8
+    },
+    {
+     "w": " setelah",
+     "start": 23.8,
+     "end": 24.16
+    },
+    {
+     "w": " mereka",
+     "start": 24.16,
+     "end": 24.36
+    },
+    {
+     "w": " mengonsumsi",
+     "start": 24.36,
+     "end": 24.96
+    },
+    {
+     "w": " makanan",
+     "start": 24.96,
+     "end": 25.28
+    },
+    {
+     "w": " dari",
+     "start": 25.28,
+     "end": 25.5
+    },
+    {
+     "w": " program",
+     "start": 25.5,
+     "end": 25.76
+    },
+    {
+     "w": " ini.",
+     "start": 25.76,
+     "end": 26.0
+    }
+   ]
+  },
+  {
+   "start": 26.88,
+   "end": 30.5,
+   "text": "Bahkan, data kementerian kesehatan yang dilaporkan media internasional",
+   "words": [
+    {
+     "w": " Bahkan,",
+     "start": 26.88,
+     "end": 27.4
+    },
+    {
+     "w": " data",
+     "start": 27.6,
+     "end": 27.84
+    },
+    {
+     "w": " kementerian",
+     "start": 27.84,
+     "end": 28.34
+    },
+    {
+     "w": " kesehatan",
+     "start": 28.34,
+     "end": 28.84
+    },
+    {
+     "w": " yang",
+     "start": 28.84,
+     "end": 28.96
+    },
+    {
+     "w": " dilaporkan",
+     "start": 28.96,
+     "end": 29.46
+    },
+    {
+     "w": " media",
+     "start": 29.46,
+     "end": 29.68
+    },
+    {
+     "w": " internasional",
+     "start": 29.68,
+     "end": 30.5
+    }
+   ]
+  },
+  {
+   "start": 30.5,
+   "end": 37.4,
+   "text": "mencatat lebih dari 50 ribu orang terdampak dalam 560 kejadian terkait MBG hingga setember 2026.",
+   "words": [
+    {
+     "w": " mencatat",
+     "start": 30.5,
+     "end": 31.2
+    },
+    {
+     "w": " lebih",
+     "start": 31.2,
+     "end": 31.4
+    },
+    {
+     "w": " dari",
+     "start": 31.4,
+     "end": 31.58
+    },
+    {
+     "w": " 50",
+     "start": 31.58,
+     "end": 32.0
+    },
+    {
+     "w": " ribu",
+     "start": 32.0,
+     "end": 32.46
+    },
+    {
+     "w": " orang",
+     "start": 32.46,
+     "end": 32.68
+    },
+    {
+     "w": " terdampak",
+     "start": 32.68,
+     "end": 33.36
+    },
+    {
+     "w": " dalam",
+     "start": 33.36,
+     "end": 33.6
+    },
+    {
+     "w": " 560",
+     "start": 33.6,
+     "end": 34.42
+    },
+    {
+     "w": " kejadian",
+     "start": 34.42,
+     "end": 34.86
+    },
+    {
+     "w": " terkait",
+     "start": 34.86,
+     "end": 35.24
+    },
+    {
+     "w": " MBG",
+     "start": 35.24,
+     "end": 35.9
+    },
+    {
+     "w": " hingga",
+     "start": 35.9,
+     "end": 36.3
+    },
+    {
+     "w": " setember",
+     "start": 36.3,
+     "end": 36.64
+    },
+    {
+     "w": " 2026.",
+     "start": 36.64,
+     "end": 37.4
+    }
+   ]
+  },
+  {
+   "start": 37.98,
+   "end": 39.8,
+   "text": "Ini bukan angka yang bisa dianggap sepele.",
+   "words": [
+    {
+     "w": " Ini",
+     "start": 37.98,
+     "end": 38.42
+    },
+    {
+     "w": " bukan",
+     "start": 38.42,
+     "end": 38.62
+    },
+    {
+     "w": " angka",
+     "start": 38.62,
+     "end": 38.84
+    },
+    {
+     "w": " yang",
+     "start": 38.84,
+     "end": 38.94
+    },
+    {
+     "w": " bisa",
+     "start": 38.94,
+     "end": 39.1
+    },
+    {
+     "w": " dianggap",
+     "start": 39.1,
+     "end": 39.38
+    },
+    {
+     "w": " sepele.",
+     "start": 39.38,
+     "end": 39.8
+    }
+   ]
+  },
+  {
+   "start": 40.36,
+   "end": 42.5,
+   "text": "Dan masalahnya bukan cuma soal makanan.",
+   "words": [
+    {
+     "w": " Dan",
+     "start": 40.36,
+     "end": 40.76
+    },
+    {
+     "w": " masalahnya",
+     "start": 40.76,
+     "end": 41.32
+    },
+    {
+     "w": " bukan",
+     "start": 41.32,
+     "end": 41.66
+    },
+    {
+     "w": " cuma",
+     "start": 41.66,
+     "end": 41.94
+    },
+    {
+     "w": " soal",
+     "start": 41.94,
+     "end": 42.16
+    },
+    {
+     "w": " makanan.",
+     "start": 42.16,
+     "end": 42.5
+    }
+   ]
+  },
+  {
+   "start": 43.08,
+   "end": 44.46,
+   "text": "Sekarang kita bicara anggaran.",
+   "words": [
+    {
+     "w": " Sekarang",
+     "start": 43.08,
+     "end": 43.42
+    },
+    {
+     "w": " kita",
+     "start": 43.42,
+     "end": 43.6
+    },
+    {
+     "w": " bicara",
+     "start": 43.6,
+     "end": 43.9
+    },
+    {
+     "w": " anggaran.",
+     "start": 43.9,
+     "end": 44.46
+    }
+   ]
+  },
+  {
+   "start": 45.14,
+   "end": 52.42,
+   "text": "Dalam prioritas APBN 2026, alokasi program MBG tercantum mencapai Rp335 triliun rupiah.",
+   "words": [
+    {
+     "w": " Dalam",
+     "start": 45.14,
+     "end": 45.5
+    },
+    {
+     "w": " prioritas",
+     "start": 45.5,
+     "end": 45.92
+    },
+    {
+     "w": " APBN",
+     "start": 45.92,
+     "end": 46.38
+    },
+    {
+     "w": " 2026,",
+     "start": 46.38,
+     "end": 47.16
+    },
+    {
+     "w": " alokasi",
+     "start": 47.54,
+     "end": 47.9
+    },
+    {
+     "w": " program",
+     "start": 47.9,
+     "end": 48.18
+    },
+    {
+     "w": " MBG",
+     "start": 48.18,
+     "end": 49.14
+    },
+    {
+     "w": " tercantum",
+     "start": 49.14,
+     "end": 49.62
+    },
+    {
+     "w": " mencapai",
+     "start": 49.62,
+     "end": 50.14
+    },
+    {
+     "w": " Rp335",
+     "start": 50.14,
+     "end": 51.56
+    },
+    {
+     "w": " triliun",
+     "start": 51.56,
+     "end": 52.0
+    },
+    {
+     "w": " rupiah.",
+     "start": 52.0,
+     "end": 52.42
+    }
+   ]
+  },
+  {
+   "start": 52.9,
+   "end": 54.0,
+   "text": "Angka yang luar biasa besar.",
+   "words": [
+    {
+     "w": " Angka",
+     "start": 52.9,
+     "end": 53.18
+    },
+    {
+     "w": " yang",
+     "start": 53.18,
+     "end": 53.3
+    },
+    {
+     "w": " luar",
+     "start": 53.3,
+     "end": 53.48
+    },
+    {
+     "w": " biasa",
+     "start": 53.48,
+     "end": 53.78
+    },
+    {
+     "w": " besar.",
+     "start": 53.78,
+     "end": 54.0
+    }
+   ]
+  },
+  {
+   "start": 54.96,
+   "end": 57.24,
+   "text": "Sementara itu, kita masih punya banyak pekerjaan rumah.",
+   "words": [
+    {
+     "w": " Sementara",
+     "start": 54.96,
+     "end": 55.36
+    },
+    {
+     "w": " itu,",
+     "start": 55.36,
+     "end": 55.58
+    },
+    {
+     "w": " kita",
+     "start": 55.84,
+     "end": 56.02
+    },
+    {
+     "w": " masih",
+     "start": 56.02,
+     "end": 56.22
+    },
+    {
+     "w": " punya",
+     "start": 56.22,
+     "end": 56.4
+    },
+    {
+     "w": " banyak",
+     "start": 56.4,
+     "end": 56.64
+    },
+    {
+     "w": " pekerjaan",
+     "start": 56.64,
+     "end": 57.04
+    },
+    {
+     "w": " rumah.",
+     "start": 57.04,
+     "end": 57.24
+    }
+   ]
+  },
+  {
+   "start": 57.94,
+   "end": 60.32,
+   "text": "Masih ada sekolah dengan bangunan yang memprihatinkan.",
+   "words": [
+    {
+     "w": " Masih",
+     "start": 57.94,
+     "end": 58.26
+    },
+    {
+     "w": " ada",
+     "start": 58.26,
+     "end": 58.36
+    },
+    {
+     "w": " sekolah",
+     "start": 58.36,
+     "end": 58.78
+    },
+    {
+     "w": " dengan",
+     "start": 58.78,
+     "end": 58.94
+    },
+    {
+     "w": " bangunan",
+     "start": 58.94,
+     "end": 59.44
+    },
+    {
+     "w": " yang",
+     "start": 59.44,
+     "end": 59.56
+    },
+    {
+     "w": " memprihatinkan.",
+     "start": 59.56,
+     "end": 60.32
+    }
+   ]
+  },
+  {
+   "start": 60.74,
+   "end": 63.74,
+   "text": "Masih ada anak-anak yang kesulitan mengakses pendidikan berkualitas.",
+   "words": [
+    {
+     "w": " Masih",
+     "start": 60.74,
+     "end": 61.06
+    },
+    {
+     "w": " ada",
+     "start": 61.06,
+     "end": 61.2
+    },
+    {
+     "w": " anak",
+     "start": 61.2,
+     "end": 61.4
+    },
+    {
+     "w": "-anak",
+     "start": 61.4,
+     "end": 61.68
+    },
+    {
+     "w": " yang",
+     "start": 61.68,
+     "end": 61.84
+    },
+    {
+     "w": " kesulitan",
+     "start": 61.84,
+     "end": 62.26
+    },
+    {
+     "w": " mengakses",
+     "start": 62.26,
+     "end": 62.7
+    },
+    {
+     "w": " pendidikan",
+     "start": 62.7,
+     "end": 63.12
+    },
+    {
+     "w": " berkualitas.",
+     "start": 63.12,
+     "end": 63.74
+    }
+   ]
+  },
+  {
+   "start": 64.36,
+   "end": 66.48,
+   "text": "Pemerhatan fasilitas pendidikan belum selesai.",
+   "words": [
+    {
+     "w": " Pemerhatan",
+     "start": 64.36,
+     "end": 64.8
+    },
+    {
+     "w": " fasilitas",
+     "start": 64.8,
+     "end": 65.24
+    },
+    {
+     "w": " pendidikan",
+     "start": 65.24,
+     "end": 65.68
+    },
+    {
+     "w": " belum",
+     "start": 65.68,
+     "end": 65.94
+    },
+    {
+     "w": " selesai.",
+     "start": 65.94,
+     "end": 66.48
+    }
+   ]
+  },
+  {
+   "start": 67.0,
+   "end": 70.18,
+   "text": "Fasilitas kesehatan di sejumlah daerah juga masih membutuhkan perhatian.",
+   "words": [
+    {
+     "w": " Fasilitas",
+     "start": 67.0,
+     "end": 67.5
+    },
+    {
+     "w": " kesehatan",
+     "start": 67.5,
+     "end": 68.02
+    },
+    {
+     "w": " di",
+     "start": 68.02,
+     "end": 68.12
+    },
+    {
+     "w": " sejumlah",
+     "start": 68.12,
+     "end": 68.36
+    },
+    {
+     "w": " daerah",
+     "start": 68.36,
+     "end": 68.74
+    },
+    {
+     "w": " juga",
+     "start": 68.74,
+     "end": 69.02
+    },
+    {
+     "w": " masih",
+     "start": 69.02,
+     "end": 69.28
+    },
+    {
+     "w": " membutuhkan",
+     "start": 69.28,
+     "end": 69.72
+    },
+    {
+     "w": " perhatian.",
+     "start": 69.72,
+     "end": 70.18
+    }
+   ]
+  },
+  {
+   "start": 70.7,
+   "end": 74.92,
+   "text": "Belum lagi kebutuhan mitigasi bencana dan pemulihan wilayah yang terdampak mencana alam.",
+   "words": [
+    {
+     "w": " Belum",
+     "start": 70.7,
+     "end": 71.18
+    },
+    {
+     "w": " lagi",
+     "start": 71.18,
+     "end": 71.42
+    },
+    {
+     "w": " kebutuhan",
+     "start": 71.42,
+     "end": 71.82
+    },
+    {
+     "w": " mitigasi",
+     "start": 71.82,
+     "end": 72.22
+    },
+    {
+     "w": " bencana",
+     "start": 72.22,
+     "end": 72.64
+    },
+    {
+     "w": " dan",
+     "start": 72.64,
+     "end": 72.86
+    },
+    {
+     "w": " pemulihan",
+     "start": 72.86,
+     "end": 73.34
+    },
+    {
+     "w": " wilayah",
+     "start": 73.34,
+     "end": 73.74
+    },
+    {
+     "w": " yang",
+     "start": 73.74,
+     "end": 73.88
+    },
+    {
+     "w": " terdampak",
+     "start": 73.88,
+     "end": 74.28
+    },
+    {
+     "w": " mencana",
+     "start": 74.28,
+     "end": 74.58
+    },
+    {
+     "w": " alam.",
+     "start": 74.58,
+     "end": 74.92
+    }
+   ]
+  },
+  {
+   "start": 75.84,
+   "end": 79.8,
+   "text": "Tentu saja, memberi makanan bergizi kepada anak, bukan sesuatu yang salah.",
+   "words": [
+    {
+     "w": " Tentu",
+     "start": 75.84,
+     "end": 76.32
+    },
+    {
+     "w": " saja,",
+     "start": 76.32,
+     "end": 76.56
+    },
+    {
+     "w": " memberi",
+     "start": 76.96,
+     "end": 77.3
+    },
+    {
+     "w": " makanan",
+     "start": 77.3,
+     "end": 77.54
+    },
+    {
+     "w": " bergizi",
+     "start": 77.54,
+     "end": 77.92
+    },
+    {
+     "w": " kepada",
+     "start": 77.92,
+     "end": 78.16
+    },
+    {
+     "w": " anak,",
+     "start": 78.16,
+     "end": 78.52
+    },
+    {
+     "w": " bukan",
+     "start": 78.82,
+     "end": 79.04
+    },
+    {
+     "w": " sesuatu",
+     "start": 79.04,
+     "end": 79.38
+    },
+    {
+     "w": " yang",
+     "start": 79.38,
+     "end": 79.52
+    },
+    {
+     "w": " salah.",
+     "start": 79.52,
+     "end": 79.8
+    }
+   ]
+  },
+  {
+   "start": 80.36,
+   "end": 84.18,
+   "text": "Tapi pertanyaannya, apakah pelaksanannya sudah benar-benar siap?",
+   "words": [
+    {
+     "w": " Tapi",
+     "start": 80.36,
+     "end": 80.74
+    },
+    {
+     "w": " pertanyaannya,",
+     "start": 80.74,
+     "end": 81.54
+    },
+    {
+     "w": " apakah",
+     "start": 81.96,
+     "end": 82.42
+    },
+    {
+     "w": " pelaksanannya",
+     "start": 82.42,
+     "end": 83.14
+    },
+    {
+     "w": " sudah",
+     "start": 83.14,
+     "end": 83.34
+    },
+    {
+     "w": " benar",
+     "start": 83.34,
+     "end": 83.66
+    },
+    {
+     "w": "-benar",
+     "start": 83.66,
+     "end": 83.9
+    },
+    {
+     "w": " siap?",
+     "start": 83.9,
+     "end": 84.18
+    }
+   ]
+  },
+  {
+   "start": 84.8,
+   "end": 86.6,
+   "text": "Apakah dapurnya memenuhi standar?",
+   "words": [
+    {
+     "w": " Apakah",
+     "start": 84.8,
+     "end": 85.4
+    },
+    {
+     "w": " dapurnya",
+     "start": 85.4,
+     "end": 85.88
+    },
+    {
+     "w": " memenuhi",
+     "start": 85.88,
+     "end": 86.2
+    },
+    {
+     "w": " standar?",
+     "start": 86.2,
+     "end": 86.6
+    }
+   ]
+  },
+  {
+   "start": 87.12,
+   "end": 88.68,
+   "text": "Apakah bahan makanannya aman?",
+   "words": [
+    {
+     "w": " Apakah",
+     "start": 87.12,
+     "end": 87.6
+    },
+    {
+     "w": " bahan",
+     "start": 87.6,
+     "end": 87.98
+    },
+    {
+     "w": " makanannya",
+     "start": 87.98,
+     "end": 88.44
+    },
+    {
+     "w": " aman?",
+     "start": 88.44,
+     "end": 88.68
+    }
+   ]
+  },
+  {
+   "start": 89.36,
+   "end": 91.14,
+   "text": "Apakah distribusinya diawasi dengan baik?",
+   "words": [
+    {
+     "w": " Apakah",
+     "start": 89.36,
+     "end": 89.72
+    },
+    {
+     "w": " distribusinya",
+     "start": 89.72,
+     "end": 90.24
+    },
+    {
+     "w": " diawasi",
+     "start": 90.24,
+     "end": 90.68
+    },
+    {
+     "w": " dengan",
+     "start": 90.68,
+     "end": 90.86
+    },
+    {
+     "w": " baik?",
+     "start": 90.86,
+     "end": 91.14
+    }
+   ]
+  },
+  {
+   "start": 91.96,
+   "end": 96.84,
+   "text": "Dan yang paling penting, apakah anggaran sebesar itu sudah digunakan dengan cara yang paling efektif?",
+   "words": [
+    {
+     "w": " Dan",
+     "start": 91.96,
+     "end": 92.16
+    },
+    {
+     "w": " yang",
+     "start": 92.16,
+     "end": 92.28
+    },
+    {
+     "w": " paling",
+     "start": 92.28,
+     "end": 92.46
+    },
+    {
+     "w": " penting,",
+     "start": 92.46,
+     "end": 92.92
+    },
+    {
+     "w": " apakah",
+     "start": 93.24,
+     "end": 93.62
+    },
+    {
+     "w": " anggaran",
+     "start": 93.62,
+     "end": 94.04
+    },
+    {
+     "w": " sebesar",
+     "start": 94.04,
+     "end": 94.4
+    },
+    {
+     "w": " itu",
+     "start": 94.4,
+     "end": 94.66
+    },
+    {
+     "w": " sudah",
+     "start": 94.66,
+     "end": 94.86
+    },
+    {
+     "w": " digunakan",
+     "start": 94.86,
+     "end": 95.28
+    },
+    {
+     "w": " dengan",
+     "start": 95.28,
+     "end": 95.56
+    },
+    {
+     "w": " cara",
+     "start": 95.56,
+     "end": 95.86
+    },
+    {
+     "w": " yang",
+     "start": 95.86,
+     "end": 96.02
+    },
+    {
+     "w": " paling",
+     "start": 96.02,
+     "end": 96.32
+    },
+    {
+     "w": " efektif?",
+     "start": 96.32,
+     "end": 96.84
+    }
+   ]
+  },
+  {
+   "start": 97.3,
+   "end": 101.14,
+   "text": "Karena pemerintah menyebut program ini sebagai investasi untuk generasi masa depan.",
+   "words": [
+    {
+     "w": " Karena",
+     "start": 97.3,
+     "end": 97.76
+    },
+    {
+     "w": " pemerintah",
+     "start": 97.76,
+     "end": 98.24
+    },
+    {
+     "w": " menyebut",
+     "start": 98.24,
+     "end": 98.46
+    },
+    {
+     "w": " program",
+     "start": 98.46,
+     "end": 98.8
+    },
+    {
+     "w": " ini",
+     "start": 98.8,
+     "end": 99.04
+    },
+    {
+     "w": " sebagai",
+     "start": 99.04,
+     "end": 99.24
+    },
+    {
+     "w": " investasi",
+     "start": 99.24,
+     "end": 100.0
+    },
+    {
+     "w": " untuk",
+     "start": 100.0,
+     "end": 100.16
+    },
+    {
+     "w": " generasi",
+     "start": 100.16,
+     "end": 100.58
+    },
+    {
+     "w": " masa",
+     "start": 100.58,
+     "end": 100.76
+    },
+    {
+     "w": " depan.",
+     "start": 100.76,
+     "end": 101.14
+    }
+   ]
+  },
+  {
+   "start": 101.58,
+   "end": 105.04,
+   "text": "Tapi investasi masa depan bukan cuma soal mengisi perut anak-anak.",
+   "words": [
+    {
+     "w": " Tapi",
+     "start": 101.58,
+     "end": 102.06
+    },
+    {
+     "w": " investasi",
+     "start": 102.06,
+     "end": 102.5
+    },
+    {
+     "w": " masa",
+     "start": 102.5,
+     "end": 102.68
+    },
+    {
+     "w": " depan",
+     "start": 102.68,
+     "end": 103.06
+    },
+    {
+     "w": " bukan",
+     "start": 103.06,
+     "end": 103.4
+    },
+    {
+     "w": " cuma",
+     "start": 103.4,
+     "end": 103.66
+    },
+    {
+     "w": " soal",
+     "start": 103.66,
+     "end": 103.9
+    },
+    {
+     "w": " mengisi",
+     "start": 103.9,
+     "end": 104.18
+    },
+    {
+     "w": " perut",
+     "start": 104.18,
+     "end": 104.48
+    },
+    {
+     "w": " anak",
+     "start": 104.48,
+     "end": 104.62
+    },
+    {
+     "w": "-anak.",
+     "start": 104.62,
+     "end": 105.04
+    }
+   ]
+  },
+  {
+   "start": 105.46,
+   "end": 108.74,
+   "text": "Mereka juga membutuhkan sekolah yang layak, guru yang sejahtera,",
+   "words": [
+    {
+     "w": " Mereka",
+     "start": 105.46,
+     "end": 105.8
+    },
+    {
+     "w": " juga",
+     "start": 105.8,
+     "end": 105.96
+    },
+    {
+     "w": " membutuhkan",
+     "start": 105.96,
+     "end": 106.46
+    },
+    {
+     "w": " sekolah",
+     "start": 106.46,
+     "end": 106.76
+    },
+    {
+     "w": " yang",
+     "start": 106.76,
+     "end": 106.9
+    },
+    {
+     "w": " layak,",
+     "start": 106.9,
+     "end": 107.42
+    },
+    {
+     "w": " guru",
+     "start": 107.72,
+     "end": 108.0
+    },
+    {
+     "w": " yang",
+     "start": 108.0,
+     "end": 108.16
+    },
+    {
+     "w": " sejahtera,",
+     "start": 108.16,
+     "end": 108.74
+    }
+   ]
+  },
+  {
+   "start": 109.08,
+   "end": 113.12,
+   "text": "fasilitas kesehatan, lingkungan yang aman, dan kesempatan pendidikan yang merata.",
+   "words": [
+    {
+     "w": " fasilitas",
+     "start": 109.08,
+     "end": 109.54
+    },
+    {
+     "w": " kesehatan,",
+     "start": 109.54,
+     "end": 110.22
+    },
+    {
+     "w": " lingkungan",
+     "start": 110.52,
+     "end": 110.86
+    },
+    {
+     "w": " yang",
+     "start": 110.86,
+     "end": 110.98
+    },
+    {
+     "w": " aman,",
+     "start": 110.98,
+     "end": 111.32
+    },
+    {
+     "w": " dan",
+     "start": 111.68,
+     "end": 111.72
+    },
+    {
+     "w": " kesempatan",
+     "start": 111.72,
+     "end": 112.24
+    },
+    {
+     "w": " pendidikan",
+     "start": 112.24,
+     "end": 112.62
+    },
+    {
+     "w": " yang",
+     "start": 112.62,
+     "end": 112.78
+    },
+    {
+     "w": " merata.",
+     "start": 112.78,
+     "end": 113.12
+    }
+   ]
+  },
+  {
+   "start": 113.8,
+   "end": 118.12,
+   "text": "Jangan sampai kita terlalu sibuk menghitung berapa banyak porsi makanan yang berhasil dibagikan,",
+   "words": [
+    {
+     "w": " Jangan",
+     "start": 113.8,
+     "end": 114.08
+    },
+    {
+     "w": " sampai",
+     "start": 114.08,
+     "end": 114.44
+    },
+    {
+     "w": " kita",
+     "start": 114.44,
+     "end": 114.64
+    },
+    {
+     "w": " terlalu",
+     "start": 114.64,
+     "end": 114.96
+    },
+    {
+     "w": " sibuk",
+     "start": 114.96,
+     "end": 115.2
+    },
+    {
+     "w": " menghitung",
+     "start": 115.2,
+     "end": 115.74
+    },
+    {
+     "w": " berapa",
+     "start": 115.74,
+     "end": 116.04
+    },
+    {
+     "w": " banyak",
+     "start": 116.04,
+     "end": 116.3
+    },
+    {
+     "w": " porsi",
+     "start": 116.3,
+     "end": 116.7
+    },
+    {
+     "w": " makanan",
+     "start": 116.7,
+     "end": 117.02
+    },
+    {
+     "w": " yang",
+     "start": 117.02,
+     "end": 117.2
+    },
+    {
+     "w": " berhasil",
+     "start": 117.2,
+     "end": 117.58
+    },
+    {
+     "w": " dibagikan,",
+     "start": 117.58,
+     "end": 118.12
+    }
+   ]
+  },
+  {
+   "start": 118.62,
+   "end": 121.58,
+   "text": "sampai lupa menghitung berapa banyak masalah dasar yang belum diselesaikan.",
+   "words": [
+    {
+     "w": " sampai",
+     "start": 118.62,
+     "end": 118.88
+    },
+    {
+     "w": " lupa",
+     "start": 118.88,
+     "end": 119.06
+    },
+    {
+     "w": " menghitung",
+     "start": 119.06,
+     "end": 119.4
+    },
+    {
+     "w": " berapa",
+     "start": 119.4,
+     "end": 119.72
+    },
+    {
+     "w": " banyak",
+     "start": 119.72,
+     "end": 120.0
+    },
+    {
+     "w": " masalah",
+     "start": 120.0,
+     "end": 120.32
+    },
+    {
+     "w": " dasar",
+     "start": 120.32,
+     "end": 120.66
+    },
+    {
+     "w": " yang",
+     "start": 120.66,
+     "end": 120.76
+    },
+    {
+     "w": " belum",
+     "start": 120.76,
+     "end": 120.9
+    },
+    {
+     "w": " diselesaikan.",
+     "start": 120.9,
+     "end": 121.58
+    }
+   ]
+  },
+  {
+   "start": 122.28,
+   "end": 125.62,
+   "text": "Gratis memang, tapi anggarannya bukan gratis.",
+   "words": [
+    {
+     "w": " Gratis",
+     "start": 122.28,
+     "end": 122.96
+    },
+    {
+     "w": " memang,",
+     "start": 122.96,
+     "end": 123.16
+    },
+    {
+     "w": " tapi",
+     "start": 123.9,
+     "end": 124.22
+    },
+    {
+     "w": " anggarannya",
+     "start": 124.22,
+     "end": 124.7
+    },
+    {
+     "w": " bukan",
+     "start": 124.7,
+     "end": 125.0
+    },
+    {
+     "w": " gratis.",
+     "start": 125.0,
+     "end": 125.62
+    }
+   ]
+  },
+  {
+   "start": 126.2,
+   "end": 131.42,
+   "text": "Wangnya berasal dari pacak rakyat, dan pada akhirnya harus dipertanggung jawabkan kepada rakyat.",
+   "words": [
+    {
+     "w": " Wangnya",
+     "start": 126.2,
+     "end": 126.8
+    },
+    {
+     "w": " berasal",
+     "start": 126.8,
+     "end": 127.22
+    },
+    {
+     "w": " dari",
+     "start": 127.22,
+     "end": 127.32
+    },
+    {
+     "w": " pacak",
+     "start": 127.32,
+     "end": 127.58
+    },
+    {
+     "w": " rakyat,",
+     "start": 127.58,
+     "end": 127.98
+    },
+    {
+     "w": " dan",
+     "start": 128.46,
+     "end": 128.74
+    },
+    {
+     "w": " pada",
+     "start": 128.74,
+     "end": 128.92
+    },
+    {
+     "w": " akhirnya",
+     "start": 128.92,
+     "end": 129.5
+    },
+    {
+     "w": " harus",
+     "start": 129.5,
+     "end": 129.94
+    },
+    {
+     "w": " dipertanggung",
+     "start": 129.94,
+     "end": 130.46
+    },
+    {
+     "w": " jawabkan",
+     "start": 130.46,
+     "end": 130.8
+    },
+    {
+     "w": " kepada",
+     "start": 130.8,
+     "end": 131.02
+    },
+    {
+     "w": " rakyat.",
+     "start": 131.02,
+     "end": 131.42
+    }
+   ]
+  },
+  {
+   "start": 132.14,
+   "end": 135.1,
+   "text": "Jadi, kalau memang tujuan yang membangun generasi emas,",
+   "words": [
+    {
+     "w": " Jadi,",
+     "start": 132.14,
+     "end": 132.48
+    },
+    {
+     "w": " kalau",
+     "start": 132.92,
+     "end": 133.26
+    },
+    {
+     "w": " memang",
+     "start": 133.26,
+     "end": 133.42
+    },
+    {
+     "w": " tujuan",
+     "start": 133.42,
+     "end": 133.8
+    },
+    {
+     "w": " yang",
+     "start": 133.8,
+     "end": 133.9
+    },
+    {
+     "w": " membangun",
+     "start": 133.9,
+     "end": 134.22
+    },
+    {
+     "w": " generasi",
+     "start": 134.22,
+     "end": 134.64
+    },
+    {
+     "w": " emas,",
+     "start": 134.64,
+     "end": 135.1
+    }
+   ]
+  },
+  {
+   "start": 135.54,
+   "end": 137.68,
+   "text": "pastikan mereka mendapatkan makanan yang aman,",
+   "words": [
+    {
+     "w": " pastikan",
+     "start": 135.54,
+     "end": 136.02
+    },
+    {
+     "w": " mereka",
+     "start": 136.02,
+     "end": 136.26
+    },
+    {
+     "w": " mendapatkan",
+     "start": 136.26,
+     "end": 136.84
+    },
+    {
+     "w": " makanan",
+     "start": 136.84,
+     "end": 137.18
+    },
+    {
+     "w": " yang",
+     "start": 137.18,
+     "end": 137.32
+    },
+    {
+     "w": " aman,",
+     "start": 137.32,
+     "end": 137.68
+    }
+   ]
+  },
+  {
+   "start": 138.3,
+   "end": 141.62,
+   "text": "pendidikan yang layak, dan masa depan yang benar-benar terjamin.",
+   "words": [
+    {
+     "w": " pendidikan",
+     "start": 138.3,
+     "end": 138.88
+    },
+    {
+     "w": " yang",
+     "start": 138.88,
+     "end": 139.04
+    },
+    {
+     "w": " layak,",
+     "start": 139.04,
+     "end": 139.8
+    },
+    {
+     "w": " dan",
+     "start": 140.04,
+     "end": 140.1
+    },
+    {
+     "w": " masa",
+     "start": 140.1,
+     "end": 140.3
+    },
+    {
+     "w": " depan",
+     "start": 140.3,
+     "end": 140.58
+    },
+    {
+     "w": " yang",
+     "start": 140.58,
+     "end": 140.68
+    },
+    {
+     "w": " benar",
+     "start": 140.68,
+     "end": 141.02
+    },
+    {
+     "w": "-benar",
+     "start": 141.02,
+     "end": 141.24
+    },
+    {
+     "w": " terjamin.",
+     "start": 141.24,
+     "end": 141.62
+    }
+   ]
+  },
+  {
+   "start": 142.18,
+   "end": 145.36,
+   "text": "Karena generasi emas tidak dibangun hanya dengan sepirin makanan,",
+   "words": [
+    {
+     "w": " Karena",
+     "start": 142.18,
+     "end": 142.66
+    },
+    {
+     "w": " generasi",
+     "start": 142.66,
+     "end": 143.24
+    },
+    {
+     "w": " emas",
+     "start": 143.24,
+     "end": 143.54
+    },
+    {
+     "w": " tidak",
+     "start": 143.54,
+     "end": 143.76
+    },
+    {
+     "w": " dibangun",
+     "start": 143.76,
+     "end": 144.22
+    },
+    {
+     "w": " hanya",
+     "start": 144.22,
+     "end": 144.36
+    },
+    {
+     "w": " dengan",
+     "start": 144.36,
+     "end": 144.56
+    },
+    {
+     "w": " sepirin",
+     "start": 144.56,
+     "end": 144.92
+    },
+    {
+     "w": " makanan,",
+     "start": 144.92,
+     "end": 145.36
+    }
+   ]
+  },
+  {
+   "start": 146.02,
+   "end": 147.78,
+   "text": "tetapi juga dengan kebijakan yang tepat.",
+   "words": [
+    {
+     "w": " tetapi",
+     "start": 146.02,
+     "end": 146.36
+    },
+    {
+     "w": " juga",
+     "start": 146.36,
+     "end": 146.6
+    },
+    {
+     "w": " dengan",
+     "start": 146.6,
+     "end": 146.82
+    },
+    {
+     "w": " kebijakan",
+     "start": 146.82,
+     "end": 147.34
+    },
+    {
+     "w": " yang",
+     "start": 147.34,
+     "end": 147.48
+    },
+    {
+     "w": " tepat.",
+     "start": 147.48,
+     "end": 147.78
+    }
+   ]
+  }
+ ]
+}
