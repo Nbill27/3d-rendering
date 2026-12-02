@@ -1,0 +1,1313 @@
+{
+ "language": "id",
+ "language_probability": 1,
+ "duration": 108.28,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 4.52,
+   "text": "Kalian pernah ga sih merasa kalo Indonesia ini sebenernya negara yang luar biasa?",
+   "words": [
+    {
+     "w": " Kalian",
+     "start": 0.0,
+     "end": 0.18
+    },
+    {
+     "w": " pernah",
+     "start": 0.18,
+     "end": 0.4
+    },
+    {
+     "w": " ga",
+     "start": 0.4,
+     "end": 0.52
+    },
+    {
+     "w": " sih",
+     "start": 0.52,
+     "end": 0.68
+    },
+    {
+     "w": " merasa",
+     "start": 0.68,
+     "end": 1.16
+    },
+    {
+     "w": " kalo",
+     "start": 1.16,
+     "end": 1.48
+    },
+    {
+     "w": " Indonesia",
+     "start": 1.48,
+     "end": 2.08
+    },
+    {
+     "w": " ini",
+     "start": 2.08,
+     "end": 2.48
+    },
+    {
+     "w": " sebenernya",
+     "start": 2.48,
+     "end": 2.94
+    },
+    {
+     "w": " negara",
+     "start": 2.94,
+     "end": 3.38
+    },
+    {
+     "w": " yang",
+     "start": 3.38,
+     "end": 3.66
+    },
+    {
+     "w": " luar",
+     "start": 3.66,
+     "end": 4.14
+    },
+    {
+     "w": " biasa?",
+     "start": 4.14,
+     "end": 4.52
+    }
+   ]
+  },
+  {
+   "start": 5.24,
+   "end": 11.06,
+   "text": "Bukan karena semuanya udah sempurna, tapi karena rakyatnya punya satu kemampuan yang luar biasa.",
+   "words": [
+    {
+     "w": " Bukan",
+     "start": 5.24,
+     "end": 5.68
+    },
+    {
+     "w": " karena",
+     "start": 5.68,
+     "end": 5.9
+    },
+    {
+     "w": " semuanya",
+     "start": 5.9,
+     "end": 6.22
+    },
+    {
+     "w": " udah",
+     "start": 6.22,
+     "end": 6.4
+    },
+    {
+     "w": " sempurna,",
+     "start": 6.4,
+     "end": 6.88
+    },
+    {
+     "w": " tapi",
+     "start": 7.22,
+     "end": 7.66
+    },
+    {
+     "w": " karena",
+     "start": 7.66,
+     "end": 7.96
+    },
+    {
+     "w": " rakyatnya",
+     "start": 7.96,
+     "end": 8.54
+    },
+    {
+     "w": " punya",
+     "start": 8.54,
+     "end": 8.76
+    },
+    {
+     "w": " satu",
+     "start": 8.76,
+     "end": 9.12
+    },
+    {
+     "w": " kemampuan",
+     "start": 9.12,
+     "end": 9.72
+    },
+    {
+     "w": " yang",
+     "start": 9.72,
+     "end": 10.06
+    },
+    {
+     "w": " luar",
+     "start": 10.06,
+     "end": 10.68
+    },
+    {
+     "w": " biasa.",
+     "start": 10.68,
+     "end": 11.06
+    }
+   ]
+  },
+  {
+   "start": 11.6,
+   "end": 14.28,
+   "text": "Yaitu kemampuan untuk terus bersabar.",
+   "words": [
+    {
+     "w": " Yaitu",
+     "start": 11.6,
+     "end": 12.16
+    },
+    {
+     "w": " kemampuan",
+     "start": 12.16,
+     "end": 12.62
+    },
+    {
+     "w": " untuk",
+     "start": 12.62,
+     "end": 12.96
+    },
+    {
+     "w": " terus",
+     "start": 12.96,
+     "end": 13.54
+    },
+    {
+     "w": " bersabar.",
+     "start": 13.54,
+     "end": 14.28
+    }
+   ]
+  },
+  {
+   "start": 15.12,
+   "end": 19.4,
+   "text": "Bayangkan saja, setia pada masalah kita selalu mendengar kalimat yang sama.",
+   "words": [
+    {
+     "w": " Bayangkan",
+     "start": 15.12,
+     "end": 15.58
+    },
+    {
+     "w": " saja,",
+     "start": 15.58,
+     "end": 15.82
+    },
+    {
+     "w": " setia",
+     "start": 16.34,
+     "end": 16.68
+    },
+    {
+     "w": " pada",
+     "start": 16.68,
+     "end": 16.82
+    },
+    {
+     "w": " masalah",
+     "start": 16.82,
+     "end": 17.24
+    },
+    {
+     "w": " kita",
+     "start": 17.24,
+     "end": 17.9
+    },
+    {
+     "w": " selalu",
+     "start": 17.9,
+     "end": 18.34
+    },
+    {
+     "w": " mendengar",
+     "start": 18.34,
+     "end": 18.72
+    },
+    {
+     "w": " kalimat",
+     "start": 18.72,
+     "end": 19.02
+    },
+    {
+     "w": " yang",
+     "start": 19.02,
+     "end": 19.16
+    },
+    {
+     "w": " sama.",
+     "start": 19.16,
+     "end": 19.4
+    }
+   ]
+  },
+  {
+   "start": 20.34,
+   "end": 21.9,
+   "text": "Tenang, sedang diperbaiki.",
+   "words": [
+    {
+     "w": " Tenang,",
+     "start": 20.34,
+     "end": 20.74
+    },
+    {
+     "w": " sedang",
+     "start": 20.94,
+     "end": 21.38
+    },
+    {
+     "w": " diperbaiki.",
+     "start": 21.38,
+     "end": 21.9
+    }
+   ]
+  },
+  {
+   "start": 22.88,
+   "end": 24.68,
+   "text": "Tenang, sedang dievaluasi.",
+   "words": [
+    {
+     "w": " Tenang,",
+     "start": 22.88,
+     "end": 23.28
+    },
+    {
+     "w": " sedang",
+     "start": 23.56,
+     "end": 24.02
+    },
+    {
+     "w": " dievaluasi.",
+     "start": 24.02,
+     "end": 24.68
+    }
+   ]
+  },
+  {
+   "start": 25.62,
+   "end": 27.78,
+   "text": "Tenang, pemerintah sedang bekerja.",
+   "words": [
+    {
+     "w": " Tenang,",
+     "start": 25.62,
+     "end": 26.08
+    },
+    {
+     "w": " pemerintah",
+     "start": 26.4,
+     "end": 27.04
+    },
+    {
+     "w": " sedang",
+     "start": 27.04,
+     "end": 27.38
+    },
+    {
+     "w": " bekerja.",
+     "start": 27.38,
+     "end": 27.78
+    }
+   ]
+  },
+  {
+   "start": 28.48,
+   "end": 30.12,
+   "text": "Wah, luar biasa ya.",
+   "words": [
+    {
+     "w": " Wah,",
+     "start": 28.48,
+     "end": 28.86
+    },
+    {
+     "w": " luar",
+     "start": 29.18,
+     "end": 29.5
+    },
+    {
+     "w": " biasa",
+     "start": 29.5,
+     "end": 29.88
+    },
+    {
+     "w": " ya.",
+     "start": 29.88,
+     "end": 30.12
+    }
+   ]
+  },
+  {
+   "start": 30.58,
+   "end": 34.1,
+   "text": "Saking seringnya mendengar kata bekerja, saya sampe punya teori sendiri.",
+   "words": [
+    {
+     "w": " Saking",
+     "start": 30.58,
+     "end": 30.92
+    },
+    {
+     "w": " seringnya",
+     "start": 30.92,
+     "end": 31.28
+    },
+    {
+     "w": " mendengar",
+     "start": 31.28,
+     "end": 31.6
+    },
+    {
+     "w": " kata",
+     "start": 31.6,
+     "end": 31.8
+    },
+    {
+     "w": " bekerja,",
+     "start": 31.8,
+     "end": 32.44
+    },
+    {
+     "w": " saya",
+     "start": 32.86,
+     "end": 33.04
+    },
+    {
+     "w": " sampe",
+     "start": 33.04,
+     "end": 33.28
+    },
+    {
+     "w": " punya",
+     "start": 33.28,
+     "end": 33.48
+    },
+    {
+     "w": " teori",
+     "start": 33.48,
+     "end": 33.76
+    },
+    {
+     "w": " sendiri.",
+     "start": 33.76,
+     "end": 34.1
+    }
+   ]
+  },
+  {
+   "start": 34.78,
+   "end": 38.02,
+   "text": "Indonesia sebenernya punya standar kualitas 4K.",
+   "words": [
+    {
+     "w": " Indonesia",
+     "start": 34.78,
+     "end": 35.4
+    },
+    {
+     "w": " sebenernya",
+     "start": 35.4,
+     "end": 35.9
+    },
+    {
+     "w": " punya",
+     "start": 35.9,
+     "end": 36.14
+    },
+    {
+     "w": " standar",
+     "start": 36.14,
+     "end": 36.6
+    },
+    {
+     "w": " kualitas",
+     "start": 36.6,
+     "end": 37.06
+    },
+    {
+     "w": " 4K.",
+     "start": 37.06,
+     "end": 38.02
+    }
+   ]
+  },
+  {
+   "start": 38.72,
+   "end": 39.44,
+   "text": "Apa itu 4K?",
+   "words": [
+    {
+     "w": " Apa",
+     "start": 38.72,
+     "end": 38.98
+    },
+    {
+     "w": " itu",
+     "start": 38.98,
+     "end": 39.12
+    },
+    {
+     "w": " 4K?",
+     "start": 39.12,
+     "end": 39.44
+    }
+   ]
+  },
+  {
+   "start": 40.1,
+   "end": 43.08,
+   "text": "Katanya, kerja, kerja, kerja.",
+   "words": [
+    {
+     "w": " Katanya,",
+     "start": 40.1,
+     "end": 40.76
+    },
+    {
+     "w": " kerja,",
+     "start": 41.22,
+     "end": 41.6
+    },
+    {
+     "w": " kerja,",
+     "start": 41.92,
+     "end": 42.36
+    },
+    {
+     "w": " kerja.",
+     "start": 42.62,
+     "end": 43.08
+    }
+   ]
+  },
+  {
+   "start": 43.6,
+   "end": 45.9,
+   "text": "Tapi ada satu hal yang sering terlupakan.",
+   "words": [
+    {
+     "w": " Tapi",
+     "start": 43.6,
+     "end": 44.28
+    },
+    {
+     "w": " ada",
+     "start": 44.28,
+     "end": 44.68
+    },
+    {
+     "w": " satu",
+     "start": 44.68,
+     "end": 44.9
+    },
+    {
+     "w": " hal",
+     "start": 44.9,
+     "end": 45.12
+    },
+    {
+     "w": " yang",
+     "start": 45.12,
+     "end": 45.24
+    },
+    {
+     "w": " sering",
+     "start": 45.24,
+     "end": 45.44
+    },
+    {
+     "w": " terlupakan.",
+     "start": 45.44,
+     "end": 45.9
+    }
+   ]
+  },
+  {
+   "start": 46.64,
+   "end": 48.5,
+   "text": "Rakyat juga ingin melihat hasilnya.",
+   "words": [
+    {
+     "w": " Rakyat",
+     "start": 46.64,
+     "end": 47.1
+    },
+    {
+     "w": " juga",
+     "start": 47.1,
+     "end": 47.28
+    },
+    {
+     "w": " ingin",
+     "start": 47.28,
+     "end": 47.54
+    },
+    {
+     "w": " melihat",
+     "start": 47.54,
+     "end": 47.88
+    },
+    {
+     "w": " hasilnya.",
+     "start": 47.88,
+     "end": 48.5
+    }
+   ]
+  },
+  {
+   "start": 49.02,
+   "end": 51.78,
+   "text": "Coba bayangkan, jalan rusak disuruh bersabar.",
+   "words": [
+    {
+     "w": " Coba",
+     "start": 49.02,
+     "end": 49.24
+    },
+    {
+     "w": " bayangkan,",
+     "start": 49.24,
+     "end": 49.72
+    },
+    {
+     "w": " jalan",
+     "start": 50.08,
+     "end": 50.38
+    },
+    {
+     "w": " rusak",
+     "start": 50.38,
+     "end": 50.76
+    },
+    {
+     "w": " disuruh",
+     "start": 50.76,
+     "end": 51.32
+    },
+    {
+     "w": " bersabar.",
+     "start": 51.32,
+     "end": 51.78
+    }
+   ]
+  },
+  {
+   "start": 52.3,
+   "end": 54.26,
+   "text": "Pelayanan lambat diminta memahami.",
+   "words": [
+    {
+     "w": " Pelayanan",
+     "start": 52.3,
+     "end": 52.78
+    },
+    {
+     "w": " lambat",
+     "start": 52.78,
+     "end": 53.12
+    },
+    {
+     "w": " diminta",
+     "start": 53.12,
+     "end": 53.76
+    },
+    {
+     "w": " memahami.",
+     "start": 53.76,
+     "end": 54.26
+    }
+   ]
+  },
+  {
+   "start": 54.92,
+   "end": 57.18,
+   "text": "Harga kebutuhan naik, rakyat diminta berhemat.",
+   "words": [
+    {
+     "w": " Harga",
+     "start": 54.92,
+     "end": 55.18
+    },
+    {
+     "w": " kebutuhan",
+     "start": 55.18,
+     "end": 55.54
+    },
+    {
+     "w": " naik,",
+     "start": 55.54,
+     "end": 55.84
+    },
+    {
+     "w": " rakyat",
+     "start": 56.04,
+     "end": 56.46
+    },
+    {
+     "w": " diminta",
+     "start": 56.46,
+     "end": 56.78
+    },
+    {
+     "w": " berhemat.",
+     "start": 56.78,
+     "end": 57.18
+    }
+   ]
+  },
+  {
+   "start": 57.78,
+   "end": 60.4,
+   "text": "Lama-lama rakyat bukan cuma harus kuat secara mental,",
+   "words": [
+    {
+     "w": " Lama",
+     "start": 57.78,
+     "end": 58.26
+    },
+    {
+     "w": "-lama",
+     "start": 58.26,
+     "end": 58.4
+    },
+    {
+     "w": " rakyat",
+     "start": 58.4,
+     "end": 58.7
+    },
+    {
+     "w": " bukan",
+     "start": 58.7,
+     "end": 58.94
+    },
+    {
+     "w": " cuma",
+     "start": 58.94,
+     "end": 59.26
+    },
+    {
+     "w": " harus",
+     "start": 59.26,
+     "end": 59.48
+    },
+    {
+     "w": " kuat",
+     "start": 59.48,
+     "end": 59.82
+    },
+    {
+     "w": " secara",
+     "start": 59.82,
+     "end": 60.04
+    },
+    {
+     "w": " mental,",
+     "start": 60.04,
+     "end": 60.4
+    }
+   ]
+  },
+  {
+   "start": 60.64,
+   "end": 63.78,
+   "text": "tapi juga harus punya kemampuan bertahan hidup tingkat tinggi.",
+   "words": [
+    {
+     "w": " tapi",
+     "start": 60.64,
+     "end": 61.24
+    },
+    {
+     "w": " juga",
+     "start": 61.24,
+     "end": 61.42
+    },
+    {
+     "w": " harus",
+     "start": 61.42,
+     "end": 61.6
+    },
+    {
+     "w": " punya",
+     "start": 61.6,
+     "end": 61.84
+    },
+    {
+     "w": " kemampuan",
+     "start": 61.84,
+     "end": 62.26
+    },
+    {
+     "w": " bertahan",
+     "start": 62.26,
+     "end": 62.66
+    },
+    {
+     "w": " hidup",
+     "start": 62.66,
+     "end": 63.02
+    },
+    {
+     "w": " tingkat",
+     "start": 63.02,
+     "end": 63.36
+    },
+    {
+     "w": " tinggi.",
+     "start": 63.36,
+     "end": 63.78
+    }
+   ]
+  },
+  {
+   "start": 64.54,
+   "end": 70.12,
+   "text": "Lucunya, kalau ada keberhasilan, biasanya kita langsung mendengar betapa hebatnya program tersebut.",
+   "words": [
+    {
+     "w": " Lucunya,",
+     "start": 64.54,
+     "end": 65.06
+    },
+    {
+     "w": " kalau",
+     "start": 65.64,
+     "end": 65.82
+    },
+    {
+     "w": " ada",
+     "start": 65.82,
+     "end": 65.98
+    },
+    {
+     "w": " keberhasilan,",
+     "start": 65.98,
+     "end": 66.56
+    },
+    {
+     "w": " biasanya",
+     "start": 67.08,
+     "end": 67.42
+    },
+    {
+     "w": " kita",
+     "start": 67.42,
+     "end": 67.6
+    },
+    {
+     "w": " langsung",
+     "start": 67.6,
+     "end": 67.84
+    },
+    {
+     "w": " mendengar",
+     "start": 67.84,
+     "end": 68.34
+    },
+    {
+     "w": " betapa",
+     "start": 68.34,
+     "end": 68.82
+    },
+    {
+     "w": " hebatnya",
+     "start": 68.82,
+     "end": 69.38
+    },
+    {
+     "w": " program",
+     "start": 69.38,
+     "end": 69.66
+    },
+    {
+     "w": " tersebut.",
+     "start": 69.66,
+     "end": 70.12
+    }
+   ]
+  },
+  {
+   "start": 70.88,
+   "end": 71.76,
+   "text": "Tapi kalau ada masalah?",
+   "words": [
+    {
+     "w": " Tapi",
+     "start": 70.88,
+     "end": 71.2
+    },
+    {
+     "w": " kalau",
+     "start": 71.2,
+     "end": 71.34
+    },
+    {
+     "w": " ada",
+     "start": 71.34,
+     "end": 71.44
+    },
+    {
+     "w": " masalah?",
+     "start": 71.44,
+     "end": 71.76
+    }
+   ]
+  },
+  {
+   "start": 72.66,
+   "end": 75.68,
+   "text": "Mohon bersabar, masih dalam proses evaluasi.",
+   "words": [
+    {
+     "w": " Mohon",
+     "start": 72.66,
+     "end": 73.14
+    },
+    {
+     "w": " bersabar,",
+     "start": 73.14,
+     "end": 73.72
+    },
+    {
+     "w": " masih",
+     "start": 74.06,
+     "end": 74.48
+    },
+    {
+     "w": " dalam",
+     "start": 74.48,
+     "end": 74.74
+    },
+    {
+     "w": " proses",
+     "start": 74.74,
+     "end": 75.08
+    },
+    {
+     "w": " evaluasi.",
+     "start": 75.08,
+     "end": 75.68
+    }
+   ]
+  },
+  {
+   "start": 76.26,
+   "end": 79.74,
+   "text": "Mungkin memang benar, membangun negara itu tidak mudah.",
+   "words": [
+    {
+     "w": " Mungkin",
+     "start": 76.26,
+     "end": 76.62
+    },
+    {
+     "w": " memang",
+     "start": 76.62,
+     "end": 77.06
+    },
+    {
+     "w": " benar,",
+     "start": 77.06,
+     "end": 77.54
+    },
+    {
+     "w": " membangun",
+     "start": 77.92,
+     "end": 78.18
+    },
+    {
+     "w": " negara",
+     "start": 78.18,
+     "end": 78.44
+    },
+    {
+     "w": " itu",
+     "start": 78.44,
+     "end": 78.74
+    },
+    {
+     "w": " tidak",
+     "start": 78.74,
+     "end": 79.22
+    },
+    {
+     "w": " mudah.",
+     "start": 79.22,
+     "end": 79.74
+    }
+   ]
+  },
+  {
+   "start": 80.1,
+   "end": 83.7,
+   "text": "Tapi bukan kapan pemerintah memang diberi kepercayaan untuk menyelesaikan masalah.",
+   "words": [
+    {
+     "w": " Tapi",
+     "start": 80.1,
+     "end": 80.52
+    },
+    {
+     "w": " bukan",
+     "start": 80.52,
+     "end": 80.7
+    },
+    {
+     "w": " kapan",
+     "start": 80.7,
+     "end": 80.92
+    },
+    {
+     "w": " pemerintah",
+     "start": 80.92,
+     "end": 81.26
+    },
+    {
+     "w": " memang",
+     "start": 81.26,
+     "end": 81.44
+    },
+    {
+     "w": " diberi",
+     "start": 81.44,
+     "end": 81.8
+    },
+    {
+     "w": " kepercayaan",
+     "start": 81.8,
+     "end": 82.58
+    },
+    {
+     "w": " untuk",
+     "start": 82.58,
+     "end": 82.76
+    },
+    {
+     "w": " menyelesaikan",
+     "start": 82.76,
+     "end": 83.26
+    },
+    {
+     "w": " masalah.",
+     "start": 83.26,
+     "end": 83.7
+    }
+   ]
+  },
+  {
+   "start": 84.16,
+   "end": 87.24,
+   "text": "Bukan sekadar, menjelaskan kenapa masalah itu belum selesai.",
+   "words": [
+    {
+     "w": " Bukan",
+     "start": 84.16,
+     "end": 84.54
+    },
+    {
+     "w": " sekadar,",
+     "start": 84.54,
+     "end": 84.96
+    },
+    {
+     "w": " menjelaskan",
+     "start": 85.18,
+     "end": 85.92
+    },
+    {
+     "w": " kenapa",
+     "start": 85.92,
+     "end": 86.2
+    },
+    {
+     "w": " masalah",
+     "start": 86.2,
+     "end": 86.48
+    },
+    {
+     "w": " itu",
+     "start": 86.48,
+     "end": 86.64
+    },
+    {
+     "w": " belum",
+     "start": 86.64,
+     "end": 86.8
+    },
+    {
+     "w": " selesai.",
+     "start": 86.8,
+     "end": 87.24
+    }
+   ]
+  },
+  {
+   "start": 87.78,
+   "end": 90.64,
+   "text": "Kami tidak meminta negara ini sempurna dalam semalam.",
+   "words": [
+    {
+     "w": " Kami",
+     "start": 87.78,
+     "end": 88.48
+    },
+    {
+     "w": " tidak",
+     "start": 88.48,
+     "end": 88.64
+    },
+    {
+     "w": " meminta",
+     "start": 88.64,
+     "end": 88.98
+    },
+    {
+     "w": " negara",
+     "start": 88.98,
+     "end": 89.26
+    },
+    {
+     "w": " ini",
+     "start": 89.26,
+     "end": 89.44
+    },
+    {
+     "w": " sempurna",
+     "start": 89.44,
+     "end": 90.0
+    },
+    {
+     "w": " dalam",
+     "start": 90.0,
+     "end": 90.2
+    },
+    {
+     "w": " semalam.",
+     "start": 90.2,
+     "end": 90.64
+    }
+   ]
+  },
+  {
+   "start": 91.2,
+   "end": 94.28,
+   "text": "Kami cuma ingin melihat janji berubah menjadi kenyataan.",
+   "words": [
+    {
+     "w": " Kami",
+     "start": 91.2,
+     "end": 91.7
+    },
+    {
+     "w": " cuma",
+     "start": 91.7,
+     "end": 91.88
+    },
+    {
+     "w": " ingin",
+     "start": 91.88,
+     "end": 92.1
+    },
+    {
+     "w": " melihat",
+     "start": 92.1,
+     "end": 92.4
+    },
+    {
+     "w": " janji",
+     "start": 92.4,
+     "end": 92.96
+    },
+    {
+     "w": " berubah",
+     "start": 92.96,
+     "end": 93.34
+    },
+    {
+     "w": " menjadi",
+     "start": 93.34,
+     "end": 93.56
+    },
+    {
+     "w": " kenyataan.",
+     "start": 93.56,
+     "end": 94.28
+    }
+   ]
+  },
+  {
+   "start": 94.92,
+   "end": 96.88,
+   "text": "Karena kalau terus-terusan hanya mendengar,",
+   "words": [
+    {
+     "w": " Karena",
+     "start": 94.92,
+     "end": 95.42
+    },
+    {
+     "w": " kalau",
+     "start": 95.42,
+     "end": 95.62
+    },
+    {
+     "w": " terus",
+     "start": 95.62,
+     "end": 95.78
+    },
+    {
+     "w": "-terusan",
+     "start": 95.78,
+     "end": 96.06
+    },
+    {
+     "w": " hanya",
+     "start": 96.06,
+     "end": 96.26
+    },
+    {
+     "w": " mendengar,",
+     "start": 96.26,
+     "end": 96.88
+    }
+   ]
+  },
+  {
+   "start": 97.14,
+   "end": 99.16,
+   "text": "kerja, kerja, kerja,",
+   "words": [
+    {
+     "w": " kerja,",
+     "start": 97.14,
+     "end": 97.56
+    },
+    {
+     "w": " kerja,",
+     "start": 97.76,
+     "end": 98.28
+    },
+    {
+     "w": " kerja,",
+     "start": 98.46,
+     "end": 99.16
+    }
+   ]
+  },
+  {
+   "start": 99.38,
+   "end": 100.72,
+   "text": "pertanyaannya sederhana.",
+   "words": [
+    {
+     "w": " pertanyaannya",
+     "start": 99.38,
+     "end": 100.3
+    },
+    {
+     "w": " sederhana.",
+     "start": 100.3,
+     "end": 100.72
+    }
+   ]
+  },
+  {
+   "start": 101.56,
+   "end": 102.38,
+   "text": "Hasilnya mana?",
+   "words": [
+    {
+     "w": " Hasilnya",
+     "start": 101.56,
+     "end": 102.14
+    },
+    {
+     "w": " mana?",
+     "start": 102.14,
+     "end": 102.38
+    }
+   ]
+  },
+  {
+   "start": 103.1,
+   "end": 105.98,
+   "text": "Atau jangan-jangan yang sudah mencapai kualitas 4K,",
+   "words": [
+    {
+     "w": " Atau",
+     "start": 103.1,
+     "end": 103.44
+    },
+    {
+     "w": " jangan",
+     "start": 103.44,
+     "end": 103.56
+    },
+    {
+     "w": "-jangan",
+     "start": 103.56,
+     "end": 103.82
+    },
+    {
+     "w": " yang",
+     "start": 103.82,
+     "end": 104.54
+    },
+    {
+     "w": " sudah",
+     "start": 104.54,
+     "end": 104.74
+    },
+    {
+     "w": " mencapai",
+     "start": 104.74,
+     "end": 105.16
+    },
+    {
+     "w": " kualitas",
+     "start": 105.16,
+     "end": 105.5
+    },
+    {
+     "w": " 4K,",
+     "start": 105.5,
+     "end": 105.98
+    }
+   ]
+  },
+  {
+   "start": 106.48,
+   "end": 107.66,
+   "text": "cuma janji-janjinya saja.",
+   "words": [
+    {
+     "w": " cuma",
+     "start": 106.48,
+     "end": 106.72
+    },
+    {
+     "w": " janji",
+     "start": 106.72,
+     "end": 107.1
+    },
+    {
+     "w": "-janjinya",
+     "start": 107.1,
+     "end": 107.5
+    },
+    {
+     "w": " saja.",
+     "start": 107.5,
+     "end": 107.66
+    }
+   ]
+  }
+ ]
+}
