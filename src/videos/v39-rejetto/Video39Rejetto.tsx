@@ -49,6 +49,16 @@
 // Tiap slide maksimal 1 efek baru; S2 dan penutup tetap seperti v1.
 // Semua efek frame-driven via useCurrentFrame, transform digabung
 // jadi SATU per elemen (pelajaran EP 02).
+// GAYA KOMBINASI v3 (2 Des 2026, permintaan bill: samakan gaya EP 07;
+// EP 09 v3 sudah lebih dulu, pola yang sama): TANPA pil langkah
+// bernomor dan TANPA pil PENUTUP (bill minta dihapus di EP 07 v4).
+// S2 dipecah 2A/2B di frame 640 (batas kalimat L2): 2A teks kinetik
+// kata 0-16 + jendela HFS dengan efek ngetik Math.random(); 2B teks
+// kinetik kata 17-35 + kata kunci COOKIE PALSU + mockup ALUR SERANGAN
+// (pil ANGKA -> KUNCI -> COOKIE + titik bergerak + baris status
+// bertahap). S4 baris "Batas federal 3 Desember 2026" jadi pil merah
+// berdenyut. S5 panel checklist jadi 3 chip centang (ala EP 09 5A).
+// Naskah, VO, mix, caption, durasi, penempatan slide TIDAK berubah.
 // FAKTA (riset 1 Des 2026, NVD + CISA KEV + VulnCheck + Horizon3):
 // CVE-2026-61500, CVSS 3.1 9.8 menurut VulnCheck (CVSS 4.0 9.3),
 // CWE-338 Weak PRNG, Rejetto HFS 3.0.0-3.2.0, kunci penanda sesi
@@ -637,6 +647,137 @@ const Tape: React.FC<{ left: number; top: number; rotate: number }> = ({
 );
 
 /* ---------------------------------------------------------------- */
+/* Gaya kombinasi v3 (pola EP 07 v4 / EP 09 v3): jendela mockup      */
+/* gelap + chip checklist bercentang. Jendela TIDAK digerakkan       */
+/* (keterbacaan), hanya konten di dalamnya yang beranimasi.          */
+/* ---------------------------------------------------------------- */
+
+const MockWindow: React.FC<{
+  title: string;
+  right?: React.ReactNode;
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+}> = ({ title, right, children, style }) => (
+  <div
+    style={{
+      backgroundColor: "#1E1A16",
+      border: "3px solid #3A332C",
+      borderRadius: 18,
+      overflow: "hidden",
+      ...style,
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        padding: "14px 22px",
+        borderBottom: "2px solid #3A332C",
+      }}
+    >
+      <span
+        style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: RED }}
+      />
+      <span
+        style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: GREY }}
+      />
+      <span
+        style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: PAPER }}
+      />
+      <span
+        style={{
+          fontFamily: MONO,
+          fontSize: 24,
+          fontWeight: 700,
+          letterSpacing: 2,
+          color: GREY,
+          marginLeft: 8,
+        }}
+      >
+        {title}
+      </span>
+      <span style={{ flex: 1 }} />
+      {right}
+    </div>
+    <div style={{ padding: "24px 28px" }}>{children}</div>
+  </div>
+);
+
+// Lingkaran centang merah, pop dengan spring.
+const Check: React.FC<{ frame: number; startF: number }> = ({
+  frame,
+  startF,
+}) => {
+  const f = frame - startF;
+  const raw = spring({
+    frame: f,
+    fps: FPS,
+    config: { damping: 12, stiffness: 300, mass: 0.6 },
+  });
+  const s = Math.min(1.12, Math.max(0, raw));
+  return (
+    <span
+      style={{
+        width: 34,
+        height: 34,
+        borderRadius: 17,
+        backgroundColor: RED,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+        opacity: interpolate(s, [0, 0.6], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }),
+        transform: `scale(${(0.5 + 0.5 * s).toFixed(3)})`,
+      }}
+    >
+      <svg width={21} height={21} viewBox="0 0 22 22">
+        <polyline
+          points="4,11 9,16 18,6"
+          fill="none"
+          stroke={PAPER}
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  );
+};
+
+// Chip checklist: border pil + centang pop. startF/checkF frame absolut.
+// Chip pertama merah (perbaikan utama), sisanya abu-abu.
+const CheckChip: React.FC<{
+  frame: number;
+  startF: number;
+  checkF: number;
+  label: string;
+  red?: boolean;
+}> = ({ frame, startF, checkF, label, red }) => (
+  <div
+    style={{
+      border: `2px solid ${red ? RED : "#2E2E2E"}`,
+      borderRadius: 999,
+      padding: "14px 26px",
+      fontSize: 30,
+      fontWeight: 700,
+      color: red ? RED : PAPER,
+      display: "flex",
+      alignItems: "center",
+      gap: 16,
+      whiteSpace: "nowrap",
+      ...enterStyle(frame - startF, 0, 12),
+    }}
+  >
+    <Check frame={frame} startF={checkF} />
+    {label}
+  </div>
+);
+
+/* ---------------------------------------------------------------- */
 /* Slide 1: hook, krem. Kata kunci TANPA LOGIN.                       */
 /* ---------------------------------------------------------------- */
 
@@ -706,12 +847,95 @@ const Slide1: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 /* ---------------------------------------------------------------- */
-/* Slide 2: mekanisme, hitam. Diagram tiga pil ANGKA -> KUNCI ->     */
-/* COOKIE, pil tengah merah, titik merah bergerak sepanjang panah.    */
-/* Kata kunci COOKIE PALSU.                                           */
+/* Slide 2: mekanisme, hitam. Dipecah 2A/2B di frame 640 (batas      */
+/* kalimat L2, pola EP 07 3A/3B dan EP 09 3A/3B): 2A kalimat pertama  */
+/* + jendela HFS dengan efek ngetik Math.random(); 2B kalimat kedua  */
+/* dan ketiga + kata kunci COOKIE PALSU + mockup ALUR SERANGAN (pil  */
+/* ANGKA -> KUNCI -> COOKIE + titik bergerak + baris status          */
+/* bertahap). Hard cut di 640, tanpa transisi (pola EP 07).          */
 /* ---------------------------------------------------------------- */
 
-const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
+const SPLIT2 = 640;
+
+// 2A frame 347-639: kata 0-16 ("HFS 3.0.0 sampai 3.2.0 bikin kunci
+// penanda sesi dari fungsi acak bawaan JavaScript yang bukan untuk
+// keamanan."). Jendela HFS masuk frame 520; Math.random() diketik
+// huruf demi huruf mulai frame 539 (kata "fungsi" diucapkan),
+// 12 huruf, 3 frame/huruf, selesai sekitar frame 575; baris kedua
+// "-> kunci penanda sesi" masuk frame 590.
+const Slide2A: React.FC<{ frame: number }> = ({ frame }) => {
+  const CODE = "Math.random()";
+  const typedCount = Math.max(
+    0,
+    Math.min(CODE.length, Math.floor((frame - 539) / 3) + 1),
+  );
+  const typed = CODE.slice(0, typedCount);
+  const cursorOn = Math.floor(frame / 12) % 2 === 0;
+  return (
+    <Chrome cream={false} context="MEKANISME">
+      <KineticText
+        words={CAPTIONS[1].slice(0, 17)}
+        frame={frame}
+        color={PAPER}
+        top={300}
+        size={52}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 70,
+          right: 70,
+          top: 760,
+          ...enterStyle(frame, 520, 16),
+        }}
+      >
+        <MockWindow title="HFS · Math.random()">
+          <div
+            style={{
+              fontFamily: MONO,
+              fontWeight: 700,
+              fontSize: 30,
+              color: RED,
+              whiteSpace: "nowrap",
+            }}
+          >
+            <span style={{ color: RED }}>&gt; </span>
+            {typed}
+            <span
+              style={{
+                display: "inline-block",
+                width: 18,
+                height: 34,
+                backgroundColor: RED,
+                marginLeft: 6,
+                verticalAlign: "-6px",
+                opacity: cursorOn ? 1 : 0,
+              }}
+            />
+          </div>
+          <div
+            style={{
+              fontFamily: MONO,
+              fontWeight: 500,
+              fontSize: 30,
+              color: PAPER,
+              whiteSpace: "nowrap",
+              marginTop: 14,
+              ...enterStyle(frame, 590, 10),
+            }}
+          >
+            → kunci penanda sesi
+          </div>
+        </MockWindow>
+      </div>
+    </Chrome>
+  );
+};
+
+// 2B frame 640-912: kata 17-35 ("Saat login, server membocorkan
+// angka acak itu. Penyerang kumpulkan beberapa jawaban login,
+// hitung ulang kuncinya, lalu palsukan cookie admin.").
+const Slide2B: React.FC<{ frame: number }> = ({ frame }) => {
   const local = frame - 347;
   const kw = CAPTIONS[1][33].start; // "palsukan"
   const pills = [
@@ -720,25 +944,33 @@ const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
     { t: "COOKIE", red: false },
   ];
   // Titik merah: meluncur dari pusat pil ANGKA ke pusat pil COOKIE,
-  // loop 4 dtk (120 frame), fade di kedua ujung. Muncul setelah pil
-  // masuk (local 40). Posisi x relatif ke baris pil (kiri 70).
+  // loop 4 dtk (120 frame), fade di kedua ujung. Posisi x relatif ke
+  // baris pil di dalam jendela (lebar konten 884, pil mulai x 139).
   const dotT = (((local % 120) + 120) % 120) / 120;
-  const dotX = interpolate(dotT, [0, 1], [220, 708]);
+  const dotX = interpolate(dotT, [0, 1], [214, 660]);
   const dotFade = interpolate(dotT, [0, 0.08, 0.92, 1], [0, 1, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const dotIn = interpolate(local, [40, 52], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  // Baris status bertahap, sinkron kata L2: "membocorkan" frame 679,
+  // "hitung ulang" frame 799, "palsukan" frame 850.
+  const status =
+    frame < 679
+      ? { t: "MENUNGGU LOGIN", c: GREY }
+      : frame < 799
+        ? { t: "ANGKA ACAK BOCOR SAAT LOGIN", c: PAPER }
+        : frame < 850
+          ? { t: "KUNCI DIHITUNG ULANG", c: PAPER }
+          : { t: "COOKIE ADMIN DIPALSUKAN ✓", c: RED };
   return (
     <Chrome cream={false} context="MEKANISME">
-      {/* L2 36 kata: ukuran 52 (bukan 56) supaya 6-7 baris berakhir
-          sekitar y 770 dan tidak menabrak kata kunci di y 920.
-          Cacat ditemukan di still f910: baris terakhir L2 ("lalu
-          palsukan cookie admin.") menumpuk huruf COOKIE PALSU. */}
-      <KineticText words={CAPTIONS[1]} frame={frame} color={PAPER} top={300} size={52} />
+      <KineticText
+        words={CAPTIONS[1].slice(17, 36)}
+        frame={frame}
+        color={PAPER}
+        top={300}
+        size={52}
+      />
       <Keyword
         frame={frame}
         startSec={kw}
@@ -747,105 +979,96 @@ const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
         top={920}
         width={700}
       />
+      {/* Kombinasi (elemen 1) v3: alur serangan jadi mockup ALUR
+          SERANGAN. Jendela masuk frame 640 (hard cut 2A/2B) dengan
+          fade 12 frame; pil di dalamnya sudah masuk (local >= 293).
+          Baris status bertahap menggantikan baris abu-abu v2. */}
       <div
         style={{
           position: "absolute",
           left: 70,
-          top: 1140,
-          width: 940,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 14,
+          right: 70,
+          top: 1120,
+          ...enterStyle(frame - 640, 0, 12),
         }}
       >
-        {pills.map((p, i) => (
-          <React.Fragment key={p.t}>
+        <MockWindow title="ALUR SERANGAN">
+          <div
+            style={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 14,
+            }}
+          >
+            {pills.map((p, i) => (
+              <React.Fragment key={p.t}>
+                <div
+                  style={{
+                    background: p.red ? RED : "transparent",
+                    border: `3px solid ${p.red ? RED : PAPER}`,
+                    borderRadius: 999,
+                    padding: "20px 30px",
+                    fontSize: 34,
+                    fontWeight: 800,
+                    letterSpacing: 2,
+                    color: PAPER,
+                    ...livelyEnter(local, 12 + i * 8, i * 35, { pulse: true }),
+                  }}
+                >
+                  {p.t}
+                </div>
+                {i < 2 && (
+                  <div
+                    style={{
+                      fontSize: 40,
+                      fontWeight: 800,
+                      color: RED,
+                      ...livelyEnter(local, 18 + i * 8, 50 + i * 35, { amp: 2 }),
+                    }}
+                  >
+                    →
+                  </div>
+                )}
+              </React.Fragment>
+            ))}
             <div
               style={{
-                background: p.red ? RED : "transparent",
-                border: `3px solid ${p.red ? RED : PAPER}`,
+                position: "absolute",
+                left: dotX - 9,
+                top: 29,
+                width: 18,
+                height: 18,
                 borderRadius: 999,
-                padding: "20px 30px",
-                fontSize: 34,
-                fontWeight: 800,
-                letterSpacing: 2,
-                color: PAPER,
-                ...livelyEnter(local, 12 + i * 8, i * 35, { pulse: true }),
+                background: RED,
+                boxShadow: "0 0 14px rgba(229,72,77,0.9)",
+                opacity: dotFade,
               }}
-            >
-              {p.t}
-            </div>
-            {i < 2 && (
-              <div
-                style={{
-                  fontSize: 40,
-                  fontWeight: 800,
-                  color: RED,
-                  ...livelyEnter(local, 18 + i * 8, 50 + i * 35, { amp: 2 }),
-                }}
-              >
-                →
-              </div>
-            )}
-          </React.Fragment>
-        ))}
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 70 + dotX - 9,
-          top: 1171,
-          width: 18,
-          height: 18,
-          borderRadius: 999,
-          background: RED,
-          boxShadow: "0 0 14px rgba(229,72,77,0.9)",
-          opacity: dotFade * dotIn,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 70,
-          top: 1295,
-          width: 940,
-          textAlign: "center",
-          fontSize: 28,
-          color: GREY,
-          ...enterStyle(local, 40, 10),
-        }}
-      >
-        angka acak bocor saat login, kunci dihitung ulang
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 70,
-          top: 1380,
-          width: 940,
-          display: "flex",
-          justifyContent: "center",
-          ...enterStyle(local, 55, 10),
-        }}
-      >
-        <div
-          style={{
-            background: "#161616",
-            border: "2px solid #2E2E2E",
-            borderRadius: 12,
-            padding: "18px 30px",
-            fontFamily: MONO,
-            fontSize: 30,
-            fontWeight: 500,
-          }}
-        >
-          <span style={{ color: RED, fontWeight: 700 }}>Math.random()</span>
-          <span style={{ color: PAPER }}> → kunci penanda sesi</span>
-        </div>
+            />
+          </div>
+          <div
+            style={{
+              textAlign: "center",
+              fontSize: 28,
+              fontWeight: 800,
+              letterSpacing: 2,
+              color: status.c,
+              marginTop: 20,
+            }}
+          >
+            {status.t}
+          </div>
+        </MockWindow>
       </div>
     </Chrome>
   );
+};
+
+// Dispatcher 2A/2B: hard cut di frame 640, tanpa transisi.
+const Slide2: React.FC<{ frame: number }> = ({ frame }) => {
+  if (frame < SPLIT2) return <Slide2A frame={frame} />;
+  return <Slide2B frame={frame} />;
 };
 
 /* ---------------------------------------------------------------- */
@@ -987,7 +1210,12 @@ const Slide4: React.FC<{ frame: number }> = ({ frame }) => {
   const kw = CAPTIONS[3][1].start; // "9.8"
   return (
     <Chrome cream context="SKOR DAN BUKTI">
-      <KineticText words={CAPTIONS[3]} frame={frame} color={BLACK} top={270} size={52} />
+      <KineticText words={CAPTIONS[3]} frame={frame} color={BLACK} top={270} size={46} />
+      {/* Kartu bukti (v2, tidak berubah). Catatan v3: teks kinetik S4
+          dipangkas ke 46 px karena di 52 px baris terakhir ("batasnya
+          3 Desember.") menabrak tepi atas kartu (terukur di still
+          f1750 v3: baris ke-7 terpotong di y704). Cacat laten v2:
+          still v2 tidak ada frame S4 akhir, jadi tidak tertangkap. */}
       <div
         style={{
           position: "absolute",
@@ -1083,8 +1311,29 @@ const Slide4: React.FC<{ frame: number }> = ({ frame }) => {
         <div style={{ fontSize: 34, fontWeight: 700, color: BLACK }}>
           Masuk daftar KEV CISA 30 November
         </div>
-        <div style={{ fontSize: 34, fontWeight: 700, color: BLACK, marginTop: 8 }}>
-          Batas federal 3 Desember 2026
+        {/* Kombinasi (elemen 3) v3: tenggat federal jadi pil merah
+            berdenyut, masuk saat "3 Desember" diucapkan (frame 1712). */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            marginTop: 16,
+            ...livelyEnter(frame, 1712, 30, { pulse: true, amp: 2 }),
+          }}
+        >
+          <div
+            style={{
+              background: RED,
+              color: PAPER,
+              borderRadius: 999,
+              padding: "12px 28px",
+              fontSize: 30,
+              fontWeight: 800,
+              letterSpacing: 1,
+            }}
+          >
+            BATAS FEDERAL 3 DESEMBER 2026
+          </div>
         </div>
         <div
           style={{
@@ -1123,34 +1372,31 @@ const Slide5: React.FC<{ frame: number }> = ({ frame }) => {
         width={560}
         effect="outlineFill"
       />
+      {/* Kombinasi (elemen 4) v3: panel checklist v2 jadi 3 chip
+          centang (ala EP 09 5A). Chip masuk saat langkahnya
+          diucapkan: "update" frame 1786, "batasi" 1937,
+          "atau" 2034; centang pop 10 frame kemudian. */}
       <div
         style={{
           position: "absolute",
           left: 70,
-          top: 1240,
+          top: 1220,
           width: 940,
-          background: "#141414",
-          border: "2px solid #2E2E2E",
-          borderRadius: 20,
-          padding: "24px 32px",
-          boxSizing: "border-box",
-          ...livelyEnter(frame, Math.round(kw * FPS), 30, { amp: 3 }),
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 18,
         }}
       >
         {steps.map((s, i) => (
-          <div
+          <CheckChip
             key={s}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 16,
-              marginTop: i === 0 ? 0 : 14,
-              ...enterStyle(frame, Math.round((kw + 0.8) * FPS) + i * 10, 12),
-            }}
-          >
-            <span style={{ color: RED, fontSize: 34, fontWeight: 800 }}>✓</span>
-            <span style={{ fontSize: 30, fontWeight: 700, color: PAPER }}>{s}</span>
-          </div>
+            frame={frame}
+            startF={[1786, 1937, 2034][i]}
+            checkF={[1796, 1947, 2044][i]}
+            label={s}
+            red={i === 0}
+          />
         ))}
       </div>
     </Chrome>
