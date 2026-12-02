@@ -1,3 +1,4 @@
+# Run #2: keyword removed, karaoke subtitles (2026-12-02)
 # Render KondaShort ("Kebakaran Hutan di Konda") — 15 parallel jobs, 4110 frames @ 30 fps, 1080x1920.
 # Trigger: pushing this file to branch remotion-konda, or manual Run workflow.
 # Each render job renders one 274-frame chunk as a JPEG sequence and uploads it as an artifact.
