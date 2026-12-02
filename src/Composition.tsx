@@ -39,6 +39,7 @@ import { Video37Umami } from "./videos/v37-umami/Video37Umami";
 import { Video38CacheStampede } from "./videos/v38-cache-stampede/Video38CacheStampede";
 import { Video39Rejetto } from "./videos/v39-rejetto/Video39Rejetto";
 import { Video40RetryStorm } from "./videos/v40-retry-storm/Video40RetryStorm";
+import { Video43VibeCodingRepos } from "./videos/v43-vibe-coding-repos/Video43VibeCodingRepos";
 import { Video29 } from "./videos/v29/Video29";
 import { Video32 } from "./videos/v32/Video32";
 import { Video33 } from "./videos/v33/Video33";
@@ -349,6 +350,14 @@ export const MyComposition = () => {
         id="DiBalikLayarRetryStorm"
         component={Video40RetryStorm}
         durationInFrames={1929}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="DiBalikLayarVibeCodingRepos"
+        component={Video43VibeCodingRepos}
+        durationInFrames={1907}
         fps={30}
         width={1080}
         height={1920}
