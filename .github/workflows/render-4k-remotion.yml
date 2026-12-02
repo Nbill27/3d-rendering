@@ -1,0 +1,98 @@
+# Render FourKShort ("Indonesia '4K'") — 15 parallel jobs, 3300 frames @ 30 fps, 1080x1920.
+# Trigger: pushing this file to branch remotion-4k, or manual Run workflow.
+# Each render job renders one 220-frame chunk as a JPEG sequence and uploads it as an artifact.
+# The assemble job downloads all 15 chunks, renames frames to a global 0-3299 sequence,
+# encodes with ffmpeg and muxes the approved final mix (fourk/audio/final_mix.wav, stored as
+# base64 parts because the push path is text-only; decoded in the assemble job).
+# Repo is public, so Actions minutes are free. 15 jobs < 20 concurrent-job limit.
+name: Render FourKShort (15 parallel)
+
+on:
+  push:
+    branches:
+      - remotion-4k
+    paths:
+      - ".github/workflows/render-4k-remotion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-4k
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: fourk
+        run: npm ci
+      - name: Install headless Chrome for Remotion
+        working-directory: fourk
+        run: npx remotion browser install
+      - name: Render chunk frames
+        working-directory: fourk
+        run: |
+          START=$(( ${{ matrix.chunk }} * 220 ))
+          END=$(( START + 219 ))
+          echo "chunk ${{ matrix.chunk }}: frames $START-$END"
+          mkdir -p frames
+          npx remotion render src/index.ts FourKShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          echo "frames rendered: $(ls frames/*.jpeg | wc -l)"
+          test "$(ls frames/*.jpeg | wc -l)" = "220"
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: fourk-frames-chunk-${{ matrix.chunk }}
+          path: fourk/frames/
+          retention-days: 1
+
+  assemble:
+    name: assemble final video
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-4k
+      - name: Download all frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: fourk-frames-chunk-*
+          path: frames
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat fourk/audio/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - name: Assemble frames + encode + mux
+        run: |
+          python3 fourk/scripts/assemble.py frames frames-seq
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_4K.mp4
+          ffprobe -hide_banner FINAL_4K.mp4
+          ls -lh FINAL_4K.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_4K
+          path: FINAL_4K.mp4
+          retention-days: 30
