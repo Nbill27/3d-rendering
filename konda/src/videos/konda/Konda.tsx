@@ -144,52 +144,24 @@ const ShotText: React.FC = () => {
 /** Karansebes text system (user spec 2026-12-01, from the "Karansebes" reference).
  * - Top label: "KONDA • SULAWESI TENGGARA • 2026", 44px Poppins ExtraBold, white on a
  *   transparent black pill, top centre, every shot except the black closing card (last shot).
- * - Big keyword per beat: ALL CAPS, Poppins ExtraBold, 88-130px by length,
- *   white with black outline + hard shadow, horizontally centred. kwY is the
- *   vertical anchor (fraction of frame height); moved off faces / main action
- *   per shot in story.ts. Quick fade-in over the first 10 frames of the shot.
+ * - Big keyword per beat REMOVED 2026-12-02 (user decision): the keyword slot is now
+ *   the karaoke subtitle position (words appear as spoken, burned in as ASS in post),
+ *   so no keyword is rendered here any more. story.ts still carries the keyword
+ *   strings as data, but nothing reads them for rendering.
  * No em dash anywhere. */
-const KW_SIZE = (kw: string) => {
-  const n = kw.length;
-  if (n <= 5) return 130;
-  if (n <= 7) return 118;
-  if (n <= 8) return 106;
-  return 96;
-};
 const Overlays: React.FC = () => {
   const f = useCurrentFrame();
   const s = shotAt(f);
   if (s.id === LAST_SHOT_ID()) return null; // black closing card has only #SELAMATKANHUTAN
-  const fade = interpolate(f - s.a, [0, 10], [0, 1], { extrapolateRight: "clamp" });
-  const kw = s.keyword;
-  const kwSize = kw ? KW_SIZE(kw) : 0;
-  const kwY = s.kwY ?? 0.4;
   return (
-    <>
-      <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 36, pointerEvents: "none" }}>
-        <div style={{
-          color: "#FFFFFF", background: "rgba(0,0,0,0.45)", borderRadius: 8, padding: "10px 22px",
-          fontFamily: '"Poppins", sans-serif', fontWeight: 800, fontSize: 44, lineHeight: 1.1, letterSpacing: 2,
-        }}>
-          KONDA • SULAWESI TENGGARA • 2026
-        </div>
-      </AbsoluteFill>
-      {kw ? (
-        <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: Math.round(1920 * kwY), pointerEvents: "none" }}>
-          <div style={{
-            color: "#FFFFFF",
-            fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-            fontSize: kwSize, lineHeight: 1, letterSpacing: 2,
-            WebkitTextStroke: `${Math.max(3, Math.round(kwSize * 0.05))}px #0B0B0B`,
-            paintOrder: "stroke fill",
-            textShadow: `${Math.max(4, Math.round(kwSize * 0.07))}px ${Math.max(4, Math.round(kwSize * 0.07))}px 0 #0B0B0B`,
-            opacity: fade, textAlign: "center", maxWidth: 1020, padding: "0 16px",
-          }}>
-            {kw}
-          </div>
-        </AbsoluteFill>
-      ) : null}
-    </>
+    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 36, pointerEvents: "none" }}>
+      <div style={{
+        color: "#FFFFFF", background: "rgba(0,0,0,0.45)", borderRadius: 8, padding: "10px 22px",
+        fontFamily: '"Poppins", sans-serif', fontWeight: 800, fontSize: 44, lineHeight: 1.1, letterSpacing: 2,
+      }}>
+        KONDA • SULAWESI TENGGARA • 2026
+      </div>
+    </AbsoluteFill>
   );
 };
 
