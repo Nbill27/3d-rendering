@@ -1,16 +1,22 @@
-# Render RatuShimaShort stills batch 1 ("Ratu Shima", Kerajaan Kalingga 674) - 6 parallel jobs.
+# Render RatuShimaShort stills: fix round batch 1 + batch 2 ("Ratu Shima", Kerajaan Kalingga 674) - 12 parallel jobs.
 # Trigger: pushing this file to branch remotion-ratushima. Each job renders ONE
 # mid-shot still frame with `npx remotion still` and uploads it as an artifact
 # (ratushima-still-shot-XX). No assemble job: stills are downloaded and scored
 # locally after the run. Repo is public, so Actions minutes are free.
-# 6 jobs < 20 concurrent-job limit. No audio in this project yet (VO pending),
+# 12 jobs < 20 concurrent-job limit. No audio in this project yet (VO pending),
 # so no audio decode step. Fonts travel as base64 text
 # (ratushima/public/fonts/*.ttf.b64) because the push path is text-only;
 # decoded to the .ttf files fonts.css expects, before rendering.
 # NOTE: the manual Run workflow button does NOT appear for a workflow that is
 # absent from the default branch (Majapahit lesson). A re-run needs a
 # comment-only edit to this file, pushed to branch remotion-ratushima.
-name: Render RatuShima Stills Batch 1 (6 frames)
+# FIX ROUND (parent scores batch 1: 7.5/7.5/7.5/8/7.0/7.5): shots 01, 02, 03, 05, 06
+# re-rendered from the same frames after the fixes (label only f0-150, smaller table
+# glow + rebuilt keris, guards fully in frame, smaller/higher sun disc, tighter road
+# cameras, foreground road props, smaller gold pool). Shot 04 (8.0) is NOT
+# re-rendered: only its background sun disc changed (shared prop, moved up/smaller).
+# BATCH 2: shots 07-12 (frames 590/686/766/830/892/967) + smoke test shot 15 (f1206).
+name: Render RatuShima Stills Fix + Batch 2 (12 frames)
 
 on:
   push:
@@ -32,18 +38,45 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # fix round batch 1 (re-render, same frames as batch 1)
           - frame: 37
             shot: "01"
+            batch: "batch1"
           - frame: 133
             shot: "02"
+            batch: "batch1"
           - frame: 246
             shot: "03"
-          - frame: 340
-            shot: "04"
+            batch: "batch1"
           - frame: 412
             shot: "05"
+            batch: "batch1"
           - frame: 492
             shot: "06"
+            batch: "batch1"
+          # batch 2 (shots 7-12)
+          - frame: 590
+            shot: "07"
+            batch: "batch2"
+          - frame: 686
+            shot: "08"
+            batch: "batch2"
+          - frame: 766
+            shot: "09"
+            batch: "batch2"
+          - frame: 830
+            shot: "10"
+            batch: "batch2"
+          - frame: 892
+            shot: "11"
+            batch: "batch2"
+          - frame: 967
+            shot: "12"
+            batch: "batch2"
+          # smoke test shot 15 (verdict, night throne)
+          - frame: 1206
+            shot: "15"
+            batch: "batch2"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -69,12 +102,12 @@ jobs:
       - name: Render still
         working-directory: ratushima
         run: |
-          mkdir -p stills/batch1
-          npx remotion still src/index.ts RatuShimaShort stills/batch1/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
-          ls -l stills/batch1/
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts RatuShimaShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
       - name: Upload still
         uses: actions/upload-artifact@v4
         with:
           name: ratushima-still-shot-${{ matrix.shot }}
-          path: ratushima/stills/batch1/shot-${{ matrix.shot }}.jpg
+          path: ratushima/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
           retention-days: 30
