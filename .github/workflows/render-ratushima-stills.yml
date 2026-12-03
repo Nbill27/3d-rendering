@@ -1,22 +1,26 @@
-# Render RatuShimaShort stills: fix round batch 1 + batch 2 ("Ratu Shima", Kerajaan Kalingga 674) - 12 parallel jobs.
+# Render RatuShimaShort stills: batch 3 + fix round 2 ("Ratu Shima", Kerajaan Kalingga 674) - 12 parallel jobs.
 # Trigger: pushing this file to branch remotion-ratushima. Each job renders ONE
 # mid-shot still frame with `npx remotion still` and uploads it as an artifact
 # (ratushima-still-shot-XX). No assemble job: stills are downloaded and scored
 # locally after the run. Repo is public, so Actions minutes are free.
-# 12 jobs < 20 concurrent-job limit. No audio in this project yet (VO pending),
-# so no audio decode step. Fonts travel as base64 text
+# 12 jobs < 20 concurrent-job limit. No audio in this project yet (VO is measured
+# but the audio mix + karaoke ASS come after the stills pass), so no audio
+# decode step. Fonts travel as base64 text
 # (ratushima/public/fonts/*.ttf.b64) because the push path is text-only;
 # decoded to the .ttf files fonts.css expects, before rendering.
 # NOTE: the manual Run workflow button does NOT appear for a workflow that is
 # absent from the default branch (Majapahit lesson). A re-run needs a
 # comment-only edit to this file, pushed to branch remotion-ratushima.
-# FIX ROUND (parent scores batch 1: 7.5/7.5/7.5/8/7.0/7.5): shots 01, 02, 03, 05, 06
-# re-rendered from the same frames after the fixes (label only f0-150, smaller table
-# glow + rebuilt keris, guards fully in frame, smaller/higher sun disc, tighter road
-# cameras, foreground road props, smaller gold pool). Shot 04 (8.0) is NOT
-# re-rendered: only its background sun disc changed (shared prop, moved up/smaller).
-# BATCH 2: shots 07-12 (frames 590/686/766/830/892/967) + smoke test shot 15 (f1206).
-name: Render RatuShima Stills Fix + Batch 2 (12 frames)
+# FRAME TABLE LOCKED 2026-12-03 (2100 f / 70.00 s, VO terukur faster-whisper
+# whisper_mix.json 68.56 s): all frames below are mid-shot stills from the
+# LOCKED table in story.ts. Old provisional frames (1776 f table) are dead.
+# BATCH 3: shots 13-20 (frames 1247/1323/1407/1500/1628/1776/1880/2015).
+# FIX ROUND 2: shot 05 (outfit PANGERAN benar + keris dibuat ulang, f508),
+# shot 07 (raja Arab ke x 1.2, kantong bersih, f715), shot 08 (figur tepi masuk
+# frame + figur tengah bersih dari glow, f791), shot 12 (kamera follow x -0.9,
+# kantong terlihat, f1136). Fix stills go to their original batches (batch1
+# for shot 05, batch2 for 07/08/12) so scores land next to the v1/v2 scores.
+name: Render RatuShima Stills Batch 3 + Fix Round 2 (12 frames)
 
 on:
   push:
@@ -38,44 +42,43 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # fix round batch 1 (re-render, same frames as batch 1)
-          - frame: 37
-            shot: "01"
-            batch: "batch1"
-          - frame: 133
-            shot: "02"
-            batch: "batch1"
-          - frame: 246
-            shot: "03"
-            batch: "batch1"
-          - frame: 412
+          # batch 3 (shots 13-20)
+          - frame: 1247
+            shot: "13"
+            batch: "batch3"
+          - frame: 1323
+            shot: "14"
+            batch: "batch3"
+          - frame: 1407
+            shot: "15"
+            batch: "batch3"
+          - frame: 1500
+            shot: "16"
+            batch: "batch3"
+          - frame: 1628
+            shot: "17"
+            batch: "batch3"
+          - frame: 1776
+            shot: "18"
+            batch: "batch3"
+          - frame: 1880
+            shot: "19"
+            batch: "batch3"
+          - frame: 2015
+            shot: "20"
+            batch: "batch3"
+          # fix round 2 (re-render at the NEW locked frames)
+          - frame: 508
             shot: "05"
             batch: "batch1"
-          - frame: 492
-            shot: "06"
-            batch: "batch1"
-          # batch 2 (shots 7-12)
-          - frame: 590
+          - frame: 715
             shot: "07"
             batch: "batch2"
-          - frame: 686
+          - frame: 791
             shot: "08"
             batch: "batch2"
-          - frame: 766
-            shot: "09"
-            batch: "batch2"
-          - frame: 830
-            shot: "10"
-            batch: "batch2"
-          - frame: 892
-            shot: "11"
-            batch: "batch2"
-          - frame: 967
+          - frame: 1136
             shot: "12"
-            batch: "batch2"
-          # smoke test shot 15 (verdict, night throne)
-          - frame: 1206
-            shot: "15"
             batch: "batch2"
     steps:
       - name: Checkout
