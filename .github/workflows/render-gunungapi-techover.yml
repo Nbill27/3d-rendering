@@ -26,6 +26,14 @@
 # because the push path is text-only; each render/check job decodes them and
 # verifies sha256 before rendering. Voice 110.27 s, bed and sfx 112.67 s.
 # HyperFrames is pinned to 0.9.46 (the version the project was QA'd with).
+# CHROME-HEADLESS-SHELL: run #2 failed because `hyperframes check` uses
+# screenshot capture with the runner's regular Chrome (no BeginFrame
+# support), and the heavy composition stalled on ReadPixels ("GPU stall
+# due to ReadPixels") until check's internal 120 s no-progress deadline
+# fired at sample 4/9. Installing chrome-headless-shell and pointing
+# HYPERFRAMES_BROWSER_PATH at it enables the BeginFrame capture path,
+# which is what the tool itself suggests. Installed in the check job and
+# in every render chunk job (chunks capture frames the same way).
 # No secrets in this file. Repo is public, so Actions minutes are free.
 # 15 jobs < 20 concurrent-job limit.
 name: Render Gunungapi TechOver (15 parallel)
@@ -55,6 +63,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+  - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Decode audio parts and verify sha256
@@ -91,6 +106,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+  - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Decode audio parts and verify sha256
