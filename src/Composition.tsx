@@ -384,7 +384,7 @@ export const MyComposition = () => {
       <Composition
         id="DiBalikLayarGithubRepos"
         component={Video46GithubRepos}
-        durationInFrames={8879}
+        durationInFrames={8640}
         fps={30}
         width={1080}
         height={1920}
