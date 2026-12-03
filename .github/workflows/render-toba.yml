@@ -5,6 +5,12 @@
 # 1080x1920, 30 fps, 1920 frame). Karaoke TIDAK di-burn di sini - dibakar
 # lokal setelah artifact diunduh (audio/subtitles_karaoke.ass).
 #
+# REBUILD v2 (2026-12-03): komposisi scene2/3/4 ditulis ulang (panel terang,
+# footage full-bleed, diagram beranimasi) + scene5 poles kecil; VO, audio
+# mix, karaoke ASS, frame table, dan durasi 64 detik TIDAK berubah.
+# Footage: 7 klip (v1 4 klip + baru: toba_village_lake, erupt_active,
+# crater_smoke), semuanya diunduh saat render via toba/fetch-footage.sh.
+#
 # Pola ini mengikuti workflow Komodo yang terbukti jalan
 # ("Render Komodo (HyperFrames)", run 47087109680, sukses 3m36s):
 # - checkout branch, Node 22, ffmpeg, chrome-headless-shell via
@@ -17,9 +23,9 @@
 #
 # Perbedaan vs Komodo:
 # - 13 chunk (bukan 14): 64 detik = 12x5 + 1x4; chunk 12 hanya 120 frame
-# - Footage: 4 klip Pexels, SEMUANYA diunduh saat render via
-#   toba/fetch-footage.sh (URL direct + verifikasi sha256, semuanya
-#   terverifikasi byte-exact 2026-12-03); tidak ada klip split-push
+# - Footage: 7 klip Pexels (v2: 4 klip v1 + 3 klip baru), SEMUANYA diunduh
+#   saat render via toba/fetch-footage.sh (URL direct + verifikasi sha256,
+#   semuanya terverifikasi byte-exact 2026-12-03); tidak ada klip split-push
 # - Font Poppins (Bold/ExtraBold) + Inter diinstal di runner: komposisi
 #   memakai font-family Poppins/Inter tanpa link Google Fonts; tanpa ini
 #   Chrome runner akan fallback ke font default dan semua teks layar berubah
@@ -95,7 +101,7 @@ jobs:
           fc-match "Poppins:weight=800"
           fc-match "Inter:weight=700"
 
-      - name: Fetch footage (4 klip Pexels)
+      - name: Fetch footage (7 klip Pexels)
         run: bash toba/fetch-footage.sh
 
       - name: Render chunk
