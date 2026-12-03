@@ -1,11 +1,12 @@
-# Render Rinjani Scrapbook stills: 8 frames for QA (target 8, minimum 7.5).
+# Render Rinjani Scrapbook stills: 8 frames for QA (target 8, minimum 7.5). Diagnostic run: 10 frames (8 canonical + 2 temporary diagnostic shots 09-10).
 # BATCH 2 (2026-12-04): fix round 1 - camera recentred on the item column (x = -1.4), recap 40.0-42.0, blur off 40.0-43.0, photo5 swapped to Midori summit lake view.
 # BATCH 3 (2026-12-04): fix round 2 - recap spotlight 40.0-42.2 over the board centre, final push-in reaches its key by 42.6 (was 42.0-43.0, arrived late), photo5 fully developed by 26.0, card 6 shifted down so card 5 label "TETAP SAMA" reads.
+# BATCH 4 DIAGNOSTIC (2026-12-04): fix round 3 - NO scene changes. Static diagnosis in BUILD_NOTE.md "FIX ROUND 3": show windows, camera key, DOF, fog, spot, blur, and pushed files ALL exonerated (hypotheses (a) and (b) disproven as static defects). TEMPORARY extra shots 09 (41.0s, mid zoom-out) + 10 (42.0s, mid push-in) bracket the recap failure window. REMOVE shots 09-10 and restore the 8 canonical times before the fix-verification batch 4 push.
 # Trigger: pushing this file to branch hyperframes-rinjani-scrapbook.
 # Each job snapshots ONE frame with `npx hyperframes snapshot` and uploads it
 # as an artifact (rinjani-still-shot-XX). No assemble job: stills are downloaded via the
 # browser and scored after the run. Repo is public, so Actions minutes are free.
-# 8 jobs < 20 concurrent-job limit.
+# 10 jobs this run (8 canonical + 2 temporary diagnostic) < 20 concurrent-job limit.
 #
 # STILLS TIMES ARE FOR THE LOCKED 43 s CUT (wowo chose full 43 s, 2026-12-03 22:58;
 # VO wowo terukur 41.79 s, DUR 43.0, 1290 frames). Times: 1.8 / 7.8 / 15.2 / 22.2 / 26.0 / 36.0 / 41.7 / 42.6 (mid-beat each beat + recap + final).
@@ -76,6 +77,13 @@ jobs:
           - t: 42.6
             shot: "08"
             label: "final-pushin"
+          # TEMPORARY DIAGNOSTIC (fix round 3, REMOVE before batch 4 fix-verification push):
+          - t: 41.0
+            shot: "09"
+            label: "diag-recap-zoomout"
+          - t: 42.0
+            shot: "10"
+            label: "diag-recap-pushin"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
