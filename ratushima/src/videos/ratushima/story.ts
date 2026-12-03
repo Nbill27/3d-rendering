@@ -229,15 +229,29 @@ const footB = (f: number, f0: number) => dolly([2.0, 0.48, -3.9], [-0.2, 0.3, -2
 // north of the bag) because the portrait frame cannot fit a wide crowd at this depth.
 const freezeA = (f: number, f0: number) => dolly([0, 1.9, -8.5], [0, 1.0, -2.5], pushK(f, f0, 0.001), { fov: 52 });
 const freezeB = (f: number, f0: number) => dolly([0, 1.85, -8.1], [0, 1.0, -2.5], pushK(f, f0, 0.001), { fov: 50 });
-// shot 16: three ministers kneeling before the terrace (x -1.0/0/1.0, z 11.5).
-// Kneeling figures are short by nature; the camera stands close (3.8 m) so the
-// group still fills the frame, with the throne looming behind them.
-const kneelA = (f: number, f0: number) => dolly([0, 1.6, 8.0], [0, 1.2, 11.8], pushK(f, f0, 0.001), { fov: 56 });
-const kneelB = (f: number, f0: number) => dolly([0, 1.55, 8.3], [0, 1.2, 11.8], pushK(f, f0, 0.001), { fov: 54 });
-// shot 17: mercy. Shima on the throne (0, 1.2, 14.2) + the prince kneeling at
-// (0.7, 0, 11.8), foot forward. Same low-hero family as the decree shot.
-const mercyA = (f: number, f0: number) => dolly([0, 1.7, 8.6], [0, 2.2, 13.5], pushK(f, f0, 0.002), { fov: 56 });
-const mercyB = (f: number, f0: number) => dolly([0, 1.75, 8.9], [0, 2.2, 13.5], pushK(f, f0, 0.002), { fov: 54 });
+// shot 16: three ministers kneeling ON the second stair step (x -0.8/0/0.8,
+// y 0.9, z 12.5), the throne looming behind them. The camera pulls back to
+// z 8.5 and widens to fov 60 so all three fit abreast (outer edge 15.7 deg vs
+// 18.0 deg horizontal half-fov) at 44-61% of the frame height, jackets readable,
+// the sun disc at ~6% and the throne back towering behind them; the foreground
+// below them is the textured staircase, not empty yard.
+// FIX fix-round 3 (parent score 6.5, shot 16): the old camera (pos y 1.6,
+// z 8.0, look y 1.2, fov 56) was too close for the group width (side ministers
+// cut at the frame edges) and, with the ministers buried in the step, only
+// their heads cleared the stone.
+const kneelA = (f: number, f0: number) => dolly([0, 1.75, 8.0], [0, 1.45, 12.5], pushK(f, f0, 0.001), { fov: 62 });
+const kneelB = (f: number, f0: number) => dolly([0, 1.7, 8.5], [0, 1.4, 12.5], pushK(f, f0, 0.001), { fov: 60 });
+// shot 17: mercy. Shima on the throne (0, 1.2, 14.2) + the prince kneeling ON
+// the first stair step (0.7, 0.6, 11.8), foot forward. The camera pulls back
+// to z 7.6 and its look drops to y 1.7 and shifts east (x 0.35, toward the
+// prince), so the prince reads whole at 57-74% of the frame height, clear of
+// the big text band, while Shima stays centre-right with her head at ~36%
+// (was 42%) and the throne sun disc at ~15%.
+// FIX fix-round 3 (parent score 7.5, shot 17): the old camera (pos y 1.7,
+// z 8.6, look y 2.2, fov 56) looked UP at the throne, so the low kneeling
+// prince fell below the bottom edge and only his head showed, bottom-left.
+const mercyA = (f: number, f0: number) => dolly([0, 1.65, 7.4], [0.35, 1.75, 13.0], pushK(f, f0, 0.002), { fov: 58 });
+const mercyB = (f: number, f0: number) => dolly([0, 1.6, 7.6], [0.35, 1.7, 13.0], pushK(f, f0, 0.002), { fov: 56 });
 // shot 19: Shima at the roadside (1.5, 0, -6), looking south at the camera. The
 // bag reads low in the frame behind her, 4 m north.
 const roadA = (f: number, f0: number) => dolly([0.8, 1.8, -11.5], [1.3, 1.5, -6], pushK(f, f0, 0.002), { fov: 46 });
