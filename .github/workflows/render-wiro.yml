@@ -1,0 +1,114 @@
+# Render video "WIRO" (Rocka March ft. Pace Ghema) dengan vscode_lyric_studio
+# v1.4.0: 1080x1920 @ 120fps 3D Curved OLED VS Code kinetic coding typography.
+# Output: artifact wiro-vscode-120fps-master (34 detik, 1080x1920, 120 fps,
+# 4080 frame). TikTok HD 60fps TIDAK dibuat di sini - dibuat lokal setelah
+# artifact diunduh (scripts/tiktok_prep.mjs).
+#
+# Pola ini mengikuti workflow Toba yang terbukti jalan
+# ("Render Toba (HyperFrames)", run 47110419646, sukses 3m20s):
+# - checkout branch, Node, ffmpeg, chrome-headless-shell via
+#   @puppeteer/browsers
+# - render + verifikasi jumlah frame + upload artifact
+#
+# KENAPA PINDAH KE ACTIONS (2026-12-03 22:41 WIB, keputusan wowo):
+# render lokal di VM 1.5 CPU hanya 0.1 fps (408/4080 frame dalam 110 menit)
+# lalu kena SIGTERM; SwiftShader di VM terlalu lambat untuk 4080 frame.
+# Choreography SUDAH lolos QA (contact sheet rata-rata 8,3, linter 0 error)
+# dan TIDAK diubah untuk pindah ini - yang pindah hanya tempat rendernya.
+#
+# Trigger: file workflow ini dibuat/diubah di branch vscode-wiro,
+# atau manual Run workflow. Jalankan SATU video ini saja - aturan wowo:
+# render satu persatu, jangan paralel dengan video lain.
+# PELAJARAN Komodo: tombol workflow_dispatch TIDAK muncul untuk workflow
+# yang belum ada di default branch - run ini terpicu oleh push commit ke
+# file workflow ini. Kalau run perlu diulang, pakai commit kecil ke file
+# yang sama.
+#
+# RISIKO (jujur): single job, render_120fps.mjs TIDAK bisa resume - kalau
+# job mati di tengah (timeout 360 menit = batas maksimal GitHub), semua
+# progres hilang dan harus diulang dari frame 0. Per-frame cost di runner
+# belum terukur (VM: ~10 detik/frame di SwiftShader; runner 2 vCPU
+# diharapkan jauh lebih cepat). Kalau job ini timeout, fallback-nya adalah
+# chunking (tambah dukungan START/END frame ke render_120fps.mjs, lalu
+# matrix job seperti Toba) - itu BELUM dibuat di staging ini.
+name: Render WIRO (VS Code Lyric Studio)
+
+on:
+  push:
+    branches:
+      - vscode-wiro
+    paths:
+      - ".github/workflows/render-wiro.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  render:
+    name: render 120fps master
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: vscode-wiro
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "CHROME=$CHS" >> "$GITHUB_ENV"
+
+      - name: Install project dependencies
+        working-directory: wiro-vscode
+        run: npm ci --no-audit --no-fund
+
+      - name: Start studio server and render 120fps master
+        working-directory: wiro-vscode
+        env:
+          STUDIO_URL: "http://127.0.0.1:4174/?capture=1"
+        run: |
+          PORT=4174 nohup node server.mjs > server.log 2>&1 &
+          echo "waiting for studio server on 4174..."
+          for i in $(seq 1 30); do
+            if curl -sf -o /dev/null http://127.0.0.1:4174/; then echo "server up after ${i}s"; break; fi
+            sleep 1
+          done
+          curl -sf -o /dev/null http://127.0.0.1:4174/ || { echo "server did not start"; cat server.log; exit 1; }
+          cat server.log
+          AUDIO_WAV="$PWD/assets/edit.wav" OUTPUT_MP4="$PWD/wiro_vscode_120fps_fhd.mp4" PLAYWRIGHT_PATH="$PWD/node_modules/playwright-core/index.mjs" node render_120fps.mjs
+          ls -lh wiro_vscode_120fps_fhd.mp4
+
+      - name: Verify master (1080x1920, 120/1, 4080 frames)
+        working-directory: wiro-vscode
+        run: |
+          ffprobe -hide_banner wiro_vscode_120fps_fhd.mp4
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of default=noprint_wrappers=1:nokey=1 wiro_vscode_120fps_fhd.mp4)
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of default=noprint_wrappers=1:nokey=1 wiro_vscode_120fps_fhd.mp4)
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=avg_frame_rate -of default=noprint_wrappers=1:nokey=1 wiro_vscode_120fps_fhd.mp4)
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 wiro_vscode_120fps_fhd.mp4)
+          echo "width=$WIDTH height=$HEIGHT fps=$FPS frames=$FRAMES (expect 1080 1920 120/1 4080)"
+          test "$WIDTH" = "1080"
+          test "$HEIGHT" = "1920"
+          test "$FPS" = "120/1"
+          test "$FRAMES" = "4080"
+
+      - name: Upload 120fps master
+        uses: actions/upload-artifact@v4
+        with:
+          name: wiro-vscode-120fps-master
+          path: wiro-vscode/wiro_vscode_120fps_fhd.mp4
+          retention-days: 30
