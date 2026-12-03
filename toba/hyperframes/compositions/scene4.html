@@ -1,0 +1,102 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #071018; overflow: hidden; font-family: "Inter", sans-serif; }
+    .vidwrap { position: absolute; inset: 0; overflow: hidden; }
+    .vidwrap video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; object-position: 50% 30%; }
+    .grad-top { position: absolute; left: 0; top: 0; width: 1080px; height: 620px; background: linear-gradient(to bottom, rgba(7,16,24,0.78), rgba(7,16,24,0)); pointer-events: none; }
+    #s4-darkdim { position: absolute; inset: 0; background: rgba(7,16,24,0.45); opacity: 0; pointer-events: none; }
+    .toplabel { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 64px; font-weight: 800; letter-spacing: 4px; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,0.7); z-index: 3; }
+    #s4-panel { position: absolute; left: 40px; top: 470px; width: 1000px; height: 880px; background: rgba(13,27,38,0.78); border: 3px solid #22384a; border-radius: 28px; pointer-events: none; }
+    #s4-mapwrap { position: absolute; left: 40px; top: 470px; width: 1000px; height: 880px; }
+    #s4-mapwrap svg { width: 1000px; height: 880px; display: block; overflow: hidden; }
+    #s4-ashlabel { position: absolute; left: 0; top: 1420px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 64px; font-weight: 800; letter-spacing: 2px; color: #ffb020; text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
+    #s4-ashsub { position: absolute; left: 0; top: 1520px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 40px; font-weight: 700; letter-spacing: 2px; color: #ffffff; text-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+    #s4-big { position: absolute; left: 0; top: 700px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 120px; font-weight: 800; line-height: 1; color: #ffffff; text-shadow: 0 8px 44px rgba(0,0,0,0.7); white-space: nowrap; }
+    .xbar { position: absolute; left: 50%; top: 745px; width: 700px; height: 34px; margin-left: -350px; background: #ff2e2e; border-radius: 17px; box-shadow: 0 4px 24px rgba(0,0,0,0.55); }
+    #s4-stamp { position: absolute; left: 190px; top: 1000px; width: 700px; text-align: center; padding: 30px 0; border: 8px solid #ff2e2e; border-radius: 18px; font-family: "Poppins", sans-serif; font-size: 110px; font-weight: 800; line-height: 1.05; letter-spacing: 4px; color: #ff2e2e; background: rgba(7,16,24,0.55); text-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+    #s4-sub { position: absolute; left: 0; top: 1450px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 40px; font-weight: 700; letter-spacing: 2px; color: #a8b8c4; text-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+  </style>
+  <div id="root" data-composition-id="scene4" data-width="1080" data-height="1920">
+    <div class="vidwrap" id="s4-vidwrap" data-layout-allow-overflow>
+      <video id="s4-video" class="clip" data-start="0" data-duration="9.6" data-track-index="1"
+        data-media-start="2"
+        src="assets/footage/erupt_etna_vertical.mp4" muted playsinline></video>
+    </div>
+    <div class="grad-top"></div>
+    <div id="s4-darkdim"></div>
+    <div class="toplabel" id="s4-title">HAMPIR PUNAH?</div>
+    <div id="s4-panel"></div>
+    <div id="s4-mapwrap">
+      <svg viewBox="0 0 1000 880" preserveAspectRatio="xMidYMid meet">
+        <g id="s4-land"></g>
+        <path id="s4-ashpath" d="M844.6 611.4 Q620 360 434.8 385" fill="none" stroke="#ff2e2e" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" />
+        <circle id="s4-toba-glow" cx="844.6" cy="611.4" r="30" fill="#ff2e2e" fill-opacity="0.3" />
+        <circle id="s4-toba-dot" cx="844.6" cy="611.4" r="14" fill="#ff2e2e" stroke="#ffffff" stroke-width="3" />
+        <circle id="s4-india-glow" cx="434.8" cy="385" r="30" fill="#ffb020" fill-opacity="0.3" />
+        <circle id="s4-india-dot" cx="434.8" cy="385" r="14" fill="#ffb020" stroke="#ffffff" stroke-width="3" />
+        <text id="s4-sumatra-label" x="844" y="672" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#ffffff">SUMATRA</text>
+        <text id="s4-india-label" x="434" y="330" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#ffffff">INDIA</text>
+      </svg>
+    </div>
+    <div id="s4-ashlabel">ABU SAMPAI INDIA</div>
+    <div id="s4-ashsub">TEBAL ABU SAMPAI 15 CM</div>
+    <div id="s4-big">HAMPIR PUNAH?</div>
+    <div class="xbar" id="s4-x1"></div>
+    <div class="xbar" id="s4-x2"></div>
+    <div id="s4-stamp">MANUSIA<br>BERTAHAN</div>
+    <div id="s4-sub">RISET TERBARU BILANG DAMPAKNYA TIDAK SEBESAR ITU</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    (function buildMap() {
+      const M = window.TOBA_MAPS;
+      const g = document.querySelector("#s4-land");
+      M.world.paths.forEach((d) => {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("fill", "#22473a");
+        path.setAttribute("stroke", "#4a6b5a");
+        path.setAttribute("stroke-width", "2");
+        g.appendChild(path);
+      });
+    })();
+    gsap.set("#s4-title", { opacity: 0 });
+    gsap.set("#s4-panel", { opacity: 0 });
+    gsap.set("#s4-mapwrap", { opacity: 0 });
+    gsap.set("#s4-toba-dot, #s4-toba-glow, #s4-india-dot, #s4-india-glow", { opacity: 0 });
+    gsap.set("#s4-sumatra-label, #s4-india-label", { opacity: 0 });
+    gsap.set("#s4-ashlabel, #s4-ashsub", { opacity: 0 });
+    gsap.set("#s4-big", { opacity: 0 });
+    gsap.set("#s4-x1, #s4-x2", { scale: 0, transformOrigin: "50% 50%" });
+    gsap.set("#s4-stamp", { opacity: 0 });
+    gsap.set("#s4-sub", { opacity: 0 });
+    tl.fromTo("#s4-vidwrap", { scale: 1 }, { scale: 1.08, duration: 9.6, ease: "none" }, 0)
+      .fromTo("#s4-darkdim", { opacity: 0 }, { opacity: 0.45, duration: 0.4, ease: "power2.out" }, 0)
+      .fromTo("#s4-title", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.2)
+      .fromTo("#s4-panel", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.4)
+      .fromTo("#s4-mapwrap", { opacity: 0, scale: 0.96, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" }, 0.4)
+      .fromTo("#s4-toba-dot", { opacity: 0, scale: 0.3, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 0.8)
+      .fromTo("#s4-toba-glow", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.9)
+      .fromTo("#s4-sumatra-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.0)
+      .to("#s4-ashpath", { strokeDashoffset: 0, duration: 1.8, ease: "power1.inOut" }, 1.0)
+      .fromTo("#s4-india-dot", { opacity: 0, scale: 0.3, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 2.6)
+      .fromTo("#s4-india-glow", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 2.7)
+      .fromTo("#s4-india-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 2.8)
+      .fromTo("#s4-ashlabel", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.8)
+      .fromTo("#s4-ashsub", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 3.0)
+      .to("#s4-title, #s4-panel, #s4-mapwrap, #s4-ashlabel, #s4-ashsub", { opacity: 0, duration: 0.35, ease: "power2.out" }, 3.6)
+      .to("#s4-darkdim", { opacity: 0.78, duration: 0.8, ease: "power2.out" }, 3.6)
+      .fromTo("#s4-big", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 3.9)
+      .fromTo("#s4-x1", { scale: 0, rotation: 24, transformOrigin: "50% 50%" }, { scale: 1, rotation: 24, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(2)" }, 5.6)
+      .fromTo("#s4-x2", { scale: 0, rotation: -24, transformOrigin: "50% 50%" }, { scale: 1, rotation: -24, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(2)" }, 5.75)
+      .to("#s4-big, #s4-x1, #s4-x2", { opacity: 0, duration: 0.35, ease: "power2.out" }, 6.2)
+      .fromTo("#s4-stamp", { opacity: 0, scale: 2.4, rotation: -8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, rotation: -8, transformOrigin: "50% 50%", duration: 0.3, ease: "power4.in" }, 6.4)
+      .fromTo("#s4-vidwrap", { x: 0 }, { x: 10, duration: 0.08, ease: "power1.inOut" }, 6.4)
+      .to("#s4-vidwrap", { x: -8, duration: 0.08, ease: "power1.inOut" }, 6.48)
+      .to("#s4-vidwrap", { x: 0, duration: 0.08, ease: "power1.inOut" }, 6.56)
+      .fromTo("#s4-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 6.8)
+      .to("#s4-stamp, #s4-sub, #s4-darkdim", { opacity: 0, duration: 0.5, ease: "power2.out" }, 8.56);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene4"] = tl;
+  </script>
+</template>

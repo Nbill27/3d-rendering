@@ -1,0 +1,62 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #071018; overflow: hidden; font-family: "Inter", sans-serif; }
+    .vidwrap { position: absolute; inset: 0; overflow: hidden; }
+    .vidwrap video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .grad-top { position: absolute; left: 0; top: 0; width: 1080px; height: 620px; background: linear-gradient(to bottom, rgba(7,16,24,0.72), rgba(7,16,24,0)); pointer-events: none; }
+    .grad-bottom { position: absolute; left: 0; bottom: 0; width: 1080px; height: 700px; background: linear-gradient(to top, rgba(7,16,24,0.78), rgba(7,16,24,0)); pointer-events: none; }
+    .chip { position: absolute; left: 60px; width: 780px; padding: 24px 34px; background: rgba(7,16,24,0.85); border-left: 12px solid #ffb020; border-radius: 16px; font-family: "Poppins", sans-serif; font-size: 54px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
+    #s5-chip1 { top: 700px; }
+    #s5-chip2 { top: 870px; }
+    #s5-chip3 { top: 1040px; }
+    #s5-line { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 62px; font-weight: 800; letter-spacing: 2px; line-height: 1.25; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,0.7); }
+    #s5-logo { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 54px; font-weight: 800; letter-spacing: 6px; color: #ffb020; text-shadow: 0 4px 24px rgba(0,0,0,0.7); }
+    #s5-question { position: absolute; left: 0; top: 800px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 86px; font-weight: 800; line-height: 1.2; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,0.7); }
+    #s5-cta { position: absolute; left: 0; top: 1160px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 48px; font-weight: 700; letter-spacing: 2px; color: #a8b8c4; text-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+  </style>
+  <div id="root" data-composition-id="scene5" data-width="1080" data-height="1920">
+    <div class="vidwrap" id="s5-vidwrap" data-layout-allow-overflow>
+      <video id="s5-video" class="clip" data-start="0" data-duration="6.4" data-track-index="1"
+        data-media-start="0" data-playback-rate="0.75"
+        src="assets/footage/toba_evening_boat.mp4" muted playsinline></video>
+    </div>
+    <div class="grad-top"></div>
+    <div class="grad-bottom"></div>
+    <div class="chip" id="s5-chip1">LETUSAN RAKSASA</div>
+    <div class="chip" id="s5-chip2">KAWAH RUNTUH</div>
+    <div class="chip" id="s5-chip3">AIR MENGISINYA</div>
+    <div class="vidwrap" id="s5-loopwrap" data-layout-allow-overflow>
+      <video id="s5-loopvideo" class="clip" data-start="6.4" data-duration="5.6" data-track-index="1"
+        data-media-start="2.5"
+        src="assets/footage/toba_paddle_drone.mp4" muted playsinline></video>
+    </div>
+    <div class="grad-top" id="s5-gradtop2"></div>
+    <div class="grad-bottom" id="s5-gradbottom2"></div>
+    <div id="s5-line">DANAU TERBESAR YANG LAHIR<br>DARI LEDAKAN TERBESAR</div>
+    <div id="s5-logo">INFOIN AJA</div>
+    <div id="s5-question">KAMU PERNAH<br>KE DANAU TOBA?</div>
+    <div id="s5-cta">TULIS JAWABANMU DI KOMENTAR</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    gsap.set("#s5-chip1, #s5-chip2, #s5-chip3", { opacity: 0 });
+    gsap.set("#s5-line", { opacity: 0 });
+    gsap.set("#s5-loopwrap, #s5-gradtop2, #s5-gradbottom2", { opacity: 0 });
+    gsap.set("#s5-logo, #s5-question, #s5-cta", { opacity: 0 });
+    tl.fromTo("#s5-vidwrap", { scale: 1 }, { scale: 1.08, duration: 6.4, ease: "none" }, 0)
+      .fromTo("#s5-chip1", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 2.1)
+      .fromTo("#s5-chip2", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 3.2)
+      .fromTo("#s5-chip3", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 4.4)
+      .to("#s5-chip1, #s5-chip2, #s5-chip3", { opacity: 0, duration: 0.3, ease: "power2.out" }, 5.3)
+      .fromTo("#s5-line", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 5.7)
+      .to("#s5-line", { opacity: 0, duration: 0.3, ease: "power2.out" }, 8.9)
+      .set("#s5-loopwrap", { opacity: 1 }, 6.4)
+      .fromTo("#s5-loopwrap", { scale: 1 }, { scale: 1.03, duration: 5.6, ease: "none" }, 6.4)
+      .fromTo("#s5-gradtop2, #s5-gradbottom2", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 6.4)
+      .fromTo("#s5-logo", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 9.1)
+      .fromTo("#s5-question", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 9.3)
+      .fromTo("#s5-cta", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 9.7);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene5"] = tl;
+  </script>
+</template>
