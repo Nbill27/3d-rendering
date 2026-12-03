@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<!-- Rinjani scrapbook RECAP (separate composition, fix round 5): the 40.0-42.2 wide board, 2.2 s, 66 frames.
+     Own board, own 5 Polaroids + 6 cards (same verified assets, fully developed), own camera at the
+     proven recap framing (d = 36, target z = 3.18), own light. No audio: this is a video-only chunk,
+     spliced into the final video at 40.0-42.2 by the render workflow; the 43 s audio mix comes from
+     the main composition. No VO, no bed, no SFX elements here on purpose. -->
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/three.min.js"></script>
+<script src="assets/js/RoomEnvironment.js"></script>
+<script src="assets/js/to3d.js"></script>
+<script src="assets/style/kit.js"></script>
+<link rel="stylesheet" href="assets/style/style.css" />
+<script>window.SCENES = [];</script>
+<script src="scenes/story.js"></script>
+<script src="scenes/recap.js"></script>
+<script src="scenes/cine.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:#3A2718; }
+#root { position:relative; width:1080px; height:1920px; overflow:hidden; }
+.layer { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+</style>
+</head>
+<body>
+<div id="root" class="scrapbook" data-composition-id="recap" data-start="0" data-duration="2.2" data-fps="30" data-width="1080" data-height="1920">
+  <div id="bg" class="layer"></div>
+  <canvas id="out" class="layer" width="1080" height="1920" data-layout-allow-overflow data-layout-allow-overlap></canvas>
+  <div id="wd" class="layer" data-layout-allow-overlap></div>
+  <div id="grain" class="layer"></div>
+  <span class="fl" style="font-family:Poppins;font-weight:600">Aa</span><span class="fl" style="font-family:Poppins;font-weight:700">Aa</span><span class="fl" style="font-family:Caveat;font-weight:700">Aa</span>
+</div>
+<!-- Core workaround: qa-boxes.js reads #root size when it loads; in <head> it falls back to 1080x1920 (wrong for 16:9) -->
+<script src="assets/js/qa-boxes.js"></script>
+<script>
+const DUR = 2.2;
+const tl = gsap.timeline({ paused: true }); tl.to({}, { duration: DUR }, 0);
+const E = TO3D.init({ duration: DUR, timeline: tl, fonts: ['600 40px Poppins', '700 40px Poppins', '700 40px Caveat'] });
+window.__timelines = window.__timelines || {};
+window.__timelines["recap"] = tl;
+
+E.build((E) => {
+  window.__E = E;                                         // read by scripts/qa_collect.py
+  const S = STYLE.setup(E, E.THREE);                      // style pack: light, materials, helpers
+  // No PROPS / reset() here: the recap board is STATIC. Every item is built once, fully developed,
+  // and never hidden, never animated, never time-gated. The only thing that moves is the camera
+  // (a slow drift from the style glide), exactly like the clip + pencil in the main composition,
+  // which provably render inside the 40.0-42.2 window.
+  SCENES.forEach((sc) => sc.build(E, { id: sc.id, start: sc.start, end: sc.end, S, ST: STORY }));
+  const C = STORY.camera(E);
+  E.glide(C.keys, { overrides: C.overrides });
+  // No motion blur: the recap is a static hold, every frame is a sharp single frame.
+});
+</script>
+</body>
+</html>
