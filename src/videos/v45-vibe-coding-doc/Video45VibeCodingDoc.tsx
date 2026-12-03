@@ -1212,7 +1212,7 @@ const Line1: React.FC<{ frame: number }> = ({ frame }) => {
           position: "absolute",
           left: 72,
           right: 72,
-          top: 860,
+          top: 970,
         }}
       >
         <MockWindow title="DULU">
@@ -1493,7 +1493,7 @@ const Line3B: React.FC<{ frame: number }> = ({ frame }) => {
           position: "absolute",
           left: 72,
           right: 72,
-          top: 920,
+          top: 1020,
         }}
       >
         <MockWindow title="APLIKASI KEUANGAN">
@@ -1627,7 +1627,7 @@ const Line4B: React.FC<{ frame: number }> = ({ frame }) => {
           position: "absolute",
           left: 72,
           right: 72,
-          top: 900,
+          top: 990,
           display: "flex",
           flexDirection: "column",
           gap: 22,
@@ -1806,7 +1806,7 @@ const Line5B: React.FC<{ frame: number }> = ({ frame }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          top: 880,
+          top: 970,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -1961,7 +1961,7 @@ const Line6B: React.FC<{ frame: number }> = ({ frame }) => {
           position: "absolute",
           left: 72,
           right: 72,
-          top: 900,
+          top: 990,
           display: "flex",
           justifyContent: "center",
           gap: 18,
@@ -1975,7 +1975,7 @@ const Line6B: React.FC<{ frame: number }> = ({ frame }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          top: 1100,
+          top: 1180,
           display: "flex",
           justifyContent: "center",
         }}
@@ -2163,7 +2163,7 @@ const Line7C: React.FC<{ frame: number }> = ({ frame }) => {
           position: "absolute",
           left: 72,
           right: 72,
-          top: 920,
+          top: 1020,
           display: "flex",
           gap: 16,
         }}
@@ -2291,7 +2291,7 @@ const Line8B: React.FC<{ frame: number }> = ({ frame }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          top: 880,
+          top: 1070,
           display: "flex",
           justifyContent: "center",
         }}
@@ -2305,7 +2305,7 @@ const Line8B: React.FC<{ frame: number }> = ({ frame }) => {
           position: "absolute",
           left: 72,
           right: 72,
-          top: 1020,
+          top: 1190,
         }}
       >
         <MockWindow title="APLIKASIKU">
@@ -2330,7 +2330,7 @@ const Line8B: React.FC<{ frame: number }> = ({ frame }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          top: 1300,
+          top: 1360,
           display: "flex",
           justifyContent: "center",
         }}
@@ -2456,7 +2456,7 @@ const Line9C: React.FC<{ frame: number }> = ({ frame }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          top: 880,
+          top: 920,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -2760,7 +2760,7 @@ const Line11B: React.FC<{ frame: number }> = ({ frame }) => {
         line="170 dari 1.645 aplikasi kritis karena RLS mati"
         source="Sumber: Matt Palmer - CVE-2025-48757"
         crack
-        style={{ position: "absolute", left: 140, top: 840, width: 800 }}
+        style={{ position: "absolute", left: 140, top: 880, width: 800 }}
       />
       <EvidenceCard
         frame={frame}
@@ -2768,7 +2768,7 @@ const Line11B: React.FC<{ frame: number }> = ({ frame }) => {
         title="ESCAPE.TECH"
         line="2.000+ kerentanan berdampak tinggi di 5.600 aplikasi"
         source="400+ secret bocor - Okt 2025"
-        style={{ position: "absolute", left: 140, top: 1090, width: 800 }}
+        style={{ position: "absolute", left: 140, top: 1130, width: 800 }}
       />
     </AbsoluteFill>
   );
