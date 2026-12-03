@@ -1,0 +1,175 @@
+# Re-render ONLY chunks 8 and 9 of the Gunungapi TechOver video, then assemble the full video.
+#
+# WHY THIS WORKFLOW EXISTS (read before touching it):
+# Run #5 (47035908121) rendered 13 of 15 chunks fine. Chunks 8 and 9 both failed
+# in step "Render chunk" with RENDER_STAGE_STALLED: capture made no progress
+# for 60 s, stuck at chunk frame 30-31 (chunk 8, twice) and 67-69 (chunk 9).
+# Root cause, verified from the composition code (scenes/story.js + assets/js/to3d.js)
+# and the run logs: every frame costs 3 motion-blur samples x 4 DOF slices = 12
+# full scene renders at 1080x1920 in software WebGL, plus a ReadPixels readback.
+# Two camera-travel blur windows raise the samples to 16 (61.0-63.3 s and
+# 69.5-71.5 s), i.e. 64 renders per frame, exactly where chunks 8 and 9 stall
+# (chunk 8 frame 30 = 61.0 s, the first 16-sample frame; chunk 9 frame 60 =
+# 69.5 s, its window start). Those are also the widest camera shots (d=13 and
+# d=20) with the most visible board props, so each render is at its slowest.
+# The other 16-sample window (80.5-84.6 s) succeeded because the camera is
+# close on the ring print with far fewer visible props. Re-running the same
+# composition failed twice at the same frames, so the composition had to change.
+#
+# THE FIX (already on this branch, in scenes/story.js): the two failing blur
+# windows went from 16 samples to 3 samples, the same 180-degree-shutter
+# setting the rest of the video already uses (every other frame in the video
+# rendered fine at 3 samples, including the first 30 frames of chunk 8 and
+# the first 67 frames of chunk 9). No VO, script, frame table, or other scene
+# was changed; the two camera travels keep their smear, just at the standard
+# 3-sample level instead of the heavier 16-sample level.
+#
+# WHAT THIS WORKFLOW DOES:
+# - Renders ONLY chunks 8 (60.0-67.5 s) and 9 (67.5-75.0 s), 225 frames each,
+#   with the identical render command run #5 used (same quality, workers,
+#   timeouts, chrome-headless-shell). No `check` job: on this project the
+#   `hyperframes check` sample analysis always stalls on ReadPixels and its
+#   failure would mark the whole run failed even when the video is fine.
+# - Assembles the full 112.67 s video from the 13 already-successful chunk
+#   artifacts of run #5 (downloaded with run-id 47035908121) plus the 2 new
+#   chunks from this run, then verifies exactly 3380 frames before uploading
+#   artifact FINAL_GUNUNGAPI_TECHOVER.
+#
+# DEADLINE: run #5's chunk artifacts were uploaded with retention-days 1, so
+# they expire about 24 h after upload (around 2026-12-04 12:00-13:00 WIB).
+# Run this workflow BEFORE they expire. If they are gone, the assemble
+# download fails loudly; the fallback is to re-render all 15 chunks with the
+# fixed composition (the 13 good ones are proven to succeed) instead of
+# downloading them.
+#
+# Trigger: creating this file on branch hyperframes-gunungapi-techover, or
+# manual Run workflow. The fixed scenes/story.js MUST already be on the
+# branch before this file is created, or the run will use the old file and
+# stall again at the same frames.
+name: Render Gunungapi TechOver chunks 8+9 (fix)
+
+on:
+  push:
+    branches:
+      - hyperframes-gunungapi-techover
+    paths:
+      - ".github/workflows/render-gunungapi-techover-fix89.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [8, 9]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: hyperframes-gunungapi-techover
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
+      - name: Decode audio parts and verify sha256
+        working-directory: gunungapi-techover
+        run: |
+          cat assets/bed.wav.b64.part* | base64 -d > assets/bed.wav
+          cat assets/sfx.wav.b64.part* | base64 -d > assets/sfx.wav
+          cat assets/voice.wav.b64.part* | base64 -d > assets/voice.wav
+          echo "999892cc9a2b4dfe3a52e5930b8d622e00a14d419115ba0b4305895b5ed2eafa  assets/bed.wav" | sha256sum -c -
+          echo "d0d2e78d6787886064afe617e35587e24a2aa2d8770e0cad5bd58b5fd738caf6  assets/sfx.wav" | sha256sum -c -
+          echo "ec39ace17ec868e64266e99a07d8aba9d0a6ed4b0ea2f6d142f289cddbe816f6  assets/voice.wav" | sha256sum -c -
+      - name: Render chunk
+        working-directory: gunungapi-techover
+        run: |
+          CHUNK=${{ matrix.chunk }}
+          START=$(python3 -c "print($CHUNK*7.5)")
+          END=$(python3 -c "print(($CHUNK+1)*7.5)")
+          echo "chunk $CHUNK: $START-$END s, expect 225 frames"
+          echo "FRAMES=225" >> "$GITHUB_ENV"
+          npx --yes hyperframes@0.9.46 render -o "chunk-$CHUNK.mp4" --start "$START" --end "$END" --quality looks --workers 4 --no-browser-gpu --browser-timeout 300 --player-ready-timeout 180000 --protocol-timeout 600000
+          ls -lh "chunk-$CHUNK.mp4"
+      - name: Verify chunk frame count
+        working-directory: gunungapi-techover
+        run: |
+          CHUNK=${{ matrix.chunk }}
+          GOT=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 "chunk-$CHUNK.mp4")
+          echo "chunk $CHUNK frames: $GOT (expect 225)"
+          test "$GOT" = "225"
+          ffprobe -hide_banner "chunk-$CHUNK.mp4"
+      - name: Upload chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: gunungapi-chunk-${{ matrix.chunk }}
+          path: gunungapi-techover/chunk-${{ matrix.chunk }}.mp4
+          retention-days: 1
+
+  assemble:
+    name: assemble final video
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download the 13 good chunks from run #5
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 47035908121
+          pattern: gunungapi-chunk-*
+          path: chunks-prev
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download the 2 fixed chunks from this run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: gunungapi-chunk-*
+          path: chunks-new
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: List all 15 chunks
+        run: |
+          find chunks-prev chunks-new -name 'chunk-*.mp4' | sort
+          ls -lh chunks-prev/gunungapi-chunk-*/chunk-*.mp4 chunks-new/gunungapi-chunk-*/chunk-*.mp4
+      - name: Concatenate chunks and verify
+        run: |
+          : > concat.txt
+          for i in $(seq 0 14); do
+            F=$(find chunks-prev chunks-new -name "chunk-$i.mp4" | head -n 1)
+            if [ -z "$F" ]; then echo "MISSING chunk $i"; exit 1; fi
+            echo "chunk $i: $F"
+            echo "file '$PWD/$F'" >> concat.txt
+          done
+          cat concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -map 0:v -map 0:a -c copy FINAL_GUNUNGAPI_TECHOVER.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_GUNUNGAPI_TECHOVER.mp4)
+          echo "concat-copy frames: $FRAMES (expect 3380)"
+          if [ "$FRAMES" != "3380" ]; then
+            echo "copy-concat frame count wrong, falling back to concat-filter re-encode"
+            ffmpeg -y -f concat -safe 0 -i concat.txt -map 0:v -map 0:a -c:v libx264 -pix_fmt yuv420p -crf 16 -preset medium -c:a aac -b:a 192k FINAL_GUNUNGAPI_TECHOVER.mp4
+            FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_GUNUNGAPI_TECHOVER.mp4)
+            echo "re-encode frames: $FRAMES (expect 3380)"
+            test "$FRAMES" = "3380"
+          fi
+          ffprobe -hide_banner FINAL_GUNUNGAPI_TECHOVER.mp4
+          ls -lh FINAL_GUNUNGAPI_TECHOVER.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_GUNUNGAPI_TECHOVER
+          path: FINAL_GUNUNGAPI_TECHOVER.mp4
+          retention-days: 30
