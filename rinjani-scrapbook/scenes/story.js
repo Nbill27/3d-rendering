@@ -31,22 +31,27 @@
   ];
   const T = {
     b1: 0.0, b2: 6.0, b3: 13.5, b4: 20.8, b5: 24.4, b6: 31.7,
-    dev: [0.5, 6.6, 14.0, 21.3, 24.9],
-    devDur: [2.5, 2.4, 2.5, 2.0, 2.4],
+    dev: [0.5, 6.6, 14.0, 21.3, 24.4],
+    devDur: [2.5, 2.4, 2.5, 2.0, 1.6],
     ul: [3.9, 11.1, 15.5, 22.9, 31.1, 41.0],
     punch6: 36.0,
     recap: 40.0, chip: 42.2, end: 43.0, DUR: 43,
   };
   const G = { Y: 0.06, BW: 11, BD: 26 };
   // Polaroids stack along z, spacing 4.3; each card sits 2.55 below its Polaroid (toward the camera).
-  // Card 6 has no Polaroid: it stacks ON TOP of card 5 (offset down the board 0.3, opposite tilt,
+  // Card 6 has no Polaroid: it stacks ON TOP of card 5 (offset down the board 0.6, opposite tilt,
   // higher lift, scrapbook layering). Batch-1: card 6 was offset +0.5 in x, which pushed its right
   // edge 147 px off-frame at the 36.0 punch-in; it is now aligned with the column (x = -1.4).
+  // FIX ROUND 2 (2026-12-04): card 6 z 11.45 -> 11.75 (offset 0.3 -> 0.6 below card 5). Card height
+  // is 1.6, so at 11.45 card 6's top edge sat at z = 10.65, exactly on card 5's label centre, and
+  // "TETAP SAMA" was unreadable at 36.0 (batch-2 still 06). At 11.75 the top edge is at 11.0 and
+  // card 5's label band (z 10.45..10.85) is fully exposed; card 6 bottom (12.55) stays inside the
+  // recap safe band (13.01) and inside the 36.0 punch-in frame (verified in qa/cam_verify.py).
   // Tilts in radians: pol2 +2 deg, pol3 -2 deg, pol4 +3 deg, pol5 -2 deg (storyboard); cards tilt the other way.
   const at = {
     pol: [[-1.4, -8.6], [-1.4, -4.3], [-1.4, 0], [-1.4, 4.3], [-1.4, 8.6]],
     polRot: [-0.02, 0.035, -0.035, 0.052, -0.035],
-    card: [[-1.4, -6.05], [-1.4, -1.75], [-1.4, 2.55], [-1.4, 6.85], [-1.4, 11.15], [-1.4, 11.45]],
+    card: [[-1.4, -6.05], [-1.4, -1.75], [-1.4, 2.55], [-1.4, 6.85], [-1.4, 11.15], [-1.4, 11.75]],
     cardRot: [0.02, -0.03, 0.03, -0.04, 0.02, -0.05],
     clip: [4.3, -9.8],
     pencil: [4.5, 2.5],
@@ -76,20 +81,30 @@
     //   22+ px margin and its label inside safe. The punch-in is a gentle push (14.5 to 14.0),
     //   which suits the slow narration.
     // - mid-pan d = 15.5, wide start d = 17 (empty board at t = 0).
-    // - recap d = 36, target z = 3.18: the item span z -10.03..12.35 (22.4 units, tape to card 6).
+    // - recap d = 36, target z = 3.18: the item span z -10.03..12.55 (22.6 units, tape to card 6 bottom).
     //   The frame's z-coverage is asymmetric (camera looks down at 62 deg: the top ray reaches far
-    //   -z, the bottom ray lands close +z), so the target sits ~2.0 below the span midpoint 1.16 to
+    //   -z, the bottom ray lands close +z), so the target sits ~2.0 below the span midpoint 1.26 to
     //   centre the board; at d = 36 the safe band covers z -9.53..13.01, so every label and caption
     //   is inside safe and only the tape tip sits in the outer band. Batch-1: d = 33, z = 1.16 cut
     //   card 5 by 90 px and card 6 by 133 px at the bottom of the recap still.
     //   Visible width 12.8 covers the item column (x -3.5..1.92 incl. chip).
+    //   FIX ROUND 2 (2026-12-04): d stays 36 (it is the only distance that fits the whole 22.6-unit
+    //   span in safe; d = 31 would cut the ends). The recap failure (batch-2 still 07: empty board)
+    //   is addressed in cine.js instead: a dedicated recap spotlight 40.0-42.2 over the board centre,
+    //   because every working still in both batches had an active spotlight and the only failing still
+    //   (41.7) sat in the one spot gap (41.0-42.2). See BUILD_NOTE.md "FIX ROUND 2" for the full
+    //   diagnosis (camera proven correct by anchor projection, fog/DOF/grade/spot-light ruled out
+    //   numerically, volcano precedent proves d = 31 wide shots render in this kit).
     // - final d = 19.5 on Polaroid 1, same target as t = 0 (loop point): Polaroid + card + chip all in
     //   frame, photo at 45% width vs 52% at t = 0 (same centre, 7% scale step on the loop).
     //   Batch-1 follow-up: d = 19 put the chip's text right at the safe limit (1012 vs 1010); 19.5
     //   gives the chip text ~11 px of safe margin.
     // Pair centres (Polaroid + its card) sit 0.95 below each Polaroid z; the recap target is z = 3.18
-    // (item-span midpoint 1.16, shifted +2.0 for the perspective asymmetry, see above).
-    // Recap starts at 40.0 (not 41.2): 1.2 s zoom-out, 0.8 s hold, 1.0 s final push-in. DUR stays 43.0.
+    // (item-span midpoint 1.26, shifted +1.9 for the perspective asymmetry, see above).
+    // Recap starts at 40.0 (not 41.2): 1.2 s zoom-out, 0.4 s hold, 1.0 s final push-in. DUR stays 43.0.
+    // FIX ROUND 2 (2026-12-04): Polaroid 5 develop starts with its drop (24.4, not 24.9) and runs
+    // 1.6 s (not 2.4), so the lake photo is fully developed by the 26.0 still (batch-2 still 05 was
+    // only 46% developed at 26.0 and read as a generic misty valley).
     // NO motion blur in the closing (40.0-43.0): the global blur in index.html ends at 40.0 and the
     // old [41.2, 43.0, 3] window is removed, because 3-sample blur triple-ghosted the chip on the
     // 0.8 s push-in in still 08. The closing renders as sharp single frames.
@@ -114,8 +129,12 @@
       // card 5's right edge 1 px from the frame; 14.0 keeps both cards inside with margin.)
       [34.0, -1.4, 0.1, 9.55, 15.0, 62, 0], [36.0, -1.4, 0.1, 9.55, 14.0, 62, 0],
       [38.0, -1.4, 0.1, 9.55, 14.0, 62, 0], [40.0, -1.4, 0.1, 9.55, 14.5, 62, 0],
-      // Recap zoom-out 40.0-41.2, hold 41.2-42.0, final push-in 42.0-43.0 back to Polaroid 1 (d = 19.5, same target as t = 0)
-      [41.2, -1.4, 0.1, 3.18, 36, 62, 0], [42.0, -1.4, 0.1, 3.18, 36, 62, 0], [43.0, -1.4, 0.1, -7.65, 19.5, 62, 0],
+      // Recap zoom-out 40.0-41.2, hold 41.2-41.6, final push-in 41.6-42.6 back to Polaroid 1 (d = 19.5, same target as t = 0), hold 42.6-43.0.
+      // FIX ROUND 2 (2026-12-04): the old push-in 42.0-43.0 had NOT arrived at its key by the 42.6 still
+      // (batch-2 still 08: mid-scroll, Polaroid 1 only 40% wide, card 1 cut at the bottom edge). The new
+      // push-in starts at 41.6 and REACHES the final key by 42.6, then holds sharp to 43.0. The recap
+      // still at 41.7 is 0.1 s into the push-in, so it still reads as the full wide board (d ~35.5).
+      [41.2, -1.4, 0.1, 3.18, 36, 62, 0], [41.6, -1.4, 0.1, 3.18, 36, 62, 0], [42.6, -1.4, 0.1, -7.65, 19.5, 62, 0], [43.0, -1.4, 0.1, -7.65, 19.5, 62, 0],
     ];
     const keys = S.map(([t, x, y, z, d, el, az]) => [t, shot(x, y, z, d, el, az)[0], shot(x, y, z, d, el, az)[1]]);
     // Motion blur: 3 samples ONLY (gunungapi lesson: 16 samples stalled the runner twice).
