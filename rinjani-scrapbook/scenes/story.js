@@ -27,7 +27,7 @@
     { file: 'photo2.jpg', caption: 'Puncak · bersamamu', w: 2.7, h: 1.8 },
     { file: 'photo3.jpg', caption: 'Barujari · sampai di sini', w: 2.4, h: 1.8 },
     { file: 'photo4.jpg', caption: 'Fajar · sendiri', w: 2.4, h: 1.8, cropBottom: 0.06 },
-    { file: 'photo5.jpg', caption: 'Aik Kalak · cerita berubah', w: 2.7, h: 1.8 },
+    { file: 'photo5.jpg', caption: 'Danau · cerita berubah', w: 2.7, h: 1.8 },
   ];
   const T = {
     b1: 0.0, b2: 6.0, b3: 13.5, b4: 20.8, b5: 24.4, b6: 31.7,
@@ -35,16 +35,18 @@
     devDur: [2.5, 2.4, 2.5, 2.0, 2.4],
     ul: [3.9, 11.1, 15.5, 22.9, 31.1, 41.0],
     punch6: 36.0,
-    recap: 41.2, chip: 42.2, end: 43.0, DUR: 43,
+    recap: 40.0, chip: 42.2, end: 43.0, DUR: 43,
   };
   const G = { Y: 0.06, BW: 11, BD: 26 };
   // Polaroids stack along z, spacing 4.3; each card sits 2.55 below its Polaroid (toward the camera).
-  // Card 6 has no Polaroid: it stacks ON TOP of card 5 (slightly offset, higher lift, scrapbook layering).
+  // Card 6 has no Polaroid: it stacks ON TOP of card 5 (offset down the board 0.3, opposite tilt,
+  // higher lift, scrapbook layering). Batch-1: card 6 was offset +0.5 in x, which pushed its right
+  // edge 147 px off-frame at the 36.0 punch-in; it is now aligned with the column (x = -1.4).
   // Tilts in radians: pol2 +2 deg, pol3 -2 deg, pol4 +3 deg, pol5 -2 deg (storyboard); cards tilt the other way.
   const at = {
     pol: [[-1.4, -8.6], [-1.4, -4.3], [-1.4, 0], [-1.4, 4.3], [-1.4, 8.6]],
     polRot: [-0.02, 0.035, -0.035, 0.052, -0.035],
-    card: [[-1.4, -6.05], [-1.4, -1.75], [-1.4, 2.55], [-1.4, 6.85], [-1.4, 11.15], [-1.1, 11.3]],
+    card: [[-1.4, -6.05], [-1.4, -1.75], [-1.4, 2.55], [-1.4, 6.85], [-1.4, 11.15], [-1.4, 11.45]],
     cardRot: [0.02, -0.03, 0.03, -0.04, 0.02, -0.05],
     clip: [4.3, -9.8],
     pencil: [4.5, 2.5],
@@ -61,44 +63,66 @@
   }
 
   function camera(E) {
-    // Distances, checked against E.fitDist (portrait 1080x1920: fitDist(w) = w * 3.239):
-    // - close-up d = 10.2 = fitDist(3.14): the active Polaroid (3.14 wide incl. border) fills the safe width.
-    // - punch-in d = 9.4 (B1/B2/B4) and 9.2 (B6): Polaroid fills the full frame width edge to edge.
-    // - mid-pan d = 13.5, wide start d = 17 (empty board at t = 0).
-    // - recap d = 33, target z = 0.97: the board span z -9.97..11.95 (21.9 units) needs
-    //   2 * 33 * tan(17.5 deg) / sin(62 deg) = 23.6 units of z in frame, so all 5 Polaroids + cards fit
-    //   with ~0.8 margin; visible width 11.7 covers the 11-wide board.
-    // - final medium d = 12 on Polaroid 1: Polaroid fills ~70% of the frame width, its card + Polaroid 2
-    //   peeking below, readable after the fast 41.2-43.0 travel (blur window below smears it).
-    // Pair centres (Polaroid + its card) sit 0.95 below each Polaroid z; the recap centre is z = 0.97.
-    // Recap is only 1.0 s and the final push-in 0.8 s: if stills show the recap reads rushed, DUR
-    // extends to 44.0 as a one-number change (storyboard REVISI 2 note).
+    // Distances, checked against E.fitDist (portrait 1080x1920: fitDist(w) = w * 3.239).
+    // BATCH-1 FIX (2026-12-03): the old keys targeted x = 0 while every item sits at x = -1.4,
+    // and the old close-up d = 10.2 could not fit the 4.2-wide card (visible width 3.62, safe 3.15).
+    // Result: every Polaroid + card was cut at the left edge in stills 01-06. All targets are now
+    // x = -1.4 (the item column centre) and all distances are re-derived from fitDist:
+    // - close-up d = 14.5: Polaroid (3.14) + card (4.2) both fit the safe width with ~0.3 margin.
+    // - punch-in d = 14.0 (all beats): Polaroid fills ~64% of the frame width. The 4.2-wide card is
+    //   the binding constraint, not the Polaroid: at d = 13.0 its edge was cut by ~20 px at every
+    //   punch-in, and at 13.5 it still sat 1 px from the frame (the card sits 1.6 below the target,
+    //   so perspective magnifies it past the frame). At 14.0 every card stays inside the frame with
+    //   22+ px margin and its label inside safe. The punch-in is a gentle push (14.5 to 14.0),
+    //   which suits the slow narration.
+    // - mid-pan d = 15.5, wide start d = 17 (empty board at t = 0).
+    // - recap d = 36, target z = 3.18: the item span z -10.03..12.35 (22.4 units, tape to card 6).
+    //   The frame's z-coverage is asymmetric (camera looks down at 62 deg: the top ray reaches far
+    //   -z, the bottom ray lands close +z), so the target sits ~2.0 below the span midpoint 1.16 to
+    //   centre the board; at d = 36 the safe band covers z -9.53..13.01, so every label and caption
+    //   is inside safe and only the tape tip sits in the outer band. Batch-1: d = 33, z = 1.16 cut
+    //   card 5 by 90 px and card 6 by 133 px at the bottom of the recap still.
+    //   Visible width 12.8 covers the item column (x -3.5..1.92 incl. chip).
+    // - final d = 19.5 on Polaroid 1, same target as t = 0 (loop point): Polaroid + card + chip all in
+    //   frame, photo at 45% width vs 52% at t = 0 (same centre, 7% scale step on the loop).
+    //   Batch-1 follow-up: d = 19 put the chip's text right at the safe limit (1012 vs 1010); 19.5
+    //   gives the chip text ~11 px of safe margin.
+    // Pair centres (Polaroid + its card) sit 0.95 below each Polaroid z; the recap target is z = 3.18
+    // (item-span midpoint 1.16, shifted +2.0 for the perspective asymmetry, see above).
+    // Recap starts at 40.0 (not 41.2): 1.2 s zoom-out, 0.8 s hold, 1.0 s final push-in. DUR stays 43.0.
+    // NO motion blur in the closing (40.0-43.0): the global blur in index.html ends at 40.0 and the
+    // old [41.2, 43.0, 3] window is removed, because 3-sample blur triple-ghosted the chip on the
+    // 0.8 s push-in in still 08. The closing renders as sharp single frames.
     const S = [
       // Beat 1: wide empty board -> push-in to Polaroid 1, punch-in at the keyword ~3.9
-      [0.0, 0, 0.1, -7.65, 17, 62, 0], [0.6, 0, 0.1, -7.65, 13.5, 62, 0], [3.0, 0, 0.1, -7.65, 10.2, 62, 0],
-      [3.9, 0, 0.1, -7.65, 9.4, 62, 0], [5.5, 0, 0.1, -7.65, 10.2, 62, 0],
+      [0.0, -1.4, 0.1, -7.65, 17, 62, 0], [0.6, -1.4, 0.1, -7.65, 15.5, 62, 0], [3.0, -1.4, 0.1, -7.65, 14.5, 62, 0],
+      [3.9, -1.4, 0.1, -7.65, 14.0, 62, 0], [5.5, -1.4, 0.1, -7.65, 14.5, 62, 0],
       // Beat 2: pan down to Polaroid 2, punch-in at "bersamamu" ~11.1
-      [6.8, 0, 0.1, -3.35, 11.5, 62, 0], [9.0, 0, 0.1, -3.35, 10.2, 62, 0],
-      [11.1, 0, 0.1, -3.35, 9.4, 62, 0], [12.5, 0, 0.1, -3.35, 10.2, 62, 0],
+      [6.8, -1.4, 0.1, -3.35, 15.5, 62, 0], [9.0, -1.4, 0.1, -3.35, 14.5, 62, 0],
+      [11.1, -1.4, 0.1, -3.35, 14.0, 62, 0], [12.5, -1.4, 0.1, -3.35, 14.5, 62, 0],
       // Beat 3: pan down to Polaroid 3; slow drift in toward Barujari 15.5-17.0, ease back by 19.6
-      [14.3, 0, 0.1, 0.95, 11.5, 62, 0], [15.5, 0, 0.1, 0.95, 10.2, 62, 0],
-      [17.0, 0, 0.1, 0.95, 9.6, 62, 0], [19.6, 0, 0.1, 0.95, 10.2, 62, 0],
+      [14.3, -1.4, 0.1, 0.95, 15.5, 62, 0], [15.5, -1.4, 0.1, 0.95, 14.5, 62, 0],
+      [17.0, -1.4, 0.1, 0.95, 14.0, 62, 0], [19.6, -1.4, 0.1, 0.95, 14.5, 62, 0],
       // Beat 4: pan down to Polaroid 4 (cool and still), punch-in at "sendiri" ~22.9
-      [21.6, 0, 0.1, 5.25, 11.5, 62, 0], [22.2, 0, 0.1, 5.25, 10.2, 62, 0],
-      [22.9, 0, 0.1, 5.25, 9.4, 62, 0], [23.8, 0, 0.1, 5.25, 10.2, 62, 0],
+      [21.6, -1.4, 0.1, 5.25, 15.5, 62, 0], [22.2, -1.4, 0.1, 5.25, 14.5, 62, 0],
+      [22.9, -1.4, 0.1, 5.25, 14.0, 62, 0], [23.8, -1.4, 0.1, 5.25, 14.5, 62, 0],
       // Beat 5: pan down to Polaroid 5; slow drift along the ravine 27.3-31.1 (through the 0.84 s pause)
-      [25.2, 0, 0.1, 9.55, 11.5, 62, 0], [27.3, 0, 0.1, 9.55, 10.2, 62, 0],
-      [29.5, 0, 0.1, 9.55, 9.8, 62, 0], [31.1, 0, 0.1, 9.55, 9.4, 62, 0],
-      // Beat 6: hold on Polaroid 5, ease back, punch-in ~36.0 mid-sentence, settle, recap pull
-      [34.0, 0, 0.1, 9.55, 10.2, 62, 0], [36.0, 0, 0.1, 9.55, 9.2, 62, 0],
-      [38.0, 0, 0.1, 9.55, 9.8, 62, 0], [41.2, 0, 0.1, 9.55, 12.0, 62, 0],
-      // Recap zoom-out 41.2-42.2, then final push-in 42.2-43.0 back to Polaroid 1 (medium shot)
-      [42.2, 0, 0.1, 0.97, 33, 62, 0], [43.0, 0, 0.1, -7.65, 12, 62, 0],
+      [25.2, -1.4, 0.1, 9.55, 15.5, 62, 0], [27.3, -1.4, 0.1, 9.55, 14.5, 62, 0],
+      [29.5, -1.4, 0.1, 9.55, 14.0, 62, 0], [31.1, -1.4, 0.1, 9.55, 14.0, 62, 0],
+      // Beat 6: hold on Polaroid 5, ease back, punch-in ~36.0 mid-sentence, settle, recap pull from 40.0
+      // (36.0 is d = 14.0, not 13.5: at 13.5 the two stacked cards filled the frame edge to edge,
+      // card 5's right edge 1 px from the frame; 14.0 keeps both cards inside with margin.)
+      [34.0, -1.4, 0.1, 9.55, 15.0, 62, 0], [36.0, -1.4, 0.1, 9.55, 14.0, 62, 0],
+      [38.0, -1.4, 0.1, 9.55, 14.0, 62, 0], [40.0, -1.4, 0.1, 9.55, 14.5, 62, 0],
+      // Recap zoom-out 40.0-41.2, hold 41.2-42.0, final push-in 42.0-43.0 back to Polaroid 1 (d = 19.5, same target as t = 0)
+      [41.2, -1.4, 0.1, 3.18, 36, 62, 0], [42.0, -1.4, 0.1, 3.18, 36, 62, 0], [43.0, -1.4, 0.1, -7.65, 19.5, 62, 0],
     ];
     const keys = S.map(([t, x, y, z, d, el, az]) => [t, shot(x, y, z, d, el, az)[0], shot(x, y, z, d, el, az)[1]]);
     // Motion blur: 3 samples ONLY (gunungapi lesson: 16 samples stalled the runner twice).
-    // The 41.2-43.0 window smears the fast recap-to-Polaroid-1 travel.
-    const blur = [[41.2, 43.0, 3, 1 / 60]];
+    // No blur window in the closing: the recap + final push-in (40.0-43.0) render sharp (batch-1:
+    // 3-sample blur triple-ghosted the RINJANI chip on the 0.8 s push-in). The global blur in
+    // index.html ends at 40.0.
+    const blur = [];
     return { keys, overrides: [], blur };
   }
 

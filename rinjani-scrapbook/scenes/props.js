@@ -114,7 +114,7 @@ window.PROPS = function (E, S, STORY) {
   Pr.underline = [];
   CARDS.forEach((cd, i) => {
     const sc = make.scrapCard(cd.label, cd.main, cd.kw);
-    const lift = i === 5 ? 0.05 : 0.014;   // card 6 stacks on top of card 5, so it floats higher
+    const lift = i === 5 ? 0.08 : 0.014;   // card 6 stacks on top of card 5, so it floats higher; batch-1: 0.05 left the extruded backs interpenetrating card 5 by 0.004, 0.08 separates the slabs cleanly (card 6 bottom 0.14 > card 5 top 0.114)
     const it = item('card' + (i + 1), sc.g, at.card[i][0], at.card[i][1], at.cardRot[i], { w: sc.w, h: sc.h, pins: [], lift });
     const ul = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.07), new THREE.MeshBasicMaterial({ color: C(pal.PINK), transparent: true, depthWrite: false }));
     ul.position.set(0, 0, 0.06); ul.renderOrder = 4; ul.visible = false; it.inner.add(ul);
@@ -144,7 +144,7 @@ window.PROPS = function (E, S, STORY) {
   // ================================================================ "RINJANI" chip end card (42.2-43.0)
   {
     const tag = make.tag('RINJANI', { hU: 0.3, dot: null, bg: pal.TEAL, color: '#FBF8F1' });
-    const h = flat(1.1, -7.65, 0.24); h.f.add(tag.g); add(h.g);
+    const h = flat(0.85, -7.65, 0.24); h.f.add(tag.g); add(h.g);   // batch-1: x = 1.1 put the chip at the right frame edge once the camera recentered on the column (x = -1.4); x = 0.85 keeps it fully in frame at the final key (d = 19) while staying clear of Polaroid 1's caption (right edge x = -0.1)
     Pr.chip = { g: h.g, show(u) { h.g.visible = u > 0; if (!h.g.visible) return; const k = eOut(cl(u), 3); h.f.scale.setScalar(Math.max(1e-3, k)); setOp(h.g, cl(u * 1.5)); } };
   }
 
