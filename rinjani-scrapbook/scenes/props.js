@@ -123,6 +123,53 @@ window.PROPS = function (E, S, STORY) {
     Pr.item['card' + (i + 1)] = it;
   });
 
+  // ================================================================ FIX ROUND 4 (2026-12-04): RECAP BOARD, a separate static scene.
+  // Diagnostic run #4 proved the failure spans the whole 40.0-42.2 window regardless of camera
+  // distance (41.0 at d~35 and 42.0 at d~29 both empty), so the fix changes the MECHANISM, not the
+  // camera: a second, independent set of the 5 Polaroids + 6 cards, built from the same verified
+  // assets, that is NEVER in RESET and NEVER touched by reset() or the babak show() calls (exactly
+  // like the clip + pencil, which provably render inside the window). The duplicates sit 0.015
+  // above their originals (about 1 px at the recap framing, invisible) so they render on top with
+  // no z-fighting, and their photos are fully developed at build. Visibility is driven by the
+  // GSAP root timeline (the runtime's canonical seek path, outside frame()), NOT by the per-frame
+  // E.on reset/show dance that the three failed fix rounds kept re-tuning: the recap shows
+  // 40.0-42.2 and is hidden everywhere else. No E.on backup on purpose: a per-frame visibility
+  // write inside the window is exactly the mechanism under suspicion, so it must not be allowed
+  // to overwrite the timeline's value. The closing chip (42.2-43.0) is NOT duplicated; it already
+  // renders correctly (batch-3 still 08, 7.5).
+  const RECAP_A = STORY.T.recap, RECAP_B = STORY.T.chip, RECAP_LIFT = 0.015;   // 40.0-42.2: the recap window (spot window)
+  const recap = new THREE.Group(); scene.add(recap);
+  const recapItem = (obj, x, z, rot, o = {}) => {
+    const h = flat(x, z, o.lift || 0.014); h.f.add(obj); h.f.rotation.z = rot; recap.add(h.g);
+    const sh = make.softShadow((o.w || 1) * 1.15, (o.h || 1) * 1.15, 0.32); sh.position.set(0.06, -0.08, -0.008); h.f.add(sh);
+    return { g: h.g, inner: h.f };
+  };
+  PHOTOS.forEach((ph, i) => {
+    const pol = polaroid(i);
+    pol.photoMat.opacity = 1; pol.fogMat.opacity = 0;   // fully developed at build: the recap shows the finished board
+    recapItem(pol.g, at.pol[i][0], at.pol[i][1], at.polRot[i], { w: pol.W, h: pol.H, lift: 0.03 + RECAP_LIFT });
+  });
+  CARDS.forEach((cd, i) => {
+    const sc = make.scrapCard(cd.label, cd.main, cd.kw);
+    const lift = (i === 5 ? 0.08 : 0.014) + RECAP_LIFT;
+    const it = recapItem(sc.g, at.card[i][0], at.card[i][1], at.cardRot[i], { w: sc.w, h: sc.h, lift });
+    const ul = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.07), new THREE.MeshBasicMaterial({ color: C(pal.PINK), transparent: true, depthWrite: false }));
+    ul.position.set(0, 0, 0.06); ul.renderOrder = 4; it.inner.add(ul);
+    const setUl = () => { const k = sc.kw; ul.visible = !!k; if (!k) return;
+      ul.scale.x = Math.max(1e-3, k.w); ul.position.set(k.cx, k.y, 0.06); ul.material.opacity = 1; };
+    setUl(); S.onFonts(setUl);   // kw is recomputed when fonts load; re-apply the fully-drawn underline then
+  });
+  recap.visible = false;
+  // Re-show window on the GSAP root timeline (window.__timelines.main, the object the HyperFrames
+  // runtime seeks with totalTime). Zero-duration sets: a forward seek past 40.0 shows the recap, a
+  // forward seek past 42.2 hides it again, a backward seek reverts to the recorded start value.
+  const rootTl = window.__timelines && window.__timelines.main;
+  if (rootTl && typeof rootTl.set === 'function') {
+    rootTl.set(recap, { visible: true }, RECAP_A);
+    rootTl.set(recap, { visible: false }, RECAP_B);
+  }
+  Pr.recap = recap;
+
   // ================================================================ teal paper clip + teal pencil (static board anchors)
   {
     const clipMat = mat.plastic(pal.TEAL);
