@@ -1,0 +1,838 @@
+{
+ "language": "id",
+ "language_probability": 1,
+ "duration": 68.56,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 5.88,
+   "text": "Emas tergeletak di tengah jalan selama tiga tahun, tidak ada satu orang pun yang berani menyentuhnya.",
+   "words": [
+    {
+     "w": " Emas",
+     "start": 0.0,
+     "end": 0.5
+    },
+    {
+     "w": " tergeletak",
+     "start": 0.5,
+     "end": 1.32
+    },
+    {
+     "w": " di",
+     "start": 1.32,
+     "end": 1.5
+    },
+    {
+     "w": " tengah",
+     "start": 1.5,
+     "end": 1.76
+    },
+    {
+     "w": " jalan",
+     "start": 1.76,
+     "end": 2.12
+    },
+    {
+     "w": " selama",
+     "start": 2.12,
+     "end": 2.58
+    },
+    {
+     "w": " tiga",
+     "start": 2.58,
+     "end": 2.8
+    },
+    {
+     "w": " tahun,",
+     "start": 2.8,
+     "end": 3.14
+    },
+    {
+     "w": " tidak",
+     "start": 3.74,
+     "end": 4.06
+    },
+    {
+     "w": " ada",
+     "start": 4.06,
+     "end": 4.24
+    },
+    {
+     "w": " satu",
+     "start": 4.24,
+     "end": 4.44
+    },
+    {
+     "w": " orang",
+     "start": 4.44,
+     "end": 4.62
+    },
+    {
+     "w": " pun",
+     "start": 4.62,
+     "end": 4.86
+    },
+    {
+     "w": " yang",
+     "start": 4.86,
+     "end": 5.02
+    },
+    {
+     "w": " berani",
+     "start": 5.02,
+     "end": 5.28
+    },
+    {
+     "w": " menyentuhnya.",
+     "start": 5.28,
+     "end": 5.88
+    }
+   ]
+  },
+  {
+   "start": 6.6,
+   "end": 15.2,
+   "text": "Ini bukan dongeng. Tahun 674 di kerajaan Kalingga, Jawa Tengah, ratu shima bikin hukum paling keras sejawa.",
+   "words": [
+    {
+     "w": " Ini",
+     "start": 6.6,
+     "end": 6.82
+    },
+    {
+     "w": " bukan",
+     "start": 6.82,
+     "end": 7.04
+    },
+    {
+     "w": " dongeng.",
+     "start": 7.04,
+     "end": 7.44
+    },
+    {
+     "w": " Tahun",
+     "start": 8.06,
+     "end": 8.56
+    },
+    {
+     "w": " 674",
+     "start": 8.56,
+     "end": 10.06
+    },
+    {
+     "w": " di",
+     "start": 10.06,
+     "end": 10.56
+    },
+    {
+     "w": " kerajaan",
+     "start": 10.56,
+     "end": 11.06
+    },
+    {
+     "w": " Kalingga,",
+     "start": 11.06,
+     "end": 11.68
+    },
+    {
+     "w": " Jawa",
+     "start": 11.98,
+     "end": 12.06
+    },
+    {
+     "w": " Tengah,",
+     "start": 12.06,
+     "end": 12.64
+    },
+    {
+     "w": " ratu",
+     "start": 12.88,
+     "end": 13.16
+    },
+    {
+     "w": " shima",
+     "start": 13.16,
+     "end": 13.44
+    },
+    {
+     "w": " bikin",
+     "start": 13.44,
+     "end": 13.76
+    },
+    {
+     "w": " hukum",
+     "start": 13.76,
+     "end": 14.12
+    },
+    {
+     "w": " paling",
+     "start": 14.12,
+     "end": 14.42
+    },
+    {
+     "w": " keras",
+     "start": 14.42,
+     "end": 14.7
+    },
+    {
+     "w": " sejawa.",
+     "start": 14.7,
+     "end": 15.2
+    }
+   ]
+  },
+  {
+   "start": 15.72,
+   "end": 17.78,
+   "text": "Ketahuan mencuri, tangan dipotong.",
+   "words": [
+    {
+     "w": " Ketahuan",
+     "start": 15.72,
+     "end": 16.26
+    },
+    {
+     "w": " mencuri,",
+     "start": 16.26,
+     "end": 16.7
+    },
+    {
+     "w": " tangan",
+     "start": 17.14,
+     "end": 17.36
+    },
+    {
+     "w": " dipotong.",
+     "start": 17.36,
+     "end": 17.78
+    }
+   ]
+  },
+  {
+   "start": 18.34,
+   "end": 22.0,
+   "text": "Seorang raja Arab dengar kabar itu dan dia tidak percaya.",
+   "words": [
+    {
+     "w": " Seorang",
+     "start": 18.34,
+     "end": 18.7
+    },
+    {
+     "w": " raja",
+     "start": 18.7,
+     "end": 19.0
+    },
+    {
+     "w": " Arab",
+     "start": 19.0,
+     "end": 19.32
+    },
+    {
+     "w": " dengar",
+     "start": 19.32,
+     "end": 19.72
+    },
+    {
+     "w": " kabar",
+     "start": 19.72,
+     "end": 20.08
+    },
+    {
+     "w": " itu",
+     "start": 20.08,
+     "end": 20.36
+    },
+    {
+     "w": " dan",
+     "start": 20.36,
+     "end": 20.74
+    },
+    {
+     "w": " dia",
+     "start": 20.74,
+     "end": 21.3
+    },
+    {
+     "w": " tidak",
+     "start": 21.3,
+     "end": 21.56
+    },
+    {
+     "w": " percaya.",
+     "start": 21.56,
+     "end": 22.0
+    }
+   ]
+  },
+  {
+   "start": 22.5,
+   "end": 27.34,
+   "text": "Jadi, dia taruh sekantong emas di persimpangan jalan, persis di depan mata semua orang.",
+   "words": [
+    {
+     "w": " Jadi,",
+     "start": 22.5,
+     "end": 22.8
+    },
+    {
+     "w": " dia",
+     "start": 23.02,
+     "end": 23.16
+    },
+    {
+     "w": " taruh",
+     "start": 23.16,
+     "end": 23.54
+    },
+    {
+     "w": " sekantong",
+     "start": 23.54,
+     "end": 23.92
+    },
+    {
+     "w": " emas",
+     "start": 23.92,
+     "end": 24.2
+    },
+    {
+     "w": " di",
+     "start": 24.2,
+     "end": 24.38
+    },
+    {
+     "w": " persimpangan",
+     "start": 24.38,
+     "end": 24.86
+    },
+    {
+     "w": " jalan,",
+     "start": 24.86,
+     "end": 25.38
+    },
+    {
+     "w": " persis",
+     "start": 25.6,
+     "end": 26.16
+    },
+    {
+     "w": " di",
+     "start": 26.16,
+     "end": 26.4
+    },
+    {
+     "w": " depan",
+     "start": 26.4,
+     "end": 26.62
+    },
+    {
+     "w": " mata",
+     "start": 26.62,
+     "end": 26.82
+    },
+    {
+     "w": " semua",
+     "start": 26.82,
+     "end": 27.04
+    },
+    {
+     "w": " orang.",
+     "start": 27.04,
+     "end": 27.34
+    }
+   ]
+  },
+  {
+   "start": 27.34,
+   "end": 35.5,
+   "text": "Berbulan-bulan lewat, setahun lewat, tiga tahun lewat, kantong itu tetap di sana, tidak bergeser sejengkal pun.",
+   "words": [
+    {
+     "w": " Berbulan",
+     "start": 27.34,
+     "end": 28.46
+    },
+    {
+     "w": "-bulan",
+     "start": 28.46,
+     "end": 28.74
+    },
+    {
+     "w": " lewat,",
+     "start": 28.74,
+     "end": 29.1
+    },
+    {
+     "w": " setahun",
+     "start": 29.56,
+     "end": 30.02
+    },
+    {
+     "w": " lewat,",
+     "start": 30.02,
+     "end": 30.44
+    },
+    {
+     "w": " tiga",
+     "start": 30.86,
+     "end": 31.24
+    },
+    {
+     "w": " tahun",
+     "start": 31.24,
+     "end": 31.6
+    },
+    {
+     "w": " lewat,",
+     "start": 31.6,
+     "end": 32.08
+    },
+    {
+     "w": " kantong",
+     "start": 32.5,
+     "end": 32.74
+    },
+    {
+     "w": " itu",
+     "start": 32.74,
+     "end": 32.9
+    },
+    {
+     "w": " tetap",
+     "start": 32.9,
+     "end": 33.16
+    },
+    {
+     "w": " di",
+     "start": 33.16,
+     "end": 33.26
+    },
+    {
+     "w": " sana,",
+     "start": 33.26,
+     "end": 33.48
+    },
+    {
+     "w": " tidak",
+     "start": 33.88,
+     "end": 34.2
+    },
+    {
+     "w": " bergeser",
+     "start": 34.2,
+     "end": 34.76
+    },
+    {
+     "w": " sejengkal",
+     "start": 34.76,
+     "end": 35.26
+    },
+    {
+     "w": " pun.",
+     "start": 35.26,
+     "end": 35.5
+    }
+   ]
+  },
+  {
+   "start": 36.04,
+   "end": 39.54,
+   "text": "Sampai suatu hari yang menyentuhnya justru putrama kota.",
+   "words": [
+    {
+     "w": " Sampai",
+     "start": 36.04,
+     "end": 36.46
+    },
+    {
+     "w": " suatu",
+     "start": 36.46,
+     "end": 36.64
+    },
+    {
+     "w": " hari",
+     "start": 36.64,
+     "end": 37.0
+    },
+    {
+     "w": " yang",
+     "start": 37.0,
+     "end": 37.5
+    },
+    {
+     "w": " menyentuhnya",
+     "start": 37.5,
+     "end": 38.1
+    },
+    {
+     "w": " justru",
+     "start": 38.1,
+     "end": 38.58
+    },
+    {
+     "w": " putrama",
+     "start": 38.58,
+     "end": 39.06
+    },
+    {
+     "w": " kota.",
+     "start": 39.06,
+     "end": 39.54
+    }
+   ]
+  },
+  {
+   "start": 40.14,
+   "end": 44.32,
+   "text": "Anak kandung sang ratu sendiri, kakinya tidak sengaja menginjak kantong itu.",
+   "words": [
+    {
+     "w": " Anak",
+     "start": 40.14,
+     "end": 40.52
+    },
+    {
+     "w": " kandung",
+     "start": 40.52,
+     "end": 40.88
+    },
+    {
+     "w": " sang",
+     "start": 40.88,
+     "end": 41.06
+    },
+    {
+     "w": " ratu",
+     "start": 41.06,
+     "end": 41.38
+    },
+    {
+     "w": " sendiri,",
+     "start": 41.38,
+     "end": 41.64
+    },
+    {
+     "w": " kakinya",
+     "start": 42.42,
+     "end": 42.78
+    },
+    {
+     "w": " tidak",
+     "start": 42.78,
+     "end": 42.98
+    },
+    {
+     "w": " sengaja",
+     "start": 42.98,
+     "end": 43.32
+    },
+    {
+     "w": " menginjak",
+     "start": 43.32,
+     "end": 43.74
+    },
+    {
+     "w": " kantong",
+     "start": 43.74,
+     "end": 44.08
+    },
+    {
+     "w": " itu.",
+     "start": 44.08,
+     "end": 44.32
+    }
+   ]
+  },
+  {
+   "start": 44.86,
+   "end": 51.08,
+   "text": "Ratu shima tidak ragu, anak sendiri tetap dihukumati, seluruh menteri berlutut memohon.",
+   "words": [
+    {
+     "w": " Ratu",
+     "start": 44.86,
+     "end": 45.26
+    },
+    {
+     "w": " shima",
+     "start": 45.26,
+     "end": 45.56
+    },
+    {
+     "w": " tidak",
+     "start": 45.56,
+     "end": 46.02
+    },
+    {
+     "w": " ragu,",
+     "start": 46.02,
+     "end": 46.48
+    },
+    {
+     "w": " anak",
+     "start": 46.96,
+     "end": 47.2
+    },
+    {
+     "w": " sendiri",
+     "start": 47.2,
+     "end": 47.58
+    },
+    {
+     "w": " tetap",
+     "start": 47.58,
+     "end": 48.12
+    },
+    {
+     "w": " dihukumati,",
+     "start": 48.12,
+     "end": 48.72
+    },
+    {
+     "w": " seluruh",
+     "start": 49.32,
+     "end": 49.9
+    },
+    {
+     "w": " menteri",
+     "start": 49.9,
+     "end": 50.22
+    },
+    {
+     "w": " berlutut",
+     "start": 50.22,
+     "end": 50.62
+    },
+    {
+     "w": " memohon.",
+     "start": 50.62,
+     "end": 51.08
+    }
+   ]
+  },
+  {
+   "start": 51.08,
+   "end": 57.22,
+   "text": "Akhirnya hukuman itu diringankan, bukan dibebaskan, kakinya yang menyentuh emas itu dipotong.",
+   "words": [
+    {
+     "w": " Akhirnya",
+     "start": 51.08,
+     "end": 52.12
+    },
+    {
+     "w": " hukuman",
+     "start": 52.12,
+     "end": 52.62
+    },
+    {
+     "w": " itu",
+     "start": 52.62,
+     "end": 52.84
+    },
+    {
+     "w": " diringankan,",
+     "start": 52.84,
+     "end": 53.48
+    },
+    {
+     "w": " bukan",
+     "start": 53.82,
+     "end": 54.2
+    },
+    {
+     "w": " dibebaskan,",
+     "start": 54.2,
+     "end": 54.94
+    },
+    {
+     "w": " kakinya",
+     "start": 55.26,
+     "end": 55.78
+    },
+    {
+     "w": " yang",
+     "start": 55.78,
+     "end": 55.94
+    },
+    {
+     "w": " menyentuh",
+     "start": 55.94,
+     "end": 56.3
+    },
+    {
+     "w": " emas",
+     "start": 56.3,
+     "end": 56.5
+    },
+    {
+     "w": " itu",
+     "start": 56.5,
+     "end": 56.68
+    },
+    {
+     "w": " dipotong.",
+     "start": 56.68,
+     "end": 57.22
+    }
+   ]
+  },
+  {
+   "start": 57.54,
+   "end": 60.96,
+   "text": "Jadi kalau kamu lewat jalan itu hari ini, tanya dirimu sendiri.",
+   "words": [
+    {
+     "w": " Jadi",
+     "start": 57.54,
+     "end": 57.94
+    },
+    {
+     "w": " kalau",
+     "start": 57.94,
+     "end": 58.16
+    },
+    {
+     "w": " kamu",
+     "start": 58.16,
+     "end": 58.48
+    },
+    {
+     "w": " lewat",
+     "start": 58.48,
+     "end": 58.78
+    },
+    {
+     "w": " jalan",
+     "start": 58.78,
+     "end": 59.06
+    },
+    {
+     "w": " itu",
+     "start": 59.06,
+     "end": 59.26
+    },
+    {
+     "w": " hari",
+     "start": 59.26,
+     "end": 59.48
+    },
+    {
+     "w": " ini,",
+     "start": 59.48,
+     "end": 59.78
+    },
+    {
+     "w": " tanya",
+     "start": 60.08,
+     "end": 60.38
+    },
+    {
+     "w": " dirimu",
+     "start": 60.38,
+     "end": 60.76
+    },
+    {
+     "w": " sendiri.",
+     "start": 60.76,
+     "end": 60.96
+    }
+   ]
+  },
+  {
+   "start": 61.62,
+   "end": 64.06,
+   "text": "Beranika kamu menyentuh emas yang bukan milikmu?",
+   "words": [
+    {
+     "w": " Beranika",
+     "start": 61.62,
+     "end": 62.06
+    },
+    {
+     "w": " kamu",
+     "start": 62.06,
+     "end": 62.34
+    },
+    {
+     "w": " menyentuh",
+     "start": 62.34,
+     "end": 62.72
+    },
+    {
+     "w": " emas",
+     "start": 62.72,
+     "end": 63.08
+    },
+    {
+     "w": " yang",
+     "start": 63.08,
+     "end": 63.26
+    },
+    {
+     "w": " bukan",
+     "start": 63.26,
+     "end": 63.54
+    },
+    {
+     "w": " milikmu?",
+     "start": 63.54,
+     "end": 64.06
+    }
+   ]
+  },
+  {
+   "start": 64.54,
+   "end": 68.48,
+   "text": "Ratu shima sudah menjawabnya, lebih dari 1300 tahun lalu.",
+   "words": [
+    {
+     "w": " Ratu",
+     "start": 64.54,
+     "end": 64.96
+    },
+    {
+     "w": " shima",
+     "start": 64.96,
+     "end": 65.18
+    },
+    {
+     "w": " sudah",
+     "start": 65.18,
+     "end": 65.42
+    },
+    {
+     "w": " menjawabnya,",
+     "start": 65.42,
+     "end": 66.04
+    },
+    {
+     "w": " lebih",
+     "start": 66.4,
+     "end": 66.68
+    },
+    {
+     "w": " dari",
+     "start": 66.68,
+     "end": 66.92
+    },
+    {
+     "w": " 1300",
+     "start": 66.92,
+     "end": 67.48
+    },
+    {
+     "w": " tahun",
+     "start": 67.48,
+     "end": 68.18
+    },
+    {
+     "w": " lalu.",
+     "start": 68.18,
+     "end": 68.48
+    }
+   ]
+  }
+ ]
+}
