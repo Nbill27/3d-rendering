@@ -90,7 +90,6 @@ jobs:
 
   render:
     name: render chunk ${{ matrix.chunk }}
-    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
