@@ -1,0 +1,1451 @@
+{
+ "duration": 106.1,
+ "language": "id",
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 2.9,
+   "text": "Monggol datang ke Jawa untuk menghukum kerajaan Singhosari.",
+   "words": [
+    {
+     "w": " Monggol",
+     "s": 0.0,
+     "e": 0.42
+    },
+    {
+     "w": " datang",
+     "s": 0.42,
+     "e": 0.72
+    },
+    {
+     "w": " ke",
+     "s": 0.72,
+     "e": 0.84
+    },
+    {
+     "w": " Jawa",
+     "s": 0.84,
+     "e": 1.1
+    },
+    {
+     "w": " untuk",
+     "s": 1.1,
+     "e": 1.36
+    },
+    {
+     "w": " menghukum",
+     "s": 1.36,
+     "e": 1.84
+    },
+    {
+     "w": " kerajaan",
+     "s": 1.84,
+     "e": 2.36
+    },
+    {
+     "w": " Singhosari.",
+     "s": 2.36,
+     "e": 2.9
+    }
+   ]
+  },
+  {
+   "start": 3.46,
+   "end": 4.76,
+   "text": "Tapi saat pasukan itu tiba,",
+   "words": [
+    {
+     "w": " Tapi",
+     "s": 3.46,
+     "e": 3.8
+    },
+    {
+     "w": " saat",
+     "s": 3.8,
+     "e": 3.98
+    },
+    {
+     "w": " pasukan",
+     "s": 3.98,
+     "e": 4.28
+    },
+    {
+     "w": " itu",
+     "s": 4.28,
+     "e": 4.46
+    },
+    {
+     "w": " tiba,",
+     "s": 4.46,
+     "e": 4.76
+    }
+   ]
+  },
+  {
+   "start": 5.3,
+   "end": 6.22,
+   "text": "rajanya sudah tewas,",
+   "words": [
+    {
+     "w": " rajanya",
+     "s": 5.3,
+     "e": 5.62
+    },
+    {
+     "w": " sudah",
+     "s": 5.62,
+     "e": 5.82
+    },
+    {
+     "w": " tewas,",
+     "s": 5.82,
+     "e": 6.22
+    }
+   ]
+  },
+  {
+   "start": 6.56,
+   "end": 7.88,
+   "text": "dan yang membunuhnya",
+   "words": [
+    {
+     "w": " dan",
+     "s": 6.56,
+     "e": 7.16
+    },
+    {
+     "w": " yang",
+     "s": 7.16,
+     "e": 7.36
+    },
+    {
+     "w": " membunuhnya",
+     "s": 7.36,
+     "e": 7.88
+    }
+   ]
+  },
+  {
+   "start": 8.6,
+   "end": 9.7,
+   "text": "bukan bangsa Monggol.",
+   "words": [
+    {
+     "w": " bukan",
+     "s": 8.52,
+     "e": 8.88
+    },
+    {
+     "w": " bangsa",
+     "s": 8.88,
+     "e": 9.3
+    },
+    {
+     "w": " Monggol.",
+     "s": 9.3,
+     "e": 9.7
+    }
+   ]
+  },
+  {
+   "start": 11.08,
+   "end": 12.2,
+   "text": "Pada akhir abad ke-13,",
+   "words": [
+    {
+     "w": " Pada",
+     "s": 11.08,
+     "e": 11.26
+    },
+    {
+     "w": " akhir",
+     "s": 11.26,
+     "e": 11.54
+    },
+    {
+     "w": " abad",
+     "s": 11.54,
+     "e": 11.76
+    },
+    {
+     "w": " ke",
+     "s": 11.76,
+     "e": 11.88
+    },
+    {
+     "w": "-13,",
+     "s": 11.88,
+     "e": 12.2
+    }
+   ]
+  },
+  {
+   "start": 12.72,
+   "end": 14.84,
+   "text": "Raja Kerta Negara memimpin kerajaan Singhosari.",
+   "words": [
+    {
+     "w": " Raja",
+     "s": 12.72,
+     "e": 12.9
+    },
+    {
+     "w": " Kerta",
+     "s": 12.9,
+     "e": 13.08
+    },
+    {
+     "w": " Negara",
+     "s": 13.08,
+     "e": 13.48
+    },
+    {
+     "w": " memimpin",
+     "s": 13.48,
+     "e": 13.88
+    },
+    {
+     "w": " kerajaan",
+     "s": 13.88,
+     "e": 14.3
+    },
+    {
+     "w": " Singhosari.",
+     "s": 14.3,
+     "e": 14.84
+    }
+   ]
+  },
+  {
+   "start": 15.44,
+   "end": 18.7,
+   "text": "Saat utusan Kubilayakhan datang menuntut pengakuan kekuasan Monggol,",
+   "words": [
+    {
+     "w": " Saat",
+     "s": 15.44,
+     "e": 15.76
+    },
+    {
+     "w": " utusan",
+     "s": 15.76,
+     "e": 16.04
+    },
+    {
+     "w": " Kubilayakhan",
+     "s": 16.04,
+     "e": 16.66
+    },
+    {
+     "w": " datang",
+     "s": 16.66,
+     "e": 17.06
+    },
+    {
+     "w": " menuntut",
+     "s": 17.06,
+     "e": 17.4
+    },
+    {
+     "w": " pengakuan",
+     "s": 17.4,
+     "e": 17.86
+    },
+    {
+     "w": " kekuasan",
+     "s": 17.86,
+     "e": 18.22
+    },
+    {
+     "w": " Monggol,",
+     "s": 18.22,
+     "e": 18.7
+    }
+   ]
+  },
+  {
+   "start": 19.12,
+   "end": 21.12,
+   "text": "Kerta Negara justru memberikan penghinaan berat.",
+   "words": [
+    {
+     "w": " Kerta",
+     "s": 19.12,
+     "e": 19.24
+    },
+    {
+     "w": " Negara",
+     "s": 19.24,
+     "e": 19.58
+    },
+    {
+     "w": " justru",
+     "s": 19.58,
+     "e": 19.84
+    },
+    {
+     "w": " memberikan",
+     "s": 19.84,
+     "e": 20.16
+    },
+    {
+     "w": " penghinaan",
+     "s": 20.16,
+     "e": 20.8
+    },
+    {
+     "w": " berat.",
+     "s": 20.8,
+     "e": 21.12
+    }
+   ]
+  },
+  {
+   "start": 21.78,
+   "end": 23.42,
+   "text": "Bahkan menrocatatan sejarah yuan,",
+   "words": [
+    {
+     "w": " Bahkan",
+     "s": 21.78,
+     "e": 22.14
+    },
+    {
+     "w": " menrocatatan",
+     "s": 22.14,
+     "e": 22.68
+    },
+    {
+     "w": " sejarah",
+     "s": 22.68,
+     "e": 23.12
+    },
+    {
+     "w": " yuan,",
+     "s": 23.12,
+     "e": 23.42
+    }
+   ]
+  },
+  {
+   "start": 24.0,
+   "end": 25.22,
+   "text": "wajah sang utusan dilukai.",
+   "words": [
+    {
+     "w": " wajah",
+     "s": 24.0,
+     "e": 24.2
+    },
+    {
+     "w": " sang",
+     "s": 24.2,
+     "e": 24.38
+    },
+    {
+     "w": " utusan",
+     "s": 24.38,
+     "e": 24.72
+    },
+    {
+     "w": " dilukai.",
+     "s": 24.72,
+     "e": 25.22
+    }
+   ]
+  },
+  {
+   "start": 26.1,
+   "end": 28.24,
+   "text": "Kubilayakhan pun mengirim pasukan menuju Jawa.",
+   "words": [
+    {
+     "w": " Kubilayakhan",
+     "s": 26.1,
+     "e": 26.74
+    },
+    {
+     "w": " pun",
+     "s": 26.74,
+     "e": 26.88
+    },
+    {
+     "w": " mengirim",
+     "s": 26.88,
+     "e": 27.24
+    },
+    {
+     "w": " pasukan",
+     "s": 27.24,
+     "e": 27.64
+    },
+    {
+     "w": " menuju",
+     "s": 27.64,
+     "e": 27.9
+    },
+    {
+     "w": " Jawa.",
+     "s": 27.9,
+     "e": 28.24
+    }
+   ]
+  },
+  {
+   "start": 29.200000000000003,
+   "end": 30.62,
+   "text": "Namun, sebelum pasukan Monggol tiba,",
+   "words": [
+    {
+     "w": " Namun,",
+     "s": 29.12,
+     "e": 29.48
+    },
+    {
+     "w": " sebelum",
+     "s": 29.54,
+     "e": 29.76
+    },
+    {
+     "w": " pasukan",
+     "s": 29.76,
+     "e": 30.0
+    },
+    {
+     "w": " Monggol",
+     "s": 30.0,
+     "e": 30.34
+    },
+    {
+     "w": " tiba,",
+     "s": 30.34,
+     "e": 30.62
+    }
+   ]
+  },
+  {
+   "start": 31.2,
+   "end": 33.42,
+   "text": "acaman lain justru datang dari dalam Jawa.",
+   "words": [
+    {
+     "w": " acaman",
+     "s": 31.2,
+     "e": 31.54
+    },
+    {
+     "w": " lain",
+     "s": 31.54,
+     "e": 31.78
+    },
+    {
+     "w": " justru",
+     "s": 31.78,
+     "e": 32.06
+    },
+    {
+     "w": " datang",
+     "s": 32.06,
+     "e": 32.42
+    },
+    {
+     "w": " dari",
+     "s": 32.42,
+     "e": 32.58
+    },
+    {
+     "w": " dalam",
+     "s": 32.58,
+     "e": 32.94
+    },
+    {
+     "w": " Jawa.",
+     "s": 32.94,
+     "e": 33.42
+    }
+   ]
+  },
+  {
+   "start": 34.18,
+   "end": 35.0,
+   "text": "Jaya Katwang,",
+   "words": [
+    {
+     "w": " Jaya",
+     "s": 34.18,
+     "e": 34.54
+    },
+    {
+     "w": " Katwang,",
+     "s": 34.54,
+     "e": 35.0
+    }
+   ]
+  },
+  {
+   "start": 35.46,
+   "end": 36.94,
+   "text": "penguasa daha atau kediri,",
+   "words": [
+    {
+     "w": " penguasa",
+     "s": 35.46,
+     "e": 35.82
+    },
+    {
+     "w": " daha",
+     "s": 35.82,
+     "e": 36.34
+    },
+    {
+     "w": " atau",
+     "s": 36.34,
+     "e": 36.52
+    },
+    {
+     "w": " kediri,",
+     "s": 36.52,
+     "e": 36.94
+    }
+   ]
+  },
+  {
+   "start": 37.3,
+   "end": 40.76,
+   "text": "melancarkan serangan terhadap Singhosari pada tahun 1292.",
+   "words": [
+    {
+     "w": " melancarkan",
+     "s": 37.3,
+     "e": 37.76
+    },
+    {
+     "w": " serangan",
+     "s": 37.76,
+     "e": 38.24
+    },
+    {
+     "w": " terhadap",
+     "s": 38.24,
+     "e": 38.68
+    },
+    {
+     "w": " Singhosari",
+     "s": 38.68,
+     "e": 39.2
+    },
+    {
+     "w": " pada",
+     "s": 39.2,
+     "e": 39.42
+    },
+    {
+     "w": " tahun",
+     "s": 39.42,
+     "e": 39.64
+    },
+    {
+     "w": " 1292.",
+     "s": 39.64,
+     "e": 40.76
+    }
+   ]
+  },
+  {
+   "start": 41.62,
+   "end": 43.6,
+   "text": "Serangan itu berhasil mengalahkan Kerta Negara",
+   "words": [
+    {
+     "w": " Serangan",
+     "s": 41.62,
+     "e": 42.12
+    },
+    {
+     "w": " itu",
+     "s": 42.12,
+     "e": 42.28
+    },
+    {
+     "w": " berhasil",
+     "s": 42.28,
+     "e": 42.62
+    },
+    {
+     "w": " mengalahkan",
+     "s": 42.62,
+     "e": 43.06
+    },
+    {
+     "w": " Kerta",
+     "s": 43.06,
+     "e": 43.22
+    },
+    {
+     "w": " Negara",
+     "s": 43.22,
+     "e": 43.6
+    }
+   ]
+  },
+  {
+   "start": 43.6,
+   "end": 45.7,
+   "text": "dan mengakhiri kekuasan Singhosari.",
+   "words": [
+    {
+     "w": " dan",
+     "s": 43.6,
+     "e": 44.18
+    },
+    {
+     "w": " mengakhiri",
+     "s": 44.18,
+     "e": 44.7
+    },
+    {
+     "w": " kekuasan",
+     "s": 44.7,
+     "e": 45.1
+    },
+    {
+     "w": " Singhosari.",
+     "s": 45.1,
+     "e": 45.7
+    }
+   ]
+  },
+  {
+   "start": 46.3,
+   "end": 48.5,
+   "text": "Ketika pasukan Monggol akhirnya tiba di Jawa,",
+   "words": [
+    {
+     "w": " Ketika",
+     "s": 46.3,
+     "e": 46.66
+    },
+    {
+     "w": " pasukan",
+     "s": 46.66,
+     "e": 47.0
+    },
+    {
+     "w": " Monggol",
+     "s": 47.0,
+     "e": 47.42
+    },
+    {
+     "w": " akhirnya",
+     "s": 47.42,
+     "e": 47.76
+    },
+    {
+     "w": " tiba",
+     "s": 47.76,
+     "e": 48.06
+    },
+    {
+     "w": " di",
+     "s": 48.06,
+     "e": 48.2
+    },
+    {
+     "w": " Jawa,",
+     "s": 48.2,
+     "e": 48.5
+    }
+   ]
+  },
+  {
+   "start": 49.08,
+   "end": 50.2,
+   "text": "situasinya sudah berubah total.",
+   "words": [
+    {
+     "w": " situasinya",
+     "s": 49.08,
+     "e": 49.46
+    },
+    {
+     "w": " sudah",
+     "s": 49.46,
+     "e": 49.62
+    },
+    {
+     "w": " berubah",
+     "s": 49.62,
+     "e": 49.9
+    },
+    {
+     "w": " total.",
+     "s": 49.9,
+     "e": 50.2
+    }
+   ]
+  },
+  {
+   "start": 50.86,
+   "end": 51.98,
+   "text": "Kerta Negara telah tewas.",
+   "words": [
+    {
+     "w": " Kerta",
+     "s": 50.86,
+     "e": 51.14
+    },
+    {
+     "w": " Negara",
+     "s": 51.14,
+     "e": 51.48
+    },
+    {
+     "w": " telah",
+     "s": 51.48,
+     "e": 51.68
+    },
+    {
+     "w": " tewas.",
+     "s": 51.68,
+     "e": 51.98
+    }
+   ]
+  },
+  {
+   "start": 52.54,
+   "end": 53.78,
+   "text": "Singhosari sudah runtuh.",
+   "words": [
+    {
+     "w": " Singhosari",
+     "s": 52.54,
+     "e": 53.22
+    },
+    {
+     "w": " sudah",
+     "s": 53.22,
+     "e": 53.38
+    },
+    {
+     "w": " runtuh.",
+     "s": 53.38,
+     "e": 53.78
+    }
+   ]
+  },
+  {
+   "start": 54.4,
+   "end": 57.22,
+   "text": "Dan Jaya Katwang kini menguasai kekuasan di wilayah tersebut.",
+   "words": [
+    {
+     "w": " Dan",
+     "s": 54.4,
+     "e": 54.62
+    },
+    {
+     "w": " Jaya",
+     "s": 54.62,
+     "e": 54.86
+    },
+    {
+     "w": " Katwang",
+     "s": 54.86,
+     "e": 55.28
+    },
+    {
+     "w": " kini",
+     "s": 55.28,
+     "e": 55.6
+    },
+    {
+     "w": " menguasai",
+     "s": 55.6,
+     "e": 56.06
+    },
+    {
+     "w": " kekuasan",
+     "s": 56.06,
+     "e": 56.46
+    },
+    {
+     "w": " di",
+     "s": 56.46,
+     "e": 56.62
+    },
+    {
+     "w": " wilayah",
+     "s": 56.62,
+     "e": 56.88
+    },
+    {
+     "w": " tersebut.",
+     "s": 56.88,
+     "e": 57.22
+    }
+   ]
+  },
+  {
+   "start": 58.06,
+   "end": 61.1,
+   "text": "Bayangkan, pasukan yang dikirim untuk menghukum seorang Raja.",
+   "words": [
+    {
+     "w": " Bayangkan,",
+     "s": 58.06,
+     "e": 58.5
+    },
+    {
+     "w": " pasukan",
+     "s": 58.88,
+     "e": 59.18
+    },
+    {
+     "w": " yang",
+     "s": 59.18,
+     "e": 59.34
+    },
+    {
+     "w": " dikirim",
+     "s": 59.34,
+     "e": 59.66
+    },
+    {
+     "w": " untuk",
+     "s": 59.66,
+     "e": 59.9
+    },
+    {
+     "w": " menghukum",
+     "s": 59.9,
+     "e": 60.46
+    },
+    {
+     "w": " seorang",
+     "s": 60.46,
+     "e": 60.74
+    },
+    {
+     "w": " Raja.",
+     "s": 60.74,
+     "e": 61.1
+    }
+   ]
+  },
+  {
+   "start": 61.66,
+   "end": 63.38,
+   "text": "Datang setelah Raja itu sudah tidak ada.",
+   "words": [
+    {
+     "w": " Datang",
+     "s": 61.66,
+     "e": 62.04
+    },
+    {
+     "w": " setelah",
+     "s": 62.04,
+     "e": 62.34
+    },
+    {
+     "w": " Raja",
+     "s": 62.34,
+     "e": 62.58
+    },
+    {
+     "w": " itu",
+     "s": 62.58,
+     "e": 62.78
+    },
+    {
+     "w": " sudah",
+     "s": 62.78,
+     "e": 62.92
+    },
+    {
+     "w": " tidak",
+     "s": 62.92,
+     "e": 63.12
+    },
+    {
+     "w": " ada.",
+     "s": 63.12,
+     "e": 63.38
+    }
+   ]
+  },
+  {
+   "start": 64.02,
+   "end": 65.46,
+   "text": "Tapi cerita belum selesai.",
+   "words": [
+    {
+     "w": " Tapi",
+     "s": 64.02,
+     "e": 64.64
+    },
+    {
+     "w": " cerita",
+     "s": 64.64,
+     "e": 64.88
+    },
+    {
+     "w": " belum",
+     "s": 64.88,
+     "e": 65.06
+    },
+    {
+     "w": " selesai.",
+     "s": 65.06,
+     "e": 65.46
+    }
+   ]
+  },
+  {
+   "start": 66.3,
+   "end": 69.22,
+   "text": "Raden Wijaya menantu Kerta Negara berhasil bertahan",
+   "words": [
+    {
+     "w": " Raden",
+     "s": 66.3,
+     "e": 66.56
+    },
+    {
+     "w": " Wijaya",
+     "s": 66.56,
+     "e": 66.98
+    },
+    {
+     "w": " menantu",
+     "s": 66.98,
+     "e": 67.5
+    },
+    {
+     "w": " Kerta",
+     "s": 67.5,
+     "e": 67.72
+    },
+    {
+     "w": " Negara",
+     "s": 67.72,
+     "e": 68.1
+    },
+    {
+     "w": " berhasil",
+     "s": 68.1,
+     "e": 68.76
+    },
+    {
+     "w": " bertahan",
+     "s": 68.76,
+     "e": 69.22
+    }
+   ]
+  },
+  {
+   "start": 69.22,
+   "end": 72.38,
+   "text": "dan kemudian bekerja sama dengan pasukan Monggol untuk mengalahkan Jaya Katwang.",
+   "words": [
+    {
+     "w": " dan",
+     "s": 69.22,
+     "e": 69.36
+    },
+    {
+     "w": " kemudian",
+     "s": 69.36,
+     "e": 69.62
+    },
+    {
+     "w": " bekerja",
+     "s": 69.62,
+     "e": 69.96
+    },
+    {
+     "w": " sama",
+     "s": 69.96,
+     "e": 70.22
+    },
+    {
+     "w": " dengan",
+     "s": 70.22,
+     "e": 70.42
+    },
+    {
+     "w": " pasukan",
+     "s": 70.42,
+     "e": 70.74
+    },
+    {
+     "w": " Monggol",
+     "s": 70.74,
+     "e": 71.08
+    },
+    {
+     "w": " untuk",
+     "s": 71.08,
+     "e": 71.24
+    },
+    {
+     "w": " mengalahkan",
+     "s": 71.24,
+     "e": 71.82
+    },
+    {
+     "w": " Jaya",
+     "s": 71.82,
+     "e": 72.02
+    },
+    {
+     "w": " Katwang.",
+     "s": 72.02,
+     "e": 72.38
+    }
+   ]
+  },
+  {
+   "start": 73.14,
+   "end": 74.66,
+   "text": "Setelah Jaya Katwang kalah,",
+   "words": [
+    {
+     "w": " Setelah",
+     "s": 73.14,
+     "e": 73.8
+    },
+    {
+     "w": " Jaya",
+     "s": 73.8,
+     "e": 73.96
+    },
+    {
+     "w": " Katwang",
+     "s": 73.96,
+     "e": 74.26
+    },
+    {
+     "w": " kalah,",
+     "s": 74.26,
+     "e": 74.66
+    }
+   ]
+  },
+  {
+   "start": 75.18,
+   "end": 77.56,
+   "text": "Raden Wijaya justru berbalik menyerang pasukan Monggol.",
+   "words": [
+    {
+     "w": " Raden",
+     "s": 75.18,
+     "e": 75.42
+    },
+    {
+     "w": " Wijaya",
+     "s": 75.42,
+     "e": 75.72
+    },
+    {
+     "w": " justru",
+     "s": 75.72,
+     "e": 75.96
+    },
+    {
+     "w": " berbalik",
+     "s": 75.96,
+     "e": 76.4
+    },
+    {
+     "w": " menyerang",
+     "s": 76.4,
+     "e": 76.78
+    },
+    {
+     "w": " pasukan",
+     "s": 76.78,
+     "e": 77.12
+    },
+    {
+     "w": " Monggol.",
+     "s": 77.12,
+     "e": 77.56
+    }
+   ]
+  },
+  {
+   "start": 78.34,
+   "end": 81.06,
+   "text": "Selanghan balasan itu membuat pasukan Monggol meninggalkan Jawa.",
+   "words": [
+    {
+     "w": " Selanghan",
+     "s": 78.34,
+     "e": 78.72
+    },
+    {
+     "w": " balasan",
+     "s": 78.72,
+     "e": 79.0
+    },
+    {
+     "w": " itu",
+     "s": 79.0,
+     "e": 79.22
+    },
+    {
+     "w": " membuat",
+     "s": 79.22,
+     "e": 79.48
+    },
+    {
+     "w": " pasukan",
+     "s": 79.48,
+     "e": 79.76
+    },
+    {
+     "w": " Monggol",
+     "s": 79.76,
+     "e": 80.08
+    },
+    {
+     "w": " meninggalkan",
+     "s": 80.08,
+     "e": 80.76
+    },
+    {
+     "w": " Jawa.",
+     "s": 80.76,
+     "e": 81.06
+    }
+   ]
+  },
+  {
+   "start": 82.02,
+   "end": 83.06,
+   "text": "Dari peristiwa itu,",
+   "words": [
+    {
+     "w": " Dari",
+     "s": 82.02,
+     "e": 82.5
+    },
+    {
+     "w": " peristiwa",
+     "s": 82.5,
+     "e": 82.86
+    },
+    {
+     "w": " itu,",
+     "s": 82.86,
+     "e": 83.06
+    }
+   ]
+  },
+  {
+   "start": 83.44,
+   "end": 85.68,
+   "text": "Raden Wijaya kemudian mendirikan kerajaan Majapahit",
+   "words": [
+    {
+     "w": " Raden",
+     "s": 83.44,
+     "e": 83.66
+    },
+    {
+     "w": " Wijaya",
+     "s": 83.66,
+     "e": 83.92
+    },
+    {
+     "w": " kemudian",
+     "s": 83.92,
+     "e": 84.22
+    },
+    {
+     "w": " mendirikan",
+     "s": 84.22,
+     "e": 84.66
+    },
+    {
+     "w": " kerajaan",
+     "s": 84.66,
+     "e": 85.08
+    },
+    {
+     "w": " Majapahit",
+     "s": 85.08,
+     "e": 85.68
+    }
+   ]
+  },
+  {
+   "start": 85.68,
+   "end": 88.78,
+   "text": "dan menjadi Raja Pertamanya berat tahun 1293.",
+   "words": [
+    {
+     "w": " dan",
+     "s": 85.68,
+     "e": 86.1
+    },
+    {
+     "w": " menjadi",
+     "s": 86.1,
+     "e": 86.34
+    },
+    {
+     "w": " Raja",
+     "s": 86.34,
+     "e": 86.64
+    },
+    {
+     "w": " Pertamanya",
+     "s": 86.64,
+     "e": 87.14
+    },
+    {
+     "w": " berat",
+     "s": 87.14,
+     "e": 87.36
+    },
+    {
+     "w": " tahun",
+     "s": 87.36,
+     "e": 87.48
+    },
+    {
+     "w": " 1293.",
+     "s": 87.48,
+     "e": 88.78
+    }
+   ]
+  },
+  {
+   "start": 89.5,
+   "end": 93.78,
+   "text": "Jadi, runtuhnya Singhosari bukan akhir kisah kerajaan di Jawa.",
+   "words": [
+    {
+     "w": " Jadi,",
+     "s": 89.5,
+     "e": 90.04
+    },
+    {
+     "w": " runtuhnya",
+     "s": 90.4,
+     "e": 90.84
+    },
+    {
+     "w": " Singhosari",
+     "s": 90.84,
+     "e": 91.42
+    },
+    {
+     "w": " bukan",
+     "s": 91.42,
+     "e": 91.84
+    },
+    {
+     "w": " akhir",
+     "s": 91.84,
+     "e": 92.58
+    },
+    {
+     "w": " kisah",
+     "s": 92.58,
+     "e": 92.96
+    },
+    {
+     "w": " kerajaan",
+     "s": 92.96,
+     "e": 93.42
+    },
+    {
+     "w": " di",
+     "s": 93.42,
+     "e": 93.5
+    },
+    {
+     "w": " Jawa.",
+     "s": 93.5,
+     "e": 93.78
+    }
+   ]
+  },
+  {
+   "start": 94.54,
+   "end": 96.06,
+   "text": "Justru dari kekacauan itulah,",
+   "words": [
+    {
+     "w": " Justru",
+     "s": 94.54,
+     "e": 94.98
+    },
+    {
+     "w": " dari",
+     "s": 94.98,
+     "e": 95.12
+    },
+    {
+     "w": " kekacauan",
+     "s": 95.12,
+     "e": 95.64
+    },
+    {
+     "w": " itulah,",
+     "s": 95.64,
+     "e": 96.06
+    }
+   ]
+  },
+  {
+   "start": 96.36,
+   "end": 99.86,
+   "text": "lahir kerajaan yang kelak menjadi salah satu kekuatan besar dalam senjara Nusantara.",
+   "words": [
+    {
+     "w": " lahir",
+     "s": 96.36,
+     "e": 96.72
+    },
+    {
+     "w": " kerajaan",
+     "s": 96.72,
+     "e": 97.12
+    },
+    {
+     "w": " yang",
+     "s": 97.12,
+     "e": 97.2
+    },
+    {
+     "w": " kelak",
+     "s": 97.2,
+     "e": 97.44
+    },
+    {
+     "w": " menjadi",
+     "s": 97.44,
+     "e": 97.66
+    },
+    {
+     "w": " salah",
+     "s": 97.66,
+     "e": 97.82
+    },
+    {
+     "w": " satu",
+     "s": 97.82,
+     "e": 98.04
+    },
+    {
+     "w": " kekuatan",
+     "s": 98.04,
+     "e": 98.42
+    },
+    {
+     "w": " besar",
+     "s": 98.42,
+     "e": 98.8
+    },
+    {
+     "w": " dalam",
+     "s": 98.8,
+     "e": 99.1
+    },
+    {
+     "w": " senjara",
+     "s": 99.1,
+     "e": 99.38
+    },
+    {
+     "w": " Nusantara.",
+     "s": 99.38,
+     "e": 99.86
+    }
+   ]
+  },
+  {
+   "start": 100.54,
+   "end": 103.8,
+   "text": "Menurut kamu, Raden Wijaya ini JN News dalam strategi atau",
+   "words": [
+    {
+     "w": " Menurut",
+     "s": 100.54,
+     "e": 101.24
+    },
+    {
+     "w": " kamu,",
+     "s": 101.24,
+     "e": 101.4
+    },
+    {
+     "w": " Raden",
+     "s": 101.72,
+     "e": 101.98
+    },
+    {
+     "w": " Wijaya",
+     "s": 101.98,
+     "e": 102.3
+    },
+    {
+     "w": " ini",
+     "s": 102.3,
+     "e": 102.46
+    },
+    {
+     "w": " JN",
+     "s": 102.46,
+     "e": 102.76
+    },
+    {
+     "w": " News",
+     "s": 102.76,
+     "e": 102.92
+    },
+    {
+     "w": " dalam",
+     "s": 102.92,
+     "e": 103.06
+    },
+    {
+     "w": " strategi",
+     "s": 103.06,
+     "e": 103.56
+    },
+    {
+     "w": " atau",
+     "s": 103.56,
+     "e": 103.8
+    }
+   ]
+  },
+  {
+   "start": 103.8,
+   "end": 105.82,
+   "text": "sekadar memanfaatkan kesempatan.",
+   "words": [
+    {
+     "w": " sekadar",
+     "s": 103.8,
+     "e": 104.68
+    },
+    {
+     "w": " memanfaatkan",
+     "s": 104.68,
+     "e": 105.32
+    },
+    {
+     "w": " kesempatan.",
+     "s": 105.32,
+     "e": 105.82
+    }
+   ]
+  }
+ ]
+}
