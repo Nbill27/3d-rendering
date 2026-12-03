@@ -1,68 +1,93 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; background: #071018; overflow: hidden; font-family: "Inter", sans-serif; }
+    #root { position: absolute; inset: 0; background: #BFE3EE; overflow: hidden; font-family: "Inter", sans-serif; }
     .vidwrap { position: absolute; inset: 0; overflow: hidden; }
-    .vidwrap video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; object-position: 50% 30%; filter: brightness(1.18) contrast(1.08); }
-    .grad-top { position: absolute; left: 0; top: 0; width: 1080px; height: 620px; background: linear-gradient(to bottom, rgba(7,16,24,0.78), rgba(7,16,24,0)); pointer-events: none; }
-    .grad-bottom { position: absolute; left: 0; bottom: 0; width: 1080px; height: 700px; background: linear-gradient(to top, rgba(7,16,24,0.78), rgba(7,16,24,0)); pointer-events: none; }
-    #s3-dim { position: absolute; inset: 0; background: rgba(7,16,24,0.45); pointer-events: none; }
-    .toplabel { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 64px; font-weight: 800; letter-spacing: 4px; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,0.7); }
+    .vidwrap video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    #s3-craterwrap video { object-position: 50% 40%; filter: brightness(1.06) contrast(1.03); }
+    #s3-vidwrap video { object-position: 50% 30%; filter: brightness(1.18) contrast(1.08); }
+    #s3-lakevid video { object-position: 50% 40%; filter: brightness(1.05) contrast(1.03); }
+    .toplabel { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; z-index: 3; }
+    .toplabel span { background: rgba(255,255,255,0.94); color: #0B2A33; border: 3px solid #1D6F8E; border-radius: 60px; padding: 14px 40px; font-family: "Poppins", sans-serif; font-size: 64px; font-weight: 800; letter-spacing: 4px; }
     .mlbig { position: absolute; left: 0; top: 700px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 104px; font-weight: 800; line-height: 1.05; color: #ffffff; text-shadow: 0 8px 44px rgba(0,0,0,0.7); }
-    .mlsub { position: absolute; left: 0; top: 960px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 56px; font-weight: 800; letter-spacing: 2px; color: #ffb020; text-shadow: 0 4px 24px rgba(0,0,0,0.7); }
+    .mlsub { position: absolute; left: 0; top: 960px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 56px; font-weight: 800; letter-spacing: 2px; color: #FFB020; text-shadow: 0 4px 24px rgba(0,0,0,0.7); }
+    #s3-volsub, #s3-rainsub { color: #ffffff; text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+    #s3-ml2a { color: #0B2A33; text-shadow: 0 2px 12px rgba(255,255,255,0.8); }
+    #s3-ml2b { color: #C47F00; text-shadow: 0 2px 12px rgba(255,255,255,0.8); }
     #s3-line1 { position: absolute; left: 0; top: 720px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 110px; font-weight: 800; line-height: 1.05; color: #ffffff; text-shadow: 0 8px 44px rgba(0,0,0,0.7); }
-    #s3-line2 { position: absolute; left: 0; top: 960px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 56px; font-weight: 800; letter-spacing: 2px; color: #ffb020; text-shadow: 0 4px 24px rgba(0,0,0,0.7); }
-    #s3-panel { position: absolute; left: 40px; top: 470px; width: 1000px; height: 880px; background: rgba(13,27,38,0.72); border: 3px solid #22384a; border-radius: 28px; pointer-events: none; }
+    #s3-line2 { position: absolute; left: 0; top: 960px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 56px; font-weight: 800; letter-spacing: 2px; color: #FFB020; text-shadow: 0 4px 24px rgba(0,0,0,0.7); }
+    #s3-panel { position: absolute; left: 40px; top: 470px; width: 1000px; height: 880px; background: rgba(255,255,255,0.94); border: 3px solid #1D6F8E; border-radius: 28px; pointer-events: none; }
     .wrap { position: absolute; left: 40px; top: 470px; width: 1000px; height: 880px; }
     .wrap svg { width: 1000px; height: 880px; display: block; overflow: visible; }
-    .bigtext { position: absolute; left: 0; top: 1420px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 100px; font-weight: 800; line-height: 1; color: #ffb020; text-shadow: 0 6px 36px rgba(0,0,0,0.6); }
-    .midtext { position: absolute; left: 0; top: 1420px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 64px; font-weight: 800; line-height: 1.15; color: #ffb020; text-shadow: 0 6px 36px rgba(0,0,0,0.6); }
-    .subtext { position: absolute; left: 0; top: 1580px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 700; letter-spacing: 2px; color: #ffffff; text-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+    .bigtext { position: absolute; left: 0; top: 1420px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 100px; font-weight: 800; line-height: 1; color: #C47F00; text-shadow: 0 2px 12px rgba(255,255,255,0.8); }
+    .midtext { position: absolute; left: 0; top: 1420px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 64px; font-weight: 800; line-height: 1.15; color: #C47F00; text-shadow: 0 2px 12px rgba(255,255,255,0.8); }
+    .subtext { position: absolute; left: 0; top: 1580px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 700; letter-spacing: 2px; color: #0B2A33; text-shadow: 0 2px 10px rgba(255,255,255,0.8); }
   </style>
   <div id="root" data-composition-id="scene3" data-width="1080" data-height="1920">
-    <div class="mlbig" id="s3-ml1a">BUKAN LETUSANNYA</div>
-    <div class="mlsub" id="s3-ml1b">LALU APA?</div>
+    <div class="vidwrap" id="s3-craterwrap" data-layout-allow-overflow>
+      <video id="s3-cratervideo" class="clip" data-start="0" data-duration="23.3" data-track-index="1"
+        data-media-start="3"
+        src="assets/footage/crater_smoke.mp4" muted playsinline></video>
+    </div>
     <div class="vidwrap" id="s3-vidwrap" data-layout-allow-overflow>
-      <video id="s3-video" class="clip" data-start="2.2" data-duration="4.2" data-track-index="1"
-        data-media-start="1"
+      <video id="s3-video" class="clip" data-start="0" data-duration="5.46" data-track-index="1"
+        data-media-start="0.5"
         src="assets/footage/erupt_ash_plume.mp4" muted playsinline></video>
     </div>
-    <div class="grad-top" id="s3-gradtop"></div>
-    <div class="grad-bottom" id="s3-gradbottom"></div>
-    <div id="s3-dim"></div>
-    <div class="toplabel" id="s3-title">KAWAH YANG RUNTUH</div>
+    <div class="toplabel" id="s3-title"><span>KAWAH YANG RUNTUH</span></div>
+    <div class="mlbig" id="s3-ml1a">BUKAN LETUSANNYA</div>
+    <div class="mlsub" id="s3-ml1b">LALU APA?</div>
     <div id="s3-line1">BUKAN DANAU<br>BIASA</div>
     <div id="s3-line2">INI KAWAH GUNUNG YANG RUNTUH</div>
     <div id="s3-panel"></div>
     <div class="wrap" id="s3-diagram">
       <svg viewBox="0 0 1000 880" preserveAspectRatio="xMidYMid meet">
-        <path d="M80 700 L360 300 L440 210 L485 265 L515 265 L560 210 L640 300 L920 700 Z" fill="#4a3a30" stroke="#6b584a" stroke-width="4" />
-        <path d="M80 700 L920 700 L920 880 L80 880 Z" fill="#2b2019" />
-        <ellipse id="s3-chamber" cx="500" cy="580" rx="280" ry="80" fill="#ff2e2e" fill-opacity="0.85" />
-        <ellipse id="s3-chamber-glow" cx="500" cy="580" rx="330" ry="115" fill="#ff2e2e" fill-opacity="0.18" />
-        <line id="s3-roof" x1="300" y1="500" x2="700" y2="500" stroke="#ffffff" stroke-width="6" stroke-dasharray="18 12" />
-        <text x="500" y="592" text-anchor="middle" font-family="Poppins, sans-serif" font-size="38" font-weight="800" fill="#ffffff">KAMAR MAGMA</text>
-        <g id="s3-plume" fill="#d8dee2">
-          <circle class="s3-puff" cx="470" cy="180" r="26" />
-          <circle class="s3-puff" cx="510" cy="140" r="32" />
-          <circle class="s3-puff" cx="540" cy="185" r="24" />
-          <circle class="s3-puff" cx="490" cy="95" r="30" />
-          <circle class="s3-puff" cx="530" cy="60" r="22" />
+        <defs>
+          <linearGradient id="s3-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#CFE8F2" />
+            <stop offset="1" stop-color="#FFFFFF" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="1000" height="880" fill="url(#s3-sky)" />
+        <path d="M80 700 L360 300 L440 210 L485 265 L515 265 L560 210 L640 300 L920 700 Z" fill="#6B4A2F" stroke="#4A3220" stroke-width="4" />
+        <path d="M80 700 L920 700 L920 880 L80 880 Z" fill="#2B2019" />
+        <ellipse id="s3-chamber" cx="500" cy="580" rx="280" ry="80" fill="#FF2E2E" fill-opacity="0.85" />
+        <ellipse id="s3-chamber-glow" cx="500" cy="580" rx="330" ry="115" fill="#FF2E2E" fill-opacity="0.18" />
+        <line id="s3-roof" x1="300" y1="500" x2="700" y2="500" stroke="#0B2A33" stroke-width="6" stroke-dasharray="18 12" />
+        <g id="s3-debris" fill="#4A3220">
+          <rect class="s3-deb" x="420" y="500" width="26" height="26" />
+          <rect class="s3-deb" x="500" y="500" width="22" height="22" />
+          <rect class="s3-deb" x="570" y="500" width="28" height="28" />
         </g>
-        <text id="s3-collapse-label" x="500" y="680" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#ff2e2e">ATAP MAGMA AMBRUK</text>
+        <text x="500" y="592" text-anchor="middle" font-family="Poppins, sans-serif" font-size="38" font-weight="800" fill="#ffffff">KAMAR MAGMA</text>
+        <g id="s3-plume">
+          <circle class="s3-puff" cx="470" cy="180" r="26" fill="#E8EEF1" stroke="#9AA8B0" stroke-width="3" />
+          <circle class="s3-puff" cx="510" cy="140" r="32" fill="#E8EEF1" stroke="#9AA8B0" stroke-width="3" />
+          <circle class="s3-puff" cx="540" cy="185" r="24" fill="#E8EEF1" stroke="#9AA8B0" stroke-width="3" />
+          <circle class="s3-puff" cx="490" cy="95" r="30" fill="#E8EEF1" stroke="#9AA8B0" stroke-width="3" />
+          <circle class="s3-puff" cx="530" cy="60" r="22" fill="#E8EEF1" stroke="#9AA8B0" stroke-width="3" />
+        </g>
+        <text id="s3-collapse-label" x="500" y="680" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#D92B2B">ATAP MAGMA AMBRUK</text>
       </svg>
     </div>
     <div class="wrap" id="s3-rain">
       <svg viewBox="0 0 1000 880" preserveAspectRatio="xMidYMid meet">
         <defs>
+          <linearGradient id="s3-rainsky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#D6EDF7" />
+            <stop offset="1" stop-color="#FFFFFF" />
+          </linearGradient>
           <clipPath id="s3-bowlclip"><path d="M150 350 Q500 800 850 350 L850 350 L150 350 Z" /></clipPath>
         </defs>
-        <path d="M150 350 Q500 800 850 350 L850 350 L150 350 Z" fill="#0d1b26" />
+        <rect x="0" y="0" width="1000" height="880" fill="url(#s3-rainsky)" />
+        <ellipse class="s3-cloud" cx="280" cy="120" rx="130" ry="42" fill="#FFFFFF" fill-opacity="0.9" />
+        <ellipse class="s3-cloud" cx="720" cy="200" rx="150" ry="46" fill="#FFFFFF" fill-opacity="0.85" />
+        <path d="M150 350 Q500 800 850 350 L850 350 L150 350 Z" fill="#EAF6FA" />
         <g clip-path="url(#s3-bowlclip)">
-          <rect id="s3-water" x="120" y="700" width="760" height="0" fill="#1d6f8e" />
+          <rect id="s3-water" x="120" y="700" width="760" height="0" fill="#1D6F8E" />
         </g>
-        <path d="M150 350 Q500 800 850 350" fill="none" stroke="#6b584a" stroke-width="5" />
-        <line x1="150" y1="350" x2="850" y2="350" stroke="#ffffff" stroke-width="4" />
-        <g id="s3-raindrops" stroke="#35b6d9" stroke-width="5" stroke-linecap="round">
+        <path d="M150 350 Q500 800 850 350" fill="none" stroke="#6B584A" stroke-width="5" />
+        <line x1="150" y1="350" x2="850" y2="350" stroke="#0B2A33" stroke-width="4" />
+        <g id="s3-raindrops" stroke="#1D6F8E" stroke-width="5" stroke-linecap="round">
           <line class="s3-rain" x1="220" y1="-40" x2="220" y2="60" />
           <line class="s3-rain" x1="300" y1="-40" x2="300" y2="60" />
           <line class="s3-rain" x1="380" y1="-40" x2="380" y2="60" />
@@ -74,28 +99,37 @@
           <line class="s3-rain" x1="260" y1="-40" x2="260" y2="60" />
           <line class="s3-rain" x1="580" y1="-40" x2="580" y2="60" />
         </g>
-        <text x="500" y="180" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#ffffff">KAWAH RAKSASA</text>
+        <text x="500" y="180" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#0B2A33">KAWAH RAKSASA</text>
       </svg>
+    </div>
+    <div class="vidwrap" id="s3-lakevid" data-layout-allow-overflow>
+      <video id="s3-lakevideo" class="clip" data-start="17" data-duration="6.3" data-track-index="1"
+        data-media-start="8"
+        src="assets/footage/toba_village_lake.mp4" muted playsinline></video>
     </div>
     <div class="wrap" id="s3-lakemap">
       <svg viewBox="0 0 1000 880" preserveAspectRatio="xMidYMid meet">
-        <ellipse id="s3-lake" cx="500" cy="420" rx="380" ry="118" transform="rotate(-30 500 420)" fill="#35b6d9" fill-opacity="0.9" stroke="#ffb020" stroke-width="5" />
-        <ellipse id="s3-samosir" cx="500" cy="420" rx="105" ry="38" transform="rotate(-30 500 420)" fill="#2f6b52" stroke="#ffffff" stroke-width="4" />
-        <text x="500" y="230" text-anchor="middle" font-family="Poppins, sans-serif" font-size="46" font-weight="800" fill="#ffffff">DANAU TOBA</text>
-        <text id="s3-samosir-label" x="500" y="650" text-anchor="middle" font-family="Poppins, sans-serif" font-size="54" font-weight="800" fill="#ffb020">PULAU SAMOSIR</text>
-        <text id="s3-samosir-sub" x="500" y="710" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="700" fill="#a8b8c4">640 KM PERSEGI</text>
+        <rect x="0" y="0" width="1000" height="880" fill="#BFE3EE" />
+        <ellipse id="s3-lake" cx="500" cy="420" rx="380" ry="118" transform="rotate(-30 500 420)" fill="#35B6D9" fill-opacity="0.95" stroke="#C47F00" stroke-width="5" />
+        <ellipse id="s3-samosir" cx="500" cy="420" rx="105" ry="38" transform="rotate(-30 500 420)" fill="#2F6B52" stroke="#ffffff" stroke-width="4" />
+        <text x="500" y="205" text-anchor="middle" font-family="Poppins, sans-serif" font-size="46" font-weight="800" fill="#0B2A33">DANAU TOBA</text>
+        <text id="s3-samosir-label" x="500" y="650" text-anchor="middle" font-family="Poppins, sans-serif" font-size="54" font-weight="800" fill="#C47F00">PULAU SAMOSIR</text>
+        <text id="s3-samosir-sub" x="500" y="710" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="700" fill="#0B2A33">640 KM PERSEGI</text>
       </svg>
     </div>
     <div class="wrap" id="s3-lift">
       <svg viewBox="0 0 1000 880" preserveAspectRatio="xMidYMid meet">
+        <rect x="0" y="0" width="1000" height="420" fill="#D6EDF7" />
+        <rect x="0" y="420" width="1000" height="460" fill="#EAF6FA" />
         <g id="s3-island">
-          <path d="M380 420 L500 220 L620 420 Z" fill="#2f6b52" stroke="#4a6b5a" stroke-width="4" />
-          <text x="500" y="360" text-anchor="middle" font-family="Poppins, sans-serif" font-size="44" font-weight="800" fill="#ffffff">SAMOSIR</text>
+          <path d="M340 420 L500 160 L660 420 Z" fill="#2F6B52" stroke="#1D6F8E" stroke-width="4" />
+          <text x="500" y="340" text-anchor="middle" font-family="Poppins, sans-serif" font-size="44" font-weight="800" fill="#ffffff">SAMOSIR</text>
         </g>
-        <rect x="120" y="420" width="760" height="280" fill="#1d6f8e" fill-opacity="0.92" />
-        <line x1="120" y1="420" x2="880" y2="420" stroke="#35b6d9" stroke-width="5" />
-        <text x="500" y="480" text-anchor="middle" font-family="Poppins, sans-serif" font-size="38" font-weight="700" fill="#a8b8c4">AIR DANAU</text>
-        <text x="500" y="660" text-anchor="middle" font-family="Poppins, sans-serif" font-size="38" font-weight="700" fill="#a8b8c4">DASAR DANAU YANG DULU DI BAWAH AIR</text>
+        <rect x="120" y="420" width="760" height="460" fill="#1D6F8E" fill-opacity="0.92" />
+        <rect id="s3-shimmer" x="120" y="420" width="760" height="14" fill="#FFFFFF" fill-opacity="0.35" />
+        <line x1="120" y1="420" x2="880" y2="420" stroke="#35B6D9" stroke-width="5" />
+        <text x="500" y="480" text-anchor="middle" font-family="Poppins, sans-serif" font-size="38" font-weight="700" fill="#0B2A33">AIR DANAU</text>
+        <text x="500" y="660" text-anchor="middle" font-family="Poppins, sans-serif" font-size="38" font-weight="700" fill="#0B2A33">DASAR DANAU YANG DULU DI BAWAH AIR</text>
       </svg>
     </div>
     <div class="mlbig" id="s3-ml2a">LANGKAH KETIGA?</div>
@@ -111,13 +145,14 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     gsap.set("#s3-ml1a, #s3-ml1b", { opacity: 0 });
-    gsap.set("#s3-vidwrap, #s3-gradtop, #s3-gradbottom, #s3-dim", { opacity: 0 });
+    gsap.set("#s3-vidwrap", { opacity: 0 });
     gsap.set("#s3-title", { opacity: 0 });
     gsap.set("#s3-line1, #s3-line2", { opacity: 0 });
     gsap.set("#s3-panel", { opacity: 0 });
     gsap.set("#s3-diagram, #s3-rain, #s3-lakemap, #s3-lift", { opacity: 0 });
     gsap.set("#s3-plume .s3-puff", { opacity: 0 });
     gsap.set("#s3-collapse-label", { opacity: 0 });
+    gsap.set(".s3-deb", { opacity: 0 });
     gsap.set("#s3-ml2a, #s3-ml2b", { opacity: 0 });
     gsap.set("#s3-vol, #s3-volsub, #s3-raintext, #s3-rainsub, #s3-samtext, #s3-lifttext, #s3-liftsub", { opacity: 0 });
     gsap.set("#s3-lake", { scale: 0, svgOrigin: "500 420" });
@@ -125,47 +160,57 @@
     gsap.set("#s3-samosir-label, #s3-samosir-sub", { opacity: 0 });
     gsap.set("#s3-island", { y: 220 });
     gsap.set(".s3-rain", { opacity: 0 });
-    tl.fromTo("#s3-ml1a", { opacity: 0, scale: 0.9, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 0.1)
+    gsap.set("#s3-lakevid", { opacity: 0 });
+    tl.fromTo("#s3-craterwrap", { scale: 1 }, { scale: 1.1, duration: 23.3, ease: "none" }, 0)
+      .fromTo("#s3-vidwrap", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0)
+      .fromTo("#s3-vidwrap", { scale: 1 }, { scale: 1.1, duration: 5.46, ease: "none" }, 0)
+      .fromTo("#s3-ml1a", { opacity: 0, scale: 0.9, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 0.1)
       .fromTo("#s3-ml1b", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.5)
-      .to("#s3-ml1a, #s3-ml1b", { opacity: 0, duration: 0.3, ease: "power2.out" }, 2.2)
-      .fromTo("#s3-vidwrap", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 2.2)
-      .fromTo("#s3-vidwrap", { scale: 1 }, { scale: 1.1, duration: 4.2, ease: "none" }, 2.2)
-      .fromTo("#s3-gradtop, #s3-gradbottom, #s3-dim", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 2.2)
+      .to("#s3-ml1a, #s3-ml1b", { opacity: 0, duration: 0.3, ease: "power2.out" }, 2.0)
       .fromTo("#s3-title", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.4)
       .fromTo("#s3-line1", { opacity: 0, scale: 0.85, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 2.7)
       .fromTo("#s3-line2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 3.4)
-      .to("#s3-vidwrap, #s3-gradtop, #s3-gradbottom, #s3-dim, #s3-line1, #s3-line2", { opacity: 0, duration: 0.4, ease: "power2.out" }, 6.0)
-      .fromTo("#s3-panel", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 6.4)
-      .fromTo("#s3-diagram", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 6.4)
-      .fromTo("#s3-plume .s3-puff", { opacity: 0, y: 40 }, { opacity: 1, y: -60, duration: 0.9, stagger: 0.12, ease: "power2.out" }, 6.8)
+      .to("#s3-vidwrap, #s3-line1, #s3-line2", { opacity: 0, duration: 0.4, ease: "power2.out" }, 5.1)
+      .fromTo("#s3-panel", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 5.46)
+      .fromTo("#s3-diagram", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 5.46)
+      .fromTo("#s3-diagram", { scale: 1 }, { scale: 1.05, duration: 4.78, ease: "none" }, 5.46)
+      .fromTo("#s3-plume .s3-puff", { opacity: 0, y: 40 }, { opacity: 1, y: -60, duration: 0.9, stagger: 0.12, ease: "power2.out", repeat: 2 }, 6.8)
+      .to("#s3-chamber-glow", { opacity: 0.4, duration: 0.8, ease: "power2.inOut" }, 6.8)
       .to("#s3-chamber", { opacity: 0.3, duration: 1.0, ease: "power2.inOut" }, 7.6)
-      .to("#s3-chamber-glow", { opacity: 0.05, duration: 1.0, ease: "power2.inOut" }, 7.6)
+      .to("#s3-chamber-glow", { opacity: 0.1, duration: 1.0, ease: "power2.inOut" }, 7.6)
       .fromTo("#s3-vol", { opacity: 0, scale: 0.85, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 7.8)
       .fromTo("#s3-volsub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 8.2)
       .to("#s3-roof", { attr: { y1: 570, y2: 570 }, duration: 0.8, ease: "power3.in" }, 8.6)
+      .fromTo(".s3-deb", { opacity: 0, y: 0 }, { opacity: 1, y: 140, duration: 0.8, stagger: 0.1, ease: "power2.in" }, 8.6)
       .fromTo("#s3-collapse-label", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 8.4)
       .to("#s3-diagram, #s3-vol, #s3-volsub", { opacity: 0, duration: 0.4, ease: "power2.out" }, 10.0)
       .fromTo("#s3-rain", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 10.0)
       .fromTo("#s3-ml2a", { opacity: 0, scale: 0.9, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 10.1)
       .fromTo("#s3-ml2b", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 10.5)
-      .to("#s3-ml2a, #s3-ml2b", { opacity: 0, duration: 0.3, ease: "power2.out" }, 12.1)
-      .fromTo(".s3-rain", { y: -60, opacity: 1 }, { y: 320, opacity: 1, duration: 0.9, stagger: 0.08, ease: "power1.in", repeat: 2 }, 12.5)
+      .to("#s3-ml2a, #s3-ml2b", { opacity: 0, duration: 0.3, ease: "power2.out" }, 12.8)
+      .fromTo(".s3-rain", { y: -60, opacity: 1 }, { y: 320, opacity: 1, duration: 0.9, stagger: 0.08, ease: "power1.in", repeat: 3 }, 12.5)
       .to("#s3-water", { attr: { y: 350, height: 380 }, duration: 2.6, ease: "power1.out" }, 13.6)
+      .fromTo(".s3-cloud", { x: -40 }, { x: 60, duration: 3.9, ease: "none", stagger: 0.4 }, 13.6)
       .fromTo("#s3-raintext", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 13.6)
       .fromTo("#s3-rainsub", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 14.0)
       .to("#s3-rain, #s3-raintext, #s3-rainsub", { opacity: 0, duration: 0.4, ease: "power2.out" }, 16.6)
+      .fromTo("#s3-lakevid", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 17.0)
+      .fromTo("#s3-lakevid", { scale: 1 }, { scale: 1.08, duration: 6.3, ease: "none" }, 17.0)
       .fromTo("#s3-lakemap", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 17.0)
+      .fromTo("#s3-lakemap", { scale: 1 }, { scale: 1.04, duration: 2.4, ease: "none" }, 17.0)
       .to("#s3-lake", { scale: 1, svgOrigin: "500 420", duration: 0.9, ease: "back.out(1.5)" }, 17.2)
       .fromTo("#s3-samtext", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 17.8)
       .to("#s3-samosir", { scale: 1, svgOrigin: "500 420", duration: 0.7, ease: "back.out(1.8)" }, 18.4)
       .fromTo("#s3-samosir-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 18.9)
-      .fromTo("#s3-samosir-sub", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 19.2)
-      .to("#s3-lakemap, #s3-samtext", { opacity: 0, duration: 0.4, ease: "power2.out" }, 19.4)
+      .fromTo("#s3-samosir-sub", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 18.6)
+      .to("#s3-lakemap, #s3-samtext", { opacity: 0, duration: 0.4, ease: "power2.out" }, 19.6)
       .fromTo("#s3-lift", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 19.6)
       .to("#s3-island", { y: 0, duration: 1.6, ease: "power2.out" }, 19.8)
+      .to("#s3-shimmer", { opacity: 0.6, duration: 0.8, ease: "power1.inOut" }, 19.8)
+      .to("#s3-shimmer", { opacity: 0.3, duration: 0.8, ease: "power1.inOut" }, 20.6)
       .fromTo("#s3-lifttext", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 20.0)
       .fromTo("#s3-liftsub", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 20.5)
-      .to("#s3-lift, #s3-lifttext, #s3-liftsub, #s3-panel, #s3-title", { opacity: 0, duration: 0.5, ease: "power2.out" }, 22.8);
+      .to("#s3-lift, #s3-lifttext, #s3-liftsub, #s3-panel, #s3-title, #s3-lakevid", { opacity: 0, duration: 0.5, ease: "power2.out" }, 22.8);
     window.__timelines = window.__timelines || {};
     window.__timelines["scene3"] = tl;
   </script>

@@ -1,96 +1,118 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; background: #071018; overflow: hidden; font-family: "Inter", sans-serif; }
-    .glow { position: absolute; left: -140px; top: 420px; width: 1360px; height: 1100px; background: radial-gradient(ellipse at center, rgba(53,182,217,0.12), rgba(7,16,24,0) 65%); pointer-events: none; }
-    .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(168,184,196,0.16) 2px, transparent 2.5px); background-size: 72px 72px; opacity: 0.5; pointer-events: none; }
-    #s2-panel { position: absolute; left: 40px; top: 470px; width: 1000px; height: 880px; background: rgba(13,27,38,0.72); border: 3px solid #22384a; border-radius: 28px; pointer-events: none; }
-    .toplabel { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 50px; font-weight: 800; letter-spacing: 3px; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,0.6); z-index: 3; }
+    #root { position: absolute; inset: 0; background: #BFE3EE; overflow: hidden; font-family: "Inter", sans-serif; }
+    .vidwrap { position: absolute; inset: 0; overflow: hidden; }
+    .vidwrap video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    #s2-vidA video { object-position: 50% 40%; filter: brightness(1.05) contrast(1.03); }
+    #s2-vidB video { object-position: 50% 45%; filter: brightness(1.06) contrast(1.04); }
+    .scrim-top { position: absolute; left: 0; top: 0; width: 1080px; height: 420px; background: linear-gradient(to bottom, rgba(7,16,24,0.42), rgba(7,16,24,0)); pointer-events: none; }
+    .toplabel { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; z-index: 3; }
+    .toplabel span { background: rgba(255,255,255,0.94); color: #0B2A33; border: 3px solid #1D6F8E; border-radius: 60px; padding: 14px 40px; font-family: "Poppins", sans-serif; font-size: 50px; font-weight: 800; letter-spacing: 3px; }
+    #s2-title span { font-size: 38px; letter-spacing: 2px; padding: 12px 32px; white-space: nowrap; }
+    .panel { position: absolute; left: 40px; top: 470px; width: 1000px; height: 880px; background: rgba(255,255,255,0.94); border: 3px solid #1D6F8E; border-radius: 28px; pointer-events: none; }
     #s2-mapwrap, #s2-depthwrap { position: absolute; left: 40px; top: 470px; width: 1000px; height: 880px; }
+    #s2-barwrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
     #s2-mapwrap svg, #s2-depthwrap svg { width: 1000px; height: 880px; display: block; overflow: hidden; }
-    #s2-size { position: absolute; left: 0; top: 1400px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 64px; font-weight: 800; letter-spacing: 2px; color: #ffb020; text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
-    #s2-sizesub { position: absolute; left: 0; top: 1500px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 40px; font-weight: 700; letter-spacing: 2px; color: #a8b8c4; }
-    #s2-depthnum { position: absolute; left: 0; top: 1400px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 130px; font-weight: 800; line-height: 1; color: #ffb020; text-shadow: 0 6px 36px rgba(0,0,0,0.6); }
-    #s2-depthsub { position: absolute; left: 0; top: 1560px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 700; letter-spacing: 2px; color: #ffffff; }
-    .barlabel { position: absolute; left: 90px; width: 900px; font-family: "Poppins", sans-serif; font-size: 54px; font-weight: 800; letter-spacing: 2px; color: #ffffff; text-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+    #s2-size { position: absolute; left: 0; top: 1400px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 64px; font-weight: 800; letter-spacing: 2px; color: #C47F00; text-shadow: 0 2px 12px rgba(255,255,255,0.8); }
+    #s2-sizesub { position: absolute; left: 0; top: 1500px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 40px; font-weight: 700; letter-spacing: 2px; color: #0B2A33; text-shadow: 0 2px 10px rgba(255,255,255,0.8); }
+    #s2-depthnum { position: absolute; left: 0; top: 1400px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 130px; font-weight: 800; line-height: 1; color: #C47F00; text-shadow: 0 2px 12px rgba(255,255,255,0.8); }
+    #s2-depthsub { position: absolute; left: 0; top: 1560px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 700; letter-spacing: 2px; color: #0B2A33; text-shadow: 0 2px 10px rgba(255,255,255,0.8); }
+    .barlabel { position: absolute; left: 90px; width: 900px; font-family: "Poppins", sans-serif; font-size: 54px; font-weight: 800; letter-spacing: 2px; color: #0B2A33; }
+    #s2-barhead { position: absolute; left: 0; top: 540px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 800; letter-spacing: 6px; color: #1D6F8E; }
     #s2-barlabel1 { top: 740px; }
     #s2-barlabel2 { top: 1060px; }
     .bar { position: absolute; left: 90px; height: 64px; border-radius: 32px; }
-    #s2-bar1 { top: 840px; width: 140px; background: #5a6b7a; opacity: 0; }
-    #s2-bar2 { top: 1160px; width: 900px; background: #ffb020; box-shadow: 0 0 32px rgba(255,176,32,0.45); opacity: 0; }
-    #s2-bar1x { position: absolute; left: 250px; top: 848px; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 800; color: #a8b8c4; }
-    #s2-strong { position: absolute; left: 0; top: 1400px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 110px; font-weight: 800; line-height: 1; color: #ffb020; text-shadow: 0 6px 36px rgba(0,0,0,0.6); }
-    #s2-strongsub { position: absolute; left: 0; top: 1560px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 700; letter-spacing: 2px; color: #ffffff; }
-    .qline { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 104px; font-weight: 800; line-height: 1.15; color: #ffffff; text-shadow: 0 8px 44px rgba(0,0,0,0.6); }
+    #s2-bar1 { top: 840px; width: 140px; background: #5A6B7A; opacity: 0; }
+    #s2-bar2 { top: 1160px; width: 900px; background: #FFB020; box-shadow: 0 0 32px rgba(255,176,32,0.55); opacity: 0; }
+    #s2-bar1x { position: absolute; left: 250px; top: 848px; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 800; color: #0B2A33; }
+    #s2-strong { position: absolute; left: 0; top: 1400px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 110px; font-weight: 800; line-height: 1; color: #C47F00; text-shadow: 0 2px 12px rgba(255,255,255,0.8); }
+    #s2-strongsub { position: absolute; left: 0; top: 1560px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 700; letter-spacing: 2px; color: #0B2A33; text-shadow: 0 2px 10px rgba(255,255,255,0.8); }
+    .qline { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 104px; font-weight: 800; line-height: 1.15; color: #ffffff; text-shadow: 0 8px 44px rgba(0,0,0,0.65); }
     #s2-q1 { top: 780px; }
-    #s2-q2 { top: 940px; color: #ffb020; }
-    .s2-kick { position: absolute; left: 0; top: 640px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 800; letter-spacing: 5px; color: #ffb020; text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
-    .s2-step { position: absolute; left: 290px; width: 500px; text-align: center; padding: 18px 0; border: 3px solid #35b6d9; border-radius: 60px; font-family: "Poppins", sans-serif; font-size: 42px; font-weight: 800; letter-spacing: 2px; color: #ffffff; background: rgba(13,27,38,0.6); }
+    #s2-q2 { top: 940px; color: #FFB020; }
+    .s2-kick { position: absolute; left: 0; top: 640px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 800; letter-spacing: 5px; color: #FFB020; text-shadow: 0 4px 24px rgba(0,0,0,0.65); }
+    .s2-step { position: absolute; left: 290px; width: 500px; text-align: center; padding: 18px 0; border: 3px solid #1D6F8E; border-radius: 60px; font-family: "Poppins", sans-serif; font-size: 42px; font-weight: 800; letter-spacing: 2px; color: #0B2A33; background: rgba(255,255,255,0.92); }
     #s2-step1 { top: 1240px; }
     #s2-step2 { top: 1370px; }
     #s2-step3 { top: 1500px; }
   </style>
   <div id="root" data-composition-id="scene2" data-width="1080" data-height="1920">
-    <div class="glow" data-layout-allow-overflow></div>
-    <div class="dots"></div>
-    <div id="s2-panel"></div>
-    <div class="toplabel" id="s2-title">DANAU VULKANIK TERBESAR DI DUNIA</div>
+    <div class="vidwrap" id="s2-vidA" data-layout-allow-overflow>
+      <video id="s2-videoA" class="clip" data-start="0" data-duration="12.8" data-track-index="1"
+        data-media-start="6"
+        src="assets/footage/toba_village_lake.mp4" muted playsinline></video>
+    </div>
+    <div class="vidwrap" id="s2-vidB" data-layout-allow-overflow>
+      <video id="s2-videoB" class="clip" data-start="9.38" data-duration="3.42" data-track-index="1"
+        data-media-start="2"
+        src="assets/footage/erupt_active.mp4" muted playsinline></video>
+    </div>
+    <div class="scrim-top" id="s2-scrim"></div>
+    <div class="toplabel" id="s2-title"><span>DANAU VULKANIK TERBESAR DI DUNIA</span></div>
     <div class="qline" id="s2-q1">KENAPA DANAU INI</div>
     <div class="qline" id="s2-q2">BISA SEBESAR ITU?</div>
     <div class="s2-kick" id="s2-qkick">JAWABANNYA ADA 3 LANGKAH</div>
     <div class="s2-step" id="s2-step1">1&nbsp;&nbsp;LETUSAN RAKSASA</div>
     <div class="s2-step" id="s2-step2">2&nbsp;&nbsp;KAWAH RUNTUH</div>
     <div class="s2-step" id="s2-step3">3&nbsp;&nbsp;AIR MENGISINYA</div>
+    <div class="panel" id="s2-panel"></div>
     <div id="s2-mapwrap">
       <svg id="s2-svg-map" viewBox="0 0 1000 880" preserveAspectRatio="xMidYMid meet">
+        <rect x="0" y="0" width="1000" height="880" fill="#BFE3EE" />
         <g id="s2-land"></g>
-        <ellipse id="s2-lake" cx="621.4" cy="456" rx="130" ry="42" transform="rotate(-30 621.4 456)" fill="#35b6d9" fill-opacity="0.9" stroke="#ffb020" stroke-width="5" />
-        <ellipse id="s2-samosir" cx="607.1" cy="460.8" rx="34" ry="13" transform="rotate(-30 607.1 460.8)" fill="#2f6b52" stroke="#ffffff" stroke-width="3" />
-        <circle id="s2-medan-dot" cx="597" cy="306" r="8" fill="#ffffff" />
-        <text id="s2-medan-label" x="597" y="282" text-anchor="middle" font-family="Poppins, sans-serif" font-size="34" font-weight="700" fill="#a8b8c4">MEDAN</text>
-        <text id="s2-sumatra-label" x="500" y="110" text-anchor="middle" font-family="Poppins, sans-serif" font-size="44" font-weight="800" letter-spacing="6" fill="#a8b8c4">SUMATRA</text>
-        <text id="s2-toba-label" x="621" y="368" text-anchor="middle" font-family="Poppins, sans-serif" font-size="46" font-weight="800" fill="#ffffff">DANAU TOBA</text>
-        <line id="s2-pointer" x1="621" y1="382" x2="632" y2="416" stroke="#ffffff" stroke-width="3" />
-        <g id="s2-measure-h" stroke="#ffffff" stroke-width="4">
+        <ellipse id="s2-lake" cx="621.4" cy="456" rx="130" ry="42" transform="rotate(-30 621.4 456)" fill="#35B6D9" fill-opacity="0.95" stroke="#C47F00" stroke-width="5" />
+        <ellipse id="s2-samosir" cx="607.1" cy="460.8" rx="34" ry="13" transform="rotate(-30 607.1 460.8)" fill="#2F6B52" stroke="#ffffff" stroke-width="3" />
+        <circle id="s2-medan-dot" cx="597" cy="306" r="8" fill="#0B2A33" />
+        <text id="s2-medan-label" x="597" y="282" text-anchor="middle" font-family="Poppins, sans-serif" font-size="34" font-weight="700" fill="#0B2A33">MEDAN</text>
+        <text id="s2-sumatra-label" x="500" y="110" text-anchor="middle" font-family="Poppins, sans-serif" font-size="44" font-weight="800" letter-spacing="6" fill="#0B2A33">SUMATRA</text>
+        <text id="s2-toba-label" x="621" y="368" text-anchor="middle" font-family="Poppins, sans-serif" font-size="46" font-weight="800" fill="#0B2A33">DANAU TOBA</text>
+        <line id="s2-pointer" x1="621" y1="382" x2="632" y2="416" stroke="#0B2A33" stroke-width="3" />
+        <g id="s2-measure-h" stroke="#0B2A33" stroke-width="4">
           <line x1="491" y1="560" x2="751" y2="560" />
           <line x1="491" y1="548" x2="491" y2="572" />
           <line x1="751" y1="548" x2="751" y2="572" />
         </g>
-        <text id="s2-mlabel-h" x="621" y="612" text-anchor="middle" font-family="Poppins, sans-serif" font-size="44" font-weight="800" fill="#ffffff">100 KM</text>
-        <g id="s2-measure-v" stroke="#ffffff" stroke-width="4">
+        <text id="s2-mlabel-h" x="621" y="612" text-anchor="middle" font-family="Poppins, sans-serif" font-size="44" font-weight="800" fill="#0B2A33">100 KM</text>
+        <g id="s2-measure-v" stroke="#0B2A33" stroke-width="4">
           <line x1="800" y1="414" x2="800" y2="498" />
           <line x1="788" y1="414" x2="812" y2="414" />
           <line x1="788" y1="498" x2="812" y2="498" />
         </g>
-        <text id="s2-mlabel-v" x="846" y="466" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#ffffff" transform="rotate(-90 846 466)">30 KM</text>
-        <text id="s2-samosir-label" x="607" y="545" text-anchor="middle" font-family="Poppins, sans-serif" font-size="34" font-weight="700" fill="#ffffff">SAMOSIR</text>
+        <text id="s2-mlabel-v" x="800" y="548" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#0B2A33">30 KM</text>
+        <text id="s2-samosir-label" x="607" y="545" text-anchor="middle" font-family="Poppins, sans-serif" font-size="34" font-weight="700" fill="#0B2A33">SAMOSIR</text>
       </svg>
     </div>
     <div id="s2-depthwrap">
       <svg id="s2-svg-depth" viewBox="0 0 1000 880" preserveAspectRatio="xMidYMid meet">
-        <path d="M0 300 L200 300 L200 300 Q500 780 800 300 L1000 300 L1000 880 L0 880 Z" fill="#22473a" />
-        <path d="M200 300 Q500 780 800 300 L800 300 L200 300 Z" fill="#1d6f8e" fill-opacity="0.9" />
-        <line x1="0" y1="300" x2="1000" y2="300" stroke="#ffffff" stroke-width="4" />
-        <text x="500" y="252" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#ffffff">PERMUKAAN 904 M DI ATAS LAUT</text>
-        <g id="s2-depth-arrow" stroke="#ffb020" stroke-width="5">
+        <rect x="0" y="0" width="1000" height="300" fill="#D6EDF7" />
+        <rect x="0" y="300" width="1000" height="580" fill="#EAF6FA" />
+        <path d="M0 300 L200 300 L200 300 Q500 780 800 300 L1000 300 L1000 880 L0 880 Z" fill="#2F6B52" />
+        <path d="M200 300 Q500 780 800 300 L800 300 L200 300 Z" fill="#1D6F8E" fill-opacity="0.92" />
+        <line x1="0" y1="300" x2="1000" y2="300" stroke="#0B2A33" stroke-width="4" />
+        <text x="500" y="252" text-anchor="middle" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#0B2A33">PERMUKAAN 904 M DI ATAS LAUT</text>
+        <g id="s2-depth-arrow" stroke="#C47F00" stroke-width="5">
           <line x1="500" y1="312" x2="500" y2="528" />
           <line x1="500" y1="312" x2="486" y2="332" />
           <line x1="500" y1="312" x2="514" y2="332" />
           <line x1="500" y1="528" x2="486" y2="508" />
           <line x1="500" y1="528" x2="514" y2="508" />
         </g>
-        <text x="560" y="432" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#ffb020">505 M</text>
-        <text x="500" y="600" text-anchor="middle" font-family="Poppins, sans-serif" font-size="36" font-weight="700" fill="#a8b8c4">DASAR DANAU</text>
+        <text x="560" y="432" font-family="Poppins, sans-serif" font-size="40" font-weight="800" fill="#C47F00">505 M</text>
+        <text x="500" y="600" text-anchor="middle" font-family="Poppins, sans-serif" font-size="36" font-weight="700" fill="#FFFFFF">DASAR DANAU</text>
       </svg>
+    </div>
+    <div id="s2-barwrap">
+      <div id="s2-barhead">KEKUATAN LETUSAN</div>
+      <div class="barlabel" id="s2-barlabel1">ST. HELENS 1980</div>
+      <div class="bar" id="s2-bar1"></div>
+      <div id="s2-bar1x">1X</div>
+      <div class="barlabel" id="s2-barlabel2">TOBA</div>
+      <div class="bar" id="s2-bar2"></div>
     </div>
     <div id="s2-size">100 KM x 30 KM</div>
     <div id="s2-sizesub">PANJANG x LEBAR DANAU</div>
     <div id="s2-depthnum">505 M</div>
     <div id="s2-depthsub">KEDALAMAN MAKSIMUM</div>
-    <div class="barlabel" id="s2-barlabel1">ST. HELENS 1980</div>
-    <div class="bar" id="s2-bar1"></div>
-    <div id="s2-bar1x">1X</div>
-    <div class="barlabel" id="s2-barlabel2">TOBA</div>
-    <div class="bar" id="s2-bar2"></div>
     <div id="s2-strong">1.000X LEBIH KUAT</div>
     <div id="s2-strongsub">DARI LETUSAN ST. HELENS 1980</div>
   </div>
@@ -102,8 +124,8 @@
       M.sumatra.paths.forEach((d) => {
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", d);
-        path.setAttribute("fill", "#22473a");
-        path.setAttribute("stroke", "#4a6b5a");
+        path.setAttribute("fill", "#2F6B52");
+        path.setAttribute("stroke", "#1D6F8E");
         path.setAttribute("stroke-width", "2");
         g.appendChild(path);
       });
@@ -118,22 +140,26 @@
     gsap.set("#s2-size, #s2-sizesub", { opacity: 0 });
     gsap.set("#s2-depthwrap", { opacity: 0 });
     gsap.set("#s2-depthnum, #s2-depthsub", { opacity: 0 });
-    gsap.set("#s2-barlabel1, #s2-barlabel2, #s2-bar1", { opacity: 0 });
+    gsap.set("#s2-barwrap", { opacity: 0 });
+    gsap.set("#s2-barhead, #s2-barlabel1, #s2-barlabel2, #s2-bar1", { opacity: 0 });
     gsap.set("#s2-bar2", { scaleX: 0.06, transformOrigin: "0% 50%", opacity: 0 });
     gsap.set("#s2-strong, #s2-strongsub", { opacity: 0 });
     gsap.set("#s2-q1, #s2-q2", { opacity: 0 });
     gsap.set("#s2-qkick, #s2-step1, #s2-step2, #s2-step3, #s2-bar1x", { opacity: 0 });
-    tl.fromTo("#s2-q1", { opacity: 0, scale: 0.9, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 0)
+    gsap.set("#s2-vidB", { opacity: 0 });
+    tl.fromTo("#s2-vidA", { scale: 1 }, { scale: 1.14, duration: 12.8, ease: "none" }, 0)
+      .fromTo("#s2-q1", { opacity: 0, scale: 0.9, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 0)
       .fromTo("#s2-q2", { opacity: 0, scale: 0.9, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 0.4)
       .fromTo("#s2-qkick", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.2)
-      .fromTo("#s2-step1", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.7)
-      .fromTo("#s2-step2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.0)
-      .fromTo("#s2-step3", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.3)
+      .fromTo("#s2-step1", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.5)
+      .fromTo("#s2-step2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.7)
+      .fromTo("#s2-step3", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.9)
       .to("#s2-q1, #s2-q2", { scale: 1.03, duration: 0.4, ease: "power1.inOut", transformOrigin: "50% 50%" }, 1.4)
       .to("#s2-q1, #s2-q2, #s2-qkick, #s2-step1, #s2-step2, #s2-step3", { opacity: 0, duration: 0.3, ease: "power2.out" }, 2.0)
       .fromTo("#s2-title", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.4)
       .fromTo("#s2-panel", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 2.4)
-      .fromTo("#s2-mapwrap", { opacity: 0, scale: 0.96, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" }, 2.6)
+      .fromTo("#s2-mapwrap", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power3.out" }, 2.6)
+      .fromTo("#s2-mapwrap", { scale: 0.97 }, { scale: 1.04, duration: 3.2, ease: "none" }, 2.6)
       .fromTo("#s2-sumatra-label", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 3.0)
       .fromTo("#s2-medan-dot", { opacity: 0, scale: 0.3, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 3.1)
       .fromTo("#s2-medan-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 3.2)
@@ -150,17 +176,23 @@
       .fromTo("#s2-sizesub", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 3.6)
       .to("#s2-mapwrap, #s2-size, #s2-sizesub", { opacity: 0, duration: 0.35, ease: "power2.out" }, 5.6)
       .fromTo("#s2-depthwrap", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 5.6)
+      .fromTo("#s2-depthwrap", { scale: 1 }, { scale: 1.03, duration: 3.6, ease: "none" }, 5.6)
+      .fromTo("#s2-depth-arrow", { scaleY: 0, svgOrigin: "500 312" }, { scaleY: 1, duration: 0.8, ease: "power2.out" }, 6.0)
       .fromTo("#s2-depthnum", { opacity: 0, scale: 0.7, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 6.2)
       .fromTo("#s2-depthsub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 6.6)
-      .to("#s2-depthwrap, #s2-depthnum, #s2-depthsub", { opacity: 0, duration: 0.35, ease: "power2.out" }, 7.65)
-      .fromTo("#s2-barlabel1", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 8.0)
-      .fromTo("#s2-bar1", { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" }, { opacity: 1, scaleX: 1, duration: 0.4, ease: "power2.out" }, 8.3)
-      .fromTo("#s2-bar1x", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 8.5)
-      .fromTo("#s2-barlabel2", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 8.8)
-      .fromTo("#s2-bar2", { opacity: 0, scaleX: 0.06, transformOrigin: "0% 50%" }, { opacity: 1, scaleX: 1, duration: 1.8, ease: "power2.inOut" }, 9.1)
-      .fromTo("#s2-strong", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 10.2)
-      .fromTo("#s2-strongsub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 9.0)
-      .to("#s2-barlabel1, #s2-barlabel2, #s2-bar1, #s2-bar1x, #s2-bar2, #s2-strong, #s2-strongsub, #s2-panel, #s2-title", { opacity: 0, duration: 0.4, ease: "power2.out" }, 12.5);
+      .to("#s2-depthwrap, #s2-depthnum, #s2-depthsub", { opacity: 0, duration: 0.35, ease: "power2.out" }, 9.0)
+      .fromTo("#s2-vidB", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 9.38)
+      .fromTo("#s2-vidB", { scale: 1 }, { scale: 1.08, duration: 3.42, ease: "none" }, 9.38)
+      .fromTo("#s2-barwrap", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 9.38)
+      .fromTo("#s2-barhead", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 9.5)
+      .fromTo("#s2-barlabel1", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 9.7)
+      .fromTo("#s2-bar1", { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" }, { opacity: 1, scaleX: 1, duration: 0.4, ease: "power2.out" }, 10.0)
+      .fromTo("#s2-bar1x", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 10.2)
+      .fromTo("#s2-barlabel2", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 10.5)
+      .fromTo("#s2-bar2", { opacity: 0, scaleX: 0.06, transformOrigin: "0% 50%" }, { opacity: 1, scaleX: 1, duration: 1.8, ease: "power2.inOut" }, 10.8)
+      .fromTo("#s2-strongsub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 11.2)
+      .fromTo("#s2-strong", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 11.5)
+      .to("#s2-barlabel1, #s2-barlabel2, #s2-bar1, #s2-bar1x, #s2-bar2, #s2-barhead, #s2-strong, #s2-strongsub, #s2-panel, #s2-title, #s2-barwrap, #s2-vidB", { opacity: 0, duration: 0.4, ease: "power2.out" }, 12.5);
     window.__timelines = window.__timelines || {};
     window.__timelines["scene2"] = tl;
   </script>
