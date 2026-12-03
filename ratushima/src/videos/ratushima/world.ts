@@ -473,21 +473,34 @@ export class World {
       // (keris luk, flat ShapeGeometry with a pointed tip, UNLIT bright silver
       // #E8ECF0 so it always reads silver) + a small dark wood grip along the
       // blade axis + a gold collar ring between grip and blade.
+      // FIX fix-round 2 (parent, shot 5 still f508): the batch-1 blade STILL read
+      // as a sliver, because rotation.x -PI/2 COMBINED with rotation.y 0.5 does
+      // not lay the blade flat: three.js XYZ Euler composes as Rx*Ry, so the
+      // 0.5 rad yaw pitches the tip 0.37 m DOWN through the tabletop (verified
+      // in node with three.js: tip (0.78,0,0) maps to (0.685,-0.374,0)). Only
+      // ~0.09 m of blade ever cleared the table. Now the diagonal is baked into
+      // the geometry (rotateZ 0.5) and the mesh has NO rotation.y, so the blade
+      // truly lies flat; rotation.x -PI/2 + 0.12 pitches the tip UP ~0.06 m so it
+      // rests above the coins at the table's far corner instead of sinking into
+      // the table. Blade 1.05 long (was 0.78) x 0.096 wide (was ~0.06), grip
+      // slimmed (r 0.022/0.03, length 0.12, was 0.028/0.038 x 0.16) so the silver
+      // reads and the dark grip no longer dominates.
       const bladeShape = new THREE.Shape();
-      bladeShape.moveTo(0, -0.025);
-      bladeShape.lineTo(0.15, -0.032); bladeShape.lineTo(0.3, -0.02); bladeShape.lineTo(0.45, -0.03);
-      bladeShape.lineTo(0.6, -0.018); bladeShape.lineTo(0.78, 0);
-      bladeShape.lineTo(0.6, 0.018); bladeShape.lineTo(0.45, 0.03); bladeShape.lineTo(0.3, 0.02);
-      bladeShape.lineTo(0.15, 0.032); bladeShape.lineTo(0, 0.025);
+      bladeShape.moveTo(0, -0.04);
+      bladeShape.lineTo(0.2, -0.05); bladeShape.lineTo(0.4, -0.04); bladeShape.lineTo(0.6, -0.05);
+      bladeShape.lineTo(0.8, -0.04); bladeShape.lineTo(1.05, 0);
+      bladeShape.lineTo(0.8, 0.04); bladeShape.lineTo(0.6, 0.05); bladeShape.lineTo(0.4, 0.04);
+      bladeShape.lineTo(0.2, 0.05); bladeShape.lineTo(0, 0.04);
       bladeShape.closePath();
       const bladeGeo2 = new THREE.ShapeGeometry(bladeShape);
+      bladeGeo2.rotateZ(0.5); // the diagonal, baked in: the mesh itself stays flat
       const blade = new THREE.Mesh(bladeGeo2, new THREE.MeshBasicMaterial({ color: "#E8ECF0", side: THREE.DoubleSide }));
-      blade.rotation.x = -Math.PI / 2; blade.rotation.y = 0.5; // flat on the table, diagonal like the old blade
+      blade.rotation.x = -Math.PI / 2 + 0.12; // flat on the table, tip lifted ~0.06 above it
       blade.position.set(-0.32, 0.945, 0.02);
       blade.castShadow = true;
       ts.add(blade);
       const gripM = new THREE.MeshLambertMaterial({ color: "#3A2410", emissive: "#140A04" });
-      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.038, 0.16, 8), gripM);
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.12, 8), gripM);
       grip.rotation.z = Math.PI / 2; grip.rotation.y = 0.5;
       grip.position.set(-0.4, 0.95, 0.08);
       ts.add(grip);
@@ -844,13 +857,19 @@ export class World {
     // FIX fix-round batch 1: the pool base opacity is 0.4 (was 0.55) and shot 2
     // (close-up) shrinks the glow + pool further (closeK 0.7), so the light pool
     // reads as a pool, not a huge flat gold ellipse.
+    // FIX fix-round 2 (shot 8): the bag glow sprite (scale 1.6, additive) spans
+    // 5.4 deg from the south camera, and the two middle back figures at (±0.8,
+    // z 1.2) sat right at its edge, washed gold-white. In shot 8 the glow is
+    // shrunk to 0.65 (halo radius 3.5 deg) AND the figures moved out to (±1.2,
+    // z 1.9), 6.8 deg from the bag centre, so they stand clear of the halo.
     {
       const pulse = clamp01(0.75 + 0.25 * Math.sin(t * 2));
       const dimK = id === 10 ? 0.45 : id === 11 ? 0.7 : 1;
       const closeK = id === 2 ? 0.7 : 1;
+      const shot8K = id === 8 ? 0.65 : 1;
       (this.bagGlow.material as THREE.SpriteMaterial).opacity = pulse * dimK;
-      this.bagGlow.scale.setScalar(1.6 * (1 + 0.15 * Math.sin(t * 2)) * closeK);
-      (this.bagPool.material as THREE.MeshBasicMaterial).opacity = 0.4 * pulse * dimK * closeK;
+      this.bagGlow.scale.setScalar(1.6 * (1 + 0.15 * Math.sin(t * 2)) * closeK * shot8K);
+      (this.bagPool.material as THREE.MeshBasicMaterial).opacity = 0.4 * pulse * dimK * closeK * shot8K;
       const squash = id === 13 || id === 14;
       this.bagBody.scale.set(squash ? 1.08 : 1, squash ? 0.62 : 0.8, squash ? 1.08 : 1);
       this.bagCoins.position.y = squash ? -0.07 : 0;
