@@ -1,0 +1,91 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #071018; overflow: hidden; font-family: "Inter", sans-serif; }
+    .vidwrap { position: absolute; inset: 0; overflow: hidden; }
+    .vidwrap video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .grad-top { position: absolute; left: 0; top: 0; width: 1080px; height: 620px; background: linear-gradient(to bottom, rgba(7,16,24,0.78), rgba(7,16,24,0)); pointer-events: none; }
+    .grad-bottom { position: absolute; left: 0; bottom: 0; width: 1080px; height: 700px; background: linear-gradient(to top, rgba(7,16,24,0.78), rgba(7,16,24,0)); pointer-events: none; }
+    #s4-title { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 64px; font-weight: 800; letter-spacing: 4px; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,0.7); }
+    #s4-bakteri { position: absolute; left: 0; top: 740px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 190px; font-weight: 800; line-height: 1; color: #ffffff; text-shadow: 0 8px 44px rgba(0,0,0,0.7); }
+    .xbar { position: absolute; left: 50%; top: 830px; width: 640px; height: 34px; margin-left: -320px; background: #ff2e2e; border-radius: 17px; box-shadow: 0 4px 24px rgba(0,0,0,0.55); }
+    #s4-dim { position: absolute; inset: 0; background: rgba(7,16,24,0.62); opacity: 0; pointer-events: none; }
+    #s4-jaw { position: absolute; left: 90px; top: 500px; width: 900px; height: 420px; }
+    #s4-jaw svg { width: 900px; height: 420px; display: block; overflow: visible; }
+    #s4-jawlabel { position: absolute; left: 0; top: 940px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 46px; font-weight: 800; letter-spacing: 2px; color: #ffb020; }
+    #s4-stamp { position: absolute; left: 190px; top: 1080px; width: 700px; text-align: center; padding: 26px 0; border: 8px solid #ff2e2e; border-radius: 18px; font-family: "Poppins", sans-serif; font-size: 140px; font-weight: 800; line-height: 1; letter-spacing: 6px; color: #ff2e2e; background: rgba(7,16,24,0.55); text-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+    .chainrow { position: absolute; left: 90px; width: 900px; text-align: center; font-family: "Poppins", sans-serif; font-size: 48px; font-weight: 800; letter-spacing: 1px; color: #ffffff; text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+    #s4-chain1 { top: 1330px; }
+    #s4-chain2 { top: 1460px; }
+    #s4-chain3 { top: 1590px; }
+    .chainarrow { position: absolute; left: 0; top: 1398px; width: 1080px; text-align: center; font-size: 40px; color: #ffb020; }
+    .chainarrow2 { position: absolute; left: 0; top: 1528px; width: 1080px; text-align: center; font-size: 40px; color: #ffb020; }
+  </style>
+  <div id="root" data-composition-id="scene4" data-width="1080" data-height="1920">
+    <div class="vidwrap" id="s4-vidwrap" data-layout-allow-overflow>
+      <video id="s4-video" class="clip" data-start="0" data-duration="9.35" data-track-index="1"
+        data-media-start="1" src="assets/footage/komodo_closeup_sand.mp4" muted playsinline></video>
+    </div>
+    <div class="grad-top"></div>
+    <div class="grad-bottom"></div>
+    <div id="s4-dim"></div>
+    <div id="s4-title">BUKAN BAKTERI</div>
+    <div id="s4-bakteri">BAKTERI?</div>
+    <div class="xbar" id="s4-x1"></div>
+    <div class="xbar" id="s4-x2"></div>
+    <div id="s4-jaw">
+      <svg viewBox="0 0 900 420" preserveAspectRatio="xMidYMid meet">
+        <rect x="60" y="100" width="780" height="72" rx="36" fill="#c9a86a" stroke="#071018" stroke-width="4" />
+        <rect x="80" y="240" width="700" height="62" rx="31" fill="#8a6f3f" stroke="#071018" stroke-width="4" />
+        <circle cx="792" cy="136" r="9" fill="#071018" />
+        <path d="M150 172 L168 210 L186 172 Z M280 172 L298 210 L316 172 Z M410 172 L428 210 L446 172 Z M540 172 L558 210 L576 172 Z M670 172 L688 210 L706 172 Z" fill="#ffffff" />
+        <path d="M210 240 L228 202 L246 240 Z M340 240 L358 202 L376 240 Z M470 240 L488 202 L506 240 Z M600 240 L618 202 L636 240 Z" fill="#ffffff" />
+        <ellipse id="s4-gland-glow" cx="560" cy="271" rx="150" ry="66" fill="#ffb020" opacity="0.35" />
+        <ellipse id="s4-gland" cx="560" cy="271" rx="105" ry="44" fill="#ffb020" stroke="#ffffff" stroke-width="3" />
+        <text x="560" y="284" text-anchor="middle" font-family="Poppins, sans-serif" font-size="34" font-weight="800" fill="#071018">BISA</text>
+      </svg>
+    </div>
+    <div id="s4-jawlabel">KELENJAR BISA DI RAHANG BAWAH</div>
+    <div id="s4-stamp">BERBISA</div>
+    <div class="chainrow" id="s4-chain1">TETESAN BISA</div>
+    <div class="chainarrow">&#9660;</div>
+    <div class="chainrow" id="s4-chain2">DARAH TIDAK MEMBEKU</div>
+    <div class="chainarrow2">&#9660;</div>
+    <div class="chainrow" id="s4-chain3">TEKANAN DARAH JATUH</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    gsap.set("#s4-title", { opacity: 0 });
+    gsap.set("#s4-bakteri", { opacity: 0 });
+    gsap.set("#s4-x1, #s4-x2", { scale: 0, transformOrigin: "50% 50%" });
+    gsap.set("#s4-jaw", { opacity: 0 });
+    gsap.set("#s4-jawlabel", { opacity: 0 });
+    gsap.set("#s4-stamp", { opacity: 0 });
+    gsap.set("#s4-chain1, #s4-chain2, #s4-chain3", { opacity: 0 });
+    gsap.set(".chainarrow, .chainarrow2", { opacity: 0 });
+    gsap.set("#s4-gland-glow", { opacity: 0.35 });
+    tl.fromTo("#s4-vidwrap", { scale: 1 }, { scale: 1.1, duration: 9.35, ease: "none" }, 0)
+      .fromTo("#s4-title", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.5)
+      .fromTo("#s4-bakteri", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 0.5)
+      .fromTo("#s4-x1", { scale: 0, rotation: 24, transformOrigin: "50% 50%" }, { scale: 1, rotation: 24, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(2)" }, 3.3)
+      .fromTo("#s4-x2", { scale: 0, rotation: -24, transformOrigin: "50% 50%" }, { scale: 1, rotation: -24, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(2)" }, 3.45)
+      .to("#s4-bakteri, #s4-x1, #s4-x2", { opacity: 0, duration: 0.4, ease: "power2.out" }, 4.1)
+      .to("#s4-dim", { opacity: 1, duration: 0.5, ease: "power2.out" }, 4.4)
+      .fromTo("#s4-jaw", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 4.55)
+      .fromTo("#s4-jawlabel", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 4.85)
+      .to("#s4-gland-glow", { opacity: 0.7, duration: 0.5, ease: "power1.inOut" }, 5.5)
+      .to("#s4-gland-glow", { opacity: 0.3, duration: 0.5, ease: "power1.inOut" }, 6.0)
+      .fromTo("#s4-stamp", { opacity: 0, scale: 2.4, rotation: -8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, rotation: -8, transformOrigin: "50% 50%", duration: 0.3, ease: "power4.in" }, 5.2)
+      .fromTo("#s4-vidwrap", { x: 0 }, { x: 10, duration: 0.08, ease: "power1.inOut" }, 5.2)
+      .to("#s4-vidwrap", { x: -8, duration: 0.08, ease: "power1.inOut" }, 5.28)
+      .to("#s4-vidwrap", { x: 0, duration: 0.08, ease: "power1.inOut" }, 5.36)
+      .fromTo("#s4-chain1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 6.0)
+      .to(".chainarrow", { opacity: 1, duration: 0.3 }, 6.4)
+      .fromTo("#s4-chain2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 6.7)
+      .to(".chainarrow2", { opacity: 1, duration: 0.3 }, 7.1)
+      .fromTo("#s4-chain3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 7.9)
+      .to("#s4-gland-glow", { opacity: 0.65, duration: 0.5, ease: "power1.inOut" }, 8.0)
+      .to("#s4-gland-glow", { opacity: 0.3, duration: 0.5, ease: "power1.inOut" }, 8.5);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene4"] = tl;
+  </script>
+</template>

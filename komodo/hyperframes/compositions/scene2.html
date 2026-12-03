@@ -1,0 +1,143 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #071018; overflow: hidden; font-family: "Inter", sans-serif; }
+    .glow { position: absolute; left: -140px; top: 420px; width: 1360px; height: 1100px; background: radial-gradient(ellipse at center, rgba(255,176,32,0.14), rgba(7,16,24,0) 65%); pointer-events: none; }
+    #s2-panel { position: absolute; left: 40px; top: 460px; width: 1000px; height: 700px; background: rgba(13,27,38,0.72); border: 3px solid #22384a; border-radius: 28px; pointer-events: none; }
+    .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(168,184,196,0.16) 2px, transparent 2.5px); background-size: 72px 72px; opacity: 0.5; pointer-events: none; }
+    .toplabel { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 64px; font-weight: 800; letter-spacing: 4px; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
+    #s2-stage { position: absolute; left: 0; top: 490px; width: 1080px; height: 605px; }
+    #s2-stage svg { width: 1080px; height: 605px; display: block; overflow: visible; }
+    .sublabel { position: absolute; left: 0; top: 282px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 700; letter-spacing: 2px; color: #a8b8c4; }
+    #s2-bigger { position: absolute; left: 0; top: 1260px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 104px; font-weight: 800; color: #ffb020; text-shadow: 0 6px 36px rgba(0,0,0,0.6); }
+    #s2-scalenote { position: absolute; left: 0; top: 1470px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 40px; font-weight: 700; letter-spacing: 2px; color: #a8b8c4; }
+    #s2-kg { position: absolute; left: 0; top: 700px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 230px; font-weight: 800; line-height: 1; color: #ffb020; text-shadow: 0 8px 44px rgba(0,0,0,0.6); }
+    #s2-kgsub { position: absolute; left: 0; top: 1000px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 54px; font-weight: 800; letter-spacing: 2px; color: #ffffff; }
+    #s2-humans { position: absolute; left: 0; top: 1140px; width: 1080px; height: 520px; }
+    #s2-humans svg { width: 1080px; height: 520px; display: block; overflow: visible; }
+    .vidwrap { position: absolute; inset: 0; overflow: hidden; }
+    .vidwrap video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; object-position: 35% 50%; }
+    .speedline { position: absolute; left: -520px; width: 480px; height: 18px; border-radius: 9px; background: linear-gradient(to right, rgba(255,176,32,0), rgba(255,176,32,0.95)); box-shadow: 0 0 12px rgba(0,0,0,0.45); }
+    #s2-speed { position: absolute; left: 0; top: 760px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 156px; font-weight: 800; color: #ffb020; text-shadow: 0 8px 44px rgba(0,0,0,0.7); white-space: nowrap; }
+    #s2-speedsub { position: absolute; left: 0; top: 1010px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 46px; font-weight: 800; letter-spacing: 2px; color: #ffffff; text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+    .grad-top { position: absolute; left: 0; top: 0; width: 1080px; height: 500px; background: linear-gradient(to bottom, rgba(7,16,24,0.75), rgba(7,16,24,0)); pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="scene2" data-width="1080" data-height="1920">
+    <div class="glow"></div>
+    <div class="dots"></div>
+    <div id="s2-panel"></div>
+    <div class="toplabel" id="s2-label-a">BIAWAK BIASA</div>
+    <div class="toplabel" id="s2-label-b">KOMODO</div>
+    <div class="sublabel" id="s2-sub-a">PANJANG SEKITAR SATU METER</div>
+    <div class="sublabel" id="s2-sub-b">TIGA KALI LIPAT PANJANGNYA</div>
+    <div id="s2-stage">
+      <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <g id="s2-human-shape">
+            <circle cx="55" cy="32" r="28" />
+            <path d="M28 78 Q55 62 82 78 L88 200 L74 408 L58 408 L55 290 L52 408 L36 408 L22 200 Z" />
+          </g>
+        </defs>
+        <line x1="20" y1="445" x2="980" y2="445" stroke="#3a4a56" stroke-width="3" />
+        <g id="s2-lizard" fill="#f2e6c8">
+          <g transform="translate(40 246) scale(0.9)">
+            <path d="M28 150 Q20 132 44 124 L86 112 Q120 96 170 104 L240 96 Q330 78 430 92 Q560 84 660 104 Q760 118 830 108 Q872 102 884 116 Q878 132 840 138 Q740 158 640 152 Q540 168 440 158 Q340 172 250 158 Q170 170 110 156 L70 160 Q40 164 28 150 Z" />
+            <rect x="148" y="148" width="30" height="92" rx="13" transform="rotate(8 163 194)" />
+            <rect x="210" y="153" width="30" height="88" rx="13" transform="rotate(-6 225 197)" />
+            <rect x="558" y="148" width="30" height="92" rx="13" transform="rotate(8 573 194)" />
+            <rect x="620" y="153" width="30" height="88" rx="13" transform="rotate(-6 635 197)" />
+            <circle cx="66" cy="126" r="8" fill="#071018" />
+            <path d="M34 138 L14 146 M34 138 L16 130" stroke="#f2e6c8" stroke-width="5" stroke-linecap="round" fill="none" />
+          </g>
+        </g>
+        <use href="#s2-human-shape" fill="#8fb8d8" transform="translate(860 -4) scale(1.1)" />
+        <g id="s2-measure" stroke="#ffffff" stroke-width="4">
+          <line x1="40" y1="478" x2="836" y2="478" />
+          <line x1="40" y1="466" x2="40" y2="490" />
+          <line x1="836" y1="466" x2="836" y2="490" />
+        </g>
+        <g id="s2-ticks" stroke="#ffffff" stroke-width="4">
+          <line x1="40" y1="466" x2="40" y2="490" />
+          <line x1="305" y1="466" x2="305" y2="490" />
+          <line x1="570" y1="466" x2="570" y2="490" />
+          <line x1="836" y1="466" x2="836" y2="490" />
+        </g>
+        <text id="s2-mlabel-1" data-layout-allow-overlap x="172" y="540" text-anchor="middle" font-family="Poppins, sans-serif" font-size="46" font-weight="800" fill="#ffffff">1 m</text>
+        <text id="s2-mlabel-2" data-layout-allow-overlap x="438" y="540" text-anchor="middle" font-family="Poppins, sans-serif" font-size="46" font-weight="800" fill="#ffb020">3 m</text>
+      </svg>
+    </div>
+    <div id="s2-bigger">3X LEBIH BESAR</div>
+    <div id="s2-scalenote">SILUET MANUSIA SEBAGAI SKALA</div>
+    <div id="s2-kg">166 KG</div>
+    <div id="s2-kgsub">SETARA DUA ORANG DEWASA</div>
+    <div id="s2-humans">
+      <svg viewBox="0 0 1080 520" preserveAspectRatio="xMidYMid meet">
+        <use href="#s2-human-shape" fill="#8fb8d8" transform="translate(300 20) scale(1.15)" />
+        <use href="#s2-human-shape" fill="#8fb8d8" transform="translate(660 20) scale(1.15)" />
+      </svg>
+    </div>
+    <div class="vidwrap" id="s2-vidwrap" data-layout-allow-overflow>
+      <video id="s2-video" class="clip" data-start="12.28" data-duration="2.2" data-track-index="1"
+        data-media-start="0.5" data-playback-rate="1.5"
+        src="assets/footage/komodo_closeup_forest.mp4" muted playsinline></video>
+    </div>
+    <div class="grad-top" id="s2-gradtop"></div>
+    <div class="speedline" style="top: 700px;"></div>
+    <div class="speedline" style="top: 860px;"></div>
+    <div class="speedline" style="top: 1020px;"></div>
+    <div class="speedline" style="top: 1180px;"></div>
+    <div class="speedline" style="top: 1340px;"></div>
+    <div class="speedline" style="top: 1500px;"></div>
+    <div id="s2-speed">20 KM/JAM</div>
+    <div id="s2-speedsub">DALAM LEDAKAN SINGKAT</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    gsap.set("#s2-label-a", { opacity: 0 });
+    gsap.set("#s2-label-b", { opacity: 0 });
+    gsap.set("#s2-sub-a", { opacity: 0 });
+    gsap.set("#s2-sub-b", { opacity: 0 });
+    gsap.set("#s2-scalenote", { opacity: 0 });
+    gsap.set("#s2-bigger", { opacity: 0 });
+    gsap.set("#s2-kg", { opacity: 0 });
+    gsap.set("#s2-kgsub", { opacity: 0 });
+    gsap.set("#s2-humans", { opacity: 0 });
+    gsap.set("#s2-speed", { opacity: 0 });
+    gsap.set("#s2-speedsub", { opacity: 0 });
+    gsap.set("#s2-gradtop", { opacity: 0 });
+    gsap.set("#s2-mlabel-2", { opacity: 0 });
+    gsap.set("#s2-panel", { opacity: 0 });
+    gsap.set("#s2-ticks line", { opacity: 0 });
+    gsap.set("#s2-lizard", { scale: 0.34, svgOrigin: "40 445" });
+    gsap.set("#s2-measure", { scaleX: 0.34, svgOrigin: "40 478" });
+    gsap.set(".speedline", { opacity: 0 });
+    tl.fromTo("#s2-label-a", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.2)
+      .fromTo("#s2-panel", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.2)
+      .fromTo("#s2-sub-a", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.3)
+      .fromTo("#s2-scalenote", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.6)
+      .fromTo("#s2-lizard", { scale: 0.34, svgOrigin: "40 445" }, { scale: 1, svgOrigin: "40 445", duration: 1.4, ease: "power2.inOut" }, 5.06)
+      .fromTo("#s2-measure", { scaleX: 0.34, svgOrigin: "40 478" }, { scaleX: 1, svgOrigin: "40 478", duration: 1.4, ease: "power2.inOut" }, 5.06)
+      .fromTo("#s2-ticks line", { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.45, ease: "power1.out" }, 5.06)
+      .to("#s2-mlabel-1", { opacity: 0, duration: 0.3 }, 5.66)
+      .to("#s2-mlabel-2", { opacity: 1, duration: 0.3 }, 5.66)
+      .to("#s2-label-a", { opacity: 0, duration: 0.4 }, 4.86)
+      .to("#s2-sub-a", { opacity: 0, duration: 0.4 }, 4.86)
+      .fromTo("#s2-label-b", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 5.26)
+      .fromTo("#s2-sub-b", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 5.36)
+      .fromTo("#s2-bigger", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 8.34)
+      .to("#s2-stage, #s2-panel, #s2-label-b, #s2-sub-b, #s2-scalenote, #s2-bigger", { opacity: 0, duration: 0.5, ease: "power2.out" }, 9.4)
+      .fromTo("#s2-kg", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 9.94)
+      .fromTo("#s2-kgsub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 10.54)
+      .fromTo("#s2-humans", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 10.94)
+      .to("#s2-kg, #s2-kgsub, #s2-humans", { opacity: 0, duration: 0.4, ease: "power2.out" }, 11.94)
+      .fromTo("#s2-vidwrap", { scale: 1 }, { scale: 1.1, duration: 2.2, ease: "none" }, 12.28)
+      .to("#s2-gradtop", { opacity: 1, duration: 0.4 }, 12.28)
+      .fromTo(".speedline", { x: 0, rotation: -14, opacity: 0 }, { x: 1500, rotation: -14, opacity: 0.9, duration: 0.55, stagger: 0.07, ease: "power1.in" }, 12.58)
+      .to(".speedline", { opacity: 0, duration: 0.2, stagger: 0.03 }, 13.38)
+      .fromTo(".speedline", { x: 0, rotation: -14, opacity: 0 }, { x: 1500, rotation: -14, opacity: 0.9, duration: 0.55, stagger: 0.07, ease: "power1.in" }, 13.58)
+      .to(".speedline", { opacity: 0, duration: 0.2, stagger: 0.03 }, 14.38)
+      .fromTo("#s2-speed", { opacity: 0, scale: 0.7, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 12.68)
+      .fromTo("#s2-speedsub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 13.28);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene2"] = tl;
+  </script>
+</template>

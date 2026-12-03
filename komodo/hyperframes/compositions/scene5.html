@@ -1,0 +1,59 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #071018; overflow: hidden; font-family: "Inter", sans-serif; }
+    .vidwrap { position: absolute; inset: 0; overflow: hidden; }
+    .vidwrap video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .grad-top { position: absolute; left: 0; top: 0; width: 1080px; height: 620px; background: linear-gradient(to bottom, rgba(7,16,24,0.72), rgba(7,16,24,0)); pointer-events: none; }
+    .grad-bottom { position: absolute; left: 0; bottom: 0; width: 1080px; height: 700px; background: linear-gradient(to top, rgba(7,16,24,0.78), rgba(7,16,24,0)); pointer-events: none; }
+    .chip { position: absolute; left: 60px; width: 780px; padding: 24px 34px; background: rgba(7,16,24,0.85); border-left: 12px solid #ffb020; border-radius: 16px; font-family: "Poppins", sans-serif; font-size: 54px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
+    #s5-chip1 { top: 700px; }
+    #s5-chip2 { top: 870px; }
+    #s5-chip3 { top: 1040px; }
+    #s5-line { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 62px; font-weight: 800; letter-spacing: 2px; line-height: 1.25; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,0.7); }
+    #s5-endcard { position: absolute; inset: 0; background: #05080c; opacity: 0; }
+    #s5-logo { position: absolute; left: 0; top: 560px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 120px; font-weight: 800; letter-spacing: 6px; color: #ffb020; }
+    #s5-question { position: absolute; left: 0; top: 800px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 86px; font-weight: 800; line-height: 1.2; color: #ffffff; }
+    #s5-cta { position: absolute; left: 0; top: 1160px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 48px; font-weight: 700; letter-spacing: 2px; color: #a8b8c4; }
+    #s5-black { position: absolute; inset: 0; background: #000000; opacity: 0; pointer-events: none; }
+  </style>
+  <div data-hf-id="hf-iy9w" id="root" data-composition-id="scene5" data-width="1080" data-height="1920">
+    <div data-hf-id="hf-u286" class="vidwrap" id="s5-sunset-wrap" data-layout-allow-overflow="">
+      <video data-color-grading="{&quot;preset&quot;:null,&quot;intensity&quot;:1,&quot;adjust&quot;:{&quot;exposure&quot;:0.04,&quot;contrast&quot;:0.08,&quot;highlights&quot;:-0.06,&quot;shadows&quot;:0,&quot;whites&quot;:0,&quot;blacks&quot;:0,&quot;temperature&quot;:0.38,&quot;tint&quot;:0,&quot;vibrance&quot;:0.3,&quot;saturation&quot;:0.22},&quot;details&quot;:{&quot;vignette&quot;:0,&quot;vignetteMidpoint&quot;:0.5,&quot;vignetteRoundness&quot;:0,&quot;vignetteFeather&quot;:0.65,&quot;grain&quot;:0,&quot;grainSize&quot;:0.25,&quot;grainRoughness&quot;:0.5},&quot;effects&quot;:{&quot;blur&quot;:0,&quot;pixelate&quot;:0,&quot;chromaBleed&quot;:0,&quot;tapeDamage&quot;:0,&quot;tapeTracking&quot;:0,&quot;tapeNoise&quot;:1,&quot;tapeSpeed&quot;:0.5,&quot;filmArtifacts&quot;:0,&quot;halftone&quot;:0,&quot;halftoneSize&quot;:0,&quot;twoInkPrint&quot;:0,&quot;twoInkPrintSize&quot;:0,&quot;ascii&quot;:0,&quot;asciiSize&quot;:0.06578947368421052,&quot;asciiInvert&quot;:0,&quot;asciiStyle&quot;:0,&quot;asciiColor&quot;:1,&quot;asciiRotation&quot;:0,&quot;dither&quot;:0,&quot;ditherSize&quot;:0,&quot;bloom&quot;:0,&quot;bloomRadius&quot;:8,&quot;monoScreen&quot;:0,&quot;monoScreenSize&quot;:0,&quot;monoScreenAngle&quot;:0,&quot;monoScreenSpread&quot;:0,&quot;monoScreenShape&quot;:0,&quot;monoScreenInvert&quot;:0,&quot;scanlines&quot;:0,&quot;scanlineCount&quot;:0,&quot;scanlineSoftness&quot;:0,&quot;chromaticAberration&quot;:0,&quot;chromaticAngle&quot;:0,&quot;crtCurvature&quot;:0,&quot;digitalGlitch&quot;:0,&quot;digitalGlitchColorSplit&quot;:0,&quot;digitalGlitchLineTear&quot;:0,&quot;digitalGlitchPixelate&quot;:0,&quot;digitalGlitchBlockAmount&quot;:0,&quot;digitalGlitchBlockDisplacement&quot;:0,&quot;digitalGlitchBlockOpacity&quot;:0,&quot;digitalGlitchSpeed&quot;:0,&quot;engraving&quot;:0,&quot;engravingSpacing&quot;:0.4117647058823529,&quot;engravingMinThickness&quot;:0.2,&quot;engravingMaxThickness&quot;:0.4571428571428572,&quot;engravingAngle&quot;:0.25,&quot;engravingContrast&quot;:0.4666666666666667,&quot;engravingSharpness&quot;:0.59,&quot;engravingWave&quot;:0.2,&quot;engravingWaveFrequency&quot;:0.2222222222222222,&quot;crosshatch&quot;:0,&quot;crosshatchSpacing&quot;:0.28,&quot;crosshatchThickness&quot;:0.25,&quot;crosshatchAngle&quot;:0.25,&quot;crosshatchContrast&quot;:0.3333333333333333,&quot;crosshatchEdges&quot;:0.5,&quot;crosshatchLineWeight&quot;:0,&quot;crosshatchWave&quot;:0.33,&quot;crosshatchWaveFrequency&quot;:0.2222222222222222,&quot;kuwahara&quot;:0,&quot;kuwaharaRadius&quot;:0.14285714285714285,&quot;kuwaharaSharpness&quot;:0.3125,&quot;kuwaharaSaturation&quot;:0.5},&quot;lut&quot;:null,&quot;colorSpace&quot;:&quot;rec709&quot;}" data-hf-id="hf-6w6e" id="s5-sunset" class="clip" data-start="0" data-duration="6.5" data-track-index="1" data-media-start="2" src="assets/footage/pulau_sunset_drone.mp4" muted playsinline></video>
+    </div>
+    <div data-hf-id="hf-2u0q" class="grad-top"></div>
+    <div data-hf-id="hf-xjag" class="grad-bottom"></div>
+    <div data-hf-id="hf-8rd2" class="chip" id="s5-chip1">PULAU TANPA PESAING</div>
+    <div data-hf-id="hf-acpn" class="chip" id="s5-chip2">MAKANAN MELIMPAH</div>
+    <div data-hf-id="hf-q5ie" class="chip" id="s5-chip3">WAKTU YANG LAMA</div>
+    <div data-hf-id="hf-td2z" class="vidwrap" id="s5-komodo-wrap" data-layout-allow-overflow="">
+      <video data-hf-id="hf-6wth" id="s5-komodo" class="clip" data-start="6.5" data-duration="2" data-track-index="1" data-media-start="7.5" src="assets/footage/komodo_vertical_lush.mp4" muted playsinline></video>
+    </div>
+    <div data-hf-id="hf-orh6" id="s5-line">RAKSASA YANG CUMA<br data-hf-id="hf-x5px">ADA DI INDONESIA</div>
+    <div data-hf-id="hf-crzh" id="s5-endcard" data-layout-allow-occlusion=""></div>
+    <div data-hf-id="hf-d4bq" id="s5-logo">INFOIN AJA</div>
+    <div data-hf-id="hf-2unk" id="s5-question">KAMU BERANI<br data-hf-id="hf-rsrt">KETEMU KOMODO?</div>
+    <div data-hf-id="hf-yy1d" id="s5-cta">TULIS JAWABANMU DI KOMENTAR</div>
+    <div data-hf-id="hf-gp4n" id="s5-black"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    gsap.set("#s5-chip1, #s5-chip2, #s5-chip3", { opacity: 0 });
+    gsap.set("#s5-line", { opacity: 0 });
+    gsap.set("#s5-logo, #s5-question, #s5-cta", { opacity: 0 });
+    tl.fromTo("#s5-sunset-wrap", { scale: 1 }, { scale: 1.08, duration: 6.5, ease: "none" }, 0)
+      .fromTo("#s5-chip1", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 1.9)
+      .fromTo("#s5-chip2", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 3.5)
+      .fromTo("#s5-chip3", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 4.6)
+      .fromTo("#s5-komodo-wrap", { scale: 1 }, { scale: 1.08, duration: 2, ease: "none" }, 6.5)
+      .to("#s5-chip1, #s5-chip2, #s5-chip3", { opacity: 0, duration: 0.3, ease: "power2.out" }, 6.4)
+      .fromTo("#s5-line", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 6.7)
+      .to("#s5-endcard", { opacity: 1, duration: 0.4, ease: "power2.out" }, 9.0)
+      .to("#s5-line", { opacity: 0, duration: 0.3, ease: "power2.out" }, 9.0)
+      .fromTo("#s5-logo", { opacity: 0, scale: 0.85, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 9.1)
+      .fromTo("#s5-question", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 9.4)
+      .fromTo("#s5-cta", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 9.7)
+      .to("#s5-black", { opacity: 1, duration: 0.5, ease: "power2.in" }, 11.5);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene5"] = tl;
+  </script>
+</template>

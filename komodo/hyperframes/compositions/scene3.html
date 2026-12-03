@@ -1,0 +1,206 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #071018; overflow: hidden; font-family: "Inter", sans-serif; }
+    .vidwrap { position: absolute; inset: 0; overflow: hidden; }
+    .vidwrap video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .grad-top { position: absolute; left: 0; top: 0; width: 1080px; height: 620px; background: linear-gradient(to bottom, rgba(7,16,24,0.78), rgba(7,16,24,0)); pointer-events: none; }
+    .grad-bottom { position: absolute; left: 0; bottom: 0; width: 1080px; height: 700px; background: linear-gradient(to top, rgba(7,16,24,0.78), rgba(7,16,24,0)); pointer-events: none; }
+    #s3-title { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 64px; font-weight: 800; letter-spacing: 4px; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
+    #s3-mapwrap { position: absolute; left: 40px; top: 520px; width: 1000px; height: 880px; overflow: hidden; border-radius: 24px; }
+    #s3-mapwrap svg { width: 1000px; height: 880px; display: block; }
+    .island { fill: #2f6b52; stroke: #7fb89a; stroke-width: 2; }
+    .isl-dot { fill: #ff4d2e; stroke: #ffffff; stroke-width: 3; }
+    .isl-label { font-family: "Poppins", sans-serif; font-size: 30px; font-weight: 700; fill: #ffffff; paint-order: stroke; stroke: #071018; stroke-width: 7px; }
+    #s3-mapcap { position: absolute; left: 0; top: 1460px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 40px; font-weight: 700; letter-spacing: 3px; color: #a8b8c4; }
+    #s3-dim { position: absolute; inset: 0; background: rgba(7,16,24,0.55); opacity: 0; pointer-events: none; }
+    .predcard { position: absolute; top: 640px; width: 450px; height: 560px; background: rgba(13,27,38,0.92); border: 3px solid #3a4a56; border-radius: 28px; text-align: center; }
+    #s3-lion { left: 60px; }
+    #s3-tiger { left: 570px; }
+    .predcard svg { margin-top: 56px; }
+    .predcard .pname { font-family: "Poppins", sans-serif; font-size: 54px; font-weight: 800; color: #ffffff; margin-top: 18px; }
+    .xbar { position: absolute; left: 50%; top: 170px; width: 380px; height: 30px; margin-left: -190px; margin-top: -15px; background: #ff2e2e; border-radius: 15px; box-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+    #s3-nopred { position: absolute; left: 0; top: 1300px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 800; letter-spacing: 2px; color: #ffffff; }
+    .chip { position: absolute; left: 60px; top: 1520px; padding: 18px 36px; background: rgba(7,16,24,0.85); border: 3px solid #ffb020; border-radius: 56px; font-family: "Poppins", sans-serif; font-size: 48px; font-weight: 800; letter-spacing: 2px; color: #ffffff; }
+    #s3-80 { position: absolute; left: 0; top: 620px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 280px; font-weight: 800; line-height: 1; color: #ffb020; text-shadow: 0 8px 44px rgba(0,0,0,0.65); }
+    #s3-80sub { position: absolute; left: 0; top: 960px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 52px; font-weight: 800; letter-spacing: 2px; color: #ffffff; text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+    #s3-smelldim { position: absolute; inset: 0; background: rgba(7,16,24,0.45); opacity: 0; pointer-events: none; }
+    #s3-waves { position: absolute; left: 240px; top: 1080px; width: 600px; height: 600px; pointer-events: none; }
+    #s3-waves svg { width: 600px; height: 600px; display: block; overflow: visible; }
+    #s3-4km { position: absolute; left: 0; top: 620px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 230px; font-weight: 800; line-height: 1; color: #ffb020; text-shadow: 0 8px 44px rgba(0,0,0,0.65); }
+    #s3-4kmsub { position: absolute; left: 0; top: 900px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 52px; font-weight: 800; letter-spacing: 2px; color: #ffffff; text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+    #s3-tree { object-position: 78% 50%; }
+    #s3-rusa { object-position: 100% 50%; }
+  </style>
+  <div id="root" data-composition-id="scene3" data-width="1080" data-height="1920">
+    <div id="s3-mapgroup">
+      <div id="s3-mapwrap">
+        <svg id="s3-map-svg" viewBox="0 0 1000 880" preserveAspectRatio="xMidYMid meet">
+          <rect x="0" y="0" width="1000" height="880" fill="#0b2237" />
+          <g id="s3-islands"></g>
+          <g id="s3-dots"></g>
+          <g id="s3-labels"></g>
+        </svg>
+      </div>
+      <div id="s3-mapcap">NUSA TENGGARA TIMUR</div>
+    </div>
+    <div id="s3-dim"></div>
+    <div id="s3-title">PULAU TANPA PESAING</div>
+    <div class="predcard" id="s3-lion">
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="82" fill="#c97b1e" />
+        <circle cx="52" cy="52" r="18" fill="#c97b1e" />
+        <circle cx="148" cy="52" r="18" fill="#c97b1e" />
+        <circle cx="100" cy="105" r="54" fill="#e8b06a" />
+        <circle cx="80" cy="95" r="7" fill="#1c1a17" />
+        <circle cx="120" cy="95" r="7" fill="#1c1a17" />
+        <path d="M92 122 L108 122 L100 136 Z" fill="#1c1a17" />
+      </svg>
+      <div class="pname">SINGA</div>
+      <div class="xbar" id="s3-x-lion"></div>
+      <div class="xbar" id="s3-x-lion2"></div>
+    </div>
+    <div class="predcard" id="s3-tiger">
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <circle cx="52" cy="48" r="18" fill="#e08a2e" />
+        <circle cx="148" cy="48" r="18" fill="#e08a2e" />
+        <circle cx="100" cy="108" r="72" fill="#e08a2e" />
+        <line x1="52" y1="70" x2="86" y2="82" stroke="#1c1a17" stroke-width="8" stroke-linecap="round" />
+        <line x1="148" y1="70" x2="114" y2="82" stroke="#1c1a17" stroke-width="8" stroke-linecap="round" />
+        <line x1="100" y1="40" x2="100" y2="66" stroke="#1c1a17" stroke-width="8" stroke-linecap="round" />
+        <line x1="36" y1="104" x2="62" y2="110" stroke="#1c1a17" stroke-width="7" stroke-linecap="round" />
+        <line x1="38" y1="128" x2="62" y2="128" stroke="#1c1a17" stroke-width="7" stroke-linecap="round" />
+        <line x1="164" y1="104" x2="138" y2="110" stroke="#1c1a17" stroke-width="7" stroke-linecap="round" />
+        <line x1="162" y1="128" x2="138" y2="128" stroke="#1c1a17" stroke-width="7" stroke-linecap="round" />
+        <circle cx="76" cy="102" r="7" fill="#1c1a17" />
+        <circle cx="124" cy="102" r="7" fill="#1c1a17" />
+        <path d="M92 128 L108 128 L100 142 Z" fill="#1c1a17" />
+      </svg>
+      <div class="pname">HARIMAU</div>
+      <div class="xbar" id="s3-x-tiger"></div>
+      <div class="xbar" id="s3-x-tiger2"></div>
+    </div>
+    <div id="s3-nopred">TIDAK ADA PREDATOR BESAR LAIN</div>
+    <div class="vidwrap" id="s3-rusa-wrap" data-layout-allow-overflow>
+      <video id="s3-rusa" class="clip" data-start="8.5" data-duration="3.3" data-track-index="1"
+        data-media-start="1" src="assets/footage/rusa_timor_herd.mp4" muted playsinline></video>
+    </div>
+    <div class="vidwrap" id="s3-babi-wrap" data-layout-allow-overflow>
+      <video id="s3-babi" class="clip" data-start="11.8" data-duration="1.5" data-track-index="1"
+        data-media-start="2" src="assets/footage/babi_hutan.mp4" muted playsinline></video>
+    </div>
+    <div class="vidwrap" id="s3-kerbau-wrap" data-layout-allow-overflow>
+      <video id="s3-kerbau" class="clip" data-start="13.3" data-duration="3.7" data-track-index="1"
+        data-media-start="3" src="assets/footage/kerbau_4k.mp4" muted playsinline></video>
+    </div>
+    <div class="grad-top" id="s3-gradtop"></div>
+    <div class="grad-bottom" id="s3-gradbottom"></div>
+    <div class="chip" id="s3-chip-rusa">RUSA</div>
+    <div class="chip" id="s3-chip-babi">BABI HUTAN</div>
+    <div class="chip" id="s3-chip-kerbau">KERBAU</div>
+    <div id="s3-80">0%</div>
+    <div id="s3-80sub">DARI BERAT BADANNYA</div>
+    <div class="vidwrap" id="s3-smell-wrap" data-layout-allow-overflow>
+      <video id="s3-smell" class="clip" data-start="18.8" data-duration="4" data-track-index="1"
+        data-media-start="2" src="assets/footage/komodo_habitat_a.mp4" muted playsinline></video>
+    </div>
+    <div id="s3-smelldim"></div>
+    <div id="s3-waves">
+      <svg viewBox="0 0 600 600">
+        <circle class="wave" cx="300" cy="300" r="60" fill="none" stroke="#ffb020" stroke-width="6" />
+        <circle class="wave" cx="300" cy="300" r="60" fill="none" stroke="#ffb020" stroke-width="6" />
+        <circle class="wave" cx="300" cy="300" r="60" fill="none" stroke="#ffb020" stroke-width="6" />
+        <circle class="wave" cx="300" cy="300" r="60" fill="none" stroke="#ffb020" stroke-width="6" />
+        <circle class="wave" cx="300" cy="300" r="60" fill="none" stroke="#ffb020" stroke-width="6" />
+      </svg>
+    </div>
+    <div id="s3-4km">4 KM</div>
+    <div id="s3-4kmsub">MENCIUM BANGKAI</div>
+    <div class="vidwrap" id="s3-tree-wrap" data-layout-allow-overflow>
+      <video id="s3-tree" class="clip" data-start="22.7" data-duration="3.75" data-track-index="1"
+        data-media-start="2" src="assets/footage/komodo_lizard_tree_b.mp4" muted playsinline></video>
+    </div>
+    <div class="chip" id="s3-chip-tree">ANAK KOMODO HIDUP DI POHON</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    (function buildMap() {
+      const M = window.KOMODO_MAPS;
+      const g = document.querySelector("#s3-islands");
+      M.paths.forEach((p) => {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", p.d);
+        path.setAttribute("class", "island");
+        g.appendChild(path);
+      });
+      const dg = document.querySelector("#s3-dots");
+      const lg = document.querySelector("#s3-labels");
+      M.islands.forEach((v) => {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", v.x); c.setAttribute("cy", v.y); c.setAttribute("r", 14);
+        c.setAttribute("class", "isl-dot");
+        dg.appendChild(c);
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", v.lx); t.setAttribute("y", v.ly);
+        t.setAttribute("text-anchor", v.anchor);
+        t.setAttribute("class", "isl-label");
+        t.textContent = v.name;
+        lg.appendChild(t);
+      });
+    })();
+    const pct = { v: 0 };
+    const pctEl = document.querySelector("#s3-80");
+    gsap.set("#s3-title", { opacity: 0 });
+    gsap.set("#s3-mapwrap", { opacity: 0 });
+    gsap.set("#s3-mapcap", { opacity: 0 });
+    gsap.set("#s3-dots circle", { opacity: 0 });
+    gsap.set("#s3-labels text", { opacity: 0 });
+    gsap.set("#s3-lion, #s3-tiger", { opacity: 0 });
+    gsap.set("#s3-x-lion, #s3-x-lion2, #s3-x-tiger, #s3-x-tiger2", { scale: 0, transformOrigin: "50% 50%" });
+    gsap.set("#s3-nopred", { opacity: 0 });
+    gsap.set("#s3-chip-rusa, #s3-chip-babi, #s3-chip-kerbau, #s3-chip-tree", { opacity: 0 });
+    gsap.set("#s3-80, #s3-80sub", { opacity: 0 });
+    gsap.set("#s3-4km, #s3-4kmsub", { opacity: 0 });
+    gsap.set("#s3-gradtop, #s3-gradbottom", { opacity: 0 });
+    gsap.set("#s3-waves .wave", { opacity: 0 });
+    tl.fromTo("#s3-title", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.2)
+      .fromTo("#s3-mapwrap", { opacity: 0, scale: 0.96, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" }, 0.4)
+      .fromTo("#s3-mapcap", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.0)
+      .fromTo("#s3-dots circle", { opacity: 0, scale: 0.3, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.4, stagger: 0.35, ease: "back.out(1.8)" }, 0.8)
+      .fromTo("#s3-labels text", { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.35 }, 1.1)
+      .to("#s3-dim", { opacity: 1, duration: 0.5, ease: "power2.out" }, 5.0)
+      .to("#s3-labels", { opacity: 0, duration: 0.4, ease: "power2.out" }, 5.0)
+      .fromTo("#s3-lion", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 5.3)
+      .fromTo("#s3-tiger", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 5.7)
+      .fromTo("#s3-x-lion", { scale: 0, rotation: 45, transformOrigin: "50% 50%" }, { scale: 1, rotation: 45, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(2)" }, 6.0)
+      .fromTo("#s3-x-lion2", { scale: 0, rotation: -45, transformOrigin: "50% 50%" }, { scale: 1, rotation: -45, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(2)" }, 6.0)
+      .fromTo("#s3-x-tiger", { scale: 0, rotation: 45, transformOrigin: "50% 50%" }, { scale: 1, rotation: 45, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(2)" }, 7.0)
+      .fromTo("#s3-x-tiger2", { scale: 0, rotation: -45, transformOrigin: "50% 50%" }, { scale: 1, rotation: -45, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(2)" }, 7.0)
+      .fromTo("#s3-nopred", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 6.6)
+      .to("#s3-mapgroup, #s3-title, #s3-dim, #s3-lion, #s3-tiger, #s3-nopred", { opacity: 0, duration: 0.5, ease: "power2.out" }, 7.9)
+      .fromTo("#s3-rusa-wrap", { scale: 1 }, { scale: 1.08, duration: 3.3, ease: "none" }, 8.5)
+      .to("#s3-gradtop, #s3-gradbottom", { opacity: 1, duration: 0.4 }, 8.5)
+      .fromTo("#s3-chip-rusa", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 8.7)
+      .to("#s3-chip-rusa", { opacity: 0, duration: 0.3 }, 11.5)
+      .fromTo("#s3-babi-wrap", { scale: 1 }, { scale: 1.08, duration: 1.5, ease: "none" }, 11.8)
+      .fromTo("#s3-chip-babi", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 12.0)
+      .to("#s3-chip-babi", { opacity: 0, duration: 0.3 }, 13.1)
+      .fromTo("#s3-80", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 15.0)
+      .to(pct, { v: 80, duration: 2.0, ease: "power2.out",
+        onUpdate: () => { pctEl.textContent = Math.round(pct.v) + "%"; } }, 15.0)
+      .fromTo("#s3-80sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 15.6)
+      .fromTo("#s3-kerbau-wrap", { scale: 1 }, { scale: 1.08, duration: 3.7, ease: "none" }, 13.3)
+      .fromTo("#s3-chip-kerbau", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 13.5)
+      .to("#s3-chip-kerbau", { opacity: 0, duration: 0.3 }, 14.8)
+      .to("#s3-80, #s3-80sub", { opacity: 0, duration: 0.4, ease: "power2.out" }, 17.9)
+      .fromTo("#s3-smell-wrap", { scale: 1 }, { scale: 1.08, duration: 4, ease: "none" }, 18.8)
+      .to("#s3-smelldim", { opacity: 1, duration: 0.4 }, 18.8)
+      .fromTo("#s3-4km", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 21.0)
+      .fromTo("#s3-4kmsub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 21.5)
+      .fromTo("#s3-waves .wave", { opacity: 0.9, scale: 0.4, transformOrigin: "50% 50%" }, { opacity: 0, scale: 1.7, transformOrigin: "50% 50%", duration: 1.6, stagger: 0.35, ease: "power1.out", immediateRender: false }, 21.1)
+      .to("#s3-4km, #s3-4kmsub, #s3-waves .wave, #s3-smelldim", { opacity: 0, duration: 0.4, ease: "power2.out" }, 22.4)
+      .fromTo("#s3-tree-wrap", { scale: 1 }, { scale: 1.08, duration: 3.75, ease: "none" }, 22.7)
+      .fromTo("#s3-chip-tree", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 23.0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene3"] = tl;
+  </script>
+</template>
