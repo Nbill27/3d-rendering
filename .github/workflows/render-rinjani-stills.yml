@@ -2,6 +2,7 @@
 # BATCH 2 (2026-12-04): fix round 1 - camera recentred on the item column (x = -1.4), recap 40.0-42.0, blur off 40.0-43.0, photo5 swapped to Midori summit lake view.
 # BATCH 3 (2026-12-04): fix round 2 - recap spotlight 40.0-42.2 over the board centre, final push-in reaches its key by 42.6 (was 42.0-43.0, arrived late), photo5 fully developed by 26.0, card 6 shifted down so card 5 label "TETAP SAMA" reads.
 # BATCH 4 (2026-12-04): fix round 4 - RECAP BOARD, a separate static scene in props.js: duplicate Polaroids + cards (same assets, +0.015 lift, fully developed) that are NEVER in RESET, shown 40.0-42.2 by GSAP timeline sets (not the per-frame reset/show dance). Diagnostic shots 09-10 removed; back to the 8 canonical times only. See BUILD_NOTE.md "FIX ROUND 4".
+# BATCH 5 (2026-12-04): fix round 5 - recap is now a SEPARATE COMPOSITION rinjani-recap/ (2.2 s, 66 frames, own board/camera/light, no time-gated visibility anywhere). Shot 07 snapshots the recap composition at 1.7 s (= main 41.7 s, 1.7 s into the 40.0-42.2 window) instead of the main composition at 41.7 s. The fix round 4 duplicates are removed from the main scenes. Shots 01-06 + 08 still snapshot the main composition. See BUILD_NOTE.md "FIX ROUND 5".
 # Trigger: pushing this file to branch hyperframes-rinjani-scrapbook.
 # Each job snapshots ONE frame with `npx hyperframes snapshot` and uploads it
 # as an artifact (rinjani-still-shot-XX). No assemble job: stills are downloaded via the
@@ -10,6 +11,10 @@
 #
 # STILLS TIMES ARE FOR THE LOCKED 43 s CUT (wowo chose full 43 s, 2026-12-03 22:58;
 # VO wowo terukur 41.79 s, DUR 43.0, 1290 frames). Times: 1.8 / 7.8 / 15.2 / 22.2 / 26.0 / 36.0 / 41.7 / 42.6 (mid-beat each beat + recap + final).
+# Shot 07 is the exception: it snapshots the SEPARATE recap composition rinjani-recap/ at 1.7 s
+# (the same 1.7 s offset into the 40.0-42.2 window as the main 41.7 s), because the main
+# composition cannot render the recap in snapshots (four failed batches, see BUILD_NOTE.md).
+# The recap composition has no audio elements, so the bed decode step is skipped for it.
 #
 # WARNING: DO NOT PUSH THIS WORKFLOW BEFORE THE SCENES ARE BUILT:
 # the project scaffold currently holds the TechOver template demo content.
@@ -56,27 +61,35 @@ jobs:
           - t: 1.8
             shot: "01"
             label: "beat1-mid-develop"
+            dir: "rinjani-scrapbook"
           - t: 7.8
             shot: "02"
             label: "beat2-mid"
+            dir: "rinjani-scrapbook"
           - t: 15.2
             shot: "03"
             label: "beat3-mid"
+            dir: "rinjani-scrapbook"
           - t: 22.2
             shot: "04"
             label: "beat4-mid"
+            dir: "rinjani-scrapbook"
           - t: 26.0
             shot: "05"
             label: "beat5-mid"
+            dir: "rinjani-scrapbook"
           - t: 36.0
             shot: "06"
             label: "beat6-mid"
-          - t: 41.7
+            dir: "rinjani-scrapbook"
+          - t: 1.7
             shot: "07"
             label: "recap-board"
+            dir: "rinjani-recap"
           - t: 42.6
             shot: "08"
             label: "final-pushin"
+            dir: "rinjani-scrapbook"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -96,13 +109,14 @@ jobs:
           test -n "$CHS"
           echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
       - name: Decode bed audio and verify sha256
+        if: matrix.dir == 'rinjani-scrapbook'
         working-directory: rinjani-scrapbook
         run: |
           cat assets/bed.wav.b64.part* | base64 -d > assets/bed.wav
           echo "c53d88722f44902aaef6e0ca687934dccd3d08214cb700eccfa63b11c0a2007c  assets/bed.wav" | sha256sum -c -
           ffprobe -hide_banner assets/bed.wav
       - name: Snapshot still
-        working-directory: rinjani-scrapbook
+        working-directory: ${{ matrix.dir }}
         run: |
           mkdir -p stills
           npx --yes hyperframes@0.9.46 snapshot --at ${{ matrix.t }} -o stills
@@ -111,5 +125,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rinjani-still-shot-${{ matrix.shot }}
-          path: rinjani-scrapbook/stills/
+          path: ${{ matrix.dir }}/stills/
           retention-days: 30
