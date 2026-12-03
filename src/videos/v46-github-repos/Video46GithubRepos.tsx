@@ -1,9 +1,9 @@
 // "DiBalikLayarGithubRepos": format "Di Balik Layar" EP 11 (BARU).
 // Lima repository GitHub yang wajib diketahui developer.
 // Naskah bill 20 baris, 7 scene, 612 kata lisan / 592 kata caption.
-// 295,97 detik, 8879 frame @30fps. VO Edge TTS id-ID-ArdiNeural,
-// rate -5% pitch -2Hz (L8/L20 rate -10%), pace 133,2 kata/mnt
-// (dalam target 120-135). Gaya KOMBINASI EP 07 v4 (mockup UI animasi
+// 288,00 detik, 8640 frame @30fps. VO ElevenLabs Alvar (eleven_v4),
+// akun baru (login ulang 3 Des 14:36 WIB), pace 137,0 kata/mnt
+// (DI ATAS target 120-135; L20 take 2). Gaya KOMBINASI EP 07 v4 (mockup UI animasi
 // + efek ketik + checklist + count-up + pecah slide hard cut), TANPA
 // pil bernomor dan TANPA pil akhir (bill, 1 Des 20:30 WIB). Acuan:
 // Video45VibeCodingDoc EP 10 (FORMAT.md it-ep10-doc). JANGAN salin
@@ -75,31 +75,31 @@ const DISPLAY = "'Anton', 'Arial Narrow', sans-serif";
 const SANS = "'Poppins', Arial, Helvetica, sans-serif";
 const MONO = "'JetBrains Mono', Menlo, Consolas, monospace";
 
-// Batas baris (frame): penempatan VO 0,00 / 21,11 / 30,41 / 43,17 /
-// 55,13 / 66,15 / 78,49 / 97,45 / 106,26 / 122,02 / 137,50 / 153,10 /
-// 164,27 / 183,30 / 200,47 / 213,69 / 234,75 / 257,18 / 273,36 /
-// 284,24 dtk. Durasi total 8879 frame (295,97 dtk).
-const SLIDES = [0, 633, 912, 1295, 1654, 1985, 2355, 2924, 3188, 3661, 4125, 4593, 4928, 5499, 6014, 6411, 7043, 7715, 8201, 8527];
+// Batas baris (frame): penempatan VO 0,00 / 21,09 / 30,66 / 42,09 /
+// 54,33 / 65,53 / 77,29 / 95,22 / 104,58 / 118,80 / 133,85 / 149,53 /
+// 161,18 / 180,02 / 196,84 / 210,13 / 229,35 / 249,95 / 265,86 /
+// 276,80 dtk. Durasi total 8640 frame (288,00 dtk).
+const SLIDES = [0, 633, 920, 1263, 1630, 1966, 2319, 2857, 3137, 3564, 4016, 4486, 4835, 5401, 5905, 6304, 6881, 7499, 7976, 8304];
 const slideIndex = (frame: number): number => {
   if (frame < 633) return 0;
-  if (frame < 912) return 1;
-  if (frame < 1295) return 2;
-  if (frame < 1654) return 3;
-  if (frame < 1985) return 4;
-  if (frame < 2355) return 5;
-  if (frame < 2924) return 6;
-  if (frame < 3188) return 7;
-  if (frame < 3661) return 8;
-  if (frame < 4125) return 9;
-  if (frame < 4593) return 10;
-  if (frame < 4928) return 11;
-  if (frame < 5499) return 12;
-  if (frame < 6014) return 13;
-  if (frame < 6411) return 14;
-  if (frame < 7043) return 15;
-  if (frame < 7715) return 16;
-  if (frame < 8201) return 17;
-  if (frame < 8527) return 18;
+  if (frame < 920) return 1;
+  if (frame < 1263) return 2;
+  if (frame < 1630) return 3;
+  if (frame < 1966) return 4;
+  if (frame < 2319) return 5;
+  if (frame < 2857) return 6;
+  if (frame < 3137) return 7;
+  if (frame < 3564) return 8;
+  if (frame < 4016) return 9;
+  if (frame < 4486) return 10;
+  if (frame < 4835) return 11;
+  if (frame < 5401) return 12;
+  if (frame < 5905) return 13;
+  if (frame < 6304) return 14;
+  if (frame < 6881) return 15;
+  if (frame < 7499) return 16;
+  if (frame < 7976) return 17;
+  if (frame < 8304) return 18;
   return 19;
 };
 
@@ -1050,14 +1050,14 @@ const Line1A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line1B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 168;
+  const local = frame - 161;
   const pills = ["RECORDLY", "CLAUDE RED", "VOICESTUDIO", "OPEN CODE REVIEW", "GOD'S EYE VIEW"];
   return (
     <AbsoluteFill style={{ backgroundColor: CREAM }}>
       <CreamArcs frame={frame} />
       <GrainLayer frame={frame} />
       <Header onCream frame={frame} />
-      <Keyword frame={frame} startF={168} lines={["5 REPOSITORY"]} size={130} top={280} />
+      <Keyword frame={frame} startF={161} lines={["5 REPOSITORY"]} size={130} top={280} />
       <div
         style={{
           position: "absolute",
@@ -1082,7 +1082,7 @@ const Line1B: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line1C: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 333;
+  const local = frame - 320;
   const cards: [string, string][] = [
     ["REKAM LAYAR", "video tutorial"],
     ["AI CYBERSECURITY", "membantu pengujian"],
@@ -1151,7 +1151,7 @@ const Line1D: React.FC<{ frame: number }> = ({ frame }) => (
     <CreamArcs frame={frame} />
     <GrainLayer frame={frame} />
     <Header onCream frame={frame} />
-    <Keyword frame={frame} startF={444} lines={["MEMANTAU DUNIA"]} size={110} top={240} />
+    <Keyword frame={frame} startF={441} lines={["MEMANTAU DUNIA"]} size={110} top={240} />
     <Globe frame={frame} size={380} top={470} />
     <Cap slide={0} onCream frame={frame} slice={[36, 48]} />
   </AbsoluteFill>
@@ -1160,9 +1160,9 @@ const Line1D: React.FC<{ frame: number }> = ({ frame }) => (
 // Line 1: 1A [0,168), 1B [168,333), 1C [333,444), 1D [444,633).
 // Hard cut di frame 168 ("Ada"), 333 ("Mulai"), 444 ("pekerjaan").
 const Line1: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < 168) return <Line1A frame={frame} />;
-  if (frame < 333) return <Line1B frame={frame} />;
-  if (frame < 444) return <Line1C frame={frame} />;
+  if (frame < 161) return <Line1A frame={frame} />;
+  if (frame < 320) return <Line1B frame={frame} />;
+  if (frame < 441) return <Line1C frame={frame} />;
   return <Line1D frame={frame} />;
 };
 
@@ -1177,7 +1177,7 @@ const Line2A: React.FC<{ frame: number }> = ({ frame }) => {
       <CreamArcs frame={frame} />
       <GrainLayer frame={frame} />
       <Header onCream frame={frame} />
-      <Keyword frame={frame} startF={734} lines={["GRATIS"]} size={150} top={260} />
+      <Keyword frame={frame} startF={740} lines={["GRATIS"]} size={150} top={260} />
       <div
         style={{
           position: "absolute",
@@ -1202,7 +1202,7 @@ const Line2B: React.FC<{ frame: number }> = ({ frame }) => (
     <CreamArcs frame={frame} />
     <GrainLayer frame={frame} />
     <Header onCream frame={frame} />
-    <Keyword frame={frame} startF={784} lines={["5 REPOSITORY", "WAJIB DIKETAHUI"]} size={110} top={280} />
+    <Keyword frame={frame} startF={772} lines={["5 REPOSITORY", "WAJIB DIKETAHUI"]} size={110} top={280} />
     <div
       style={{
         position: "absolute",
@@ -1213,7 +1213,7 @@ const Line2B: React.FC<{ frame: number }> = ({ frame }) => (
         justifyContent: "center",
       }}
     >
-      <Pill frame={frame} local={frame - 784} delay={40} size={36} onCream filled>
+      <Pill frame={frame} local={frame - 772} delay={40} size={36} onCream filled>
         IKUTI SAMPAI AKHIR
       </Pill>
     </div>
@@ -1222,7 +1222,7 @@ const Line2B: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 const Line2: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 784 ? <Line2A frame={frame} /> : <Line2B frame={frame} />;
+  frame < 772 ? <Line2A frame={frame} /> : <Line2B frame={frame} />;
 
 /* ---------------------------------------------------------------- */
 /* S2 RECORDLY (hitam L3-L5). 3A: mockup repo + count-up 37 RIBU.   */
@@ -1257,7 +1257,7 @@ const Line3A: React.FC<{ frame: number }> = ({ frame }) => {
           justifyContent: "center",
         }}
       >
-        <CountUp frame={frame} startF={960} target={37} label="RIBU" />
+        <CountUp frame={frame} startF={965} target={37} label="RIBU" />
       </div>
       <Cap slide={2} onCream={false} frame={frame} slice={[0, 11]} />
     </AbsoluteFill>
@@ -1265,13 +1265,13 @@ const Line3A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line3B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 1098;
+  const local = frame - 1087;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
       <GrainLayer frame={frame} dark />
       <Header onCream={false} frame={frame} />
-      <Keyword frame={frame} startF={1150} lines={["MEMBOSANKAN?"]} size={120} top={300} />
+      <Keyword frame={frame} startF={1140} lines={["MEMBOSANKAN?"]} size={120} top={300} />
       <div
         style={{
           position: "absolute",
@@ -1314,7 +1314,7 @@ const Line3B: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 3: 3A [912,1098), 3B [1098,1295). Hard cut di frame 1098
 // ("tetapi").
 const Line3: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 1098 ? <Line3A frame={frame} /> : <Line3B frame={frame} />;
+  frame < 1087 ? <Line3A frame={frame} /> : <Line3B frame={frame} />;
 
 const Line4A: React.FC<{ frame: number }> = ({ frame }) => {
   const local = frame - SLIDES[3];
@@ -1383,7 +1383,7 @@ const Line4B: React.FC<{ frame: number }> = ({ frame }) => {
       <BlackArcs frame={frame} />
       <GrainLayer frame={frame} dark />
       <Header onCream={false} frame={frame} />
-      <Keyword frame={frame} startF={1492} lines={["AUTO ZOOM"]} size={110} top={230} />
+      <Keyword frame={frame} startF={1451} lines={["AUTO ZOOM"]} size={110} top={230} />
       <div
         style={{
           position: "absolute",
@@ -1450,7 +1450,7 @@ const Line4B: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 4: 4A [1295,1492), 4B [1492,1654). Hard cut di frame 1492
 // ("aplikasi").
 const Line4: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 1492 ? <Line4A frame={frame} /> : <Line4B frame={frame} />;
+  frame < 1451 ? <Line4A frame={frame} /> : <Line4B frame={frame} />;
 
 const Line5A: React.FC<{ frame: number }> = ({ frame }) => {
   const local = frame - SLIDES[4];
@@ -1475,7 +1475,7 @@ const Line5B: React.FC<{ frame: number }> = ({ frame }) => (
     <BlackArcs frame={frame} />
     <GrainLayer frame={frame} dark />
     <Header onCream={false} frame={frame} />
-    <Keyword frame={frame} startF={1808} lines={["VIDEO PRESENTASI", "PROFESIONAL"]} size={100} top={300} />
+    <Keyword frame={frame} startF={1780} lines={["VIDEO PRESENTASI", "PROFESIONAL"]} size={100} top={300} />
     <Dots frame={frame} x0={200} y0={720} x1={880} y1={720} n={5} />
     <Cap slide={4} onCream={false} frame={frame} slice={[11, 22]} />
   </AbsoluteFill>
@@ -1484,7 +1484,7 @@ const Line5B: React.FC<{ frame: number }> = ({ frame }) => (
 // Line 5: 5A [1654,1808), 5B [1808,1985). Hard cut di frame 1808
 // ("mengganti").
 const Line5: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 1808 ? <Line5A frame={frame} /> : <Line5B frame={frame} />;
+  frame < 1780 ? <Line5A frame={frame} /> : <Line5B frame={frame} />;
 
 /* ---------------------------------------------------------------- */
 /* S3 CLAUDE RED (hitam L6-L8). 6A: mockup repo + count-up 78. 6B:  */
@@ -1519,7 +1519,7 @@ const Line6A: React.FC<{ frame: number }> = ({ frame }) => {
           justifyContent: "center",
         }}
       >
-        <CountUp frame={frame} startF={2030} target={78} label="SKILL" />
+        <CountUp frame={frame} startF={2009} target={78} label="SKILL" />
       </div>
       <Cap slide={5} onCream={false} frame={frame} slice={[0, 13]} />
     </AbsoluteFill>
@@ -1527,13 +1527,13 @@ const Line6A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line6B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 2195;
+  const local = frame - 2139;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
       <GrainLayer frame={frame} dark />
       <Header onCream={false} frame={frame} />
-      <Keyword frame={frame} startF={2195} lines={["BUKAN CHATBOT"]} size={110} top={280} />
+      <Keyword frame={frame} startF={2139} lines={["BUKAN CHATBOT"]} size={110} top={280} />
       <div
         style={{
           position: "absolute",
@@ -1570,7 +1570,7 @@ const Line6B: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 6: 6A [1985,2195), 6B [2195,2355). Hard cut di frame 2195
 // ("kumpulan").
 const Line6: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 2195 ? <Line6A frame={frame} /> : <Line6B frame={frame} />;
+  frame < 2139 ? <Line6A frame={frame} /> : <Line6B frame={frame} />;
 
 const Line7A: React.FC<{ frame: number }> = ({ frame }) => {
   const local = frame - SLIDES[6];
@@ -1639,13 +1639,13 @@ const Line7A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line7B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 2498;
+  const local = frame - 2462;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
       <GrainLayer frame={frame} dark />
       <Header onCream={false} frame={frame} />
-      <Keyword frame={frame} startF={2498} lines={["KONTEKS", "PANDUAN KHUSUS"]} size={110} top={280} />
+      <Keyword frame={frame} startF={2462} lines={["KONTEKS", "PANDUAN KHUSUS"]} size={110} top={280} />
       <CheckList
         frame={frame}
         local={local}
@@ -1658,13 +1658,13 @@ const Line7B: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line7C: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 2758;
+  const local = frame - 2681;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
       <GrainLayer frame={frame} dark />
       <Header onCream={false} frame={frame} />
-      <Keyword frame={frame} startF={2758} lines={["AI MEMBANTU"]} size={110} top={280} />
+      <Keyword frame={frame} startF={2681} lines={["AI MEMBANTU"]} size={110} top={280} />
       <CheckList
         frame={frame}
         local={local}
@@ -1679,8 +1679,8 @@ const Line7C: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 7: 7A [2355,2498), 7B [2498,2758), 7C [2758,2924).
 // Hard cut di frame 2498 ("API"), 2758 ("AI").
 const Line7: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < 2498) return <Line7A frame={frame} />;
-  if (frame < 2758) return <Line7B frame={frame} />;
+  if (frame < 2462) return <Line7A frame={frame} />;
+  if (frame < 2681) return <Line7B frame={frame} />;
   return <Line7C frame={frame} />;
 };
 
@@ -1705,7 +1705,7 @@ const Line8A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line8B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 3052;
+  const local = frame - 2987;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
@@ -1741,7 +1741,7 @@ const Line8B: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 8: 8A [2924,3052), 8B [3052,3188). Hard cut di frame 3052
 // ("pada").
 const Line8: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 3052 ? <Line8A frame={frame} /> : <Line8B frame={frame} />;
+  frame < 2987 ? <Line8A frame={frame} /> : <Line8B frame={frame} />;
 
 /* ---------------------------------------------------------------- */
 /* S4 VOICESTUDIO (hitam L9-L11). 9A: mockup repo + count-up 121.   */
@@ -1776,7 +1776,7 @@ const Line9A: React.FC<{ frame: number }> = ({ frame }) => {
           justifyContent: "center",
         }}
       >
-        <CountUp frame={frame} startF={3230} target={121} label="RIBU" />
+        <CountUp frame={frame} startF={3177} target={121} label="RIBU" />
       </div>
       <Cap slide={8} onCream={false} frame={frame} slice={[0, 14]} />
     </AbsoluteFill>
@@ -1784,13 +1784,13 @@ const Line9A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line9B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 3449;
+  const local = frame - 3361;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
       <GrainLayer frame={frame} dark />
       <Header onCream={false} frame={frame} />
-      <Keyword frame={frame} startF={3449} lines={["JALAN LOKAL"]} size={120} top={280} />
+      <Keyword frame={frame} startF={3361} lines={["JALAN LOKAL"]} size={120} top={280} />
       <div
         style={{
           position: "absolute",
@@ -1827,7 +1827,7 @@ const Line9B: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 9: 9A [3188,3449), 9B [3449,3661). Hard cut di frame 3449
 // ("ini").
 const Line9: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 3449 ? <Line9A frame={frame} /> : <Line9B frame={frame} />;
+  frame < 3361 ? <Line9A frame={frame} /> : <Line9B frame={frame} />;
 
 const Line10A: React.FC<{ frame: number }> = ({ frame }) => {
   const local = frame - SLIDES[9];
@@ -1848,7 +1848,7 @@ const Line10A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line10B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 3893;
+  const local = frame - 3800;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
@@ -1882,7 +1882,7 @@ const Line10B: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 10: 10A [3661,3893), 10B [3893,4125). Hard cut di frame 3893
 // ("audiobook.").
 const Line10: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 3893 ? <Line10A frame={frame} /> : <Line10B frame={frame} />;
+  frame < 3800 ? <Line10A frame={frame} /> : <Line10B frame={frame} />;
 
 const Line11A: React.FC<{ frame: number }> = ({ frame }) => {
   const local = frame - SLIDES[10];
@@ -1905,7 +1905,7 @@ const Line11A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line11B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 4371;
+  const local = frame - 4240;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
@@ -1925,7 +1925,7 @@ const Line11B: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line11C: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 4471;
+  const local = frame - 4354;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
@@ -1961,8 +1961,8 @@ const Line11C: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 11: 11A [4125,4371), 11B [4371,4471), 11C [4471,4593).
 // Hard cut di frame 4371 ("memiliki"), 4471 ("lisensi").
 const Line11: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < 4371) return <Line11A frame={frame} />;
-  if (frame < 4471) return <Line11B frame={frame} />;
+  if (frame < 4240) return <Line11A frame={frame} />;
+  if (frame < 4354) return <Line11B frame={frame} />;
   return <Line11C frame={frame} />;
 };
 
@@ -2000,7 +2000,7 @@ const Line12A: React.FC<{ frame: number }> = ({ frame }) => {
           justifyContent: "center",
         }}
       >
-        <CountUp frame={frame} startF={4640} target={57} label="RIBU" />
+        <CountUp frame={frame} startF={4531} target={57} label="RIBU" />
       </div>
       <Cap slide={11} onCream={false} frame={frame} slice={[0, 13]} />
     </AbsoluteFill>
@@ -2008,13 +2008,13 @@ const Line12A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line12B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 4775;
+  const local = frame - 4668;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
       <GrainLayer frame={frame} dark />
       <Header onCream={false} frame={frame} />
-      <Keyword frame={frame} startF={4775} lines={["CODE REVIEW"]} size={120} top={280} />
+      <Keyword frame={frame} startF={4668} lines={["CODE REVIEW"]} size={120} top={280} />
       <div
         style={{
           position: "absolute",
@@ -2037,7 +2037,7 @@ const Line12B: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 12: 12A [4593,4775), 12B [4775,4928). Hard cut di frame 4775
 // ("aplikasi").
 const Line12: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 4775 ? <Line12A frame={frame} /> : <Line12B frame={frame} />;
+  frame < 4668 ? <Line12A frame={frame} /> : <Line12B frame={frame} />;
 
 const Line13A: React.FC<{ frame: number }> = ({ frame }) => {
   const local = frame - SLIDES[12];
@@ -2078,7 +2078,7 @@ const Line13A: React.FC<{ frame: number }> = ({ frame }) => {
 // Diff ilustratif generik (bukan UI aplikasi): baris rawan SQL Injection
 // diganti query berparameter, plus komentar AI. Sesuai narasi L13-L14.
 const Line13B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 5126;
+  const local = frame - 5030;
   const diffs: [string, string][] = [
     ['- const q = "SELECT * FROM users WHERE id = " + id;', RED],
     ['+ const q = "SELECT * FROM users WHERE id = ?;', GREEN],
@@ -2130,13 +2130,13 @@ const Line13B: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line13C: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 5346;
+  const local = frame - 5240;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
       <GrainLayer frame={frame} dark />
       <Header onCream={false} frame={frame} />
-      <Keyword frame={frame} startF={5346} lines={["KOMENTAR REVIEW"]} size={100} top={280} />
+      <Keyword frame={frame} startF={5240} lines={["KOMENTAR REVIEW"]} size={100} top={280} />
       <div
         style={{
           position: "absolute",
@@ -2159,8 +2159,8 @@ const Line13C: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 13: 13A [4928,5126), 13B [5126,5346), 13C [5346,5499).
 // Hard cut di frame 5126 ("Open"), 5346 ("Hasilnya").
 const Line13: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < 5126) return <Line13A frame={frame} />;
-  if (frame < 5346) return <Line13B frame={frame} />;
+  if (frame < 5030) return <Line13A frame={frame} />;
+  if (frame < 5240) return <Line13B frame={frame} />;
   return <Line13C frame={frame} />;
 };
 
@@ -2224,13 +2224,13 @@ const Line14A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line14B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 5658;
+  const local = frame - 5576;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
       <GrainLayer frame={frame} dark />
       <Header onCream={false} frame={frame} />
-      <Keyword frame={frame} startF={5658} lines={["DARI ALIBABA"]} size={120} top={280} />
+      <Keyword frame={frame} startF={5576} lines={["DARI ALIBABA"]} size={120} top={280} />
       <div
         style={{
           position: "absolute",
@@ -2251,13 +2251,13 @@ const Line14B: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line14C: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 5859;
+  const local = frame - 5746;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
       <GrainLayer frame={frame} dark />
       <Header onCream={false} frame={frame} />
-      <Keyword frame={frame} startF={5859} lines={["OPEN-SOURCE"]} size={130} top={280} />
+      <Keyword frame={frame} startF={5746} lines={["OPEN-SOURCE"]} size={130} top={280} />
       <div
         style={{
           position: "absolute",
@@ -2294,8 +2294,8 @@ const Line14C: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 14: 14A [5499,5658), 14B [5658,5859), 14C [5859,6014).
 // Hard cut di frame 5658 ("XSS,"), 5859 ("dari").
 const Line14: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < 5658) return <Line14A frame={frame} />;
-  if (frame < 5859) return <Line14B frame={frame} />;
+  if (frame < 5576) return <Line14A frame={frame} />;
+  if (frame < 5746) return <Line14B frame={frame} />;
   return <Line14C frame={frame} />;
 };
 
@@ -2310,7 +2310,7 @@ const Line15A: React.FC<{ frame: number }> = ({ frame }) => (
     <BlackArcs frame={frame} />
     <GrainLayer frame={frame} dark />
     <Header onCream={false} frame={frame} />
-    <Keyword frame={frame} startF={6130} lines={["GOD'S EYE VIEW"]} size={110} top={240} />
+    <Keyword frame={frame} startF={6010} lines={["GOD'S EYE VIEW"]} size={110} top={240} />
     <Globe frame={frame} size={380} top={470} />
     <Cap slide={14} onCream={false} frame={frame} slice={[0, 13]} />
   </AbsoluteFill>
@@ -2332,7 +2332,7 @@ const Line15B: React.FC<{ frame: number }> = ({ frame }) => (
         justifyContent: "center",
       }}
     >
-      <CountUp frame={frame} startF={6280} target={67} label="RIBU" />
+      <CountUp frame={frame} startF={6160} target={67} label="RIBU" />
     </div>
     <Cap slide={14} onCream={false} frame={frame} slice={[13, 28]} />
   </AbsoluteFill>
@@ -2341,7 +2341,7 @@ const Line15B: React.FC<{ frame: number }> = ({ frame }) => (
 // Line 15: 15A [6014,6227), 15B [6227,6411). Hard cut di frame 6227
 // ("kamu").
 const Line15: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 6227 ? <Line15A frame={frame} /> : <Line15B frame={frame} />;
+  frame < 6100 ? <Line15A frame={frame} /> : <Line15B frame={frame} />;
 
 const Line16A: React.FC<{ frame: number }> = ({ frame }) => {
   const local = frame - SLIDES[15];
@@ -2380,7 +2380,7 @@ const Line16A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line16B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 6594;
+  const local = frame - 6483;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
@@ -2399,7 +2399,7 @@ const Line16B: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line16C: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 6840;
+  const local = frame - 6701;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
@@ -2464,8 +2464,8 @@ const Line16C: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 16: 16A [6411,6594), 16B [6594,6840), 16C [6840,7043).
 // Hard cut di frame 6594 ("Kamu"), 6840 ("tertentu.").
 const Line16: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < 6594) return <Line16A frame={frame} />;
-  if (frame < 6840) return <Line16B frame={frame} />;
+  if (frame < 6483) return <Line16A frame={frame} />;
+  if (frame < 6701) return <Line16B frame={frame} />;
   return <Line16C frame={frame} />;
 };
 
@@ -2476,7 +2476,7 @@ const Line17A: React.FC<{ frame: number }> = ({ frame }) => {
       <BlackArcs frame={frame} />
       <GrainLayer frame={frame} dark />
       <Header onCream={false} frame={frame} />
-      <Keyword frame={frame} startF={7043} lines={["OPEN-SOURCE"]} size={130} top={280} />
+      <Keyword frame={frame} startF={6881} lines={["OPEN-SOURCE"]} size={130} top={280} />
       <div
         style={{
           position: "absolute",
@@ -2497,7 +2497,7 @@ const Line17A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line17B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 7260;
+  const local = frame - 7075;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
@@ -2531,7 +2531,7 @@ const Line17B: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line17C: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 7471;
+  const local = frame - 7278;
   return (
     <AbsoluteFill style={{ backgroundColor: BLACK }}>
       <BlackArcs frame={frame} />
@@ -2567,8 +2567,8 @@ const Line17C: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 17: 17A [7043,7260), 17B [7260,7471), 17C [7471,7715).
 // Hard cut di frame 7260 ("salah"), 7471 ("disimulasikan,").
 const Line17: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < 7260) return <Line17A frame={frame} />;
-  if (frame < 7471) return <Line17B frame={frame} />;
+  if (frame < 7075) return <Line17A frame={frame} />;
+  if (frame < 7278) return <Line17B frame={frame} />;
   return <Line17C frame={frame} />;
 };
 
@@ -2585,7 +2585,7 @@ const Line18A: React.FC<{ frame: number }> = ({ frame }) => {
       <CreamArcs frame={frame} />
       <GrainLayer frame={frame} />
       <Header onCream frame={frame} />
-      <Keyword frame={frame} startF={7715} lines={["5 REPOSITORY"]} size={120} top={260} />
+      <Keyword frame={frame} startF={7499} lines={["5 REPOSITORY"]} size={120} top={260} />
       <div
         style={{
           position: "absolute",
@@ -2610,7 +2610,7 @@ const Line18A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line18B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 7874;
+  const local = frame - 7658;
   return (
     <AbsoluteFill style={{ backgroundColor: CREAM }}>
       <CreamArcs frame={frame} />
@@ -2633,7 +2633,7 @@ const Line18C: React.FC<{ frame: number }> = ({ frame }) => (
     <CreamArcs frame={frame} />
     <GrainLayer frame={frame} />
     <Header onCream frame={frame} />
-    <Keyword frame={frame} startF={8049} lines={["GLOBE 3D"]} size={130} top={280} />
+    <Keyword frame={frame} startF={7823} lines={["GLOBE 3D"]} size={130} top={280} />
     <Globe frame={frame} size={360} top={470} />
     <Cap slide={17} onCream frame={frame} slice={[26, 35]} />
   </AbsoluteFill>
@@ -2642,8 +2642,8 @@ const Line18C: React.FC<{ frame: number }> = ({ frame }) => (
 // Line 18: 18A [7715,7874), 18B [7874,8049), 18C [8049,8201).
 // Hard cut di frame 7874 ("Mulai"), 8049 ("otomatis,").
 const Line18: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < 7874) return <Line18A frame={frame} />;
-  if (frame < 8049) return <Line18B frame={frame} />;
+  if (frame < 7658) return <Line18A frame={frame} />;
+  if (frame < 7823) return <Line18B frame={frame} />;
   return <Line18C frame={frame} />;
 };
 
@@ -2654,7 +2654,7 @@ const Line19A: React.FC<{ frame: number }> = ({ frame }) => {
       <CreamArcs frame={frame} />
       <GrainLayer frame={frame} />
       <Header onCream frame={frame} />
-      <Keyword frame={frame} startF={8201} lines={["JANGAN CUMA", "UNGGAH KODE"]} size={110} top={280} />
+      <Keyword frame={frame} startF={7976} lines={["JANGAN CUMA", "UNGGAH KODE"]} size={110} top={280} />
       <div style={{ position: "absolute", left: 72, right: 72, top: 600 }}>
         <MockWindow title="github.com/explore">
           {(
@@ -2689,13 +2689,13 @@ const Line19A: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const Line19B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 8402;
+  const local = frame - 8149;
   return (
     <AbsoluteFill style={{ backgroundColor: CREAM }}>
       <CreamArcs frame={frame} />
       <GrainLayer frame={frame} />
       <Header onCream frame={frame} />
-      <Keyword frame={frame} startF={8402} lines={["LEBIH MUDAH"]} size={130} top={300} />
+      <Keyword frame={frame} startF={8149} lines={["LEBIH MUDAH"]} size={130} top={300} />
       <div
         style={{
           position: "absolute",
@@ -2718,7 +2718,7 @@ const Line19B: React.FC<{ frame: number }> = ({ frame }) => {
 // Line 19: 19A [8201,8402), 19B [8402,8527). Hard cut di frame 8402
 // ("karena").
 const Line19: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 8402 ? <Line19A frame={frame} /> : <Line19B frame={frame} />;
+  frame < 8149 ? <Line19A frame={frame} /> : <Line19B frame={frame} />;
 
 const Line20A: React.FC<{ frame: number }> = ({ frame }) => (
   <AbsoluteFill style={{ backgroundColor: CREAM }}>
@@ -2741,19 +2741,19 @@ const Line20A: React.FC<{ frame: number }> = ({ frame }) => (
     >
       ?
     </div>
-    <Keyword frame={frame} startF={8527} lines={["MANA YANG", "PALING MENARIK?"]} size={100} top={420} />
+    <Keyword frame={frame} startF={8304} lines={["MANA YANG", "PALING MENARIK?"]} size={100} top={420} />
     <Cap slide={19} onCream frame={frame} slice={[0, 11]} />
   </AbsoluteFill>
 );
 
 const Line20B: React.FC<{ frame: number }> = ({ frame }) => {
-  const local = frame - 8683;
+  const local = frame - 8430;
   return (
     <AbsoluteFill style={{ backgroundColor: CREAM }}>
       <CreamArcs frame={frame} />
       <GrainLayer frame={frame} />
       <Header onCream frame={frame} />
-      <Keyword frame={frame} startF={8683} lines={["FOLLOW NEWDEV"]} size={120} top={300} />
+      <Keyword frame={frame} startF={8430} lines={["FOLLOW NEWDEV"]} size={120} top={300} />
       <div
         style={{
           position: "absolute",
@@ -2787,10 +2787,10 @@ const Line20B: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
-// Line 20: 20A [8527,8683), 20B [8683,8879). Hard cut di frame 8683
+// Line 20: 20A [8304,8430), 20B [8430,8640). Hard cut di frame 8430
 // ("di").
 const Line20: React.FC<{ frame: number }> = ({ frame }) =>
-  frame < 8683 ? <Line20A frame={frame} /> : <Line20B frame={frame} />;
+  frame < 8430 ? <Line20A frame={frame} /> : <Line20B frame={frame} />;
 
 /* ---------------------------------------------------------------- */
 /* Transisi antar baris: pola TRANS EP 01-05 (14 frame, ease-out-    */
