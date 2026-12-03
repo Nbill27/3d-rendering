@@ -29,6 +29,7 @@
 # Trigger: file workflow ini dibuat/diubah di branch hyperframes-komodo,
 # atau manual Run workflow. Jalankan SATU video ini saja — aturan wowo:
 # render satu persatu, jangan paralel dengan video lain.
+# Re-run 2026-12-03: audio fix, final_mix.wav kini di assets/audio/ (komentar saja).
 name: Render Komodo (HyperFrames)
 
 on:
