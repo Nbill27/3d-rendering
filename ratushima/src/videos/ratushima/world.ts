@@ -254,6 +254,37 @@ export class World {
     for (const [ex, ez] of [[-2.6, -4.6], [2.6, -4.6], [-2.6, 0.6], [2.6, 0.6]] as const) {
       b.add(boxGeo(V(ex - 0.25, 0, ez - 0.25), V(ex + 0.25, 0.18, ez + 0.25), 0), edgeM);
     }
+    // ---- foreground road props (FIX fix-round batch 1, parent scores 7.5 shots 1/2/6):
+    // the near road (z -8..-5) was bare cracked dirt, leaving 35-45% of the frame
+    // empty at the bottom of the road shots even after the camera was tightened.
+    // Flat stones, dry grass tufts and one broken clay pot now texture the verges
+    // and the road edges in the lower half of the frame. All sit OFF the walking
+    // line (x +-0.9..3.2, never x 0) so no walker or the prince (shot 12, x 0)
+    // ever steps on one; all are south of the intersection (z <= -5.2) so they
+    // never crowd the bag at (0, 0, -2) or the throne cameras (which look north).
+    // The two flat road stones at (+-0.9, -7.5/-6.9) are only 0.12 tall: they read
+    // as road texture in the bottom strip, never as obstacles.
+    for (const [x, z, h] of [[-2.4, -8.2, 0.24], [2.5, -7.6, 0.28], [-2.4, -6.2, 0.22],
+      [3.2, -5.8, 0.26], [0.9, -7.5, 0.12], [-0.9, -6.9, 0.12]] as const) {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(0.34, h, 0.3), edgeM);
+      s.position.set(x, h / 2, z); s.rotation.y = rng(SEED + 23 + x * 5 + z * 3)() * 0.9; s.castShadow = true;
+      R.add(s);
+    }
+    const dryGrassM = new THREE.MeshLambertMaterial({ color: "#8A7A4A", emissive: "#2A2210" });
+    for (const [x, z] of [[2.7, -6.6], [-2.2, -5.4], [2.3, -5.2]] as const) {
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.5, 6), dryGrassM);
+      tuft.position.set(x, 0.25, z); tuft.rotation.z = (rng(SEED + 31 + x * 7 + z * 5)() - 0.5) * 0.3;
+      R.add(tuft);
+    }
+    // one broken clay pot, tipped on its side at the west verge, with two shards
+    const potM = new THREE.MeshLambertMaterial({ color: "#A85A3A", emissive: "#2A0E06" });
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.19, 0.42, 10), potM);
+    pot.position.set(-2.6, 0.16, -6.8); pot.rotation.z = Math.PI / 2 - 0.25; pot.rotation.y = 0.6;
+    pot.castShadow = true; R.add(pot);
+    for (const [dx, dz, ry] of [[0.35, 0.25, 0.4], [-0.3, 0.3, 1.1]] as const) {
+      const shard = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.12), potM);
+      shard.position.set(-2.6 + dx, 0.03, -6.8 + dz); shard.rotation.y = ry; R.add(shard);
+    }
 
     // ---- palace: SANDSTONE + TEAK + IJUK (Kalingga, NOT Majapahit red brick) ----
     // Three sandstone terraces rising north, a teak hall on top with tiered ijuk roofs
@@ -323,13 +354,17 @@ export class World {
     b.add(boxGeo(V(-0.95, 1.95, 14.7), V(0.95, 3.2, 15.1), 0), sandDarkM);
     b.add(boxGeo(V(-0.7, 3.2, 14.75), V(0.7, 4.1, 15.05), 0), sandDarkM);
     b.add(boxGeo(V(-0.45, 4.1, 14.8), V(0.45, 4.95, 15.0), 0), sandDarkM);
-    b.add(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 24), goldM,
-      new THREE.Matrix4().compose(V(0, 3.65, 14.68), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)), V(1, 1, 1)));
+    // FIX fix-round batch 1 (parent score 7.5, shots 3 and 4): the old disc (r 0.28
+    // at y 3.65, right at Shima's head-top level) sat directly behind her crown and
+    // competed with it. Now smaller (r 0.2) and raised to the top tier (y 4.35),
+    // clearly above her crown, still reading as the throne's gold sun.
+    b.add(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 24), goldM,
+      new THREE.Matrix4().compose(V(0, 4.35, 14.88), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)), V(1, 1, 1)));
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
       const rayQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, a));
-      const rayP = V(Math.sin(a) * 0.42, 3.65 + Math.cos(a) * 0.42, 14.66);
-      b.add(new THREE.BoxGeometry(0.09, 0.26, 0.04), goldM,
+      const rayP = V(Math.sin(a) * 0.3, 4.35 + Math.cos(a) * 0.3, 14.86);
+      b.add(new THREE.BoxGeometry(0.07, 0.2, 0.04), goldM,
         new THREE.Matrix4().compose(rayP, rayQ, V(1, 1, 1)));
     }
     b.add(new THREE.ConeGeometry(0.12, 0.35, 4), goldM,
@@ -364,11 +399,14 @@ export class World {
     b.build(R);
 
     // ---- the GOLD BAG (the key prop, fixed at (0, 0, -2), NEVER moves) ----
-    // A dull cloth sack #6A4A2A, tied at the top, slightly bulging, gold coins
-    // peeking from its half-open mouth. Emissive gold glow + a light pool on the
-    // ground pulse slowly (sin(t)) so the eye goes straight to the bag in every
-    // road shot. update() squashes it in shots 13-14 (the prince steps on it),
-    // dims it in shot 10 (wet) and shot 11 (dusty).
+    // A dull cloth sack #9A7040 + emissive #4A3010 (brightened from the bible's
+    // #6A4A2A so the sack reads against the dark road; bible updated to match),
+    // tied at the top, slightly bulging, gold coins peeking from its half-open
+    // mouth. Emissive gold glow + a light pool on the ground pulse slowly (sin(t))
+    // so the eye goes straight to the bag in every road shot. update() squashes it
+    // in shots 13-14 (the prince steps on it), dims it in shot 10 (wet) and shot 11
+    // (dusty), and shrinks it in shot 2 (close-up: the pool read as a huge flat
+    // gold ellipse, fix-round batch 1).
     {
       const bag = new THREE.Group();
       const clothM = new THREE.MeshLambertMaterial({ color: "#9A7040", emissive: "#4A3010" });
@@ -392,7 +430,10 @@ export class World {
       bag.add(glow); this.bagGlow = glow;
       const poolM = new THREE.MeshBasicMaterial({ map: goldGlowTex(), color: new THREE.Color(1, 0.85, 0.4),
         transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-      const pool = new THREE.Mesh(new THREE.CircleGeometry(0.95, 24), poolM);
+      // FIX fix-round batch 1 (parent score 7.5, shot 2): the pool was r 0.95 and read
+      // as a huge flat gold ellipse in the shot-2 close-up. r 0.7 + lower base opacity
+      // (0.4, update) keeps it a light pool, not a painted disc.
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(0.7, 24), poolM);
       pool.rotation.x = -Math.PI / 2; pool.position.y = 0.035; pool.layers.set(NOINK);
       bag.add(pool); this.bagPool = pool;
       bag.position.set(0, 0, -2);
@@ -424,18 +465,45 @@ export class World {
         c.position.set(-0.6 + cr() * 1.2, 0.915, -0.4 + cr() * 0.8);
         ts.add(c);
       }
-      // the keris lies diagonally across the table, blade pointing south-west
-      const bladeM = new THREE.MeshLambertMaterial({ color: "#C8CCD2", emissive: "#3A3A3A" });
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.015, 0.05), bladeM);
-      blade.position.set(-0.1, 0.94, -0.05); blade.rotation.y = 0.5; blade.castShadow = true;
+      // the keris lies diagonally across the table, blade pointing south-west.
+      // FIX fix-round batch 1 (parent score 7.0, shot 5): the old keris was a thin
+      // Lambert box (#C8CCD2, emissive #3A3A3A) that read nearly black in the dusk
+      // light, and its dark cylinder hilt read as a solid black block, so the whole
+      // prop read as a black axe head, not a blade. The new keris is a WAVY blade
+      // (keris luk, flat ShapeGeometry with a pointed tip, UNLIT bright silver
+      // #E8ECF0 so it always reads silver) + a small dark wood grip along the
+      // blade axis + a gold collar ring between grip and blade.
+      const bladeShape = new THREE.Shape();
+      bladeShape.moveTo(0, -0.025);
+      bladeShape.lineTo(0.15, -0.032); bladeShape.lineTo(0.3, -0.02); bladeShape.lineTo(0.45, -0.03);
+      bladeShape.lineTo(0.6, -0.018); bladeShape.lineTo(0.78, 0);
+      bladeShape.lineTo(0.6, 0.018); bladeShape.lineTo(0.45, 0.03); bladeShape.lineTo(0.3, 0.02);
+      bladeShape.lineTo(0.15, 0.032); bladeShape.lineTo(0, 0.025);
+      bladeShape.closePath();
+      const bladeGeo2 = new THREE.ShapeGeometry(bladeShape);
+      const blade = new THREE.Mesh(bladeGeo2, new THREE.MeshBasicMaterial({ color: "#E8ECF0", side: THREE.DoubleSide }));
+      blade.rotation.x = -Math.PI / 2; blade.rotation.y = 0.5; // flat on the table, diagonal like the old blade
+      blade.position.set(-0.32, 0.945, 0.02);
+      blade.castShadow = true;
       ts.add(blade);
-      const hiltM = new THREE.MeshLambertMaterial({ color: "#2A1A10", emissive: "#120A04" });
-      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.14, 8), hiltM);
-      hilt.position.set(0.24, 0.95, -0.25); hilt.rotation.z = Math.PI / 2 - 0.5; hilt.rotation.y = 0.5;
-      ts.add(hilt);
+      const gripM = new THREE.MeshLambertMaterial({ color: "#3A2410", emissive: "#140A04" });
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.038, 0.16, 8), gripM);
+      grip.rotation.z = Math.PI / 2; grip.rotation.y = 0.5;
+      grip.position.set(-0.4, 0.95, 0.08);
+      ts.add(grip);
+      const collarM = new THREE.MeshBasicMaterial({ color: "#D9A441" });
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.03, 8), collarM);
+      collar.rotation.z = Math.PI / 2; collar.rotation.y = 0.5;
+      collar.position.set(-0.31, 0.95, 0.04);
+      ts.add(collar);
+      // the table glow sprite: FIX fix-round batch 1 (parent score 7.0, shot 5) -
+      // the old glow (scale 1.2, full opacity, y 1.25) sat between the camera and
+      // the thief and washed his whole figure to flat yellow (body without outline,
+      // face unreadable). Now small (0.6), dim (opacity 0.5), low (y 1.05, just
+      // above the coins): a glint on the gold, not a wash over the figure.
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: goldGlowTex(), color: new THREE.Color(1, 1, 1),
-        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-      glow.scale.setScalar(1.2); glow.position.y = 1.25; glow.layers.set(NOINK);
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.5 }));
+      glow.scale.setScalar(0.6); glow.position.y = 1.05; glow.layers.set(NOINK);
       ts.add(glow);
       ts.position.set(0, 0, 6);
       ts.visible = false;
@@ -773,12 +841,16 @@ export class World {
     // ---- the gold bag: glow pulses so the eye finds it; the bag SQUASHES in
     // shots 13-14 (the prince steps on it) and its glow dims when wet (shot 10)
     // or dusty (shot 11). The bag itself never moves: (0, 0, -2) in every shot.
+    // FIX fix-round batch 1: the pool base opacity is 0.4 (was 0.55) and shot 2
+    // (close-up) shrinks the glow + pool further (closeK 0.7), so the light pool
+    // reads as a pool, not a huge flat gold ellipse.
     {
       const pulse = clamp01(0.75 + 0.25 * Math.sin(t * 2));
       const dimK = id === 10 ? 0.45 : id === 11 ? 0.7 : 1;
+      const closeK = id === 2 ? 0.7 : 1;
       (this.bagGlow.material as THREE.SpriteMaterial).opacity = pulse * dimK;
-      this.bagGlow.scale.setScalar(1.6 * (1 + 0.15 * Math.sin(t * 2)));
-      (this.bagPool.material as THREE.MeshBasicMaterial).opacity = 0.55 * pulse * dimK;
+      this.bagGlow.scale.setScalar(1.6 * (1 + 0.15 * Math.sin(t * 2)) * closeK);
+      (this.bagPool.material as THREE.MeshBasicMaterial).opacity = 0.4 * pulse * dimK * closeK;
       const squash = id === 13 || id === 14;
       this.bagBody.scale.set(squash ? 1.08 : 1, squash ? 0.62 : 0.8, squash ? 1.08 : 1);
       this.bagCoins.position.y = squash ? -0.07 : 0;

@@ -34,6 +34,12 @@
 // z -14..8. Palms and bamboo edge the square, never on the roads.
 export const FPS = 30;
 export const TOTAL = 1776;
+// Top place/year label (wowo 2026-12-03 22:21, corrected from 3 s): the label shows
+// ONLY in the first 4-5 s of the video, then never again. Long text = 5 s, short
+// text = 4 s. This label ("KALINGGA • JAWA TENGAH • 674", 26 chars) is long text,
+// so 5 s = 150 frames. RatuShima.tsx hides the overlay at f >= LABEL_FRAMES.
+// Rule applies to all 10 history videos (each with its own label length).
+export const LABEL_FRAMES = 150;
 export const SEED = 20261204;
 export const D0 = 0; // ground plane y
 export type V3 = [number, number, number];
@@ -149,11 +155,19 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 // shots 1, 9, 10, 11, 18, 20: the crossroads wide from the south, looking north.
 // The gold bag (0, 0, -2) sits at the look point; the palace rises behind it.
 // Shots 9-11 reuse this framing EXACTLY (same keys, same offsets): time passes, the place does not change.
-const crossA = (f: number, f0: number) => dolly([0, 3.2, -17], [0, 0.8, -2], pushK(f, f0, 0.001), { fov: 56 });
-const crossB = (f: number, f0: number) => dolly([0, 3.0, -16], [0, 0.8, -2], pushK(f, f0, 0.001), { fov: 54 });
+// FIX fix-round batch 1 (parent score 7.5, shot 1): the old camera (y 3.2, look y 0.8)
+// left ~40% of the frame as empty near road below the bag. The camera now sits
+// lower (y 2.8) and looks more level (look y 2.4), so the bag sits at ~65% of the
+// frame height and the empty road below it shrinks to ~35%, filled by the new
+// foreground road props (world.ts). Gate top still in frame (~33% from top).
+const crossA = (f: number, f0: number) => dolly([0, 2.8, -16], [0, 2.4, -2], pushK(f, f0, 0.001), { fov: 56 });
+const crossB = (f: number, f0: number) => dolly([0, 2.7, -15.2], [0, 2.4, -2], pushK(f, f0, 0.001), { fov: 54 });
 // shot 2: closer push-in on the bag, the hesitant walker at frame-left (x -2, z -2).
-const crossC = (f: number, f0: number) => dolly([0, 1.9, -10], [0, 0.4, -2], pushK(f, f0, 0.001), { fov: 56 });
-const crossD = (f: number, f0: number) => dolly([0, 1.8, -9.2], [0, 0.4, -2], pushK(f, f0, 0.001), { fov: 54 });
+// FIX fix-round batch 1 (parent score 7.5, shot 2): same empty-road problem as shot 1
+// (~45% below the bag). Camera lower + closer, look raised, so the walker fills
+// 36-65% of the frame height and the bag sits at ~61%.
+const crossC = (f: number, f0: number) => dolly([0, 1.7, -9.2], [0, 1.1, -2], pushK(f, f0, 0.001), { fov: 56 });
+const crossD = (f: number, f0: number) => dolly([0, 1.65, -8.6], [0, 1.1, -2], pushK(f, f0, 0.001), { fov: 54 });
 // shots 3, 15: Shima on the throne at (0, 1.2, 13.8), LOW HERO angle from 1.6 m,
 // looking UP at 2.8 m, so the ornate throne + gold finial loom above her.
 // (Same grammar as Majapahit kingC/D, verified: the leads fill ~40% of frame height.)
@@ -171,9 +185,15 @@ const decreeB = (f: number, f0: number) => dolly([0, 1.7, 8.9], [0, 2.7, 13.8], 
 const tableA = (f: number, f0: number) => dolly([0, 1.8, 2.6], [0, 1.0, 6.2], pushK(f, f0, 0.002), { fov: 44 });
 const tableB = (f: number, f0: number) => dolly([0, 1.75, 2.9], [0, 1.0, 6.2], pushK(f, f0, 0.002), { fov: 42 });
 // shot 6: the Arab king close-up at (1.2, 0, -5.5), camera from the south-west so
-// the gold bag reads behind him at frame-left, low in the frame.
-const arabA = (f: number, f0: number) => dolly([-0.6, 1.9, -10.8], [0.9, 1.5, -5.5], pushK(f, f0, 0.002), { fov: 46 });
-const arabB = (f: number, f0: number) => dolly([-0.5, 1.85, -10.3], [0.9, 1.5, -5.5], pushK(f, f0, 0.002), { fov: 44 });
+// the gold bag reads behind him at frame-right, fully in the frame, low in the frame.
+// FIX fix-round batch 1 (parent score 7.5, shot 6): the old framing (look x 0.9,
+// fov 46) put the bag centre 14.3 deg off-axis vs 13.4 deg half-fov, so the bag was
+// cut in half at the right edge. Look shifted toward the bag (x 0.55, z -5.2) and
+// fov widened to 50, so the bag sits ~7 deg off-axis and fits whole with margin;
+// the king shifts ~7 deg left of centre and stays the biggest figure. Look raised
+// (y 1.7) so the empty road below the king's feet shrinks to ~15%.
+const arabA = (f: number, f0: number) => dolly([-0.6, 1.9, -10.8], [0.55, 1.7, -5.2], pushK(f, f0, 0.002), { fov: 50 });
+const arabB = (f: number, f0: number) => dolly([-0.5, 1.85, -10.3], [0.55, 1.7, -5.2], pushK(f, f0, 0.002), { fov: 48 });
 // shot 7: the king places the bag. Wide enough for the king (south of the bag) +
 // four watching rakyat (north of the bag, x +-2.6, where the portrait frame fits them).
 const placeA = (f: number, f0: number) => dolly([0, 2.3, -11], [0, 0.7, -2.5], pushK(f, f0, 0.001), { fov: 54 });

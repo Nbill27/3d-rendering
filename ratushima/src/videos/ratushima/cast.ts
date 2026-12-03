@@ -253,19 +253,21 @@ const walkerHesitate2 = (cam: CamInfo, f: number, out: Stage) => {
 
 /** shot 3: Shima on the throne (VO01: "Tahun 674, di Kerajaan Kalingga, Jawa Tengah,
  *  Ratu Shima"). She stands centre on the dais (0, 1.2, 13.8), purple dress + tall gold
- *  crown, stern, still, facing the camera. Two guards flank the throne at x +-1.15,
- *  z 14.9 (behind her, just outside the dais edge, so the low-hero camera frames all
- *  three without cropping: at x +-1.5 their outer halves fell outside the portrait frame (centre 14.7 deg vs 16.6 deg half-fov at fov 56).
+ *  crown, stern, still, facing the camera. Two guards flank the throne at x +-0.8,
+ *  z 14.3 (just in front of the throne armrests, beside the dais edge): FIX fix-round
+ *  batch 1 (parent score 7.5, shot 3) - at x +-1.15, z 14.9 both guards were cut by
+ *  the frame edges (only ~60% of each body visible). At +-0.8 each guard spans
+ *  ~2-16 deg off-axis vs 16.65 deg half-fov, so both fit whole in the frame.
  *  All frontal, stern: the queen at rest, the law about to be spoken. */
 const shimaThrone3 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   out.places.push(person(cam, SHIMA_WHO, 0, 1.2, 13.8, { side: false, mirror: false },
     { mode: "stand", expr: "stern", blink: lidAt(t, 4), facing: 0, tilt: 2, headTilt: -4 }, { mode: "stand" }, 1.08));
   blob(out, 0, 1.2, 13.8, 1.08);
-  for (const [i, gx] of [[12, -1.15], [13, 1.15]] as const) {
-    out.places.push(person(cam, warga(i, PRAJURIT_JAWA, `prajurit${i}`), gx, 1.2, 14.9, { side: false, mirror: false },
+  for (const [i, gx] of [[12, -0.8], [13, 0.8]] as const) {
+    out.places.push(person(cam, warga(i, PRAJURIT_JAWA, `prajurit${i}`), gx, 1.2, 14.3, { side: false, mirror: false },
       { mode: "stand", expr: "stern", blink: lidAt(t, i), facing: 0, tilt: 2 }, { mode: "stand" }));
-    blob(out, gx, 1.2, 14.9);
+    blob(out, gx, 1.2, 14.3);
   }
 };
 
@@ -411,16 +413,16 @@ const princeFreeze14 = (cam: CamInfo, f: number, out: Stage) => {
 /** shot 15: the verdict (VO05: "Ratu Shima tidak ragu. Anak sendiri tetap dihukum
  *  mati"). Same low-hero throne framing as shot 3, but NIGHT (cold blue light) and
  *  Shima's hand RAISED to pass the sentence (wave 0.85). The guards stand at her
- *  sides, still. Smoke-test frame f1206. */
+ *  sides, still, at x +-0.8, z 14.3 (same fix as shot 3: fully in frame). Smoke-test frame f1206. */
 const shimaVerdict15 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   out.places.push(person(cam, SHIMA_WHO, 0, 1.2, 13.8, { side: false, mirror: false },
     { mode: "stand", expr: "stern", blink: lidAt(t, 4), facing: 0, tilt: 2, headTilt: -4, wave: 0.85 }, { mode: "stand" }, 1.08));
   blob(out, 0, 1.2, 13.8, 1.08);
-  for (const [i, gx] of [[12, -1.15], [13, 1.15]] as const) {
-    out.places.push(person(cam, warga(i, PRAJURIT_JAWA, `prajurit${i}`), gx, 1.2, 14.9, { side: false, mirror: false },
+  for (const [i, gx] of [[12, -0.8], [13, 0.8]] as const) {
+    out.places.push(person(cam, warga(i, PRAJURIT_JAWA, `prajurit${i}`), gx, 1.2, 14.3, { side: false, mirror: false },
       { mode: "stand", expr: "stern", blink: lidAt(t, i), facing: 0, tilt: 2 }, { mode: "stand" }));
-    blob(out, gx, 1.2, 14.9);
+    blob(out, gx, 1.2, 14.3);
   }
 };
 

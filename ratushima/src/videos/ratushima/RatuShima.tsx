@@ -19,7 +19,7 @@ import { World } from "./world";
 import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
-import { TOTAL, SHOTS, shotAt, dofAt } from "./story";
+import { TOTAL, SHOTS, shotAt, dofAt, LABEL_FRAMES } from "./story";
 
 export const RATUSHIMA_FRAMES = TOTAL;
 /** the comment question under the INFOIN AJA logo on the last shot (no em dash, per the user rule). */
@@ -136,11 +136,16 @@ const ShotText: React.FC = () => {
 
 /** Ratu Shima text system (Karansebes spec, same as Konda v2 karaoke).
  * - Top label: "KALINGGA • JAWA TENGAH • 674", 44px Poppins ExtraBold, white on a
- *   transparent black pill, top centre, every shot.
+ *   transparent black pill, top centre. WOWO RULE 2026-12-03 22:21 (corrected from
+ *   3 s): the label shows ONLY in the first 4-5 s (long text = 5 s, short = 4 s),
+ *   then never again in the whole video. This label is long text (26 chars), so
+ *   LABEL_FRAMES = 150 (5 s). Applies to all 10 history videos.
  * - No big keyword overlays anywhere: the keyword slot is the karaoke subtitle position
  *   (words appear as spoken, burned in as ASS in post), so no keyword is rendered here.
  * No em dash anywhere. */
 const Overlays: React.FC = () => {
+  const f = useCurrentFrame();
+  if (f >= LABEL_FRAMES) return null;
   return (
     <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 36, pointerEvents: "none" }}>
       <div style={{
