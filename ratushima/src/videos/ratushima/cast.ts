@@ -445,37 +445,51 @@ const shimaVerdict15 = (cam: CamInfo, f: number, out: Stage) => {
 };
 
 /** shot 16: the ministers beg (VO06: "Seluruh menteri berlutut memohon"). Three
- *  ministers KNEEL (mode "sit": the closest the cast system has to kneeling) before
- *  the terrace, three jacket colours (teal / brown / pale purple) so no two read as
- *  twins. Each gestures differently: one bows deep, one raises both begging hands,
- *  one bows his head. They face north, toward the throne. */
+ *  ministers KNEEL (mode "sit": the closest the cast system has to kneeling) ON
+ *  the second stair step (y 0.9, z 12.5), facing north toward the throne, three
+ *  jacket colours (teal / brown / pale purple) so no two read as twins. Each
+ *  gestures differently: one bows deep, one raises both begging hands, one bows
+ *  his head.
+ *  FIX fix-round 3 (parent score 6.5, BELOW BAR): the old staging knelt them at
+ *  (x, 0, 11.5), but the stair step i=1 at z 11.4..12.3 has top y 0.6, so their
+ *  sit figures (0.09..0.76 m tall) were buried to the chin and only their heads
+ *  showed above the step face. Kneeling ON the step (y 0.9, the step i=2 top at
+ *  z 12.3..13.2) puts the whole figure above the stone. x narrowed to +-0.8 so
+ *  all three fit with margin at the new camera (outer edge 15.7 deg vs 18.0 deg
+ *  horizontal half-fov). */
 const ministers16 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   const three: [number, Outfit, string, number, FrontOpts][] = [
-    [34, MENTERI_1, "menteri1", -1.0, { tilt: 14, headTilt: 16 }],
+    [34, MENTERI_1, "menteri1", -0.8, { tilt: 14, headTilt: 16 }],
     [35, MENTERI_2, "menteri2", 0, { wave: 0.7 }],
-    [36, MENTERI_3, "menteri3", 1.0, { headTilt: 14 }],
+    [36, MENTERI_3, "menteri3", 0.8, { headTilt: 14 }],
   ];
   for (const [i, o, okey, x, gesture] of three) {
-    out.places.push(person(cam, warga(i, o, okey), x, 0, 11.5, { side: false, mirror: false },
+    out.places.push(person(cam, warga(i, o, okey), x, 0.9, 12.5, { side: false, mirror: false },
       { mode: "sit", expr: "pained", blink: lidAt(t, i), facing: 0, tilt: 2, ...gesture }, { mode: "stand" }));
-    blob(out, x, 0, 11.5);
+    blob(out, x, 0.9, 12.5);
   }
 };
 
 /** shot 17: mercy (VO06: "Akhirnya hukuman itu diringankan. Bukan dibebaskan, kakinya
  *  yang menyentuh emas itu dipotong"). Shima's hand LOWERS over the shot (wave 0.8
- *  down to 0); the prince kneels (mode "sit") at (0.7, 0, 11.8), head bowed, his
- *  foot forward: the foot that touched the gold. */
+ *  down to 0); the prince kneels (mode "sit") ON the first stair step (y 0.6,
+ *  z 11.8), head bowed, his foot forward: the foot that touched the gold.
+ *  FIX fix-round 3 (parent score 7.5, shot 17): the old staging knelt him at
+ *  (0.7, 0, 11.8), but the stair step i=1 at z 11.4..12.3 has top y 0.6, so his
+ *  sit figure (0.09..0.76 m) was buried to the chin and only his head showed,
+ *  at the bottom-left corner. Kneeling ON the step (y 0.6) puts the whole figure
+ *  above the stone; the camera (story.ts mercyA/B) is pulled back and its look
+ *  lowered so he reads whole, clear of the big text band. */
 const mercy17 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   const wave = 0.8 * (1 - clamp01((f - 1533) / 60));
   out.places.push(person(cam, SHIMA_WHO, 0, 1.2, 14.2, { side: false, mirror: false },
     { mode: "stand", expr: "stern", blink: lidAt(t, 4), facing: 0, tilt: 2, headTilt: -2, wave }, { mode: "stand" }, 1.08));
   blob(out, 0, 1.2, 14.2, 1.08);
-  out.places.push(person(cam, PANGERAN_WHO, 0.7, 0, 11.8, { side: false, mirror: false },
+  out.places.push(person(cam, PANGERAN_WHO, 0.7, 0.6, 11.8, { side: false, mirror: false },
     { mode: "sit", expr: "pained", blink: lidAt(t, 5), facing: 0, tilt: 8, headTilt: 14 }, { mode: "stand" }, 1.00));
-  blob(out, 0.7, 0, 11.8, 1.00);
+  blob(out, 0.7, 0.6, 11.8, 1.00);
 };
 
 /** shot 18: the traveller (VO07: "Jadi kalau kamu lewat jalan itu hari ini"). A lone
