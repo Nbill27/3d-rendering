@@ -1,0 +1,80 @@
+# Render RatuShimaShort stills batch 1 ("Ratu Shima", Kerajaan Kalingga 674) - 6 parallel jobs.
+# Trigger: pushing this file to branch remotion-ratushima. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (ratushima-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 6 jobs < 20 concurrent-job limit. No audio in this project yet (VO pending),
+# so no audio decode step. Fonts travel as base64 text
+# (ratushima/public/fonts/*.ttf.b64) because the push path is text-only;
+# decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-ratushima.
+name: Render RatuShima Stills Batch 1 (6 frames)
+
+on:
+  push:
+    branches:
+      - remotion-ratushima
+    paths:
+      - ".github/workflows/render-ratushima-stills.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - frame: 37
+            shot: "01"
+          - frame: 133
+            shot: "02"
+          - frame: 246
+            shot: "03"
+          - frame: 340
+            shot: "04"
+          - frame: 412
+            shot: "05"
+          - frame: 492
+            shot: "06"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-ratushima
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: ratushima
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (ratushima/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: ratushima
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: ratushima
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: ratushima
+        run: |
+          mkdir -p stills/batch1
+          npx remotion still src/index.ts RatuShimaShort stills/batch1/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/batch1/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: ratushima-still-shot-${{ matrix.shot }}
+          path: ratushima/stills/batch1/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
