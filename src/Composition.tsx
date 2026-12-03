@@ -43,6 +43,7 @@ import { Video43VibeCodingRepos } from "./videos/v43-vibe-coding-repos/Video43Vi
 import { Video44VibeCodingChecklist } from "./videos/v44-vibe-coding-checklist/Video44VibeCodingChecklist";
 import { Video45VibeCodingDoc } from "./videos/v45-vibe-coding-doc/Video45VibeCodingDoc";
 import { Video46GithubRepos } from "./videos/v46-github-repos/Video46GithubRepos";
+import { Video47LaravelRust } from "./videos/v47-laravel-rust/Video47LaravelRust";
 import { Video29 } from "./videos/v29/Video29";
 import { Video32 } from "./videos/v32/Video32";
 import { Video33 } from "./videos/v33/Video33";
@@ -385,6 +386,14 @@ export const MyComposition = () => {
         id="DiBalikLayarGithubRepos"
         component={Video46GithubRepos}
         durationInFrames={8640}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="DiBalikLayarLaravelRust"
+        component={Video47LaravelRust}
+        durationInFrames={1871}
         fps={30}
         width={1080}
         height={1920}
