@@ -1,0 +1,155 @@
+[Script Info]
+Title: Danau Toba - karaoke subtitles v2 (alpha-hide, keyword position)
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Karaoke,Poppins ExtraBold,90,&H00FFFFFF,&HFF000000,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,3,8,40,40,346,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+
+Dialogue: 0,0:00:00.00,0:00:00.92,Karaoke,,0,0,0,,{\fs90\bord5\shad6}74.000 {\1a&HFF&\3a&HFF&\4a&HFF&}tahun lalu,
+Dialogue: 0,0:00:00.92,0:00:01.14,Karaoke,,0,0,0,,{\fs90\bord5\shad6}74.000 tahun {\1a&HFF&\3a&HFF&\4a&HFF&}lalu,
+Dialogue: 0,0:00:01.14,0:00:01.70,Karaoke,,0,0,0,,{\fs90\bord5\shad6}74.000 tahun lalu,
+Dialogue: 0,0:00:01.76,0:00:02.06,Karaoke,,0,0,0,,{\fs90\bord5\shad6}satu {\1a&HFF&\3a&HFF&\4a&HFF&}gunung di
+Dialogue: 0,0:00:02.06,0:00:02.38,Karaoke,,0,0,0,,{\fs90\bord5\shad6}satu gunung {\1a&HFF&\3a&HFF&\4a&HFF&}di
+Dialogue: 0,0:00:02.38,0:00:02.79,Karaoke,,0,0,0,,{\fs90\bord5\shad6}satu gunung di
+Dialogue: 0,0:00:02.82,0:00:03.04,Karaoke,,0,0,0,,{\fs85\bord5\shad6}Sumatra {\1a&HFF&\3a&HFF&\4a&HFF&}meledak dan
+Dialogue: 0,0:00:03.04,0:00:03.52,Karaoke,,0,0,0,,{\fs85\bord5\shad6}Sumatra meledak {\1a&HFF&\3a&HFF&\4a&HFF&}dan
+Dialogue: 0,0:00:03.52,0:00:03.69,Karaoke,,0,0,0,,{\fs85\bord5\shad6}Sumatra meledak dan
+Dialogue: 0,0:00:03.72,0:00:04.34,Karaoke,,0,0,0,,{\fs88\bord5\shad6}meninggalkan {\1a&HFF&\3a&HFF&\4a&HFF&}danau
+Dialogue: 0,0:00:04.34,0:00:04.73,Karaoke,,0,0,0,,{\fs88\bord5\shad6}meninggalkan danau
+Dialogue: 0,0:00:04.76,0:00:05.14,Karaoke,,0,0,0,,{\fs76\bord4\shad5}sepanjang {\1a&HFF&\3a&HFF&\4a&HFF&}100 kilometer.
+Dialogue: 0,0:00:05.14,0:00:05.72,Karaoke,,0,0,0,,{\fs76\bord4\shad5}sepanjang 100 {\1a&HFF&\3a&HFF&\4a&HFF&}kilometer.
+Dialogue: 0,0:00:05.72,0:00:06.18,Karaoke,,0,0,0,,{\fs76\bord4\shad5}sepanjang 100 kilometer.
+Dialogue: 0,0:00:06.92,0:00:07.34,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kenapa {\1a&HFF&\3a&HFF&\4a&HFF&}danau ini
+Dialogue: 0,0:00:07.34,0:00:07.76,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kenapa danau {\1a&HFF&\3a&HFF&\4a&HFF&}ini
+Dialogue: 0,0:00:07.76,0:00:07.85,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kenapa danau ini
+Dialogue: 0,0:00:07.88,0:00:08.06,Karaoke,,0,0,0,,{\fs90\bord5\shad6}bisa {\1a&HFF&\3a&HFF&\4a&HFF&}sebesar itu?
+Dialogue: 0,0:00:08.06,0:00:08.40,Karaoke,,0,0,0,,{\fs90\bord5\shad6}bisa sebesar {\1a&HFF&\3a&HFF&\4a&HFF&}itu?
+Dialogue: 0,0:00:08.40,0:00:08.70,Karaoke,,0,0,0,,{\fs90\bord5\shad6}bisa sebesar itu?
+Dialogue: 0,0:00:09.24,0:00:09.50,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Ini {\1a&HFF&\3a&HFF&\4a&HFF&}Danau Toba,
+Dialogue: 0,0:00:09.50,0:00:09.88,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Ini Danau {\1a&HFF&\3a&HFF&\4a&HFF&}Toba,
+Dialogue: 0,0:00:09.88,0:00:10.18,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Ini Danau Toba,
+Dialogue: 0,0:00:10.38,0:00:10.78,Karaoke,,0,0,0,,{\fs77\bord4\shad5}danau {\1a&HFF&\3a&HFF&\4a&HFF&}vulkanik terbesar
+Dialogue: 0,0:00:10.78,0:00:11.26,Karaoke,,0,0,0,,{\fs77\bord4\shad5}danau vulkanik {\1a&HFF&\3a&HFF&\4a&HFF&}terbesar
+Dialogue: 0,0:00:11.26,0:00:11.75,Karaoke,,0,0,0,,{\fs77\bord4\shad5}danau vulkanik terbesar
+Dialogue: 0,0:00:11.78,0:00:11.92,Karaoke,,0,0,0,,{\fs90\bord5\shad6}di {\1a&HFF&\3a&HFF&\4a&HFF&}dunia.
+Dialogue: 0,0:00:11.92,0:00:12.38,Karaoke,,0,0,0,,{\fs90\bord5\shad6}di dunia.
+Dialogue: 0,0:00:12.70,0:00:13.16,Karaoke,,0,0,0,,{\fs72\bord4\shad5}Panjangnya {\1a&HFF&\3a&HFF&\4a&HFF&}100 kilometer,
+Dialogue: 0,0:00:13.16,0:00:13.36,Karaoke,,0,0,0,,{\fs72\bord4\shad5}Panjangnya 100 {\1a&HFF&\3a&HFF&\4a&HFF&}kilometer,
+Dialogue: 0,0:00:13.36,0:00:13.90,Karaoke,,0,0,0,,{\fs72\bord4\shad5}Panjangnya 100 kilometer,
+Dialogue: 0,0:00:14.22,0:00:14.68,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dalamnya {\1a&HFF&\3a&HFF&\4a&HFF&}setengah
+Dialogue: 0,0:00:14.68,0:00:15.21,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dalamnya setengah
+Dialogue: 0,0:00:15.24,0:00:15.80,Karaoke,,0,0,0,,{\fs90\bord5\shad6}kilometer.
+Dialogue: 0,0:00:16.30,0:00:16.72,Karaoke,,0,0,0,,{\fs89\bord5\shad6}Letusannya {\1a&HFF&\3a&HFF&\4a&HFF&}1.000 kali
+Dialogue: 0,0:00:16.72,0:00:17.32,Karaoke,,0,0,0,,{\fs89\bord5\shad6}Letusannya 1.000 {\1a&HFF&\3a&HFF&\4a&HFF&}kali
+Dialogue: 0,0:00:17.32,0:00:17.53,Karaoke,,0,0,0,,{\fs89\bord5\shad6}Letusannya 1.000 kali
+Dialogue: 0,0:00:17.56,0:00:17.80,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lebih {\1a&HFF&\3a&HFF&\4a&HFF&}kuat dari
+Dialogue: 0,0:00:17.80,0:00:18.14,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lebih kuat {\1a&HFF&\3a&HFF&\4a&HFF&}dari
+Dialogue: 0,0:00:18.14,0:00:18.33,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lebih kuat dari
+Dialogue: 0,0:00:18.36,0:00:18.68,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Gunung {\1a&HFF&\3a&HFF&\4a&HFF&}St. Helens.
+Dialogue: 0,0:00:18.68,0:00:18.98,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Gunung St. {\1a&HFF&\3a&HFF&\4a&HFF&}Helens.
+Dialogue: 0,0:00:18.98,0:00:19.40,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Gunung St. Helens.
+Dialogue: 0,0:00:19.72,0:00:20.02,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tapi {\1a&HFF&\3a&HFF&\4a&HFF&}yang bikin
+Dialogue: 0,0:00:20.02,0:00:20.16,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tapi yang {\1a&HFF&\3a&HFF&\4a&HFF&}bikin
+Dialogue: 0,0:00:20.16,0:00:20.31,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tapi yang bikin
+Dialogue: 0,0:00:20.34,0:00:20.62,Karaoke,,0,0,0,,{\fs90\bord5\shad6}danau {\1a&HFF&\3a&HFF&\4a&HFF&}ini bukan
+Dialogue: 0,0:00:20.62,0:00:20.76,Karaoke,,0,0,0,,{\fs90\bord5\shad6}danau ini {\1a&HFF&\3a&HFF&\4a&HFF&}bukan
+Dialogue: 0,0:00:20.76,0:00:20.91,Karaoke,,0,0,0,,{\fs90\bord5\shad6}danau ini bukan
+Dialogue: 0,0:00:20.94,0:00:21.54,Karaoke,,0,0,0,,{\fs90\bord5\shad6}letusannya.
+Dialogue: 0,0:00:21.98,0:00:22.18,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Ini {\1a&HFF&\3a&HFF&\4a&HFF&}bukan danau
+Dialogue: 0,0:00:22.18,0:00:22.36,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Ini bukan {\1a&HFF&\3a&HFF&\4a&HFF&}danau
+Dialogue: 0,0:00:22.36,0:00:22.65,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Ini bukan danau
+Dialogue: 0,0:00:22.68,0:00:23.46,Karaoke,,0,0,0,,{\fs90\bord5\shad6}biasa. {\1a&HFF&\3a&HFF&\4a&HFF&}Ini kawah
+Dialogue: 0,0:00:23.46,0:00:23.60,Karaoke,,0,0,0,,{\fs90\bord5\shad6}biasa. Ini {\1a&HFF&\3a&HFF&\4a&HFF&}kawah
+Dialogue: 0,0:00:23.60,0:00:24.03,Karaoke,,0,0,0,,{\fs90\bord5\shad6}biasa. Ini kawah
+Dialogue: 0,0:00:24.06,0:00:24.48,Karaoke,,0,0,0,,{\fs90\bord5\shad6}gunung {\1a&HFF&\3a&HFF&\4a&HFF&}yang runtuh.
+Dialogue: 0,0:00:24.48,0:00:24.64,Karaoke,,0,0,0,,{\fs90\bord5\shad6}gunung yang {\1a&HFF&\3a&HFF&\4a&HFF&}runtuh.
+Dialogue: 0,0:00:24.64,0:00:25.15,Karaoke,,0,0,0,,{\fs90\bord5\shad6}gunung yang runtuh.
+Dialogue: 0,0:00:25.18,0:00:26.30,Karaoke,,0,0,0,,{\fs86\bord5\shad6}Magma {\1a&HFF&\3a&HFF&\4a&HFF&}keluar sekitar
+Dialogue: 0,0:00:26.30,0:00:26.56,Karaoke,,0,0,0,,{\fs86\bord5\shad6}Magma keluar {\1a&HFF&\3a&HFF&\4a&HFF&}sekitar
+Dialogue: 0,0:00:26.56,0:00:27.01,Karaoke,,0,0,0,,{\fs86\bord5\shad6}Magma keluar sekitar
+Dialogue: 0,0:00:27.04,0:00:27.76,Karaoke,,0,0,0,,{\fs86\bord5\shad6}2.800 {\1a&HFF&\3a&HFF&\4a&HFF&}kilometer kubik,
+Dialogue: 0,0:00:27.76,0:00:28.18,Karaoke,,0,0,0,,{\fs86\bord5\shad6}2.800 kilometer {\1a&HFF&\3a&HFF&\4a&HFF&}kubik,
+Dialogue: 0,0:00:28.18,0:00:28.86,Karaoke,,0,0,0,,{\fs86\bord5\shad6}2.800 kilometer kubik,
+Dialogue: 0,0:00:28.90,0:00:29.22,Karaoke,,0,0,0,,{\fs88\bord5\shad6}lalu {\1a&HFF&\3a&HFF&\4a&HFF&}atapnya ambruk.
+Dialogue: 0,0:00:29.22,0:00:29.70,Karaoke,,0,0,0,,{\fs88\bord5\shad6}lalu atapnya {\1a&HFF&\3a&HFF&\4a&HFF&}ambruk.
+Dialogue: 0,0:00:29.70,0:00:30.06,Karaoke,,0,0,0,,{\fs88\bord5\shad6}lalu atapnya ambruk.
+Dialogue: 0,0:00:30.36,0:00:30.84,Karaoke,,0,0,0,,{\fs83\bord5\shad6}Tapi {\1a&HFF&\3a&HFF&\4a&HFF&}langkah ketigalah
+Dialogue: 0,0:00:30.84,0:00:31.36,Karaoke,,0,0,0,,{\fs83\bord5\shad6}Tapi langkah {\1a&HFF&\3a&HFF&\4a&HFF&}ketigalah
+Dialogue: 0,0:00:31.36,0:00:31.89,Karaoke,,0,0,0,,{\fs83\bord5\shad6}Tapi langkah ketigalah
+Dialogue: 0,0:00:31.92,0:00:32.18,Karaoke,,0,0,0,,{\fs67\bord4\shad5}yang {\1a&HFF&\3a&HFF&\4a&HFF&}mengubah semuanya.
+Dialogue: 0,0:00:32.18,0:00:32.76,Karaoke,,0,0,0,,{\fs67\bord4\shad5}yang mengubah {\1a&HFF&\3a&HFF&\4a&HFF&}semuanya.
+Dialogue: 0,0:00:32.76,0:00:33.26,Karaoke,,0,0,0,,{\fs67\bord4\shad5}yang mengubah semuanya.
+Dialogue: 0,0:00:33.76,0:00:34.06,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Lubang {\1a&HFF&\3a&HFF&\4a&HFF&}itu lalu
+Dialogue: 0,0:00:34.06,0:00:34.28,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Lubang itu {\1a&HFF&\3a&HFF&\4a&HFF&}lalu
+Dialogue: 0,0:00:34.28,0:00:34.65,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Lubang itu lalu
+Dialogue: 0,0:00:34.68,0:00:34.94,Karaoke,,0,0,0,,{\fs90\bord5\shad6}terisi {\1a&HFF&\3a&HFF&\4a&HFF&}air hujan,
+Dialogue: 0,0:00:34.94,0:00:35.14,Karaoke,,0,0,0,,{\fs90\bord5\shad6}terisi air {\1a&HFF&\3a&HFF&\4a&HFF&}hujan,
+Dialogue: 0,0:00:35.14,0:00:35.49,Karaoke,,0,0,0,,{\fs90\bord5\shad6}terisi air hujan,
+Dialogue: 0,0:00:35.52,0:00:36.24,Karaoke,,0,0,0,,{\fs88\bord5\shad6}selama {\1a&HFF&\3a&HFF&\4a&HFF&}ribuan tahun.
+Dialogue: 0,0:00:36.24,0:00:36.78,Karaoke,,0,0,0,,{\fs88\bord5\shad6}selama ribuan {\1a&HFF&\3a&HFF&\4a&HFF&}tahun.
+Dialogue: 0,0:00:36.78,0:00:37.22,Karaoke,,0,0,0,,{\fs88\bord5\shad6}selama ribuan tahun.
+Dialogue: 0,0:00:37.78,0:00:38.02,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan {\1a&HFF&\3a&HFF&\4a&HFF&}di tengahnya,
+Dialogue: 0,0:00:38.02,0:00:38.12,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan di {\1a&HFF&\3a&HFF&\4a&HFF&}tengahnya,
+Dialogue: 0,0:00:38.12,0:00:38.53,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan di tengahnya,
+Dialogue: 0,0:00:38.56,0:00:38.90,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada {\1a&HFF&\3a&HFF&\4a&HFF&}Pulau Samosir,
+Dialogue: 0,0:00:38.90,0:00:39.16,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada Pulau {\1a&HFF&\3a&HFF&\4a&HFF&}Samosir,
+Dialogue: 0,0:00:39.16,0:00:39.80,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada Pulau Samosir,
+Dialogue: 0,0:00:40.04,0:00:40.30,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dasar {\1a&HFF&\3a&HFF&\4a&HFF&}danau yang
+Dialogue: 0,0:00:40.30,0:00:40.66,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dasar danau {\1a&HFF&\3a&HFF&\4a&HFF&}yang
+Dialogue: 0,0:00:40.66,0:00:40.75,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dasar danau yang
+Dialogue: 0,0:00:40.78,0:00:41.30,Karaoke,,0,0,0,,{\fs89\bord5\shad6}terangkat {\1a&HFF&\3a&HFF&\4a&HFF&}kembali ke
+Dialogue: 0,0:00:41.30,0:00:41.74,Karaoke,,0,0,0,,{\fs89\bord5\shad6}terangkat kembali {\1a&HFF&\3a&HFF&\4a&HFF&}ke
+Dialogue: 0,0:00:41.74,0:00:41.83,Karaoke,,0,0,0,,{\fs89\bord5\shad6}terangkat kembali ke
+Dialogue: 0,0:00:41.86,0:00:42.50,Karaoke,,0,0,0,,{\fs90\bord5\shad6}permukaan.
+Dialogue: 0,0:00:43.02,0:00:43.36,Karaoke,,0,0,0,,{\fs80\bord4\shad6}Abu {\1a&HFF&\3a&HFF&\4a&HFF&}letusannya sampai
+Dialogue: 0,0:00:43.36,0:00:43.74,Karaoke,,0,0,0,,{\fs80\bord4\shad6}Abu letusannya {\1a&HFF&\3a&HFF&\4a&HFF&}sampai
+Dialogue: 0,0:00:43.74,0:00:44.01,Karaoke,,0,0,0,,{\fs80\bord4\shad6}Abu letusannya sampai
+Dialogue: 0,0:00:44.04,0:00:44.24,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ke {\1a&HFF&\3a&HFF&\4a&HFF&}India, langit
+Dialogue: 0,0:00:44.24,0:00:44.94,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ke India, {\1a&HFF&\3a&HFF&\4a&HFF&}langit
+Dialogue: 0,0:00:44.94,0:00:45.11,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ke India, langit
+Dialogue: 0,0:00:45.14,0:00:45.46,Karaoke,,0,0,0,,{\fs72\bord4\shad5}dunia {\1a&HFF&\3a&HFF&\4a&HFF&}sempat menggelap.
+Dialogue: 0,0:00:45.46,0:00:45.78,Karaoke,,0,0,0,,{\fs72\bord4\shad5}dunia sempat {\1a&HFF&\3a&HFF&\4a&HFF&}menggelap.
+Dialogue: 0,0:00:45.78,0:00:46.30,Karaoke,,0,0,0,,{\fs72\bord4\shad5}dunia sempat menggelap.
+Dialogue: 0,0:00:46.64,0:00:46.86,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dulu {\1a&HFF&\3a&HFF&\4a&HFF&}orang kira
+Dialogue: 0,0:00:46.86,0:00:47.14,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dulu orang {\1a&HFF&\3a&HFF&\4a&HFF&}kira
+Dialogue: 0,0:00:47.14,0:00:47.39,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dulu orang kira
+Dialogue: 0,0:00:47.42,0:00:47.72,Karaoke,,0,0,0,,{\fs73\bord4\shad5}ini {\1a&HFF&\3a&HFF&\4a&HFF&}hampir memusnahkan
+Dialogue: 0,0:00:47.72,0:00:48.00,Karaoke,,0,0,0,,{\fs73\bord4\shad5}ini hampir {\1a&HFF&\3a&HFF&\4a&HFF&}memusnahkan
+Dialogue: 0,0:00:48.00,0:00:48.47,Karaoke,,0,0,0,,{\fs73\bord4\shad5}ini hampir memusnahkan
+Dialogue: 0,0:00:48.50,0:00:49.04,Karaoke,,0,0,0,,{\fs90\bord5\shad6}manusia.
+Dialogue: 0,0:00:49.26,0:00:49.74,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tapi {\1a&HFF&\3a&HFF&\4a&HFF&}riset terbaru
+Dialogue: 0,0:00:49.74,0:00:50.06,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tapi riset {\1a&HFF&\3a&HFF&\4a&HFF&}terbaru
+Dialogue: 0,0:00:50.06,0:00:50.37,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tapi riset terbaru
+Dialogue: 0,0:00:50.40,0:00:50.66,Karaoke,,0,0,0,,{\fs77\bord4\shad5}bilang {\1a&HFF&\3a&HFF&\4a&HFF&}dampaknya tidak
+Dialogue: 0,0:00:50.66,0:00:51.28,Karaoke,,0,0,0,,{\fs77\bord4\shad5}bilang dampaknya {\1a&HFF&\3a&HFF&\4a&HFF&}tidak
+Dialogue: 0,0:00:51.28,0:00:51.43,Karaoke,,0,0,0,,{\fs77\bord4\shad5}bilang dampaknya tidak
+Dialogue: 0,0:00:51.46,0:00:51.82,Karaoke,,0,0,0,,{\fs90\bord5\shad6}sebesar {\1a&HFF&\3a&HFF&\4a&HFF&}itu.
+Dialogue: 0,0:00:51.82,0:00:52.05,Karaoke,,0,0,0,,{\fs90\bord5\shad6}sebesar itu.
+Dialogue: 0,0:00:52.08,0:00:52.96,Karaoke,,0,0,0,,{\fs73\bord4\shad5}Jadi {\1a&HFF&\3a&HFF&\4a&HFF&}jawabannya: letusan
+Dialogue: 0,0:00:52.96,0:00:54.18,Karaoke,,0,0,0,,{\fs73\bord4\shad5}Jadi jawabannya: {\1a&HFF&\3a&HFF&\4a&HFF&}letusan
+Dialogue: 0,0:00:54.18,0:00:54.41,Karaoke,,0,0,0,,{\fs73\bord4\shad5}Jadi jawabannya: letusan
+Dialogue: 0,0:00:54.44,0:00:55.32,Karaoke,,0,0,0,,{\fs80\bord4\shad6}raksasa, {\1a&HFF&\3a&HFF&\4a&HFF&}kawah runtuh,
+Dialogue: 0,0:00:55.32,0:00:55.66,Karaoke,,0,0,0,,{\fs80\bord4\shad6}raksasa, kawah {\1a&HFF&\3a&HFF&\4a&HFF&}runtuh,
+Dialogue: 0,0:00:55.66,0:00:56.12,Karaoke,,0,0,0,,{\fs80\bord4\shad6}raksasa, kawah runtuh,
+Dialogue: 0,0:00:56.28,0:00:56.50,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lalu {\1a&HFF&\3a&HFF&\4a&HFF&}air mengisinya.
+Dialogue: 0,0:00:56.50,0:00:56.76,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lalu air {\1a&HFF&\3a&HFF&\4a&HFF&}mengisinya.
+Dialogue: 0,0:00:56.76,0:00:57.44,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lalu air mengisinya.
+Dialogue: 0,0:00:57.78,0:00:58.18,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Danau {\1a&HFF&\3a&HFF&\4a&HFF&}terbesar yang
+Dialogue: 0,0:00:58.18,0:00:58.64,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Danau terbesar {\1a&HFF&\3a&HFF&\4a&HFF&}yang
+Dialogue: 0,0:00:58.64,0:00:58.83,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Danau terbesar yang
+Dialogue: 0,0:00:58.86,0:00:59.28,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lahir {\1a&HFF&\3a&HFF&\4a&HFF&}dari ledakan
+Dialogue: 0,0:00:59.28,0:00:59.48,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lahir dari {\1a&HFF&\3a&HFF&\4a&HFF&}ledakan
+Dialogue: 0,0:00:59.48,0:00:59.95,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lahir dari ledakan
+Dialogue: 0,0:00:59.98,0:01:00.58,Karaoke,,0,0,0,,{\fs90\bord5\shad6}terbesar.
+Dialogue: 0,0:01:01.00,0:01:01.28,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kamu {\1a&HFF&\3a&HFF&\4a&HFF&}pernah ke
+Dialogue: 0,0:01:01.28,0:01:01.54,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kamu pernah {\1a&HFF&\3a&HFF&\4a&HFF&}ke
+Dialogue: 0,0:01:01.54,0:01:01.73,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kamu pernah ke
+Dialogue: 0,0:01:01.76,0:01:01.93,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Danau {\1a&HFF&\3a&HFF&\4a&HFF&}Toba?
+Dialogue: 0,0:01:01.93,0:01:02.20,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Danau Toba?
