@@ -1,0 +1,1 @@
+{"name":"toba-hyperframes","private":true,"scripts":{"check":"npx --yes hyperframes@0.10.4 check","dev":"npx --yes hyperframes@0.10.4 preview","publish":"npx --yes hyperframes@0.10.4 publish","render":"npx --yes hyperframes@0.10.4 render"},"type":"module"}

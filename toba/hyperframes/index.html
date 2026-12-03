@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/maps.js"></script>
+    <style>
+      :root {
+        --ground: #071018;
+        --ink: #ffffff;
+        --muted: #a8b8c4;
+        --amber: #ffb020;
+        --red: #ff2e2e;
+        --teal: #2f6b52;
+        --lake: #35b6d9;
+        --font-display: "Poppins", sans-serif;
+        --font-body: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0; width: 1080px; height: 1920px;
+        overflow: hidden; background: var(--ground);
+      }
+      #root { width: 100%; height: 100%; position: relative; font-family: var(--font-body); }
+    </style>
+  </head>
+  <body>
+    <!--
+      FRAME TABLE v3 (2026-12-03, TERUKUR faster-whisper audio/whisper_vo.json):
+      VO wowo 62.38 dtk, 17 segmen, 141 kata, kata terakhir berakhir 62.10 dtk.
+      Total video 64.0 dtk = 1920 frame (30 fps). Batas scene = awal kalimat VO.
+      S1 0-6.92, S2 6.92-19.72, S3 19.72-43.02, S4 43.02-52.08, S5 52.08-64.
+      Beat internal scene 3 (hujan/Samosir/lift) dan scene 5 (chip/payoff/loop)
+      di-retime ke kata VO terukur; dead-tail scene 2/3 diperbaiki (lihat FRAME_TABLE.md).
+      Audio: assets/audio/final_mix.wav (VO + bed + SFX).
+      Zona karaoke y346-450 HARUS tetap kosong dari teks apa pun.
+      Fakta hanya dari facts.md. Tidak ada em dash di teks layar mana pun.
+    -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="64"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div id="scene1" data-composition-id="scene1" data-composition-src="compositions/scene1.html"
+        data-start="0" data-duration="6.92" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920"></div>
+      <div id="scene2" data-composition-id="scene2" data-composition-src="compositions/scene2.html"
+        data-start="6.92" data-duration="12.8" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920"></div>
+      <div id="scene3" data-composition-id="scene3" data-composition-src="compositions/scene3.html"
+        data-start="19.72" data-duration="23.3" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920"></div>
+      <div id="scene4" data-composition-id="scene4" data-composition-src="compositions/scene4.html"
+        data-start="43.02" data-duration="9.06" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920"></div>
+      <div id="scene5" data-composition-id="scene5" data-composition-src="compositions/scene5.html"
+        data-start="52.08" data-duration="11.92" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920"></div>
+      <audio id="soundtrack" src="assets/audio/final_mix.wav"
+        data-start="0" data-duration="64" data-track-index="2"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
