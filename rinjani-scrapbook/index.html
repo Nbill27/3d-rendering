@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<!-- Rinjani scrapbook (TEST ONLY, 43 detik) - REVISI 2: narasi + VO wowo terukur. Adapted from the volcano TechOver board. -->
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/three.min.js"></script>
+<script src="assets/js/RoomEnvironment.js"></script>
+<script src="assets/js/to3d.js"></script>
+<script src="assets/style/kit.js"></script>
+<link rel="stylesheet" href="assets/style/style.css" />
+<script>window.SCENES = [];</script>
+<script src="scenes/story.js"></script>
+<script src="scenes/props.js"></script>
+<script src="scenes/babak-1.js"></script>
+<script src="scenes/babak-2.js"></script>
+<script src="scenes/babak-3.js"></script>
+<script src="scenes/babak-4.js"></script>
+<script src="scenes/babak-5.js"></script>
+<script src="scenes/babak-6.js"></script>
+<script src="scenes/cine.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:#3A2718; }
+#root { position:relative; width:1080px; height:1920px; overflow:hidden; }
+.layer { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+</style>
+</head>
+<body>
+<div id="root" class="scrapbook" data-composition-id="main" data-start="0" data-duration="43" data-fps="30" data-width="1080" data-height="1920">
+  <!-- VO wowo (audio_vo_wowo.wav, 41.79 s) exists locally but is NOT staged yet: staging happens only after wowo confirms the 43 s cut. -->
+  <!-- <audio id="vo" class="clip" src="assets/voice.wav" data-start="0" data-duration="41.79" data-track-index="10" data-volume="1"></audio> -->
+  <!-- BED GAP (REVISI 2): bed.wav is the 30.00 s chorus cut, but the video is 43 s. The bed plays 0-30 s and the last 13 s are VO-only until the bed is re-cut to 43 s (after wowo confirms 43 s). data-duration stays 30: it must match the actual file. -->
+  <audio id="bed" class="clip" src="assets/bed.wav" data-start="0" data-duration="30" data-track-index="11" data-volume="0.12"></audio>
+  <!-- <audio id="fx" class="clip" src="assets/sfx.wav" data-start="0" data-duration="43" data-track-index="12" data-volume="0.55"></audio> -->
+  <div id="bg" class="layer"></div>
+  <canvas id="out" class="layer" width="1080" height="1920" data-layout-allow-overflow data-layout-allow-overlap></canvas>
+  <div id="wd" class="layer" data-layout-allow-overlap></div>
+  <div id="grain" class="layer"></div>
+  <span class="fl" style="font-family:Poppins;font-weight:600">Aa</span><span class="fl" style="font-family:Poppins;font-weight:700">Aa</span><span class="fl" style="font-family:Caveat;font-weight:700">Aa</span>
+</div>
+<!-- Core workaround: qa-boxes.js reads #root size when it loads; in <head> it falls back to 1080x1920 (wrong for 16:9) -->
+<script src="assets/js/qa-boxes.js"></script>
+<script>
+const DUR = 43;
+const tl = gsap.timeline({ paused: true }); tl.to({}, { duration: DUR }, 0);
+const E = TO3D.init({ duration: DUR, timeline: tl, fonts: ['600 40px Poppins', '700 40px Poppins', '700 40px Caveat'] });
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+
+E.build((E) => {
+  window.__E = E;                                         // read by scripts/qa_collect.py
+  const S = STYLE.setup(E, E.THREE);                      // style pack: light, materials, helpers
+  const P = PROPS(E, S, STORY);                           // story props skinned in this style
+  E.on(() => P.reset());                                  // seek-safe: every story prop hidden, babaks re-show
+  SCENES.forEach((sc) => sc.build(E, { id: sc.id, start: sc.start, end: sc.end, S, P, ST: STORY }));
+  const C = STORY.camera(E);
+  // glider camera (arcs around the target, slow drift on holds) + push-ins on the keyword moments
+  E.glide(C.keys, { overrides: C.overrides });
+  C.blur.forEach(([a, b, n, sh]) => E.motionBlur(a, b, n || 3, sh || 1 / 60));   // fast moves: 3 samples ONLY (gunungapi lesson)
+  E.motionBlur(0, DUR, 3, 1 / 60);                              // cinematic 180-degree shutter everywhere else
+});
+</script>
+</body>
+</html>
