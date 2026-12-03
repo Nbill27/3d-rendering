@@ -29,11 +29,12 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:#3A2718; }
 </head>
 <body>
 <div id="root" class="scrapbook" data-composition-id="main" data-start="0" data-duration="43" data-fps="30" data-width="1080" data-height="1920">
-  <!-- VO wowo (audio_vo_wowo.wav, 41.79 s) exists locally but is NOT staged yet: staging happens only after wowo confirms the 43 s cut. -->
-  <!-- <audio id="vo" class="clip" src="assets/voice.wav" data-start="0" data-duration="41.79" data-track-index="10" data-volume="1"></audio> -->
-  <!-- BED GAP (REVISI 2): bed.wav is the 30.00 s chorus cut, but the video is 43 s. The bed plays 0-30 s and the last 13 s are VO-only until the bed is re-cut to 43 s (after wowo confirms 43 s). data-duration stays 30: it must match the actual file. -->
-  <audio id="bed" class="clip" src="assets/bed.wav" data-start="0" data-duration="30" data-track-index="11" data-volume="0.12"></audio>
-  <!-- <audio id="fx" class="clip" src="assets/sfx.wav" data-start="0" data-duration="43" data-track-index="12" data-volume="0.55"></audio> -->
+  <!-- VO wowo loudnorm -14 LUFS (audio/voice.wav, 41.79 s), staged 2026-12-03. -->
+  <audio id="vo" class="clip" src="assets/voice.wav" data-start="0" data-duration="41.79" data-track-index="10" data-volume="1"></audio>
+  <!-- BED 43 s: chorus 1 (82.0-109.0) + chorus 2 (144.0-161.0), crossfade 1.0 s, fade in 0.5 s, fade out 1.6 s. -->
+  <audio id="bed" class="clip" src="assets/bed.wav" data-start="0" data-duration="43" data-track-index="11" data-volume="0.12"></audio>
+  <!-- SFX gamesfx dari events.json (17 event), 43.00 s. -->
+  <audio id="fx" class="clip" src="assets/sfx.wav" data-start="0" data-duration="43" data-track-index="12" data-volume="0.55"></audio>
   <div id="bg" class="layer"></div>
   <canvas id="out" class="layer" width="1080" height="1920" data-layout-allow-overflow data-layout-allow-overlap></canvas>
   <div id="wd" class="layer" data-layout-allow-overlap></div>
@@ -59,7 +60,7 @@ E.build((E) => {
   // glider camera (arcs around the target, slow drift on holds) + push-ins on the keyword moments
   E.glide(C.keys, { overrides: C.overrides });
   C.blur.forEach(([a, b, n, sh]) => E.motionBlur(a, b, n || 3, sh || 1 / 60));   // fast moves: 3 samples ONLY (gunungapi lesson)
-  E.motionBlur(0, 40.0, 3, 1 / 60);                              // cinematic 180-degree shutter everywhere else
+  E.motionBlur(0, 40.0, 3, 1 / 60);                           // cinematic 180-degree shutter, ends at 40.0: the closing recap + push-in (40.0-43.0) renders sharp (batch-1: blur triple-ghosted the chip)
 });
 </script>
 </body>
