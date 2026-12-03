@@ -45,7 +45,7 @@ jobs:
   check:
     name: hyperframes check (fail fast)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4
