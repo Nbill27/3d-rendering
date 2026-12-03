@@ -1,5 +1,5 @@
-// "RATU SHIMA - Emas 3 Tahun di Jalan, Tak Ada yang Berani Ambil" - 59.2 s vertical short
-// (1776 f, frame table PROVISIONAL from script.md @150 wpm, VO not yet generated)
+// "RATU SHIMA - Emas 3 Tahun di Jalan, Tak Ada yang Berani Ambil" - 70.0 s vertical short
+// (2100 f, frame table LOCKED from the measured VO, whisper_mix.json 68.56 s)
 // in the flat-characters-in-a-3D-toon-world style (same engine as the Majapahit video).
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain:
 //   InkPass (world ink lines, own pass) -> lens blur pre + main (thin-lens DOF per shot from dofAt) ->
