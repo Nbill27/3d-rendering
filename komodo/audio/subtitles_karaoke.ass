@@ -1,0 +1,156 @@
+[Script Info]
+Title: Komodo - karaoke subtitles v2 (alpha-hide, keyword position)
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Karaoke,Poppins ExtraBold,90,&H00FFFFFF,&HFF000000,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,3,8,40,40,346,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+
+Dialogue: 0,0:00:00.00,0:00:00.44,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kadal {\1a&HFF&\3a&HFF&\4a&HFF&}ini bisa
+Dialogue: 0,0:00:00.44,0:00:00.72,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kadal ini {\1a&HFF&\3a&HFF&\4a&HFF&}bisa
+Dialogue: 0,0:00:00.72,0:00:01.17,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kadal ini bisa
+Dialogue: 0,0:00:01.20,0:00:01.84,Karaoke,,0,0,0,,{\fs86\bord5\shad6}sepanjang {\1a&HFF&\3a&HFF&\4a&HFF&}tiga meter,
+Dialogue: 0,0:00:01.84,0:00:02.46,Karaoke,,0,0,0,,{\fs86\bord5\shad6}sepanjang tiga {\1a&HFF&\3a&HFF&\4a&HFF&}meter,
+Dialogue: 0,0:00:02.46,0:00:03.10,Karaoke,,0,0,0,,{\fs86\bord5\shad6}sepanjang tiga meter,
+Dialogue: 0,0:00:03.34,0:00:03.70,Karaoke,,0,0,0,,{\fs90\bord5\shad6}seberat {\1a&HFF&\3a&HFF&\4a&HFF&}166 kilo,
+Dialogue: 0,0:00:03.70,0:00:05.00,Karaoke,,0,0,0,,{\fs90\bord5\shad6}seberat 166 {\1a&HFF&\3a&HFF&\4a&HFF&}kilo,
+Dialogue: 0,0:00:05.00,0:00:05.38,Karaoke,,0,0,0,,{\fs90\bord5\shad6}seberat 166 kilo,
+Dialogue: 0,0:00:05.60,0:00:05.88,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dan {\1a&HFF&\3a&HFF&\4a&HFF&}cuma ada
+Dialogue: 0,0:00:05.88,0:00:06.20,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dan cuma {\1a&HFF&\3a&HFF&\4a&HFF&}ada
+Dialogue: 0,0:00:06.20,0:00:06.57,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dan cuma ada
+Dialogue: 0,0:00:06.60,0:00:06.82,Karaoke,,0,0,0,,{\fs90\bord5\shad6}di {\1a&HFF&\3a&HFF&\4a&HFF&}Indonesia.
+Dialogue: 0,0:00:06.82,0:00:07.28,Karaoke,,0,0,0,,{\fs90\bord5\shad6}di Indonesia.
+Dialogue: 0,0:00:08.10,0:00:08.34,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Ini {\1a&HFF&\3a&HFF&\4a&HFF&}komodo, kadal
+Dialogue: 0,0:00:08.34,0:00:09.24,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Ini komodo, {\1a&HFF&\3a&HFF&\4a&HFF&}kadal
+Dialogue: 0,0:00:09.24,0:00:09.59,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Ini komodo, kadal
+Dialogue: 0,0:00:09.62,0:00:10.18,Karaoke,,0,0,0,,{\fs90\bord5\shad6}terbesar {\1a&HFF&\3a&HFF&\4a&HFF&}di dunia
+Dialogue: 0,0:00:10.18,0:00:10.36,Karaoke,,0,0,0,,{\fs90\bord5\shad6}terbesar di {\1a&HFF&\3a&HFF&\4a&HFF&}dunia
+Dialogue: 0,0:00:10.36,0:00:10.73,Karaoke,,0,0,0,,{\fs90\bord5\shad6}terbesar di dunia
+Dialogue: 0,0:00:10.76,0:00:11.10,Karaoke,,0,0,0,,{\fs90\bord5\shad6}yang {\1a&HFF&\3a&HFF&\4a&HFF&}masih hidup.
+Dialogue: 0,0:00:11.10,0:00:11.46,Karaoke,,0,0,0,,{\fs90\bord5\shad6}yang masih {\1a&HFF&\3a&HFF&\4a&HFF&}hidup.
+Dialogue: 0,0:00:11.46,0:00:11.94,Karaoke,,0,0,0,,{\fs90\bord5\shad6}yang masih hidup.
+Dialogue: 0,0:00:12.56,0:00:12.92,Karaoke,,0,0,0,,{\fs73\bord4\shad5}Biawak {\1a&HFF&\3a&HFF&\4a&HFF&}biasa panjangnya
+Dialogue: 0,0:00:12.92,0:00:13.32,Karaoke,,0,0,0,,{\fs73\bord4\shad5}Biawak biasa {\1a&HFF&\3a&HFF&\4a&HFF&}panjangnya
+Dialogue: 0,0:00:13.32,0:00:13.85,Karaoke,,0,0,0,,{\fs73\bord4\shad5}Biawak biasa panjangnya
+Dialogue: 0,0:00:13.88,0:00:14.16,Karaoke,,0,0,0,,{\fs90\bord5\shad6}sekitar {\1a&HFF&\3a&HFF&\4a&HFF&}satu meter.
+Dialogue: 0,0:00:14.16,0:00:14.42,Karaoke,,0,0,0,,{\fs90\bord5\shad6}sekitar satu {\1a&HFF&\3a&HFF&\4a&HFF&}meter.
+Dialogue: 0,0:00:14.42,0:00:14.78,Karaoke,,0,0,0,,{\fs90\bord5\shad6}sekitar satu meter.
+Dialogue: 0,0:00:15.06,0:00:15.84,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Komodo? {\1a&HFF&\3a&HFF&\4a&HFF&}Tiga kali
+Dialogue: 0,0:00:15.84,0:00:16.18,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Komodo? Tiga {\1a&HFF&\3a&HFF&\4a&HFF&}kali
+Dialogue: 0,0:00:16.18,0:00:16.49,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Komodo? Tiga kali
+Dialogue: 0,0:00:16.52,0:00:17.04,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lipat.
+Dialogue: 0,0:00:17.44,0:00:17.88,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Beratnya {\1a&HFF&\3a&HFF&\4a&HFF&}setara dua
+Dialogue: 0,0:00:17.88,0:00:18.22,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Beratnya setara {\1a&HFF&\3a&HFF&\4a&HFF&}dua
+Dialogue: 0,0:00:18.22,0:00:18.53,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Beratnya setara dua
+Dialogue: 0,0:00:18.56,0:00:18.88,Karaoke,,0,0,0,,{\fs90\bord5\shad6}orang {\1a&HFF&\3a&HFF&\4a&HFF&}dewasa.
+Dialogue: 0,0:00:18.88,0:00:19.52,Karaoke,,0,0,0,,{\fs90\bord5\shad6}orang dewasa.
+Dialogue: 0,0:00:19.78,0:00:20.18,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Larinya {\1a&HFF&\3a&HFF&\4a&HFF&}20 km
+Dialogue: 0,0:00:20.18,0:00:20.76,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Larinya 20 {\1a&HFF&\3a&HFF&\4a&HFF&}km
+Dialogue: 0,0:00:20.76,0:00:21.21,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Larinya 20 km
+Dialogue: 0,0:00:21.24,0:00:21.54,Karaoke,,0,0,0,,{\fs90\bord5\shad6}per {\1a&HFF&\3a&HFF&\4a&HFF&}jam.
+Dialogue: 0,0:00:21.54,0:00:21.86,Karaoke,,0,0,0,,{\fs90\bord5\shad6}per jam.
+Dialogue: 0,0:00:22.46,0:00:22.78,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kenapa {\1a&HFF&\3a&HFF&\4a&HFF&}bisa sebesar
+Dialogue: 0,0:00:22.78,0:00:22.98,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kenapa bisa {\1a&HFF&\3a&HFF&\4a&HFF&}sebesar
+Dialogue: 0,0:00:22.98,0:00:23.25,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kenapa bisa sebesar
+Dialogue: 0,0:00:23.28,0:00:23.64,Karaoke,,0,0,0,,{\fs90\bord5\shad6}itu?
+Dialogue: 0,0:00:24.18,0:00:24.48,Karaoke,,0,0,0,,{\fs84\bord5\shad6}Karena {\1a&HFF&\3a&HFF&\4a&HFF&}di pulau-pulau
+Dialogue: 0,0:00:24.48,0:00:24.70,Karaoke,,0,0,0,,{\fs84\bord5\shad6}Karena di {\1a&HFF&\3a&HFF&\4a&HFF&}pulau-pulau
+Dialogue: 0,0:00:24.70,0:00:25.07,Karaoke,,0,0,0,,{\fs84\bord5\shad6}Karena di pulau-pulau
+Dialogue: 0,0:00:25.10,0:00:25.36,Karaoke,,0,0,0,,{\fs90\bord5\shad6}kecil {\1a&HFF&\3a&HFF&\4a&HFF&}ini, tidak
+Dialogue: 0,0:00:25.36,0:00:25.96,Karaoke,,0,0,0,,{\fs90\bord5\shad6}kecil ini, {\1a&HFF&\3a&HFF&\4a&HFF&}tidak
+Dialogue: 0,0:00:25.96,0:00:26.09,Karaoke,,0,0,0,,{\fs90\bord5\shad6}kecil ini, tidak
+Dialogue: 0,0:00:26.12,0:00:26.36,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada {\1a&HFF&\3a&HFF&\4a&HFF&}predator besar
+Dialogue: 0,0:00:26.36,0:00:26.74,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada predator {\1a&HFF&\3a&HFF&\4a&HFF&}besar
+Dialogue: 0,0:00:26.74,0:00:27.03,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada predator besar
+Dialogue: 0,0:00:27.06,0:00:27.39,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lain.
+Dialogue: 0,0:00:27.42,0:00:28.12,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tidak {\1a&HFF&\3a&HFF&\4a&HFF&}ada singa,
+Dialogue: 0,0:00:28.12,0:00:28.24,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tidak ada {\1a&HFF&\3a&HFF&\4a&HFF&}singa,
+Dialogue: 0,0:00:28.24,0:00:28.80,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tidak ada singa,
+Dialogue: 0,0:00:29.00,0:00:29.12,Karaoke,,0,0,0,,{\fs90\bord5\shad6}tidak {\1a&HFF&\3a&HFF&\4a&HFF&}ada harimau.
+Dialogue: 0,0:00:29.12,0:00:29.30,Karaoke,,0,0,0,,{\fs90\bord5\shad6}tidak ada {\1a&HFF&\3a&HFF&\4a&HFF&}harimau.
+Dialogue: 0,0:00:29.30,0:00:29.90,Karaoke,,0,0,0,,{\fs90\bord5\shad6}tidak ada harimau.
+Dialogue: 0,0:00:30.22,0:00:30.68,Karaoke,,0,0,0,,{\fs89\bord5\shad6}Komodo {\1a&HFF&\3a&HFF&\4a&HFF&}jadi rajanya.
+Dialogue: 0,0:00:30.68,0:00:31.20,Karaoke,,0,0,0,,{\fs89\bord5\shad6}Komodo jadi {\1a&HFF&\3a&HFF&\4a&HFF&}rajanya.
+Dialogue: 0,0:00:31.20,0:00:31.94,Karaoke,,0,0,0,,{\fs89\bord5\shad6}Komodo jadi rajanya.
+Dialogue: 0,0:00:32.48,0:00:32.90,Karaoke,,0,0,0,,{\fs63\bord3\shad4}Makanannya {\1a&HFF&\3a&HFF&\4a&HFF&}melimpah, rusa,
+Dialogue: 0,0:00:32.90,0:00:33.84,Karaoke,,0,0,0,,{\fs63\bord3\shad4}Makanannya melimpah, {\1a&HFF&\3a&HFF&\4a&HFF&}rusa,
+Dialogue: 0,0:00:33.84,0:00:34.26,Karaoke,,0,0,0,,{\fs63\bord3\shad4}Makanannya melimpah, rusa,
+Dialogue: 0,0:00:34.54,0:00:34.74,Karaoke,,0,0,0,,{\fs90\bord5\shad6}babi {\1a&HFF&\3a&HFF&\4a&HFF&}hutan, bahkan
+Dialogue: 0,0:00:34.74,0:00:35.50,Karaoke,,0,0,0,,{\fs90\bord5\shad6}babi hutan, {\1a&HFF&\3a&HFF&\4a&HFF&}bahkan
+Dialogue: 0,0:00:35.50,0:00:35.91,Karaoke,,0,0,0,,{\fs90\bord5\shad6}babi hutan, bahkan
+Dialogue: 0,0:00:35.94,0:00:36.50,Karaoke,,0,0,0,,{\fs90\bord5\shad6}kerbau.
+Dialogue: 0,0:00:37.00,0:00:37.28,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Sekali {\1a&HFF&\3a&HFF&\4a&HFF&}makan, dia
+Dialogue: 0,0:00:37.28,0:00:38.02,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Sekali makan, {\1a&HFF&\3a&HFF&\4a&HFF&}dia
+Dialogue: 0,0:00:38.02,0:00:38.11,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Sekali makan, dia
+Dialogue: 0,0:00:38.14,0:00:38.54,Karaoke,,0,0,0,,{\fs90\bord5\shad6}menelan {\1a&HFF&\3a&HFF&\4a&HFF&}sampai 80
+Dialogue: 0,0:00:38.54,0:00:38.78,Karaoke,,0,0,0,,{\fs90\bord5\shad6}menelan sampai {\1a&HFF&\3a&HFF&\4a&HFF&}80
+Dialogue: 0,0:00:38.78,0:00:39.39,Karaoke,,0,0,0,,{\fs90\bord5\shad6}menelan sampai 80
+Dialogue: 0,0:00:39.42,0:00:40.06,Karaoke,,0,0,0,,{\fs79\bord4\shad6}persen {\1a&HFF&\3a&HFF&\4a&HFF&}berat badannya.
+Dialogue: 0,0:00:40.06,0:00:40.28,Karaoke,,0,0,0,,{\fs79\bord4\shad6}persen berat {\1a&HFF&\3a&HFF&\4a&HFF&}badannya.
+Dialogue: 0,0:00:40.28,0:00:40.74,Karaoke,,0,0,0,,{\fs79\bord4\shad6}persen berat badannya.
+Dialogue: 0,0:00:41.04,0:00:41.48,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan {\1a&HFF&\3a&HFF&\4a&HFF&}dia bisa
+Dialogue: 0,0:00:41.48,0:00:41.68,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan dia {\1a&HFF&\3a&HFF&\4a&HFF&}bisa
+Dialogue: 0,0:00:41.68,0:00:41.85,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan dia bisa
+Dialogue: 0,0:00:41.88,0:00:42.28,Karaoke,,0,0,0,,{\fs84\bord5\shad6}mencium {\1a&HFF&\3a&HFF&\4a&HFF&}bangkai dari
+Dialogue: 0,0:00:42.28,0:00:42.72,Karaoke,,0,0,0,,{\fs84\bord5\shad6}mencium bangkai {\1a&HFF&\3a&HFF&\4a&HFF&}dari
+Dialogue: 0,0:00:42.72,0:00:42.91,Karaoke,,0,0,0,,{\fs84\bord5\shad6}mencium bangkai dari
+Dialogue: 0,0:00:42.94,0:00:43.26,Karaoke,,0,0,0,,{\fs90\bord5\shad6}jarak {\1a&HFF&\3a&HFF&\4a&HFF&}4 km.
+Dialogue: 0,0:00:43.26,0:00:43.72,Karaoke,,0,0,0,,{\fs90\bord5\shad6}jarak 4 {\1a&HFF&\3a&HFF&\4a&HFF&}km.
+Dialogue: 0,0:00:43.72,0:00:44.20,Karaoke,,0,0,0,,{\fs90\bord5\shad6}jarak 4 km.
+Dialogue: 0,0:00:44.88,0:00:45.16,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Anak {\1a&HFF&\3a&HFF&\4a&HFF&}komodo hidup
+Dialogue: 0,0:00:45.16,0:00:45.50,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Anak komodo {\1a&HFF&\3a&HFF&\4a&HFF&}hidup
+Dialogue: 0,0:00:45.50,0:00:45.81,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Anak komodo hidup
+Dialogue: 0,0:00:45.84,0:00:45.96,Karaoke,,0,0,0,,{\fs90\bord5\shad6}di {\1a&HFF&\3a&HFF&\4a&HFF&}pohon supaya
+Dialogue: 0,0:00:45.96,0:00:46.30,Karaoke,,0,0,0,,{\fs90\bord5\shad6}di pohon {\1a&HFF&\3a&HFF&\4a&HFF&}supaya
+Dialogue: 0,0:00:46.30,0:00:46.93,Karaoke,,0,0,0,,{\fs90\bord5\shad6}di pohon supaya
+Dialogue: 0,0:00:46.96,0:00:47.14,Karaoke,,0,0,0,,{\fs82\bord5\shad6}tidak {\1a&HFF&\3a&HFF&\4a&HFF&}dimakan komodo
+Dialogue: 0,0:00:47.14,0:00:47.54,Karaoke,,0,0,0,,{\fs82\bord5\shad6}tidak dimakan {\1a&HFF&\3a&HFF&\4a&HFF&}komodo
+Dialogue: 0,0:00:47.54,0:00:47.91,Karaoke,,0,0,0,,{\fs82\bord5\shad6}tidak dimakan komodo
+Dialogue: 0,0:00:47.94,0:00:48.60,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dewasa.
+Dialogue: 0,0:00:48.82,0:00:49.18,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan {\1a&HFF&\3a&HFF&\4a&HFF&}ini yang
+Dialogue: 0,0:00:49.18,0:00:49.50,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan ini {\1a&HFF&\3a&HFF&\4a&HFF&}yang
+Dialogue: 0,0:00:49.50,0:00:49.67,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan ini yang
+Dialogue: 0,0:00:49.70,0:00:49.86,Karaoke,,0,0,0,,{\fs90\bord5\shad6}orang {\1a&HFF&\3a&HFF&\4a&HFF&}salah kira:
+Dialogue: 0,0:00:49.86,0:00:50.08,Karaoke,,0,0,0,,{\fs90\bord5\shad6}orang salah {\1a&HFF&\3a&HFF&\4a&HFF&}kira:
+Dialogue: 0,0:00:50.08,0:00:50.50,Karaoke,,0,0,0,,{\fs90\bord5\shad6}orang salah kira:
+Dialogue: 0,0:00:50.92,0:00:51.28,Karaoke,,0,0,0,,{\fs73\bord4\shad5}komodo {\1a&HFF&\3a&HFF&\4a&HFF&}tidak membunuh
+Dialogue: 0,0:00:51.28,0:00:51.48,Karaoke,,0,0,0,,{\fs73\bord4\shad5}komodo tidak {\1a&HFF&\3a&HFF&\4a&HFF&}membunuh
+Dialogue: 0,0:00:51.48,0:00:51.91,Karaoke,,0,0,0,,{\fs73\bord4\shad5}komodo tidak membunuh
+Dialogue: 0,0:00:51.94,0:00:52.10,Karaoke,,0,0,0,,{\fs90\bord5\shad6}pakai {\1a&HFF&\3a&HFF&\4a&HFF&}bakteri.
+Dialogue: 0,0:00:52.10,0:00:52.66,Karaoke,,0,0,0,,{\fs90\bord5\shad6}pakai bakteri.
+Dialogue: 0,0:00:53.20,0:00:53.72,Karaoke,,0,0,0,,{\fs67\bord4\shad5}Gigitannya {\1a&HFF&\3a&HFF&\4a&HFF&}berbisa. Bisanya
+Dialogue: 0,0:00:53.72,0:00:54.84,Karaoke,,0,0,0,,{\fs67\bord4\shad5}Gigitannya berbisa. {\1a&HFF&\3a&HFF&\4a&HFF&}Bisanya
+Dialogue: 0,0:00:54.84,0:00:55.15,Karaoke,,0,0,0,,{\fs67\bord4\shad5}Gigitannya berbisa. Bisanya
+Dialogue: 0,0:00:55.18,0:00:55.52,Karaoke,,0,0,0,,{\fs90\bord5\shad6}bikin {\1a&HFF&\3a&HFF&\4a&HFF&}darah tidak
+Dialogue: 0,0:00:55.52,0:00:55.78,Karaoke,,0,0,0,,{\fs90\bord5\shad6}bikin darah {\1a&HFF&\3a&HFF&\4a&HFF&}tidak
+Dialogue: 0,0:00:55.78,0:00:55.93,Karaoke,,0,0,0,,{\fs90\bord5\shad6}bikin darah tidak
+Dialogue: 0,0:00:55.96,0:00:56.48,Karaoke,,0,0,0,,{\fs73\bord4\shad5}membeku, {\1a&HFF&\3a&HFF&\4a&HFF&}tekanan darah
+Dialogue: 0,0:00:56.48,0:00:57.10,Karaoke,,0,0,0,,{\fs73\bord4\shad5}membeku, tekanan {\1a&HFF&\3a&HFF&\4a&HFF&}darah
+Dialogue: 0,0:00:57.10,0:00:57.33,Karaoke,,0,0,0,,{\fs73\bord4\shad5}membeku, tekanan darah
+Dialogue: 0,0:00:57.36,0:00:58.00,Karaoke,,0,0,0,,{\fs90\bord5\shad6}jatuh.
+Dialogue: 0,0:00:58.14,0:00:58.94,Karaoke,,0,0,0,,{\fs79\bord4\shad6}Jadi {\1a&HFF&\3a&HFF&\4a&HFF&}jawabannya: pulau
+Dialogue: 0,0:00:58.94,0:01:00.08,Karaoke,,0,0,0,,{\fs79\bord4\shad6}Jadi jawabannya: {\1a&HFF&\3a&HFF&\4a&HFF&}pulau
+Dialogue: 0,0:01:00.08,0:01:00.47,Karaoke,,0,0,0,,{\fs79\bord4\shad6}Jadi jawabannya: pulau
+Dialogue: 0,0:01:00.50,0:01:00.76,Karaoke,,0,0,0,,{\fs75\bord4\shad5}tanpa {\1a&HFF&\3a&HFF&\4a&HFF&}pesaing, makanan
+Dialogue: 0,0:01:00.76,0:01:01.58,Karaoke,,0,0,0,,{\fs75\bord4\shad5}tanpa pesaing, {\1a&HFF&\3a&HFF&\4a&HFF&}makanan
+Dialogue: 0,0:01:01.58,0:01:01.97,Karaoke,,0,0,0,,{\fs75\bord4\shad5}tanpa pesaing, makanan
+Dialogue: 0,0:01:02.00,0:01:02.76,Karaoke,,0,0,0,,{\fs82\bord5\shad6}melimpah, {\1a&HFF&\3a&HFF&\4a&HFF&}waktu yang
+Dialogue: 0,0:01:02.76,0:01:03.32,Karaoke,,0,0,0,,{\fs82\bord5\shad6}melimpah, waktu {\1a&HFF&\3a&HFF&\4a&HFF&}yang
+Dialogue: 0,0:01:03.32,0:01:03.61,Karaoke,,0,0,0,,{\fs82\bord5\shad6}melimpah, waktu yang
+Dialogue: 0,0:01:03.64,0:01:04.02,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lama.
+Dialogue: 0,0:01:04.62,0:01:05.26,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Raksasa {\1a&HFF&\3a&HFF&\4a&HFF&}yang cuma
+Dialogue: 0,0:01:05.26,0:01:05.54,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Raksasa yang {\1a&HFF&\3a&HFF&\4a&HFF&}cuma
+Dialogue: 0,0:01:05.54,0:01:05.71,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Raksasa yang cuma
+Dialogue: 0,0:01:05.74,0:01:05.96,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada {\1a&HFF&\3a&HFF&\4a&HFF&}di Indonesia.
+Dialogue: 0,0:01:05.96,0:01:06.10,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada di {\1a&HFF&\3a&HFF&\4a&HFF&}Indonesia.
+Dialogue: 0,0:01:06.10,0:01:06.54,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada di Indonesia.
+Dialogue: 0,0:01:07.12,0:01:07.44,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kamu {\1a&HFF&\3a&HFF&\4a&HFF&}berani ketemu
+Dialogue: 0,0:01:07.44,0:01:07.74,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kamu berani {\1a&HFF&\3a&HFF&\4a&HFF&}ketemu
+Dialogue: 0,0:01:07.74,0:01:07.99,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kamu berani ketemu
+Dialogue: 0,0:01:08.02,0:01:08.44,Karaoke,,0,0,0,,{\fs90\bord5\shad6}komodo?
