@@ -9,7 +9,7 @@ import {
   WARGA_1, WARGA_2, IBU, PRAJURIT_JAWA,
   Outfit, FrontOpts, SideOpts, fxContact, fxShadow,
 } from "./toon";
-import { FPS, SHOTS, princeZ12, clamp01 } from "./story";
+import { FPS, SHOTS, princeZ12, clamp01, smooth } from "./story";
 import { LIGHTS, Phase } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -233,21 +233,21 @@ const rakyatPass1 = (cam: CamInfo, f: number, out: Stage) => {
 };
 
 /** shot 2: the hesitant walker. WARGA_2 walks east along the east-west road toward the
- *  bag (x -5 to -1.6, f75-133), STOPS and stares at it (f133-150, nervous, head bowed),
- *  then turns and walks back west (f150-192). At the still (f133) he stands 1.6 m west
+ *  bag (x -5 to -1.6, f102-147), STOPS and stares at it (f147-162, nervous, head bowed),
+ *  then turns and walks back west (f162-192). At the still (f147) he stands 1.6 m west
  *  of the bag, in profile facing it (side view, mode "stand" in BOTH opts: the
  *  batch-3 lesson, an empty side opts defaults to "march" and the legs would splay). */
 const walkerHesitate2 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   const who = warga(11, WARGA_2, "warga2");
-  if (f < 133) {
-    walkX(cam, f, out, who, -5 + (f - 75) * 0.0586, -2, 75);
-  } else if (f < 150) {
+  if (f < 147) {
+    walkX(cam, f, out, who, -5 + (f - 102) * 0.0756, -2, 102);
+  } else if (f < 162) {
     out.places.push(person(cam, who, -1.6, 0, -2, viewOf(cam, -1.6, -2, 1, 0),
       { mode: "stand", expr: "nervous", blink: lidAt(t, 11), facing: 0, tilt: 4, headTilt: 6 }, { mode: "stand" }));
     blob(out, -1.6, 0, -2);
   } else {
-    walkDir(cam, f, out, who, -1.6 - (f - 150) * 0.057, -2, 150, -1, 0);
+    walkDir(cam, f, out, who, -1.6 - (f - 162) * 0.057, -2, 162, -1, 0);
   }
 };
 
@@ -293,18 +293,21 @@ const decree4 = (cam: CamInfo, f: number, out: Stage) => {
 
 /** shot 5: the hand and the keris (VO01: "ketahuan mencuri, tangan dipotong").
  *  Close-up on the stone table (world.ts: table + coins + keris at (0, 0.9, 6)).
- *  A thief (WARGA_2) stands behind the table; his right arm REACHES down toward the
- *  coins (toon.ts hold: hand target in canvas units, front of the torso), then
- *  PULLS BACK. The reach is a smooth ramp f380-412 (k 0 to 1), the pullback
- *  f412-444 (k 1 to 0), so at the still (f412) the hand is fully extended, just
- *  below-right of the coin pile in screen space. The keris is a 3D prop on the
+ *  The CROWN PRINCE stands behind the table (PANGERAN_WHO: emerald tunic #1E6B4A +
+ *  gold udeng + keris at his hip, exactly as in shot 12; FIX fix-round 2: the old
+ *  staging used WARGA_2 here, so he read orange + black hair with no udeng, which
+ *  contradicts toon.ts PANGERAN and CHARACTER_BIBLE). His right arm REACHES down
+ *  toward the coins (toon.ts hold: hand target in canvas units, front of the
+ *  torso), then PULLS BACK. The reach is a smooth ramp f472-508 (k 0 to 1), the
+ *  pullback f508-543 (k 1 to 0), so at the still (f508) the hand is fully extended,
+ *  just below-right of the coin pile in screen space. The keris is a 3D prop on the
  *  table, not a drawn sword: it lies across the coins, the guard's warning. */
 const thiefTable5 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
-  const k = f < 412 ? clamp01((f - 380) / 32) ** 2 * (3 - 2 * clamp01((f - 380) / 32)) : 1 - clamp01((f - 412) / 32);
+  const k = f < 508 ? smooth(clamp01((f - 472) / 36)) : 1 - smooth(clamp01((f - 508) / 35));
   const hx = 350 + 80 * k, hy = 640 + 160 * k;
-  out.places.push(person(cam, warga(20, WARGA_2, "warga2"), 0, 0, 7.5, { side: false, mirror: false },
-    { mode: "stand", expr: "nervous", blink: lidAt(t, 20), facing: 0, tilt: 4, headTilt: 6, hold: { side: 1, at: [hx, hy] } }, { mode: "stand" }));
+  out.places.push(person(cam, PANGERAN_WHO, 0, 0, 7.5, { side: false, mirror: false },
+    { mode: "stand", expr: "nervous", blink: lidAt(t, 5), facing: 0, tilt: 4, headTilt: 6, hold: { side: 1, at: [hx, hy] } }, { mode: "stand" }));
   blob(out, 0, 0, 7.5);
 };
 
@@ -322,14 +325,21 @@ const arabDoubt6 = (cam: CamInfo, f: number, out: Stage) => {
 
 /** shot 7: the king places the bag (VO02: "Jadi dia taruh sekantong emas di
  *  persimpangan jalan"). He bends over the bag (tilt 16, headTilt 14, hand reaching
- *  down with hold), 0.4 m south of it. Four rakyat watch from the NORTH side of the
- *  bag (x +-2.6 / +-1.4, z 0.8-1.2): from the south camera they face the bag AND
- *  the camera, so their watching faces read. Nobody touches the gold. */
+ *  down with hold), 1.4 m south of it. FIX fix-round 2: he stands at x 1.2 (east),
+ *  NOT x 0.4: at x 0.4 his body (drawn half-width ~0.30 m) covered the bag's east
+ *  half from the south camera (min separation 0.6 deg). At x 1.2 the bag reads
+ *  whole, west of his silhouette, min separation 5.0 deg at the still (f715).
+ *  The hold target moved with him: [180, 880] puts the reaching hand down-WEST
+ *  (canvas left of centre = the king's right hand), toward the bag, clear of it
+ *  (hand at ~x 0.91, y 0.23, az 7.5 deg vs the bag's east edge at 2.3 deg).
+ *  Four rakyat watch from the NORTH side of the bag (x +-2.6 / +-1.4, z 0.8-1.2):
+ *  from the south camera they face the bag AND the camera, so their watching
+ *  faces read. Nobody touches the gold. */
 const arabPlaces7 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
-  out.places.push(person(cam, RAJAARAB_WHO, 0.4, 0, -3.4, { side: false, mirror: false },
-    { mode: "stand", expr: "neutral", blink: lidAt(t, 6), facing: 0, tilt: 16, headTilt: 14, hold: { side: 1, at: [420, 880] } }, { mode: "stand" }, 1.12));
-  blob(out, 0.4, 0, -3.4, 1.12);
+  out.places.push(person(cam, RAJAARAB_WHO, 1.2, 0, -3.4, { side: false, mirror: false },
+    { mode: "stand", expr: "neutral", blink: lidAt(t, 6), facing: 0, tilt: 16, headTilt: 14, hold: { side: 1, at: [180, 880] } }, { mode: "stand" }, 1.12));
+  blob(out, 1.2, 0, -3.4, 1.12);
   const watch: [number, Outfit, string, number, number][] = [
     [21, WARGA_1, "warga1", -2.6, 0.8],
     [22, WARGA_2, "warga2", -1.4, 1.2],
@@ -344,21 +354,28 @@ const arabPlaces7 = (cam: CamInfo, f: number, out: Stage) => {
 };
 
 /** shot 8: the crowd stares (VO02: "persis di depan mata semua orang"). Six rakyat
- *  ring the bag: two in profile flanking it at x +-2.5 (the widest the portrait
- *  frame fits at this depth), four more behind it to the north. All still, heads
- *  turned to the gold. Nobody moves, nobody touches. */
+ *  ring the bag: two in profile flanking it at x +-2.1 (FIX fix-round 2: at +-2.5
+ *  each was cut half off by the frame edge; at +-2.1 the bearing from crowdA is
+ *  13.9 deg vs 16.7 deg horizontal half-fov, outer silhouette edge at 15.8 deg,
+ *  so both fit whole), four more behind it to the north. FIX fix-round 2: the two
+ *  middle back figures moved from (±0.8, z 1.2) to (±1.2, z 1.9), and the bag glow
+ *  is dimmed in this shot (world.ts shot8K 0.65): the glow sprite (scale 1.6,
+ *  additive, radius 5.4 deg from the south camera) used to wash them out, their
+ *  mid-bodies sitting right at its edge. Now they sit 6.8 deg from the bag centre
+ *  vs a 3.5 deg glow radius, clear of the halo. All still, heads turned to the
+ *  gold. Nobody moves, nobody touches. */
 const crowd8 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
-  out.places.push(person(cam, warga(25, WARGA_1, "warga1"), -2.5, 0, -2, viewOf(cam, -2.5, -2, 1, 0),
+  out.places.push(person(cam, warga(25, WARGA_1, "warga1"), -2.1, 0, -2, viewOf(cam, -2.1, -2, 1, 0),
     { mode: "stand", expr: "neutral", blink: lidAt(t, 25), facing: 0, tilt: 2, headTilt: 4 }, { mode: "stand" }));
-  blob(out, -2.5, 0, -2);
-  out.places.push(person(cam, warga(26, WARGA_2, "warga2"), 2.5, 0, -2, viewOf(cam, 2.5, -2, -1, 0),
+  blob(out, -2.1, 0, -2);
+  out.places.push(person(cam, warga(26, WARGA_2, "warga2"), 2.1, 0, -2, viewOf(cam, 2.1, -2, -1, 0),
     { mode: "stand", expr: "neutral", blink: lidAt(t, 26), facing: 0, tilt: 2, headTilt: 4 }, { mode: "stand" }));
-  blob(out, 2.5, 0, -2);
+  blob(out, 2.1, 0, -2);
   const back: [number, Outfit, string, number, number][] = [
     [27, WARGA_2, "warga2b", -2.2, 0.8],
-    [28, IBU, "ibu", -0.8, 1.2],
-    [29, WARGA_1, "warga1b", 0.8, 1.2],
+    [28, IBU, "ibu", -1.2, 1.9],
+    [29, WARGA_1, "warga1b", 1.2, 1.9],
     [30, WARGA_2, "warga2c", 2.2, 0.8],
   ];
   for (const [i, o, okey, x, z] of back) {
@@ -374,18 +391,19 @@ const crowd8 = (cam: CamInfo, f: number, out: Stage) => {
  *  (story.ts), the same formula the tracking camera uses, so camera and staging
  *  can never drift apart. */
 const princeWalk12 = (cam: CamInfo, f: number, out: Stage) => {
-  walkZ(cam, f, out, PANGERAN_WHO, 0, princeZ12(f), 924, { expr: "neutral" }, 1.00, "march");
+  walkZ(cam, f, out, PANGERAN_WHO, 0, princeZ12(f), 1077, { expr: "neutral" }, 1.00, "march");
 };
 
 /** shot 13: the foot on the bag (VO04: "Kakinya tidak sengaja menginjak kantong itu").
- *  The prince approaches from z -3.9 to z -2.5 (f1010-1050), then stands with his
+ *  The prince approaches from z -3.9 to z -2.5 (f1194-1234), then stands with his
  *  forward foot over the bag. The walk phase is tuned so phase = 0 EXACTLY at the
- *  still (f1050, startF 1005): at phase 0 the near foot plants forward, 0.4 m ahead
- *  of his centre, on the bag (world.ts squashes the bag in shots 13-14, so the
- *  press reads). Side view from the low east camera (story.ts footA/B). */
+ *  still (f1247, startF 1202: 1247-1202 = 45 = 3x15): at phase 0 the near foot plants
+ *  forward, 0.4 m ahead of his centre, on the bag (world.ts squashes the bag in
+ *  shots 13-14, so the press reads). Side view from the low east camera
+ *  (story.ts footA/B). */
 const princeStep13 = (cam: CamInfo, f: number, out: Stage) => {
-  const pz = f < 1050 ? -3.9 + (f - 1010) * 0.035 : -2.5;
-  walkZ(cam, f, out, PANGERAN_WHO, 0, pz, 1005, { expr: "nervous" }, 1.00, "march");
+  const pz = Math.min(-2.5, -3.9 + (f - 1194) * 0.035);
+  walkZ(cam, f, out, PANGERAN_WHO, 0, pz, 1202, { expr: "nervous" }, 1.00, "march");
 };
 
 /** shot 14: the prince freezes (VO04, beat holds). He stands over the bag, head bowed
@@ -413,7 +431,7 @@ const princeFreeze14 = (cam: CamInfo, f: number, out: Stage) => {
 /** shot 15: the verdict (VO05: "Ratu Shima tidak ragu. Anak sendiri tetap dihukum
  *  mati"). Same low-hero throne framing as shot 3, but NIGHT (cold blue light) and
  *  Shima's hand RAISED to pass the sentence (wave 0.85). The guards stand at her
- *  sides, still, at x +-0.8, z 14.3 (same fix as shot 3: fully in frame). Smoke-test frame f1206. */
+ *  sides, still, at x +-0.8, z 14.3 (same fix as shot 3: fully in frame). Smoke-test frame f1407. */
 const shimaVerdict15 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   out.places.push(person(cam, SHIMA_WHO, 0, 1.2, 13.8, { side: false, mirror: false },
@@ -451,7 +469,7 @@ const ministers16 = (cam: CamInfo, f: number, out: Stage) => {
  *  foot forward: the foot that touched the gold. */
 const mercy17 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
-  const wave = 0.8 * (1 - clamp01((f - 1360) / 60));
+  const wave = 0.8 * (1 - clamp01((f - 1533) / 60));
   out.places.push(person(cam, SHIMA_WHO, 0, 1.2, 14.2, { side: false, mirror: false },
     { mode: "stand", expr: "stern", blink: lidAt(t, 4), facing: 0, tilt: 2, headTilt: -2, wave }, { mode: "stand" }, 1.08));
   blob(out, 0, 1.2, 14.2, 1.08);
@@ -465,13 +483,13 @@ const mercy17 = (cam: CamInfo, f: number, out: Stage) => {
  *  at it as he passes (headTilt dips mid-shot), and keeps walking. The bag is
  *  still there, still glowing. */
 const traveller18 = (cam: CamInfo, f: number, out: Stage) => {
-  const glance = Math.max(0, 1 - Math.abs(f - 1506) / 30);
-  walkX(cam, f, out, warga(41, WARGA_1, "warga1"), -2.7 + (f - 1452) * 0.05, -2.5, 1452,
+  const glance = Math.max(0, 1 - Math.abs(f - 1776) / 30);
+  walkX(cam, f, out, warga(41, WARGA_1, "warga1"), -2.7 + (f - 1722) * 0.05, -2.5, 1722,
     { expr: "neutral", headTilt: 6 * glance });
 };
 
-/** shot 19: Shima at the roadside (VO07: "Ratu Shima sudah menjawabnya, lebih dari
- *  1300 tahun lalu"). She stands at (1.5, 0, -6), facing south at the camera, calm
+/** shot 19: Shima at the roadside (VO07: "beranikah kamu menyentuh emas yang bukan
+ *  milikmu?"). She stands at (1.5, 0, -6), facing south at the camera, calm
  *  (neutral face, slight head tilt). The bag reads low in the frame behind her. */
 const shimaRoad19 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
