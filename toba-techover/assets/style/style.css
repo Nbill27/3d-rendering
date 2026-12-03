@@ -1,0 +1,54 @@
+/* Editorial Collage - DOM look (fonts, captions, big word, archival backdrop).
+   Format-agnostic: sizes switch on #root[data-width] (9x16 = 1080 wide, 16x9 = 1920 wide). Paper corners are square (radius 3 px). */
+@font-face { font-family: "Courier Prime"; src: url(../fonts/CourierPrime-Regular.ttf) format("truetype"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Courier Prime"; src: url(../fonts/CourierPrime-Bold.ttf) format("truetype"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "DM Serif Display"; src: url(../fonts/DMSerifDisplay-Regular.ttf) format("truetype"); font-weight: 400; font-style: normal; }
+:root {
+  --cl-board: #E9E2D0;          /* archival board / newsprint */
+  --cl-paper: #FBF8F1;          /* white paper */
+  --cl-kraft: #E8D9B5;
+  --cl-ink: #1C1A17;
+  --cl-muted: #6B655B;
+  --cl-red: #C8322A;            /* annotation pencil (keywords) */
+  --cl-gas: #FFD60A;            /* ACCENT: gas only (highlighter yellow) */
+  --cl-r: 3px;
+}
+#root.collage { background: var(--cl-board); font-family: "Courier Prime", monospace; --cap-top: 1452px; --word-size: 104px; }
+#root.collage[data-width="1920"] { --cap-top: 884px; --word-size: 116px; }
+/* the backdrop is larger than the frame: it moves with the camera (E.parallaxDom) and its edges never show */
+#root.collage #bg { left: -120px; top: -120px; width: calc(100% + 240px); height: calc(100% + 240px);
+  background: radial-gradient(ellipse 70% 60% at 50% 42%, #F1EBDC 0%, #E6DDC8 55%, #D2C7AE 100%); }
+.collage #vig { background: radial-gradient(ellipse 80% 70% at 50% 46%, rgba(0,0,0,0) 58%, rgba(60,45,25,.30) 100%); pointer-events: none; }
+/* film grain: re-positioned every 1/12 s by props.js (stepped, like film) */
+.collage #grain { background-image: url(../grain.png); background-size: 540px 960px; opacity: .12; mix-blend-mode: multiply; pointer-events: none; }
+
+/* ---------------------------------------------------------------- captions: one typed line on a torn white paper strip */
+.collage .capwrap { position: absolute; left: 0; width: 100%; top: var(--cap-top); text-align: center; }
+.collage .cap {
+  position: relative; display: inline-block; padding: 16px 30px 18px; border-radius: var(--cl-r);
+  background: var(--cl-paper); color: var(--cl-ink);
+  font-family: "Courier Prime", monospace; font-size: 44px; font-weight: 700; line-height: 1.2; white-space: nowrap; transform-origin: 0% 50%;
+  box-shadow: 0 8px 14px -4px rgba(40,30,15,.35);
+}
+/* torn top and bottom edges: ragged paper bands drawn as SVG, outside the strip */
+.collage .cap::before, .collage .cap::after { content: ""; position: absolute; left: 0; right: 0; height: 9px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 L0 6 L7 3 L13 7 L21 2 L28 5 L36 1 L44 6 L51 3 L59 7 L66 2 L74 5 L82 1 L89 6 L97 3 L104 7 L112 2 L120 5 L120 10 Z' fill='%23FBF8F1'/%3E%3C/svg%3E") repeat-x; background-size: 120px 9px; }
+.collage .cap::before { top: -8px; }
+.collage .cap::after { bottom: -8px; transform: scaleY(-1); background-position: 47px 0;
+}
+.collage .cap span { display: inline-block; opacity: 0; position: relative; }
+/* keywords: red pencil underline */
+.collage .cap span.hl { color: var(--cl-red); background-image: linear-gradient(var(--cl-red), var(--cl-red)); background-size: 100% 4px; background-repeat: no-repeat; background-position: 0 92%; padding: 0 2px; }
+/* the accent word: a highlighter swipe */
+.collage .cap span.gas { background: linear-gradient(100deg, rgba(255,214,10,0) 0%, rgba(255,214,10,.92) 4%, rgba(255,214,10,.85) 94%, rgba(255,214,10,0) 100%); padding: 0 10px; margin: 0 -2px; }
+
+/* ---------------------------------------------------------------- big word: ransom-note letters cut from different papers, left-aligned */
+.collage .cutword { position: absolute; display: flex; gap: 8px; font-family: "DM Serif Display", serif; font-weight: 400; font-size: var(--word-size); line-height: 1; color: var(--cl-ink); }
+.collage .cutword i { font-style: normal; display: inline-block; min-width: .62em; text-align: center; padding: 10px 10px 14px; background: var(--cl-paper);
+  box-shadow: 0 6px 12px rgba(40,30,15,.35); opacity: 0; transform-origin: 50% 100%; }
+.collage .cutword i:nth-child(4n+2) { background: var(--cl-ink); color: var(--cl-paper); font-family: "Courier Prime", monospace; font-weight: 700; }
+.collage .cutword i:nth-child(4n+3) { background: var(--cl-kraft); }
+.collage .cutword i:nth-child(4n) { background: var(--cl-red); color: var(--cl-paper); }
+.collage .cutword i:nth-child(odd) { rotate: -2.5deg; }
+.collage .cutword i:nth-child(3n) { rotate: 3deg; }
+
+.collage .fl { position: absolute; left: -999px; top: 0; }
