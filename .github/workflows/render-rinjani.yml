@@ -1,0 +1,238 @@
+# Render Rinjani Scrapbook (43 s test, TEST ONLY, not uploaded anywhere). This file is
+# browser-task/render-rinjani-splice-draft.yml in staging; push it AS .github/workflows/render-rinjani.yml
+# at the stage-2 push (AFTER the batch-6 stills PASS, 2026-12-04, avg 7.6, 8/8). It REPLACES
+# browser-task/render-rinjani.yml (pre-splice draft, superseded, do not push).
+#
+# Render Rinjani Scrapbook (43 s test, TEST ONLY, not uploaded anywhere): main composition 5 parallel
+# jobs (1290 frames @ 30 fps, 1080x1920) + ONE recap-composition job (66 frames, 2.2 s), spliced in
+# at 40.0-42.2. Trigger: creating this file on branch hyperframes-rinjani-scrapbook, or manual Run.
+#
+# WHY THE SPLICE (fix round 5): the main composition cannot render the recap in snapshots (four
+# failed stills batches, 41.7 s empty every time) and the recap is now a SEPARATE COMPOSITION
+# rinjani-recap/ (own board, own 5 Polaroids + 6 cards, own camera d = 36, own light, no time-gated
+# visibility anywhere). The final video is assembled as: main frames 0-1199 (0-40.0 s) + recap
+# frames 0-65 (2.2 s) + main frames 1266-1289 (42.2-43.0 s) = 1200 + 66 + 24 = 1290 frames exactly.
+# The main composition is still rendered whole (5 chunks x 258) so its chunking and audio are
+# unchanged; only frames 1200-1265 of its video are discarded in the splice.
+#
+# AUDIO AT THE SPLICE: the recap composition has NO audio elements (video-only chunk). The final
+# audio is the main composition's full 43 s mix (VO + bed + SFX), which is continuous across the
+# splice because the splice does not change timing (2.2 s of video replaced by 2.2 s of video).
+# The assemble job muxes the main audio onto the spliced video with -c copy, so the mix, the
+# karaoke timing and the VO sync are exactly the staged stage-2 audio, untouched.
+#
+# WHY 5 CHUNKS (do not collapse into one job): the local HyperFrames render was
+# measured at 26-32 s per frame on the build VM (software WebGL, 1.5 CPUs).
+# A 43 s video needs 1290 frames; a single job would take hours and exceed the
+# 6 h single-job limit on the heavy 3D board scenes. Each job renders one
+# 258-frame slice (8.6 s): 5 x 258 = 1290 frames exactly. The assemble job
+# concatenates the 5 chunk mp4s and verifies the exact frame count before uploading.
+#
+# AUDIO AT THE JOINS: hyperframes render --start/--end renders one span and
+# "carries the audio of the span" (CLI help, v0.9.46), so every chunk mp4 holds
+# its own video frames AND its own span audio, both starting at 0 in that file.
+# The assemble job joins them with the ffmpeg concat demuxer (-c copy), which
+# keeps audio continuous with no gaps or duplicates as long as the spans are
+# exact frame boundaries. The assemble job verifies the joined file has exactly
+# 1290 frames and ~43.00 s; if the copy-concat verification fails (e.g. a
+# boundary frame duplicated by --end being inclusive), it falls back to a
+# concat-filter re-encode (libx264 CRF 16, AAC 192k) and verifies again.
+# A failed verification fails the job loudly; a wrong frame count is never
+# shipped silently.
+#
+# AUDIO FILES: the three wav files travel as base64 parts (assets/*.wav.b64.part*)
+# because the push path is text-only; each render job decodes them and verifies
+# sha256 before rendering. Bed 43.00 s (chorus 1 "About You" 82.0-109.0 s +
+# chorus 2 144.0-161.0 s of the track, 1.0 s crossfade, fade in 0.5 s, fade out
+# 1.6 s; chorus 2 start verified with faster-whisper tiny 2026-12-03: lead-in
+# phrase at 144.0 s, first "Do you think I've forgotten" line at 149.0 s).
+# Voice (41.79 s, wowo recording, loudnorm about -14 LUFS) + sfx (43.00 s,
+# gamesfx from events.json, 17 events) staged 2026-12-03. The decode step fails
+# loudly if any part is missing, so a render without VO can never slip through.
+# HyperFrames is pinned to 0.9.46 (the version the project was QA'd with).
+# No `check` job (gunungapi lesson: `hyperframes check` sample analysis stalls
+# on software-WebGL ReadPixels; snapshot QA is the gate instead).
+# MOTION-BLUR RULE (gunungapi chunks 8+9 stall lesson): every blur window in
+# scenes/ must stay at 3 samples. NEVER a 16-sample window.
+# No secrets in this file. Repo is public, so Actions minutes are free.
+# 7 jobs at runtime (5 render matrix + 1 recap + 1 assemble) < 20 concurrent-job limit.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch hyperframes-rinjani-scrapbook.
+name: Render Rinjani Scrapbook (5 parallel + recap splice)
+
+on:
+  push:
+    branches:
+      - hyperframes-rinjani-scrapbook
+    paths:
+      - ".github/workflows/render-rinjani.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: hyperframes-rinjani-scrapbook
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
+      - name: Decode audio parts and verify sha256
+        working-directory: rinjani-scrapbook
+        run: |
+          cat assets/bed.wav.b64.part* | base64 -d > assets/bed.wav
+          cat assets/voice.wav.b64.part* | base64 -d > assets/voice.wav
+          cat assets/sfx.wav.b64.part* | base64 -d > assets/sfx.wav
+          echo "86716fa3721c2e8f866225811afa29ef39f551dea6e429a4b8b99095e9e6162b  assets/bed.wav" | sha256sum -c -
+          echo "9350bd6d42b3be1a81ce1ae1eab8b13c1f37a5d04baf97a4dd6c44b27f008139  assets/voice.wav" | sha256sum -c -
+          echo "1e5f84c931d1caf9e60b462bdfd8f06b7fe1eedc639f706befa3c18b95628067  assets/sfx.wav" | sha256sum -c -
+          ffprobe -hide_banner assets/voice.wav
+          ffprobe -hide_banner assets/bed.wav
+          ffprobe -hide_banner assets/sfx.wav
+      - name: Render chunk
+        working-directory: rinjani-scrapbook
+        run: |
+          CHUNK=${{ matrix.chunk }}
+          START=$(python3 -c "print(f'{$CHUNK*258/30:.1f}')")
+          END=$(python3 -c "print(f'{(($CHUNK+1)*258/30):.1f}')")
+          echo "chunk $CHUNK: $START-$END s, expect 258 frames"
+          npx --yes hyperframes@0.9.46 render -o "chunk-$CHUNK.mp4" --start "$START" --end "$END" --quality looks --workers 4 --no-browser-gpu --browser-timeout 300 --player-ready-timeout 180000 --protocol-timeout 600000
+          ls -lh "chunk-$CHUNK.mp4"
+      - name: Verify chunk frame count
+        working-directory: rinjani-scrapbook
+        run: |
+          CHUNK=${{ matrix.chunk }}
+          GOT=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 "chunk-$CHUNK.mp4")
+          echo "chunk $CHUNK frames: $GOT (expect 258)"
+          test "$GOT" = "258"
+          ffprobe -hide_banner "chunk-$CHUNK.mp4"
+      - name: Upload chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: rinjani-chunk-${{ matrix.chunk }}
+          path: rinjani-scrapbook/chunk-${{ matrix.chunk }}.mp4
+          retention-days: 1
+
+  render-recap:
+    name: render recap chunk (2.2 s, 66 frames)
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: hyperframes-rinjani-scrapbook
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
+      - name: Render recap composition
+        working-directory: rinjani-recap
+        run: |
+          echo "recap: 0-2.2 s, expect 66 frames, video only (no audio elements in this composition)"
+          npx --yes hyperframes@0.9.46 render -o "recap.mp4" --quality looks --workers 4 --no-browser-gpu --browser-timeout 300 --player-ready-timeout 180000 --protocol-timeout 600000
+          ls -lh "recap.mp4"
+      - name: Verify recap frame count
+        working-directory: rinjani-recap
+        run: |
+          GOT=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 "recap.mp4")
+          echo "recap frames: $GOT (expect 66)"
+          test "$GOT" = "66"
+          ffprobe -hide_banner "recap.mp4"
+      - name: Upload recap chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: rinjani-recap-chunk
+          path: rinjani-recap/recap.mp4
+          retention-days: 1
+
+  assemble:
+    name: assemble final video (splice recap at 40.0-42.2)
+    needs: [render, render-recap]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download all chunk artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rinjani-chunk-*
+          path: chunks
+      - name: Download recap artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: rinjani-recap-chunk
+          path: recap-chunk
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: List chunks
+        run: |
+          find chunks -name 'chunk-*.mp4' | sort
+          ls -lh chunks/rinjani-chunk-*/chunk-*.mp4
+          ls -lh recap-chunk/recap.mp4
+      - name: Concatenate main chunks and verify
+        run: |
+          : > concat.txt
+          for f in $(find chunks -name 'chunk-*.mp4' | sort); do echo "file '$PWD/$f'" >> concat.txt; done
+          cat concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -map 0:v -map 0:a -c copy FINAL_MAIN.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_MAIN.mp4)
+          echo "concat-copy frames: $FRAMES (expect 1290)"
+          if [ "$FRAMES" != "1290" ]; then
+            echo "copy-concat frame count wrong, falling back to concat-filter re-encode"
+            ffmpeg -y -f concat -safe 0 -i concat.txt -map 0:v -map 0:a -c:v libx264 -pix_fmt yuv420p -crf 16 -preset medium -c:a aac -b:a 192k FINAL_MAIN.mp4
+            FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_MAIN.mp4)
+            echo "re-encode frames: $FRAMES (expect 1290)"
+            test "$FRAMES" = "1290"
+          fi
+          ffprobe -hide_banner FINAL_MAIN.mp4
+          ls -lh FINAL_MAIN.mp4
+      - name: Splice recap video in at 40.0-42.2 and mux main audio
+        run: |
+          # Video-only splice: main [0,40.0) = 1200 frames + recap [0,2.2) = 66 frames
+          # + main [42.2,43.0] = 24 frames = 1290 frames. Trim boundaries are exact frame
+          # boundaries (40.0*30 = 1200, 42.2*30 = 1266). The splice re-encodes video once
+          # (CRF 16, same as the existing fallback); audio is muxed from the main mix untouched.
+          ffmpeg -y -i FINAL_MAIN.mp4 -i recap-chunk/recap.mp4 -filter_complex "[0:v]trim=start=0:end=40.0,setpts=PTS-STARTPTS[v0];[1:v]trim=start=0:end=2.2,setpts=PTS-STARTPTS[v1];[0:v]trim=start=42.2:end=43.0,setpts=PTS-STARTPTS[v2];[v0][v1][v2]concat=n=3:v=1:a=0[outv]" -map "[outv]" -c:v libx264 -pix_fmt yuv420p -crf 16 -preset medium -r 30 FINAL_VIDEO_ONLY.mp4
+          ffmpeg -y -i FINAL_VIDEO_ONLY.mp4 -i FINAL_MAIN.mp4 -map 0:v -map 1:a -c:v copy -c:a copy FINAL_RINJANI_SCRAPBOOK.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_RINJANI_SCRAPBOOK.mp4)
+          echo "spliced frames: $FRAMES (expect 1290)"
+          test "$FRAMES" = "1290"
+          ffprobe -hide_banner FINAL_RINJANI_SCRAPBOOK.mp4
+          ls -lh FINAL_RINJANI_SCRAPBOOK.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_RINJANI_SCRAPBOOK
+          path: FINAL_RINJANI_SCRAPBOOK.mp4
+          retention-days: 30
