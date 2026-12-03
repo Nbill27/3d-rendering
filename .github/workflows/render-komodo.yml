@@ -1,0 +1,172 @@
+# Render video "KENAPA KOMODO BISA SEBESAR ITU?" (INFOIN AJA, Shorts 9:16, 70 detik)
+# dengan HyperFrames 0.10.4, chunked: 14 job paralel (5 detik = 150 frame tiap
+# chunk) + 1 job assemble. Output: artifact FINAL_KOMODO_raw (70 detik,
+# 1080x1920, 30 fps, 2100 frame). Karaoke TIDAK di-burn di sini — dibakar
+# lokal setelah artifact diunduh (audio/subtitles_karaoke.ass).
+#
+# Pola ini mengikuti workflow TechOver yang terbukti jalan
+# ("Render Gunungapi TechOver chunks 8+9 (fix)", run 47062190854, sukses):
+# - checkout branch, Node 22, ffmpeg, chrome-headless-shell via
+#   @puppeteer/browsers + HYPERFRAMES_BROWSER_PATH
+# - TIDAK ADA job `check`: `hyperframes check` selalu stall di ReadPixels
+#   pada software WebGL dan akan menandai run gagal walau video baik-baik saja
+# - render tiap chunk + verifikasi jumlah frame + upload artifact per chunk
+# - assemble: concat -c copy, verifikasi 2100 frame, fallback re-encode
+#   kalau jumlah frame salah
+#
+# Perbedaan vs TechOver (Komodo jauh lebih ringan):
+# - Tanpa motion-blur 16-sample (penyebab stall TechOver); hanya footage + grafis
+# - Footage TIDAK di-push ke repo (total 308 MB, batas GitHub 100 MB/file):
+#   8 klip diunduh saat render dari CDN Pexels via komodo/fetch-footage.sh
+#   (URL direct + verifikasi sha256); 1 klip (komodo_vertical_lush, 33 MB)
+#   di-push sebagai 2 part <25 MB dan digabung kembali oleh script yang sama
+# - Font Poppins (Bold/ExtraBold) + Inter diinstal di runner: komposisi
+#   memakai font-family Poppins/Inter tanpa link Google Fonts; tanpa ini
+#   Chrome runner akan fallback ke font default dan semua teks layar berubah
+# - Audio final_mix.wav (13 MB) di-push sebagai satu file (di bawah batas
+#   25 MB upload website GitHub), jadi TIDAK perlu split+base64 seperti TechOver
+#
+# Trigger: file workflow ini dibuat/diubah di branch hyperframes-komodo,
+# atau manual Run workflow. Jalankan SATU video ini saja — aturan wowo:
+# render satu persatu, jangan paralel dengan video lain.
+name: Render Komodo (HyperFrames)
+
+on:
+  push:
+    branches:
+      - hyperframes-komodo
+    paths:
+      - ".github/workflows/render-komodo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        # 14 chunk x 5 detik = 70 detik, 150 frame tiap chunk, total 2100 frame.
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: hyperframes-komodo
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
+
+      - name: Install fonts (Poppins Bold/ExtraBold + Inter)
+        # Komposisi memakai Poppins (weight 700/800) dan Inter (weight 700)
+        # tanpa link Google Fonts; di VM lokal font ini terinstal di
+        # ~/.local/share/fonts. Tanpa langkah ini teks layar di-render
+        # dengan font fallback dan layout-nya berubah.
+        run: |
+          mkdir -p ~/.fonts
+          cd ~/.fonts
+          curl -fL -o Poppins-Bold.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf
+          curl -fL -o Poppins-ExtraBold.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-ExtraBold.ttf
+          curl -fL -o "Inter[opsz,wght].ttf" "https://github.com/google/fonts/raw/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf"
+          fc-cache -f
+          fc-list | grep -i poppins
+          fc-list | grep -i inter
+          fc-match "Poppins:weight=800"
+          fc-match "Inter:weight=700"
+
+      - name: Fetch footage (8 klip Pexels + gabung klip ke-9)
+        run: bash komodo/fetch-footage.sh
+
+      - name: Render chunk
+        working-directory: komodo
+        run: |
+          CHUNK=${{ matrix.chunk }}
+          START=$(python3 -c "print($CHUNK*5)")
+          END=$(python3 -c "print(($CHUNK+1)*5)")
+          echo "chunk $CHUNK: $START-$END s, expect 150 frames"
+          npx --yes hyperframes@0.10.4 render hyperframes -o "chunk-$CHUNK.mp4" --start "$START" --end "$END" --quality looks --workers 4 --no-browser-gpu --browser-timeout 300 --player-ready-timeout 180000 --protocol-timeout 600000
+          ls -lh "chunk-$CHUNK.mp4"
+
+      - name: Verify chunk frame count
+        working-directory: komodo
+        run: |
+          CHUNK=${{ matrix.chunk }}
+          GOT=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 "chunk-$CHUNK.mp4")
+          echo "chunk $CHUNK frames: $GOT (expect 150)"
+          test "$GOT" = "150"
+          ffprobe -hide_banner "chunk-$CHUNK.mp4"
+
+      - name: Upload chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: komodo-chunk-${{ matrix.chunk }}
+          path: komodo/chunk-${{ matrix.chunk }}.mp4
+          retention-days: 1
+
+  assemble:
+    name: assemble final video
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download all 14 chunks from this run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: komodo-chunk-*
+          path: chunks
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: List all 14 chunks
+        run: |
+          find chunks -name 'chunk-*.mp4' | sort
+          ls -lh chunks/komodo-chunk-*/chunk-*.mp4
+
+      - name: Concatenate chunks and verify
+        run: |
+          : > concat.txt
+          for i in $(seq 0 13); do
+            F=$(find chunks -name "chunk-$i.mp4" | head -n 1)
+            if [ -z "$F" ]; then echo "MISSING chunk $i"; exit 1; fi
+            echo "chunk $i: $F"
+            echo "file '$PWD/$F'" >> concat.txt
+          done
+          cat concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -map 0:v -map 0:a -c copy FINAL_KOMODO_raw.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_KOMODO_raw.mp4)
+          echo "concat-copy frames: $FRAMES (expect 2100)"
+          if [ "$FRAMES" != "2100" ]; then
+            echo "copy-concat frame count wrong, falling back to concat-filter re-encode"
+            ffmpeg -y -f concat -safe 0 -i concat.txt -map 0:v -map 0:a -c:v libx264 -pix_fmt yuv420p -crf 16 -preset medium -c:a aac -b:a 192k FINAL_KOMODO_raw.mp4
+            FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_KOMODO_raw.mp4)
+            echo "re-encode frames: $FRAMES (expect 2100)"
+            test "$FRAMES" = "2100"
+          fi
+          ffprobe -hide_banner FINAL_KOMODO_raw.mp4
+          ls -lh FINAL_KOMODO_raw.mp4
+
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_KOMODO_raw
+          path: FINAL_KOMODO_raw.mp4
+          retention-days: 30
