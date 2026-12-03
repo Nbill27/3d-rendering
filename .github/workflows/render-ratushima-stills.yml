@@ -1,9 +1,9 @@
-# Render RatuShimaShort stills: batch 3 + fix round 2 ("Ratu Shima", Kerajaan Kalingga 674) - 12 parallel jobs.
+# Render RatuShimaShort stills: fix round 3 ("Ratu Shima", Kerajaan Kalingga 674) - 2 parallel jobs.
 # Trigger: pushing this file to branch remotion-ratushima. Each job renders ONE
 # mid-shot still frame with `npx remotion still` and uploads it as an artifact
 # (ratushima-still-shot-XX). No assemble job: stills are downloaded and scored
 # locally after the run. Repo is public, so Actions minutes are free.
-# 12 jobs < 20 concurrent-job limit. No audio in this project yet (VO is measured
+# 2 jobs < 20 concurrent-job limit. No audio in this project yet (VO is measured
 # but the audio mix + karaoke ASS come after the stills pass), so no audio
 # decode step. Fonts travel as base64 text
 # (ratushima/public/fonts/*.ttf.b64) because the push path is text-only;
@@ -14,13 +14,12 @@
 # FRAME TABLE LOCKED 2026-12-03 (2100 f / 70.00 s, VO terukur faster-whisper
 # whisper_mix.json 68.56 s): all frames below are mid-shot stills from the
 # LOCKED table in story.ts. Old provisional frames (1776 f table) are dead.
-# BATCH 3: shots 13-20 (frames 1247/1323/1407/1500/1628/1776/1880/2015).
-# FIX ROUND 2: shot 05 (outfit PANGERAN benar + keris dibuat ulang, f508),
-# shot 07 (raja Arab ke x 1.2, kantong bersih, f715), shot 08 (figur tepi masuk
-# frame + figur tengah bersih dari glow, f791), shot 12 (kamera follow x -0.9,
-# kantong terlihat, f1136). Fix stills go to their original batches (batch1
-# for shot 05, batch2 for 07/08/12) so scores land next to the v1/v2 scores.
-name: Render RatuShima Stills Batch 3 + Fix Round 2 (12 frames)
+# FIX ROUND 3: shot 16 (f1500, parent score 6.5 BELOW BAR: ministers buried in
+# the stair step, only heads showed) + shot 17 (f1628, parent score 7.5: prince
+# buried in the stair step, only his head showed bottom-left). Both fixed at the
+# same frames (frame table LOCKED, no re-timing). Fix stills go to batch3, so
+# scores land next to the batch 3 scores.
+name: Render RatuShima Stills Fix Round 3 (2 frames)
 
 on:
   push:
@@ -42,44 +41,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # batch 3 (shots 13-20)
-          - frame: 1247
-            shot: "13"
-            batch: "batch3"
-          - frame: 1323
-            shot: "14"
-            batch: "batch3"
-          - frame: 1407
-            shot: "15"
-            batch: "batch3"
+          # fix round 3 (shots 16-17, same locked frames as batch 3)
           - frame: 1500
             shot: "16"
             batch: "batch3"
           - frame: 1628
             shot: "17"
             batch: "batch3"
-          - frame: 1776
-            shot: "18"
-            batch: "batch3"
-          - frame: 1880
-            shot: "19"
-            batch: "batch3"
-          - frame: 2015
-            shot: "20"
-            batch: "batch3"
-          # fix round 2 (re-render at the NEW locked frames)
-          - frame: 508
-            shot: "05"
-            batch: "batch1"
-          - frame: 715
-            shot: "07"
-            batch: "batch2"
-          - frame: 791
-            shot: "08"
-            batch: "batch2"
-          - frame: 1136
-            shot: "12"
-            batch: "batch2"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
