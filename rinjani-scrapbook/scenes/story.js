@@ -47,11 +47,24 @@
   // "TETAP SAMA" was unreadable at 36.0 (batch-2 still 06). At 11.75 the top edge is at 11.0 and
   // card 5's label band (z 10.45..10.85) is fully exposed; card 6 bottom (12.55) stays inside the
   // recap safe band (13.01) and inside the 36.0 punch-in frame (verified in qa/cam_verify.py).
+  // FIX ROUND 6 (2026-12-04): card 5 z 11.15 -> 10.97 (up 0.18), card 6 z 11.75 -> 11.93
+  // (down 0.18); offset card 5 -> card 6 is now 0.96 (was 0.6). Batch 5 proved card 6's top
+  // edge (z ~10.86..11.01 across the sentence) slices card 5's sentence "cerita kita yang
+  // berubah" (glyphs z ~10.72..11.07): worst overlap 20 px at the left end in the recap
+  // still, 46 px at the 36.0 punch-in (measured with the qa/cam_verify.py projection, matched
+  // the batch-5 stills to ~5 px). A single-card shift of the needed 0.36 was rejected with
+  // numbers: card 6 alone down 0.36 leaves its bottom edge 0.09 from the board edge (its soft
+  // shadow would fall off the board); card 5 alone up 0.36 leaves 0.07 to Polaroid 5's bottom
+  // edge (nearly touching). The split keeps both margins >= 0.25: card 6 bottom 12.73 (board
+  // edge 13.00), card 5 top 10.17 (Polaroid 5 bottom 9.92); after the shift the sentence clears
+  // card 6's edge by 13 px (recap) / 31 px (36.0 punch-in) at the tightest point. Card 5 now
+  // sits 2.37 below its Polaroid instead of 2.55; the pink underline travels with its card
+  // (child of the card group in props.js / recap.js). See BUILD_NOTE.md "FIX ROUND 6".
   // Tilts in radians: pol2 +2 deg, pol3 -2 deg, pol4 +3 deg, pol5 -2 deg (storyboard); cards tilt the other way.
   const at = {
     pol: [[-1.4, -8.6], [-1.4, -4.3], [-1.4, 0], [-1.4, 4.3], [-1.4, 8.6]],
     polRot: [-0.02, 0.035, -0.035, 0.052, -0.035],
-    card: [[-1.4, -6.05], [-1.4, -1.75], [-1.4, 2.55], [-1.4, 6.85], [-1.4, 11.15], [-1.4, 11.75]],
+    card: [[-1.4, -6.05], [-1.4, -1.75], [-1.4, 2.55], [-1.4, 6.85], [-1.4, 10.97], [-1.4, 11.93]],
     cardRot: [0.02, -0.03, 0.03, -0.04, 0.02, -0.05],
     clip: [4.3, -9.8],
     pencil: [4.5, 2.5],
