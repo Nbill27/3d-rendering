@@ -69,7 +69,19 @@
       [105.5, 0, 0.2, 2.2, 21, 70, 0], [110.0, 0, 0.2, 0.4, 10.5, 78, 0], [T.DUR, 0, 0.2, 0.4, 8.5, 78, 0],
     ];
     const keys = S.map(([t, x, y, z, d, el, az]) => k(t, shot(x, y, z, land ? d * 0.72 : d, el, az)));
-    const blur = [[25.7, 26.5, 14, 1 / 60], [55.0, 55.5, 14, 1 / 50], [61.0, 63.3, 16, 1 / 60], [69.5, 71.5, 16, 1 / 60], [80.5, 84.6, 16, 1 / 60], [95.5, 98.0, 14, 1 / 60]];
+    // FIX 2026-12-03 (run #5 chunks 8+9 stall): the 61.0-63.3 and 69.5-71.5 windows
+    // were 16 samples, i.e. 16 x 4 DOF slices = 64 full scene renders per frame
+    // in software WebGL. Measured locally: 164 s and 129 s per frame vs 28 s
+    // for a normal 3-sample frame, and the GitHub capture watchdog fires after
+    // 60 s with no progress, so both chunks stalled twice at exactly these
+    // windows (chunk 8 frame 30 = 61.0 s, chunk 9 frame 60 = 69.5 s). The two
+    // windows are now 3 samples, the same 180-degree-shutter setting the rest
+    // of the video already uses and renders fine with. The camera travels keep
+    // their smear, just at the standard level. The 80.5-84.6 window stays 16:
+    // it succeeded because the camera is close there with far fewer visible
+    // props (measured 111 s locally vs 164 s at 61.2 s). Do not raise these
+    // two windows back above 3 without a GPU runner.
+    const blur = [[25.7, 26.5, 14, 1 / 60], [55.0, 55.5, 14, 1 / 50], [61.0, 63.3, 3, 1 / 60], [69.5, 71.5, 3, 1 / 60], [80.5, 84.6, 16, 1 / 60], [95.5, 98.0, 14, 1 / 60]];
     return { keys, overrides: [], blur };
   }
 
