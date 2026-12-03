@@ -1,0 +1,26 @@
+/* Scrapbook  -  DOM look (fonts, dark wood backdrop, film grain).
+   Format: 1080x1920 portrait. Paper corners are square (radius 3 px). */
+@font-face { font-family: "Poppins"; src: url(../fonts/Poppins-SemiBold.ttf) format("truetype"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Poppins"; src: url(../fonts/Poppins-Bold.ttf) format("truetype"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Poppins"; src: url(../fonts/Poppins-ExtraBold.ttf) format("truetype"); font-weight: 800; font-style: normal; }
+@font-face { font-family: "Caveat"; src: url(../fonts/Caveat-600.woff2) format("woff2"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Caveat"; src: url(../fonts/Caveat-700.woff2) format("woff2"); font-weight: 700; font-style: normal; }
+:root {
+  --cl-board: #4A3220;          /* dark wood board */
+  --cl-board2: #3A2718;
+  --cl-paper: #FBF8F1;          /* cream paper */
+  --cl-ink: #1C1A17;
+  --cl-muted: #6B655B;
+  --cl-teal: #0F766E;           /* labels, clip, pencil */
+  --cl-brick: #B4532A;          /* keywords, used sparingly */
+  --cl-pink: #F472B6;           /* highlighter underline */
+  --cl-r: 3px;
+}
+#root.scrapbook { background: var(--cl-board); font-family: "Poppins", sans-serif; }
+/* the backdrop is larger than the frame: it moves with the camera (E.parallaxDom) and its edges never show */
+#root.scrapbook #bg { left: -120px; top: -120px; width: calc(100% + 240px); height: calc(100% + 240px);
+  background: radial-gradient(ellipse 70% 60% at 50% 42%, #5A3D26 0%, #4A3220 55%, #33220F 100%); }
+/* film grain: re-positioned every 1/10 s by props.js (stepped, like film) */
+.scrapbook #grain { background-image: url(../grain.png); background-size: 540px 960px; opacity: .10; mix-blend-mode: multiply; pointer-events: none; }
+
+.scrapbook .fl { position: absolute; left: -999px; top: 0; }
