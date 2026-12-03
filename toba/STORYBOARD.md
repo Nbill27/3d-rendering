@@ -74,3 +74,40 @@
 - Counter HANYA untuk 74.000 (headline stat). Angka lain pop, bukan count-up.
 - Footage: HANYA footage asli Danau Toba/Samosir (Pexels/Wikimedia/dll), diverifikasi lisensinya. Tidak ada gambar AI.
 - Audio: VO + music bed + SFX (gemuruh letusan, denting saat reveal angka, whoosh tiap transisi scene, denting stempel "MANUSIA BERTAHAN"). Musik 15-20 dB di bawah VO, SFX -20 sampai -25 dB, satu SFX per transisi (maksimal dua). Jeda hening 19,5-20 dtk dan 47,5-48 dtk. Musik turun di 20% akhir (48-60 dtk).
+
+## REVISI v3, REBUILD TOTAL (2026-12-03, atas perintah wowo: v1 "sangat kurang")
+
+Diagnosis parent dari sweep 1fps v1: hook kuat, tapi tengah video (9-50 dtk) terlalu gelap dan statis. Scene 2/3/4 memakai latar #071018 hampir-hitam + panel gelap, diagram hampir tidak bergerak dan berulang 3-6x; footage asli hanya di hook, abu letusan, dan kapal penutup. Terasa seperti slide ber-VO.
+
+Aturan v3 (mengikat, menggantikan catatan visual global v2 di mana bertentangan):
+1. TERANG: tidak ada lagi latar hampir-hitam berdurasi panjang. Setiap scene punya footage bergerak full-bleed sebagai lapisan bawah selama durasi penuh scene. Diagram duduk di atas panel terang frosted white rgba(255,255,255,0.94) dengan teks ink #0B2A33, aksen amber gelap #C47F00 (terbaca di atas putih) dan biru danau #1D6F8E. Amber #FFB020 hanya untuk teks di atas footage/scrim gelap. Area gelap/kosong maksimal 25% per frame.
+2. GERAK DI TIAP BEAT: (a) backdrop video slow push-in 1 ke 1.1+ selama scene; (b) tiap diagram MEMBANGUN secara animasi dan TERUS bergerak (bar tumbuh, air naik terlihat, magma berdenyut, hujan jatuh berulang, peta slow zoom); (c) tidak ada frame beku yang diulang, tiap 2-3 detik ada elemen baru atau gerakan kamera.
+3. LEBIH BANYAK FOOTAGE ASLI: 7 klip (v1 4 klip + baru: toba_village_lake, erupt_active, crater_smoke). Diagram hanya di mana footage tidak bisa menunjukkan, maks 2-4 detik per diagram, selalu dengan gerakan + footage terlihat di tepi panel.
+4. Hook (S1) dan closing loop (S5) dipertahankan dari v1 (skor 8-8.5), hanya poles kecil.
+
+### Beat visual v3 (waktu absolut, VO terukur)
+
+S1 Hook (0-6.92): TIDAK BERUBAH dari v1 (paddle drone + count-up 74.000 + 100 KM + chip SUMATRA).
+
+S2 (6.92-19.72, lokal 0-12.8). Backdrop penuh scene: toba_village_lake.mp4 (aerial Teluk Parapat, media-start 6, push 1 ke 1.14, brightness 1.05).
+- 6.92-9.24 (lokal 0-2.32) kartu pertanyaan: teks besar "KENAPA DANAU INI BISA SEBESAR ITU?" + 3 chip langkah, langsung di atas footage bergerak (scrim gelap lembut di belakang teks saja, bukan kartu hitam). Chip: frosted white, teks ink, angka amber.
+- 9.24-12.70 (lokal 2.32-5.78) PETA: panel terang frosted white; laut #BFE3EE, darat hijau #2F6B52, danau cyan, label ink. Garis ukur menggambar sendiri, danau pop, panel slow zoom 0.97 ke 1.04. Label "30 KM" HORIZONTAL di bawah garis ukur vertikal (perbaikan v1: dulu vertikal di tepi, terpotong). Teks bawah panel "100 KM x 30 KM" amber gelap.
+- 12.70-16.30 (lokal 5.78-9.38) KEDALAMAN: panel terang; langit #D6EDF7, air #1D6F8E; permukaan air naik terlihat (fill animasi); panah kedalaman amber; "505 M" pop.
+- 16.30-19.72 (lokal 9.38-12.8) BAR: backdrop ganti ke erupt_active.mp4 (kerucut + kolom abu + hijau, siang terang, push-in); panel frosted; bar ST. HELENS abu pendek, bar TOBA amber tumbuh 0.06 ke 1 dengan glow + getar kecil di akhir; "1.000X LEBIH KUAT" pop besar.
+
+S3 (19.72-43.02, lokal 0-23.3). Backdrop penuh scene di belakang panel: crater_smoke.mp4 (kawah berasap asli, siang terang, media-start 3, push 1 ke 1.1).
+- 19.72-21.98 (lokal 0-2.26) ML1 "BUKAN LETUSANNYA / LALU APA?": teks besar di atas footage ash plume yang SUDAH jalan dari detik 0 (video media-start 0.5), scrim lembut di belakang teks. Tidak ada kartu hitam.
+- 21.98-25.18 (lokal 2.26-5.46) LETUSAN: ash plume full-bleed + "BUKAN DANAU BIASA / INI KAWAH GUNUNG YANG RUNTUH" (sama seperti v1, skor 8.5).
+- 25.18-29.96 (lokal 5.46-10.24) MAGMA: panel terang langit #CFE8F2 ke putih; gunung cokelat, kamar magma merah berdenyut (glow pulse), kepul abu naik terus (stagger, repeat), garis atap jatuh + 3 puing jatuh; "2.800 KM KUBIK" pop amber gelap; label "ATAP MAGMA AMBRUK" merah. Panel slow zoom 1 ke 1.05.
+- 30.36-33.16 (lokal 10.64-13.44) ML2 "LANGKAH KETIGA? / YANG MENGUBAH SEMUANYA": di atas mangkuk hujan yang SUDAH terlihat dan hujannya SUDAH jatuh terus dari 10.24, panel terang. Tidak ada kartu hitam.
+- 33.76-37.12 (lokal 14.04-17.4) HUJAN: panel langit terang + 2 awan putih melayang pelan; 10 tetes hujan jatuh berulang (repeat 3); permukaan air NAIK TERLIHAT (y 700 ke 350, 2.6 dtk) dengan garis kilau di atas air; "AIR HUJAN MENGISI KAWAH / SELAMA RIBUAN TAHUN".
+- 37.78-43.02 (lokal 18.06-23.3) SAMOSIR: peta danau di atas panel terang dengan footage village_lake terlihat di tepi; elips danau pop, Samosir pop + panel slow zoom; lalu cross-section terang: segitiga pulau NAIK TERUS (y 220 ke 0, 1.6 dtk) + air berkilau; "DASAR DANAU TERANGKAT / MENJADI PULAU SAMOSIR".
+
+S4 (43.02-52.08, lokal 0-9.06). Backdrop penuh scene: erupt_etna_vertical.mp4 full-bleed (langit biru + kolom abu, push 1 ke 1.08).
+- 43.02-46.20 (lokal 0-3.18) PETA ABU: panel terang frosted white; peta dunia terang (darat hijau, laut biru muda); garis abu merah Sumatra ke India menggambar sendiri; dot pop; "ABU SAMPAI INDIA" + "TEBAL ABU SAMPAI 15 CM".
+- 46.64-48.94 (lokal 3.62-5.92) "HAMPIR PUNAH?": scrim gelap SEDANG 0.35 saja (v1: 0.78, terlalu gelap); teks putih besar pop; dua bar X merah menghantam.
+- 49.26-52.08 (lokal 6.24-9.06) STEMPEL: "MANUSIA BERTAHAN" slam + shake kamera, di atas footage terang; sub "RISET TERBARU BILANG DAMPAKNYA TIDAK SEBESAR ITU". Fade out.
+
+S5 (52.08-64): TIDAK BERUBAH dari v1 (boat + 3 chip + payoff + loop-back), kecuali filter boat brightness 1.08.
+
+Zona karaoke y346-450 tetap kosong dari teks apa pun di semua scene; judul scene di y~150-195.
