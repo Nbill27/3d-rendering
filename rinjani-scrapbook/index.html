@@ -59,7 +59,7 @@ E.build((E) => {
   // glider camera (arcs around the target, slow drift on holds) + push-ins on the keyword moments
   E.glide(C.keys, { overrides: C.overrides });
   C.blur.forEach(([a, b, n, sh]) => E.motionBlur(a, b, n || 3, sh || 1 / 60));   // fast moves: 3 samples ONLY (gunungapi lesson)
-  E.motionBlur(0, DUR, 3, 1 / 60);                              // cinematic 180-degree shutter everywhere else
+  E.motionBlur(0, 40.0, 3, 1 / 60);                              // cinematic 180-degree shutter everywhere else
 });
 </script>
 </body>
