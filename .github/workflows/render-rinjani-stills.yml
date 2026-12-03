@@ -1,5 +1,6 @@
 # Render Rinjani Scrapbook stills: 8 frames for QA (target 8, minimum 7.5).
 # BATCH 2 (2026-12-04): fix round 1 - camera recentred on the item column (x = -1.4), recap 40.0-42.0, blur off 40.0-43.0, photo5 swapped to Midori summit lake view.
+# BATCH 3 (2026-12-04): fix round 2 - recap spotlight 40.0-42.2 over the board centre, final push-in reaches its key by 42.6 (was 42.0-43.0, arrived late), photo5 fully developed by 26.0, card 6 shifted down so card 5 label "TETAP SAMA" reads.
 # Trigger: pushing this file to branch hyperframes-rinjani-scrapbook.
 # Each job snapshots ONE frame with `npx hyperframes snapshot` and uploads it
 # as an artifact (rinjani-still-shot-XX). No assemble job: stills are downloaded via the
