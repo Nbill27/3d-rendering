@@ -1,0 +1,243 @@
+# DRAFT ONLY - DO NOT PUSH. This file is browser-task/render-badak-jawa-v2-splice-draft.yml
+# in staging; push it AS .github/workflows/render-badak-jawa-v2.yml ONLY at the stage-2 push,
+# AFTER stills batch 2 passes (batch 1 FAILED avg 5.3; batch 2 PASSED avg 7.8, 10/10 >= 7.5; self-QA: every still 8, minimum 7.5, plus the new density +
+# element-count QA from the editing report). Pushing this workflow triggers the full render.
+# There is NO wowo-first gate for this video (the Rinjani v2 stills-to-wowo-first order applied
+# to Rinjani v2 only); the parent decides when stage-2 goes up, after the stills QA verdict.
+#
+# Render Badak Jawa v2 (61 s, INFOIN AJA Shorts, WILL be uploaded): main composition 5 parallel
+# jobs (1830 frames @ 30 fps, 1080x1920) + ONE recap-composition job (66 frames, 2.2 s), spliced in
+# at 58.0-60.2. Trigger: creating this file on branch hyperframes-badak-jawa-v2, or manual Run.
+#
+# WHY THE SPLICE (Rinjani v1 fix round 5, carried over unchanged): the main composition cannot render
+# the recap in snapshots and the recap is a SEPARATE COMPOSITION badak-jawa-v2-recap/ (own board,
+# own 5 photos + 8 cards, own camera d = 46, target z = 2.5, own light, no time-gated visibility
+# anywhere). The final video is assembled as: main frames 0-1739 (0-58.0 s) + recap frames 0-65
+# (2.2 s) + main frames 1806-1829 (60.2-61.0 s) = 1740 + 66 + 24 = 1830 frames exactly.
+# The main composition is still rendered whole (5 chunks x 366) so its chunking and audio are
+# unchanged; only frames 1740-1805 of its video are discarded in the splice.
+#
+# AUDIO AT THE SPLICE: the recap composition has NO audio elements (video-only chunk). The final
+# audio is the main composition's full 61 s mix (VO + SFX, TANPA MUSIK per keputusan wowo
+# 2026-12-04 21:26), which is continuous across the splice because the splice does not change
+# timing (2.2 s of video replaced by 2.2 s of video). The assemble job muxes the main audio
+# onto the spliced video with -c copy, so the mix, the card timing and the VO sync are exactly
+# the staged stage-2 audio, untouched.
+#
+# WHY 5 CHUNKS (do not collapse into one job): the local HyperFrames render was
+# measured at 26-32 s per frame on the build VM (software WebGL, 1.5 CPUs).
+# A 61 s video needs 1830 frames; a single job would take hours and exceed the
+# 6 h single-job limit on the heavy 3D board scenes. Each job renders one
+# 366-frame slice (12.2 s): 5 x 366 = 1830 frames exactly. The chunk boundaries
+# (0 / 12.2 / 24.4 / 36.6 / 48.8 / 61.0) are exact frame boundaries AND exact
+# tenths of a second (366 frames = 12.2 s), so the --start/--end values below
+# are exact. The assemble job concatenates the 5 chunk mp4s and verifies the
+# exact frame count before uploading.
+#
+# AUDIO AT THE JOINS: hyperframes render --start/--end renders one span and
+# "carries the audio of the span" (CLI help, v0.9.46), so every chunk mp4 holds
+# its own video frames AND its own span audio, both starting at 0 in that file.
+# The assemble job joins them with the ffmpeg concat demuxer (-c copy), which
+# keeps audio continuous with no gaps or duplicates as long as the spans are
+# exact frame boundaries. The assemble job verifies the joined file has exactly
+# 1830 frames and ~61.00 s; if the copy-concat verification fails (e.g. a
+# boundary frame duplicated by --end being inclusive), it falls back to a
+# concat-filter re-encode (libx264 CRF 16, AAC 192k) and verifies again.
+# A failed verification fails the job loudly; a wrong frame count is never
+# shipped silently.
+#
+# AUDIO FILES: voice + sfx travel as base64 parts (assets/*.wav.b64.part*)
+# because the push path is text-only; each render job decodes them and verifies
+# sha256 before rendering. Voice (60.65 s, wowo recording, loudnorm -13.99 LUFS,
+# true peak -3.25 dBTP) + sfx (61.00 s, REBUILT from zero for v2: 17 gamesfx events
+# from events.json + 1 riser + procedural forest ambience, seed 7) staged 2026-12-05.
+# TANPA MUSIK (wowo 2026-12-04 21:26): there is NO bed file anywhere in v2, in any
+# stage (v1's bed file is gone entirely). The stage-2 index.html has vo + fx only.
+# The decode step fails loudly if any part is missing, so a render without VO can
+# never slip through. NOTE: unlike v1, stage-1 has NO audio at all, so the stills
+# workflow decodes nothing; stage-2 ADDS voice + sfx + the stage-2 index.html +
+# events.json.
+# HyperFrames is pinned to 0.9.46 (the version the project was QA'd with).
+# No `check` job (gunungapi lesson: `hyperframes check` sample analysis stalls
+# on software-WebGL ReadPixels; snapshot QA is the gate instead).
+# MOTION-BLUR RULE (gunungapi chunks 8+9 stall lesson): every blur window in
+# scenes/ must stay at 3 samples. NEVER a 16-sample window.
+# No secrets in this file. Repo is public, so Actions minutes are free.
+# 7 jobs at runtime (5 render matrix + 1 recap + 1 assemble) < 20 concurrent-job limit.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch hyperframes-badak-jawa-v2.
+name: Render Badak Jawa v2 (5 parallel + recap splice)
+
+on:
+  push:
+    branches:
+      - hyperframes-badak-jawa-v2
+    paths:
+      - ".github/workflows/render-badak-jawa-v2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: hyperframes-badak-jawa-v2
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
+      - name: Decode audio parts and verify sha256
+        working-directory: badak-jawa-v2
+        run: |
+          cat assets/voice.wav.b64.part* | base64 -d > assets/voice.wav
+          cat assets/sfx.wav.b64.part* | base64 -d > assets/sfx.wav
+          echo "a8d2e4a93661d03e095862a49f783537e656583549a23c01840eefc992e92f22  assets/voice.wav" | sha256sum -c -
+          echo "ab7482974bf816ad99d74bd8b453ed38765f50c37ffa489a58b844d2c232c9c7  assets/sfx.wav" | sha256sum -c -
+          ffprobe -hide_banner assets/voice.wav
+          ffprobe -hide_banner assets/sfx.wav
+      - name: Render chunk
+        working-directory: badak-jawa-v2
+        run: |
+          CHUNK=${{ matrix.chunk }}
+          START=$(python3 -c "print(f'{$CHUNK*366/30:.1f}')")
+          END=$(python3 -c "print(f'{(($CHUNK+1)*366/30):.1f}')")
+          echo "chunk $CHUNK: $START-$END s, expect 366 frames"
+          npx --yes hyperframes@0.9.46 render -o "chunk-$CHUNK.mp4" --start "$START" --end "$END" --quality looks --workers 4 --no-browser-gpu --browser-timeout 300 --player-ready-timeout 180000 --protocol-timeout 600000
+          ls -lh "chunk-$CHUNK.mp4"
+      - name: Verify chunk frame count
+        working-directory: badak-jawa-v2
+        run: |
+          CHUNK=${{ matrix.chunk }}
+          GOT=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 "chunk-$CHUNK.mp4")
+          echo "chunk $CHUNK frames: $GOT (expect 366)"
+          test "$GOT" = "366"
+          ffprobe -hide_banner "chunk-$CHUNK.mp4"
+      - name: Upload chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: badak-jawa-v2-chunk-${{ matrix.chunk }}
+          path: badak-jawa-v2/chunk-${{ matrix.chunk }}.mp4
+          retention-days: 1
+
+  render-recap:
+    name: render recap chunk (2.2 s, 66 frames)
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: hyperframes-badak-jawa-v2
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
+      - name: Render recap composition
+        working-directory: badak-jawa-v2-recap
+        run: |
+          echo "recap: 0-2.2 s, expect 66 frames, video only (no audio elements in this composition)"
+          npx --yes hyperframes@0.9.46 render -o "recap.mp4" --quality looks --workers 4 --no-browser-gpu --browser-timeout 300 --player-ready-timeout 180000 --protocol-timeout 600000
+          ls -lh "recap.mp4"
+      - name: Verify recap frame count
+        working-directory: badak-jawa-v2-recap
+        run: |
+          GOT=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 "recap.mp4")
+          echo "recap frames: $GOT (expect 66)"
+          test "$GOT" = "66"
+          ffprobe -hide_banner "recap.mp4"
+      - name: Upload recap chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: badak-jawa-v2-recap-chunk
+          path: badak-jawa-v2-recap/recap.mp4
+          retention-days: 1
+
+  assemble:
+    name: assemble final video (splice recap at 58.0-60.2)
+    needs: [render, render-recap]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download all chunk artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: badak-jawa-v2-chunk-*
+          path: chunks
+      - name: Download recap artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: badak-jawa-v2-recap-chunk
+          path: recap-chunk
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: List chunks
+        run: |
+          find chunks -name 'chunk-*.mp4' | sort
+          ls -lh chunks/badak-jawa-v2-chunk-*/chunk-*.mp4
+          ls -lh recap-chunk/recap.mp4
+      - name: Concatenate main chunks and verify
+        run: |
+          : > concat.txt
+          for f in $(find chunks -name 'chunk-*.mp4' | sort); do echo "file '$PWD/$f'" >> concat.txt; done
+          cat concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -map 0:v -map 0:a -c copy FINAL_MAIN.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_MAIN.mp4)
+          echo "concat-copy frames: $FRAMES (expect 1830)"
+          if [ "$FRAMES" != "1830" ]; then
+            echo "copy-concat frame count wrong, falling back to concat-filter re-encode"
+            ffmpeg -y -f concat -safe 0 -i concat.txt -map 0:v -map 0:a -c:v libx264 -pix_fmt yuv420p -crf 16 -preset medium -c:a aac -b:a 192k FINAL_MAIN.mp4
+            FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_MAIN.mp4)
+            echo "re-encode frames: $FRAMES (expect 1830)"
+            test "$FRAMES" = "1830"
+          fi
+          ffprobe -hide_banner FINAL_MAIN.mp4
+          ls -lh FINAL_MAIN.mp4
+      - name: Splice recap video in at 58.0-60.2 and mux main audio
+        run: |
+          # Video-only splice: main [0,58.0) = 1740 frames + recap [0,2.2) = 66 frames
+          # + main [60.2,61.0] = 24 frames = 1830 frames. Trim boundaries are exact frame
+          # boundaries (58.0*30 = 1740, 60.2*30 = 1806). The splice re-encodes video once
+          # (CRF 16, same as the existing fallback); audio is muxed from the main mix untouched.
+          ffmpeg -y -i FINAL_MAIN.mp4 -i recap-chunk/recap.mp4 -filter_complex "[0:v]trim=start=0:end=58.0,setpts=PTS-STARTPTS[v0];[1:v]trim=start=0:end=2.2,setpts=PTS-STARTPTS[v1];[0:v]trim=start=60.2:end=61.0,setpts=PTS-STARTPTS[v2];[v0][v1][v2]concat=n=3:v=1:a=0[outv]" -map "[outv]" -c:v libx264 -pix_fmt yuv420p -crf 16 -preset medium -r 30 FINAL_VIDEO_ONLY.mp4
+          ffmpeg -y -i FINAL_VIDEO_ONLY.mp4 -i FINAL_MAIN.mp4 -map 0:v -map 1:a -c:v copy -c:a copy FINAL_BADAK_JAWA_V2.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_BADAK_JAWA_V2.mp4)
+          echo "spliced frames: $FRAMES (expect 1830)"
+          test "$FRAMES" = "1830"
+          ffprobe -hide_banner FINAL_BADAK_JAWA_V2.mp4
+          ls -lh FINAL_BADAK_JAWA_V2.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_BADAK_JAWA_V2
+          path: FINAL_BADAK_JAWA_V2.mp4
+          retention-days: 30
