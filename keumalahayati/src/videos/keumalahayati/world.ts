@@ -493,7 +493,18 @@ export class World {
     }
     // torches: flanking the gate + two at the water's edge (they read in the night
     // shore shot 4 and the beach close-up shot 2, at the frame edges).
-    for (const [tx, tz] of [[-5, 9], [5, 9], [-1.5, -10], [1.5, -10]] as const) {
+    // Fix round 1 relock (2026-12-04, shot 06): the west beach torch stood at
+    // (-1.5, -10), exactly on the shot-6 tracking camera's axis: the march
+    // camera tracks marchX6(f) (-2.5 -> -0.35 across the shot) and crosses
+    // x -1.5 at f603, 2 frames before the f605 still, so the pole (2.2 m,
+    // r 0.06-0.078, only ~2.3 m ahead of the lens) filled x 52-63% full height
+    // and hid half of Malahayati (projection-verified, proj_fix_relock06.py).
+    // Moved west to (-3.5, -10): out of shot 6 at every frame (x 107-298%),
+    // and the sweep of all 19 still frames proves it stays in frame exactly
+    // where it was in shots 1/15/18/19 (x 34% -> 13%, 50% -> 29%) and out
+    // everywhere else; shot 4 loses only a 1% edge sliver. The other beach
+    // torch (1.5, -10) is UNCHANGED: it is the torch that reads in shot 2.
+    for (const [tx, tz] of [[-5, 9], [5, 9], [-3.5, -10], [1.5, -10]] as const) {
       const t = mkTorch(tx, tz);
       R.add(t.group); this.torches.push(t);
     }
