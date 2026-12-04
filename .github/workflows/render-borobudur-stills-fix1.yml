@@ -1,0 +1,112 @@
+# Render BorobudurShort stills: fix round 1 (shots 1-9, re-still all 9) - 9 parallel jobs.
+# Trigger: pushing this file to branch remotion-borobudur. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (borobudur-still-fix1-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 9 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio
+# (the mix + karaoke ASS are burned locally after the full render). Fonts travel
+# as base64 text (borobudur/public/fonts/*.ttf.b64, already on the branch from
+# batch 1); decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-borobudur.
+# FRAME TABLE LOCKED 2026-12-04 (2520 f / 84.00 s, VO wowo terukur faster-whisper,
+# kata terakhir berakhir 82.12 s): all frames below are mid-shot stills from the
+# LOCKED table in story.ts. Projection check (proj_borobudur.py) PASSED
+# 2026-12-05 after fix round 1 (S6 builder2 revert + S7 diagonal revised +
+# differentiation); tsc + eslint exit 0.
+# FIX ROUND 1 (2026-12-05, QA parent batch 1: avg 7.17, lolos 5/9, gagal S2/S4/S7/S9):
+# S2 forest camera + forest-edge trees + ash; S4 builder2 2.45 + relief panels +
+# medallions + dust; S6 carver tilt 14 + relief + dust (builder2 STAYS 0.7);
+# S7 Buddha redesign (arms, head, halo, darker stone, 1.55 m) + diagonal camera
+# revised; S9 camera back + spacing + banner + dust. PLUS differentiation wowo
+# 2026-12-05 00:20: new character palettes (indigo/terracotta/forest-green
+# workers, blue + red kain + gold Samaratungga, maroon Sindok, bronze guard,
+# white colonial Raffles, slate engineer Cornelius, tan 1814 workers), new
+# "dust" light phase for S4-S7 (hot/dusty construction), dark mossy jungle-floor
+# dirt (not orange sand). All 9 frames re-stilled because the shared world
+# geometry (arca + relief panels + dirt) changed.
+name: Render Borobudur Stills Fix 1 (9 frames)
+
+on:
+  push:
+    branches:
+      - remotion-borobudur
+    paths:
+      - ".github/workflows/render-borobudur-stills-fix1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # fix 1 (shots 1-9, locked mid-shot frames, re-still all 9)
+          - frame: 52
+            shot: "01"
+            batch: "fix1"
+          - frame: 143
+            shot: "02"
+            batch: "fix1"
+          - frame: 243
+            shot: "03"
+            batch: "fix1"
+          - frame: 354
+            shot: "04"
+            batch: "fix1"
+          - frame: 447
+            shot: "05"
+            batch: "fix1"
+          - frame: 544
+            shot: "06"
+            batch: "fix1"
+          - frame: 632
+            shot: "07"
+            batch: "fix1"
+          - frame: 729
+            shot: "08"
+            batch: "fix1"
+          - frame: 855
+            shot: "09"
+            batch: "fix1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-borobudur
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: borobudur
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (borobudur/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: borobudur
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: borobudur
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: borobudur
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts BorobudurShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: borobudur-still-fix1-shot-${{ matrix.shot }}
+          path: borobudur/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
