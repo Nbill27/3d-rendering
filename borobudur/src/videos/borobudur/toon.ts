@@ -980,6 +980,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         const Hd = lerp2([tcx + 1.15 * T.a + 14 * u, S[1] - 0.55 * HH], [tcx + 1.45 * T.a + 22 * u, S[1] + 0.35 * HH], k);
         arms.push({ pts: [S, E, Hd], front: true });
       }
+    } else if (prop === "form") {
+      // the hand holds the scroll out in front of the waist, front: true, so
+      // the form is drawn in the front-arm prop pass below.
+      // FIX ROUND 2: SEJARAWAN_1's scroll never rendered in the batch 2 still
+      // (both arms were front:false, so the form drawing code never ran).
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.05 * T.a, S[1] + 0.25 * HH], [tcx + 0.85 * T.a, S[1] + 0.45 * HH]], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
   }
   const drawArm = (a: Arm) => { p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 15 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 13 * u); };
@@ -1145,6 +1152,20 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.stroke([[hx - 8 * u, hy - 20 * u], [hx + 8 * u, hy - 20 * u]], 2 * u, "#8A8A8A");
       p.stroke([[hx - 8 * u, hy - 10 * u], [hx + 8 * u, hy - 10 * u]], 2 * u, "#8A8A8A");
       p.stroke([[hx - 8 * u, hy], [hx + 2 * u, hy]], 2 * u, "#8A8A8A");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (hold) {
+      // a map held in the reaching hand, gripped at its left edge and held
+      // out to the right. The "hold" mechanism only moves the arm to the
+      // target, it never draws the object, so the map is drawn here.
+      // FIX ROUND 2: Cornelius held nothing in the batch 2 still and
+      // Raffles pointed at empty air. A prop branch always wins over hold
+      // (this branch is last), so a character with a real prop is unaffected.
+      p.poly([[hx - 30 * u, hy - 55 * u], [hx + 130 * u, hy - 55 * u], [hx + 130 * u, hy + 55 * u], [hx - 30 * u, hy + 55 * u]], "#F5EED8", 2.2 * u);
+      p.stroke([[hx - 15 * u, hy - 35 * u], [hx + 25 * u, hy - 22 * u], [hx + 65 * u, hy - 32 * u], [hx + 110 * u, hy - 15 * u]], 2 * u, "#3A5A6A");
+      p.stroke([[hx - 10 * u, hy + 12 * u], [hx + 35 * u, hy + 28 * u], [hx + 80 * u, hy + 10 * u], [hx + 115 * u, hy + 25 * u]], 2 * u, "#3A5A6A");
+      p.stroke([[hx - 5 * u, hy - 25 * u], [hx + 35 * u, hy], [hx + 75 * u, hy - 12 * u], [hx + 105 * u, hy + 18 * u]], 2.4 * u, "#A83A2A");
+      p.stroke([[hx + 97 * u, hy + 10 * u], [hx + 113 * u, hy + 26 * u]], 2.4 * u, "#A83A2A");
+      p.stroke([[hx + 97 * u, hy + 26 * u], [hx + 113 * u, hy + 10 * u]], 2.4 * u, "#A83A2A");
       p.dot(hx, hy, 5.5 * u);
     }
   }

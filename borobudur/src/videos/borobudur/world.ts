@@ -21,7 +21,7 @@ import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
-import { FPS, SHOTS, camAt, SEED, treeFall19, vineGrow, marchX9 } from "./story";
+import { FPS, SHOTS, camAt, SEED, treeFall19, smooth, clamp01, marchX9 } from "./story";
 
 const quadUp = (x0: number, x1: number, z0: number, z1: number, u: number, v: number, dy = 0) => {
   const y = dy, g = new THREE.BufferGeometry();
@@ -142,16 +142,18 @@ export class World {
   //   plaque (shots 22-27), forest-edge trees + bushes (shot 2 only),
   //   procession banner (shot 9 only) ----
   private blocks: THREE.Group;
-  private vines: THREE.Group; private vineList: THREE.Mesh[] = [];
+  private vines: THREE.Group; private vineList: { mesh: THREE.Mesh; t: number; delay: number }[] = [];
   private fellTrees: THREE.Group[] = [];
   private scaffold: THREE.Group; private plaque: THREE.Group;
   private forestEdge: THREE.Group; private banner: THREE.Group;
+  private templeStoneM: THREE.MeshLambertMaterial;
   // ---- Merapi + smoke, mist planes, ash particles ----
   private smoke: THREE.Mesh[] = [];
   private mistPlanes: THREE.Mesh[] = [];
   private mistBase: { x: number; y: number; z: number; ph: number }[] = [];
   private ash: THREE.InstancedMesh;
   private ashBase: { x: number; y: number; z: number; ph: number }[] = [];
+  private ashBaseMerapi: { x: number; y: number; z: number; ph: number }[] = [];
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
   private q = new THREE.Quaternion(); private sc = new THREE.Vector3();
@@ -204,6 +206,7 @@ export class World {
       mist: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.mist.cloud)),
       dusk: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dusk.cloud)),
       dust: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dust.cloud)),
+      ash: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.ash.cloud)),
     };
     for (let i = 0; i < 24; i++) {
       const ring = i % 2, a = (i / 24) * Math.PI * 2 + 0.3 + ring * 0.13, d = ring === 0 ? 350 + (i % 4) * 25 : 500 + (i % 4) * 40;
@@ -244,6 +247,7 @@ export class World {
     // 24/21/18/15/12/9 m, 1.4 m each (total 8.4 m). Circular terraces radii
     // 4.4/3.6/2.8 m, 1.1 m each (total 3.3 m). Great stupa on top (~15 m total).
     const stoneM = lam("templeStone", () => ({ map: stoneHD(), color: "#8A8078" }));
+    this.templeStoneM = stoneM; // FIX ROUND 2: S12 greys the stone (ash dusting)
     const reliefM = lam("reliefStone", () => ({ map: stoneHD("stoneDarkBor"), color: "#4A4038" }));
     const panelM = lam("reliefPanel", () => ({ map: stoneHD("stoneDarkBor"), color: "#7A6A58" }));
     const tb = new Batch();
@@ -334,15 +338,22 @@ export class World {
       R.add(mp); this.mistPlanes.push(mp); this.mistBase.push({ x: mx, y: my, z: mz, ph: i * 1.7 });
     }
 
-    // ---- ash particles: 60 tiny grey boxes falling over the temple, visible
-    // only in shots 2, 11-12 (update animates them). ----
-    const ashGeo = new THREE.BoxGeometry(0.07, 0.07, 0.07);
-    const ashM = new THREE.MeshLambertMaterial({ color: "#9A948A" });
-    const N_A = 60;
+    // ---- ash particles: 160 larger, brighter grey boxes falling, visible
+    // only in shots 2, 11-12 (update animates them). Two volumes: the temple
+    // volume (shots 2/12) and the Merapi-front volume (shot 11, where the
+    // temple volume is behind the west camera).
+    // FIX ROUND 2: the old 60 boxes were 0.07 m (about 5 px at 15 m, low
+    // contrast against the cream wall) and drifted +t*0.3 east, so by f1133
+    // they had drifted +11.3 m out of frame. New: 0.28 m, brighter #CFC9BC,
+    // 160 particles, oscillation instead of drift, shot-dependent volume.
+    const ashGeo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
+    const ashM = new THREE.MeshLambertMaterial({ color: "#CFC9BC" });
+    const N_A = 160;
     this.ash = new THREE.InstancedMesh(ashGeo, ashM, N_A);
     const ar = rng(SEED + 77);
     for (let i = 0; i < N_A; i++) {
-      this.ashBase.push({ x: -10 + ar() * 20, y: 2 + ar() * 8, z: -12 + ar() * 22, ph: ar() * 6.28 });
+      this.ashBase.push({ x: -14 + ar() * 28, y: 2 + ar() * 8, z: -6 + ar() * 20, ph: ar() * 6.28 });
+      this.ashBaseMerapi.push({ x: -60 + ar() * 30, y: 2 + ar() * 8, z: -100 + ar() * 60, ph: ar() * 6.28 });
     }
     this.ash.frustumCulled = false; this.ash.layers.set(NOINK); R.add(this.ash);
 
@@ -366,26 +377,83 @@ export class World {
       blocks.visible = false;
       R.add(blocks); this.blocks = blocks;
     }
-    // ---- vines (shots 14-16 only): thin green cylinders hanging from the
-    // terrace edges, growing via vineGrow(f) in update(). ----
+    // ---- vines (shots 14-16 only): CASCADING vines with leaf clusters,
+    // following the stepped south face (vertical stem down each terrace face
+    // + short horizontal connector across each tread). Growth is PER VINE
+    // (delay by anchor terrace, 40 f to grow), controlled per part by a
+    // visibility threshold in update(), NOT by scaling the group.
+    // FIX ROUND 2: the old vines were bare 0.06 m cylinders with ONE shared
+    // vineGrow(f) (0.12 at f1322, so S14 showed 0.2 m stubs), no leaves, and
+    // upper-terrace vines hung at z = face + 0.15, which is BEHIND the face
+    // of the terrace below (faces step back 1.5 m per terrace), so their
+    // lower half was buried inside the terrace below. The projection assumed
+    // full length, so its "hanging to y ~95%" was false.
     {
       const vines = new THREE.Group();
       const vineM = lam("vineGreen", () => ({ color: "#3A6A2A", emissive: "#142A10" }));
-      const vineSpots: [number, number, number, number][] = [
-        // x, yTop (terrace top), z (that terrace's south face + 0.15), length
-        // terrace 1 (24 m): face z 8; terrace 2 (21 m): face z 6.5;
-        // terrace 3 (18 m): face z 5; terrace 4 (15 m): face z 3.5.
-        [-2, 1.4, 8.15, 1.2], [0.2, 1.4, 8.15, 1.5], [0.5, 1.4, 8.15, 1.8], [2.5, 1.4, 8.15, 1.0],
-        [-1, 2.8, 6.65, 2.2], [1.8, 2.8, 6.65, 1.6],
-        [-3, 4.2, 5.15, 2.6], [3, 4.2, 5.15, 2.0], [0, 5.6, 3.65, 2.4],
+      const leafM = lam("vineLeaf", () => ({ color: "#5A8A3A", emissive: "#1E3A12" }));
+      const stemGeo = new THREE.CylinderGeometry(0.07, 0.05, 1, 6);
+      const leafGeo = new THREE.SphereGeometry(0.18, 8, 6);
+      leafGeo.scale(1, 0.55, 1);
+      // terrace table: [top y, south face z] for terraces 1-4.
+      const TERR: [number, number][] = [[1.4, 8], [2.8, 6.5], [4.2, 5], [5.6, 3.5]];
+      // [anchor x, anchor terrace (1-4), delay in frames after f1289]
+      const vineDefs: [number, number, number][] = [
+        // terrace 1 (delay 0): the S14 subjects are 0.2 / 0.5
+        [-5, 1, 0], [-3, 1, 0], [-1.2, 1, 0], [0.2, 1, 0], [0.5, 1, 0], [1.5, 1, 0], [2.8, 1, 0], [4.5, 1, 0],
+        // terrace 2 (delay 30)
+        [-4.5, 2, 30], [-2.8, 2, 30], [-1, 2, 30], [1.2, 2, 30], [2.6, 2, 30], [4, 2, 30],
+        // terrace 3 (delay 60)
+        [-5, 3, 60], [-3.2, 3, 60], [-0.6, 3, 60], [1.8, 3, 60], [3, 3, 60], [4.8, 3, 60],
+        // terrace 4 (delay 90)
+        [-3.5, 4, 90], [-2, 4, 90], [0, 4, 90], [2.2, 4, 90], [3.8, 4, 90],
       ];
-      for (const [vx, vy, vz, vl] of vineSpots) {
-        const v = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, vl, 6), vineM);
-        // origin at the top: geometry translated so scale.y grows it downward
-        v.geometry = v.geometry.clone();
-        v.geometry.translate(0, -vl / 2, 0);
-        v.position.set(vx, vy, vz);
-        vines.add(v); this.vineList.push(v);
+      const vr = rng(SEED + 99);
+      for (const [vx, ti, delay] of vineDefs) {
+        const [topY, faceZ] = TERR[ti - 1];
+        // waypoints: down the anchor face, across each tread, down the next
+        // face, ... to the ground at terrace 1's face (z 8.15).
+        type WP = [number, number, number];
+        const wps: WP[] = [[vx, topY, faceZ + 0.15]];
+        for (let k = ti; k >= 1; k--) {
+          const [ty, fz] = TERR[k - 1];
+          wps.push([vx, ty - 1.4, fz + 0.15]);
+          if (k > 1) wps.push([vx, ty - 1.4, TERR[k - 2][1] + 0.15]);
+        }
+        // total path length, then each segment + leaf gets a t (0 = anchor, 1 = ground)
+        let total = 0;
+        for (let i = 1; i < wps.length; i++) total += Math.abs(wps[i][1] - wps[i - 1][1]) + Math.abs(wps[i][2] - wps[i - 1][2]);
+        let walked = 0;
+        for (let i = 1; i < wps.length; i++) {
+          const [x0, y0, z0] = wps[i - 1], [x1, y1, z1] = wps[i];
+          const len = Math.abs(y1 - y0) + Math.abs(z1 - z0);
+          const mid: WP = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+          const horiz = Math.abs(z1 - z0) > 0;
+          const stem = new THREE.Mesh(stemGeo, vineM);
+          stem.scale.set(1, len, 1);
+          if (horiz) stem.rotation.x = Math.PI / 2;
+          stem.position.set(mid[0], mid[1], mid[2]);
+          stem.castShadow = false;
+          vines.add(stem);
+          this.vineList.push({ mesh: stem, t: (walked + len / 2) / total, delay });
+          // leaves: 2 on each vertical segment (alternating sides), 1 on each connector
+          const nLeaf = horiz ? 1 : 2;
+          for (let j = 0; j < nLeaf; j++) {
+            const leaf = new THREE.Mesh(leafGeo, leafM);
+            const frac = horiz ? 0.5 : 0.25 + j * 0.5;
+            const lx = x0 + (x1 - x0) * frac + (j % 2 === 0 ? 0.15 : -0.15);
+            const ly = y0 + (y1 - y0) * frac;
+            const lz = z0 + (z1 - z0) * frac + 0.12;
+            leaf.position.set(lx, ly, lz);
+            leaf.rotation.set((vr() - 0.5) * 0.6, vr() * Math.PI, (vr() - 0.5) * 0.6);
+            const ls = 0.8 + vr() * 0.5;
+            leaf.scale.set(ls, ls, ls);
+            leaf.castShadow = false;
+            vines.add(leaf);
+            this.vineList.push({ mesh: leaf, t: (walked + len * frac) / total, delay });
+          }
+          walked += len;
+        }
       }
       vines.visible = false;
       R.add(vines); this.vines = vines;
@@ -727,14 +795,37 @@ export class World {
       this.tufts.setMatrixAt(i, this.m4);
     }
     this.tufts.instanceMatrix.needsUpdate = true;
-    // ---- mist planes drift +x, visible only in mist-phase shots ----
+    // ---- mist planes, visible only in mist-phase shots ----
+    // FIX ROUND 2: the old planes drifted +x (x = base + t*0.8), so by S16
+    // (t ~49) they had drifted ~39 m east out of frame, and two base spots
+    // sat INSIDE the solid temple and were hidden. For shots 14-16 the
+    // planes use open-air spots SOUTH of the temple (z 9-13, in front of
+    // terrace 1's face at z 8) + oscillation (never drift). Per shot: S14
+    // keeps the mist HIGH (a band above the close-up frame, clear of the
+    // vines at y 0-1.4); S15 drapes it over the terraces (x1.5 opacity);
+    // S16 covers everything (x2.2). Shots 1/2/27 keep the exact old formula
+    // (pixel-identical).
     const mistOn = phase === "mist";
+    const mistSwallow = id === 14 || id === 15 || id === 16;
+    const mistSpots: [number, number, number][] = id === 14
+      ? [[0, 5.5, 10], [-7, 6.0, 12], [7, 5.0, 9], [-3, 6.5, 11], [3, 5.5, 13]]
+      : id === 15
+        ? [[0, 2.5, 10], [-7, 3.5, 12], [7, 2.0, 9], [-3, 4.5, 11], [3, 3.5, 13]]
+        : [[0, 1.5, 13], [-7, 2.5, 11], [7, 2.0, 12], [-3, 4.5, 10], [3, 5.5, 9]];
+    const mistBoost = id === 16 ? 2.2 : id === 15 ? 1.5 : 1.0;
     for (let i = 0; i < this.mistPlanes.length; i++) {
       const mp = this.mistPlanes[i], base = this.mistBase[i];
       mp.visible = mistOn;
-      const x = base.x + t * 0.8 + Math.sin(t * 0.3 + base.ph) * 2;
-      mp.position.set(x, base.y + Math.sin(t * 0.4 + base.ph) * 0.3, base.z);
-      (mp.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.04 * Math.sin(t * 0.5 + base.ph);
+      if (mistSwallow) {
+        const [sx, sy, sz] = mistSpots[i % mistSpots.length];
+        const x = sx + Math.sin(t * 0.15 + base.ph) * 6;
+        mp.position.set(x, sy + Math.sin(t * 0.4 + base.ph) * 0.3, sz);
+        (mp.material as THREE.MeshBasicMaterial).opacity = (0.12 + 0.04 * Math.sin(t * 0.5 + base.ph)) * mistBoost;
+      } else {
+        const x = base.x + t * 0.8 + Math.sin(t * 0.3 + base.ph) * 2;
+        mp.position.set(x, base.y + Math.sin(t * 0.4 + base.ph) * 0.3, base.z);
+        (mp.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.04 * Math.sin(t * 0.5 + base.ph);
+      }
     }
     // ---- Merapi smoke drifts +x and pulses; stronger in shots 11-12 ----
     for (let i = 0; i < this.smoke.length; i++) {
@@ -745,18 +836,27 @@ export class World {
       (sm.material as THREE.MeshBasicMaterial).opacity = (0.35 + 0.15 * Math.sin(t * 0.7 + i)) * strong;
     }
     // ---- ash falls in shots 2, 11-12 only (FIX ROUND 1: ash also in S2) ----
+    // FIX ROUND 2: shot-dependent volume (Merapi-front for S11, temple for
+    // S2/S12), oscillation instead of cumulative drift, bigger scale in S11
+    // (the flakes are ~150 m away there, so they need to be ~1 m to read).
     this.ash.visible = id === 2 || id === 11 || id === 12;
     if (this.ash.visible) {
-      for (let i = 0; i < this.ashBase.length; i++) {
-        const a = this.ashBase[i];
-        const y = 10 - ((t * 0.6 + a.ph) % 10);
-        const x = a.x + t * 0.3 + Math.sin(t * 0.8 + a.ph) * 0.5;
+      const bases = id === 11 ? this.ashBaseMerapi : this.ashBase;
+      const fallH = id === 11 ? 25 : 12;
+      const ashScale = id === 11 ? 3.5 : 1;
+      for (let i = 0; i < bases.length; i++) {
+        const a = bases[i];
+        const y = fallH - ((t * 0.6 + a.ph) % fallH);
+        const x = a.x + Math.sin(t * 0.5 + a.ph) * 1.5;
         this.q.identity();
-        this.m4.compose(this.v.set(x, Math.max(0.1, y), a.z), this.q, this.sc.set(1, 1, 1));
+        this.m4.compose(this.v.set(x, Math.max(0.1, y), a.z), this.q, this.sc.set(ashScale, ashScale, ashScale));
         this.ash.setMatrixAt(i, this.m4);
       }
       this.ash.instanceMatrix.needsUpdate = true;
     }
+    // FIX ROUND 2: S12 greys the temple stone (ash dusting on the terraces),
+    // so the mood reads clearly different from the clean S3 reveal.
+    this.templeStoneM.color.set(id === 12 ? "#7A756E" : "#8A8078");
     // ---- shot-only props ----
     // FIX ROUND 1: the Buddha row hides in the relief/vine close-ups (S4/S6/
     // S14/S15), where the bigger statues would loom behind the carvers or
@@ -773,8 +873,15 @@ export class World {
     this.blocks.visible = id === 4 || id === 5;
     this.vines.visible = id === 14 || id === 15 || id === 16;
     if (this.vines.visible) {
-      const g = vineGrow(f);
-      for (const v of this.vineList) v.scale.set(1, Math.max(0.02, g), 1);
+      // per-vine growth: each vine grows over 40 f after its delay, and each
+      // part appears when the growth reaches its path position t (0 = anchor,
+      // 1 = ground). At the S14 still (f1322) terrace-1 vines are ~92% grown
+      // (hanging to y ~95%); at S15 terrace 1-3 are full and terrace 4 is
+      // half; at S16 all are full.
+      for (const p of this.vineList) {
+        const g = smooth(clamp01((f - 1289 - p.delay) / 40));
+        p.mesh.visible = g >= p.t;
+      }
     }
     for (let i = 0; i < this.fellTrees.length; i++) {
       const ft = this.fellTrees[i];

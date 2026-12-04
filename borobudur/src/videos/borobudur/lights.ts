@@ -8,7 +8,7 @@
 // camera's forward axis (0 = sun straight ahead = backlight, +90 = screen right,
 // 180 = behind camera), el = elevation. lit/shade/lift are LINEAR RGB multipliers
 // for shade.ts (may exceed 1).
-export type Phase = "day" | "mist" | "dusk" | "dust";
+export type Phase = "day" | "mist" | "dusk" | "dust" | "ash";
 type C3 = [number, number, number];
 export type LightPreset = {
   az: number; el: number;
@@ -56,6 +56,18 @@ export const LIGHTS: Record<Phase, LightPreset> = {
     sunCol: "#ffd890", sunI: 2.4, sky: "#c8b898", ground: "#7a6a4a", hemiI: 0.5,
     bias: -0.0003, normalBias: 0.02,
   },
+  // FIX ROUND 2: "ash" for shot 12 only. Volcanic-ash sky: grey-warm sky
+  // (not S3 blue), short fog so the horizon hazes out, dim grey sun, cold
+  // grey character tint. The S12 mood must read clearly different from S3.
+  ash: {
+    az: 60, el: 50,
+    lit: [1.5, 1.45, 1.35], shade: [0.42, 0.42, 0.42], lift: [0.14, 0.14, 0.13], lambert: 0.35, sideK: 0.84, term: 0.2,
+    charTint: [0.95, 0.95, 0.94], charShade: 0.88, charGrad: 0.06, bodyGrad: 0.18, sideTint: [0.9, 0.9, 0.9],
+    blob: [0.5, 0.5, 0.5], actorShadow: true,
+    top: "#8a8278", hor: "#b8b0a0", skyCurve: [0.0, 0.5, 0.6], fog: "#a8a098", fogNear: 25, fogFar: 220, sunDisc: "#d8d0c0",
+    sunCol: "#c8c0b0", sunI: 2.0, sky: "#a8a098", ground: "#5a5248", hemiI: 0.5,
+    bias: -0.0003, normalBias: 0.02,
+  },
 };
 
 /** world-only look per phase (sky stops by elevation in degrees, water colours, cloud palette).
@@ -97,5 +109,12 @@ export const LOOK: Record<Phase, WorldLook> = {
     cloud: { lit: "#f0e8d0", mid: "#c8b898", shade: "#8a7a5a" },
     bounce: [0.06, 0.04, 0.02],
     sat: 1.0,
+  },
+  ash: {
+    sky: { c: ["#b8b0a0", "#a8a098", "#989088", "#787068", "#585048"], e: [0, 3, 8, 16, 40] },
+    water: { near: "#6a6258", mid: "#524a42", far: "#423a34", crest: "#b8b0a0", trough: "#322a24", glint: "#e8e0d0", shade: [0.5, 0.5, 0.48] },
+    cloud: { lit: "#d8d0c0", mid: "#a8a098", shade: "#6a625a" },
+    bounce: [0.05, 0.05, 0.05],
+    sat: 0.9,
   },
 };

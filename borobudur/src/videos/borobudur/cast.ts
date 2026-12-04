@@ -174,7 +174,7 @@ const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: {
 };
 
 const CONTACT: Record<Phase, [number, number, number]> = {
-  day: [0.25, 0.23, 0.2], mist: [0.2, 0.22, 0.22], dusk: [0.22, 0.2, 0.3], dust: [0.26, 0.22, 0.17],
+  day: [0.25, 0.23, 0.2], mist: [0.2, 0.22, 0.22], dusk: [0.22, 0.2, 0.3], dust: [0.26, 0.22, 0.17], ash: [0.22, 0.22, 0.22],
 };
 const TAIL: [number, number, number] = [0.42, 0.44, 0.62];
 const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
@@ -353,9 +353,9 @@ const raffles18 = (cam: CamInfo, f: number, out: Stage) => {
   out.places.push(person(cam, CORNELIS_WHO, 2.0, 0, 12, { side: false, mirror: false },
     { mode: "stand", expr: "neutral", blink: lidAt(t, 12), facing: 0, tilt: 8, headTilt: 6, hold: { side: 1, at: [420, 650] } }, { mode: "stand" }));
   blob(out, 2.0, 0, 12);
-  out.places.push(person(cam, pekerja(31), 2.7, 0, 12.5, { side: false, mirror: false },
+  out.places.push(person(cam, pekerja(31), 2.6, 0, 12.5, { side: false, mirror: false },
     { mode: "stand", expr: "neutral", blink: lidAt(t, 31), facing: 0, tilt: 6, wave: 0.4 }, { mode: "stand" }));
-  blob(out, 2.7, 0, 12.5);
+  blob(out, 2.6, 0, 12.5);
 };
 
 /** shot 19: the felling (VO14: "Dua ratus pekerja menebang pohon 45 hari").

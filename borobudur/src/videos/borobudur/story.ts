@@ -86,7 +86,7 @@ export const VO: VoSeg[] = [
   { id: "SEG18", a: 77.28, b: 82.12, text: "Candi yang hilang 800 tahun, sekarang berdiri lagi. Kamu sudah pernah ke sana?" },
 ];
 
-export type Phase = "day" | "mist" | "dusk" | "dust";
+export type Phase = "day" | "mist" | "dusk" | "dust" | "ash";
 export type ShotDef = {
   id: number; a: number; b: number; light: Phase; vo: string; beat: string;
   chars: string; moves: string[]; text?: string;
@@ -121,7 +121,7 @@ export const SHOTS: ShotDef[] = [
   // ---- SCENE 7 the ash (SEG09: 34.72-38.88 s, f1029-1174) ----
   { id: 11, a: 1029, b: 1092, light: "day", vo: "SEG09", beat: "Merapi smoking in the distance, ash falling; VO: Abu Merapi jatuh berkali-kali",
     chars: "none", moves: ["camera push-in", "smoke drifts", "ash falls", "clouds"], text: "ABU MERAPI JATUH" },
-  { id: 12, a: 1092, b: 1174, light: "day", vo: "SEG09", beat: "Ash settling on the temple, but not burying it; VO: tapi tidak ada letusan yang menguburnya sekaligus",
+  { id: 12, a: 1092, b: 1174, light: "ash", vo: "SEG09", beat: "Ash settling on the temple, but not burying it; VO: tapi tidak ada letusan yang menguburnya sekaligus",
     chars: "none", moves: ["camera push-in", "ash settles", "birds", "light holds"], text: "TIDAK MENGUBURNYA SEKALIGUS" },
   // ---- SCENE 8 the debate (SEG10: 39.38-42.58 s, f1174-1289) ----
   { id: 13, a: 1174, b: 1289, light: "day", vo: "SEG10", beat: "Two historians debate with scrolls in the clearing, the temple behind them; VO: Sejarawan sampai hari ini masih memperdebatkan alasan pastinya",
@@ -267,11 +267,20 @@ const marchB = (f: number, f0: number) => dolly([marchX9(f), 1.95, 17.5], [march
 // minister toward Sindok instead would overlap their bodies (only 2.5% gap).
 const sindokA = (f: number, f0: number) => dolly([marchX9(f) - 0.15, 1.8, 14], [marchX9(f) - 0.15, 1.4, 10], pushK(f, f0, 0.002), { fov: 54 });
 const sindokB = (f: number, f0: number) => dolly([marchX9(f) - 0.15, 1.85, 13.8], [marchX9(f) - 0.15, 1.4, 10], pushK(f, f0, 0.002), { fov: 52 });
-// shot 11: Merapi in the distance. Camera looks north-west at the cone
-// (-70, 0, -130). The temple is OUT of frame by design (the cone fills the
-// frame, peak ~31% / base ~64%); the shot is pure Merapi + smoke + ash.
-const merapiA = (f: number, f0: number) => dolly([0, 2.5, 12], [-40, 18, -100], pushK(f, f0, 0.001), { fov: 58 });
-const merapiB = (f: number, f0: number) => dolly([0, 2.45, 11.5], [-40, 18, -100], pushK(f, f0, 0.001), { fov: 56 });
+// shot 11: Merapi in the distance. Camera sits WEST of the temple and looks
+// north-west at the cone (-70, 0, -130). The temple is OUT of frame by design
+// (the cone fills the frame, peak ~31% / base ~66%); the shot is pure Merapi
+// + smoke + ash + distant forest.
+// FIX ROUND 2: the old camera sat SOUTH of the temple (0, 2.5, 12) looking
+// north-west THROUGH it; the dolly only slides ~2% toward the look point, so
+// at f1061 the camera was 1.3 m from terrace 3's south face and the sightline
+// to the Merapi apex pierced terrace 3. The point projection never tested
+// occlusion, so its "peak 30.8% / base 64.1%" was false. The new west camera
+// is verified by ray-vs-temple-AABB across the whole shot (f1029-1092):
+// apex (30.8%, 43.0%), base y 66.3%, 0 temple corners in frame, smoke in
+// frame, distant tree line at the horizon. Nearest bush 14.5 m from the path.
+const merapiA = (f: number, f0: number) => dolly([-16, 2.5, 6], [-55.3, 25.0, -139.0], pushK(f, f0, 0.001), { fov: 58 });
+const merapiB = (f: number, f0: number) => dolly([-18, 2.5, 4], [-55.3, 25.0, -139.0], pushK(f, f0, 0.001), { fov: 56 });
 // shot 12: ash settling on the temple. Same temple wide (the old close camera
 // at z 10 sat inside the temple wall and cut the stupa top).
 const ashA = (f: number, f0: number) => dolly([0, 3.0, 16], [0, 6.5, -4], pushK(f, f0, 0.001), { fov: 58 });
