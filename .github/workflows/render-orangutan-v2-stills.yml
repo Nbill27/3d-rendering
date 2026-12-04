@@ -1,0 +1,146 @@
+# Render Orangutan v2 stills: 9 frames for QA (target 8, minimum 7.5).
+# FIX ROUND v2 (2026-12-04, diagnosis DIAGNOSIS_ORANGUTAN.md, 12 cacat).
+# Hanya beat yang diubah yang di-still: S1 hook (2.0), S2 peta (12.0),
+# S2 chip spesies (15.5), S3 90% + judul putih (22.0), S3 kanopi band
+# (28.0), S4 TAPI (35.8), S4 stempel TERLAMA (43.5), S4 lost1 (46.0),
+# S5 beat 1 (54.0). Stills lokal sudah lolos (SCORES.md di
+# PROJECT_ORANGUTAN/hyperframes/stills/v2/, rata-rata 8,11, semua >= 7,5);
+# stills GitHub ini adalah verifikasi independen di runner (target sama).
+#
+# CATATAN ARTEFAK SEEK (penting untuk QA): di still snapshot, hanya band S3
+# yang PALING BARU mulai fade-in yang terlihat (28.0 hanya DAPUR). Ini BUKAN
+# cacat komposisi: di render nyata (playback real-time) ketiga band
+# terakumulasi, terbukti di render v1 (frame 28,5 dtk: panah + bola oranye
+# bersamaan). Timing band v2 TIDAK diubah dari v1. Saat QA: nilai UKURAN
+# ikon (harus 110px, bukan 900px) + keterbacaan kata + judul tidak tertutup,
+# JANGAN nilai akumulasi band dari still.
+#
+# Pola mengikuti workflow stills Badak Jawa (render-badak-jawa-stills.yml)
+# dan workflow render Orangutan v1 (render-orangutan.yml, branch ini):
+# - checkout branch, Node 22, ffmpeg, chrome-headless-shell via
+#   @puppeteer/browsers + HYPERFRAMES_BROWSER_PATH
+# - TIDAK ADA job `check`: `hyperframes check` selalu stall di ReadPixels
+#   pada software WebGL (pelajaran TechOver Toba v3); check lokal v2 sudah
+#   PASSED (0 error, 6 warning pre-existing/artefak seek)
+# - Font Poppins (Bold/ExtraBold) + Inter diinstal di runner (komposisi
+#   memakai Poppins/Inter tanpa link Google Fonts)
+# - Footage danum (56,9 MB) di-push sebagai 3 part <25 MB, digabung kembali
+#   + verifikasi sha256 sebelum snapshot (pola v1)
+# - Audio final_mix.wav v1 (13,1 MB) SUDAH ada di branch; snapshot adalah
+#   visual-only dan tidak memverifikasi sha mix (mix v3 baru dipakai di
+#   render penuh, setelah stills lolos). Jangan push mix v3 di tahap ini.
+# - Tiap job snapshot SATU frame dan upload sebagai artifact
+#   (orangutan-v2-still-shot-XX). Tidak ada job assemble.
+# - HyperFrames 0.10.4 (versi yang sama dengan v1 dan QA lokal).
+#
+# Trigger: file workflow ini dibuat/diubah di branch hyperframes-orangutan,
+# atau manual Run workflow. Push file workflow ini TERAKHIR, setelah 5 file
+# scene v2 (scene1-5.html) sudah di branch, supaya run memakai kode v2.
+# NOTE: tombol manual Run workflow TIDAK muncul untuk workflow yang tidak
+# ada di default branch (pelajaran Majapahit); re-run butuh edit komentar
+# pada file ini lalu push ke branch hyperframes-orangutan.
+# Repo public, Actions minutes gratis. 9 job < 20 concurrent-job limit.
+name: Render Orangutan v2 Stills (9 frames)
+
+on:
+  push:
+    branches:
+      - hyperframes-orangutan
+    paths:
+      - ".github/workflows/render-orangutan-v2-stills.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (${{ matrix.label }}, ${{ matrix.t }}s)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - t: 2.0
+            shot: "01"
+            label: "hook-97pct"
+          - t: 12.0
+            shot: "02"
+            label: "map"
+          - t: 15.5
+            shot: "03"
+            label: "species-chips"
+          - t: 22.0
+            shot: "04"
+            label: "90pct-label-white"
+          - t: 28.0
+            shot: "05"
+            label: "canopy-bands"
+          - t: 35.8
+            shot: "06"
+            label: "tapi-card"
+          - t: 43.5
+            shot: "07"
+            label: "stamp-terlama"
+          - t: 46.0
+            shot: "08"
+            label: "lost1-fits"
+          - t: 54.0
+            shot: "09"
+            label: "beat1-s5"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: hyperframes-orangutan
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
+
+      - name: Install fonts (Poppins Bold/ExtraBold + Inter)
+        run: |
+          mkdir -p ~/.fonts
+          cd ~/.fonts
+          curl -fL -o Poppins-Bold.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf
+          curl -fL -o Poppins-ExtraBold.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-ExtraBold.ttf
+          curl -fL -o "Inter[opsz,wght].ttf" "https://github.com/google/fonts/raw/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf"
+          fc-cache -f
+          fc-list | grep -i poppins
+          fc-list | grep -i inter
+          fc-match "Poppins:weight=800"
+          fc-match "Inter:weight=700"
+
+      - name: Reassemble danum footage + verify sha256
+        working-directory: orangutan/hyperframes
+        run: |
+          cat assets/footage/orangutan_wild_borneo_danum.mp4.part* > assets/footage/orangutan_wild_borneo_danum.mp4
+          echo "1be80f7fcda4c84da3a96278b90e346a1222b974aede867521b137b9dda23fd3  assets/footage/orangutan_wild_borneo_danum.mp4" | sha256sum -c -
+          ffprobe -hide_banner assets/footage/orangutan_wild_borneo_danum.mp4
+
+      - name: Snapshot still
+        working-directory: orangutan/hyperframes
+        run: |
+          mkdir -p stills
+          npx --yes hyperframes@0.10.4 snapshot --at ${{ matrix.t }} --no-end -o stills/v2-shot-${{ matrix.shot }}
+          ls -lh stills/v2-shot-${{ matrix.shot }}/
+
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: orangutan-v2-still-shot-${{ matrix.shot }}
+          path: orangutan/hyperframes/stills/v2-shot-${{ matrix.shot }}/
+          retention-days: 30
