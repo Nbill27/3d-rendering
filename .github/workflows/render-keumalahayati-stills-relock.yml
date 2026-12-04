@@ -1,0 +1,139 @@
+# Render KeumalahayatiShort stills: RELOCK (all 19 shots, new mid-shot frames) - 19 parallel jobs.
+# Trigger: pushing this file to branch remotion-keumalahayati. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (keumalahayati-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 19 jobs < 20 concurrent-job limit. No audio in this workflow (stills only).
+# Fonts travel as base64 text (keumalahayati/public/fonts/*.ttf.b64) because
+# the push path is text-only; decoded to the .ttf files fonts.css expects,
+# before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-keumalahayati.
+# FRAME TABLE LOCKED 2026-12-04 (2190 f / 73.00 s, VO terukur faster-whisper,
+# whisper_mix.json 71.73 s, kata terakhir berakhir 71.52): all frames below are
+# mid-shot stills from the LOCKED table in story.ts. The provisional-table
+# stills (batch 1/2/3, all passed, avg 7.87) NO LONGER APPLY: every mid-frame
+# shifted (+24 to +384 frames) and 17 of 19 old still frames fall OUTSIDE
+# their shot's new range (see FRAMES_RELOCK.md). This workflow re-renders all
+# 19 shots at their new mid-frames for a fresh QA round (bar 8, min 7.5).
+# NOTE: this file is render-keumalahayati-stills-relock.yml, a NEW filename, so
+# it does NOT overwrite render-keumalahayati-stills.yml (batch 1 / fix round 1),
+# render-keumalahayati-stills-batch2.yml (batch 2), render-keumalahayati-stills-batch3.yml
+# (batch 3), or any fix-round workflow. Push the relocked code files FIRST
+# (story.ts, cast.ts, Root.tsx, Keumalahayati.tsx, STORYBOARD.md,
+# SKILL_CHECKLIST.md), then this workflow file LAST: the run starts when it lands.
+name: Render Keumalahayati Stills Relock (19 frames)
+
+on:
+  push:
+    branches:
+      - remotion-keumalahayati
+    paths:
+      - ".github/workflows/render-keumalahayati-stills-relock.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # relock (shots 1-19, LOCKED mid-shot frames, 2190 f / 73.00 s)
+          - frame: 75
+            shot: "01"
+            batch: "relock"
+          - frame: 206
+            shot: "02"
+            batch: "relock"
+          - frame: 294
+            shot: "03"
+            batch: "relock"
+          - frame: 386
+            shot: "04"
+            batch: "relock"
+          - frame: 516
+            shot: "05"
+            batch: "relock"
+          - frame: 605
+            shot: "06"
+            batch: "relock"
+          - frame: 701
+            shot: "07"
+            batch: "relock"
+          - frame: 840
+            shot: "08"
+            batch: "relock"
+          - frame: 982
+            shot: "09"
+            batch: "relock"
+          - frame: 1129
+            shot: "10"
+            batch: "relock"
+          - frame: 1231
+            shot: "11"
+            batch: "relock"
+          - frame: 1346
+            shot: "12"
+            batch: "relock"
+          - frame: 1472
+            shot: "13"
+            batch: "relock"
+          - frame: 1532
+            shot: "14"
+            batch: "relock"
+          - frame: 1633
+            shot: "15"
+            batch: "relock"
+          - frame: 1766
+            shot: "16"
+            batch: "relock"
+          - frame: 1883
+            shot: "17"
+            batch: "relock"
+          - frame: 2028
+            shot: "18"
+            batch: "relock"
+          - frame: 2148
+            shot: "19"
+            batch: "relock"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-keumalahayati
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: keumalahayati
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (keumalahayati/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: keumalahayati
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: keumalahayati
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: keumalahayati
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts KeumalahayatiShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: keumalahayati-still-shot-${{ matrix.shot }}
+          path: keumalahayati/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
