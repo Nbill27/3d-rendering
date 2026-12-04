@@ -1,0 +1,123 @@
+# Render video "Menungso Ora Toto" (Tekomlaku) dengan vscode_lyric_studio
+# v1.4.0: 1080x1920 @ 120fps 3D Curved OLED VS Code kinetic coding typography.
+# Output: artifact jawa-vscode-120fps-master (31.5 detik, 1080x1920, 120 fps,
+# 3780 frame). TikTok HD 60fps TIDAK dibuat di sini - dibuat lokal setelah
+# artifact diunduh (scripts/tiktok_prep.mjs).
+#
+# Pola ini mengikuti workflow WIRO yang terbukti sukses
+# ("Render WIRO (VS Code Lyric Studio)", run 47143256226, sukses):
+# - checkout branch, Node, ffmpeg, chrome-headless-shell via
+#   @puppeteer/browsers
+# - render + verifikasi jumlah frame + upload artifact
+#
+# PERBEDAAN vs WIRO (baca baik-baik):
+# - Branch: vscode-jawa (WIRO: vscode-wiro)
+# - Port server QA: 4175 (WIRO: 4174) - server.mjs membaca PORT dari env,
+#   jadi workflow menjalankan PORT=4175 node server.mjs dan
+#   STUDIO_URL=http://127.0.0.1:4175/?capture=1
+# - Durasi: 31.5 detik = 3780 frame (WIRO: 34 detik = 4080 frame)
+# - Output: jawa_vscode_120fps_fhd.mp4, artifact jawa-vscode-120fps-master
+# - Lirik: 8 baris dinyanyikan (baris 2-9 dari lagu; baris 1 "Aku sing
+#   gemati, aku sing nresnani" TIDAK dinyanyikan di klip referensi -
+#   klip TikTok @lyaaszi adalah potongan DJ di tengah verse).
+#
+# Choreography SUDAH lolos QA (contact sheet rata-rata 8.4, min 7.5,
+# linter 0 error, disetujui user 2026-12-04 13:19 WIB) dan TIDAK diubah
+# untuk pindah ini - yang pindah hanya tempat rendernya.
+#
+# Trigger: file workflow ini dibuat/diubah di branch vscode-jawa,
+# atau manual Run workflow. Jalankan SATU video ini saja - aturan wowo:
+# render satu persatu, jangan paralel dengan video lain.
+# PELAJARAN Komodo: tombol workflow_dispatch TIDAK muncul untuk workflow
+# yang belum ada di default branch - run ini terpicu oleh push commit ke
+# file workflow ini. Kalau run perlu diulang, pakai commit kecil ke file
+# yang sama.
+#
+# RISIKO (jujur): single job, render_120fps.mjs TIDAK bisa resume - kalau
+# job mati di tengah (timeout 360 menit = batas maksimal GitHub), semua
+# progres hilang dan harus diulang dari frame 0. Per-frame cost di runner
+# sudah terukur dari WIRO: 0.3 render-fps (1632/4080 frame dalam 89 menit),
+# jadi 3780 frame diperkirakan ~3.5 jam - di dalam timeout 360 menit.
+# Kalau job ini timeout, fallback-nya adalah chunking (tambah dukungan
+# START/END frame ke render_120fps.mjs, lalu matrix job seperti Toba).
+name: Render JAWA (VS Code Lyric Studio)
+
+on:
+  push:
+    branches:
+      - vscode-jawa
+    paths:
+      - ".github/workflows/render-jawa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  render:
+    name: render 120fps master
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: vscode-jawa
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "CHROME=$CHS" >> "$GITHUB_ENV"
+
+      - name: Install project dependencies
+        working-directory: jawa-vscode
+        run: npm ci --no-audit --no-fund
+
+      - name: Start studio server and render 120fps master
+        working-directory: jawa-vscode
+        env:
+          STUDIO_URL: "http://127.0.0.1:4175/?capture=1"
+        run: |
+          PORT=4175 nohup node server.mjs > server.log 2>&1 &
+          echo "waiting for studio server on 4175..."
+          for i in $(seq 1 30); do
+            if curl -sf -o /dev/null http://127.0.0.1:4175/; then echo "server up after ${i}s"; break; fi
+            sleep 1
+          done
+          curl -sf -o /dev/null http://127.0.0.1:4175/ || { echo "server did not start"; cat server.log; exit 1; }
+          cat server.log
+          AUDIO_WAV="$PWD/assets/edit.wav" OUTPUT_MP4="$PWD/jawa_vscode_120fps_fhd.mp4" PLAYWRIGHT_PATH="$PWD/node_modules/playwright-core/index.mjs" node render_120fps.mjs
+          ls -lh jawa_vscode_120fps_fhd.mp4
+
+      - name: Verify master (1080x1920, 120/1, 3780 frames)
+        working-directory: jawa-vscode
+        run: |
+          ffprobe -hide_banner jawa_vscode_120fps_fhd.mp4
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of default=noprint_wrappers=1:nokey=1 jawa_vscode_120fps_fhd.mp4)
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of default=noprint_wrappers=1:nokey=1 jawa_vscode_120fps_fhd.mp4)
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=avg_frame_rate -of default=noprint_wrappers=1:nokey=1 jawa_vscode_120fps_fhd.mp4)
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 jawa_vscode_120fps_fhd.mp4)
+          echo "width=$WIDTH height=$HEIGHT fps=$FPS frames=$FRAMES (expect 1080 1920 120/1 3780)"
+          test "$WIDTH" = "1080"
+          test "$HEIGHT" = "1920"
+          test "$FPS" = "120/1"
+          test "$FRAMES" = "3780"
+
+      - name: Upload 120fps master
+        uses: actions/upload-artifact@v4
+        with:
+          name: jawa-vscode-120fps-master
+          path: jawa-vscode/jawa_vscode_120fps_fhd.mp4
+          retention-days: 30
