@@ -112,8 +112,18 @@ SCENES.push({
       }
       const h = flat(p[0], p[1], 0.04); h.f.add(g); scene.add(h.g);
     };
-    mkPin(PINS.india, 'INDIA', PINS.indiaTag, false);
-    mkPin(PINS.vietnam, 'VIETNAM', PINS.vietnamTag, true);   // Vietnam stays grey/drained (the drain finished at 22.52)
+    // Tag positions in story.js (PINS.tagIndia/tagVietnam) are ABSOLUTE board coords;
+    // mkPin takes a LOCAL offset inside the pin group (local +y = far = -z, same as the
+    // main composition's props.js: india [0, 0.41], vietnam [0.67, 0.46]).
+    // FIX (stills run #1, shot 09): the old calls used the keys indiaTag and vietnamTag,
+    // which do not exist in story.js, so tagLocal was undefined and tagLocal[0] threw
+    // "Cannot read properties of undefined (reading '0')" during scene build,
+    // rejecting buildReady["scene"]. A plain key rename to PINS.tagIndia would be
+    // WRONG: it would place the tag at local (-2.53, -12.55), i.e. absolute
+    // (-5.06, -24.69), off the board; the offset must be derived from the absolute data.
+    const tagOff = (pin, tag) => [tag[0] - pin[0], -(tag[1] - pin[1])];
+    mkPin(PINS.india, 'INDIA', tagOff(PINS.india, PINS.tagIndia), false);
+    mkPin(PINS.vietnam, 'VIETNAM', tagOff(PINS.vietnam, PINS.tagVietnam), true);   // Vietnam stays grey/drained (the drain finished at 22.52)
     mkPin(PINS.ujung, null, null, false);                    // no tag: the map's own "Ujung Kulon" inset labels it
 
     // ================================================================ the "2010" stamp + the 3 green hope dots
