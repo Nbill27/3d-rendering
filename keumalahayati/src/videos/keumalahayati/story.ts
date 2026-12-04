@@ -174,13 +174,18 @@ const harborB = (f: number, f0: number) => dolly([0, 2.7, 7.2], [0, 2.0, -28], p
 const beachCloseA = (f: number, f0: number) => dolly([1, 1.9, -2.5], [1.5, 1.4, -8], pushK(f, f0, 0.002), { fov: 50 });
 const beachCloseB = (f: number, f0: number) => dolly([1.1, 1.85, -3], [1.5, 1.4, -8], pushK(f, f0, 0.002), { fov: 48 });
 // shot 3: the Sultan on the throne at (0, 1.2, 13.8). Malahayati kneels in
-// supplication on the yard floor in FRONT of the dais (0, 0, 10.9), so the camera
-// is pulled back to z 7.5 and widened to fov 60: the kneeling figure (59% of frame
-// height, foreground) and the enthroned Sultan (33%, behind) both read, the
-// classic supplicant-before-the-throne composition. NOT the Ratu Shima low-hero
-// throneA/B (those framed only the throne itself).
-const sultanA = (f: number, f0: number) => dolly([0, 2.0, 7.5], [0, 2.6, 13.8], pushK(f, f0, 0.002), { fov: 60 });
-const sultanB = (f: number, f0: number) => dolly([0, 1.95, 8.0], [0, 2.6, 13.8], pushK(f, f0, 0.002), { fov: 58 });
+// supplication on the first step in FRONT of the dais (0, 0.3, 10.9), so the camera
+// is pulled back to z 5.0-5.8 and the look dropped to y 1.6: the kneeling figure
+// (head top 1.4 m, knees 0.3 m) reads whole in the lower frame and the enthroned
+// Sultan (head top 2.7 m) reads behind her, the classic supplicant-before-the-throne
+// composition. Fix round 1 (2026-12-04): the old camera (z 7.5-8.0, look y 2.6,
+// fov 60) put the kneeling figure below the frame bottom, only the top of her
+// jilbab showed (verified by projection: head top 91.6%, knees 133.8% out of
+// frame); the storyboard's "59%" was never reachable at that distance. New
+// framing verified by projection: Malahayati 55-74%, Sultan 36-56%, throne
+// finial and gold dome still read at the top, gate lintel stays out of frame.
+const sultanA = (f: number, f0: number) => dolly([0, 2.2, 5.0], [0, 1.6, 12.5], pushK(f, f0, 0.002), { fov: 60 });
+const sultanB = (f: number, f0: number) => dolly([0, 2.15, 5.5], [0, 1.6, 12.5], pushK(f, f0, 0.002), { fov: 58 });
 // shot 4: Malahayati at the water's edge at night (0, 0, -9), head bowed, the sea
 // behind her; the widows stand far behind her to the north. Camera north of her.
 const shoreNightA = (f: number, f0: number) => dolly([0, 1.9, -3.5], [0, 1.4, -9], pushK(f, f0, 0.002), { fov: 50 });
