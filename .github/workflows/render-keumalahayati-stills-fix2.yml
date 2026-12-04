@@ -1,0 +1,103 @@
+# Render KeumalahayatiShort stills: fix round 2 (shots 8, 9, 10, 11) + stem-check
+# re-renders (shots 1, 7, 12) - 7 parallel jobs.
+# Trigger: pushing this file to branch remotion-keumalahayati. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (keumalahayati-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 7 jobs < 20 concurrent-job limit. No audio in this project yet (VO not yet
+# received; the audio mix + karaoke ASS come after the stills pass), so no audio
+# decode step. Fonts travel as base64 text
+# (keumalahayati/public/fonts/*.ttf.b64) because the push path is text-only;
+# decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-keumalahayati.
+# FRAME TABLE PROVISIONAL 2026-12-04 (1800 f / 60.00 s, script estimate, VO not
+# yet received): all frames below are mid-shot stills from the PROVISIONAL table
+# in story.ts. When the VO arrives and the table is relocked, stills whose
+# frames shift are re-rendered from the NEW frames and re-QA'd separately.
+# FIX ROUND 2 (2026-12-04): shot 08 below bar (5,0, Davis torso only, no head /
+# table / journal), shots 09 (7,0) + 10 (6,5) blocked by the Aceh bow stem
+# filling 30-60% of the frame as a foreground box, shot 11 (7,0, head + raised
+# fist cropped). Shots 01, 07, 12 are verification re-renders only: the stem
+# shortening (world.ts mkShip) changes a prop visible in their frames, so one
+# still per old batch sharing the ship area is re-rendered (SKILL_CHECKLIST
+# lesson c); their framing is otherwise unchanged.
+name: Render Keumalahayati Stills Fix Round 2 (7 frames)
+
+on:
+  push:
+    branches:
+      - remotion-keumalahayati
+    paths:
+      - ".github/workflows/render-keumalahayati-stills-fix2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # fix round 2 (provisional mid-shot frames)
+          - frame: 51
+            shot: "01"
+            batch: "batch1"
+          - frame: 594
+            shot: "07"
+            batch: "batch2"
+          - frame: 702
+            shot: "08"
+            batch: "batch2"
+          - frame: 798
+            shot: "09"
+            batch: "batch2"
+          - frame: 894
+            shot: "10"
+            batch: "batch2"
+          - frame: 990
+            shot: "11"
+            batch: "batch2"
+          - frame: 1086
+            shot: "12"
+            batch: "batch2"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-keumalahayati
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: keumalahayati
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (keumalahayati/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: keumalahayati
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: keumalahayati
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: keumalahayati
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts KeumalahayatiShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: keumalahayati-still-shot-${{ matrix.shot }}
+          path: keumalahayati/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
