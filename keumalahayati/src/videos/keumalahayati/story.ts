@@ -208,8 +208,12 @@ const armyB = (f: number, f0: number) => dolly([0, 2.5, -13.5], [0, 1.4, -4], pu
 // south of him, looking north along the deck to the mast and sails. The deck action
 // zone is local z +1..+2.5 (world z -27..-25.5); the masts stand north of it
 // (local z -1.5/-3.3), so they rise BEHIND Davis, never between him and the camera.
-const davisA = (f: number, f0: number) => dolly([-8, 3.0, -24.5], [-8, 2.2, -26.8], pushK(f, f0, 0.002), { fov: 46 });
-const davisB = (f: number, f0: number) => dolly([-8, 2.95, -25], [-8, 2.2, -26.8], pushK(f, f0, 0.002), { fov: 44 });
+// Davis close-up (shot 8): pulled back from 1.7 m to ~3.0 m so his head, the
+// table and the journal all read. Old framing (look y 2.2, d 1.7 m) showed
+// torso only, head cut at -35%. New: head top 26%, feet 85%, table 74%,
+// journal 73% at the f702 still (fix round 2, projection-verified).
+const davisA = (f: number, f0: number) => dolly([-8, 3.4, -24.1], [-8, 2.65, -26.8], pushK(f, f0, 0.002), { fov: 50 });
+const davisB = (f: number, f0: number) => dolly([-8, 3.35, -23.7], [-8, 2.65, -26.8], pushK(f, f0, 0.002), { fov: 48 });
 // shots 9, 10, 11: the Aceh flagship deck (4, 1.4, -22). Malahayati at (4, 1.4, -20.5).
 // Camera on the deck south of her, looking north to the mast and red banner.
 // (The flagship sits at x 4, not x 0, so the charging sampans can pass it at x 0.)
@@ -217,8 +221,13 @@ const acehDeckA = (f: number, f0: number) => dolly([4, 3.0, -16], [4, 2.0, -20.5
 const acehDeckB = (f: number, f0: number) => dolly([4, 2.95, -16.5], [4, 2.0, -20.5], pushK(f, f0, 0.002), { fov: 48 });
 const acehDeckC = (f: number, f0: number) => dolly([4, 2.8, -16.5], [4, 2.0, -20.5], pushK(f, f0, 0.002), { fov: 48 });
 const acehDeckD = (f: number, f0: number) => dolly([4, 2.75, -17], [4, 2.0, -20.5], pushK(f, f0, 0.002), { fov: 46 });
-const acehDeckE = (f: number, f0: number) => dolly([4, 2.8, -17.5], [4, 2.2, -20.5], pushK(f, f0, 0.002), { fov: 46 });
-const acehDeckF = (f: number, f0: number) => dolly([4, 2.75, -18], [4, 2.2, -20.5], pushK(f, f0, 0.002), { fov: 44 });
+// Shot 11 close-up: pulled back and widened (fov 44 to 50, look y 2.2 to
+// 2.4) so Malahayati's head + raised fist fit. Old framing cut her head top
+// (-2.8%) and her raised fist (x 92%, y 1.5%, cropped at the top-right
+// corner). New: head top 16%, fist (85%, 18%), feet 88% at the f990 still
+// (fix round 2, projection-verified).
+const acehDeckE = (f: number, f0: number) => dolly([4, 3.05, -17.4], [4, 2.4, -20.5], pushK(f, f0, 0.002), { fov: 50 });
+const acehDeckF = (f: number, f0: number) => dolly([4, 3.0, -17.9], [4, 2.4, -20.5], pushK(f, f0, 0.002), { fov: 50 });
 // shot 12: the charge. The boats run from the beach (z -10) toward the Dutch ships
 // (z -22); boatZ12(f) is the shared formula. Camera high on the beach, tracking
 // the lead boat: its z is boatZ12(f), so camera and staging never drift apart.
@@ -287,7 +296,7 @@ export const DOF: Dof[] = [
   { f: 0, cInf: 0 },
   { f: 102, cInf: 6, focus: () => [1.5, 1.4, -8] }, // Malahayati on the beach
   { f: 180, cInf: 0 },
-  { f: 648, cInf: 6, focus: () => [-8, 2.2, -28.5] }, // Davis and his journal
+  { f: 648, cInf: 6, focus: () => [-8, 2.4, -26.5] }, // Davis and his journal (fix round 2: old focus z -28.5 sat 1.7 m behind Davis, blurring him ~6 px; new focus sits between Davis and the journal)
   { f: 756, cInf: 0 },
   { f: 1140, cInf: 6, focus: () => [-8, 2.2, -28.4] }, // the duel on the Dutch deck
   { f: 1236, cInf: 0 },
