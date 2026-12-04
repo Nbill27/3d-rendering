@@ -1,0 +1,89 @@
+# Render KeumalahayatiShort stills: fix round 3 (shot 17 only) - 1 job.
+# Trigger: pushing this file to branch remotion-keumalahayati. The job renders
+# ONE mid-shot still frame with `npx remotion still` and uploads it as an
+# artifact (keumalahayati-still-shot-17). No assemble job: the still is
+# downloaded and scored locally after the run. Repo is public, so Actions
+# minutes are free. No audio in this project yet (VO not yet received; the
+# audio mix + karaoke ASS come after the stills pass), so no audio decode step.
+# Fonts travel as base64 text (keumalahayati/public/fonts/*.ttf.b64) because
+# the push path is text-only; decoded to the .ttf files fonts.css expects,
+# before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-keumalahayati.
+# FRAME TABLE PROVISIONAL 2026-12-04 (1800 f / 60.00 s, script estimate, VO not
+# yet received): the frame below is the mid-shot still from the PROVISIONAL
+# table in story.ts. When the VO arrives and the table is relocked, stills
+# whose frames shift are re-rendered from the NEW frames and re-QA'd separately.
+# FIX ROUND 3 (2026-12-04): shot 17 (7,0, below bar) showed a giant brown
+# column x 62-78% spanning the full frame height, hiding the sea. The column
+# is NOT the flag pole: it is the palm trunk at (4.5, -3), radius 0.12-0.17 m,
+# only 3.2 m from the memorial camera and standing exactly on the camera's
+# sightline to the memorial stone, so its angular width is ~15% of the frame
+# (projection-verified: trunk base edges x 58.8-75.2% at y 99.4%, mid edges
+# 67.3-82.3% at y 37.6%, crown y -32.3% off the top). The real flag pole
+# (radius 0.05-0.06 m at 6.15 m, only 3.2% of frame width) hides behind it.
+# Fix: that palm moved east to (7.5, -3) in world.ts; trunk + worst west
+# frond tip project to x 122-211% at both shot-17 keys, and a sweep of all 19
+# still frames (remotion/proj_fix3.py) proves it stays out of every other
+# shot too. The memorial camera and the stone/flag staging are UNCHANGED.
+name: Render Keumalahayati Stills Fix Round 3 (1 frame)
+
+on:
+  push:
+    branches:
+      - remotion-keumalahayati
+    paths:
+      - ".github/workflows/render-keumalahayati-stills-fix3.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # fix round 3 (provisional mid-shot frame)
+          - frame: 1566
+            shot: "17"
+            batch: "batch3"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-keumalahayati
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: keumalahayati
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (keumalahayati/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: keumalahayati
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: keumalahayati
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: keumalahayati
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts KeumalahayatiShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: keumalahayati-still-shot-${{ matrix.shot }}
+          path: keumalahayati/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
