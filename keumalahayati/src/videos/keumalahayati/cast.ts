@@ -228,10 +228,15 @@ const walkX = (cam: CamInfo, f: number, out: Stage, who: Who, x: number, z: numb
 /** shot 1: the harbour wide. Three rakyat stroll the beach in the foreground at
  *  three different depths, so no two overlap in the portrait frame. The ships are
  *  the subject (world.ts); the people are background life, 10-22% tall. */
-const rakyatBeach1 = (cam: CamInfo, f: number, out: Stage) => {
-  walkX(cam, f, out, warga(1, WARGA_1, "warga1"), -3 + f * 0.05, -6, 0);
-  walkDir(cam, f, out, warga(2, RAKYAT_ACEH, "rakyatAceh"), 3 - f * 0.05, -4, 0, -1, 0);
-  walkX(cam, f, out, warga(3, IBU_ACEH, "ibuAceh"), -2 + f * 0.03, -2, 0);
+const rakyatBeach1 = (cam: CamInfo, f: number, out: Stage, startF = 0) => {
+  // Shot-local frame: the walkers' x uses the frame WITHIN the shot. With the
+  // absolute frame, shot 18 (f1620+) put all three walkers 48-81 m away from
+  // the camera axis, invisible (batch 3 projection check: x 1174% / -1288%).
+  // startF is the shot's first frame (0 for shot 1, 1620 for shot 18).
+  const lf = f - startF;
+  walkX(cam, f, out, warga(1, WARGA_1, "warga1"), -3 + lf * 0.05, -6, 0);
+  walkDir(cam, f, out, warga(2, RAKYAT_ACEH, "rakyatAceh"), 3 - lf * 0.05, -4, 0, -1, 0);
+  walkX(cam, f, out, warga(3, IBU_ACEH, "ibuAceh"), -2 + lf * 0.03, -2, 0);
 };
 
 /** shot 2: Malahayati on the beach (VO01: "Mereka pulang tanpa komandannya, dibunuh
@@ -509,7 +514,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   if (id === 13) duel13(cam, f, out);
   if (id === 14) captive14(cam, f, out);
   if (id === 16) payoff16(cam, f, out);
-  if (id === 18) rakyatBeach1(cam, f, out);
+  if (id === 18) rakyatBeach1(cam, f, out, 1620);
   return out;
 };
 export { LIGHTS };

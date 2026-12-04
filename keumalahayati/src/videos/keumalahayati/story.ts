@@ -234,14 +234,26 @@ const acehDeckF = (f: number, f0: number) => dolly([4, 3.0, -17.9], [4, 2.4, -20
 const chargeA = (f: number, f0: number) => dolly([0, 3.0, boatZ12(f) + 12], [0, 1.5, boatZ12(f)], pushK(f, f0, 0.001), { fov: 58 });
 const chargeB = (f: number, f0: number) => dolly([0, 2.9, boatZ12(f) + 11.5], [0, 1.5, boatZ12(f)], pushK(f, f0, 0.001), { fov: 56 });
 // shot 13: the duel on the Dutch deck at night. Malahayati (-8.6, 1.6, -26.8) vs
-// Cornelis (-7.4, 1.6, -27.6). Camera on the deck south of them, torches burning.
+// Cornelis (-7.4, 1.6, -27.6). Camera south of them, torches burning.
 // (The duel happens in the action zone, local z +1..+2.5, clear of the masts.)
-const duelA = (f: number, f0: number) => dolly([-8, 3.0, -24.8], [-8, 2.2, -27.2], pushK(f, f0, 0.002), { fov: 48 });
-const duelB = (f: number, f0: number) => dolly([-8, 2.95, -25.2], [-8, 2.2, -27.2], pushK(f, f0, 0.002), { fov: 46 });
-// shot 14: Frederik kneels on the Dutch deck (-8, 1.6, -26.8), captured. Camera on
-// the deck, low, looking slightly down at the kneeling figure.
-const captiveA = (f: number, f0: number) => dolly([-8, 2.8, -25], [-8, 1.9, -26.8], pushK(f, f0, 0.002), { fov: 48 });
-const captiveB = (f: number, f0: number) => dolly([-8, 2.75, -25.4], [-8, 1.9, -26.8], pushK(f, f0, 0.002), { fov: 46 });
+// Batch 3 projection check (proj_batch3.py): the OLD framing (1.7 m away, look y
+// 2.2, fov 46-48) put BOTH duelists out of frame (Malahayati head -40%, x -49%;
+// Cornelis head -21%, x 112%), the same too-close failure as old shot 8. New:
+// pulled back to ~4.2-4.6 m past the bow (the bow cap sits below the frame,
+// y 142%, so it never blocks the duelists), look y 2.6, fov 58-60, axis x -8.0.
+// Verified: heads 31-37%, feet 65-75%, rencong tip 24%, sailor 86%, torches
+// 20%/80% at the f1188 still.
+const duelA = (f: number, f0: number) => dolly([-8, 3.1, -22.6], [-8, 2.6, -27.2], pushK(f, f0, 0.002), { fov: 60 });
+const duelB = (f: number, f0: number) => dolly([-8, 3.0, -23.0], [-8, 2.6, -27.2], pushK(f, f0, 0.002), { fov: 58 });
+// shot 14: Frederik kneels on the Dutch deck (-8, 1.6, -26.8), captured. Camera
+// south of him, looking at the kneeling figure + the guard standing watch.
+// Batch 3 projection check (proj_batch3.py): the OLD framing (1.5 m away, look y
+// 1.9, fov 46-48) cut Frederik's kneeling head (-14.5%) and put the guard fully
+// out right (x 137-185%). New: pulled back to ~3.6-4.0 m past the bow, look y
+// 2.4, axis x -7.6 (between Frederik and the guard), fov 54-56. Verified:
+// Frederik head 42%, knees 71%; guard head 27%, feet 65% at the f1254 still.
+const captiveA = (f: number, f0: number) => dolly([-7.6, 3.1, -22.8], [-7.6, 2.4, -26.8], pushK(f, f0, 0.002), { fov: 56 });
+const captiveB = (f: number, f0: number) => dolly([-7.6, 3.0, -23.2], [-7.6, 2.4, -26.8], pushK(f, f0, 0.002), { fov: 54 });
 // shot 15: the Dutch ship sails away south; ship1Z15(f) is the shared formula.
 // Camera on the beach, following the departing ship.
 const sailA = (f: number, f0: number) => dolly([0, 2.8, 8], [-4, 2.0, ship1Z15(f) - 4], pushK(f, f0, 0.001), { fov: 56 });
@@ -252,8 +264,13 @@ const payoffA = (f: number, f0: number) => dolly([0.5, 1.9, -2], [1, 1.4, -7], p
 const payoffB = (f: number, f0: number) => dolly([0.55, 1.85, -2.5], [1, 1.4, -7], pushK(f, f0, 0.002), { fov: 46 });
 // shot 17: the memorial stone on the beach (4, 0, -6) + the red-white flag.
 // Camera from the north-west, looking south-east at the stone, sea behind it.
-const memorialA = (f: number, f0: number) => dolly([3, 2.0, -1], [4, 1.2, -6], pushK(f, f0, 0.002), { fov: 50 });
-const memorialB = (f: number, f0: number) => dolly([3.1, 1.95, -1.5], [4, 1.2, -6], pushK(f, f0, 0.002), { fov: 48 });
+// Batch 3 projection check (proj_batch3.py): the OLD framing (look x 4.0,
+// 4.3 m away, fov 48-50) put the flag fully out right (x 128-148%): the flag
+// stands 2.08 m right of the stone. New: look x 4.9 (stone-to-flag midpoint),
+// pulled back to ~6.8 m, fov 56-58. Verified: stone cap 36%, base 69%; flag
+// pole 24%, flag centre 29%, flag right edge 94% at the f1566 still.
+const memorialA = (f: number, f0: number) => dolly([3.2, 2.3, 0.8], [4.9, 1.5, -6], pushK(f, f0, 0.002), { fov: 58 });
+const memorialB = (f: number, f0: number) => dolly([3.3, 2.2, 0.3], [4.9, 1.5, -6], pushK(f, f0, 0.002), { fov: 56 });
 
 const CAMS: Record<number, Key[]> = {
   // Rule (Konda/4K/Majapahit/Ratu Shima): a glide key starts 20 f BEFORE the mid-shot still frame (dur 20), so the
@@ -298,7 +315,7 @@ export const DOF: Dof[] = [
   { f: 180, cInf: 0 },
   { f: 648, cInf: 6, focus: () => [-8, 2.4, -26.5] }, // Davis and his journal (fix round 2: old focus z -28.5 sat 1.7 m behind Davis, blurring him ~6 px; new focus sits between Davis and the journal)
   { f: 756, cInf: 0 },
-  { f: 1140, cInf: 6, focus: () => [-8, 2.2, -28.4] }, // the duel on the Dutch deck
+  { f: 1140, cInf: 6, focus: () => [-8, 2.6, -27.2] }, // the duel on the Dutch deck (batch 3: old focus z -28.4 sat behind the duelists; new focus is the duelists' midpoint, same as the camera look point)
   { f: 1236, cInf: 0 },
   { f: 1380, cInf: 6, focus: () => [1, 1.4, -7] }, // Malahayati at the payoff
   { f: 1512, cInf: 0 },
