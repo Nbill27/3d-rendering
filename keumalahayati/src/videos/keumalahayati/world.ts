@@ -124,8 +124,12 @@ const mkShip = (deckY: number, dutch: boolean) => {
   hull.position.set(0, (0.2 + deckY) / 2, -0.1); hull.castShadow = true; g.add(hull);
   const bowCap = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.5, 0.8), hullM);
   bowCap.position.set(0, deckY + 0.1, 4.0); bowCap.castShadow = true; g.add(bowCap);
-  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.14), deckM);
-  stem.position.set(0, deckY + 0.6, 4.35); stem.rotation.x = 0.25; g.add(stem);
+  // Short bow post: it must stay below every deck camera's sightline. The deck
+  // cameras sit 0.5-1 m off the bow on the ship's centreline, so a tall stem
+  // (top deckY+1.3) filled 30-60% of shots 09/10 as a foreground box. Top now
+  // deckY+0.4 (0.4 m above the deck), clear of all deck framings (fix round 2).
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.6, 0.14), deckM);
+  stem.position.set(0, deckY + 0.1, 4.35); stem.rotation.x = 0.25; g.add(stem);
   const castle = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.3, 1.4), hullM);
   castle.position.set(0, deckY + 0.65, -3.3); castle.castShadow = true; g.add(castle);
   const castleRoof = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 1.6), deckM);
@@ -539,9 +543,9 @@ export class World {
       R.add(boat); this.boats.push(boat);
     }
     // ---- Davis's table + open journal (shot 8 only) ----
-    // On the Dutch deck at (-8, 1.6, -26.0): Davis leans over it from the north
-    // (he stands at (-8, 1.6, -26.8)); the camera looks north from the bow, so the
-    // journal reads in the foreground and Davis behind it.
+    // On the Dutch deck at (-8, -26.0), deck height 1.6: Davis leans over it
+    // from the north (he stands at (-8, 1.6, -26.8)); the camera looks north
+    // from the bow, so the journal reads in the foreground and Davis behind it.
     {
       const dt = new THREE.Group();
       const woodM = lam("davisTableWood", () => ({ color: "#5A3A22", emissive: "#201208" }));
@@ -561,7 +565,11 @@ export class World {
       ink.position.set(0.4, 2.36, 0.2); dt.add(ink);
       const quill = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.3), pageM);
       quill.position.set(0.42, 2.38, 0.32); quill.rotation.x = 0.4; dt.add(quill);
-      dt.position.set(-8, 1.6, -26.0);
+      // Group at y 0: the parts already carry absolute heights (legs stand on
+      // the deck at 1.6, top plate at 2.28). Group y 1.6 floated the whole
+      // table 1.6 m above the deck, above Davis's head, invisible in shot 08
+      // (fix round 2).
+      dt.position.set(-8, 0, -26.0);
       dt.visible = false;
       R.add(dt); this.davisTable = dt;
     }
