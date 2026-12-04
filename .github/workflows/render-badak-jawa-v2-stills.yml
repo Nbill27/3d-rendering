@@ -151,3 +151,10 @@ jobs:
           name: badak-jawa-v2-still-shot-${{ matrix.shot }}
           path: ${{ matrix.dir }}/stills/
           retention-days: 30
+
+# FIX ROUND 2 (2026-12-05): re-run after the recap.js pin-tag fix (shot 09).
+# Comment-only change to retrigger: the push trigger watches this file only,
+# so pushing scenes/recap.js alone does NOT start a new run (Majapahit lesson).
+
+
+
