@@ -1,0 +1,103 @@
+# Render BorobudurShort stills: batch 2 (shots 10-18) - 9 parallel jobs.
+# Trigger: pushing this file to branch remotion-borobudur. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (borobudur-still-batch2-shot-XX). No assemble job: stills are downloaded and
+# scored locally after the run. Repo is public, so Actions minutes are free.
+# 9 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio
+# (the mix + karaoke ASS are burned locally after the full render). Fonts travel
+# as base64 text (borobudur/public/fonts/*.ttf.b64) because the push path is
+# text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-borobudur.
+# FRAME TABLE LOCKED 2026-12-04 (2520 f / 84.00 s, VO wowo terukur faster-whisper,
+# kata terakhir berakhir 82.12 s): all frames below are mid-shot stills from the
+# LOCKED table in story.ts. Projection check (proj_borobudur.py) PASSED
+# 2026-12-05 for shots 10-18 after 2 fixes (S10 camera axis -0.15 so the
+# minister's head clears the left edge; S18 group spread 0.5/2.0/2.7 + camera
+# z 19 / fov 56 so the worker's head clears the right edge and no heads
+# overlap); tsc + eslint exit 0.
+name: Render Borobudur Stills Batch 2 (9 frames)
+
+on:
+  push:
+    branches:
+      - remotion-borobudur
+    paths:
+      - ".github/workflows/render-borobudur-stills-batch2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 2 (shots 10-18, locked mid-shot frames)
+          - frame: 974
+            shot: "10"
+            batch: "batch2"
+          - frame: 1061
+            shot: "11"
+            batch: "batch2"
+          - frame: 1133
+            shot: "12"
+            batch: "batch2"
+          - frame: 1232
+            shot: "13"
+            batch: "batch2"
+          - frame: 1322
+            shot: "14"
+            batch: "batch2"
+          - frame: 1399
+            shot: "15"
+            batch: "batch2"
+          - frame: 1474
+            shot: "16"
+            batch: "batch2"
+          - frame: 1531
+            shot: "17"
+            batch: "batch2"
+          - frame: 1622
+            shot: "18"
+            batch: "batch2"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-borobudur
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: borobudur
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (borobudur/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: borobudur
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: borobudur
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: borobudur
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts BorobudurShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: borobudur-still-batch2-shot-${{ matrix.shot }}
+          path: borobudur/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
