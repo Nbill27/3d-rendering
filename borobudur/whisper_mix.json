@@ -1,0 +1,937 @@
+{
+ "language": "id",
+ "language_probability": 1,
+ "duration": 82.49,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 3.28,
+   "text": "Candi terbesar di dunia ini hilang 800 tahun,",
+   "words": [
+    {
+     "w": " Candi",
+     "start": 0.0,
+     "end": 0.38
+    },
+    {
+     "w": " terbesar",
+     "start": 0.38,
+     "end": 0.92
+    },
+    {
+     "w": " di",
+     "start": 0.92,
+     "end": 1.1
+    },
+    {
+     "w": " dunia",
+     "start": 1.1,
+     "end": 1.44
+    },
+    {
+     "w": " ini",
+     "start": 1.44,
+     "end": 1.72
+    },
+    {
+     "w": " hilang",
+     "start": 1.72,
+     "end": 2.32
+    },
+    {
+     "w": " 800",
+     "start": 2.32,
+     "end": 2.8
+    },
+    {
+     "w": " tahun,",
+     "start": 2.8,
+     "end": 3.28
+    }
+   ]
+  },
+  {
+   "start": 3.66,
+   "end": 5.82,
+   "text": "tertutup hutan dan abu vulkanik.",
+   "words": [
+    {
+     "w": " tertutup",
+     "start": 3.66,
+     "end": 4.04
+    },
+    {
+     "w": " hutan",
+     "start": 4.04,
+     "end": 4.32
+    },
+    {
+     "w": " dan",
+     "start": 4.32,
+     "end": 4.84
+    },
+    {
+     "w": " abu",
+     "start": 4.84,
+     "end": 5.26
+    },
+    {
+     "w": " vulkanik.",
+     "start": 5.26,
+     "end": 5.82
+    }
+   ]
+  },
+  {
+   "start": 6.3,
+   "end": 7.56,
+   "text": "Inti borobudur,",
+   "words": [
+    {
+     "w": " Inti",
+     "start": 6.3,
+     "end": 6.72
+    },
+    {
+     "w": " borobudur,",
+     "start": 6.72,
+     "end": 7.56
+    }
+   ]
+  },
+  {
+   "start": 7.88,
+   "end": 9.9,
+   "text": "Candi Buddha terbesar di dunia.",
+   "words": [
+    {
+     "w": " Candi",
+     "start": 7.88,
+     "end": 8.32
+    },
+    {
+     "w": " Buddha",
+     "start": 8.32,
+     "end": 8.58
+    },
+    {
+     "w": " terbesar",
+     "start": 8.58,
+     "end": 9.28
+    },
+    {
+     "w": " di",
+     "start": 9.28,
+     "end": 9.46
+    },
+    {
+     "w": " dunia.",
+     "start": 9.46,
+     "end": 9.9
+    }
+   ]
+  },
+  {
+   "start": 10.34,
+   "end": 13.22,
+   "text": "Dibangun Abad Kesembilan masa Wangsa Shailendra,",
+   "words": [
+    {
+     "w": " Dibangun",
+     "start": 10.34,
+     "end": 10.84
+    },
+    {
+     "w": " Abad",
+     "start": 10.84,
+     "end": 11.12
+    },
+    {
+     "w": " Kesembilan",
+     "start": 11.12,
+     "end": 11.56
+    },
+    {
+     "w": " masa",
+     "start": 11.56,
+     "end": 12.16
+    },
+    {
+     "w": " Wangsa",
+     "start": 12.16,
+     "end": 12.66
+    },
+    {
+     "w": " Shailendra,",
+     "start": 12.66,
+     "end": 13.22
+    }
+   ]
+  },
+  {
+   "start": 13.64,
+   "end": 15.96,
+   "text": "selesai sekitar tahun 825.",
+   "words": [
+    {
+     "w": " selesai",
+     "start": 13.64,
+     "end": 14.06
+    },
+    {
+     "w": " sekitar",
+     "start": 14.06,
+     "end": 14.44
+    },
+    {
+     "w": " tahun",
+     "start": 14.44,
+     "end": 14.86
+    },
+    {
+     "w": " 825.",
+     "start": 14.86,
+     "end": 15.96
+    }
+   ]
+  },
+  {
+   "start": 16.72,
+   "end": 21.92,
+   "text": "Isinya 2672 panel relief dan 504 arcabuda.",
+   "words": [
+    {
+     "w": " Isinya",
+     "start": 16.72,
+     "end": 17.1
+    },
+    {
+     "w": " 2672",
+     "start": 17.1,
+     "end": 18.96
+    },
+    {
+     "w": " panel",
+     "start": 18.96,
+     "end": 19.52
+    },
+    {
+     "w": " relief",
+     "start": 19.52,
+     "end": 19.9
+    },
+    {
+     "w": " dan",
+     "start": 19.9,
+     "end": 20.38
+    },
+    {
+     "w": " 504",
+     "start": 20.38,
+     "end": 21.24
+    },
+    {
+     "w": " arcabuda.",
+     "start": 21.24,
+     "end": 21.92
+    }
+   ]
+  },
+  {
+   "start": 22.46,
+   "end": 23.88,
+   "text": "Lalu kenapa ditinggalkan?",
+   "words": [
+    {
+     "w": " Lalu",
+     "start": 22.46,
+     "end": 22.78
+    },
+    {
+     "w": " kenapa",
+     "start": 22.78,
+     "end": 23.3
+    },
+    {
+     "w": " ditinggalkan?",
+     "start": 23.3,
+     "end": 23.88
+    }
+   ]
+  },
+  {
+   "start": 24.42,
+   "end": 26.42,
+   "text": "Tapi ada yang ketinggalan.",
+   "words": [
+    {
+     "w": " Tapi",
+     "start": 24.42,
+     "end": 24.9
+    },
+    {
+     "w": " ada",
+     "start": 24.9,
+     "end": 25.56
+    },
+    {
+     "w": " yang",
+     "start": 25.56,
+     "end": 25.78
+    },
+    {
+     "w": " ketinggalan.",
+     "start": 25.78,
+     "end": 26.42
+    }
+   ]
+  },
+  {
+   "start": 26.42,
+   "end": 30.38,
+   "text": "Sekitar Abad Kesepuluh, pusat kerajaan pindah ke Jawa Timur.",
+   "words": [
+    {
+     "w": " Sekitar",
+     "start": 26.42,
+     "end": 27.28
+    },
+    {
+     "w": " Abad",
+     "start": 27.28,
+     "end": 27.6
+    },
+    {
+     "w": " Kesepuluh,",
+     "start": 27.6,
+     "end": 28.3
+    },
+    {
+     "w": " pusat",
+     "start": 28.5,
+     "end": 28.78
+    },
+    {
+     "w": " kerajaan",
+     "start": 28.78,
+     "end": 29.34
+    },
+    {
+     "w": " pindah",
+     "start": 29.34,
+     "end": 29.7
+    },
+    {
+     "w": " ke",
+     "start": 29.7,
+     "end": 29.82
+    },
+    {
+     "w": " Jawa",
+     "start": 29.82,
+     "end": 30.0
+    },
+    {
+     "w": " Timur.",
+     "start": 30.0,
+     "end": 30.38
+    }
+   ]
+  },
+  {
+   "start": 30.82,
+   "end": 33.9,
+   "text": "Empu Sindok pindah Ibu Kota tahun 928.",
+   "words": [
+    {
+     "w": " Empu",
+     "start": 30.82,
+     "end": 31.14
+    },
+    {
+     "w": " Sindok",
+     "start": 31.14,
+     "end": 31.44
+    },
+    {
+     "w": " pindah",
+     "start": 31.44,
+     "end": 31.88
+    },
+    {
+     "w": " Ibu",
+     "start": 31.88,
+     "end": 32.06
+    },
+    {
+     "w": " Kota",
+     "start": 32.06,
+     "end": 32.36
+    },
+    {
+     "w": " tahun",
+     "start": 32.36,
+     "end": 32.74
+    },
+    {
+     "w": " 928.",
+     "start": 32.74,
+     "end": 33.9
+    }
+   ]
+  },
+  {
+   "start": 34.72,
+   "end": 36.26,
+   "text": "Abu Merapi jatuh berkali-kali,",
+   "words": [
+    {
+     "w": " Abu",
+     "start": 34.72,
+     "end": 35.02
+    },
+    {
+     "w": " Merapi",
+     "start": 35.02,
+     "end": 35.34
+    },
+    {
+     "w": " jatuh",
+     "start": 35.34,
+     "end": 35.7
+    },
+    {
+     "w": " berkali",
+     "start": 35.7,
+     "end": 36.0
+    },
+    {
+     "w": "-kali,",
+     "start": 36.0,
+     "end": 36.26
+    }
+   ]
+  },
+  {
+   "start": 36.52,
+   "end": 38.88,
+   "text": "tapi tidak ada letusan yang menguburnya sekaligus.",
+   "words": [
+    {
+     "w": " tapi",
+     "start": 36.52,
+     "end": 36.72
+    },
+    {
+     "w": " tidak",
+     "start": 36.72,
+     "end": 36.92
+    },
+    {
+     "w": " ada",
+     "start": 36.92,
+     "end": 37.16
+    },
+    {
+     "w": " letusan",
+     "start": 37.16,
+     "end": 37.52
+    },
+    {
+     "w": " yang",
+     "start": 37.52,
+     "end": 37.76
+    },
+    {
+     "w": " menguburnya",
+     "start": 37.76,
+     "end": 38.36
+    },
+    {
+     "w": " sekaligus.",
+     "start": 38.36,
+     "end": 38.88
+    }
+   ]
+  },
+  {
+   "start": 39.38,
+   "end": 42.58,
+   "text": "Sejarawan sampai hari ini masih memperdebatkan alasan pastinya.",
+   "words": [
+    {
+     "w": " Sejarawan",
+     "start": 39.38,
+     "end": 39.84
+    },
+    {
+     "w": " sampai",
+     "start": 39.84,
+     "end": 40.1
+    },
+    {
+     "w": " hari",
+     "start": 40.1,
+     "end": 40.34
+    },
+    {
+     "w": " ini",
+     "start": 40.34,
+     "end": 40.56
+    },
+    {
+     "w": " masih",
+     "start": 40.56,
+     "end": 40.94
+    },
+    {
+     "w": " memperdebatkan",
+     "start": 40.94,
+     "end": 41.76
+    },
+    {
+     "w": " alasan",
+     "start": 41.76,
+     "end": 42.14
+    },
+    {
+     "w": " pastinya.",
+     "start": 42.14,
+     "end": 42.58
+    }
+   ]
+  },
+  {
+   "start": 43.32,
+   "end": 44.86,
+   "text": "Yang ketiga, mengubah semuanya.",
+   "words": [
+    {
+     "w": " Yang",
+     "start": 43.32,
+     "end": 43.48
+    },
+    {
+     "w": " ketiga,",
+     "start": 43.48,
+     "end": 43.82
+    },
+    {
+     "w": " mengubah",
+     "start": 44.2,
+     "end": 44.48
+    },
+    {
+     "w": " semuanya.",
+     "start": 44.48,
+     "end": 44.86
+    }
+   ]
+  },
+  {
+   "start": 45.5,
+   "end": 47.88,
+   "text": "Hutan tumbuh, batu tertutup tanah.",
+   "words": [
+    {
+     "w": " Hutan",
+     "start": 45.5,
+     "end": 45.8
+    },
+    {
+     "w": " tumbuh,",
+     "start": 45.8,
+     "end": 46.3
+    },
+    {
+     "w": " batu",
+     "start": 46.76,
+     "end": 47.04
+    },
+    {
+     "w": " tertutup",
+     "start": 47.04,
+     "end": 47.48
+    },
+    {
+     "w": " tanah.",
+     "start": 47.48,
+     "end": 47.88
+    }
+   ]
+  },
+  {
+   "start": 48.22,
+   "end": 49.84,
+   "text": "Candi ini hilang dari ingatan.",
+   "words": [
+    {
+     "w": " Candi",
+     "start": 48.22,
+     "end": 48.58
+    },
+    {
+     "w": " ini",
+     "start": 48.58,
+     "end": 48.74
+    },
+    {
+     "w": " hilang",
+     "start": 48.74,
+     "end": 49.22
+    },
+    {
+     "w": " dari",
+     "start": 49.22,
+     "end": 49.44
+    },
+    {
+     "w": " ingatan.",
+     "start": 49.44,
+     "end": 49.84
+    }
+   ]
+  },
+  {
+   "start": 50.46,
+   "end": 53.38,
+   "text": "800 tahun kemudian, 18014,",
+   "words": [
+    {
+     "w": " 800",
+     "start": 50.46,
+     "end": 50.88
+    },
+    {
+     "w": " tahun",
+     "start": 50.88,
+     "end": 51.22
+    },
+    {
+     "w": " kemudian,",
+     "start": 51.22,
+     "end": 51.72
+    },
+    {
+     "w": " 18014,",
+     "start": 52.02,
+     "end": 53.38
+    }
+   ]
+  },
+  {
+   "start": 53.38,
+   "end": 55.98,
+   "text": "Ravlas mengirim insinyur Cornelius.",
+   "words": [
+    {
+     "w": " Ravlas",
+     "start": 53.38,
+     "end": 54.38
+    },
+    {
+     "w": " mengirim",
+     "start": 54.38,
+     "end": 54.82
+    },
+    {
+     "w": " insinyur",
+     "start": 54.82,
+     "end": 55.36
+    },
+    {
+     "w": " Cornelius.",
+     "start": 55.36,
+     "end": 55.98
+    }
+   ]
+  },
+  {
+   "start": 56.46,
+   "end": 59.7,
+   "text": "200 pekerja menebang pohon 45 hari.",
+   "words": [
+    {
+     "w": " 200",
+     "start": 56.46,
+     "end": 56.84
+    },
+    {
+     "w": " pekerja",
+     "start": 56.84,
+     "end": 57.62
+    },
+    {
+     "w": " menebang",
+     "start": 57.62,
+     "end": 58.28
+    },
+    {
+     "w": " pohon",
+     "start": 58.28,
+     "end": 58.64
+    },
+    {
+     "w": " 45",
+     "start": 58.64,
+     "end": 59.24
+    },
+    {
+     "w": " hari.",
+     "start": 59.24,
+     "end": 59.7
+    }
+   ]
+  },
+  {
+   "start": 60.16,
+   "end": 61.92,
+   "text": "UNESCO membugarnya besar-besaran.",
+   "words": [
+    {
+     "w": " UNESCO",
+     "start": 60.16,
+     "end": 60.62
+    },
+    {
+     "w": " membugarnya",
+     "start": 60.62,
+     "end": 61.24
+    },
+    {
+     "w": " besar",
+     "start": 61.24,
+     "end": 61.56
+    },
+    {
+     "w": "-besaran.",
+     "start": 61.56,
+     "end": 61.92
+    }
+   ]
+  },
+  {
+   "start": 62.36,
+   "end": 65.98,
+   "text": "1973-1983.",
+   "words": [
+    {
+     "w": " 1973",
+     "start": 62.36,
+     "end": 63.2
+    },
+    {
+     "w": "-1983.",
+     "start": 63.2,
+     "end": 65.98
+    }
+   ]
+  },
+  {
+   "start": 66.76,
+   "end": 68.14,
+   "text": "Tahun 1991,",
+   "words": [
+    {
+     "w": " Tahun",
+     "start": 66.76,
+     "end": 67.16
+    },
+    {
+     "w": " 1991,",
+     "start": 67.16,
+     "end": 68.14
+    }
+   ]
+  },
+  {
+   "start": 69.18,
+   "end": 71.78,
+   "text": "Borobudur resmi jadi situs warisan dunia.",
+   "words": [
+    {
+     "w": " Borobudur",
+     "start": 69.18,
+     "end": 69.74
+    },
+    {
+     "w": " resmi",
+     "start": 69.74,
+     "end": 70.26
+    },
+    {
+     "w": " jadi",
+     "start": 70.26,
+     "end": 70.56
+    },
+    {
+     "w": " situs",
+     "start": 70.56,
+     "end": 71.02
+    },
+    {
+     "w": " warisan",
+     "start": 71.02,
+     "end": 71.36
+    },
+    {
+     "w": " dunia.",
+     "start": 71.36,
+     "end": 71.78
+    }
+   ]
+  },
+  {
+   "start": 72.34,
+   "end": 73.32,
+   "text": "Jadi jawabannya,",
+   "words": [
+    {
+     "w": " Jadi",
+     "start": 72.34,
+     "end": 72.68
+    },
+    {
+     "w": " jawabannya,",
+     "start": 72.68,
+     "end": 73.32
+    }
+   ]
+  },
+  {
+   "start": 73.74,
+   "end": 75.04,
+   "text": "pusat kekuasaan pindah,",
+   "words": [
+    {
+     "w": " pusat",
+     "start": 73.74,
+     "end": 74.12
+    },
+    {
+     "w": " kekuasaan",
+     "start": 74.12,
+     "end": 74.66
+    },
+    {
+     "w": " pindah,",
+     "start": 74.66,
+     "end": 75.04
+    }
+   ]
+  },
+  {
+   "start": 75.32,
+   "end": 76.8,
+   "text": "lalu alam menutupnya perlahan.",
+   "words": [
+    {
+     "w": " lalu",
+     "start": 75.32,
+     "end": 75.48
+    },
+    {
+     "w": " alam",
+     "start": 75.48,
+     "end": 75.9
+    },
+    {
+     "w": " menutupnya",
+     "start": 75.9,
+     "end": 76.34
+    },
+    {
+     "w": " perlahan.",
+     "start": 76.34,
+     "end": 76.8
+    }
+   ]
+  },
+  {
+   "start": 77.28,
+   "end": 79.14,
+   "text": "Candi yang hilang 800 tahun,",
+   "words": [
+    {
+     "w": " Candi",
+     "start": 77.28,
+     "end": 77.76
+    },
+    {
+     "w": " yang",
+     "start": 77.76,
+     "end": 77.96
+    },
+    {
+     "w": " hilang",
+     "start": 77.96,
+     "end": 78.3
+    },
+    {
+     "w": " 800",
+     "start": 78.3,
+     "end": 78.74
+    },
+    {
+     "w": " tahun,",
+     "start": 78.74,
+     "end": 79.14
+    }
+   ]
+  },
+  {
+   "start": 79.5,
+   "end": 80.68,
+   "text": "sekarang berdiri lagi.",
+   "words": [
+    {
+     "w": " sekarang",
+     "start": 79.5,
+     "end": 79.86
+    },
+    {
+     "w": " berdiri",
+     "start": 79.86,
+     "end": 80.36
+    },
+    {
+     "w": " lagi.",
+     "start": 80.36,
+     "end": 80.68
+    }
+   ]
+  },
+  {
+   "start": 81.14,
+   "end": 82.12,
+   "text": "Kamu sudah pernah ke sana?",
+   "words": [
+    {
+     "w": " Kamu",
+     "start": 81.14,
+     "end": 81.44
+    },
+    {
+     "w": " sudah",
+     "start": 81.44,
+     "end": 81.66
+    },
+    {
+     "w": " pernah",
+     "start": 81.66,
+     "end": 81.86
+    },
+    {
+     "w": " ke",
+     "start": 81.86,
+     "end": 81.96
+    },
+    {
+     "w": " sana?",
+     "start": 81.96,
+     "end": 82.12
+    }
+   ]
+  }
+ ]
+}
