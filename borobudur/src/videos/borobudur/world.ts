@@ -105,8 +105,13 @@ const stupaGeos = (r: number, h: number): [THREE.BufferGeometry, THREE.Matrix4][
 };
 
 /** a tree that falls sideways (shot 19): trunk + canopy in a group whose origin
- *  is the base, so update() can rotate it around the base. dir = -1 falls west,
- *  +1 falls east. */
+ *  is the base, so update() can rotate it around the base. rotation.z = dir *
+ *  fall * 1.36, and a +z rotation moves the top toward -x, so dir = +1 falls
+ *  west, -1 falls east. [FIX ROUND 4: this comment was INVERTED before
+ *  (said -1 west, +1 east) and the loop below used [[-1.9, -1], [1.9, 1]],
+ *  so both trees fell INWARD and their canopies merged over workers 2/3.
+ *  Trees now stand at z 11 (behind the workers at z 12-12.5) so the standing
+ *  canopy can never cover a worker head.] */
 const mkFellTree = (dir: number) => {
   const b = new Batch();
   addVeg(b, "tall", 0, 0, 0, 4, SEED + 4242, 0);
@@ -467,9 +472,12 @@ export class World {
       R.add(vines); this.vines = vines;
     }
     // ---- the two felling trees (shot 19 only) ----
-    for (const [tx, dir] of [[-1.9, -1], [1.9, 1]] as const) {
+    // [FIX ROUND 4: dirs swapped so the canopies fall OUTWARD, away from the
+    //  workers; trees moved to z 11 (was 12) so the standing canopy sits
+    //  behind the workers' cards (z 12-12.5) and cannot cover any head.]
+    for (const [tx, dir] of [[-1.9, 1], [1.9, -1]] as const) {
       const t = mkFellTree(dir);
-      t.position.set(tx, 0, 12);
+      t.position.set(tx, 0, 11);
       t.visible = false;
       R.add(t); this.fellTrees.push(t);
     }

@@ -359,12 +359,13 @@ const raffles18 = (cam: CamInfo, f: number, out: Stage) => {
 };
 
 /** shot 19: the felling (VO14: "Dua ratus pekerja menebang pohon 45 hari").
- *  Four workers chop at the two trees (world.ts, at (+-1.9, 0, 12), falling
+ *  Four workers chop at the two trees (world.ts, at (+-1.9, 0, 11), falling
  *  sideways per treeFall19). The workers at x -1.5..1.5, z 12-12.5, wave
  *  oscillating as chopping. Camera at z 20, fov 60: visible width ~5.4 m.
  *  BATCH 3 FIX: dust puffs at the base of each falling tree (fxPuff,
  *  quantised by treeFall19): the STORYBOARD + FRAMES_BATCH3 expect "dust"
- *  in this still but the staging had no dust fx. */
+ *  in this still but the staging had no dust fx. [FIX ROUND 4: trees moved
+ *  z 12 -> 11, dust follows them to z 11.] */
 const felling19 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   const spots: [number, number, number, number][] = [
@@ -380,7 +381,7 @@ const felling19 = (cam: CamInfo, f: number, out: Stage) => {
   }
   const dp19 = Math.round(treeFall19(f) * 4) / 4;
   for (const tx of [-1.9, 1.9]) {
-    out.fx.push({ key: `puff|fell19|${tx > 0 ? "e" : "w"}|${dp19}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, dp19), x: tx, y: 0.35, z: 12, w: 1.2, h: 0.8 });
+    out.fx.push({ key: `puff|fell19|${tx > 0 ? "e" : "w"}|${dp19}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, dp19), x: tx, y: 0.35, z: 11, w: 1.2, h: 0.8 });
   }
 };
 
