@@ -259,11 +259,17 @@ const marchA = (f: number, f0: number) => dolly([marchX9(f), 2.0, 18], [marchX9(
 const marchB = (f: number, f0: number) => dolly([marchX9(f), 1.95, 17.5], [marchX9(f), 1.2, 10], pushK(f, f0, 0.001), { fov: 60 });
 // shot 10: Mpu Sindok close-up, still marching east. Camera at z 14 (4 m from
 // the march line), fov 54: visible width ~2.3 m, so Sindok (x marchX) and the
-// follower (x marchX - 0.7) both fit.
-const sindokA = (f: number, f0: number) => dolly([marchX9(f), 1.8, 14], [marchX9(f), 1.4, 10], pushK(f, f0, 0.002), { fov: 54 });
-const sindokB = (f: number, f0: number) => dolly([marchX9(f), 1.85, 13.8], [marchX9(f), 1.4, 10], pushK(f, f0, 0.002), { fov: 52 });
+// follower (x marchX - 0.7) both fit. BATCH 2 FIX: the camera axis sits 0.15 m
+// LEFT of the march line (marchX - 0.15): at the still the minister's head
+// left edge projected to x 0.0% (touching the frame edge) and his head drifted
+// to 11.5% by the end of the shot. Shifting the axis left puts Sindok at
+// ~58% and the minister's head centre at ~22% (head left edge ~7%). Moving the
+// minister toward Sindok instead would overlap their bodies (only 2.5% gap).
+const sindokA = (f: number, f0: number) => dolly([marchX9(f) - 0.15, 1.8, 14], [marchX9(f) - 0.15, 1.4, 10], pushK(f, f0, 0.002), { fov: 54 });
+const sindokB = (f: number, f0: number) => dolly([marchX9(f) - 0.15, 1.85, 13.8], [marchX9(f) - 0.15, 1.4, 10], pushK(f, f0, 0.002), { fov: 52 });
 // shot 11: Merapi in the distance. Camera looks north-west at the cone
-// (-70, 0, -130); the temple reads at the frame edge.
+// (-70, 0, -130). The temple is OUT of frame by design (the cone fills the
+// frame, peak ~31% / base ~64%); the shot is pure Merapi + smoke + ash.
 const merapiA = (f: number, f0: number) => dolly([0, 2.5, 12], [-40, 18, -100], pushK(f, f0, 0.001), { fov: 58 });
 const merapiB = (f: number, f0: number) => dolly([0, 2.45, 11.5], [-40, 18, -100], pushK(f, f0, 0.001), { fov: 56 });
 // shot 12: ash settling on the temple. Same temple wide (the old close camera
@@ -288,10 +294,15 @@ const swallowedB = (f: number, f0: number) => dolly([0, 2.9, 15.2], [0, 6.5, -4]
 const timepassA = (f: number, f0: number) => dolly([0, 3.0, 16], [0, 6.5, -4], pushK(f, f0, 0.001), { fov: 58 });
 const timepassB = (f: number, f0: number) => dolly([0, 2.9, 15.2], [0, 6.5, -4], pushK(f, f0, 0.001), { fov: 56 });
 // shot 18: Raffles and Cornelius at the jungle edge (1.5, 0, 12), the temple
-// behind them. Camera ~5.5 m away, fov 52: Raffles (x 0.8), Cornelius (x 2.0)
-// and the worker (x 2.3) fit abreast.
-const rafflesA = (f: number, f0: number) => dolly([1, 1.9, 17.5], [1.5, 1.3, 12], pushK(f, f0, 0.002), { fov: 52 });
-const rafflesB = (f: number, f0: number) => dolly([1.05, 1.85, 17], [1.5, 1.3, 12], pushK(f, f0, 0.002), { fov: 50 });
+// behind them. BATCH 2 FIX: the old camera (z 17.5, fov 52) put the worker's
+// head right edge at 99.2% (touching the frame edge, waving arm would clip)
+// AND his head overlapped Cornelius's head by ~7% (only 0.3 m lateral gap,
+// worker 0.5 m behind). The group is spread (Raffles 0.8 -> 0.5, worker
+// 2.3 -> 2.7, 0.7 m from Cornelius) and the camera pulled back (z 19,
+// fov 56) so all three heads read separated with the worker's right edge
+// clear of the frame. Camera ~6 m away, fov 56: visible width ~4.2 m.
+const rafflesA = (f: number, f0: number) => dolly([1, 1.9, 19], [1.5, 1.3, 12], pushK(f, f0, 0.002), { fov: 56 });
+const rafflesB = (f: number, f0: number) => dolly([1.05, 1.85, 18.5], [1.5, 1.3, 12], pushK(f, f0, 0.002), { fov: 54 });
 // shot 19: the workers fell trees in the clearing (0, 0, 12). Camera at z 20
 // (8 m from the work line), fov 60: visible width ~5.4 m, so the falling trees
 // (x +-1.9) and the workers (x +-1.5) all fit.

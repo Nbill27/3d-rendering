@@ -338,20 +338,24 @@ const debate13 = (cam: CamInfo, f: number, out: Stage) => {
 };
 
 /** shot 18: Raffles and Cornelius (VO13: "Raffles mengirim insinyur Cornelius").
- *  Raffles at (0.8, 0, 12) points at the map; Cornelius at (2.0, 0, 12) holds
+ *  Raffles at (0.5, 0, 12) points at the map; Cornelius at (2.0, 0, 12) holds
  *  it (hold down-right, the Davis journal cheat); a worker clears brush at
- *  (2.3, 0, 12.5). Camera axis x 1.5 at z 12; visible width 2.74 m, all fit. */
+ *  (2.7, 0, 12.5). BATCH 2 FIX: the old spread (Raffles 0.8, worker 2.3) put
+ *  the worker's head right edge at 99.2% and his head overlapped Cornelius's
+ *  by ~7%; the group is spread to 0.5 / 2.0 / 2.7 with the camera pulled back
+ *  (story.ts rafflesA/B z 19, fov 56). Camera axis x 1.5 at z 12; visible
+ *  width ~4.2 m, all fit with margins. */
 const raffles18 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
-  out.places.push(person(cam, RAFFLES_WHO, 0.8, 0, 12, { side: false, mirror: false },
+  out.places.push(person(cam, RAFFLES_WHO, 0.5, 0, 12, { side: false, mirror: false },
     { mode: "stand", expr: "neutral", blink: lidAt(t, 11), facing: 0, tilt: 2, headTilt: -2, point: 1 }, { mode: "stand" }));
-  blob(out, 0.8, 0, 12);
+  blob(out, 0.5, 0, 12);
   out.places.push(person(cam, CORNELIS_WHO, 2.0, 0, 12, { side: false, mirror: false },
     { mode: "stand", expr: "neutral", blink: lidAt(t, 12), facing: 0, tilt: 8, headTilt: 6, hold: { side: 1, at: [420, 650] } }, { mode: "stand" }));
   blob(out, 2.0, 0, 12);
-  out.places.push(person(cam, pekerja(31), 2.3, 0, 12.5, { side: false, mirror: false },
+  out.places.push(person(cam, pekerja(31), 2.7, 0, 12.5, { side: false, mirror: false },
     { mode: "stand", expr: "neutral", blink: lidAt(t, 31), facing: 0, tilt: 6, wave: 0.4 }, { mode: "stand" }));
-  blob(out, 2.3, 0, 12.5);
+  blob(out, 2.7, 0, 12.5);
 };
 
 /** shot 19: the felling (VO14: "Dua ratus pekerja menebang pohon 45 hari").
