@@ -1,9 +1,9 @@
-# Render KeumalahayatiShort stills: batch 1 (shots 1-6) - 6 parallel jobs.
+# Render KeumalahayatiShort stills: fix round 1 (shots 1, 3, 5, 6) - 4 parallel jobs.
 # Trigger: pushing this file to branch remotion-keumalahayati. Each job renders ONE
 # mid-shot still frame with `npx remotion still` and uploads it as an artifact
 # (keumalahayati-still-shot-XX). No assemble job: stills are downloaded and scored
 # locally after the run. Repo is public, so Actions minutes are free.
-# 6 jobs < 20 concurrent-job limit. No audio in this project yet (VO not yet
+# 4 jobs < 20 concurrent-job limit. No audio in this project yet (VO not yet
 # received; the audio mix + karaoke ASS come after the stills pass), so no audio
 # decode step. Fonts travel as base64 text
 # (keumalahayati/public/fonts/*.ttf.b64) because the push path is text-only;
@@ -15,7 +15,11 @@
 # yet received): all frames below are mid-shot stills from the PROVISIONAL table
 # in story.ts. When the VO arrives and the table is relocked, stills whose
 # frames shift are re-rendered from the NEW frames and re-QA'd separately.
-name: Render Keumalahayati Stills Batch 1 (6 frames)
+# FIX ROUND 1 (2026-12-04): shot 03 below bar (7,0, Malahayati kneeling invisible),
+# shot 01 label overlap (7,5), global palm fix changes shots 05 and 06 framing.
+# Shots 02 and 04 are NOT re-rendered: the palm fix does not enter their frames
+# (palms behind their cameras) and no code touching them changed.
+name: Render Keumalahayati Stills Fix Round 1 (4 frames)
 
 on:
   push:
@@ -37,18 +41,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # batch 1 (shots 1-6, provisional mid-shot frames)
+          # fix round 1 (provisional mid-shot frames)
           - frame: 51
             shot: "01"
             batch: "batch1"
-          - frame: 141
-            shot: "02"
-            batch: "batch1"
           - frame: 234
             shot: "03"
-            batch: "batch1"
-          - frame: 342
-            shot: "04"
             batch: "batch1"
           - frame: 432
             shot: "05"
