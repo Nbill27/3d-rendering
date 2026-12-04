@@ -1,0 +1,161 @@
+[Script Info]
+Title: Orangutan - karaoke subtitles v2 (alpha-hide, keyword position)
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Karaoke,Poppins ExtraBold,90,&H00FFFFFF,&HFF000000,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,3,8,40,40,346,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+
+Dialogue: 0,0:00:00.00,0:00:00.18,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kera {\1a&HFF&\3a&HFF&\4a&HFF&}ini 97
+Dialogue: 0,0:00:00.18,0:00:00.94,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kera ini {\1a&HFF&\3a&HFF&\4a&HFF&}97
+Dialogue: 0,0:00:00.94,0:00:01.49,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kera ini 97
+Dialogue: 0,0:00:01.52,0:00:02.20,Karaoke,,0,0,0,,{\fs90\bord5\shad6}persen {\1a&HFF&\3a&HFF&\4a&HFF&}sama dengan
+Dialogue: 0,0:00:02.20,0:00:02.60,Karaoke,,0,0,0,,{\fs90\bord5\shad6}persen sama {\1a&HFF&\3a&HFF&\4a&HFF&}dengan
+Dialogue: 0,0:00:02.60,0:00:02.85,Karaoke,,0,0,0,,{\fs90\bord5\shad6}persen sama dengan
+Dialogue: 0,0:00:02.88,0:00:03.60,Karaoke,,0,0,0,,{\fs90\bord5\shad6}manusia, {\1a&HFF&\3a&HFF&\4a&HFF&}dan cuma
+Dialogue: 0,0:00:03.60,0:00:04.06,Karaoke,,0,0,0,,{\fs90\bord5\shad6}manusia, dan {\1a&HFF&\3a&HFF&\4a&HFF&}cuma
+Dialogue: 0,0:00:04.06,0:00:04.39,Karaoke,,0,0,0,,{\fs90\bord5\shad6}manusia, dan cuma
+Dialogue: 0,0:00:04.42,0:00:04.72,Karaoke,,0,0,0,,{\fs90\bord5\shad6}hidup {\1a&HFF&\3a&HFF&\4a&HFF&}di dua
+Dialogue: 0,0:00:04.72,0:00:04.90,Karaoke,,0,0,0,,{\fs90\bord5\shad6}hidup di {\1a&HFF&\3a&HFF&\4a&HFF&}dua
+Dialogue: 0,0:00:04.90,0:00:05.09,Karaoke,,0,0,0,,{\fs90\bord5\shad6}hidup di dua
+Dialogue: 0,0:00:05.12,0:00:05.50,Karaoke,,0,0,0,,{\fs90\bord5\shad6}pulau {\1a&HFF&\3a&HFF&\4a&HFF&}di dunia.
+Dialogue: 0,0:00:05.50,0:00:05.68,Karaoke,,0,0,0,,{\fs90\bord5\shad6}pulau di {\1a&HFF&\3a&HFF&\4a&HFF&}dunia.
+Dialogue: 0,0:00:05.68,0:00:06.14,Karaoke,,0,0,0,,{\fs90\bord5\shad6}pulau di dunia.
+Dialogue: 0,0:00:06.54,0:00:06.78,Karaoke,,0,0,0,,{\fs78\bord4\shad5}Ini {\1a&HFF&\3a&HFF&\4a&HFF&}orangutan. Namanya
+Dialogue: 0,0:00:06.78,0:00:08.06,Karaoke,,0,0,0,,{\fs78\bord4\shad5}Ini orangutan. {\1a&HFF&\3a&HFF&\4a&HFF&}Namanya
+Dialogue: 0,0:00:08.06,0:00:08.55,Karaoke,,0,0,0,,{\fs78\bord4\shad5}Ini orangutan. Namanya
+Dialogue: 0,0:00:08.58,0:00:08.84,Karaoke,,0,0,0,,{\fs90\bord5\shad6}saja {\1a&HFF&\3a&HFF&\4a&HFF&}berarti orang
+Dialogue: 0,0:00:08.84,0:00:09.30,Karaoke,,0,0,0,,{\fs90\bord5\shad6}saja berarti {\1a&HFF&\3a&HFF&\4a&HFF&}orang
+Dialogue: 0,0:00:09.30,0:00:09.71,Karaoke,,0,0,0,,{\fs90\bord5\shad6}saja berarti orang
+Dialogue: 0,0:00:09.74,0:00:10.32,Karaoke,,0,0,0,,{\fs90\bord5\shad6}hutan.
+Dialogue: 0,0:00:10.80,0:00:10.90,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Di {\1a&HFF&\3a&HFF&\4a&HFF&}seluruh dunia,
+Dialogue: 0,0:00:10.90,0:00:11.18,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Di seluruh {\1a&HFF&\3a&HFF&\4a&HFF&}dunia,
+Dialogue: 0,0:00:11.18,0:00:11.64,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Di seluruh dunia,
+Dialogue: 0,0:00:11.92,0:00:12.34,Karaoke,,0,0,0,,{\fs90\bord5\shad6}orangutan {\1a&HFF&\3a&HFF&\4a&HFF&}liar cuma
+Dialogue: 0,0:00:12.34,0:00:12.52,Karaoke,,0,0,0,,{\fs90\bord5\shad6}orangutan liar {\1a&HFF&\3a&HFF&\4a&HFF&}cuma
+Dialogue: 0,0:00:12.52,0:00:12.85,Karaoke,,0,0,0,,{\fs90\bord5\shad6}orangutan liar cuma
+Dialogue: 0,0:00:12.88,0:00:13.12,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada {\1a&HFF&\3a&HFF&\4a&HFF&}di Sumatra
+Dialogue: 0,0:00:13.12,0:00:13.26,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada di {\1a&HFF&\3a&HFF&\4a&HFF&}Sumatra
+Dialogue: 0,0:00:13.26,0:00:13.57,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ada di Sumatra
+Dialogue: 0,0:00:13.60,0:00:13.90,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dan {\1a&HFF&\3a&HFF&\4a&HFF&}Borneo.
+Dialogue: 0,0:00:13.90,0:00:14.42,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dan Borneo.
+Dialogue: 0,0:00:14.74,0:00:15.04,Karaoke,,0,0,0,,{\fs74\bord4\shad5}Tiga {\1a&HFF&\3a&HFF&\4a&HFF&}spesies: Kalimantan,
+Dialogue: 0,0:00:15.04,0:00:15.90,Karaoke,,0,0,0,,{\fs74\bord4\shad5}Tiga spesies: {\1a&HFF&\3a&HFF&\4a&HFF&}Kalimantan,
+Dialogue: 0,0:00:15.90,0:00:16.64,Karaoke,,0,0,0,,{\fs74\bord4\shad5}Tiga spesies: Kalimantan,
+Dialogue: 0,0:00:16.84,0:00:17.76,Karaoke,,0,0,0,,{\fs81\bord4\shad6}Sumatra, {\1a&HFF&\3a&HFF&\4a&HFF&}dan Tapanuli.
+Dialogue: 0,0:00:17.76,0:00:17.84,Karaoke,,0,0,0,,{\fs81\bord4\shad6}Sumatra, dan {\1a&HFF&\3a&HFF&\4a&HFF&}Tapanuli.
+Dialogue: 0,0:00:17.84,0:00:18.36,Karaoke,,0,0,0,,{\fs81\bord4\shad6}Sumatra, dan Tapanuli.
+Dialogue: 0,0:00:18.90,0:00:19.18,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kenapa {\1a&HFF&\3a&HFF&\4a&HFF&}cuma di
+Dialogue: 0,0:00:19.18,0:00:19.36,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kenapa cuma {\1a&HFF&\3a&HFF&\4a&HFF&}di
+Dialogue: 0,0:00:19.36,0:00:19.49,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kenapa cuma di
+Dialogue: 0,0:00:19.52,0:00:19.80,Karaoke,,0,0,0,,{\fs90\bord5\shad6}sini?
+Dialogue: 0,0:00:20.20,0:00:20.44,Karaoke,,0,0,0,,{\fs81\bord4\shad6}Karena {\1a&HFF&\3a&HFF&\4a&HFF&}orangutan kera
+Dialogue: 0,0:00:20.44,0:00:21.06,Karaoke,,0,0,0,,{\fs81\bord4\shad6}Karena orangutan {\1a&HFF&\3a&HFF&\4a&HFF&}kera
+Dialogue: 0,0:00:21.06,0:00:21.37,Karaoke,,0,0,0,,{\fs81\bord4\shad6}Karena orangutan kera
+Dialogue: 0,0:00:21.40,0:00:21.72,Karaoke,,0,0,0,,{\fs90\bord5\shad6}paling {\1a&HFF&\3a&HFF&\4a&HFF&}arboreal di
+Dialogue: 0,0:00:21.72,0:00:22.38,Karaoke,,0,0,0,,{\fs90\bord5\shad6}paling arboreal {\1a&HFF&\3a&HFF&\4a&HFF&}di
+Dialogue: 0,0:00:22.38,0:00:22.51,Karaoke,,0,0,0,,{\fs90\bord5\shad6}paling arboreal di
+Dialogue: 0,0:00:22.54,0:00:23.36,Karaoke,,0,0,0,,{\fs85\bord5\shad6}dunia. {\1a&HFF&\3a&HFF&\4a&HFF&}Sembilan puluh
+Dialogue: 0,0:00:23.36,0:00:23.64,Karaoke,,0,0,0,,{\fs85\bord5\shad6}dunia. Sembilan {\1a&HFF&\3a&HFF&\4a&HFF&}puluh
+Dialogue: 0,0:00:23.64,0:00:23.79,Karaoke,,0,0,0,,{\fs85\bord5\shad6}dunia. Sembilan puluh
+Dialogue: 0,0:00:23.82,0:00:24.34,Karaoke,,0,0,0,,{\fs90\bord5\shad6}persen {\1a&HFF&\3a&HFF&\4a&HFF&}hidupnya di
+Dialogue: 0,0:00:24.34,0:00:24.88,Karaoke,,0,0,0,,{\fs90\bord5\shad6}persen hidupnya {\1a&HFF&\3a&HFF&\4a&HFF&}di
+Dialogue: 0,0:00:24.88,0:00:25.13,Karaoke,,0,0,0,,{\fs90\bord5\shad6}persen hidupnya di
+Dialogue: 0,0:00:25.16,0:00:25.36,Karaoke,,0,0,0,,{\fs90\bord5\shad6}atas {\1a&HFF&\3a&HFF&\4a&HFF&}pohon.
+Dialogue: 0,0:00:25.36,0:00:25.65,Karaoke,,0,0,0,,{\fs90\bord5\shad6}atas pohon.
+Dialogue: 0,0:00:25.68,0:00:26.52,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Hutan {\1a&HFF&\3a&HFF&\4a&HFF&}hujan tropis
+Dialogue: 0,0:00:26.52,0:00:26.86,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Hutan hujan {\1a&HFF&\3a&HFF&\4a&HFF&}tropis
+Dialogue: 0,0:00:26.86,0:00:27.19,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Hutan hujan tropis
+Dialogue: 0,0:00:27.22,0:00:27.48,Karaoke,,0,0,0,,{\fs90\bord5\shad6}jadi {\1a&HFF&\3a&HFF&\4a&HFF&}rumah, dapur,
+Dialogue: 0,0:00:27.48,0:00:28.34,Karaoke,,0,0,0,,{\fs90\bord5\shad6}jadi rumah, {\1a&HFF&\3a&HFF&\4a&HFF&}dapur,
+Dialogue: 0,0:00:28.34,0:00:28.90,Karaoke,,0,0,0,,{\fs90\bord5\shad6}jadi rumah, dapur,
+Dialogue: 0,0:00:28.94,0:00:29.00,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dan {\1a&HFF&\3a&HFF&\4a&HFF&}jalan tolnya.
+Dialogue: 0,0:00:29.00,0:00:29.28,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dan jalan {\1a&HFF&\3a&HFF&\4a&HFF&}tolnya.
+Dialogue: 0,0:00:29.28,0:00:29.84,Karaoke,,0,0,0,,{\fs90\bord5\shad6}dan jalan tolnya.
+Dialogue: 0,0:00:30.28,0:00:30.62,Karaoke,,0,0,0,,{\fs87\bord5\shad6}Mereka {\1a&HFF&\3a&HFF&\4a&HFF&}tukang kebun
+Dialogue: 0,0:00:30.62,0:00:30.86,Karaoke,,0,0,0,,{\fs87\bord5\shad6}Mereka tukang {\1a&HFF&\3a&HFF&\4a&HFF&}kebun
+Dialogue: 0,0:00:30.86,0:00:31.03,Karaoke,,0,0,0,,{\fs87\bord5\shad6}Mereka tukang kebun
+Dialogue: 0,0:00:31.06,0:00:31.46,Karaoke,,0,0,0,,{\fs90\bord5\shad6}hutan.
+Dialogue: 0,0:00:31.84,0:00:32.16,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Makan {\1a&HFF&\3a&HFF&\4a&HFF&}buah, buang
+Dialogue: 0,0:00:32.16,0:00:32.90,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Makan buah, {\1a&HFF&\3a&HFF&\4a&HFF&}buang
+Dialogue: 0,0:00:32.90,0:00:33.15,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Makan buah, buang
+Dialogue: 0,0:00:33.18,0:00:33.94,Karaoke,,0,0,0,,{\fs90\bord5\shad6}biji, {\1a&HFF&\3a&HFF&\4a&HFF&}hutan tumbuh
+Dialogue: 0,0:00:33.94,0:00:34.28,Karaoke,,0,0,0,,{\fs90\bord5\shad6}biji, hutan {\1a&HFF&\3a&HFF&\4a&HFF&}tumbuh
+Dialogue: 0,0:00:34.28,0:00:34.55,Karaoke,,0,0,0,,{\fs90\bord5\shad6}biji, hutan tumbuh
+Dialogue: 0,0:00:34.58,0:00:34.92,Karaoke,,0,0,0,,{\fs90\bord5\shad6}lagi.
+Dialogue: 0,0:00:35.26,0:00:35.60,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tapi {\1a&HFF&\3a&HFF&\4a&HFF&}ada yang
+Dialogue: 0,0:00:35.60,0:00:36.12,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tapi ada {\1a&HFF&\3a&HFF&\4a&HFF&}yang
+Dialogue: 0,0:00:36.12,0:00:36.35,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Tapi ada yang
+Dialogue: 0,0:00:36.38,0:00:36.68,Karaoke,,0,0,0,,{\fs84\bord5\shad6}bikin {\1a&HFF&\3a&HFF&\4a&HFF&}orangutan susah
+Dialogue: 0,0:00:36.68,0:00:37.22,Karaoke,,0,0,0,,{\fs84\bord5\shad6}bikin orangutan {\1a&HFF&\3a&HFF&\4a&HFF&}susah
+Dialogue: 0,0:00:37.22,0:00:37.51,Karaoke,,0,0,0,,{\fs84\bord5\shad6}bikin orangutan susah
+Dialogue: 0,0:00:37.54,0:00:38.04,Karaoke,,0,0,0,,{\fs90\bord5\shad6}pulih.
+Dialogue: 0,0:00:38.38,0:00:38.70,Karaoke,,0,0,0,,{\fs77\bord4\shad5}Betina {\1a&HFF&\3a&HFF&\4a&HFF&}melahirkan cuma
+Dialogue: 0,0:00:38.70,0:00:39.20,Karaoke,,0,0,0,,{\fs77\bord4\shad5}Betina melahirkan {\1a&HFF&\3a&HFF&\4a&HFF&}cuma
+Dialogue: 0,0:00:39.20,0:00:39.41,Karaoke,,0,0,0,,{\fs77\bord4\shad5}Betina melahirkan cuma
+Dialogue: 0,0:00:39.44,0:00:39.90,Karaoke,,0,0,0,,{\fs90\bord5\shad6}sekali {\1a&HFF&\3a&HFF&\4a&HFF&}tiap tujuh
+Dialogue: 0,0:00:39.90,0:00:40.26,Karaoke,,0,0,0,,{\fs90\bord5\shad6}sekali tiap {\1a&HFF&\3a&HFF&\4a&HFF&}tujuh
+Dialogue: 0,0:00:40.26,0:00:40.53,Karaoke,,0,0,0,,{\fs90\bord5\shad6}sekali tiap tujuh
+Dialogue: 0,0:00:40.56,0:00:40.85,Karaoke,,0,0,0,,{\fs82\bord5\shad6}sampai {\1a&HFF&\3a&HFF&\4a&HFF&}delapan tahun.
+Dialogue: 0,0:00:40.85,0:00:41.18,Karaoke,,0,0,0,,{\fs82\bord5\shad6}sampai delapan {\1a&HFF&\3a&HFF&\4a&HFF&}tahun.
+Dialogue: 0,0:00:41.18,0:00:41.60,Karaoke,,0,0,0,,{\fs82\bord5\shad6}sampai delapan tahun.
+Dialogue: 0,0:00:42.06,0:00:42.30,Karaoke,,0,0,0,,{\fs83\bord5\shad6}Itu {\1a&HFF&\3a&HFF&\4a&HFF&}interval melahirkan
+Dialogue: 0,0:00:42.30,0:00:42.68,Karaoke,,0,0,0,,{\fs83\bord5\shad6}Itu interval {\1a&HFF&\3a&HFF&\4a&HFF&}melahirkan
+Dialogue: 0,0:00:42.68,0:00:43.27,Karaoke,,0,0,0,,{\fs83\bord5\shad6}Itu interval melahirkan
+Dialogue: 0,0:00:43.30,0:00:43.88,Karaoke,,0,0,0,,{\fs90\bord5\shad6}terlama {\1a&HFF&\3a&HFF&\4a&HFF&}di antara
+Dialogue: 0,0:00:43.88,0:00:44.06,Karaoke,,0,0,0,,{\fs90\bord5\shad6}terlama di {\1a&HFF&\3a&HFF&\4a&HFF&}antara
+Dialogue: 0,0:00:44.06,0:00:44.29,Karaoke,,0,0,0,,{\fs90\bord5\shad6}terlama di antara
+Dialogue: 0,0:00:44.32,0:00:44.80,Karaoke,,0,0,0,,{\fs90\bord5\shad6}mamalia.
+Dialogue: 0,0:00:45.24,0:00:45.68,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Sekali {\1a&HFF&\3a&HFF&\4a&HFF&}hutan hilang,
+Dialogue: 0,0:00:45.68,0:00:45.90,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Sekali hutan {\1a&HFF&\3a&HFF&\4a&HFF&}hilang,
+Dialogue: 0,0:00:45.90,0:00:46.42,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Sekali hutan hilang,
+Dialogue: 0,0:00:46.62,0:00:47.16,Karaoke,,0,0,0,,{\fs67\bord4\shad5}populasinya {\1a&HFF&\3a&HFF&\4a&HFF&}susah kembali.
+Dialogue: 0,0:00:47.16,0:00:47.54,Karaoke,,0,0,0,,{\fs67\bord4\shad5}populasinya susah {\1a&HFF&\3a&HFF&\4a&HFF&}kembali.
+Dialogue: 0,0:00:47.54,0:00:47.96,Karaoke,,0,0,0,,{\fs67\bord4\shad5}populasinya susah kembali.
+Dialogue: 0,0:00:48.40,0:00:48.70,Karaoke,,0,0,0,,{\fs76\bord4\shad5}Hutan {\1a&HFF&\3a&HFF&\4a&HFF&}ditebang, dibakar,
+Dialogue: 0,0:00:48.70,0:00:49.58,Karaoke,,0,0,0,,{\fs76\bord4\shad5}Hutan ditebang, {\1a&HFF&\3a&HFF&\4a&HFF&}dibakar,
+Dialogue: 0,0:00:49.58,0:00:50.34,Karaoke,,0,0,0,,{\fs76\bord4\shad5}Hutan ditebang, dibakar,
+Dialogue: 0,0:00:50.44,0:00:50.68,Karaoke,,0,0,0,,{\fs90\bord5\shad6}jadi {\1a&HFF&\3a&HFF&\4a&HFF&}kebun.
+Dialogue: 0,0:00:50.68,0:00:51.16,Karaoke,,0,0,0,,{\fs90\bord5\shad6}jadi kebun.
+Dialogue: 0,0:00:51.50,0:00:51.80,Karaoke,,0,0,0,,{\fs78\bord4\shad5}Ketiga {\1a&HFF&\3a&HFF&\4a&HFF&}spesies sekarang
+Dialogue: 0,0:00:51.80,0:00:52.20,Karaoke,,0,0,0,,{\fs78\bord4\shad5}Ketiga spesies {\1a&HFF&\3a&HFF&\4a&HFF&}sekarang
+Dialogue: 0,0:00:52.20,0:00:52.49,Karaoke,,0,0,0,,{\fs78\bord4\shad5}Ketiga spesies sekarang
+Dialogue: 0,0:00:52.52,0:00:52.83,Karaoke,,0,0,0,,{\fs90\bord5\shad6}kritis.
+Dialogue: 0,0:00:52.86,0:00:53.90,Karaoke,,0,0,0,,{\fs73\bord4\shad5}Jadi {\1a&HFF&\3a&HFF&\4a&HFF&}jawabannya: mereka
+Dialogue: 0,0:00:53.90,0:00:54.88,Karaoke,,0,0,0,,{\fs73\bord4\shad5}Jadi jawabannya: {\1a&HFF&\3a&HFF&\4a&HFF&}mereka
+Dialogue: 0,0:00:54.88,0:00:55.07,Karaoke,,0,0,0,,{\fs73\bord4\shad5}Jadi jawabannya: mereka
+Dialogue: 0,0:00:55.10,0:00:55.84,Karaoke,,0,0,0,,{\fs90\bord5\shad6}berevolusi {\1a&HFF&\3a&HFF&\4a&HFF&}di hutan
+Dialogue: 0,0:00:55.84,0:00:55.98,Karaoke,,0,0,0,,{\fs90\bord5\shad6}berevolusi di {\1a&HFF&\3a&HFF&\4a&HFF&}hutan
+Dialogue: 0,0:00:55.98,0:00:56.25,Karaoke,,0,0,0,,{\fs90\bord5\shad6}berevolusi di hutan
+Dialogue: 0,0:00:56.28,0:00:56.50,Karaoke,,0,0,0,,{\fs90\bord5\shad6}yang {\1a&HFF&\3a&HFF&\4a&HFF&}cuma ada
+Dialogue: 0,0:00:56.50,0:00:56.82,Karaoke,,0,0,0,,{\fs90\bord5\shad6}yang cuma {\1a&HFF&\3a&HFF&\4a&HFF&}ada
+Dialogue: 0,0:00:56.82,0:00:57.11,Karaoke,,0,0,0,,{\fs90\bord5\shad6}yang cuma ada
+Dialogue: 0,0:00:57.14,0:00:57.32,Karaoke,,0,0,0,,{\fs90\bord5\shad6}di {\1a&HFF&\3a&HFF&\4a&HFF&}dua pulau
+Dialogue: 0,0:00:57.32,0:00:57.50,Karaoke,,0,0,0,,{\fs90\bord5\shad6}di dua {\1a&HFF&\3a&HFF&\4a&HFF&}pulau
+Dialogue: 0,0:00:57.50,0:00:57.79,Karaoke,,0,0,0,,{\fs90\bord5\shad6}di dua pulau
+Dialogue: 0,0:00:57.82,0:00:58.10,Karaoke,,0,0,0,,{\fs90\bord5\shad6}ini.
+Dialogue: 0,0:00:58.38,0:00:58.60,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan {\1a&HFF&\3a&HFF&\4a&HFF&}hidup mereka
+Dialogue: 0,0:00:58.60,0:00:58.94,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan hidup {\1a&HFF&\3a&HFF&\4a&HFF&}mereka
+Dialogue: 0,0:00:58.94,0:00:59.21,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Dan hidup mereka
+Dialogue: 0,0:00:59.24,0:01:00.14,Karaoke,,0,0,0,,{\fs76\bord4\shad5}sepenuhnya {\1a&HFF&\3a&HFF&\4a&HFF&}bergantung
+Dialogue: 0,0:01:00.14,0:01:00.57,Karaoke,,0,0,0,,{\fs76\bord4\shad5}sepenuhnya bergantung
+Dialogue: 0,0:01:00.60,0:01:00.78,Karaoke,,0,0,0,,{\fs90\bord5\shad6}pada {\1a&HFF&\3a&HFF&\4a&HFF&}pohon.
+Dialogue: 0,0:01:00.78,0:01:01.28,Karaoke,,0,0,0,,{\fs90\bord5\shad6}pada pohon.
+Dialogue: 0,0:01:01.76,0:01:02.82,Karaoke,,0,0,0,,{\fs68\bord4\shad5}Orangutan, {\1a&HFF&\3a&HFF&\4a&HFF&}kalau hutannya
+Dialogue: 0,0:01:02.82,0:01:03.02,Karaoke,,0,0,0,,{\fs68\bord4\shad5}Orangutan, kalau {\1a&HFF&\3a&HFF&\4a&HFF&}hutannya
+Dialogue: 0,0:01:03.02,0:01:03.37,Karaoke,,0,0,0,,{\fs68\bord4\shad5}Orangutan, kalau hutannya
+Dialogue: 0,0:01:03.40,0:01:04.10,Karaoke,,0,0,0,,{\fs88\bord5\shad6}hilang, {\1a&HFF&\3a&HFF&\4a&HFF&}orangnya ikut
+Dialogue: 0,0:01:04.10,0:01:04.48,Karaoke,,0,0,0,,{\fs88\bord5\shad6}hilang, orangnya {\1a&HFF&\3a&HFF&\4a&HFF&}ikut
+Dialogue: 0,0:01:04.48,0:01:04.67,Karaoke,,0,0,0,,{\fs88\bord5\shad6}hilang, orangnya ikut
+Dialogue: 0,0:01:04.70,0:01:05.12,Karaoke,,0,0,0,,{\fs90\bord5\shad6}hilang.
+Dialogue: 0,0:01:05.62,0:01:05.88,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kamu {\1a&HFF&\3a&HFF&\4a&HFF&}mau jadi
+Dialogue: 0,0:01:05.88,0:01:05.98,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kamu mau {\1a&HFF&\3a&HFF&\4a&HFF&}jadi
+Dialogue: 0,0:01:05.98,0:01:06.15,Karaoke,,0,0,0,,{\fs90\bord5\shad6}Kamu mau jadi
+Dialogue: 0,0:01:06.18,0:01:06.36,Karaoke,,0,0,0,,{\fs90\bord5\shad6}orang {\1a&HFF&\3a&HFF&\4a&HFF&}utan?
+Dialogue: 0,0:01:06.36,0:01:06.82,Karaoke,,0,0,0,,{\fs90\bord5\shad6}orang utan?
