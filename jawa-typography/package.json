@@ -1,0 +1,18 @@
+{
+  "name": "jawa-typography",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "derive": "node derive_word_timings.mjs",
+    "build-choreo": "node build_choreography.mjs",
+    "lint": "node lint_typography.mjs choreography.js",
+    "server": "node server.mjs",
+    "capture": "node capture_frames.mjs",
+    "render": "node render_120fps.mjs",
+    "tiktok": "node tiktok_prep.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}
