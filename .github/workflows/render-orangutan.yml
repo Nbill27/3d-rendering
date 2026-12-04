@@ -5,6 +5,11 @@
 # 2055 frame). Karaoke TIDAK di-burn di sini, dibakar lokal setelah artifact
 # diunduh (orangutan/audio/subtitles_karaoke.ass).
 #
+# v2 (fix round, 2026-12-04): komposisi scene1-5.html sudah v2 (push stills
+# sebelumnya); audio final_mix.wav v3 (gap lift, sha256 1c8ab833..., durasi
+# tetap 68,50 dtk, timing VO + frame table + karaoke ASS TIDAK berubah).
+# Workflow ini SAMA dengan v1 kecuali sha256 final_mix.wav yang diperbarui.
+#
 # Pola ini mengikuti workflow Komodo yang terbukti jalan (run sukses,
 # FINAL_KOMODO_karaoke.mp4 delivered 2026-12-03):
 # - checkout branch, Node 22, ffmpeg, chrome-headless-shell via
@@ -98,7 +103,7 @@ jobs:
         run: |
           cat assets/footage/orangutan_wild_borneo_danum.mp4.part* > assets/footage/orangutan_wild_borneo_danum.mp4
           echo "1be80f7fcda4c84da3a96278b90e346a1222b974aede867521b137b9dda23fd3  assets/footage/orangutan_wild_borneo_danum.mp4" | sha256sum -c -
-          echo "c0c7a098920e364dc560e3d090672855b417c76b4212efccba203043dd8d8584  assets/audio/final_mix.wav" | sha256sum -c -
+          echo "1c8ab83374e8428e5ed14c67a4c8e8f16b963ec6379bfa6da6a8c71b973480ce  assets/audio/final_mix.wav" | sha256sum -c -
           ffprobe -hide_banner assets/audio/final_mix.wav
           ffprobe -hide_banner assets/footage/orangutan_wild_borneo_danum.mp4
 
