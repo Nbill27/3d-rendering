@@ -1,0 +1,302 @@
+// KEUMALAHAYATI - Perempuan Aceh yang Mengalahkan Armada Belanda 1599 (60.0 s, 1800 f @ 30 fps, 1080x1920).
+// Kesultanan Aceh, 1599. Channel INFOIN AJA.
+// Engine: Remotion + three.js cartoon-3D (world.ts / cast.ts / toon.ts), copied from the
+// Ratu Shima project, new cast + story + Aceh coastal world (sea + beach + ships + fort, not palace + crossroads).
+// VO script UNCHANGED (script.md, 147 kata, estimasi 58,8 detik @150 kata/menit).
+//
+// FRAME TABLE PROVISIONAL (2026-12-04, dari estimasi naskah, VO BELUM ADA).
+// Total 1800 frame (frame 0-1799) = 60,00 detik. Shot boundaries fall in the gaps
+// between VO lines. BEGITU VO asli diterima dan diukur dengan faster-whisper,
+// frame table DIKUNCI ULANG dari timing kata terukur (pola Ratu Shima: 1776
+// provisional menjadi 2100 locked). Still batch 1/2 di frame provisional tetap
+// berlaku sebagai bukti desain shot; still di frame baru di-QA terpisah.
+//
+// FAKTA YANG DIJAGA (facts.md, terverifikasi 2026-12-03): John Davis (sumber sezaman)
+// membenarkan laksamana Aceh seorang perempuan TAPI tidak menyebut nama Malahayati
+// dan tidak mengaitkannya dengan kematian Cornelis; naskah memakai fakta Davis
+// sebagai jangkar, jangan klaim lebih. Nama suami TIDAK disebut. Tidak ada klaim
+// "laksamana perempuan pertama di dunia" di VO.
+//
+// ATURAN WOWO (2026-12-03, WAJIB): setiap shot harus menggambarkan PERSIS kata VO di detik
+// itu. Setiap shot di bawah mencantumkan baris VO yang digambarkannya.
+//
+// NOTE on numbering: the SHOTS below follow the STORYBOARD.md FRAME TABLE exactly (shot id,
+// frames, VO segment). The frame table is the single source of truth.
+//
+// Camera grammar (from cartoon_3d_short, per the user spec): every move is a smootherstep glide,
+// every hold creeps push-in (never a static hold >= 4 f), framing changes ONLY via hard cut,
+// one narrative beat = one cut, NO cross-dissolves, NO random shake. Wind blows +x.
+// Torches burn in every palace, fort and deck shot (obor menyala, api emissive + glow,
+// berkedip sin(t)). The two Dutch ships sit at (-8, -28) and (8, -30) in EVERY sea/beach
+// shot, the Aceh flagship at (0, -20), never moving (except ship 1 sailing away in shot 15,
+// and the loop shot 18 which replays the opening image).
+//
+// World layout (ENVIRONMENT_BIBLE.md, fixed landmarks, same in every shot):
+// the sea lies south (z -60..-12), the beach at z -12..-2, the Sultan's palace stands
+// north, x -12..12, z 12..26, facing south; the throne sits at (0, 1.2, 14.5).
+// Benteng Inong Balee stands on the east headland (x 14..24, z -6..6). The village
+// stilt houses stand west (x -20..-10, z 0..10). Coconut palms edge the beach.
+export const FPS = 30;
+export const TOTAL = 1800;
+// Top place/year label (wowo 2026-12-03 22:21, corrected from 3 s): the label shows
+// ONLY in the first 4-5 s of the video, then never again. Long text = 5 s, short
+// text = 4 s. This label ("ACEH • 1599", 11 chars) is short text,
+// so 4 s = 120 frames. Keumalahayati.tsx hides the overlay at f >= LABEL_FRAMES.
+// Rule applies to all 10 history videos (each with its own label length).
+export const LABEL_FRAMES = 120;
+export const SEED = 20261205;
+export const D0 = 0; // ground plane y
+export type V3 = [number, number, number];
+
+export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
+export const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 4;
+/** reference camera ease: symmetric smootherstep (attack = release) */
+export const glide = (u: number) => { const x = clamp01(u); return x * x * x * (x * (6 * x - 15) + 10); };
+
+// ---------------- VO segments (ESTIMASI naskah, script.md, LOCKED setelah VO diukur) ----------------
+// Times are ESTIMATED from the script (147 kata @150 kata/menit = 58,8 detik).
+// Shot boundaries fall in the gaps between VO lines.
+export type VoSeg = { id: string; a: number; b: number; text: string };
+export const VO: VoSeg[] = [
+  { id: "SEG01", a: 0.00, b: 6.00, text: "Tahun 1599, dua kapal Belanda datang ke Aceh. Mereka pulang tanpa komandannya, dibunuh seorang perempuan." },
+  { id: "SEG02", a: 6.00, b: 15.60, text: "Namanya Keumalahayati. Suaminya gugur melawan Portugis, dan dia tidak mau berkabung selamanya. Dia minta izin sultan membentuk pasukan dari para janda prajurit yang gugur." },
+  { id: "SEG03", a: 15.60, b: 21.60, text: "Seribu janda ikut. Lalu jadi dua ribu. Mereka menamai diri Inong Balee, pasukan para janda." },
+  { id: "SEG04", a: 21.60, b: 28.00, text: "Dan catatan pelaut Inggris tahun 1599 membenarkan satu hal: laksamana Aceh waktu itu memang seorang perempuan." },
+  { id: "SEG05", a: 28.00, b: 34.40, text: "Bayangkan, di zaman ketika perempuan bahkan jarang disebut dalam catatan perang, dialah yang memegang komando armada." },
+  { id: "SEG06", a: 34.40, b: 42.40, text: "Tanggal 11 September 1599, Inong Balee menyerbu kapal Belanda. Cornelis de Houtman tewas di geladak kapalnya sendiri, dan adiknya ditawan." },
+  { id: "SEG07", a: 42.40, b: 50.40, text: "Belanda yang datang untuk berdagang lada pulang dengan kabar yang menggemparkan Eropa. Seorang janda dari Aceh baru saja mengalahkan mereka." },
+  { id: "SEG08", a: 50.40, b: 58.80, text: "Tahun 2017, Indonesia mengangkatnya jadi Pahlawan Nasional. Tapi coba ingat kalimat pertama tadi: dua kapal datang, komandannya tidak pulang. Itulah Malahayati." },
+];
+
+export type Phase = "dusk" | "night";
+export type ShotDef = {
+  id: number; a: number; b: number; light: Phase; vo: string; beat: string;
+  chars: string; moves: string[]; text?: string;
+};
+export const SHOTS: ShotDef[] = [
+  // ---- SCENE 1 hook (SEG01: 0-6 s, f0-180) ----
+  { id: 1, a: 0, b: 102, light: "dusk", vo: "SEG01", beat: "Wide harbour from the beach looking south to the sea: two Dutch ships at anchor, the Aceh flagship nearer, sea + evening sky; VO: Tahun 1599, dua kapal Belanda datang ke Aceh",
+    chars: "CHAR_RAKYAT x3 (beach background)", moves: ["camera glide in", "sails sway", "waves", "clouds drift"], text: "DUA KAPAL BELANDA DATANG" },
+  { id: 2, a: 102, b: 180, light: "dusk", vo: "SEG01", beat: "Malahayati on the beach watching the Dutch ships, rencong at her hip, her jilbab in the wind; VO: Mereka pulang tanpa komandannya, dibunuh seorang perempuan",
+    chars: "CHAR_MALAHAYATI", moves: ["camera push-in", "jilbab moves", "waves", "ships rock"], text: "DIBUNUH SEORANG PEREMPUAN" },
+  // ---- SCENE 2 the request (SEG02: 6-15.6 s, f180-468) ----
+  { id: 3, a: 180, b: 288, light: "dusk", vo: "SEG02", beat: "Malahayati kneels before the Sultan on the throne, asking permission; one guard at his side; VO: Namanya Keumalahayati (long 3.6 s shot: continuous push-in + Malahayati bows then looks up + torches flicker)",
+    chars: "CHAR_MALAHAYATI + CHAR_SULTAN + CHAR_PENJAGA x1", moves: ["camera push-in", "Malahayati bows then looks up", "torches flicker", "banners wave"], text: "NAMANYA KEUMALAHAYATI" },
+  { id: 4, a: 288, b: 396, light: "night", vo: "SEG02", beat: "Malahayati alone at the water's edge at night, head bowed in mourning; widows behind her in the distance; VO: Suaminya gugur melawan Portugis, dan dia tidak mau berkabung selamanya",
+    chars: "CHAR_MALAHAYATI + CHAR_INONG x2 (background)", moves: ["camera slow push-in", "waves", "jilbab moves", "fort torches"], text: "TIDAK MAU BERKABUNG" },
+  { id: 5, a: 396, b: 468, light: "dusk", vo: "SEG02", beat: "Malahayati raises her rencong, the widows gather behind her; VO: Dia minta izin sultan membentuk pasukan dari para janda prajurit yang gugur",
+    chars: "CHAR_MALAHAYATI + CHAR_INONG x3", moves: ["rencong rises", "widows gather", "camera push-in", "banners wave"], text: "PASUKAN PARA JANDA" },
+  // ---- SCENE 3 the army (SEG03: 15.6-21.6 s, f468-648) ----
+  { id: 6, a: 468, b: 540, light: "dusk", vo: "SEG03", beat: "The widows march along the beach in rows, Malahayati leading at the front; VO: Seribu janda ikut",
+    chars: "CHAR_MALAHAYATI + CHAR_INONG x4 (marching)", moves: ["widows march (right then left foot)", "camera follows", "waves", "sand"], text: "SERIBU JANDA IKUT" },
+  { id: 7, a: 540, b: 648, light: "dusk", vo: "SEG03", beat: "The full Inong Balee assembled on the beach, Malahayati in front, red banners; VO: Lalu jadi dua ribu. Mereka menamai diri Inong Balee, pasukan para janda",
+    chars: "CHAR_MALAHAYATI + CHAR_INONG x6", moves: ["camera push-in", "banners wave", "army stands tall", "waves"], text: "JADI DUA RIBU / INONG BALEE" },
+  // ---- SCENE 4 the record (SEG04: 21.6-28 s, f648-840) ----
+  { id: 8, a: 648, b: 756, light: "dusk", vo: "SEG04", beat: "John Davis on the Dutch deck, writing in his journal at a table, quill in hand; the Aceh coast behind him; VO: Dan catatan pelaut Inggris tahun 1599 membenarkan satu hal",
+    chars: "CHAR_DAVIS + CHAR_PELAUT x1 (background)", moves: ["Davis writes", "camera push-in", "sails sway", "sea"], text: "CATATAN INGGRIS 1599" },
+  { id: 9, a: 756, b: 840, light: "dusk", vo: "SEG04", beat: "Malahayati on the Aceh flagship deck, holding command, red banner flying; VO: laksamana Aceh waktu itu memang seorang perempuan",
+    chars: "CHAR_MALAHAYATI + CHAR_INONG x2", moves: ["camera push-in", "banner waves", "sea moves", "mast sways"], text: "LAKSAMANA SEORANG PEREMPUAN" },
+  // ---- SCENE 5 the command (SEG05: 28-34.4 s, f840-1032) ----
+  { id: 10, a: 840, b: 948, light: "dusk", vo: "SEG05", beat: "Malahayati giving orders on deck, her crew working; VO: Bayangkan, di zaman ketika perempuan bahkan jarang disebut dalam catatan perang",
+    chars: "CHAR_MALAHAYATI + CHAR_INONG x3", moves: ["Malahayati points", "crew works", "camera push-in", "waves"], text: "JARANG DISEBUT DALAM CATATAN" },
+  { id: 11, a: 948, b: 1032, light: "dusk", vo: "SEG05", beat: "Malahayati raises her rencong high, the fleet behind her; VO: dialah yang memegang komando armada",
+    chars: "CHAR_MALAHAYATI + CHAR_INONG x2", moves: ["rencong rises (swordUp)", "camera push-in", "banners", "sea"], text: "DIA MEMEGANG KOMANDO" },
+  // ---- SCENE 6 the attack (SEG06: 34.4-42.4 s, f1032-1272) ----
+  { id: 12, a: 1032, b: 1140, light: "dusk", vo: "SEG06", beat: "The Inong Balee boats charge toward the Dutch ships, rowing fast; VO: Tanggal 11 September 1599, Inong Balee menyerbu kapal Belanda",
+    chars: "CHAR_INONG x4 (in boats) + CHAR_MALAHAYATI (front boat)", moves: ["boats surge forward", "rowers lean", "waves", "camera follows"], text: "11 SEPTEMBER 1599" },
+  { id: 13, a: 1140, b: 1236, light: "night", vo: "SEG06", beat: "The duel on the Dutch deck: Malahayati vs Cornelis, rencong raised, torches burning; VO: Cornelis de Houtman tewas di geladak kapalnya sendiri",
+    chars: "CHAR_MALAHAYATI + CHAR_CORNELIS + CHAR_PELAUT x1", moves: ["rencong raised", "Cornelis falls back", "camera push-in", "torches flicker"], text: "CORNELIS TEWAS" },
+  { id: 14, a: 1236, b: 1272, light: "dusk", vo: "SEG06", beat: "Frederik kneels on the deck, hands bound, captured; VO: dan adiknya ditawan (short 1.2 s beat)",
+    chars: "CHAR_FREDERIK + CHAR_INONG x1", moves: ["Frederik kneels", "camera push-in", "sails", "sea"], text: "ADIKNYA DITAWAN" },
+  // ---- SCENE 7 the payoff (SEG07: 42.4-50.4 s, f1272-1512) ----
+  { id: 15, a: 1272, b: 1380, light: "dusk", vo: "SEG07", beat: "The Dutch ship sails away south, sails full, pepper sacks on deck; VO: Belanda yang datang untuk berdagang lada pulang dengan kabar yang menggemparkan Eropa",
+    chars: "none", moves: ["ship moves away", "sails full", "waves", "camera follows"], text: "PULANG DENGAN KABAR" },
+  { id: 16, a: 1380, b: 1512, light: "dusk", vo: "SEG07", beat: "Malahayati on the shore, wind, red banner, the payoff slows; half a second of silence before 'Seorang janda dari Aceh'; VO: Seorang janda dari Aceh baru saja mengalahkan mereka",
+    chars: "CHAR_MALAHAYATI", moves: ["camera slow push-in", "jilbab moves", "waves", "banner"], text: "SEORANG JANDA DARI ACEH" },
+  // ---- SCENE 8 the loop (SEG08: 50.4-58.8 s, f1512-1800) ----
+  { id: 17, a: 1512, b: 1620, light: "dusk", vo: "SEG08", beat: "A memorial stone + the red-white flag on the beach; the year 2017; VO: Tahun 2017, Indonesia mengangkatnya jadi Pahlawan Nasional",
+    chars: "none", moves: ["camera push-in", "flag waves", "waves", "clouds"], text: "PAHLAWAN NASIONAL 2017" },
+  { id: 18, a: 1620, b: 1728, light: "dusk", vo: "SEG08", beat: "Loop: the SAME framing as shot 1, the two ships at dusk; VO: Tapi coba ingat kalimat pertama tadi: dua kapal datang, komandannya tidak pulang",
+    chars: "CHAR_RAKYAT x2 (beach background)", moves: ["camera glide", "sails sway", "waves", "clouds"], text: "DUA KAPAL DATANG" },
+  { id: 19, a: 1728, b: 1800, light: "dusk", vo: "SEG08", beat: "End card: INFOIN AJA logo + the answer over the harbour; VO: Itulah Malahayati",
+    chars: "none", moves: ["camera slow push-in", "logo fades in", "waves", "clouds drift"], text: "ITULAH MALAHAYATI / INFOIN AJA" },
+];
+export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
+
+// ---------------- shared motion formulas (cast.ts + world.ts use the same ones) ----------------
+// Shot 12: the boats charge from the beach (z -10) toward the Dutch ships (z -22).
+// Boat speed 0.11 m/f = 3.3 m/s (a fast rowing charge).
+export const boatZ12 = (f: number) => -10 - (f - 1032) * 0.11;
+// Shot 15: Dutch ship 1 sails away south from its anchorage (z -28).
+// Ship speed 0.08 m/f = 2.4 m/s.
+export const ship1Z15 = (f: number) => -28 - (f - 1272) * 0.08;
+// Shot 6: the widows march east along the beach at z -6, 0.05 m/f = 1.5 m/s.
+export const marchX6 = (f: number) => -2.5 + (f - 468) * 0.05;
+
+// ---------------- camera ----------------
+// Grammar (cartoon_3d_short): every move is a symmetric smootherstep glide of 18-40 f; a reframe bigger than
+// about half a frame width or 40 % zoom is a hard cut on its key frame. Holds push in (dolly toward the look
+// point or a fov zoom): 0.15-0.35 %/f. Rolls of 4-5 deg max, only on emphasis. No hand-held float.
+export type Cam = { pos: V3; look: V3; fov: number; roll: number };
+type Shot = Partial<Cam> & { pos: V3; look: V3 };
+type Key = { f: number; dur?: number; cut?: boolean; s: (f: number) => Shot };
+const mix = (a: Cam, b: Cam, k: number): Cam => ({
+  pos: a.pos.map((v, i) => v + (b.pos[i] - v) * k) as V3, look: a.look.map((v, i) => v + (b.look[i] - v) * k) as V3,
+  fov: a.fov + (b.fov - a.fov) * k, roll: a.roll + (b.roll - a.roll) * k,
+});
+const full = (c: Shot): Cam => ({ fov: 40, roll: 0, ...c });
+const run = (keys: Key[], f: number) => {
+  let cur = full(keys[0].s(f));
+  for (let i = 1; i < keys.length; i++) {
+    const k = keys[i];
+    if (f < k.f) break;
+    cur = k.cut ? full(k.s(f)) : mix(cur, full(k.s(f)), glide((f - k.f) / (k.dur ?? 24)));
+  }
+  return cur;
+};
+const T = (f: number) => f / FPS;
+/** push-in factor since f0: the subject grows ~rate per frame */
+const pushK = (f: number, f0: number, rate: number) => Math.exp(-rate * Math.max(0, f - f0));
+/** dolly push: camera slides toward the look point by factor k */
+const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
+  ({ pos: [look[0] + (pos[0] - look[0]) * k, look[1] + (pos[1] - look[1]) * k, look[2] + (pos[2] - look[2]) * k], look, ...rest });
+
+// ---- shared framings (f, f0) -> Shot; f0 is the key's start frame ----
+// shots 1, 18, 19: the harbour wide from the beach, looking south to the sea.
+// The Dutch ships (-8, -28) and (8, -30) sit at the look point; the Aceh flagship
+// (0, -20) reads nearer, centre. Shots 18 and 19 reuse this framing EXACTLY
+// (the loop: the story returns to its first image).
+const harborA = (f: number, f0: number) => dolly([0, 2.8, 8], [0, 2.0, -28], pushK(f, f0, 0.001), { fov: 56 });
+const harborB = (f: number, f0: number) => dolly([0, 2.7, 7.2], [0, 2.0, -28], pushK(f, f0, 0.001), { fov: 54 });
+// shot 2: Malahayati on the beach at (2, 0, -8), facing south at the ships.
+// Camera north of her looking south, so the ships read behind her.
+const beachCloseA = (f: number, f0: number) => dolly([1, 1.9, -2.5], [1.5, 1.4, -8], pushK(f, f0, 0.002), { fov: 50 });
+const beachCloseB = (f: number, f0: number) => dolly([1.1, 1.85, -3], [1.5, 1.4, -8], pushK(f, f0, 0.002), { fov: 48 });
+// shot 3: the Sultan on the throne at (0, 1.2, 13.8). Malahayati kneels in
+// supplication on the yard floor in FRONT of the dais (0, 0, 10.9), so the camera
+// is pulled back to z 7.5 and widened to fov 60: the kneeling figure (59% of frame
+// height, foreground) and the enthroned Sultan (33%, behind) both read, the
+// classic supplicant-before-the-throne composition. NOT the Ratu Shima low-hero
+// throneA/B (those framed only the throne itself).
+const sultanA = (f: number, f0: number) => dolly([0, 2.0, 7.5], [0, 2.6, 13.8], pushK(f, f0, 0.002), { fov: 60 });
+const sultanB = (f: number, f0: number) => dolly([0, 1.95, 8.0], [0, 2.6, 13.8], pushK(f, f0, 0.002), { fov: 58 });
+// shot 4: Malahayati at the water's edge at night (0, 0, -9), head bowed, the sea
+// behind her; the widows stand far behind her to the north. Camera north of her.
+const shoreNightA = (f: number, f0: number) => dolly([0, 1.9, -3.5], [0, 1.4, -9], pushK(f, f0, 0.002), { fov: 50 });
+const shoreNightB = (f: number, f0: number) => dolly([0, 1.85, -4], [0, 1.4, -9], pushK(f, f0, 0.002), { fov: 48 });
+// shot 5: Malahayati at (0, 0, -6) raises her rencong; three widows gather behind
+// her at z -4..-3. Camera from the south (sea side) looking north to the beach.
+const beachGroupA = (f: number, f0: number) => dolly([0, 2.0, -12], [0, 1.3, -6], pushK(f, f0, 0.001), { fov: 54 });
+const beachGroupB = (f: number, f0: number) => dolly([0, 1.95, -11.5], [0, 1.3, -6], pushK(f, f0, 0.001), { fov: 52 });
+// shot 6: the widows march east along the beach at z -6. Camera from the south,
+// tracking the march: the march x is marchX6(f) (story.ts), the same formula the
+// staging uses, so camera and staging can never drift apart.
+const marchA = (f: number, f0: number) => dolly([marchX6(f), 2.0, -13], [marchX6(f), 1.2, -6], pushK(f, f0, 0.001), { fov: 54 });
+const marchB = (f: number, f0: number) => dolly([marchX6(f), 1.95, -12.5], [marchX6(f), 1.2, -6], pushK(f, f0, 0.001), { fov: 52 });
+// shot 7: the full army on the beach. Malahayati front centre (0, 0, -5), rows of
+// widows behind her at z -3.5..-2. Camera from the south, pulled back + widened
+// to fov 58 so the rows fit abreast.
+const armyA = (f: number, f0: number) => dolly([0, 2.6, -14], [0, 1.4, -4], pushK(f, f0, 0.001), { fov: 58 });
+const armyB = (f: number, f0: number) => dolly([0, 2.5, -13.5], [0, 1.4, -4], pushK(f, f0, 0.001), { fov: 56 });
+// shot 8: Davis at his table on the Dutch deck (-8, 1.6, -26.8). Camera on the deck
+// south of him, looking north along the deck to the mast and sails. The deck action
+// zone is local z +1..+2.5 (world z -27..-25.5); the masts stand north of it
+// (local z -1.5/-3.3), so they rise BEHIND Davis, never between him and the camera.
+const davisA = (f: number, f0: number) => dolly([-8, 3.0, -24.5], [-8, 2.2, -26.8], pushK(f, f0, 0.002), { fov: 46 });
+const davisB = (f: number, f0: number) => dolly([-8, 2.95, -25], [-8, 2.2, -26.8], pushK(f, f0, 0.002), { fov: 44 });
+// shots 9, 10, 11: the Aceh flagship deck (4, 1.4, -22). Malahayati at (4, 1.4, -20.5).
+// Camera on the deck south of her, looking north to the mast and red banner.
+// (The flagship sits at x 4, not x 0, so the charging sampans can pass it at x 0.)
+const acehDeckA = (f: number, f0: number) => dolly([4, 3.0, -16], [4, 2.0, -20.5], pushK(f, f0, 0.002), { fov: 50 });
+const acehDeckB = (f: number, f0: number) => dolly([4, 2.95, -16.5], [4, 2.0, -20.5], pushK(f, f0, 0.002), { fov: 48 });
+const acehDeckC = (f: number, f0: number) => dolly([4, 2.8, -16.5], [4, 2.0, -20.5], pushK(f, f0, 0.002), { fov: 48 });
+const acehDeckD = (f: number, f0: number) => dolly([4, 2.75, -17], [4, 2.0, -20.5], pushK(f, f0, 0.002), { fov: 46 });
+const acehDeckE = (f: number, f0: number) => dolly([4, 2.8, -17.5], [4, 2.2, -20.5], pushK(f, f0, 0.002), { fov: 46 });
+const acehDeckF = (f: number, f0: number) => dolly([4, 2.75, -18], [4, 2.2, -20.5], pushK(f, f0, 0.002), { fov: 44 });
+// shot 12: the charge. The boats run from the beach (z -10) toward the Dutch ships
+// (z -22); boatZ12(f) is the shared formula. Camera high on the beach, tracking
+// the lead boat: its z is boatZ12(f), so camera and staging never drift apart.
+const chargeA = (f: number, f0: number) => dolly([0, 3.0, boatZ12(f) + 12], [0, 1.5, boatZ12(f)], pushK(f, f0, 0.001), { fov: 58 });
+const chargeB = (f: number, f0: number) => dolly([0, 2.9, boatZ12(f) + 11.5], [0, 1.5, boatZ12(f)], pushK(f, f0, 0.001), { fov: 56 });
+// shot 13: the duel on the Dutch deck at night. Malahayati (-8.6, 1.6, -26.8) vs
+// Cornelis (-7.4, 1.6, -27.6). Camera on the deck south of them, torches burning.
+// (The duel happens in the action zone, local z +1..+2.5, clear of the masts.)
+const duelA = (f: number, f0: number) => dolly([-8, 3.0, -24.8], [-8, 2.2, -27.2], pushK(f, f0, 0.002), { fov: 48 });
+const duelB = (f: number, f0: number) => dolly([-8, 2.95, -25.2], [-8, 2.2, -27.2], pushK(f, f0, 0.002), { fov: 46 });
+// shot 14: Frederik kneels on the Dutch deck (-8, 1.6, -26.8), captured. Camera on
+// the deck, low, looking slightly down at the kneeling figure.
+const captiveA = (f: number, f0: number) => dolly([-8, 2.8, -25], [-8, 1.9, -26.8], pushK(f, f0, 0.002), { fov: 48 });
+const captiveB = (f: number, f0: number) => dolly([-8, 2.75, -25.4], [-8, 1.9, -26.8], pushK(f, f0, 0.002), { fov: 46 });
+// shot 15: the Dutch ship sails away south; ship1Z15(f) is the shared formula.
+// Camera on the beach, following the departing ship.
+const sailA = (f: number, f0: number) => dolly([0, 2.8, 8], [-4, 2.0, ship1Z15(f) - 4], pushK(f, f0, 0.001), { fov: 56 });
+const sailB = (f: number, f0: number) => dolly([0, 2.7, 7.2], [-4, 2.0, ship1Z15(f) - 4], pushK(f, f0, 0.001), { fov: 54 });
+// shot 16: the payoff. Malahayati on the beach at (1, 0, -7), facing the camera,
+// calm. The red banner flies behind her. Camera north of her, slow push-in.
+const payoffA = (f: number, f0: number) => dolly([0.5, 1.9, -2], [1, 1.4, -7], pushK(f, f0, 0.002), { fov: 48 });
+const payoffB = (f: number, f0: number) => dolly([0.55, 1.85, -2.5], [1, 1.4, -7], pushK(f, f0, 0.002), { fov: 46 });
+// shot 17: the memorial stone on the beach (4, 0, -6) + the red-white flag.
+// Camera from the north-west, looking south-east at the stone, sea behind it.
+const memorialA = (f: number, f0: number) => dolly([3, 2.0, -1], [4, 1.2, -6], pushK(f, f0, 0.002), { fov: 50 });
+const memorialB = (f: number, f0: number) => dolly([3.1, 1.95, -1.5], [4, 1.2, -6], pushK(f, f0, 0.002), { fov: 48 });
+
+const CAMS: Record<number, Key[]> = {
+  // Rule (Konda/4K/Majapahit/Ratu Shima): a glide key starts 20 f BEFORE the mid-shot still frame (dur 20), so the
+  // still shows the intended second framing. Frame table PROVISIONAL 2026-12-04 (1800 f, estimasi naskah).
+  // Mid-shot still frames: S1 f51, S2 f141, S3 f234, S4 f342, S5 f432, S6 f504, S7 f594, S8 f702, S9 f798,
+  // S10 f894, S11 f990, S12 f1086, S13 f1188, S14 f1254, S15 f1326, S16 f1446, S17 f1566, S18 f1674, S19 f1764.
+  1: [{ f: 0, s: (f) => harborA(f, 0) }, { f: 31, dur: 20, s: (f) => harborB(f, 31) }],
+  2: [{ f: 102, s: (f) => beachCloseA(f, 102) }, { f: 121, dur: 20, s: (f) => beachCloseB(f, 121) }],
+  3: [{ f: 180, s: (f) => sultanA(f, 180) }, { f: 214, dur: 20, s: (f) => sultanB(f, 214) }],
+  4: [{ f: 288, s: (f) => shoreNightA(f, 288) }, { f: 322, dur: 20, s: (f) => shoreNightB(f, 322) }],
+  5: [{ f: 396, s: (f) => beachGroupA(f, 396) }, { f: 412, dur: 20, s: (f) => beachGroupB(f, 412) }],
+  6: [{ f: 468, s: (f) => marchA(f, 468) }, { f: 484, dur: 20, s: (f) => marchB(f, 484) }],
+  7: [{ f: 540, s: (f) => armyA(f, 540) }, { f: 574, dur: 20, s: (f) => armyB(f, 574) }],
+  8: [{ f: 648, s: (f) => davisA(f, 648) }, { f: 682, dur: 20, s: (f) => davisB(f, 682) }],
+  9: [{ f: 756, s: (f) => acehDeckA(f, 756) }, { f: 778, dur: 20, s: (f) => acehDeckB(f, 778) }],
+  10: [{ f: 840, s: (f) => acehDeckC(f, 840) }, { f: 874, dur: 20, s: (f) => acehDeckD(f, 874) }],
+  11: [{ f: 948, s: (f) => acehDeckE(f, 948) }, { f: 970, dur: 20, s: (f) => acehDeckF(f, 970) }],
+  12: [{ f: 1032, s: (f) => chargeA(f, 1032) }, { f: 1066, dur: 20, s: (f) => chargeB(f, 1066) }],
+  13: [{ f: 1140, s: (f) => duelA(f, 1140) }, { f: 1168, dur: 20, s: (f) => duelB(f, 1168) }],
+  14: [{ f: 1236, s: (f) => captiveA(f, 1236) }, { f: 1239, dur: 20, s: (f) => captiveB(f, 1239) }],
+  15: [{ f: 1272, s: (f) => sailA(f, 1272) }, { f: 1306, dur: 20, s: (f) => sailB(f, 1306) }],
+  16: [{ f: 1380, s: (f) => payoffA(f, 1380) }, { f: 1426, dur: 20, s: (f) => payoffB(f, 1426) }],
+  17: [{ f: 1512, s: (f) => memorialA(f, 1512) }, { f: 1546, dur: 20, s: (f) => memorialB(f, 1546) }],
+  18: [{ f: 1620, s: (f) => harborA(f, 1620) }, { f: 1654, dur: 20, s: (f) => harborB(f, 1654) }],
+  19: [{ f: 1728, s: (f) => harborA(f, 1728) }, { f: 1744, dur: 20, s: (f) => harborB(f, 1744) }],
+};
+export const camAt = (id: number, f: number): Cam => run(CAMS[id], f);
+/** frame at which the current key's move has finished (for picking views per key, not per frame) */
+export const keyEnd = (id: number, f: number) => {
+  let e = 0;
+  for (const k of CAMS[id]) if (f >= k.f) e = k.f + (k.cut ? 0 : k.dur ?? 24);
+  return Math.max(f, e);
+};
+
+// ---------------- lens: depth of field ----------------
+/** cInf = blur-disc radius in px at 1080x1920 for things at infinity; 0 = all sharp.
+ *  DOF on close-ups only (shots 2, 8, 13, 16); wides and throne shots stay sharp. */
+export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
+export const DOF: Dof[] = [
+  { f: 0, cInf: 0 },
+  { f: 102, cInf: 6, focus: () => [1.5, 1.4, -8] }, // Malahayati on the beach
+  { f: 180, cInf: 0 },
+  { f: 648, cInf: 6, focus: () => [-8, 2.2, -28.5] }, // Davis and his journal
+  { f: 756, cInf: 0 },
+  { f: 1140, cInf: 6, focus: () => [-8, 2.2, -28.4] }, // the duel on the Dutch deck
+  { f: 1236, cInf: 0 },
+  { f: 1380, cInf: 6, focus: () => [1, 1.4, -7] }, // Malahayati at the payoff
+  { f: 1512, cInf: 0 },
+];
+export const dofAt = (f: number) => {
+  let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
+  const d = DOF[i], p = DOF[Math.max(0, i - 1)];
+  const k = d.dur ? Math.min(1, (f - d.f) / d.dur) : 1;
+  return { cInf: p.cInf + (d.cInf - p.cInf) * k, focus: d.focus };
+};
+export const focusAt = (id: number, f: number): V3 => {
+  const d = dofAt(f);
+  return d.focus ? d.focus(f) : camAt(id, f).look;
+};
+export { T };
