@@ -206,8 +206,8 @@ const mkPalm = (x: number, z: number, h: number, lean: number, seed: number) => 
     const holder = new THREE.Group();
     holder.position.set(topX, topY, 0);
     holder.rotation.y = (i / 6) * Math.PI * 2 + seed;
-    const frond = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 2.3), frondM);
-    frond.position.z = 1.0; frond.rotation.x = -0.55; frond.castShadow = true;
+    const frond = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 1.9), frondM);
+    frond.position.z = 0.8; frond.rotation.x = -0.7; frond.castShadow = true;
     holder.add(frond);
     g.add(holder);
   }
@@ -592,13 +592,24 @@ export class World {
       R.add(mem); this.memorial = mem;
     }
 
-    // ---- coconut palms edging the beach (x +-2.5..3, z -1..1): they frame the
-    // north-looking beach shots (5, 7) at the frame edges, and read in the
-    // harbour wides as the beach's green edge. ----
-    R.add(mkPalm(-3, -1, 5.5, 0.08, 0.4));
-    R.add(mkPalm(3, -1, 6.0, -0.06, 1.2));
-    R.add(mkPalm(-2.5, 1, 5.0, -0.1, 2.0));
-    R.add(mkPalm(2.5, 1, 6.5, 0.07, 2.8));
+    // ---- coconut palms edging the beach, OUTSIDE the cameras' top-of-frame zone
+    // (fix round 1, 2026-12-04): the old palms (x +-2.5..3, z -1..1, h 5-6.5)
+    // stood 6-9 m from the harbour camera, so their fronds crossed the top label
+    // in shot 1, and 12-14 m from the north-looking beach cameras, where their
+    // trunks + fronds crossed into an X that read as scaffolding in shot 6.
+    // The new palms sit at |x| 4.5-5 (outside the ~16 deg horizontal half-fov of
+    // every beach/harbour camera, so only a frond tip ever enters at a frame
+    // edge, mid-height) and are shorter (h 3.5-4.5, crowns at ~2.5-3.3 m, below
+    // the label zone and below the top 25% of every frame). Shorter, more
+    // drooping fronds (1.9 m, -0.7 rad) read as palm leaves, not poles. The pair
+    // at z 2 also clears the shot-17 memorial camera, which used to sit exactly
+    // on top of the old (3, -1) palm trunk. Framing changes in shots 1, 5, 6
+    // (palms leave the frame top); shots 2 and 4 are unaffected (palms behind
+    // their cameras); batch 2/3 shots render with the new palms from the start. ----
+    R.add(mkPalm(-4.5, -3, 4.0, 0.08, 0.4));
+    R.add(mkPalm(4.5, -3, 4.5, -0.06, 1.2));
+    R.add(mkPalm(-5, 2, 3.5, -0.1, 2.0));
+    R.add(mkPalm(5, 2, 4.0, 0.07, 2.8));
 
     // ---- trees: bands north + sides, never on the sea or the beach, never in the
     // palace footprint or the shot-3 camera corridor. Skipped trees still consume
