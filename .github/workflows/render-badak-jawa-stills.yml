@@ -1,0 +1,145 @@
+# Render Badak Jawa stills: 8 frames for QA (target 8, minimum 7.5). 8 canonical shots only.
+# BATCH 1 (2026-12-04): "Badak Jawa, Yang Terakhir" (INFOIN AJA Shorts, 61 detik, STORYBOARD.md).
+# Camera travels DIAGONAL between beats (x alternates -2.3 / +2.3), each beat has a
+# different move (push-in / lateral drift + pull-back / pull-back / slow push-in / lateral drift /
+# hold + punch / pull-back / hold + punch). Board is LONGER than Rinjani v2 (BD 30, not 26):
+# 3 payoff cards (6-8) stack below card 5 on the left.
+# Visuals: archival board #E9E2D0, full-bleed photos with thin 0.10 white border, editorial
+# cards (white torn strips, Courier Prime + DM Serif Display, RED keyword + underline),
+# red dashed route spine, NO Polaroid / tape / scrapbook / Caveat / teal / pink / yellow.
+# Place label "UJUNG KULON · BANTEN" (DOM overlay) shows 0.0-4.5 s only, then gone.
+# Recap is a SEPARATE COMPOSITION badak-jawa-recap/ (2.2 s, 66 frames, static camera
+# d = 39, target z = 4.4, no time-gated visibility anywhere), same as Rinjani v1 fix round 5.
+# Shot 07 snapshots the recap composition at 1.5 s (= main 59.5 s, 1.5 s into the 58.0-60.2
+# window) instead of the main composition at 59.5 s, because the main composition cannot
+# render the recap in snapshots (v1 lesson). Shots 01-06 + 08 snapshot the main composition.
+# Trigger: pushing this file to branch hyperframes-badak-jawa.
+# Each job snapshots ONE frame with `npx hyperframes snapshot` and uploads it
+# as an artifact (badak-jawa-still-shot-XX). No assemble job: stills are downloaded via the
+# browser and scored by the ASSISTANT (self-QA rule, wowo 2026-12-03: every still must score 8,
+# minimum 7.5; fix rounds continue until the bar is met). There is NO wowo-first gate for this
+# video (the Rinjani v2 stills-to-wowo-first order applied to Rinjani v2 only). Do NOT render
+# the full video until stills batch 1 passes. Repo is public, so Actions minutes are free.
+# 8 jobs this run (canonical only) < 20 concurrent-job limit.
+#
+# STILLS TIMES ARE FOR THE LOCKED 61 s CUT (narasi wowo revisi 2, VO terukur 60.65 s, DUR 61.0,
+# 1830 frames). Times: 3.0 / 11.5 / 17.5 / 25.0 / 33.5 / 41.8 / 59.5 / 60.6 (mid-beat each
+# beat + recap + final). Shot 07 is the exception: it snapshots the SEPARATE recap
+# composition badak-jawa-recap/ at 1.5 s (the same 1.5 s offset into the 58.0-60.2 window
+# as the main 59.5 s). The recap composition has no audio elements, so the bed decode
+# step is skipped for it.
+#
+# WARNING: DO NOT PUSH THIS WORKFLOW BEFORE THE SCENES ARE BUILT. Badak scenes are built
+# (PROJECT_BADAKJAWA/project + PROJECT_BADAKJAWA_RECAP/project, node --check PASS on all
+# JS files, zero em dash, blur max 3, CARDS/PHOTOS/at byte-identical main vs recap,
+# T.ul verified against Whisper word timings, projection QA PASS 2026-12-04) and staged 1:1
+# in badak-push-staging/repo/.
+#
+# NO `hyperframes check` JOB (gunungapi lesson, runs #1/#2/#4): `check` sample
+# analysis always stalls on software-WebGL ReadPixels on this project shape.
+# Snapshot is the QA path. No `check` job exists here on purpose.
+#
+# MOTION-BLUR RULE (gunungapi chunks 8+9 stall lesson): every blur window in
+# scenes/ must stay at 3 samples (the global 180-degree-shutter setting).
+# NEVER add a 16-sample window: at 1080x1920 in software WebGL each frame
+# costs samples x 4 DOF slices of full scene renders plus a ReadPixels
+# readback, and 16 samples stalled the same frame twice on the runners.
+# Audio: only bed.wav travels as base64 parts for stills (voice.wav and
+# sfx.wav are staged later for the full render). Bed sha256 is verified
+# before snapshotting. The bed is the FULL 61 s procedural bed (there is no
+# 30 s bed for this video); stage-2 does NOT replace it, it only adds voice
+# + sfx. HyperFrames pinned to 0.9.46 (the version QA'd with).
+# NOTE: the manual Run workflow button does NOT appear for a workflow that
+# is absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch hyperframes-badak-jawa.
+name: Render Badak Jawa Stills (8 frames)
+
+on:
+  push:
+    branches:
+      - hyperframes-badak-jawa
+    paths:
+      - ".github/workflows/render-badak-jawa-stills.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (${{ matrix.label }}, ${{ matrix.t }}s)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - t: 3.0
+            shot: "01"
+            label: "beat1-mid"
+            dir: "badak-jawa"
+          - t: 11.5
+            shot: "02"
+            label: "beat2-mid"
+            dir: "badak-jawa"
+          - t: 17.5
+            shot: "03"
+            label: "beat3-mid"
+            dir: "badak-jawa"
+          - t: 25.0
+            shot: "04"
+            label: "beat4-mid"
+            dir: "badak-jawa"
+          - t: 33.5
+            shot: "05"
+            label: "beat5-mid"
+            dir: "badak-jawa"
+          - t: 41.8
+            shot: "06"
+            label: "beat6-mid"
+            dir: "badak-jawa"
+          - t: 1.5
+            shot: "07"
+            label: "recap-board"
+            dir: "badak-jawa-recap"
+          - t: 60.6
+            shot: "08"
+            label: "final-pushin"
+            dir: "badak-jawa"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: hyperframes-badak-jawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
+      - name: Decode bed audio and verify sha256
+        if: matrix.dir == 'badak-jawa'
+        working-directory: badak-jawa
+        run: |
+          cat assets/bed.wav.b64.part* | base64 -d > assets/bed.wav
+          echo "aeeec20495e2b66f77bdc316c9e0b9ee098681cff295d7b257871c7755ffd61f  assets/bed.wav" | sha256sum -c -
+          ffprobe -hide_banner assets/bed.wav
+      - name: Snapshot still
+        working-directory: ${{ matrix.dir }}
+        run: |
+          mkdir -p stills
+          npx --yes hyperframes@0.9.46 snapshot --at ${{ matrix.t }} -o stills
+          ls -lh stills/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: badak-jawa-still-shot-${{ matrix.shot }}
+          path: ${{ matrix.dir }}/stills/
+          retention-days: 30
