@@ -23,7 +23,10 @@
 # 8 jobs this run (canonical only) < 20 concurrent-job limit.
 #
 # STILLS TIMES ARE FOR THE LOCKED 61 s CUT (narasi wowo revisi 2, VO terukur 60.65 s, DUR 61.0,
-# 1830 frames). Times: 3.0 / 11.5 / 17.5 / 25.0 / 33.5 / 41.8 / 59.5 / 60.6 (mid-beat each
+# 1830 frames). Times: 3.0 / 12.3 / 17.5 / 25.0 / 33.5 / 41.8 / 59.5 / 60.6 (mid-beat each
+# beat + recap + final). Shot 02 moved 11.5 -> 12.3 in FIX ROUND 1 (2026-12-04): the keyword
+# underline for beat 2 draws 11.5-12.0, so a snapshot at exactly 11.5 catches u=0 (no underline);
+# at 12.3 the underline is fully drawn and the camera has settled (key 11.5-13.0, d 15.5).
 # beat + recap + final). Shot 07 is the exception: it snapshots the SEPARATE recap
 # composition badak-jawa-recap/ at 1.5 s (the same 1.5 s offset into the 58.0-60.2 window
 # as the main 59.5 s). The recap composition has no audio elements, so the bed decode
@@ -78,7 +81,7 @@ jobs:
             shot: "01"
             label: "beat1-mid"
             dir: "badak-jawa"
-          - t: 11.5
+          - t: 12.3
             shot: "02"
             label: "beat2-mid"
             dir: "badak-jawa"
