@@ -613,9 +613,20 @@ export class World {
     // at z 2 also clears the shot-17 memorial camera, which used to sit exactly
     // on top of the old (3, -1) palm trunk. Framing changes in shots 1, 5, 6
     // (palms leave the frame top); shots 2 and 4 are unaffected (palms behind
-    // their cameras); batch 2/3 shots render with the new palms from the start. ----
+    // their cameras); batch 2/3 shots render with the new palms from the start.
+    // Fix round 3 (2026-12-04, shot 17): the (4.5, -3) palm ALSO stood on the
+    // memorial camera's sightline (camera (3.36, 2.17, 0.05) -> memorial (4, 0, -6);
+    // the palm is 3.2 m out on that line, so its trunk, radius 0.12-0.17 m,
+    // subtended ~15% of the frame width as a full-height brown column x 62-78%,
+    // hiding the thin flag pole behind it. The fix-1 rule "|x| 4.5-5 is outside
+    // every camera" only holds for cameras facing +-z; the memorial camera looks
+    // diagonally south-east, so its frustum crosses x 4.5 at z -3. The palm
+    // moved east to (7.5, -3) (same height, lean, seed): trunk + worst west
+    // frond tip project to x 122-211% at both shot-17 keys, and a sweep of all
+    // 19 still frames (proj_fix3.py) proves it stays out of every other shot
+    // too. The memorial camera and the stone/flag staging are UNCHANGED. ----
     R.add(mkPalm(-4.5, -3, 4.0, 0.08, 0.4));
-    R.add(mkPalm(4.5, -3, 4.5, -0.06, 1.2));
+    R.add(mkPalm(7.5, -3, 4.5, -0.06, 1.2));
     R.add(mkPalm(-5, 2, 3.5, -0.1, 2.0));
     R.add(mkPalm(5, 2, 4.0, 0.07, 2.8));
 
