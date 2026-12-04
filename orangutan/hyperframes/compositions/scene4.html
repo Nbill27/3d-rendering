@@ -1,0 +1,132 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #06110a; overflow: hidden; font-family: "Inter", sans-serif; }
+    .vidwrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .vidwrap video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; object-position: 50% 50%; filter: brightness(1.15); }
+    .grad-top { position: absolute; left: 0; top: 0; width: 1080px; height: 620px; background: linear-gradient(to bottom, rgba(6,17,10,0.82), rgba(6,17,10,0)); pointer-events: none; }
+    .grad-bottom { position: absolute; left: 0; bottom: 0; width: 1080px; height: 900px; background: linear-gradient(to top, rgba(6,17,10,0.85), rgba(6,17,10,0)); pointer-events: none; }
+    .toplabel { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 56px; font-weight: 800; letter-spacing: 3px; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
+    #s4-tapi { position: absolute; left: 0; top: 760px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 260px; font-weight: 800; line-height: 1; color: #ff2e2e; text-shadow: 0 8px 44px rgba(0,0,0,0.7); }
+    #s4-dim { position: absolute; inset: 0; background: rgba(6,17,10,0.40); opacity: 0; pointer-events: none; z-index: 2; }
+    .toplabel, #s4-years, #s4-years-sub, #s4-timeline, #s4-timeline-fill, .babydot, #s4-stamp, #s4-stamp-sub, #s4-lost1, #s4-lost2, #s4-popdots, #s4-tapi { z-index: 3; }
+    #s4-years { position: absolute; left: 0; top: 980px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 150px; font-weight: 800; line-height: 1; color: #ffb020; text-shadow: 0 8px 44px rgba(0,0,0,0.6); white-space: nowrap; }
+    #s4-years-sub { position: absolute; left: 0; top: 1180px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 44px; font-weight: 800; letter-spacing: 2px; color: #ffffff; text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+    #s4-timeline { position: absolute; left: 90px; top: 1330px; width: 900px; height: 10px; background: #2a3a30; border-radius: 5px; }
+    #s4-timeline-fill { position: absolute; left: 0; top: 0; width: 900px; height: 10px; background: #ffb020; border-radius: 5px; transform-origin: 0 50%; }
+    .babydot { position: absolute; top: 1308px; width: 54px; height: 54px; border-radius: 50%; background: #ffb020; border: 4px solid #06110a; }
+    #s4-dot1 { left: 90px; }
+    #s4-dot2 { left: 513px; }
+    #s4-dot3 { left: 936px; }
+    #s4-stamp { position: absolute; left: 140px; top: 880px; width: 800px; text-align: center; padding: 30px 0; border: 8px solid #ff2e2e; border-radius: 18px; font-family: "Poppins", sans-serif; font-size: 120px; font-weight: 800; line-height: 1; letter-spacing: 4px; color: #ff2e2e; background: rgba(6,17,10,0.92); text-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+    #s4-stamp-sub { position: absolute; left: 0; top: 1180px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 54px; font-weight: 800; letter-spacing: 2px; color: #ffffff; text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+    #s4-lost1 { position: absolute; left: 0; top: 700px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 96px; font-weight: 800; line-height: 1.1; color: #ffffff; text-shadow: 0 8px 44px rgba(0,0,0,0.7); }
+    #s4-lost2 { position: absolute; left: 0; top: 960px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 56px; font-weight: 800; letter-spacing: 2px; color: #ffb020; text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+    #s4-popdots { position: absolute; left: 240px; top: 1150px; width: 600px; height: 60px; }
+    #s4-popdots svg { width: 600px; height: 60px; display: block; overflow: visible; }
+    .threat-chip { position: absolute; left: 290px; top: 1500px; width: 500px; text-align: center; padding: 20px 0; background: rgba(6,17,10,0.85); border: 3px solid #ffffff; border-radius: 60px; font-family: "Poppins", sans-serif; font-size: 52px; font-weight: 800; letter-spacing: 3px; color: #ffffff; }
+    .kritis { position: absolute; left: 290px; top: 820px; width: 500px; text-align: center; padding: 18px 0; border: 7px solid #ff2e2e; border-radius: 16px; font-family: "Poppins", sans-serif; font-size: 96px; font-weight: 800; line-height: 1; letter-spacing: 5px; color: #ff2e2e; background: rgba(6,17,10,0.92); text-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+  </style>
+  <div id="root" data-composition-id="scene4" data-width="1080" data-height="1920">
+    <div id="s4-tapi">TAPI...</div>
+    <div class="vidwrap" id="s4-vidwrap" data-layout-allow-overflow>
+      <video id="s4-video" class="clip" data-start="3" data-duration="8.8" data-media-start="4" data-track-index="1"
+        data-media-start="8"
+        src="assets/footage/orangutan_stretching_forest.mp4" muted playsinline></video>
+    </div>
+    <div class="grad-top" id="s4-gradtop"></div>
+    <div class="grad-bottom" id="s4-gradbottom"></div>
+    <div id="s4-dim"></div>
+    <div class="toplabel" id="s4-title">LAMBAT PULIH, HUTAN HILANG</div>
+    <div id="s4-years">7-8 TAHUN</div>
+    <div id="s4-years-sub">SEKALI MELAHIRKAN</div>
+    <div id="s4-timeline"></div>
+    <div id="s4-timeline-fill"></div>
+    <div class="babydot" id="s4-dot1"></div>
+    <div class="babydot" id="s4-dot2"></div>
+    <div class="babydot" id="s4-dot3"></div>
+    <div id="s4-stamp">TERLAMA</div>
+    <div id="s4-stamp-sub">DI ANTARA MAMALIA</div>
+    <div id="s4-lost1">SEKALI HUTAN HILANG</div>
+    <div id="s4-lost2">POPULASI SUSAH KEMBALI</div>
+    <div id="s4-popdots">
+      <svg viewBox="0 0 600 60">
+        <g id="s4-popgroup" fill="#58b368">
+          <circle cx="30" cy="30" r="22" /><circle cx="90" cy="30" r="22" /><circle cx="150" cy="30" r="22" /><circle cx="210" cy="30" r="22" /><circle cx="270" cy="30" r="22" /><circle cx="330" cy="30" r="22" /><circle cx="390" cy="30" r="22" /><circle cx="450" cy="30" r="22" /><circle cx="510" cy="30" r="22" /><circle cx="570" cy="30" r="22" />
+        </g>
+      </svg>
+    </div>
+    <div class="vidwrap" id="s4-vidwrap-m1" data-layout-allow-overflow>
+      <video id="s4-video-m1" class="clip" data-start="13.4" data-duration="1.0" data-track-index="1"
+        data-media-start="3"
+        src="assets/footage/lahan_gundul.mp4" muted playsinline></video>
+    </div>
+    <div class="vidwrap" id="s4-vidwrap-m2" data-layout-allow-overflow>
+      <video id="s4-video-m2" class="clip" data-start="14.4" data-duration="1.0" data-track-index="1"
+        data-media-start="3"
+        src="assets/footage/kebakaran_hutan.mp4" muted playsinline></video>
+    </div>
+    <div class="vidwrap" id="s4-vidwrap-m3" data-layout-allow-overflow>
+      <video id="s4-video-m3" class="clip" data-start="15.4" data-duration="2.42" data-track-index="1"
+        data-media-start="2"
+        src="assets/footage/kebun_sawit_aerial.mp4" muted playsinline></video>
+    </div>
+    <div class="grad-top" id="s4-gradtop-m"></div>
+    <div class="threat-chip" id="s4-chip-m1">DITEBANG</div>
+    <div class="threat-chip" id="s4-chip-m2">DIBAKAR</div>
+    <div class="threat-chip" id="s4-chip-m3">JADI KEBUN</div>
+    <div class="kritis" id="s4-kritis1">KRITIS</div>
+    <div class="kritis" id="s4-kritis2">KRITIS</div>
+    <div class="kritis" id="s4-kritis3">KRITIS</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    gsap.set("#s4-tapi", { opacity: 0 });
+    gsap.set("#s4-vidwrap", { opacity: 0 });
+    gsap.set("#s4-title", { opacity: 0 });
+    gsap.set("#s4-years, #s4-years-sub", { opacity: 0 });
+    gsap.set("#s4-timeline, #s4-timeline-fill", { opacity: 0 });
+    gsap.set("#s4-timeline-fill", { scaleX: 0 });
+    gsap.set(".babydot", { opacity: 0 });
+    gsap.set("#s4-stamp, #s4-stamp-sub", { opacity: 0 });
+    gsap.set("#s4-lost1, #s4-lost2, #s4-popdots", { opacity: 0 });
+    gsap.set("#s4-vidwrap-m1, #s4-vidwrap-m2, #s4-vidwrap-m3", { opacity: 0 });
+    gsap.set(".threat-chip, .kritis", { opacity: 0 });
+    tl.fromTo("#s4-tapi", { opacity: 0, scale: 2.2, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.35, ease: "power4.in" }, 0.2)
+      .to("#s4-tapi", { opacity: 0, duration: 0.4, ease: "power2.out" }, 2.4)
+      .fromTo("#s4-vidwrap", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 3.0)
+      .to("#s4-dim", { opacity: 1, duration: 0.5, ease: "power2.out" }, 3.0)
+      .fromTo("#s4-title", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 3.2)
+      .fromTo("#s4-years", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 3.6)
+      .fromTo("#s4-years-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 4.0)
+      .fromTo("#s4-timeline", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 4.2)
+      .to("#s4-timeline-fill", { opacity: 1, scaleX: 1, duration: 2.6, ease: "none" }, 4.2)
+      .fromTo("#s4-dot1", { opacity: 0, scale: 0.5, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 4.4)
+      .fromTo("#s4-dot2", { opacity: 0, scale: 0.5, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 5.5)
+      .fromTo("#s4-dot3", { opacity: 0, scale: 0.5, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 6.6)
+      .to("#s4-years, #s4-years-sub, #s4-timeline, #s4-timeline-fill, .babydot", { opacity: 0, duration: 0.4, ease: "power2.out" }, 6.9)
+      .fromTo("#s4-stamp", { opacity: 0, scale: 2.4, rotation: -8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, rotation: -8, transformOrigin: "50% 50%", duration: 0.3, ease: "power4.in" }, 8.2)
+      .fromTo("#s4-vidwrap", { x: 0 }, { x: 10, duration: 0.08, ease: "power1.inOut" }, 8.2)
+      .to("#s4-vidwrap", { x: -8, duration: 0.08, ease: "power1.inOut" }, 8.28)
+      .to("#s4-vidwrap", { x: 0, duration: 0.08, ease: "power1.inOut" }, 8.36)
+      .fromTo("#s4-stamp-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 8.7)
+      .to("#s4-stamp, #s4-stamp-sub", { opacity: 0, duration: 0.4, ease: "power2.out" }, 10.0)
+      .fromTo("#s4-lost1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 10.2)
+      .fromTo("#s4-lost2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 10.7)
+      .fromTo("#s4-popdots", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 10.8)
+      .to("#s4-popgroup circle", { opacity: 0.12, duration: 1.2, stagger: 0.12, ease: "power1.inOut" }, 10.9)
+      .to("#s4-vidwrap, #s4-gradtop, #s4-gradbottom, #s4-dim, #s4-title, #s4-lost1, #s4-lost2, #s4-popdots", { opacity: 0, duration: 0.4, ease: "power2.out" }, 11.8)
+      .fromTo("#s4-vidwrap-m1", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 13.4)
+      .fromTo("#s4-chip-m1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 13.5)
+      .fromTo("#s4-kritis1", { opacity: 0, scale: 2.2, rotation: -6, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, rotation: -6, transformOrigin: "50% 50%", duration: 0.25, ease: "power4.in" }, 13.6)
+      .to("#s4-vidwrap-m1, #s4-chip-m1, #s4-kritis1", { opacity: 0, duration: 0.2, ease: "power2.out" }, 14.3)
+      .fromTo("#s4-vidwrap-m2", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 14.4)
+      .fromTo("#s4-chip-m2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 14.5)
+      .fromTo("#s4-kritis2", { opacity: 0, scale: 2.2, rotation: -6, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, rotation: -6, transformOrigin: "50% 50%", duration: 0.25, ease: "power4.in" }, 14.6)
+      .to("#s4-vidwrap-m2, #s4-chip-m2, #s4-kritis2", { opacity: 0, duration: 0.2, ease: "power2.out" }, 15.3)
+      .fromTo("#s4-vidwrap-m3", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 15.4)
+      .fromTo("#s4-chip-m3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 15.5)
+      .fromTo("#s4-kritis3", { opacity: 0, scale: 2.2, rotation: -6, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, rotation: -6, transformOrigin: "50% 50%", duration: 0.25, ease: "power4.in" }, 15.6);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene4"] = tl;
+  </script>
+</template>
