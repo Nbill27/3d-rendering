@@ -5,10 +5,11 @@
 // NO GLB props anywhere.
 // update(id, f, camera) poses everything for shot `id` at frame f (pure function of id + f).
 // Deterministic seeded layout (seed 20261204). Wind blows +x. Mist drifts in the
-// mist-phase shots (fog + translucent planes). Ash falls in shots 11-12. Vines grow
+// mist-phase shots (fog + translucent planes). Ash falls in shots 2, 11-12. Vines grow
 // in shots 14-15 and swallow the temple in shot 16. Two trees fall in shot 19.
 // Scaffolding stands on the south face in shots 20-21. The UNESCO plaque stands
-// at (2.5, 0, 6) in shots 22-27.
+// at (2.5, 0, 6) in shots 22-27. Forest-edge trees frame shot 2 only; the
+// procession banner follows the march in shot 9 only.
 // NO sea, NO beach, NO ships, NO palace, NO torches, NO market: the portrait cameras
 // all look along +-z, so anything at |x| > ~4 m near the clearing is outside every
 // frame; only props on or near the z-axis (or far enough away to read at a small
@@ -20,7 +21,7 @@ import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
-import { FPS, SHOTS, camAt, SEED, treeFall19, vineGrow } from "./story";
+import { FPS, SHOTS, camAt, SEED, treeFall19, vineGrow, marchX9 } from "./story";
 
 const quadUp = (x0: number, x1: number, z0: number, z1: number, u: number, v: number, dy = 0) => {
   const y = dy, g = new THREE.BufferGeometry();
@@ -40,21 +41,48 @@ const mkTree = (kind: VegKind, h: number, seed: number) => {
 };
 
 /** a seated Buddha statue from primitives (base at local 0,0,0): plinth + crossed
- *  legs (flattened box) + torso (tapered cylinder) + head (sphere) + ushnisha
- *  (small sphere on top). Stone grey. ~1.2 m tall. */
+ *  legs (flattened box) + torso (tapered cylinder) + arms resting in the lap
+ *  (tapered cylinders, shoulder to lap) + head (sphere) + ushnisha (small
+ *  sphere on top) + halo disc behind the head (S7 only, see update()).
+ *  Stone warmer and darker than the wall (#6E5F4E vs #8A8078) so the statue
+ *  reads against it. ~1.35 m tall. FIX ROUND 1: the old statue had no arms
+ *  and the same stone as the wall, so it read as a mini stupa / chess pawn. */
 const mkBuddha = () => {
   const g = new THREE.Group();
-  const stoneM = lam("buddhaStone", () => ({ map: stoneHD(), color: "#8A8078" }));
+  const stoneM = lam("buddhaStone", () => ({ map: stoneHD(), color: "#6E5F4E" }));
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.6), stoneM);
   plinth.position.y = 0.09; plinth.castShadow = true; g.add(plinth);
   const legs = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.22, 0.5), stoneM);
   legs.position.y = 0.29; legs.castShadow = true; g.add(legs);
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 0.55, 10), stoneM);
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.25, 0.55, 10), stoneM);
   torso.position.y = 0.67; torso.castShadow = true; g.add(torso);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), stoneM);
+  // arms: shoulder (x +-0.2, y 0.95) to hands resting at the lap front
+  // (x +-0.06, y 0.44, z 0.28, just in front of the crossed legs).
+  const arm = (sx: number) => {
+    const top = new THREE.Vector3(sx * 0.2, 0.95, 0.03);
+    const bot = new THREE.Vector3(sx * 0.06, 0.44, 0.28);
+    const dir = bot.clone().sub(top);
+    const len = dir.length();
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, len, 8), stoneM);
+    m.position.copy(top).add(bot).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    m.castShadow = true;
+    return m;
+  };
+  g.add(arm(-1)); g.add(arm(1));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), stoneM);
   head.position.y = 1.08; head.scale.set(1, 1.15, 0.95); head.castShadow = true; g.add(head);
-  const ush = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), stoneM);
-  ush.position.y = 1.28; g.add(ush);
+  const ush = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), stoneM);
+  ush.position.y = 1.3; g.add(ush);
+  // halo: a light disc behind the head. No solid niche slab: terrace 1 is only
+  // 1.4 m tall and the statue head rises above it, so a 2 m slab would float
+  // in front of the set-back terrace 2 face. The halo alone frames the head.
+  const haloM = lam("buddhaHalo", () => ({ color: "#A89A88", side: THREE.DoubleSide }));
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), haloM);
+  halo.name = "halo";
+  halo.position.set(0, 1.1, -0.05);
+  halo.visible = false;
+  g.add(halo);
   return g;
 };
 
@@ -108,13 +136,16 @@ export class World {
   private birds: THREE.Group[] = [];
   // ---- the temple: 9 terraces + 72 stupas + great stupa (fixed, all shots) ----
   private buddhas: THREE.Group[] = [];
+  private buddhaHalos: THREE.Mesh[] = [];
   // ---- shot-only props: stone blocks + ramp (shots 4-5),
   //   vines (shots 14-16), felling trees (shot 19), scaffolding (shots 20-21),
-  //   plaque (shots 22-27) ----
+  //   plaque (shots 22-27), forest-edge trees + bushes (shot 2 only),
+  //   procession banner (shot 9 only) ----
   private blocks: THREE.Group;
   private vines: THREE.Group; private vineList: THREE.Mesh[] = [];
   private fellTrees: THREE.Group[] = [];
   private scaffold: THREE.Group; private plaque: THREE.Group;
+  private forestEdge: THREE.Group; private banner: THREE.Group;
   // ---- Merapi + smoke, mist planes, ash particles ----
   private smoke: THREE.Mesh[] = [];
   private mistPlanes: THREE.Mesh[] = [];
@@ -172,6 +203,7 @@ export class World {
       day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)),
       mist: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.mist.cloud)),
       dusk: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dusk.cloud)),
+      dust: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dust.cloud)),
     };
     for (let i = 0; i < 24; i++) {
       const ring = i % 2, a = (i / 24) * Math.PI * 2 + 0.3 + ring * 0.13, d = ring === 0 ? 350 + (i % 4) * 25 : 500 + (i % 4) * 40;
@@ -189,11 +221,16 @@ export class World {
     const gtex = grassM.map as THREE.Texture;
     gtex.repeat.set(100, 100); gtex.anisotropy = 16;
     b.add(quadUp(-350, 350, -350, 350, 1, 1), grassM);
-    // the clearing: worn dirt #8A6A4A with speckles, x -14..14, z 8..20, y 0.02
+    // the clearing: damp jungle earth #6A5238 with speckles + moss flecks, x -14..14,
+    // z 8..20, y 0.02. FIX ROUND 1 (identitas Borobudur, wowo 2026-12-05): the old
+    // bright orange sand #8A6A4A read as the same beach/dirt as other videos
+    // (Keumalahayati sand, Ratu Shima ground). Borobudur's clearing is damp
+    // jungle floor: darker, cooler, moss-flecked, the temple rising out of the
+    // forest floor, not a beach.
     const dirtTex = ctex("dirtBor", 512, 512, (g, r) => {
-      g.fillStyle = "#8A6A4A"; g.fillRect(0, 0, 512, 512);
+      g.fillStyle = "#6A5238"; g.fillRect(0, 0, 512, 512);
       for (let i = 0; i < 4000; i++) {
-        g.fillStyle = ["#7A5A3A", "#9A7A5A", "#6A4A2A", "#A88A68"][Math.floor(r() * 4)];
+        g.fillStyle = ["#5A4A2E", "#7A6242", "#4A3A24", "#5A6A3A", "#6A5A3A"][Math.floor(r() * 5)];
         g.fillRect(r() * 512, r() * 512, 2 + r() * 3, 2 + r() * 3);
       }
     });
@@ -207,7 +244,8 @@ export class World {
     // 24/21/18/15/12/9 m, 1.4 m each (total 8.4 m). Circular terraces radii
     // 4.4/3.6/2.8 m, 1.1 m each (total 3.3 m). Great stupa on top (~15 m total).
     const stoneM = lam("templeStone", () => ({ map: stoneHD(), color: "#8A8078" }));
-    const reliefM = lam("reliefStone", () => ({ map: stoneHD("stoneDarkBor"), color: "#6A6058" }));
+    const reliefM = lam("reliefStone", () => ({ map: stoneHD("stoneDarkBor"), color: "#4A4038" }));
+    const panelM = lam("reliefPanel", () => ({ map: stoneHD("stoneDarkBor"), color: "#7A6A58" }));
     const tb = new Batch();
     const sqSizes = [24, 21, 18, 15, 12, 9];
     for (let i = 0; i < 6; i++) {
@@ -219,6 +257,13 @@ export class World {
       // vertical panel divisions on the band (thin darker strips every 1.5 m)
       for (let x = -s / 2 + 2; x < s / 2 - 1; x += 1.5) {
         tb.add(boxGeo(V(x, y0 + 0.25, -4 + s / 2 + 0.06), V(x + 0.08, y0 + 1.15, -4 + s / 2 + 0.1), 0), reliefM);
+        // FIX ROUND 1: carved panel (lighter stone, 0.04 m proud of the band)
+        // + dark roundel medallion at its centre, so the relief READS in the
+        // S4/S6 close-ups instead of a flat grey band. Panels start 0.15 m
+        // after each division strip so they never overlap it.
+        tb.add(boxGeo(V(x + 0.15, y0 + 0.3, -4 + s / 2 + 0.06), V(x + 1.35, y0 + 1.0, -4 + s / 2 + 0.1), 0), panelM);
+        tb.add(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 12).rotateX(Math.PI / 2), reliefM,
+          new THREE.Matrix4().makeTranslation(x + 0.75, y0 + 0.65, -4 + s / 2 + 0.12));
       }
     }
     // circular terraces: cylinders stacked at y 8.4 / 9.5 / 10.6
@@ -252,11 +297,16 @@ export class World {
     tb.build(R);
 
     // ---- 6 seated Buddha statues in niches on the south face of terrace 1 ----
-    // (x -2.0..2.0, z 8.2, base y 0.3, ~1.2 m tall). World props, NOT cast.
+    // (x -2.0..2.0, z 8.2, base y 0.3, ~1.55 m tall after the 1.15 scale: the
+    // real niche Buddhas are ~1.5 m. FIX ROUND 1: scaled up from 1.35 m so the
+    // nearest statue reads ~26% tall in the diagonal S7 camera.) World props,
+    // NOT cast. Halos are collected here so update() can show them in shot 7 only.
     for (let i = 0; i < 6; i++) {
       const s = mkBuddha();
+      s.scale.setScalar(1.15);
       s.position.set(-2.0 + i * 0.8, 0.3, 8.2);
       R.add(s); this.buddhas.push(s);
+      this.buddhaHalos.push(s.getObjectByName("halo") as THREE.Mesh);
     }
 
     // ---- Merapi: a cone far north-west + drifting smoke spheres ----
@@ -285,7 +335,7 @@ export class World {
     }
 
     // ---- ash particles: 60 tiny grey boxes falling over the temple, visible
-    // only in shots 11-12 (update animates them). ----
+    // only in shots 2, 11-12 (update animates them). ----
     const ashGeo = new THREE.BoxGeometry(0.07, 0.07, 0.07);
     const ashM = new THREE.MeshLambertMaterial({ color: "#9A948A" });
     const N_A = 60;
@@ -474,6 +524,51 @@ export class World {
       }
     }
 
+    // ---- forest-edge trees + bushes for shot 2 ONLY (FIX ROUND 1) ----
+    // The central clearing is tree-free by design (clearTree above), so a
+    // forest shot needs its own foreground trees: 2 tall trees at (+-3.6, 0,
+    // 12) + 2 bushes at (+-2.8, 0, 14), framing the pulled-back S2 camera.
+    // They sit INSIDE the procession corridor (x -7..7, z 9..17), so they
+    // MUST stay hidden in every other shot: in S9/S10 the tracking camera
+    // sweeps across them (the west tree would cross the minister), and the
+    // S7 diagonal camera sits 1.3 m from the west tree. update() toggles.
+    {
+      const fe = new THREE.Group();
+      for (const sx of [-1, 1]) {
+        const t = mkTree("tall", 7, SEED + 2100 + (sx > 0 ? 1 : 0));
+        t.position.set(sx * 3.6, 0, 12); t.rotation.y = sx * 0.7;
+        fe.add(t);
+        const bush = mkTree("bush", 0.9, SEED + 2200 + (sx > 0 ? 1 : 0));
+        bush.position.set(sx * 2.8, 0, 14);
+        fe.add(bush);
+      }
+      fe.visible = false;
+      R.add(fe); this.forestEdge = fe;
+    }
+
+    // ---- procession banner for shot 9 ONLY (FIX ROUND 1) ----
+    // A red gonfalon on a 2.2 m pole, carried by the guard. update() moves it
+    // with the march (marchX9(f) - 2.05, z 10.5: 0.5 m south of the guard so
+    // the pole does not pierce his sprite, 0.15 m behind him). The cloth
+    // hangs from the crossbar and reads above the guard's head, filling the
+    // empty upper-left of the S9 frame.
+    {
+      const bn = new THREE.Group();
+      const poleM = lam("bannerPoleBor", () => ({ color: "#6E4B33" }));
+      const goldM = lam("bannerGoldBor", () => ({ color: "#C9A24E" }));
+      const clothM = lam("bannerClothBor", () => ({ color: "#B4524B", side: THREE.DoubleSide }));
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 2.2, 10), poleM);
+      pole.position.y = 1.1; pole.castShadow = true; bn.add(pole);
+      const fin = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), goldM);
+      fin.position.y = 2.26; bn.add(fin);
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.75, 8), poleM);
+      bar.rotation.z = Math.PI / 2; bar.position.set(0, 2.02, 0.06); bn.add(bar);
+      const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.4), clothM);
+      cloth.position.set(0, 1.82, 0.06); cloth.castShadow = true; bn.add(cloth);
+      bn.visible = false;
+      R.add(bn); this.banner = bn;
+    }
+
     // ---- grass tufts (instanced, sway in update) ----
     // No blade in the temple footprint, in the close-up cameras' near field
     // (a 0.55 m blade 1-2 m from the lens reads as a giant cone), or on the
@@ -592,7 +687,7 @@ export class World {
     untone(L.fog, this.fog.color); this.fog.near = L.fogNear; this.fog.far = L.fogFar;
     scene.fog = this.fog; scene.background = null;
     this.sunDisc.visible = this.sunHalo.visible = true;
-    const discCol = phase === "dusk" ? new THREE.Color(6.0, 4.4, 2.4) : phase === "day" ? new THREE.Color(5.0, 4.6, 3.6) : new THREE.Color(3.2, 3.3, 3.1);
+    const discCol = phase === "dusk" ? new THREE.Color(6.0, 4.4, 2.4) : phase === "day" ? new THREE.Color(5.0, 4.6, 3.6) : phase === "dust" ? new THREE.Color(5.0, 4.2, 2.8) : new THREE.Color(3.2, 3.3, 3.1);
     (this.sunDisc.material as THREE.SpriteMaterial).color.copy(discCol);
     this.sunDisc.position.copy(cam.position).addScaledVector(sunDir, 900);
     const discDeg = phase === "dusk" ? 1.7 : phase === "day" ? 1.1 : 1.4;
@@ -649,8 +744,8 @@ export class World {
       sm.position.y = 36 + i * 3 + Math.sin(t * 0.5 + i * 1.3) * 0.8;
       (sm.material as THREE.MeshBasicMaterial).opacity = (0.35 + 0.15 * Math.sin(t * 0.7 + i)) * strong;
     }
-    // ---- ash falls in shots 11-12 only ----
-    this.ash.visible = id === 11 || id === 12;
+    // ---- ash falls in shots 2, 11-12 only (FIX ROUND 1: ash also in S2) ----
+    this.ash.visible = id === 2 || id === 11 || id === 12;
     if (this.ash.visible) {
       for (let i = 0; i < this.ashBase.length; i++) {
         const a = this.ashBase[i];
@@ -663,6 +758,18 @@ export class World {
       this.ash.instanceMatrix.needsUpdate = true;
     }
     // ---- shot-only props ----
+    // FIX ROUND 1: the Buddha row hides in the relief/vine close-ups (S4/S6/
+    // S14/S15), where the bigger statues would loom behind the carvers or
+    // block the vines; halos show in S7 only (the statue close-up).
+    const buddhaOn = !(id === 4 || id === 6 || id === 14 || id === 15);
+    for (const b of this.buddhas) b.visible = buddhaOn;
+    for (const h of this.buddhaHalos) h.visible = id === 7;
+    // FIX ROUND 1: forest-edge trees + bushes only in shot 2 (they sit in the
+    // procession corridor); the procession banner only in shot 9, tracking
+    // the march.
+    this.forestEdge.visible = id === 2;
+    this.banner.visible = id === 9;
+    if (this.banner.visible) this.banner.position.set(marchX9(f) - 2.05, 0, 10.5);
     this.blocks.visible = id === 4 || id === 5;
     this.vines.visible = id === 14 || id === 15 || id === 16;
     if (this.vines.visible) {

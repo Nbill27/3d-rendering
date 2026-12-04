@@ -1,11 +1,14 @@
-// Borobudur light presets: bright morning day ("day", construction + discovery +
+// Borobudur light presets: bright morning day ("day", the reveal + discovery +
 // restoration + payoff), pale foggy mist ("mist", the lost temple + the loop-back),
-// warm dramatic dusk ("dusk", the abandonment, reuse Keumalahayati). The sun/moon is
+// warm dramatic dusk ("dusk", the abandonment), HOT DUSTY HAZE ("dust", the
+// construction S4-S7: low warm sun, dusty air, hazy distance, warm bounce.
+// FIX ROUND 1, wowo 2026-12-05: the construction beats must feel hot and dusty,
+// not the same clean morning light as the S3 reveal.) The sun/moon is
 // CAMERA-RELATIVE and frozen per shot (world.ts update()): az = degrees from the shot
 // camera's forward axis (0 = sun straight ahead = backlight, +90 = screen right,
 // 180 = behind camera), el = elevation. lit/shade/lift are LINEAR RGB multipliers
 // for shade.ts (may exceed 1).
-export type Phase = "day" | "mist" | "dusk";
+export type Phase = "day" | "mist" | "dusk" | "dust";
 type C3 = [number, number, number];
 export type LightPreset = {
   az: number; el: number;
@@ -44,6 +47,15 @@ export const LIGHTS: Record<Phase, LightPreset> = {
     sunCol: "#ff9040", sunI: 2.2, sky: "#e8b890", ground: "#5a4a3a", hemiI: 0.45,
     bias: -0.0003, normalBias: 0.02,
   },
+  dust: {
+    az: 45, el: 48,
+    lit: [2.0, 1.7, 1.25], shade: [0.45, 0.4, 0.34], lift: [0.14, 0.11, 0.08], lambert: 0.35, sideK: 0.84, term: 0.2,
+    charTint: [1.0, 0.95, 0.82], charShade: 0.86, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.95, 0.9, 0.8],
+    blob: [0.58, 0.52, 0.44], actorShadow: true,
+    top: "#7aa0c8", hor: "#d8c8a8", skyCurve: [0.0, 0.5, 0.6], fog: "#c8b898", fogNear: 25, fogFar: 300, sunDisc: "#ffe0a0",
+    sunCol: "#ffd890", sunI: 2.4, sky: "#c8b898", ground: "#7a6a4a", hemiI: 0.5,
+    bias: -0.0003, normalBias: 0.02,
+  },
 };
 
 /** world-only look per phase (sky stops by elevation in degrees, water colours, cloud palette).
@@ -78,5 +90,12 @@ export const LOOK: Record<Phase, WorldLook> = {
     cloud: { lit: "#eec9a0", mid: "#c07a58", shade: "#7a4a58" },
     bounce: [0.04, 0.02, 0.0],
     sat: 1.05,
+  },
+  dust: {
+    sky: { c: ["#c8b898", "#b8a888", "#a88868", "#8a6a4a", "#6a4a34"], e: [0, 3, 8, 16, 40] },
+    water: { near: "#7a6a4a", mid: "#5a4a34", far: "#4a3a28", crest: "#c8b898", trough: "#3a2a1a", glint: "#ffe8b0", shade: [0.55, 0.5, 0.42] },
+    cloud: { lit: "#f0e8d0", mid: "#c8b898", shade: "#8a7a5a" },
+    bounce: [0.06, 0.04, 0.02],
+    sat: 1.0,
   },
 };

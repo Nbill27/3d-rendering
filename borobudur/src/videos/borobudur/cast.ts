@@ -8,7 +8,7 @@ import {
   Pen, bodyFront, bodySide, SAMARATUNGGA, MPU_SINDOK, PEMBANGUN_1, PEMBANGUN_2, PEMAHAT,
   SEJARAWAN_1, SEJARAWAN_2, RAFFLES, CORNELIS, PEKERJA, PETUGAS, WARGA_1, IBU,
   MENTERI_1, PRAJURIT_JAWA, PEJABAT,
-  Outfit, FrontOpts, SideOpts, fxContact, fxShadow,
+  Outfit, FrontOpts, SideOpts, fxContact, fxShadow, fxPuff,
 } from "./toon";
 import { FPS, SHOTS, marchX9, clamp01 } from "./story";
 import { LIGHTS, Phase } from "./lights";
@@ -174,7 +174,7 @@ const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: {
 };
 
 const CONTACT: Record<Phase, [number, number, number]> = {
-  day: [0.25, 0.23, 0.2], mist: [0.2, 0.22, 0.22], dusk: [0.22, 0.2, 0.3],
+  day: [0.25, 0.23, 0.2], mist: [0.2, 0.22, 0.22], dusk: [0.22, 0.2, 0.3], dust: [0.26, 0.22, 0.17],
 };
 const TAIL: [number, number, number] = [0.42, 0.44, 0.62];
 const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
@@ -239,15 +239,20 @@ const chopAt = (t: number, ph = 0) => Math.round((0.5 + 0.4 * Math.sin(t * 5 + p
  *  Syailendra"). Two builders at the south face of terrace 1 (z 8), hammers
  *  striking in turn, facing the camera (the Davis cheat: they lean toward the
  *  wall behind them, hammers raised). Camera axis x 2; the builders at x 1.4
- *  and 2.7 sit +-0.6/0.7 off axis, inside the 2.25 m visible width at z 9.5. */
+ *  and 2.45 sit +-0.6/0.45 off axis, inside the 2.25 m visible width at z 9.5.
+ *  FIX ROUND 1: the right builder was at 2.7 (head at x 90.6%, body cut by the
+ *  right frame edge); he moves to 2.45. A dust puff (fxPuff, phase quantised
+ *  to the hammer strike) hangs at the wall base between them. */
 const carve4 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   out.places.push(person(cam, PEMBANGUN_1_WHO, 1.4, 0, 9.5, { side: false, mirror: false },
     { mode: "stand", expr: "neutral", blink: lidAt(t, 6), facing: 0, tilt: 8, headTilt: 6, prop: ["hammer", hammerAt(t, 0)] }, { mode: "stand" }));
   blob(out, 1.4, 0, 9.5);
-  out.places.push(person(cam, PEMBANGUN_2_WHO, 2.7, 0, 9.8, { side: false, mirror: false },
+  out.places.push(person(cam, PEMBANGUN_2_WHO, 2.45, 0, 9.8, { side: false, mirror: false },
     { mode: "stand", expr: "neutral", blink: lidAt(t, 7), facing: 0, tilt: 6, headTilt: 4, prop: ["hammer", hammerAt(t, 2.1)] }, { mode: "stand" }));
-  blob(out, 2.7, 0, 9.8);
+  blob(out, 2.45, 0, 9.8);
+  const ph4 = hammerAt(t, 0);
+  out.fx.push({ key: `puff|carve4|${ph4}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, ph4), x: 2, y: 0.9, z: 8.7, w: 0.9, h: 0.9 });
 };
 
 /** shot 5: the temple rises (VO03: "selesai sekitar tahun 825"). King
@@ -271,28 +276,41 @@ const rising5 = (cam: CamInfo, f: number, out: Stage) => {
 /** shot 6: the relief close-up (VO04: "Isinya 2.672 panel relief"). The carver
  *  at (0, 0, 9.5) leans into the relief wall, hammer striking; the second
  *  builder at (0.7, 0, 9.8) works beside him. Camera axis x 0.1 at z 9.5;
- *  visible width 2.36 m, both fit. */
+ *  visible width 2.36 m, both fit. FIX ROUND 1: carver tilt 10 -> 14 (leans
+ *  into the wall, reads as carving, not standing). The second builder STAYS
+ *  at 0.7: moving him to 0.85 pushed his body edge to x 105.4% (out of
+ *  frame, proj check); the arm separation comes from the carver's lean, not
+ *  from widening the pair. A dust puff hangs at the strike point. */
 const relief6 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   out.places.push(person(cam, PEMAHAT_WHO, 0, 0, 9.5, { side: false, mirror: false },
-    { mode: "stand", expr: "neutral", blink: lidAt(t, 8), facing: 0, tilt: 10, headTilt: 8, prop: ["hammer", hammerAt(t, 0)] }, { mode: "stand" }));
+    { mode: "stand", expr: "neutral", blink: lidAt(t, 8), facing: 0, tilt: 14, headTilt: 8, prop: ["hammer", hammerAt(t, 0)] }, { mode: "stand" }));
   blob(out, 0, 0, 9.5);
   out.places.push(person(cam, PEMBANGUN_2_WHO, 0.7, 0, 9.8, { side: false, mirror: false },
     { mode: "stand", expr: "neutral", blink: lidAt(t, 7), facing: 0, tilt: 8, headTilt: 6, prop: ["hammer", hammerAt(t, 2.1)] }, { mode: "stand" }));
   blob(out, 0.7, 0, 9.8);
+  const ph6 = hammerAt(t, 0);
+  out.fx.push({ key: `puff|relief6|${ph6}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, ph6), x: 0.3, y: 0.9, z: 8.7, w: 0.8, h: 0.8 });
 };
 
 /** shot 9: the procession leaves (VO07: "Sekitar abad kesepuluh, pusat kerajaan
  *  pindah ke Jawa Timur"). Mpu Sindok leads east along the clearing at z 10,
  *  0.05 m/f (1.5 m/s); a minister and a guard follow. Their x is
  *  marchX9(f) (story.ts), the same formula the tracking camera uses, so
- *  camera and staging can never drift apart. At the still (f855) the lead is
- *  at x -2.85 with the followers at -3.55 and -3.2 (z 11). */
+ *  camera and staging can never drift apart. FIX ROUND 1: the old spacing
+ *  (minister -0.7, guard -0.35 at z 11) stacked all three (heads at x
+ *  22%/32%/50%, bodies overlapping, the guard covering Sindok's face). Now
+ *  minister -1.0, guard -1.9, ALL at z 10 (a nearer guard is bigger and
+ *  covers the king); at the still (f855) the lead is at x -2.85 with the
+ *  followers at -3.85 and -4.75. Dust puffs at their feet (world.ts banner
+ *  + this fx), the red banner is a world.ts prop following marchX9. */
 const procession9 = (cam: CamInfo, f: number, out: Stage) => {
   const x = marchX9(f);
   walkX(cam, f, out, MPU_SINDOK_WHO, x, 10, 792, { expr: "stern" }, 1.12, "march");
-  walkX(cam, f, out, warga(21, MENTERI_1, "menteri21"), x - 0.7, 10, 792, { expr: "neutral" }, 1.00, "march");
-  walkX(cam, f, out, warga(22, PRAJURIT_JAWA, "prajurit22"), x - 0.35, 11, 792, { expr: "neutral" }, 1.00, "march");
+  walkX(cam, f, out, warga(21, MENTERI_1, "menteri21"), x - 1.0, 10, 792, { expr: "neutral" }, 1.00, "march");
+  walkX(cam, f, out, warga(22, PRAJURIT_JAWA, "prajurit22"), x - 1.9, 10, 792, { expr: "neutral" }, 1.00, "march");
+  const dp = Math.round(((f - 792) / 126) * 4) / 4;
+  out.fx.push({ key: `puff|march9|${dp}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, dp), x: x - 1.0, y: 0.35, z: 10, w: 1.2, h: 0.8 });
 };
 
 /** shot 10: Mpu Sindok close-up (VO08: "Mpu Sindok pindah ibu kota tahun 928").

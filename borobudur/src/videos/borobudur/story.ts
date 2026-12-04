@@ -86,7 +86,7 @@ export const VO: VoSeg[] = [
   { id: "SEG18", a: 77.28, b: 82.12, text: "Candi yang hilang 800 tahun, sekarang berdiri lagi. Kamu sudah pernah ke sana?" },
 ];
 
-export type Phase = "day" | "mist" | "dusk";
+export type Phase = "day" | "mist" | "dusk" | "dust";
 export type ShotDef = {
   id: number; a: number; b: number; light: Phase; vo: string; beat: string;
   chars: string; moves: string[]; text?: string;
@@ -101,14 +101,14 @@ export const SHOTS: ShotDef[] = [
   { id: 3, a: 182, b: 304, light: "day", vo: "SEG02", beat: "The reveal: the great temple in morning sun, mist lifting; VO: Ini Borobudur, candi Buddha terbesar di dunia (one wide reveal, 4.07 s)",
     chars: "none", moves: ["camera glide in", "mist lifts", "birds", "sun breaks through"], text: "CANDI BUDDHA TERBESAR DI DUNIA" },
   // ---- SCENE 3 the building (SEG03: 10.34-15.96 s, f304-490) ----
-  { id: 4, a: 304, b: 403, light: "day", vo: "SEG03", beat: "Builders carving stone at the temple base, stone blocks + ramp; VO: Dibangun abad kesembilan, masa Wangsa Syailendra",
+  { id: 4, a: 304, b: 403, light: "dust", vo: "SEG03", beat: "Builders carving stone at the temple base, stone blocks + ramp; VO: Dibangun abad kesembilan, masa Wangsa Syailendra",
     chars: "CHAR_PEMBANGUN_1 + CHAR_PEMBANGUN_2", moves: ["camera push-in", "hammers strike", "dust puffs", "birds"], text: "DIBANGUN ABAD KESEMBILAN" },
-  { id: 5, a: 403, b: 490, light: "day", vo: "SEG03", beat: "King Samaratungga watches the temple rise, builders hauling stone; VO: selesai sekitar tahun 825",
+  { id: 5, a: 403, b: 490, light: "dust", vo: "SEG03", beat: "King Samaratungga watches the temple rise, builders hauling stone; VO: selesai sekitar tahun 825",
     chars: "CHAR_SAMARATUNGGA + CHAR_PEMBANGUN_1/2", moves: ["king points up", "builders look up", "camera push-in", "dust"], text: "SELESAI 825" },
   // ---- SCENE 4 the contents (SEG04: 16.72-21.92 s, f490-666) ----
-  { id: 6, a: 490, b: 597, light: "day", vo: "SEG04", beat: "Close-up of the relief wall, the carver at work; VO: Isinya 2.672 panel relief",
+  { id: 6, a: 490, b: 597, light: "dust", vo: "SEG04", beat: "Close-up of the relief wall, the carver at work; VO: Isinya 2.672 panel relief",
     chars: "CHAR_PEMAHAT + CHAR_PEMBANGUN_2", moves: ["camera push-in", "hammer strikes", "relief details", "dust"], text: "2.672 PANEL RELIEF" },
-  { id: 7, a: 597, b: 666, light: "day", vo: "SEG04", beat: "A row of seated Buddha statues in their niches; VO: dan 504 arca Buddha",
+  { id: 7, a: 597, b: 666, light: "dust", vo: "SEG04", beat: "A row of seated Buddha statues in their niches; VO: dan 504 arca Buddha",
     chars: "none (statues are world props)", moves: ["camera glide", "statues still", "birds", "light shifts"], text: "504 ARCA BUDDHA" },
   // ---- SCENE 5 the question (SEG05+06: 22.46-26.42 s, f666-792) ----
   { id: 8, a: 666, b: 792, light: "dusk", vo: "SEG05+SEG06", beat: "The temple empty at dusk, a forgotten offering on the ground; VO: Lalu kenapa ditinggalkan? Tapi ada yang ketinggalan (4.2 s, two lines)",
@@ -208,10 +208,13 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 // reuse this framing EXACTLY (the loop: the story returns to its first image).
 const templeWideA = (f: number, f0: number) => dolly([0, 3.0, 16], [0, 6.5, -4], pushK(f, f0, 0.001), { fov: 58 });
 const templeWideB = (f: number, f0: number) => dolly([0, 2.9, 15.2], [0, 6.5, -4], pushK(f, f0, 0.001), { fov: 56 });
-// shot 2: the forest + ash. Camera low in the clearing looking north through
-// the trees at the misty temple.
-const forestA = (f: number, f0: number) => dolly([2, 1.8, 13], [0, 6.5, -4], pushK(f, f0, 0.002), { fov: 54 });
-const forestB = (f: number, f0: number) => dolly([2.1, 1.75, 12.5], [0, 6.5, -4], pushK(f, f0, 0.002), { fov: 52 });
+// shot 2: the forest + ash. FIX ROUND 1: the old camera sat in the tree-free
+// clearing corridor (z 13), so S2 looked identical to S1. The camera is pulled
+// back into the south grass (z 26) with dedicated forest-edge trees at
+// (+-3.6, 0, 12) (world.ts, shot-2-only) framing the edges, so the temple
+// reads small and misty behind them and the forest + falling ash dominate.
+const forestA = (f: number, f0: number) => dolly([0, 1.8, 26], [0, 5.5, -4], pushK(f, f0, 0.001), { fov: 60 });
+const forestB = (f: number, f0: number) => dolly([0, 1.75, 25], [0, 5.5, -4], pushK(f, f0, 0.001), { fov: 58 });
 // shot 3: the reveal. Same temple wide, pulled back + higher, so the whole
 // temple reads against the morning sky.
 const revealA = (f: number, f0: number) => dolly([0, 3.2, 16], [0, 6.5, -4], pushK(f, f0, 0.001), { fov: 58 });
@@ -234,18 +237,26 @@ const risingB = (f: number, f0: number) => dolly([0, 1.85, 13.5], [0, 1.3, 9], p
 const reliefA = (f: number, f0: number) => dolly([0.5, 1.6, 14], [0, 1.2, 8.5], pushK(f, f0, 0.002), { fov: 52 });
 const reliefB = (f: number, f0: number) => dolly([0.55, 1.55, 13.5], [0, 1.2, 8.5], pushK(f, f0, 0.002), { fov: 50 });
 // shot 7: the Buddha statues in their niches on the south face of terrace 1.
-// Camera pulled back to z 19 (11 m from the wall), fov 50: visible width ~5.7 m,
-// so the row of 6 statues (x -2.0..2.0) fits abreast.
-const statuesA = (f: number, f0: number) => dolly([0, 1.5, 19], [0, 1.0, 8], pushK(f, f0, 0.002), { fov: 50 });
-const statuesB = (f: number, f0: number) => dolly([0, 1.45, 18.5], [0, 1.0, 8], pushK(f, f0, 0.002), { fov: 48 });
+// FIX ROUND 1 (revised): the first diagonal attempt (camera x -4.5, look x 1.5)
+// put the nearest statue at x -39% (out of frame): the look point was too far
+// right for a camera that close. The camera is pulled back and the look point
+// moved left so the whole 4 m row fits: nearest statue ~11% from the left
+// edge, farthest ~95%, nearest ~26% tall (statues scaled 1.15x, ~1.55 m, the
+// real niche-Buddha height), farthest ~18%. The row recedes across the frame.
+const statuesA = (f: number, f0: number) => dolly([-4.1, 1.65, 13.8], [-0.5, 1.1, 8.2], pushK(f, f0, 0.002), { fov: 62 });
+const statuesB = (f: number, f0: number) => dolly([-3.93, 1.62, 13.19], [-0.5, 1.1, 8.2], pushK(f, f0, 0.002), { fov: 60 });
 // shot 8: the empty temple at dusk. Same temple wide as shot 1, dusk light.
 const emptyA = (f: number, f0: number) => dolly([0, 3.0, 16], [0, 6.5, -4], pushK(f, f0, 0.001), { fov: 58 });
 const emptyB = (f: number, f0: number) => dolly([0, 2.9, 15.2], [0, 6.5, -4], pushK(f, f0, 0.001), { fov: 56 });
 // shot 9: the procession marches east along the clearing at z 10. Camera from
 // the south, tracking the march: the march x is marchX9(f) (story.ts), the same
 // formula the staging uses, so camera and staging can never drift apart.
-const marchA = (f: number, f0: number) => dolly([marchX9(f), 2.0, 15], [marchX9(f), 1.2, 10], pushK(f, f0, 0.001), { fov: 56 });
-const marchB = (f: number, f0: number) => dolly([marchX9(f), 1.95, 14.5], [marchX9(f), 1.2, 10], pushK(f, f0, 0.001), { fov: 54 });
+// FIX ROUND 1: the old camera (z 15/14.5, fov 56/54) was too tight: the three
+// marchers stacked (heads at x 22%/32%/50%, bodies overlapping). The camera is
+// pulled back (z 18/17.5) and widened (fov 62/60) and the marchers are spread
+// (minister -1.0, guard -1.9, all z 10), so all three read fully.
+const marchA = (f: number, f0: number) => dolly([marchX9(f), 2.0, 18], [marchX9(f), 1.2, 10], pushK(f, f0, 0.001), { fov: 62 });
+const marchB = (f: number, f0: number) => dolly([marchX9(f), 1.95, 17.5], [marchX9(f), 1.2, 10], pushK(f, f0, 0.001), { fov: 60 });
 // shot 10: Mpu Sindok close-up, still marching east. Camera at z 14 (4 m from
 // the march line), fov 54: visible width ~2.3 m, so Sindok (x marchX) and the
 // follower (x marchX - 0.7) both fit.

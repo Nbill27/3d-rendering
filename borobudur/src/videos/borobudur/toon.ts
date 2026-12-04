@@ -84,8 +84,11 @@ export const NARATOR: Outfit = { jacket: "#E8E0D0", pants: "#3A4A5A", boots: "#4
 export const IBU_PASAR: Outfit = { jacket: "#C85A7A", pants: "#3A3A4A", boots: "#4A3426", skin: PAPUA_SKIN, hat: "hair", hair: "#1A1A1A", dress: "#3A3A4A" };
 /** CHAR_ANTRE: olive shirt, dark trousers, brown cap, holds a paper form */
 export const ANTRE: Outfit = { jacket: "#5A7A3A", pants: "#2E2A26", boots: "#4A3426", skin: PAPUA_SKIN, hat: "cap", cap: "#7A5A2A", hair: "#1A1A1A" };
-/** CHAR_PEKERJA: orange work shirt, dark trousers, cap, hammer prop */
-export const PEKERJA: Outfit = { jacket: "#D97A2E", pants: "#3A3A3A", boots: "#4A3426", skin: PAPUA_SKIN, hat: "cap", cap: "#7A5A2A", hair: "#1A1A1A" };
+/** CHAR_PEKERJA: pekerja Jawa 1814, penebang pohon. FIX ROUND 1 (identitas
+ *  Borobudur, wowo 2026-12-05): BUKAN lagi baju kerja oranye modern + topi
+ *  (itu seragam restorator masa kini). Kain tenun cokelat tanah + udeng
+ *  gelap + kapak (wave): buruh Jawa abad ke-19. */
+export const PEKERJA: Outfit = { jacket: "#A88A5A", pants: "#3A3A3A", boots: "#4A3426", skin: PAPUA_SKIN, hat: "udeng", hatCol: "#4A3426", hair: "#1A1A1A" };
 /** CHAR_PETUGAS_LOKET: grey-blue uniform, BACKGROUND ONLY, behind the counter, stamps slowly */
 export const PETUGAS_LOKET: Outfit = { jacket: "#6A7A8A", pants: "#3A3A4A", boots: "#1A1A1A", skin: PAPUA_SKIN, hat: "hair", hair: "#1A1A1A" };
 
@@ -106,9 +109,11 @@ export const JAYAKATWANG: Outfit = { jacket: "#4A3A2A", pants: "#2E2A26", boots:
 export const WIJAYA: Outfit = { jacket: "#2E6B4A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "helm", sword: true };
 /** CHAR_MONGOL: prajurit Mongol generik, topi Mongol, busur (rifle slot = busur) */
 export const MONGOL: Outfit = { jacket: "#5A4A3A", pants: "#2E2A26", boots: "#1A1A1A", skin: MONGOL_SKIN, hat: "mongol", rifle: true };
-/** CHAR_PRAJURIT_JAWA: prajurit Jawa generik, zirah cokelat, helm, pedang, selempang emas
- *  (penjaga Singhasari; dibedakan dari penyerang Kediri lewat warna jaket + selempang) */
-export const PRAJURIT_JAWA: Outfit = { jacket: "#6B4A2A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "helm", sword: true, sash: "#D9A441" };
+/** CHAR_PRAJURIT_JAWA: prajurit Jawa Syailendra, zirah PERUNGGU + helm + pedang
+ *  + selempang emas. FIX ROUND 1: jaket cokelat generik (#6B4A2A, sama dengan
+ *  tukang/pelaut video lain) diganti perunggu #7A4A1A: prajurit perunggu Jawa
+ *  abad ke-9, langsung beda dari prajurit video lain. */
+export const PRAJURIT_JAWA: Outfit = { jacket: "#7A4A1A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "helm", sword: true, sash: "#D9A441" };
 /** CHAR_PRAJURIT_KEDIRI: penyerang Kediri, jaket abu-biru gelap + selempang merah (vs penjaga
  *  Singhasari: jaket cokelat + selempang emas) - kedua pihak harus langsung kebaca beda
  *  di frame pertempuran (fix batch 1, wowo: visual harus cocok dengan kata VO). */
@@ -165,7 +170,7 @@ export const PANGERAN: Outfit = { jacket: "#1E6B4A", pants: "#2E2A26", boots: "#
 export const RAJAARAB: Outfit = { jacket: "#C8A84A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "sorban", hatCol: "#E8E4D8", sash: "#D9A441", dress: "#E8E4D8", beard: "#1A1A1A", build: "stout" };
 /** CHAR_MENTERI (tiga orang, shot 16): para menteri Kalingga. Udeng cokelat + tanpa
  *  senjata, tiga varian warna jaket supaya ketiganya tidak kembar. */
-export const MENTERI_1: Outfit = { jacket: "#2E5A5A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "udeng", hatCol: "#4A3426" };
+export const MENTERI_1: Outfit = { jacket: "#2E5A5A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "udeng_tall", hatCol: "#6A1A1A", sash: "#D9A441" };
 export const MENTERI_2: Outfit = { jacket: "#6A4A2A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "udeng", hatCol: "#4A3426" };
 export const MENTERI_3: Outfit = { jacket: "#5A3A6A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "udeng", hatCol: "#4A3426" };
 
@@ -182,9 +187,12 @@ export const INONG_3: Outfit = { jacket: "#6A4A2A", pants: "#2E2A26", boots: "#2
 // SULTAN: Sultan Alauddin Riayat Syah. Sorban putih besar + janggut ABU-ABU (sudah tua),
 // jubah putih-emas. PALING BESAR, scale 1.12 di cast.ts.
 export const SULTAN: Outfit = { jacket: "#C8A84A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "sorban", hatCol: "#E8E4D8", sash: "#D9A441", dress: "#E8E4D8", beard: "#8A8A8A", build: "stout" };
-// CORNELIS: Cornelis de Houtman, komandan Belanda. Topi lebar gelap + kumis hitam +
-// jaket biru gelap + pedang. Scale 1.06, stout.
-export const CORNELIS: Outfit = { jacket: "#2E3A4A", pants: "#2E2A26", boots: "#1A1A10", skin: PAPUA_SKIN, hat: "widebrim", hatCol: "#2E2A26", sash: "#E8E4D8", sword: true, moustache: "#1A1A1A", build: "stout" };
+// CORNELIS (Borobudur): H.C. Cornelius, insinyur Raffles 1814. FIX ROUND 1:
+// BUKAN komandan Belanda bersenjata (versi Keumalahayati: jaket biru gelap +
+// selempang putih + pedang + stout). Insinyur kolonial: jas abu-biru pudar +
+// topi lebar + kumis, TANPA pedang/selempang, memegang peta (cast.ts hold).
+// Siluet sama sekali beda dari prajurit: topi lebar + jas panjang, bukan helm.
+export const CORNELIS: Outfit = { jacket: "#4A5A6A", pants: "#2E2A26", boots: "#1A1A10", skin: PAPUA_SKIN, hat: "widebrim", hatCol: "#2E2A26", moustache: "#1A1A1A" };
 // FREDERIK: Frederik de Houtman, adik Cornelis. Biru muda + topi lebar cokelat,
 // tanpa kumis, lebih muda dan lebih kecil dari kakaknya.
 export const FREDERIK: Outfit = { jacket: "#4A5A7A", pants: "#2E2A26", boots: "#1A1A10", skin: PAPUA_SKIN, hat: "widebrim", hatCol: "#4A3426", sword: true };
@@ -200,27 +208,49 @@ export const RAKYAT_ACEH: Outfit = { jacket: "#B04A2E", pants: "#2E2A26", boots:
 export const IBU_ACEH: Outfit = { jacket: "#8A6A5A", pants: "#4A3A4A", boots: "#4A3426", skin: PAPUA_SKIN, hat: "jilbab", hatCol: "#8A6A5A", dress: "#5A6A4A" };
 
 // ---- BOROBUDUR outfits (CHARACTER_BIBLE.md) ----
-// SAMARATUNGGA: Raja Syailendra 825, jaket biru tua + mahkota + sash emas, stout.
-// Beda dari MPU_SINDOK: biru vs ungu.
-export const SAMARATUNGGA: Outfit = { jacket: "#1E3A6A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "crown", sash: "#D9A441", sword: true, moustache: "#1A1A1A", build: "stout" };
-// MPU_SINDOK: raja 928, jaket ungu tua + mahkota + sash emas, stout.
-// Beda dari SAMARATUNGGA: ungu vs biru.
-export const MPU_SINDOK: Outfit = { jacket: "#4A2440", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "crown", sash: "#D9A441", sword: true, moustache: "#1A1A1A", build: "stout" };
-// PEMBANGUN_1: tukang batu, jaket cokelat tanah + udeng cokelat, prop hammer.
-export const PEMBANGUN_1: Outfit = { jacket: "#6A4A2A", pants: "#2E2A26", boots: "#4A3426", skin: PAPUA_SKIN, hat: "udeng", hatCol: "#8A5A2A" };
-// PEMBANGUN_2: tukang batu, jaket abu-abu cokelat + udeng gelap, prop hammer.
-// Beda dari PEMBANGUN_1: warna jaket + warna udeng.
-export const PEMBANGUN_2: Outfit = { jacket: "#5A4A3A", pants: "#2E2A26", boots: "#4A3426", skin: PAPUA_SKIN, hat: "udeng", hatCol: "#4A3426" };
-// PEMAHAT: pengukir relief, jaket cokelat kelabu + udeng hitam + kumis, prop hammer.
-export const PEMAHAT: Outfit = { jacket: "#6B5A4A", pants: "#2E2A26", boots: "#4A3426", skin: PAPUA_SKIN, hat: "udeng", hatCol: "#3A2A1A", moustache: "#1A1A1A" };
+// IDENTITAS BOROBUDUR (wowo 2026-12-05): tiap tokoh HARUS langsung bisa
+// dibedakan dari tokoh video lain (Ratu Shima / Keumalahayati / Majapahit):
+// palet + penutup kepala + prop + ciri wajah sendiri. Aturan lama (cokelat
+// generik #6A4A2A / #5A4A3A / #6B5A4A) membuat tukang Borobudur bisa ditukar
+// dengan menteri Kalingga, pelaut Aceh, atau prajurit Singhasari. Palet baru:
+// INDIGO + krem + merah (tukang), HIJAU HUTAN + udeng tinggi + ikat emas
+// (pemahat master), BIRU + KAIN MERAH + emas (Samaratungga), MARUN ANGGUR +
+// emas (Sindok), PERUNGGU + helm (pengawal), PUTIH kolonial (Raffles),
+// ABU-BIRU insinyur (Cornelius), TENUN cokelat (pekerja 1814), ORANYE-MERAH
+// + helm kuning (restorator modern). Tidak ada dua tokoh utama yang berbagi
+// kombinasi warna + penutup kepala + prop yang sama.
+// SAMARATUNGGA: Raja Syailendra 825. Biru tua + KAIN MERAH + mahkota + sash
+// emas + ikat pinggang emas + kancing emas + pedang, stout. Beda dari
+// MPU_SINDOK: biru + merah vs marun; beda dari WIKRAMA (Majapahit, biru +
+// celana gelap tanpa emas): kain merah + ikat/kancing emas.
+export const SAMARATUNGGA: Outfit = { jacket: "#1E3A6A", pants: "#6A1A1A", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "crown", sash: "#D9A441", belt: "#D9A441", buttons: "#D9A441", sword: true, moustache: "#1A1A1A", build: "stout" };
+// MPU_SINDOK: raja 928, pindah ibu kota. MARUN ANGGUR + mahkota + sash emas +
+// ikat pinggang emas + kancing emas + pedang, stout. Beda dari SAMARATUNGGA:
+// marun vs biru + merah. Beda dari SHIMA (ungu #4A2440): marun anggur, lebih
+// gelap dan lebih merah.
+export const MPU_SINDOK: Outfit = { jacket: "#5A1A2A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "crown", sash: "#D9A441", belt: "#D9A441", buttons: "#D9A441", sword: true, moustache: "#1A1A1A", build: "stout" };
+// PEMBANGUN_1: tukang batu pemahat kasar. INDIGO (celup nila Jawa) + udeng
+// KREM + selempang MERAH, prop hammer. Indigo + krem + merah: tidak ada di
+// video lain (tukang lain semua cokelat).
+export const PEMBANGUN_1: Outfit = { jacket: "#2E3A5A", pants: "#2E2A26", boots: "#4A3426", skin: PAPUA_SKIN, hat: "udeng", hatCol: "#D8C8A8", sash: "#A83A2A" };
+// PEMBANGUN_2: tukang batu pengangkut. TERAKOTA (tanah liat bakar) + udeng
+// cokelat gelap, prop hammer. Beda dari PEMBANGUN_1: terakota vs indigo,
+// tanpa selempang merah.
+export const PEMBANGUN_2: Outfit = { jacket: "#A85A2E", pants: "#2E2A26", boots: "#4A3426", skin: PAPUA_SKIN, hat: "udeng", hatCol: "#3A2A1A" };
+// PEMAHAT: pengukir relief, master artisan. HIJAU HUTAN + UDENG TINGGI krem +
+// kumis + IKAT PINGGANG EMAS, prop hammer. Udeng tinggi + ikat emas =
+// penanda master (bukan tukang biasa); hijau hutan beda dari indigo/terakota.
+export const PEMAHAT: Outfit = { jacket: "#2E4A2A", pants: "#2E2A26", boots: "#4A3426", skin: PAPUA_SKIN, hat: "udeng_tall", hatCol: "#D8C8A8", belt: "#D9A441", moustache: "#1A1A1A" };
 // SEJARAWAN_1: sejarawan tua, jaket hijau zaitun + udeng abu-abu + janggut abu-abu,
 // prop "form" (gulungan naskah).
 export const SEJARAWAN_1: Outfit = { jacket: "#4A5A3A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "udeng", hatCol: "#5A5A4A", beard: "#8A8A8A" };
 // SEJARAWAN_2: sejarawan tua, jaket biru kelabu + rambut abu-abu + janggut abu-abu.
 export const SEJARAWAN_2: Outfit = { jacket: "#3A4A5A", pants: "#2E2A26", boots: "#2A1A10", skin: PAPUA_SKIN, hat: "hair", hair: "#8A8A8A", beard: "#8A8A8A" };
 // RAFFLES: Sir Thomas Stamford Raffles 1814, setelan putih + topi lebar putih +
-// kumis, kulit lebih terang (MONGOL_SKIN). Beda dari CORNELIS: putih vs biru tua.
-export const RAFFLES: Outfit = { jacket: "#E8E4D8", pants: "#E8E4D8", boots: "#4A3426", skin: MONGOL_SKIN, hat: "widebrim", hatCol: "#E8E4D8", moustache: "#1A1A1A" };
+// kumis + ikat pinggang kulit gelap, kulit lebih terang (MONGOL_SKIN). Siluet
+// kolonial: putih + topi lebar, sama sekali beda dari tokoh Jawa. Beda dari
+// CORNELIS: putih vs abu-biru, ikat pinggang vs tanpa ikat.
+export const RAFFLES: Outfit = { jacket: "#E8E4D8", pants: "#E8E4D8", boots: "#4A3426", skin: MONGOL_SKIN, hat: "widebrim", hatCol: "#E8E4D8", belt: "#3A2A1A", moustache: "#1A1A1A" };
 
 export const soldier = (v = 0, extra: Partial<Outfit> = {}): Outfit => {
   const o: Outfit = { ...RIFLEMAN, skin: SKINS[v % 4] };
