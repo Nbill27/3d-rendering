@@ -8,7 +8,10 @@
 // mist-phase shots (fog + translucent planes). Ash falls in shots 2, 11-12. Vines grow
 // in shots 14-15 and swallow the temple in shot 16. Two trees fall in shot 19.
 // Scaffolding stands on the south face in shots 20-21. The UNESCO plaque stands
-// at (2.5, 0, 6) in shots 22-27. Forest-edge trees frame shot 2 only; the
+// at (2.5, 0, 11.5) in shots 22-27 (BATCH 3 FIX: the old (2.5, 0, 6) sat INSIDE
+// terrace 1, hidden behind its south face; the plaque moves south into the
+// clearing, and is verified out of frame in the shots 23-27 wides).
+// Forest-edge trees frame shot 2 only; the
 // procession banner follows the march in shot 9 only.
 // NO sea, NO beach, NO ships, NO palace, NO torches, NO market: the portrait cameras
 // all look along +-z, so anything at |x| > ~4 m near the clearing is outside every
@@ -493,6 +496,12 @@ export class World {
       R.add(sc); this.scaffold = sc;
     }
     // ---- the UNESCO plaque (shots 22-27): a standing slab + a gold plate ----
+    // BATCH 3 FIX: the old position (2.5, 0, 6) sat INSIDE terrace 1 (solid
+    // block x -12..12, y 0-1.4, z -16..8), so only 0.2 m of the slab poked
+    // above the terrace and the flanking characters' legs were buried. The
+    // plaque stands in the clearing south of the terrace face (z 11.5, the
+    // characters at z 12); it is verified out of frame in the shots 23-27
+    // wides, so the S27 loop-back framing stays identical to S1.
     {
       const pl = new THREE.Group();
       const stoneM2 = lam("plaqueStone", () => ({ map: stoneHD(), color: "#9A958A" }));
@@ -501,7 +510,7 @@ export class World {
       const goldM = new THREE.MeshBasicMaterial({ color: "#D9A441" });
       const plate = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.03), goldM);
       plate.position.set(0, 1.0, 0.09); pl.add(plate);
-      pl.position.set(2.5, 0, 6);
+      pl.position.set(2.5, 0, 11.5);
       pl.visible = false;
       R.add(pl); this.plaque = pl;
     }

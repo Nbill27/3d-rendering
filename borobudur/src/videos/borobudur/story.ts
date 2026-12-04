@@ -42,7 +42,7 @@
 // 72 perforated stupas in rings 32/24/16 on the circular terraces. 6 seated
 // Buddha statues in niches on the south face of terrace 1. Jungle all around,
 // denser near the temple. Merapi far north-west. Bamboo scaffolding on the
-// south face (shots 20-21 only). The UNESCO plaque at (2.5, 0, 6) (shots 22-27).
+// south face (shots 20-21 only). The UNESCO plaque at (2.5, 0, 11.5) (shots 22-27).
 export const FPS = 30;
 export const TOTAL = 2520;
 // Top place/year label (wowo 2026-12-03 22:21, corrected from 3 s): the label shows
@@ -323,15 +323,26 @@ const fellingB = (f: number, f0: number) => dolly([0, 2.15, 19.2], [0, 1.5, 12],
 const scaffoldA = (f: number, f0: number) => dolly([0, 2.5, 18], [0, 4, -2], pushK(f, f0, 0.001), { fov: 60 });
 const scaffoldB = (f: number, f0: number) => dolly([0, 2.4, 17.5], [0, 4, -2], pushK(f, f0, 0.001), { fov: 58 });
 // shot 21: stones being reset into the south face. Camera pulled back to
-// z 14.5 (5 m from the wall), fov 52, so all three men fit with feet in frame.
-const resetA = (f: number, f0: number) => dolly([1, 1.9, 14.5], [0, 1.2, 8], pushK(f, f0, 0.002), { fov: 52 });
-const resetB = (f: number, f0: number) => dolly([1.05, 1.85, 14], [0, 1.2, 8], pushK(f, f0, 0.002), { fov: 50 });
-// shot 22: the UNESCO plaque at (2.5, 0, 6), a standing slab 1.0 m wide and
+// z 16 (6.5 m from the wall), fov 52, so all three men fit with feet in frame.
+// BATCH 3 FIX: the old camera (z 14.5, pushK 0.002) put the worker's head
+// right edge at 105.9% (out of frame) on the still and 105.1% by the end of
+// the shot; the dolly tightens the framing ~22% across this 127 f shot. The
+// camera is pulled back 1.5 m and pushK is 0.001, so the worker's head right
+// edge reads 92.5% on the still and 96.2% at the end of the shot.
+const resetA = (f: number, f0: number) => dolly([1, 1.9, 16], [0, 1.2, 8], pushK(f, f0, 0.001), { fov: 52 });
+const resetB = (f: number, f0: number) => dolly([1.05, 1.85, 15.5], [0, 1.2, 8], pushK(f, f0, 0.001), { fov: 50 });
+// shot 22: the UNESCO plaque at (2.5, 0, 11.5), a standing slab 1.0 m wide and
 // 1.6 m tall with a gold plate, flanked by the restorer and the official.
-// Camera at z 12 (5.5 m from the plaque), fov 52: visible width ~3 m, so the
-// plaque + both men fit abreast.
-const plaqueA = (f: number, f0: number) => dolly([2.5, 1.8, 12], [2.5, 1.2, 6], pushK(f, f0, 0.002), { fov: 52 });
-const plaqueB = (f: number, f0: number) => dolly([2.55, 1.75, 11.5], [2.5, 1.2, 6], pushK(f, f0, 0.002), { fov: 50 });
+// BATCH 3 FIX: the old plaque at (2.5, 0, 6) sat INSIDE terrace 1 (solid block
+// x -12..12, y 0-1.4, z -16..8), so the plaque and the characters' legs were
+// hidden behind the terrace face (ray-vs-AABB: OCCLUDED BY TEMPLE). The plaque
+// moves south into the clearing (z 11.5, characters at z 12) and the camera
+// moves back with it (z 18.2/17.7, ~6 m from the plaque) so the framing is
+// kept; pushK is 0.001 so the heads stay in frame to the end of the shot.
+// The plaque at z 11.5 is verified OUT of frame in shots 23-27 (S23/S26 left
+// edge x 107%, S24/S25/S27 x 161-204%), so the S27 loop-back framing = S1.
+const plaqueA = (f: number, f0: number) => dolly([2.5, 1.8, 18.2], [2.5, 1.2, 11.5], pushK(f, f0, 0.001), { fov: 52 });
+const plaqueB = (f: number, f0: number) => dolly([2.55, 1.75, 17.7], [2.5, 1.2, 11.5], pushK(f, f0, 0.001), { fov: 50 });
 // shot 23: the restored temple in sunlight, visitors looking up. The temple is
 // 15 m tall, so a normal wide (fov 56, look y 6) would cut the visitors at the
 // knees: the camera looks up at the temple while they stand at its base. Wide
@@ -411,7 +422,7 @@ export const DOF: Dof[] = [
   { f: 1289, cInf: 0 },
   { f: 1556, cInf: 6, focus: () => [1.5, 1.3, 12] }, // Raffles and Cornelius
   { f: 1687, cInf: 0 },
-  { f: 1991, cInf: 6, focus: () => [2.5, 1.2, 6] }, // the UNESCO plaque
+  { f: 1991, cInf: 6, focus: () => [2.5, 1.2, 11.5] }, // the UNESCO plaque
   { f: 2060, cInf: 0 },
 ];
 export const dofAt = (f: number) => {

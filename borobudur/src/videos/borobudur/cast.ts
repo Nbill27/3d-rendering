@@ -10,7 +10,7 @@ import {
   MENTERI_1, PRAJURIT_JAWA, PEJABAT,
   Outfit, FrontOpts, SideOpts, fxContact, fxShadow, fxPuff,
 } from "./toon";
-import { FPS, SHOTS, marchX9, clamp01 } from "./story";
+import { FPS, SHOTS, marchX9, treeFall19, clamp01 } from "./story";
 import { LIGHTS, Phase } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -361,7 +361,10 @@ const raffles18 = (cam: CamInfo, f: number, out: Stage) => {
 /** shot 19: the felling (VO14: "Dua ratus pekerja menebang pohon 45 hari").
  *  Four workers chop at the two trees (world.ts, at (+-1.9, 0, 12), falling
  *  sideways per treeFall19). The workers at x -1.5..1.5, z 12-12.5, wave
- *  oscillating as chopping. Camera at z 20, fov 60: visible width ~5.4 m. */
+ *  oscillating as chopping. Camera at z 20, fov 60: visible width ~5.4 m.
+ *  BATCH 3 FIX: dust puffs at the base of each falling tree (fxPuff,
+ *  quantised by treeFall19): the STORYBOARD + FRAMES_BATCH3 expect "dust"
+ *  in this still but the staging had no dust fx. */
 const felling19 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   const spots: [number, number, number, number][] = [
@@ -374,6 +377,10 @@ const felling19 = (cam: CamInfo, f: number, out: Stage) => {
     out.places.push(person(cam, pekerja(i), x, 0, z, { side: false, mirror: false },
       { mode: "stand", expr: "neutral", blink: lidAt(t, i), facing: 0, tilt: 8, wave: chopAt(t, ph) }, { mode: "stand" }));
     blob(out, x, 0, z);
+  }
+  const dp19 = Math.round(treeFall19(f) * 4) / 4;
+  for (const tx of [-1.9, 1.9]) {
+    out.fx.push({ key: `puff|fell19|${tx > 0 ? "e" : "w"}|${dp19}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, dp19), x: tx, y: 0.35, z: 12, w: 1.2, h: 0.8 });
   }
 };
 
@@ -411,17 +418,22 @@ const reset21 = (cam: CamInfo, f: number, out: Stage) => {
 };
 
 /** shot 22: the plaque (VO16: "Tahun 1991, Borobudur resmi jadi"). The standing
- *  plaque slab (world.ts, at (2.5, 0, 6)) between the restorer (1.5, 0, 6.5)
- *  and the official (3.5, 0, 6.5). Camera axis x 2.5; visible width 3.02 m
- *  at z 6.5, all fit. */
+ *  plaque slab (world.ts, at (2.5, 0, 11.5)) between the restorer (1.5, 0, 12)
+ *  and the official (3.5, 0, 12). Camera axis x 2.5; visible width ~3.2 m
+ *  at z 12, all fit. BATCH 3 FIX: the old positions (plaque z 6, characters
+ *  z 6.5) sat INSIDE terrace 1, so the plaque and the characters' legs were
+ *  hidden behind the terrace face; the group moves south into the clearing.
+ *  The old camera also cut both heads at the frame edges (head centres 9.9%/
+ *  89.9%, edges -2.0%/101.9%); the camera moves back with the group so the
+ *  head edges read 5.4%/94.5% on the still. */
 const plaque22 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
-  out.places.push(person(cam, petugas(42), 1.5, 0, 6.5, { side: false, mirror: false },
+  out.places.push(person(cam, petugas(42), 1.5, 0, 12, { side: false, mirror: false },
     { mode: "stand", expr: "neutral", blink: lidAt(t, 42), facing: 0, tilt: 2, headTilt: -2 }, { mode: "stand" }));
-  blob(out, 1.5, 0, 6.5);
-  out.places.push(person(cam, warga(43, PEJABAT, "pejabat43"), 3.5, 0, 6.5, { side: false, mirror: false },
+  blob(out, 1.5, 0, 12);
+  out.places.push(person(cam, warga(43, PEJABAT, "pejabat43"), 3.5, 0, 12, { side: false, mirror: false },
     { mode: "stand", expr: "stern", blink: lidAt(t, 43), facing: 0, tilt: 2, headTilt: -2 }, { mode: "stand" }));
-  blob(out, 3.5, 0, 6.5);
+  blob(out, 3.5, 0, 12);
 };
 
 /** shot 23: the restored temple (VO16: "Situs Warisan Dunia"). Two visitors at
