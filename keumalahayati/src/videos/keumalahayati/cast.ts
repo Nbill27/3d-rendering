@@ -247,21 +247,25 @@ const malahayatiBeach2 = (cam: CamInfo, f: number, out: Stage) => {
 
 /** shot 3: the audience (VO02: "Namanya Keumalahayati"). The Sultan sits centre on
  *  the throne (0, 1.2, 13.8), white + gold + grey beard, scale 1.12. Malahayati
- *  kneels in supplication on the yard floor in FRONT of the dais (0, 0, 10.9),
- *  bowing deep, then looking up at the Sultan over the shot (headTilt 12 to -2).
- *  One guard stands at (-1.1, 1.2, 14.3), fully in frame. The camera (story.ts
- *  sultanA/B) is pulled back to z 7.5 and widened to fov 60 so the kneeling figure
- *  (59% of frame height, foreground) and the enthroned Sultan (33%, behind) both
- *  read: the classic supplicant-before-the-throne composition. */
+ *  kneels in supplication on the FIRST STEP in front of the dais (0, 0.3, 10.9):
+ *  y 0.3 is the top of step 0 (z 10.5-11.4), NOT y 0, so she is not buried in
+ *  the step (rule k, Ratu Shima fix-round 3 lesson). She bows deep, then looks
+ *  up at the Sultan over the shot (headTilt 12 to -2). One guard stands at
+ *  (-1.1, 1.2, 14.3), fully in frame. Fix round 1 (2026-12-04): she was staged
+ *  at y 0 and the camera (z 7.5-8.0, look y 2.6) put her below the frame bottom,
+ *  only the top of her jilbab showed; now staged at y 0.3 with the camera
+ *  pulled back to z 5.0-5.8 and the look dropped to y 1.6 (story.ts sultanA/B),
+ *  so her kneeling body reads whole (55-74% of frame height) with the Sultan
+ *  behind her (36-56%). */
 const audience3 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   const headTilt = 12 - 14 * smooth(clamp01((f - 180) / 60));
   out.places.push(person(cam, SULTAN_WHO, 0, 1.2, 13.8, { side: false, mirror: false },
     { mode: "stand", expr: "stern", blink: lidAt(t, 5), facing: 0, tilt: 2, headTilt: -4 }, { mode: "stand" }, 1.12));
   blob(out, 0, 1.2, 13.8, 1.12);
-  out.places.push(person(cam, MALAHAYATI_WHO, 0, 0, 10.9, { side: false, mirror: false },
+  out.places.push(person(cam, MALAHAYATI_WHO, 0, 0.3, 10.9, { side: false, mirror: false },
     { mode: "sit", expr: "neutral", blink: lidAt(t, 4), facing: 0, tilt: 10, headTilt }, { mode: "stand" }, 1.08));
-  blob(out, 0, 0, 10.9, 1.08);
+  blob(out, 0, 0.3, 10.9, 1.08);
   out.places.push(person(cam, warga(12, PRAJURIT_JAWA, "prajurit12"), -1.1, 1.2, 14.3, { side: false, mirror: false },
     { mode: "stand", expr: "stern", blink: lidAt(t, 12), facing: 0, tilt: 2 }, { mode: "stand" }));
   blob(out, -1.1, 1.2, 14.3);
