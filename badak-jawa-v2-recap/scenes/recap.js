@@ -25,7 +25,10 @@ SCENES.push({
 
     // ================================================================ desk under the board + film grain
     {
-      const desk = new THREE.Mesh(new THREE.PlaneGeometry(200, 110), mat.panel(pal.CANVAS2)); desk.rotation.x = -Math.PI / 2; desk.position.set(0, -0.02, -20); desk.receiveShadow = true; scene.add(desk); BGP.push(desk);
+      // FIX ROUND 3: same desk depth-write bug as the main composition (see props.js):
+      // the huge transparent desk writes depth across the frame and the thin paper lifts
+      // fail the depth test at far cameras, so the paper is discarded. depthWrite:false.
+      const desk = new THREE.Mesh(new THREE.PlaneGeometry(200, 110), mat.panel(pal.CANVAS2, { depthWrite: false })); desk.rotation.x = -Math.PI / 2; desk.position.set(0, -0.02, -20); desk.receiveShadow = true; scene.add(desk); BGP.push(desk);
       const grain = document.querySelector('#grain');   // film grain, re-positioned every 10th of a second (stepped like film)
       E.on((t) => { if (!grain) return; const f = Math.floor(t * 10); grain.style.backgroundPosition = `${(f * 137) % 540}px ${(f * 263) % 960}px`; });
     }
@@ -137,7 +140,7 @@ SCENES.push({
       S.onFonts(() => drawStamp(stampTex.userData.x, stampTex));
       const stamp = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.95),
         new THREE.MeshBasicMaterial({ map: stampTex, transparent: true, depthWrite: false }));
-      const hs = flat(2.45, -9.8, 0.04); stamp.position.set(0, 0, 0.03); stamp.renderOrder = 1; hs.f.add(stamp);
+      const hs = flat(2.45, -9.8, 0.04); stamp.position.set(0, 0, 0.03); stamp.renderOrder = 4; hs.f.add(stamp); // FIX ROUND 3: was 1, the map sheet (renderOrder 1) painted over the stamp in still 09
       hs.f.rotation.z = -0.14; scene.add(hs.g);
       HOPE.forEach(([hx, hz]) => {
         const dot = new THREE.Mesh(new THREE.CircleGeometry(0.09, 24),

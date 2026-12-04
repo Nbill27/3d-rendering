@@ -40,7 +40,7 @@
   // UJUNG KULON (309,784) = centroid of the dark-orange current-range spot.
   const PINS = {
     india: [-2.53, -12.14], vietnam: [1.23, -8.74], ujung: [0.09, -3.63],
-    tagIndia: [-2.53, -12.55], tagVietnam: [1.9, -9.2],
+    tagIndia: [-2.53, -12.55], tagVietnam: [1.5, -9.2],
   };
   // 3 green hope dots around the Ujung pin (3 calves, May 2025, verified fact).
   const HOPE = [[-0.16, -3.80], [0.09, -3.45], [0.34, -3.85]];
