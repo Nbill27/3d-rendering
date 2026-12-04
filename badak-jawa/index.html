@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920" />
-<!-- Badak Jawa, Yang Terakhir (INFOIN AJA Shorts, 61 detik) - STAGE-1 stills: bed 61 s (full procedural bed, staged for stills).
-     VO + SFX are staged in stage 2 (same shape as Rinjani v2 stage 1). Narasi + VO wowo terukur (17 kalimat, 60.65 s). -->
+<!-- Badak Jawa, Yang Terakhir (INFOIN AJA Shorts, 61 detik) - STAGE-2 full render: VO + SFX saja, TANPA MUSIK (keputusan wowo 2026-12-04 21:26: "Tanpa musik, VO + SFX aja").
+     Narasi + VO wowo terukur (17 kalimat, 60.65 s). Bed prosedural tetap ada di repo (stage-1, untuk verifikasi sha256 workflow stills) tapi TIDAK dipakai di mix ini. -->
 <script src="assets/js/gsap.min.js"></script>
 <script src="assets/js/three.min.js"></script>
 <script src="assets/js/RoomEnvironment.js"></script>
@@ -37,15 +37,15 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:#E9E2D0; }
 </head>
 <body>
 <div id="root" class="collage" data-composition-id="main" data-start="0" data-duration="61" data-fps="30" data-width="1080" data-height="1920">
-  <!-- VO wowo loudnorm -14 LUFS (audio/voice.wav, 60.65 s), staged in stage 2.
+  <!-- VO wowo loudnorm -14 LUFS (audio/voice.wav, 60.65 s). -->
   <audio id="vo" class="clip" src="assets/voice.wav" data-start="0" data-duration="60.65" data-track-index="10" data-volume="1"></audio>
-  -->
-  <!-- BED 61 s (stage-1 stills): original procedural score (piano + strings + drone), fade out last 2 s.
-       Bed level: file mean -25.3 dB, played at 0.3 so it sits ~20 dB below the VO (retention playbook). -->
+  <!-- BED DIHAPUS dari mix (wowo 2026-12-04 21:26: tanpa musik, VO + SFX saja). File bed.wav
+       tetap ada di repo untuk verifikasi sha256 workflow stills, tapi elemen audio ini
+       dikomentari supaya HyperFrames tidak memasukkannya ke mix akhir.
   <audio id="bed" class="clip" src="assets/bed.wav" data-start="0" data-duration="61" data-track-index="11" data-volume="0.3"></audio>
-  <!-- SFX gamesfx dari events.json (20 event) + forest ambience, 61.00 s, staged in stage 2.
-  <audio id="fx" class="clip" src="assets/sfx.wav" data-start="0" data-duration="61" data-track-index="12" data-volume="0.55"></audio>
   -->
+  <!-- SFX gamesfx dari events.json (20 event) + forest ambience, 61.00 s. -->
+  <audio id="fx" class="clip" src="assets/sfx.wav" data-start="0" data-duration="61" data-track-index="12" data-volume="0.55"></audio>
   <div id="bg" class="layer"></div>
   <canvas id="out" class="layer" width="1080" height="1920" data-layout-allow-overflow data-layout-allow-overlap></canvas>
   <div id="wd" class="layer" data-layout-allow-overlap></div>
