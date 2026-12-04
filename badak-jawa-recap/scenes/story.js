@@ -42,7 +42,7 @@
   const at = {
     pol: [[-2.3, -8.6], [2.3, -4.3], [-2.3, 0], [2.3, 4.3], [-2.3, 8.6]],
     polRot: [-0.035, 0.035, -0.035, 0.035, -0.035],
-    card: [[-2.3, -6.23], [2.3, -1.93], [-2.3, 2.37], [2.3, 6.67], [-2.3, 10.97], [-2.3, 11.93], [-2.3, 12.89], [-2.3, 13.85]],
+    card: [[-2.3, -6.23], [2.3, -1.93], [-2.3, 2.37], [2.3, 6.67], [-2.3, 10.97], [-2.3, 12.18], [-2.3, 13.14], [-2.3, 14.10]],
     cardRot: [0.035, -0.035, 0.035, -0.035, 0.035, -0.035, 0.035, -0.035],
   };
 
@@ -58,7 +58,7 @@
 
   function camera(E) {
     // STATIC camera: the recap is one frozen board, no drift, no punch-in.
-    // d = 39, target z = 4.4: the item span z -9.6..14.65 (24.25 units), midpoint 2.53,
+    // d = 39, target z = 4.4: the item span z -9.6..14.90 (24.50 units), midpoint 2.65,
     // target 1.9 below the midpoint (same perspective correction as the main composition's
     // recap keys). Visible width ~13.9 covers the zigzag column (x -4.4..4.4) with margin.
     // No motion blur (static frame), no camera overrides.
