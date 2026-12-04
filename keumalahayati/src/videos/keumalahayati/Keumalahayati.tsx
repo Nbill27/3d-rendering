@@ -1,6 +1,6 @@
-// "KEUMALAHAYATI - Perempuan Aceh yang Mengalahkan Armada Belanda 1599" - 60.0 s vertical short
-// (1800 f, frame table PROVISIONAL from the script estimate, VO NOT YET RECEIVED;
-// relock from the measured VO with faster-whisper when it arrives, same as Ratu Shima)
+// "KEUMALAHAYATI - Perempuan Aceh yang Mengalahkan Armada Belanda 1599" - 73.0 s vertical short
+// (2190 f, frame table LOCKED 2026-12-04 from the measured VO with faster-whisper,
+// same as Ratu Shima: VO 71.73 s, last word ends 71.52, hold CTA 1.48 s)
 // in the flat-characters-in-a-3D-toon-world style (same engine as the Majapahit video).
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain:
 //   InkPass (world ink lines, own pass) -> lens blur pre + main (thin-lens DOF per shot from dofAt) ->

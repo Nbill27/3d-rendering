@@ -230,9 +230,9 @@ const walkX = (cam: CamInfo, f: number, out: Stage, who: Who, x: number, z: numb
  *  the subject (world.ts); the people are background life, 10-22% tall. */
 const rakyatBeach1 = (cam: CamInfo, f: number, out: Stage, startF = 0) => {
   // Shot-local frame: the walkers' x uses the frame WITHIN the shot. With the
-  // absolute frame, shot 18 (f1620+) put all three walkers 48-81 m away from
+  // absolute frame, shot 18 (f1950+) put all three walkers 48-81 m away from
   // the camera axis, invisible (batch 3 projection check: x 1174% / -1288%).
-  // startF is the shot's first frame (0 for shot 1, 1620 for shot 18).
+  // startF is the shot's first frame (0 for shot 1, 1950 for shot 18).
   const lf = f - startF;
   walkX(cam, f, out, warga(1, WARGA_1, "warga1"), -3 + lf * 0.05, -6, 0);
   walkDir(cam, f, out, warga(2, RAKYAT_ACEH, "rakyatAceh"), 3 - lf * 0.05, -4, 0, -1, 0);
@@ -264,7 +264,7 @@ const malahayatiBeach2 = (cam: CamInfo, f: number, out: Stage) => {
  *  behind her (36-56%). */
 const audience3 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
-  const headTilt = 12 - 14 * smooth(clamp01((f - 180) / 60));
+  const headTilt = 12 - 14 * smooth(clamp01((f - 263) / 60));
   out.places.push(person(cam, SULTAN_WHO, 0, 1.2, 13.8, { side: false, mirror: false },
     { mode: "stand", expr: "stern", blink: lidAt(t, 5), facing: 0, tilt: 2, headTilt: -4 }, { mode: "stand" }, 1.12));
   blob(out, 0, 1.2, 13.8, 1.12);
@@ -298,7 +298,7 @@ const mourning4 = (cam: CamInfo, f: number, out: Stage) => {
  *  facing the camera. The red banner flies behind them (world.ts). */
 const rencongRises5 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
-  const su = smooth(clamp01((f - 396) / 36));
+  const su = smooth(clamp01((f - 448) / 36));
   out.places.push(person(cam, MALAHAYATI_WHO, 0, 0, -6, { side: false, mirror: false },
     { mode: "stand", expr: "stern", blink: lidAt(t, 4), facing: 0, tilt: 2, headTilt: -2, swordUp: su }, { mode: "stand" }, 1.08));
   blob(out, 0, 0, -6, 1.08);
@@ -317,14 +317,14 @@ const rencongRises5 = (cam: CamInfo, f: number, out: Stage) => {
 /** shot 6: the march (VO03: "Seribu janda ikut"). Malahayati leads east along the
  *  beach at z -6, 0.05 m/f (1.5 m/s); three widows follow at 1 m intervals. Their
  *  x is marchX6(f) (story.ts), the same formula the tracking camera uses, so
- *  camera and staging can never drift apart. At the still (f504) the lead is at
- *  x -0.7 with two followers in frame (-1.7, -2.7) and one trailing behind. */
+ *  camera and staging can never drift apart. At the still (f605) the lead is at
+ *  x -1.4 with two followers in frame (-2.4, -3.4) and one trailing behind. */
 const march6 = (cam: CamInfo, f: number, out: Stage) => {
   const x = marchX6(f);
-  walkX(cam, f, out, MALAHAYATI_WHO, x, -6, 468, { expr: "stern" }, 1.08, "march");
-  walkX(cam, f, out, inong(1, 21), x - 1.0, -6, 468, { expr: "neutral" }, 1.00, "march");
-  walkX(cam, f, out, inong(2, 22), x - 2.0, -6, 468, { expr: "neutral" }, 1.00, "march");
-  walkX(cam, f, out, inong(3, 23), x - 3.0, -6, 468, { expr: "neutral" }, 1.00, "march");
+  walkX(cam, f, out, MALAHAYATI_WHO, x, -6, 583, { expr: "stern" }, 1.08, "march");
+  walkX(cam, f, out, inong(1, 21), x - 1.0, -6, 583, { expr: "neutral" }, 1.00, "march");
+  walkX(cam, f, out, inong(2, 22), x - 2.0, -6, 583, { expr: "neutral" }, 1.00, "march");
+  walkX(cam, f, out, inong(3, 23), x - 3.0, -6, 583, { expr: "neutral" }, 1.00, "march");
 };
 
 /** shot 7: the army assembled (VO03: "Lalu jadi dua ribu. Mereka menamai diri Inong
@@ -514,7 +514,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   if (id === 13) duel13(cam, f, out);
   if (id === 14) captive14(cam, f, out);
   if (id === 16) payoff16(cam, f, out);
-  if (id === 18) rakyatBeach1(cam, f, out, 1620);
+  if (id === 18) rakyatBeach1(cam, f, out, 1950);
   return out;
 };
 export { LIGHTS };
