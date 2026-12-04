@@ -1,0 +1,95 @@
+# Render BorobudurShort stills: fix round 3 (shots 11/12/14/15/16) - 5 parallel jobs.
+# Trigger: pushing this file to branch remotion-borobudur. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (borobudur-still-fix3-shot-XX). No assemble job: stills are downloaded and
+# scored locally after the run. Repo is public, so Actions minutes are free.
+# 5 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio
+# (the mix + karaoke ASS are burned locally after the full render). Fonts travel
+# as base64 text (borobudur/public/fonts/*.ttf.b64) because the push path is
+# text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-borobudur.
+# FRAME TABLE LOCKED 2026-12-04 (2520 f / 84.00 s, VO wowo terukur faster-whisper,
+# kata terakhir berakhir 82.12 s): all frames below are mid-shot stills from the
+# LOCKED table in story.ts. Fix round 3: mist boost S15/S16 1.5/2.2 -> 0.8 +
+# only the first 3 mist planes (cumulative veil ~0.26, was whiteout ~0.78);
+# ash material Lambert -> Basic (flakes render flat light grey #CFC9BC from
+# every angle). Projection check (proj_borobudur.py) PASSED for all 27 mid-shot
+# frames + S11 sweep f1029-1092: S11 apex (30.7%, 43.0%), base y 66.3%, temple
+# out of frame, smoke in frame; S14 vines tops (29.5%/50.0%, 42.3%), tips y
+# 90.7%; S15 vines in frame; S16 central vines + leaf (82.0%, 67.3%) in frame;
+# S12 stupa top (50.0%, 8.4%). Only OCCLUDED flags are S22 (batch 3 scope).
+# tsc + eslint exit 0.
+name: Render Borobudur Stills Fix 3 (5 frames)
+
+on:
+  push:
+    branches:
+      - remotion-borobudur
+    paths:
+      - ".github/workflows/render-borobudur-stills-fix3.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # fix round 3 (shots 11/12/14/15/16, locked mid-shot frames)
+          - frame: 1061
+            shot: "11"
+            batch: "fix3"
+          - frame: 1133
+            shot: "12"
+            batch: "fix3"
+          - frame: 1322
+            shot: "14"
+            batch: "fix3"
+          - frame: 1399
+            shot: "15"
+            batch: "fix3"
+          - frame: 1474
+            shot: "16"
+            batch: "fix3"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-borobudur
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: borobudur
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (borobudur/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: borobudur
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: borobudur
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: borobudur
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts BorobudurShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: borobudur-still-fix3-shot-${{ matrix.shot }}
+          path: borobudur/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
