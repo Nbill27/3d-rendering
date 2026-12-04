@@ -52,15 +52,18 @@
   const G = { Y: 0.06, BW: 11, BD: 30 };
   // ZIGZAG layout (STORYBOARD.md): pairs alternate left (x -2.3) / right (x +2.3) down the
   // board; each card sits 2.37 below its photo (toward the camera). Cards 6-8 have no photo:
-  // they are STACKED below card 5 on the LEFT (z 11.93 / 12.89 / 13.85, offset 0.96 apart,
+  // they are STACKED below card 5 on the LEFT (z 12.18 / 13.14 / 14.10, offset 0.96 apart,
   // same stacking as Rinjani v2 card 6), lifts 0.08 / 0.14 / 0.20 so the pile reads.
-  // Card 8 bottom 14.65 (board edge 15.00, margin 0.35).
-  // Photo 1 top: -8.6 - 1.0 = -9.6. Recap span z -9.6..14.65 (24.25), midpoint 2.53.
+  // FIX ROUND 1 (2026-12-04, stills batch 1: card 6 covered card 5 keyword "selamanya"):
+  // stack shifted +0.25 from 11.93 / 12.89 / 13.85 so card 6 top edge (z 11.38) clears
+  // card 5 underline (z 11.22) with 0.16 margin. Card 8 bottom 14.90 (board edge 15.00,
+  // margin 0.10). Photo 1 top: -8.6 - 1.0 = -9.6. Recap span z -9.6..14.90 (24.50),
+  // midpoint 2.65 (recap camera target stays 4.4, verified by cam_verify.py run 2).
   // Rotations in radians: photos tilt -2 deg left / +2 deg right, cards tilt the other way.
   const at = {
     pol: [[-2.3, -8.6], [2.3, -4.3], [-2.3, 0], [2.3, 4.3], [-2.3, 8.6]],
     polRot: [-0.035, 0.035, -0.035, 0.035, -0.035],
-    card: [[-2.3, -6.23], [2.3, -1.93], [-2.3, 2.37], [2.3, 6.67], [-2.3, 10.97], [-2.3, 11.93], [-2.3, 12.89], [-2.3, 13.85]],
+    card: [[-2.3, -6.23], [2.3, -1.93], [-2.3, 2.37], [2.3, 6.67], [-2.3, 10.97], [-2.3, 12.18], [-2.3, 13.14], [-2.3, 14.10]],
     cardRot: [0.035, -0.035, 0.035, -0.035, 0.035, -0.035, 0.035, -0.035],
   };
 
@@ -84,8 +87,8 @@
     //   active card stays inside the frame on every drift key; if it does not fit, raise d,
     //   never shift x). Wide start d = 17 (empty board at t = 0).
     // - beats 7-8 pull back to d 16.0-17.5 with the target shifted down (z 10.2 / 10.5) so
-    //   the stacked cards 6-8 (z 11.93-13.85) stay in frame; QA projection must prove it.
-    // - recap d = 39, target z = 4.4: the item span z -9.6..14.65 (24.25 units). The frame's
+    //   the stacked cards 6-8 (z 12.18-14.10) stay in frame; QA projection must prove it.
+    // - recap d = 39, target z = 4.4: the item span z -9.6..14.90 (24.50 units). The frame's
     //   z-coverage is asymmetric (camera looks down at 62 deg: the top ray reaches far -z, the
     //   bottom ray lands close +z), so the target sits ~1.9 below the span midpoint 2.53 to
     //   centre the board (same correction as Rinjani v2: 1.57 + 1.9 = 3.47, here 2.53 + 1.9 =
