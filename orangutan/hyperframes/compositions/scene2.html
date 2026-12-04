@@ -1,16 +1,21 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; background: #06110a; overflow: hidden; font-family: "Inter", sans-serif; }
+    #root { position: absolute; inset: 0; background: #0d2016; overflow: hidden; font-family: "Inter", sans-serif; }
     .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(168,184,196,0.13) 2px, transparent 2.5px); background-size: 72px 72px; opacity: 0.5; pointer-events: none; }
     .vidwrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
     .vidwrap video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; object-position: 50% 50%; }
     .grad-top { position: absolute; left: 0; top: 0; width: 1080px; height: 620px; background: linear-gradient(to bottom, rgba(6,17,10,0.82), rgba(6,17,10,0)); pointer-events: none; }
     .grad-bottom { position: absolute; left: 0; bottom: 0; width: 1080px; height: 900px; background: linear-gradient(to top, rgba(6,17,10,0.85), rgba(6,17,10,0)); pointer-events: none; }
-    .toplabel { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 60px; font-weight: 800; letter-spacing: 4px; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
-    #s2-label-a { font-size: 44px; letter-spacing: 3px; color: #a8b8c4; }
-    #s2-line1 { position: absolute; left: 0; top: 600px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 104px; font-weight: 800; letter-spacing: 2px; color: #ffb020; text-shadow: 0 6px 36px rgba(0,0,0,0.65); white-space: nowrap; }
-    #s2-line2 { position: absolute; left: 0; top: 780px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 104px; font-weight: 800; letter-spacing: 2px; color: #ffffff; text-shadow: 0 6px 36px rgba(0,0,0,0.65); white-space: nowrap; }
-    #s2-map { position: absolute; left: 0; top: 480px; width: 1080px; height: 900px; }
+    .toplabel { position: absolute; left: 0; top: 170px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 60px; font-weight: 800; letter-spacing: 4px; color: #ffffff; text-shadow: 0 6px 28px rgba(0,0,0,0.85); }
+    #s2-label-a { font-size: 44px; letter-spacing: 3px; color: #ffffff; }
+    #s2-line1 { position: absolute; left: 0; top: 1020px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 104px; font-weight: 800; letter-spacing: 2px; color: #ffb020; text-shadow: 0 6px 36px rgba(0,0,0,0.65); white-space: nowrap; }
+    #s2-line2 { position: absolute; left: 0; top: 1200px; width: 1080px; text-align: center; font-family: "Poppins", sans-serif; font-size: 104px; font-weight: 800; letter-spacing: 2px; color: #ffffff; text-shadow: 0 6px 36px rgba(0,0,0,0.65); white-space: nowrap; }
+    #s2-map { position: absolute; left: 0; top: 480px; width: 1080px; height: 900px; transform: scale(1.15); transform-origin: 50% 55%; }
+    #s2-map svg [fill="#1d3a2a"] { fill: #2a5a3a; }
+    #s2-map svg [fill="#16241c"] { fill: #22402f; }
+    #s2-map svg [fill="#06110a"] { fill: #1a2e22; }
+    .vidwrap { z-index: 1; }
+    .toplabel, #s2-line1, #s2-line2, #s2-map, .chip, #s2-q1, #s2-q2 { z-index: 3; }
     #s2-map svg { width: 1080px; height: 900px; display: block; overflow: visible; }
     .chip { position: absolute; left: 140px; width: 800px; height: 150px; background: rgba(13,27,20,0.85); border: 3px solid #ffb020; border-radius: 30px; }
     .chip svg { position: absolute; left: 24px; top: 20px; width: 110px; height: 110px; }
@@ -145,21 +150,22 @@
       .fromTo("#s2-line1", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 1.6)
       .fromTo("#s2-line2", { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 2.0)
       .to("#s2-vidwrap-a, #s2-gradtop-a, #s2-gradbottom-a, #s2-label-a, #s2-line1, #s2-line2", { opacity: 0, duration: 0.4, ease: "power2.out" }, 3.9)
-      .fromTo("#s2-map", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 4.5)
-      .fromTo("#s2-label-b", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 4.7)
+      .fromTo("#s2-map", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 4.0)
+      .fromTo("#s2-label-b", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 4.2)
       .to("#s2-sumatra-lit", { opacity: 0.95, duration: 0.4, ease: "power2.out" }, 5.1)
       .fromTo("#s2-lab-sumatra", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 5.5)
       .to("#s2-borneo-lit", { opacity: 0.95, duration: 0.4, ease: "power2.out" }, 6.3)
       .fromTo("#s2-lab-borneo", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 6.1)
       .to("#s2-sumatra-lit", { opacity: 0.55, duration: 0.5, ease: "power1.inOut" }, 7.3)
       .to("#s2-sumatra-lit", { opacity: 0.95, duration: 0.5, ease: "power1.inOut" }, 7.8)
-      .to("#s2-map, #s2-label-b", { opacity: 0, duration: 0.4, ease: "power2.out" }, 8.1)
+      .to("#s2-map", { opacity: 0.35, duration: 0.4, ease: "power2.out" }, 8.4)
+      .to("#s2-label-b, #s2-lab-sumatra, #s2-lab-borneo", { opacity: 0, duration: 0.4, ease: "power2.out" }, 8.4)
       .fromTo("#s2-label-c", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 8.4)
-      .fromTo("#s2-chip1", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 9.5)
-      .fromTo("#s2-chip2", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 10.4)
-      .fromTo("#s2-chip3", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 11.3)
+      .fromTo("#s2-chip1", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 8.6)
+      .fromTo("#s2-chip2", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 8.8)
+      .fromTo("#s2-chip3", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 9.0)
       .to("#s2-label-c, #s2-chip1, #s2-chip2, #s2-chip3", { opacity: 0, duration: 0.4, ease: "power2.out" }, 12.3)
-      .fromTo("#s2-map", { opacity: 0 }, { opacity: 0.25, duration: 0.4, ease: "power2.out", immediateRender: false }, 12.6)
+      .to("#s2-map", { opacity: 0.25, duration: 0.4, ease: "power2.out" }, 12.3)
       .fromTo("#s2-q1", { opacity: 0, scale: 2.2, rotation: -4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, rotation: -4, transformOrigin: "50% 50%", duration: 0.3, ease: "power4.in" }, 12.6)
       .fromTo("#s2-q2", { opacity: 0, scale: 2.2, rotation: -4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, rotation: -4, transformOrigin: "50% 50%", duration: 0.3, ease: "power4.in" }, 12.75)
       .to("#s2-q1, #s2-q2", { scale: 1.03, duration: 0.2, ease: "power2.out", transformOrigin: "50% 50%" }, 13.15)
