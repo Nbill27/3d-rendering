@@ -346,8 +346,13 @@ export class World {
     // contrast against the cream wall) and drifted +t*0.3 east, so by f1133
     // they had drifted +11.3 m out of frame. New: 0.28 m, brighter #CFC9BC,
     // 160 particles, oscillation instead of drift, shot-dependent volume.
+    // FIX ROUND 3: material was MeshLambertMaterial, which rendered the
+    // flakes NEAR-BLACK in S11/S12: the low camera (y ~2.5-3) sees the
+    // cubes' BOTTOM faces (normal -y, no sun) + sun-averted sides, so only
+    // the +x faces read tan. MeshBasicMaterial renders flat light grey
+    // from every angle (like the smoke, which is Basic). Fog still applies.
     const ashGeo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
-    const ashM = new THREE.MeshLambertMaterial({ color: "#CFC9BC" });
+    const ashM = new THREE.MeshBasicMaterial({ color: "#CFC9BC" });
     const N_A = 160;
     this.ash = new THREE.InstancedMesh(ashGeo, ashM, N_A);
     const ar = rng(SEED + 77);
@@ -802,9 +807,12 @@ export class World {
     // planes use open-air spots SOUTH of the temple (z 9-13, in front of
     // terrace 1's face at z 8) + oscillation (never drift). Per shot: S14
     // keeps the mist HIGH (a band above the close-up frame, clear of the
-    // vines at y 0-1.4); S15 drapes it over the terraces (x1.5 opacity);
-    // S16 covers everything (x2.2). Shots 1/2/27 keep the exact old formula
-    // (pixel-identical).
+    // vines at y 0-1.4); S15 drapes it over the terraces; S16 covers the
+    // facade. FIX ROUND 3: the old boosts (S15 x1.5, S16 x2.2) bleached
+    // the frame (S15 washed pale, S16 whiteout) because 5 stacked planes
+    // compound opacity; new boost is 0.8 for both + only 3 planes (see
+    // below), so the mist is a light veil and the vines carry the
+    // overgrown read.
     const mistOn = phase === "mist";
     const mistSwallow = id === 14 || id === 15 || id === 16;
     const mistSpots: [number, number, number][] = id === 14
@@ -812,10 +820,21 @@ export class World {
       : id === 15
         ? [[0, 2.5, 10], [-7, 3.5, 12], [7, 2.0, 9], [-3, 4.5, 11], [3, 3.5, 13]]
         : [[0, 1.5, 13], [-7, 2.5, 11], [7, 2.0, 12], [-3, 4.5, 10], [3, 5.5, 9]];
-    const mistBoost = id === 16 ? 2.2 : id === 15 ? 1.5 : 1.0;
+    // FIX ROUND 3: boost 2.2 (S16) / 1.5 (S15) OVERSHOT: 5 planes of 42x6 m
+    // stacked in the sightline compound opacity (1-(1-0.14)^5 = 0.54 at
+    // 1.0x, ~0.78 at 2.2x) + mist-phase fog = S15 washed pale, S16 total
+    // whiteout. New: boost 0.8 for BOTH S15/S16 + only the first 3 planes
+    // (x 0/-7/+7, see below) = cumulative veil ~0.26: mist softens without
+    // bleaching; the VINES carry the overgrown read, not the mist. S14
+    // UNCHANGED (1.0x, 5 planes, high band above the frame; passed 8.0).
+    // Rule: when unsure between two boosts, pick the LOWER one.
+    const mistBoost = id === 15 || id === 16 ? 0.8 : 1.0;
+    // FIX ROUND 3: S15/S16 use only the first 3 mist planes so the stack
+    // is 3 deep, not 5. S14 + all other mist shots keep all 5 planes.
+    const mistPlaneN = id === 15 || id === 16 ? 3 : this.mistPlanes.length;
     for (let i = 0; i < this.mistPlanes.length; i++) {
       const mp = this.mistPlanes[i], base = this.mistBase[i];
-      mp.visible = mistOn;
+      mp.visible = mistOn && i < mistPlaneN;
       if (mistSwallow) {
         const [sx, sy, sz] = mistSpots[i % mistSpots.length];
         const x = sx + Math.sin(t * 0.15 + base.ph) * 6;
