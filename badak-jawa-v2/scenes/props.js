@@ -39,7 +39,15 @@ window.PROPS = function (E, S, STORY) {
   // ================================================================ desk under the board + film grain
   const BGP = [];
   {
-    const desk = new THREE.Mesh(new THREE.PlaneGeometry(200, 110), mat.panel(pal.CANVAS2)); desk.rotation.x = -Math.PI / 2; desk.position.set(0, -0.02, -20); desk.receiveShadow = true; scene.add(desk); BGP.push(desk);
+    // FIX ROUND 3 (proven root cause, 2026-12-05): the desk is a huge transparent plane
+    // (200x110, mat.panel transparent:true, depthWrite:true by default). It writes depth
+    // across the whole frame; the thin paper lifts (0.01-0.06 above the board) then fail
+    // the depth test against the desk's depth values at far cameras (d >= 22, near 0.1
+    // depth quantisation), so ALL paper (map, cards, photos, pins) is discarded and only
+    // the opaque board shows (shots 02/05/10 empty; d 11.7-17 fine; recap d 46 fine).
+    // depthWrite:false on the desk fixes it (verified local renders at 13.0 / 26.6 / 60.6:
+    // map + cards + photos + pins all back). The desk is background; it must never occlude.
+    const desk = new THREE.Mesh(new THREE.PlaneGeometry(200, 110), mat.panel(pal.CANVAS2, { depthWrite: false })); desk.rotation.x = -Math.PI / 2; desk.position.set(0, -0.02, -20); desk.receiveShadow = true; scene.add(desk); BGP.push(desk);
     const grain = document.querySelector('#grain');   // film grain, re-positioned every 10th of a second (stepped like film: every 3rd frame)
     E.on((t) => { if (!grain) return; const f = Math.floor(t * 10); grain.style.backgroundPosition = `${(f * 137) % 540}px ${(f * 263) % 960}px`; });
   }
@@ -181,6 +189,10 @@ window.PROPS = function (E, S, STORY) {
   CARDS.forEach((cd, i) => {
     const w = STORY.at.cardW[i];
     const sc = make.editorialCard(cd.label, cd.main, cd.kw, w, 1.6);
+    // FIX ROUND 3: cards sit ON the map/photos (sheet renderOrder 1); renderOrder 4 on
+    // back + face + shadow so no card is ever painted over by the sheet (C5 bug: the map
+    // covered "spesies ini hilang selamanya" in still 06). Cards are foreground text.
+    sc.g.traverse((n) => { if (n.isMesh) n.renderOrder = 4; });
     const lift = i < 3 ? 0.014 : 0.06;
     const it = item('card' + (i + 1), sc.g, at.card[i][0], at.card[i][1], at.cardRot[i], { w: sc.w, h: sc.h, lift, slide: 2.2, jit: i + 1 });
     const ul = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.07), new THREE.MeshBasicMaterial({ color: C(pal.RED), transparent: true, depthWrite: false }));
@@ -204,13 +216,19 @@ window.PROPS = function (E, S, STORY) {
       const tag = make.tag(tagText, { hU: 0.22, dot: null });
       tag.g.position.set(tagLocal[0], tagLocal[1], 0.03); g.add(tag.g); tagG = tag.g;
     }
+    // FIX ROUND 3: pins sit ON the map sheet (renderOrder 1); without renderOrder 4 the
+    // sheet paints over the disc/ring/tag (the Vietnam disc was invisible in still 04).
+    g.traverse((n) => { if (n.isMesh) n.renderOrder = 4; });
     const it = popItem(g, PINS[key][0], PINS[key][1], 0.04);
     it.disc = disc; it.tagG = tagG;
     return it;
   };
   Pr.pins = {
     india: mkPin('india', 'INDIA', [0, 0.41]),
-    vietnam: mkPin('vietnam', 'VIETNAM', [0.67, 0.46]),
+    // FIX ROUND 3b: vietnam tagLocal x 0.67 -> 0.27 (tag absolute 1.9 -> 1.5, story.js
+    // PINS.tagVietnam) so the VIETNAM tag clears the right edge at 37.5 (S09); the tag
+    // stays clear of the pin (gap 0.12 in z) and stays IN safe=YES at 13.0 + recap.
+    vietnam: mkPin('vietnam', 'VIETNAM', [0.27, 0.46]),
     ujung: mkPin('ujung', null, null),
   };
   // Vietnam pin drains (21.04-22.52): red -> grey, tag shrinks (no opacity change,
@@ -248,7 +266,15 @@ window.PROPS = function (E, S, STORY) {
     const t = E.canvasTex(W, H, (x) => draw(x));
     S.onFonts(() => { draw(t.userData.x); t.needsUpdate = true; });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.95), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-    const it = popItem(m, at.stamp[0], at.stamp[1], 0.04);
+    // FIX ROUND 3: the stamp sits ON the map sheet (renderOrder 1); renderOrder 4 puts it
+    // above the sheet (it was invisible in stills 04 and 09).
+    m.renderOrder = 4;
+    // FIX ROUND 3c: the stamp was BURIED inside the map backing and failed the depth
+    // test. Backing: holder y 0.08 + extrude depth 0.02 + bevel 0.008 = top at y 0.108;
+    // the stamp holder (lift 0.04) put the mesh at y 0.10, 0.008 BELOW the backing top,
+    // so the backing (mat.panel, depthWrite true) occluded it. Proven by probe:
+    // lift 0.08 -> stamp renders (0 -> ~9,100 red px at 24.0). Now y 0.14, same as pin tags.
+    const it = popItem(m, at.stamp[0], at.stamp[1], 0.08);
     it.inner.rotation.z = -0.14;   // rubber-stamp tilt (-8 deg); the pop scales the holder, not the mesh
     Pr.stamp = it;
   }

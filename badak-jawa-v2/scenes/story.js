@@ -57,7 +57,7 @@
   // UJUNG KULON (309,784) = centroid of the dark-orange current-range spot.
   const PINS = {
     india: [-2.53, -12.14], vietnam: [1.23, -8.74], ujung: [0.09, -3.63],
-    tagIndia: [-2.53, -12.55], tagVietnam: [1.9, -9.2],
+    tagIndia: [-2.53, -12.55], tagVietnam: [1.5, -9.2],
   };
   // 3 green hope dots around the Ujung pin (3 calves, May 2025, verified fact).
   const HOPE = [[-0.16, -3.80], [0.09, -3.45], [0.34, -3.85]];
@@ -149,22 +149,43 @@
     // the final close; the splice uses the separate recap composition 58.0-60.2.
     // Motion blur: none in C.blur (the global blur 0-58.0 in index.html covers the
     // whips; no blur 58.0-61.0 so the closing renders sharp).
+    // FIX ROUND 3 (2026-12-05, stills batch 1 QA): S01 target x -1.2 -> -2.2 (t 0) and
+    // -1.9 -> -2.6 (t 5.0) so the rhino horn (world -3.9, 0.5, measured from photo1.jpg)
+    // is in frame; S05b d 15.5 -> 16.5 so caption "London 1874" + C3 both fit at 19.5;
+    // S09: d 17.0 -> 19.0 and target x -1.3 -> -0.9, PLUS tagVietnam 1.9 -> 1.5 (see
+    // FIX ROUND 3b below); S11/S12 d 15.5 -> 14.0 (tighter dots framing), EXCEPT the
+    // last S12 key 49.14 which pulls back to d 15.5 (gentle pull-back during the bar
+    // hold) so the S12->S13 fly-back starts from the run-4 geometry: d 14.0 at 49.14
+    // triggered a camera patah at 49.3 (cam_verify FAIL); the pull-back makes cam_verify
+    // PASS. S16 target x 2.2 -> 1.9 so C8 clears the left edge at 57.6 (d stays 15.0;
+    // if it breaks the counter framing, accept C8 as an edge fragment, Rinjani v2 precedent).
+    // FIX ROUND 3b (2026-12-05): the first S09 fix (d 17.0 -> 17.5) did NOT clear the
+    // VIETNAM tag: pixel check of the fixed render at 37.5 showed the tag still cut at
+    // the right edge ("VIETNAM" with the M clipped), and cam_verify (after tag-vietnam
+    // was added to the 37.5 check) confirmed tag-vietnam OUT x[913,1147]. Geometry: the
+    // tag at world (1.9,-9.2) sits ~13.8 deg off-axis vs ~12 deg half-hfov, so widening d
+    // alone barely moves it. Final fix, verified by cam_verify PASS: camera d 19.0 +
+    // target x -0.9 (tag x[774,991] IN safe=YES, C5 text-inset x[90,460] safe=YES, map
+    // coverage 0.53) AND the tag itself moved left (tagVietnam 1.9 -> 1.5 in story.js
+    // main + recap; props.js vietnam tagLocal [0.67,0.46] -> [0.27,0.46]; cam_verify
+    // TAGS vietnam updated to match). The tag stays clear of the pin (gap 0.12 in z)
+    // and stays IN safe=YES at 13.0 and in the recap.
     const S = [
-      [0.0, -1.2, 0.3, 13.0], [5.0, -1.9, 0.0, 11.7], [5.72, -1.2, 2.0, 14.5],
+      [0.0, -2.2, 0.3, 13.0], [5.0, -2.6, 0.0, 11.7], [5.72, -1.2, 2.0, 14.5],
       [7.0, -0.9, 2.0, 14.8], [8.62, -1.2, 2.0, 14.5], [8.85, -1.2, 2.0, 14.5],
       [9.34, 0, -8.0, 22.0], [11.0, 0, -8.0, 22.0], [11.46, 0, -7.0, 23.0],
       [13.42, 0, -7.0, 23.0], [14.06, 0, -7.0, 23.0], [17.92, 0.09, -3.63, 13.0],
-      [18.69, 0.09, -3.63, 13.0], [18.70, -2.7, 6.6, 15.5], [20.32, -2.4, 6.2, 14.5],
+      [18.69, 0.09, -3.63, 13.0], [18.70, -2.7, 6.6, 16.5], [20.32, -2.4, 6.2, 14.5],
       [21.03, -2.4, 6.2, 14.5], [21.04, 1.23, -8.74, 14.0], [24.48, 1.23, -8.74, 14.0],
       [25.23, 1.23, -8.74, 14.0], [25.24, 0.5, 11.5, 28.0], [27.0, 0.5, 11.5, 28.0],
       [29.02, 0.5, 11.5, 16.0], [29.32, 0.5, 11.5, 16.0], [31.0, -2.7, 11.5, 13.5],
-      [33.14, -2.7, 11.5, 13.5], [33.70, -2.7, 11.5, 13.5], [33.96, -1.3, -4.2, 17.0],
-      [37.88, -1.3, -4.2, 17.0], [38.40, -2.7, 12.0, 14.5], [41.48, -2.7, 12.0, 14.5],
-      [42.0, -2.7, 12.0, 14.5], [42.46, 2.7, 12.0, 15.5], [45.46, 2.7, 12.0, 15.5],
-      [46.88, 2.7, 12.0, 15.5], [47.26, 2.7, 13.0, 15.5], [49.14, 2.7, 13.0, 15.5],
+      [33.14, -2.7, 11.5, 13.5], [33.70, -2.7, 11.5, 13.5], [33.96, -0.9, -4.2, 19.0],
+      [37.88, -0.9, -4.2, 19.0], [38.40, -2.7, 12.0, 14.5], [41.48, -2.7, 12.0, 14.5],
+      [42.0, -2.7, 12.0, 14.5], [42.46, 2.7, 12.0, 14.0], [45.46, 2.7, 12.0, 14.0],
+      [46.88, 2.7, 12.0, 14.0], [47.26, 2.7, 13.0, 14.0], [49.14, 2.7, 13.0, 15.5],
       [49.86, 0.09, -3.63, 13.0], [51.22, 0.09, -3.63, 13.0], [51.70, -0.9, 12.7, 21.0],
       [54.40, -0.9, 12.7, 21.0], [54.66, -2.0, 0.8, 11.7], [56.09, -2.0, 0.8, 11.7],
-      [56.10, 2.2, 11.2, 15.0], [57.22, 2.2, 11.2, 15.0], [58.02, 2.2, 11.2, 15.0],
+      [56.10, 1.9, 11.2, 15.0], [57.22, 1.9, 11.2, 15.0], [58.02, 1.9, 11.2, 15.0],
       [59.2, 0, 2.5, 46.0], [59.6, 0, 2.5, 46.0], [60.2, 0, 2.5, 46.0],
       [60.6, 0, 2.5, 22.0], [61.0, 0, 2.5, 22.0],
     ];
@@ -172,10 +193,10 @@
     // hard-cut overrides: [t0, t1, fn(t) -> [pos, target]] (constant post-cut framing).
     const ov = (x, z, d) => (t) => shot(x, 0.1, z, d, 62, 0);
     const overrides = [
-      [18.70, 18.78, ov(-2.7, 6.6, 15.5)],
+      [18.70, 18.78, ov(-2.7, 6.6, 16.5)],
       [21.04, 21.12, ov(1.23, -8.74, 14.0)],
       [25.24, 25.32, ov(0.5, 11.5, 28.0)],
-      [56.10, 56.18, ov(2.2, 11.2, 15.0)],
+      [56.10, 56.18, ov(1.9, 11.2, 15.0)],
     ];
     // punch-ins on emphasis words: [t, amount, dur, hold, release]. 37.88 and 46.38
     // (payoff + number) punch 12%, the rest 10%. No punch at 54.66 (the whip carries it).
