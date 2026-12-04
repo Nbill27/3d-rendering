@@ -1,0 +1,1 @@
+{"name":"rinjani-v2-recap","private":true,"scripts":{"check":"npx --yes hyperframes@0.9.46 check","dev":"npx --yes hyperframes@0.9.46 preview","publish":"npx --yes hyperframes@0.9.46 publish","render":"npx --yes hyperframes@0.9.46 render"},"type":"module"}
