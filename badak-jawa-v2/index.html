@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920" />
-<!-- Badak Jawa v2 "Peta Hidup" (INFOIN AJA Shorts, 61 detik) - STAGE-1 stills: NO audio at all.
+<!-- Badak Jawa v2 "Peta Hidup" (INFOIN AJA Shorts, 61 detik) - STAGE-2: VO + SFX aktif, TANPA MUSIK (wowo 2026-12-04 21:26). TIDAK ADA elemen bed di v2.
      NO BED in v2 (keputusan wowo 2026-12-04: VO + SFX saja). VO + SFX are staged in stage 2
      (same shape as Rinjani v2 stage 1). Narasi + VO wowo terukur (17 kalimat, 60.65 s).
      Rebuild dari v1 yang ditolak wowo 2026-12-05 00:22 (visual kosong): peta hidup + 17 shot +
@@ -45,12 +45,11 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:#E9E2D0; }
 </head>
 <body>
 <div id="root" class="collage" data-composition-id="main" data-start="0" data-duration="61" data-fps="30" data-width="1080" data-height="1920">
-  <!-- VO wowo loudnorm -14 LUFS (audio/voice.wav, 60.65 s), staged in stage 2.
+  <!-- VO wowo loudnorm -14 LUFS (audio/voice.wav, 60.65 s). STAGE-2: enabled. -->
   <audio id="vo" class="clip" src="assets/voice.wav" data-start="0" data-duration="60.65" data-track-index="10" data-volume="1"></audio>
-  -->
-  <!-- SFX gamesfx dari events.json (18 event: 4 whoosh + 1 riser + 7 pop + 6 impact) + forest ambience, 61.00 s, staged in stage 2.
+  <!-- SFX gamesfx dari events.json (18 event: 4 whoosh + 1 riser + 7 pop + 6 impact) + forest ambience, 61.00 s. STAGE-2: enabled. -->
+  <!-- TANPA MUSIK (wowo 2026-12-04 21:26: VO + SFX saja). TIDAK ADA elemen bed di v2, di stage mana pun. -->
   <audio id="fx" class="clip" src="assets/sfx.wav" data-start="0" data-duration="61" data-track-index="11" data-volume="0.55"></audio>
-  -->
   <div id="bg" class="layer"></div>
   <canvas id="out" class="layer" width="1080" height="1920" data-layout-allow-overflow data-layout-allow-overlap></canvas>
   <div id="wd" class="layer" data-layout-allow-overlap></div>
