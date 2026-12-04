@@ -10,6 +10,13 @@
 # tetap 68,50 dtk, timing VO + frame table + karaoke ASS TIDAK berubah).
 # Workflow ini SAMA dengan v1 kecuali sha256 final_mix.wav yang diperbarui.
 #
+# v3 (fix round, 2026-12-05): scene3.html (band RUMAH/DAPUR/JALAN TOL: className
+# tweens dihapus, diganti borderColor + .word color; GSAP 3.15 menghapus
+# dukungan className) + scene5.html (closing lines 84px -> 72px). Audio v3,
+# frame table 2055 frame, dan karaoke ASS TIDAK berubah. Workflow ini SAMA
+# dengan v2 kecuali komentar v3 ini (perubahan komentar ini yang men-trigger
+# run render v3, karena isi workflow lainnya identik dengan v2).
+#
 # Pola ini mengikuti workflow Komodo yang terbukti jalan (run sukses,
 # FINAL_KOMODO_karaoke.mp4 delivered 2026-12-03):
 # - checkout branch, Node 22, ffmpeg, chrome-headless-shell via
