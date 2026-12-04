@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #06110a;
+        --ink: #ffffff;
+        --muted: #a8b8c4;
+        --amber: #ffb020;
+        --green: #58b368;
+        --red: #ff2e2e;
+        --font-display: "Poppins", sans-serif;
+        --font-body: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0; width: 1080px; height: 1920px;
+        overflow: hidden; background: var(--ground);
+      }
+      #root { width: 100%; height: 100%; position: relative; font-family: var(--font-body); }
+    </style>
+  </head>
+  <body>
+    <!--
+      STRUKTUR 4 BABAK + LOOP (playbook retensi, wowo 2026-12-03):
+      S1 0-6.30 taruhan (97% + wajah), S2 6.30-19.95 mekanisme (peta locator 10.8-14.3, max 4 dtk),
+      S3 19.95-35.04 twist 1 (90% arboreal, kanopi, tukang kebun),
+      S4 35.04-52.86 twist 2 + awal payoff (micro-loop 2 di 35.26, 7-8 tahun, TERLAMA, montage ancaman),
+      S5 52.86-68.5 payoff melambat + loop-back (frame terakhir = frame pertama scene 1).
+      VO wowo terukur 67.11 dtk (remotion/whisper_mix.json), video 68.5 dtk = 2055 frame.
+      Audio: assets/audio/final_mix.wav (VO + bed + SFX, 68.5 dtk).
+      CTA end card per keputusan wowo 2026-12-04: KAMU MAU JADI ORANGUTAN? (VO terucap).
+      Zona karaoke y346-450 HARUS tetap kosong dari teks apa pun.
+      Fakta hanya dari facts.md. Tidak ada em dash di teks layar mana pun.
+      Judul: "Orangutan 97% Manusia: Kenapa Cuma Ada di Dua Pulau?" (bukan "di Indonesia").
+    -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="68.5"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div id="scene1" data-composition-id="scene1" data-composition-src="compositions/scene1.html"
+        data-start="0" data-duration="6.3" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920"></div>
+      <div id="scene2" data-composition-id="scene2" data-composition-src="compositions/scene2.html"
+        data-start="6.3" data-duration="13.65" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920"></div>
+      <div id="scene3" data-composition-id="scene3" data-composition-src="compositions/scene3.html"
+        data-start="19.95" data-duration="15.09" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920"></div>
+      <div id="scene4" data-composition-id="scene4" data-composition-src="compositions/scene4.html"
+        data-start="35.04" data-duration="17.82" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920"></div>
+      <div id="scene5" data-composition-id="scene5" data-composition-src="compositions/scene5.html"
+        data-start="52.86" data-duration="15.64" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920"></div>
+      <audio id="soundtrack" src="assets/audio/final_mix.wav"
+        data-start="0" data-duration="68.5" data-track-index="2"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
