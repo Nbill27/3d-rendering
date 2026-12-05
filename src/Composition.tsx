@@ -45,6 +45,7 @@ import { Video45VibeCodingDoc } from "./videos/v45-vibe-coding-doc/Video45VibeCo
 import { Video46GithubRepos } from "./videos/v46-github-repos/Video46GithubRepos";
 import { Video47LaravelRust } from "./videos/v47-laravel-rust/Video47LaravelRust";
 import { Video48Forma } from "./videos/v48-forma/Video48Forma";
+import { VideoLyricStudio } from "./videos/v-lyric-studio/VideoLyricStudio";
 import { Video29 } from "./videos/v29/Video29";
 import { Video32 } from "./videos/v32/Video32";
 import { Video33 } from "./videos/v33/Video33";
@@ -52,7 +53,6 @@ import { Video35 } from "./videos/v35/Video35";
 import { Video34 } from "./videos/v34/Video34";
 import { Video42 } from "./videos/v42/Video42";
 import { Video49 } from "./videos/v49/Video49";
-import { Video50 } from "./videos/v50/Video50";
 
 export const MyComposition = () => {
   return (
@@ -474,17 +474,17 @@ export const MyComposition = () => {
         height={1920}
       />
       <Composition
-        id="Video50"
-        component={Video50}
+        id="Video49"
+        component={Video49}
         durationInFrames={1800}
         fps={30}
         width={1080}
         height={1920}
       />
       <Composition
-        id="Video49"
-        component={Video49}
-        durationInFrames={1800}
+        id="DiBalikLayarLyricStudio"
+        component={VideoLyricStudio}
+        durationInFrames={1693}
         fps={30}
         width={1080}
         height={1920}
