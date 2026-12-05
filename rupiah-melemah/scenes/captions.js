@@ -21,7 +21,7 @@ window.CAPTION_BUILD = function (tl) {
       // Element reference (not a selector string): the tween must find its target.
       tl.fromTo(span,
         { backgroundColor: 'transparent' },
-        { backgroundColor: '#FFD60A', duration: 0.01, immediateRender: false },
+        { backgroundColor: '#FFD60A', duration: 0.12, ease: 'power1.out', immediateRender: false },
         w.start);
       tl.fromTo(span,
         { backgroundColor: '#FFD60A' },
@@ -32,6 +32,7 @@ window.CAPTION_BUILD = function (tl) {
     host.appendChild(group);
     tl.set(group, { visibility: 'visible', immediateRender: false }, p.start);
     tl.fromTo(group, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power2.out', immediateRender: false }, p.start);
+    tl.fromTo(group, { scale: 0.92, y: 8 }, { scale: 1, y: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, p.start);
     tl.to(group, { opacity: 0, duration: 0.12, ease: 'power2.in', immediateRender: false }, Math.max(p.start, p.end - 0.12));
     tl.set(group, { visibility: 'hidden', immediateRender: false }, p.end);
   });
