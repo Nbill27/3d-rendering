@@ -82,7 +82,7 @@ window.PROPS = function (E, S, STORY) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
     const hh = flat(x, z, 0.02); m.position.z = 0.01; hh.f.add(m); scene.add(hh.g);
   };
-  anno('FIG. 1 · BADAK JAWA · UJUNG KULON', 5.4, 0.42, -2.6, -13.5, 64);
+  anno('FIG. 1 · BADAK JAWA · UJUNG KULON', 5.4, 0.42, -1.0, -13.5, 64);  // FIX ROUND 4: was -2.6 (cut at the left edge at 13.3; the 'UJUNG KULON' tail was cut at 24.0 too)
   {
     const t = E.canvasTex(216, 216, (x) => { x.clearRect(0, 0, 216, 216); x.strokeStyle = pal.INK; x.fillStyle = pal.INK;
       x.lineWidth = 5; x.beginPath(); x.arc(108, 108, 92, 0, TAU); x.stroke();
@@ -91,7 +91,7 @@ window.PROPS = function (E, S, STORY) {
       x.font = '700 44px "Courier Prime", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('N', 108, 168); });
     S.onFonts(() => { t.needsUpdate = true; });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-    const hh = flat(4.7, -13.5, 0.02); m.position.z = 0.01; hh.f.add(m); scene.add(hh.g);
+    const hh = flat(3.2, -13.5, 0.02); m.position.z = 0.01; hh.f.add(m); scene.add(hh.g);  // FIX ROUND 4: was 4.7 (cut at the right edge at 13.3)
   }
 
   // ================================================================ real photos + map: loaded eagerly, HyperFrames waits on them
@@ -188,7 +188,7 @@ window.PROPS = function (E, S, STORY) {
   Pr.underline = [];
   CARDS.forEach((cd, i) => {
     const w = STORY.at.cardW[i];
-    const sc = make.editorialCard(cd.label, cd.main, cd.kw, w, 1.6);
+    const sc = make.editorialCard(cd.label, cd.main, cd.kw, w, i === 6 ? 1.1 : 1.6);  // FIX ROUND 4: C7 (i 6, 1-line main) was 1.6 with 57% empty white below its text
     // FIX ROUND 3: cards sit ON the map/photos (sheet renderOrder 1); renderOrder 4 on
     // back + face + shadow so no card is ever painted over by the sheet (C5 bug: the map
     // covered "spesies ini hilang selamanya" in still 06). Cards are foreground text.
@@ -314,14 +314,14 @@ window.PROPS = function (E, S, STORY) {
   // exit fade) must never fight a per-dot opacity write.
   {
     const g = new THREE.Group();
-    const back = make.strip(3.0, 1.1, pal.CARD, 11); back.position.z = -0.04; g.add(back);
+    const back = make.strip(3.6, 1.1, pal.CARD, 11); back.position.z = -0.04; g.add(back);  // FIX ROUND 4: was 3.0 (beat-7 frame right side empty)
     const dots = [];
     for (let r = 0; r < 2; r++) for (let c = 0; c < 13; c++) {
-      const d = new THREE.Mesh(new THREE.CircleGeometry(0.085, 24), mat.flat(pal.RED));
-      d.position.set(-1.26 + c * 0.21, 0.175 - r * 0.35, 0.03); g.add(d); dots.push(d);
+      const d = new THREE.Mesh(new THREE.CircleGeometry(0.10, 24), mat.flat(pal.RED));
+      d.position.set(-1.5 + c * 0.25, 0.175 - r * 0.35, 0.03); g.add(d); dots.push(d);  // FIX ROUND 4: was -1.26 + c * 0.21 (dots fill the wider panel)
     }
     const h = flat(at.dots[0], at.dots[1], 0.05); h.f.add(g); add(h.g);
-    const sh = make.softShadow(3.0 * 1.15, 1.1 * 1.15, 0.32); sh.position.set(0.06, -0.08, -0.008); h.f.add(sh);
+    const sh = make.softShadow(3.6 * 1.15, 1.1 * 1.15, 0.32); sh.position.set(0.06, -0.08, -0.008); h.f.add(sh);
     Pr.dots = { g: h.g, inner: h.f, n: dots.length,
       show(uIn, uOut, t) { const kIn = eOut(cl(uIn), 2), kOut = cl(uOut || 0);
         h.g.visible = kIn > 0 && kOut < 1; if (!h.g.visible) return;

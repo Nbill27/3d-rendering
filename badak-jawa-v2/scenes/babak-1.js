@@ -13,7 +13,9 @@ SCENES.push({
     // Styled in index.html (#wd .wline): DM Serif Display, white, ink outline.
     // FIX ROUND 1: y 800 -> 1050 (the S01 target moved up to z 0.3, so the photo sits lower
     // in the frame; the word must sit over the rhino, not over the map).
-    E.words('wd', [{ y: 1050, size: 130, weight: 400, color: '#FFFFFF', align: 'center',
+    // FIX ROUND 4: y 1050 -> 1180 (the horn at px 198, py 1079 sat exactly under the
+    // "S" of "SATU"; the word now sits over the rhino's shoulder, horn clear above it).
+    E.words('wd', [{ y: 1180, size: 130, weight: 400, color: '#FFFFFF', align: 'center',
       words: [['SATU', T.bigword[0]], ['TEMPAT', T.bigword[1]]], out: T.bigwordOut }]);
     E.on((t) => {
       Pr.item.pol1.show(P(t, T.slide[0], T.slideDur), 0, t);

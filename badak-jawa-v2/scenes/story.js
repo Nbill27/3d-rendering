@@ -44,7 +44,7 @@
   // P1 is the HERO: 6.5 x 4.25 (full-screen crop at S01, horn prominent).
   // P5 caption shortened to "Tanjung Lame" so C8 never covers it.
   const PHOTOS = [
-    { file: 'photo1.jpg', caption: 'Badak Jawa · London 1874', w: 6.5, h: 4.25 },
+    { file: 'photo1.jpg', caption: 'London 1874', w: 6.5, h: 4.25 },
     { file: 'photo2.jpg', caption: 'India · 1900', w: 2.52, h: 1.8 },
     { file: 'photo3.jpg', caption: 'Ujung Kulon · cuma di sini', w: 2.7, h: 1.8 },
     { file: 'photo4.jpg', caption: 'Hutan Ujung Kulon · tersembunyi', w: 2.7, h: 1.8 },
@@ -94,14 +94,14 @@
     // (2.7, 8.83); C8 narrowed to w 3.0 so it clears P5. Items that share a slot appear at
     // different times (never together), so sharing is safe; items that appear together never
     // overlap (verified by the overlap table in STORYBOARD_V2.md).
-    pol: [[-1.2, 1.3], [2.7, 8.83], [-2.7, 6.6], [-2.7, 11.0], [-2.7, 12.6]],
+    pol: [[-1.2, 1.3], [2.7, 7.83], [-2.7, 6.6], [-2.7, 11.0], [-2.7, 12.6]],
     polRot: [-0.02, 0.035, -0.035, -0.035, -0.035],
-    card: [[-1.2, 4.8], [0, -2.2], [-2.7, 9.0], [2.2, 11.2], [-2.6, -4.9], [-2.7, 13.4], [2.7, 11.5], [0, 12.9]],
+    card: [[-1.2, 4.8], [0, -2.2], [-2.7, 9.0], [2.2, 11.2], [-2.6, -4.9], [-2.7, 13.4], [2.7, 11.5], [1.1, 12.9]],
     cardRot: [0.035, -0.035, 0.035, -0.035, 0.035, -0.035, 0.035, -0.035],
     cardW: [4.2, 4.2, 4.2, 4.2, 3.0, 4.2, 4.2, 3.0],
     map: [MAP.cx, MAP.cz],
     big0: [-1.6, 13.5], record: [-2.7, 11.5], dots: [2.7, 13.0], bar: [2.7, 14.3],
-    barLabel: [2.7, 13.75], counter: [2.2, 11.2], stamp: [2.45, -9.8], chip: [1.7, 4.7],
+    barLabel: [2.7, 13.75], counter: [2.2, 11.2], stamp: [1.5, -10.1], chip: [1.7, 4.7],
   };
 
   function layout(E) {
@@ -170,30 +170,55 @@
     // main + recap; props.js vietnam tagLocal [0.67,0.46] -> [0.27,0.46]; cam_verify
     // TAGS vietnam updated to match). The tag stays clear of the pin (gap 0.12 in z)
     // and stays IN safe=YES at 13.0 and in the recap.
+    // FIX ROUND 4 (2026-12-05, stills batch 2 residuals; wowo: "rapikan semua"):
+    // (1) big word "SATU TEMPAT" y 1050 -> 1180 in babak-1.js (the horn at px 198,
+    // py 1079 was under the "S"); (2) caption P1 shortened to "London 1874" (the
+    // species is C1's label; the full "Badak Jawa · London 1874" is 6.4 units in a
+    // ~4.6-unit S05b frame and NO camera combo fits it, proven by a 48-combo probe
+    // search) AND S05b d 16.5 -> 19.5 / 14.5 -> 17.5 (the d 16.5 fix-3 fix was never
+    // in effect at the 19.5 still time; at 18.9 the caption is even further out);
+    // (3) C8 x 0 -> 1.2 (the S16 x 1.9 -> 1.7 proposal was proven insufficient: the
+    // card8 text was still ~1.09 units out at 1.7; moving the card itself clears it,
+    // counter stays IN, S16 untouched); (4) stamp [2.45,-9.8] -> [1.5,-10.1] (the
+    // right border was 53 px past the frame at 37.5; a camera move is blocked by C5,
+    // and the stamp now clears the VIETNAM tag by 0.3 in z); (5) S17 d 22 -> 28,
+    // target x 0 -> -0.8 (the C3/cap1/cap3 left texts need a 7.9-unit span, wider than
+    // the 6.8-unit d-22 frame; d 28 centres the span with safe margins); (6) S11
+    // target z 12.0 -> 10.7 AND P2 z 8.83 -> 7.83 (the beat-7 stack is 5.7 units in a
+    // 10-unit frame: d cannot go below 14 or the 4.2-wide C7 card is cut, and the
+    // dots panel cannot move down, the bar label is 0.025 below it; shifting the
+    // target down + P2 up spreads the stack to top 15% / bottom 18% empty) AND the
+    // dots panel widened 3.0 -> 3.6 in props.js (dot spacing 0.21 -> 0.25, radius
+    // 0.085 -> 0.10) AND C7 card height 1.6 -> 1.1 (its 1-line text left 57% white
+    // space below it); (bonus) FIG.1 annotation x -2.6 -> -1.0 and compass x 4.7 ->
+    // 3.2 in props.js + recap.js (both were cut at 13.3; the anno's "UJUNG KULON"
+    // tail is now whole at 24.0 too). cam_verify gained the missing checks that let
+    // these defects pass batch 2 (cap1-text at 19.5/60.6, stamp at 37.5, card8 at
+    // 57.6, cap3/card3 at 60.6, pol2 at 44.5/57.6).
     const S = [
       [0.0, -2.2, 0.3, 13.0], [5.0, -2.6, 0.0, 11.7], [5.72, -1.2, 2.0, 14.5],
       [7.0, -0.9, 2.0, 14.8], [8.62, -1.2, 2.0, 14.5], [8.85, -1.2, 2.0, 14.5],
       [9.34, 0, -8.0, 22.0], [11.0, 0, -8.0, 22.0], [11.46, 0, -7.0, 23.0],
       [13.42, 0, -7.0, 23.0], [14.06, 0, -7.0, 23.0], [17.92, 0.09, -3.63, 13.0],
-      [18.69, 0.09, -3.63, 13.0], [18.70, -2.7, 6.6, 16.5], [20.32, -2.4, 6.2, 14.5],
+      [18.69, 0.09, -3.63, 13.0], [18.70, -2.7, 6.6, 19.5], [20.32, -2.4, 6.2, 17.5],
       [21.03, -2.4, 6.2, 14.5], [21.04, 1.23, -8.74, 14.0], [24.48, 1.23, -8.74, 14.0],
       [25.23, 1.23, -8.74, 14.0], [25.24, 0.5, 11.5, 28.0], [27.0, 0.5, 11.5, 28.0],
       [29.02, 0.5, 11.5, 16.0], [29.32, 0.5, 11.5, 16.0], [31.0, -2.7, 11.5, 13.5],
       [33.14, -2.7, 11.5, 13.5], [33.70, -2.7, 11.5, 13.5], [33.96, -0.9, -4.2, 19.0],
       [37.88, -0.9, -4.2, 19.0], [38.40, -2.7, 12.0, 14.5], [41.48, -2.7, 12.0, 14.5],
-      [42.0, -2.7, 12.0, 14.5], [42.46, 2.7, 12.0, 14.0], [45.46, 2.7, 12.0, 14.0],
-      [46.88, 2.7, 12.0, 14.0], [47.26, 2.7, 13.0, 14.0], [49.14, 2.7, 13.0, 15.5],
+      [42.0, -2.7, 12.0, 14.5], [42.46, 2.7, 10.7, 14.0], [45.46, 2.7, 10.7, 14.0],
+      [46.88, 2.7, 10.7, 14.0], [47.26, 2.7, 13.0, 14.0], [49.14, 2.7, 13.0, 15.5],
       [49.86, 0.09, -3.63, 13.0], [51.22, 0.09, -3.63, 13.0], [51.70, -0.9, 12.7, 21.0],
       [54.40, -0.9, 12.7, 21.0], [54.66, -2.0, 0.8, 11.7], [56.09, -2.0, 0.8, 11.7],
       [56.10, 1.9, 11.2, 15.0], [57.22, 1.9, 11.2, 15.0], [58.02, 1.9, 11.2, 15.0],
       [59.2, 0, 2.5, 46.0], [59.6, 0, 2.5, 46.0], [60.2, 0, 2.5, 46.0],
-      [60.6, 0, 2.5, 22.0], [61.0, 0, 2.5, 22.0],
+      [60.6, -0.8, 2.5, 28.0], [61.0, -0.8, 2.5, 28.0],
     ];
     const keys = S.map(([t, x, z, d]) => [t, shot(x, 0.1, z, d, 62, 0)[0], shot(x, 0.1, z, d, 62, 0)[1]]);
     // hard-cut overrides: [t0, t1, fn(t) -> [pos, target]] (constant post-cut framing).
     const ov = (x, z, d) => (t) => shot(x, 0.1, z, d, 62, 0);
     const overrides = [
-      [18.70, 18.78, ov(-2.7, 6.6, 16.5)],
+      [18.70, 18.78, ov(-2.7, 6.6, 19.5)],
       [21.04, 21.12, ov(1.23, -8.74, 14.0)],
       [25.24, 25.32, ov(0.5, 11.5, 28.0)],
       [56.10, 56.18, ov(1.9, 11.2, 15.0)],
