@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920" />
-<!-- Rupiah Melemah (INFOIN AJA Shorts, 53 detik) - STAGE-1 stills: NO audio at all.
+<!-- Rupiah Melemah (INFOIN AJA Shorts, 53 detik) - STAGE-2 render: VO + bed + SFX active.
      Gaya @1menit.kejadian: papan krem statis, pita sobek, angka raksasa, elemen
      pop-in bertahap, hard cut antar papan, subtitle bakar highlight kuning.
      Narasi + VO wowo terukur (14 kalimat, 52.05 dtk). Fakta HANYA non-pemerintah
@@ -18,15 +18,12 @@
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="53" data-fps="30" data-width="1080" data-height="1920">
-  <!-- VO wowo loudnorm -14.85 LUFS (audio/voice.wav, 52.05 s), staged in stage 2.
+  <!-- STAGE-2 audio (VO + bed + SFX active). VO wowo loudnorm -14.85 LUFS, 52.05 s.
+       Bed procedural 53.00 s, data-volume 0.14 (15-20 dB below VO).
+       SFX 17 gamesfx events (7 clunk + 8 pop + 2 paper), 53.00 s, data-volume 0.4. -->
   <audio id="vo" class="clip" src="assets/voice.wav" data-start="0" data-duration="52.05" data-track-index="10" data-volume="1"></audio>
-  -->
-  <!-- Music bed procedural 53.00 s (audio/bed.wav), staged in stage 2.
   <audio id="bed" class="clip" src="assets/bed.wav" data-start="0" data-duration="53" data-track-index="11" data-volume="0.14"></audio>
-  -->
-  <!-- SFX 17 gamesfx events: 7 clunk + 8 pop + 2 paper (audio/sfx.wav, 53.00 s), staged in stage 2.
   <audio id="fx" class="clip" src="assets/sfx.wav" data-start="0" data-duration="53" data-track-index="12" data-volume="0.4"></audio>
-  -->
   <div id="grain"></div>
   <div id="captions" data-track-kind="captions" data-track-index="2"></div>
   <span style="position:absolute;left:0;top:0;opacity:0;font-family:'Oswald';font-weight:700">Aa</span><span style="position:absolute;left:0;top:0;opacity:0;font-family:'Oswald';font-weight:600">Aa</span><span style="position:absolute;left:0;top:0;opacity:0;font-family:'Courier Prime';font-weight:700">Aa</span>
