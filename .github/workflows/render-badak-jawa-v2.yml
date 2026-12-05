@@ -241,3 +241,4 @@ jobs:
           name: FINAL_BADAK_JAWA_V2
           path: FINAL_BADAK_JAWA_V2.mp4
           retention-days: 30
+# Re-render run #2 after stills batch 3 PASS (fix round 4) — 2026-12-05
