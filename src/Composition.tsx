@@ -45,6 +45,7 @@ import { Video45VibeCodingDoc } from "./videos/v45-vibe-coding-doc/Video45VibeCo
 import { Video46GithubRepos } from "./videos/v46-github-repos/Video46GithubRepos";
 import { Video47LaravelRust } from "./videos/v47-laravel-rust/Video47LaravelRust";
 import { Video48Forma } from "./videos/v48-forma/Video48Forma";
+import { VideoLyricStudio } from "./videos/v-lyric-studio/VideoLyricStudio";
 import { Video29 } from "./videos/v29/Video29";
 import { Video32 } from "./videos/v32/Video32";
 import { Video33 } from "./videos/v33/Video33";
@@ -489,6 +490,14 @@ export const MyComposition = () => {
         width={1080}
         height={1920}
       />
-    </>      
+      <Composition
+        id="DiBalikLayarLyricStudio"
+        component={VideoLyricStudio}
+        durationInFrames={1693}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+    </>
   );
 };
