@@ -1,0 +1,135 @@
+# Render Rupiah Melemah stills BATCH 2: 8 frames for QA (target 8, minimum 7.5).
+# FIX ROUND 1 (2026-12-05, wowo complaint after watching the final render):
+# "subtitle di tengah agak ke bawah kenapa minggir gtu, trs kurang animasi gtu".
+# Cause (proven in local snapshots): the caption strip was LEFT-aligned at x=120,
+# so its centre jumped 307-439 px every phrase change; the group only faded 0.12 s
+# and the word highlight snapped in 0.01 s. Fix: strip CENTRED (centre locked at
+# x=540, verified in local snapshots at 1.0 / 10.3 / 51.5, all centre 539.5 px),
+# pop-in scale 0.92 + y +8 px over 0.3 s power2.out per phrase, highlight glide
+# 0.12 s power1.out per word. Same 8 shot times as batch 1. captions_data.js,
+# boards.js, audio, duration 53 s UNTOUCHED.
+# Video: INFOIN AJA Shorts, 53.0 s = 1590 frames, 1080x1920, gaya @1menit.kejadian
+# (simpel, to the point: 8 papan, satu papan satu gagasan, elemen pop-in bertahap,
+# hard cut antar papan, subtitle bakar highlight kuning). VO wowo 52.05 s, 14 kalimat.
+# Stage-1: NO audio at all in the project (vo/bed/fx elements are inside HTML
+# comments in index.html); this workflow decodes NO audio and verifies NO audio
+# sha256. Voice + bed + SFX travel as base64 parts only at stage-2.
+# HyperFrames pinned to 0.9.46 (the version QA'd with).
+#
+# LOCAL QA ALREADY DONE (2026-12-05, fix round 1): hyperframes check ok:true
+# (only film_silent, expected stage-1). qa/static_qa.py ALL PASS (27 checks).
+# Local snapshots qa/probe/fix1-before (1.0 / 10.3 / 51.5) vs fix1-after (same
+# times + pop-in probes 0.2/0.5, 9.75/10.1, 50.15/50.5): strip centre 539.5 px
+# in all three after shots (before: 389.0 / 307.5 / 439.0); pop-in proven
+# geometrically (early frame narrower + shorter + shifted down vs settled frame).
+# No phrase wraps (height 70 px everywhere, longest phrase 638 px <= 640 max-width).
+# Estimated local scores batch 2: 8.5 / 8.5 / 8.5 / 8.0 / 8.5 / 8.5 / 8.0 / 8.5
+# (avg ~8.4, pending real stills QA). The empty cream below each board is the
+# reference grammar (2-4 elements per board), NOT a defect.
+#
+# Trigger: pushing THIS file to branch hyperframes-rupiah-melemah.
+# Each job snapshots ONE frame with `npx hyperframes snapshot` and uploads it
+# as an artifact (rupiah-melemah-still-batch2-shot-XX). No assemble job: stills are
+# downloaded via the browser and scored by the ASSISTANT (self-QA rule, wowo
+# 2026-12-03: every still must score 8, minimum 7.5; fix rounds continue until
+# the bar is met). Do NOT render the full video until stills batch 2 passes.
+# Repo is public, so Actions minutes are free. 8 jobs this run < 20 concurrent.
+#
+# WARNING: DO NOT PUSH THIS WORKFLOW BEFORE THE PROJECT FILES ARE PUSHED.
+# Project staged 1:1 in rupiah-push-staging/repo/rupiah-melemah (sha256 + sizes
+# in MANIFEST.md; node --check PASS all JS, static QA ALL PASS, hyperframes check
+# layout 0 warnings, zero em dash).
+# Push order (PUSH_CHECKLIST.md): project files first (the 2 fix-round-1 files),
+# THEN this workflow file LAST (creating it triggers the run).
+#
+# No `hyperframes check` JOB (gunungapi lesson): `check` sample analysis stalls
+# on software-WebGL ReadPixels on some project shapes. Snapshot is the QA path.
+# No motion blur windows in this project (flat 2D collage, no three.js), so the
+# 3-sample blur rule does not apply here.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch hyperframes-rupiah-melemah.
+name: Render Rupiah Melemah Stills Batch 2 (8 frames)
+
+on:
+  push:
+    branches:
+      - hyperframes-rupiah-melemah
+    paths:
+      - ".github/workflows/render-rupiah-melemah-stills-batch2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (${{ matrix.label }}, ${{ matrix.t }}s)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - t: 5.50
+            shot: "01"
+            label: "hook-18400"
+            dir: "rupiah-melemah"
+          - t: 10.30
+            shot: "02"
+            label: "friday-close-18411"
+            dir: "rupiah-melemah"
+          - t: 16.00
+            shot: "03"
+            label: "contrast-cards"
+            dir: "rupiah-melemah"
+          - t: 23.00
+            shot: "04"
+            label: "dollar-fed"
+            dir: "rupiah-melemah"
+          - t: 31.50
+            shot: "05"
+            label: "oil-98triliun"
+            dir: "rupiah-melemah"
+          - t: 41.50
+            shot: "06"
+            label: "kitchen-soy"
+            dir: "rupiah-melemah"
+          - t: 47.00
+            shot: "07"
+            label: "forecast-18600"
+            dir: "rupiah-melemah"
+          - t: 51.50
+            shot: "08"
+            label: "cta-green"
+            dir: "rupiah-melemah"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: hyperframes-rupiah-melemah
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+          CHS=$(find "$HOME/.cache/puppeteer/chrome-headless-shell" -name chrome-headless-shell -type f | head -n 1)
+          echo "chrome-headless-shell: $CHS"
+          test -n "$CHS"
+          echo "HYPERFRAMES_BROWSER_PATH=$CHS" >> "$GITHUB_ENV"
+      - name: Snapshot still
+        working-directory: ${{ matrix.dir }}
+        run: |
+          mkdir -p stills
+          npx --yes hyperframes@0.9.46 snapshot --at ${{ matrix.t }} -o stills
+          ls -lh stills/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: rupiah-melemah-still-batch2-shot-${{ matrix.shot }}
+          path: ${{ matrix.dir }}/stills/
+          retention-days: 30
