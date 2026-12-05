@@ -1,0 +1,76 @@
+/* Rupiah Melemah - @1menit.kejadian collage styles (flat 2D, no 3D).
+   Palette: kraft cream board, ink black, card white, red accent, yellow ONLY
+   for subtitle highlight, green ONLY for the CTA card. Zero em dash. */
+@font-face {
+  font-family: 'Courier Prime';
+  src: url('../fonts/CourierPrime-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #EFE7D3; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #EFE7D3; }
+
+/* ---- boards: one full-screen cream board per idea, shown by the runtime ---- */
+.board { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: #EFE7D3; overflow: hidden; }
+
+/* vertical torn edge strip, alternates side/colour per board (reference grammar) */
+.edge-strip { position: absolute; top: 0; width: 26px; height: 1920px; }
+.edge-strip.left { left: 0; clip-path: polygon(0 0, 100% 0, 82% 12%, 100% 26%, 78% 41%, 96% 55%, 80% 70%, 100% 84%, 84% 100%, 0 100%); }
+.edge-strip.right { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 16% 100%, 0 84%, 20% 70%, 4% 55%, 22% 41%, 0 26%, 18% 12%); }
+.edge-red { background: #C8322A; }
+.edge-kraft { background: #B9A888; }
+
+/* ---- elements: hidden until their entrance tween (CSS opacity 0 is the
+   seek-safe initial state; GSAP fromTo brings them in) ---- */
+.el { position: absolute; left: 0; width: 1080px; text-align: center; opacity: 0; transform-origin: center center; }
+
+/* torn tape: black / red, white Oswald 700 caps */
+.tape { display: inline-block; font-family: 'Oswald', sans-serif; font-weight: 700; color: #FFFFFF;
+  background: #1C1A17; padding: 14px 36px; letter-spacing: 2px; line-height: 1.05; white-space: nowrap;
+  clip-path: polygon(1.5% 0, 98.5% 0, 100% 18%, 99% 38%, 100% 58%, 98.5% 78%, 100% 92%, 97% 100%, 2.5% 100%, 0 86%, 1% 62%, 0 42%, 1% 16%); }
+.tape-red { background: #C8322A; }
+
+/* torn white strip / card */
+.strip { display: inline-block; font-family: 'Oswald', sans-serif; font-weight: 600; color: #1C1A17;
+  background: #FBF8F1; padding: 12px 32px; letter-spacing: 1px; line-height: 1.1; white-space: nowrap;
+  box-shadow: 0 3px 0 rgba(28, 26, 23, 0.18);
+  clip-path: polygon(1% 0, 99% 0, 100% 20%, 99.2% 45%, 100% 70%, 98.8% 100%, 1.2% 100%, 0 75%, 0.8% 50%, 0 22%); }
+.card { display: inline-block; background: #FBF8F1; padding: 26px 44px 30px;
+  box-shadow: 0 4px 0 rgba(28, 26, 23, 0.20);
+  clip-path: polygon(0.8% 0, 99.2% 0, 100% 14%, 99.3% 38%, 100% 62%, 99% 100%, 1% 100%, 0 78%, 0.7% 52%, 0 24%); }
+.card .card-label { font-family: 'Oswald', sans-serif; font-weight: 600; color: #6B6257; letter-spacing: 3px; }
+.card .card-num { font-family: 'Oswald', sans-serif; font-weight: 700; line-height: 1; letter-spacing: 2px; }
+
+/* giant numbers */
+.num { font-family: 'Oswald', sans-serif; font-weight: 700; color: #1C1A17; line-height: 1; letter-spacing: 2px; }
+.num-red { color: #C8322A; }
+
+/* small source label (typewriter) */
+.label { font-family: 'Courier Prime', monospace; font-weight: 700; color: #6B6257; letter-spacing: 2px; }
+
+/* green CTA card: the ONLY green in the video */
+.green-card { display: inline-block; background: #2E7D32; color: #FFFFFF;
+  font-family: 'Oswald', sans-serif; font-weight: 700; line-height: 1.12; letter-spacing: 1px;
+  padding: 38px 44px; text-align: center;
+  box-shadow: 0 5px 0 rgba(28, 26, 23, 0.25);
+  clip-path: polygon(1% 0, 99% 0, 100% 16%, 99.2% 40%, 100% 64%, 98.8% 100%, 1.2% 100%, 0 76%, 0.8% 50%, 0 22%); }
+.pill { display: inline-block; font-family: 'Oswald', sans-serif; font-weight: 700; color: #FFFFFF;
+  background: #1C1A17; padding: 14px 40px; border-radius: 999px; letter-spacing: 3px; }
+
+/* ---- film grain: static SVG noise, very low opacity ---- */
+#grain { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 40;
+  pointer-events: none; opacity: 0.05; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ---- burned-in subtitles: torn white strip, bottom-LEFT (TikTok right rail),
+   yellow word highlight ---- */
+#captions { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 50; pointer-events: none; }
+.cap-group { position: absolute; left: 0; top: 1140px; width: 1080px; height: 100px; text-align: left; padding-left: 120px; opacity: 0; visibility: hidden; }
+.cap-strip { display: inline-block; max-width: 640px; background: #FBF8F1; padding: 12px 24px;
+  box-shadow: 0 3px 0 rgba(28, 26, 23, 0.18);
+  clip-path: polygon(1% 0, 99% 0, 100% 20%, 99.2% 45%, 100% 70%, 98.8% 100%, 1.2% 100%, 0 75%, 0.8% 50%, 0 22%); }
+.cap-word { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 40px; color: #1C1A17;
+  line-height: 1.15; padding: 0 2px; }
+.cap-word.on { background: #FFD60A; }
