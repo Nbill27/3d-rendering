@@ -62,7 +62,7 @@ SCENES.push({
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
       const hh = flat(x, z, 0.02); m.position.z = 0.01; hh.f.add(m); scene.add(hh.g);
     };
-    anno('FIG. 1 · BADAK JAWA · UJUNG KULON', 5.4, 0.42, -2.6, -13.5, 64);
+    anno('FIG. 1 · BADAK JAWA · UJUNG KULON', 5.4, 0.42, -1.0, -13.5, 64);  // FIX ROUND 4: was -2.6 (cut at the left edge at 13.3)
     {
       const t = E.canvasTex(216, 216, (x) => { x.clearRect(0, 0, 216, 216); x.strokeStyle = pal.INK; x.fillStyle = pal.INK;
         x.lineWidth = 5; x.beginPath(); x.arc(108, 108, 92, 0, TAU); x.stroke();
@@ -71,7 +71,7 @@ SCENES.push({
         x.font = '700 44px "Courier Prime", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('N', 108, 168); });
       S.onFonts(() => { t.needsUpdate = true; });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-      const hh = flat(4.7, -13.5, 0.02); m.position.z = 0.01; hh.f.add(m); scene.add(hh.g);
+      const hh = flat(3.2, -13.5, 0.02); m.position.z = 0.01; hh.f.add(m); scene.add(hh.g);  // FIX ROUND 4: was 4.7 (cut at the right edge at 13.3)
     }
 
     // ================================================================ real photos + the map: loaded eagerly, HyperFrames waits on them
@@ -140,7 +140,7 @@ SCENES.push({
       S.onFonts(() => drawStamp(stampTex.userData.x, stampTex));
       const stamp = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.95),
         new THREE.MeshBasicMaterial({ map: stampTex, transparent: true, depthWrite: false }));
-      const hs = flat(2.45, -9.8, 0.04); stamp.position.set(0, 0, 0.03); stamp.renderOrder = 4; hs.f.add(stamp); // FIX ROUND 3: was 1, the map sheet (renderOrder 1) painted over the stamp in still 09
+      const hs = flat(1.5, -10.1, 0.04); stamp.position.set(0, 0, 0.03); stamp.renderOrder = 4; hs.f.add(stamp); // FIX ROUND 3: was 1, the map sheet (renderOrder 1) painted over the stamp in still 09 // FIX ROUND 4: was (2.45, -9.8), right border cut at 37.5
       hs.f.rotation.z = -0.14; scene.add(hs.g);
       HOPE.forEach(([hx, hz]) => {
         const dot = new THREE.Mesh(new THREE.CircleGeometry(0.09, 24),

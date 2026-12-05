@@ -27,7 +27,7 @@
   // P1 is the HERO: 6.5 x 4.25 (full-screen crop at S01, horn prominent).
   // P5 caption shortened to "Tanjung Lame" so C8 never covers it.
   const PHOTOS = [
-    { file: 'photo1.jpg', caption: 'Badak Jawa · London 1874', w: 6.5, h: 4.25 },
+    { file: 'photo1.jpg', caption: 'London 1874', w: 6.5, h: 4.25 },
     { file: 'photo2.jpg', caption: 'India · 1900', w: 2.52, h: 1.8 },
     { file: 'photo3.jpg', caption: 'Ujung Kulon · cuma di sini', w: 2.7, h: 1.8 },
     { file: 'photo4.jpg', caption: 'Hutan Ujung Kulon · tersembunyi', w: 2.7, h: 1.8 },
@@ -77,14 +77,14 @@
     // (2.7, 8.83); C8 narrowed to w 3.0 so it clears P5. Items that share a slot appear at
     // different times (never together), so sharing is safe; items that appear together never
     // overlap (verified by the overlap table in STORYBOARD_V2.md).
-    pol: [[-1.2, 1.3], [2.7, 8.83], [-2.7, 6.6], [-2.7, 11.0], [-2.7, 12.6]],
+    pol: [[-1.2, 1.3], [2.7, 7.83], [-2.7, 6.6], [-2.7, 11.0], [-2.7, 12.6]],
     polRot: [-0.02, 0.035, -0.035, -0.035, -0.035],
-    card: [[-1.2, 4.8], [0, -2.2], [-2.7, 9.0], [2.2, 11.2], [-2.6, -4.9], [-2.7, 13.4], [2.7, 11.5], [0, 12.9]],
+    card: [[-1.2, 4.8], [0, -2.2], [-2.7, 9.0], [2.2, 11.2], [-2.6, -4.9], [-2.7, 13.4], [2.7, 11.5], [1.1, 12.9]],
     cardRot: [0.035, -0.035, 0.035, -0.035, 0.035, -0.035, 0.035, -0.035],
     cardW: [4.2, 4.2, 4.2, 4.2, 3.0, 4.2, 4.2, 3.0],
     map: [MAP.cx, MAP.cz],
     big0: [-1.6, 13.5], record: [-2.7, 11.5], dots: [2.7, 13.0], bar: [2.7, 14.3],
-    barLabel: [2.7, 13.75], counter: [2.2, 11.2], stamp: [2.45, -9.8], chip: [1.7, 4.7],
+    barLabel: [2.7, 13.75], counter: [2.2, 11.2], stamp: [1.5, -10.1], chip: [1.7, 4.7],
   };
 
   function layout(E) {
