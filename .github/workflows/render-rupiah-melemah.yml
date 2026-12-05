@@ -166,3 +166,4 @@ jobs:
           name: FINAL_RUPIAH_MELEMAH
           path: FINAL_RUPIAH_MELEMAH.mp4
           retention-days: 30
+# Re-render run #2 after stills batch 2 PASS (fix round 1) — 2026-12-05
