@@ -52,6 +52,7 @@ import { Video35 } from "./videos/v35/Video35";
 import { Video34 } from "./videos/v34/Video34";
 import { Video42 } from "./videos/v42/Video42";
 import { Video49 } from "./videos/v49/Video49";
+import { Video50 } from "./videos/v50/Video50";
 
 export const MyComposition = () => {
   return (
@@ -467,6 +468,14 @@ export const MyComposition = () => {
       <Composition
         id="Video42"
         component={Video42}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Video50"
+        component={Video50}
         durationInFrames={1800}
         fps={30}
         width={1080}
