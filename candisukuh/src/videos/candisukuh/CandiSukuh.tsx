@@ -29,6 +29,13 @@ const COMMENT_Q = ["Menurutmu, protes dalam bentuk batu,", "atau candi yang gaga
 type PostToggles = { ink: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean };
 const toggles = (): PostToggles => ({ ink: true, lens: true, pre: true, bloom: true, grade: true, grain: false, ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}) });
 
+/** Debug render of the ink pass: 0 = normal, 1 = ink mask only, 2 = world normal buffer.
+ *  Passed as an input prop (--props '{"inkDebug":2}') for diagnostic stills; default 0.
+ *  Added 2026-12-06 for the wireframe-rectangles diagnosis (fix round 3 QA: the
+ *  rectangles persist after the ink FrontSide change, so the next step is to read
+ *  the normal buffer at S12 f1164 instead of guessing another fix). */
+const inkDebug = (): number => ((getInputProps() as { inkDebug?: number }).inkDebug ?? 0);
+
 const makeBloom = () => {
   const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
   const mip = b.mipmapBlurPass;
@@ -45,6 +52,7 @@ const Inner: React.FC = () => {
   const world = useMemo(() => new World(), []);
   const target = useMemo(() => new THREE.Vector3(), []);
   const on = useMemo(toggles, []);
+  const dbg = useMemo(inkDebug, []);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
     lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
@@ -77,6 +85,7 @@ const Inner: React.FC = () => {
   const light = SHOTS[id - 1].light;
   gradeFor(fx.grade, light === "dusk" ? "golden" : light === "mist" ? "morning" : "day");
   fx.grain.seed = f;
+  fx.ink.debug = dbg;
   return (
     <>
       <primitive object={world.root} dispose={null} />
