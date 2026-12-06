@@ -1,0 +1,117 @@
+# Render CandiSukuhShort stills: V3 END FRAME (3 frames) - the S22 end frame
+# only, the one shot changed by the v3 fix round (wowo 2026-12-06 19:58,
+# "iyaaa gtu" to the approved mockup photos-real/MOCKUP_endframe_3foto.jpg).
+# V3 replaces the S22 pyramid-in-mist loop-back with a framed showcase of
+# 3 REAL photos on a near-black card: title "FOTO ASLI CANDI SUKUH" +
+# "Lawu, Karanganyar - Jawa Tengah", pyramid 2007 big on top, relief +
+# kala head small below, each in a white frame with a soft shadow and a
+# small grey caption; photos pop in one by one (pyramid f1985, relief
+# f2010, kala f2035), then the closing question (f2060). S1-S21 are
+# byte-identical to v2; VO, audio, karaoke ASS, frame table UNCHANGED.
+# The 3 photos are Wikimedia Commons, CC-licensed (credits go in the video
+# description): pyramid 2007 by Anton Leddin (CC BY-SA 3.0), relief 2016 by
+# Crisco 1492 (CC BY-SA 4.0), kala head by Michael Gunther (CC BY-SA 4.0).
+# Binaries cannot travel the text-only push path, so this workflow downloads
+# the full-res originals from upload.wikimedia.org at render time (curl,
+# with a proper User-Agent) into candisukuh/public/photos/, which the
+# EndFrame component reads via staticFile. The download step fails fast
+# (file + size checks) if any photo is missing, so a still never renders
+# with a blank frame.
+# Trigger: pushing this file to branch remotion-candisukuh. Each job renders
+# ONE still frame with `npx remotion still` and uploads it as an artifact
+# (candisukuh-still-v3-s22-fXXXX). No assemble job: stills are downloaded
+# and scored locally after the run. Repo is public, so Actions minutes are
+# free. 3 jobs < 20 concurrent-job limit. No audio decode step: stills need
+# no audio. Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64)
+# because the push path is text-only; decoded to the .ttf files fonts.css
+# expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that
+# is absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# Projection check proj_candisukuh.py: PASS (21 3D mid-shot frames +
+# end-frame layout + all sweeps clean). tsc exit 0, eslint exit 0, zero
+# em dash. Unchanged shots (S1-S21) keep their v2 scores.
+name: Render Candi Sukuh Stills v3 End Frame (3 frames)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-stills-v3.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still S22 (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # v3 end frame (S22 only; locked frames: early pop-in, mid-shot, settled)
+          - frame: 2000
+            name: "s22-f2000"
+            batch: "v3"
+          - frame: 2079
+            name: "s22-f2079"
+            batch: "v3"
+          - frame: 2150
+            name: "s22-f2150"
+            batch: "v3"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Download real photos for the end frame
+        # FIX v3: the S22 end frame shows 3 REAL photos (Wikimedia Commons,
+        # CC-licensed). Binaries cannot travel the text-only push path, so
+        # the workflow downloads the full-res originals at render time.
+        # Verified sizes (2026-12-06): pyramid 3,966,411 B, relief 9,707,957 B,
+        # kala 5,802,098 B. Fail fast if any download is missing or truncated.
+        working-directory: candisukuh
+        run: |
+          mkdir -p public/photos
+          UA="MuseAgent/1.0 (INFOIN AJA Candi Sukuh video; contact via GitHub Nbill27)"
+          curl -sL -A "$UA" -o public/photos/pyramid-2007.jpg "https://upload.wikimedia.org/wikipedia/commons/7/70/Candi_Sukuh_2007.JPG"
+          curl -sL -A "$UA" -o public/photos/relief-2016.jpg "https://upload.wikimedia.org/wikipedia/commons/8/8f/Relief_at_Sukuh_Temple%2C_2016-10-13_02.jpg"
+          curl -sL -A "$UA" -o public/photos/kala-head.jpg "https://upload.wikimedia.org/wikipedia/commons/7/70/Kala_Head%2C_Candi_Sukuh_1224.jpg"
+          ls -l public/photos/
+          file public/photos/*.jpg
+          test "$(stat -c%s public/photos/pyramid-2007.jpg)" -gt 1000000
+          test "$(stat -c%s public/photos/relief-2016.jpg)" -gt 1000000
+          test "$(stat -c%s public/photos/kala-head.jpg)" -gt 1000000
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: candisukuh
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts CandiSukuhShort stills/${{ matrix.batch }}/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-still-v3-${{ matrix.name }}
+          path: candisukuh/stills/${{ matrix.batch }}/${{ matrix.name }}.jpg
+          retention-days: 30
