@@ -278,10 +278,14 @@ const floorReliefA = (f: number, f0: number) => dolly([0, 3.0, 8.8], [0, 0, 6.5]
 const floorReliefB = (f: number, f0: number) => dolly([0, 3.0, 8.0], [0, 0, 6.5], pushK(f, f0, 0.001), { fov: 58 });
 // shot 12: the giant lingga, low angle. The lingga stands at the pyramid
 // top front edge (0, 7.8, -1); the camera looks up at it so it reads
-// towering. Look y 5.0 centres the column above the platform edge
-// (verified by proj_candisukuh.py).
-const linggaLowA = (f: number, f0: number) => dolly([0, 1.2, 12], [0, 5.0, -4], pushK(f, f0, 0.001), { fov: 56 });
-const linggaLowB = (f: number, f0: number) => dolly([0, 1.15, 11.5], [0, 5.0, -4], pushK(f, f0, 0.001), { fov: 54 });
+// towering. FIX fix-round-3 (batch 2 QA 6.5): the old low camera (z 12,
+// look y 5.0) made the column only 15% of frame height and the kala face
+// dominated. New camera sits close (z 5, y 5, just south of the gate,
+// above the lintel) and looks up at the column itself (look y 9.5):
+// the column now spans ~28% of frame height, centred, kala out of frame
+// (verified by proj_candisukuh.py rule bj).
+const linggaLowA = (f: number, f0: number) => dolly([0, 5.0, 5.0], [0, 9.5, -1], pushK(f, f0, 0.001), { fov: 48 });
+const linggaLowB = (f: number, f0: number) => dolly([0, 4.9, 4.8], [0, 9.5, -1], pushK(f, f0, 0.001), { fov: 46 });
 // shot 13: the museum. The lingga on its plinth at (0, 0, 8) + the brass
 // plaque + the rope barrier; the back wall at z 6 hides the pyramid from
 // this camera (the camera is INSIDE the room, rule ba). Camera pulled back
@@ -300,21 +304,34 @@ const debateB = (f: number, f0: number) => dolly([0.35, 1.85, 15.5], [0.3, 1.3, 
 // dust at their feet. Camera ~5 m away, fov 52.
 const kediriA = (f: number, f0: number) => dolly([0, 1.9, 15], [0, 1.3, 9.5], pushK(f, f0, 0.002), { fov: 52 });
 const kediriB = (f: number, f0: number) => dolly([0, 1.85, 14.5], [0, 1.3, 9.5], pushK(f, f0, 0.002), { fov: 50 });
-// shot 16: the punden wide. Standing stones + altar + flower offerings on the
-// top terrace (0, 7.8, -4); the camera looks up at the pyramid top.
-const pundenWideA = (f: number, f0: number) => dolly([0, 2.2, 14], [0, 5, -4], pushK(f, f0, 0.001), { fov: 56 });
-const pundenWideB = (f: number, f0: number) => dolly([0, 2.15, 13.5], [0, 5, -4], pushK(f, f0, 0.001), { fov: 54 });
-// shot 17: the punden close-up. The camera sits lower and closer (z 10) and
-// looks up at the top terrace (look y 7.2), so the standing stones + altar +
-// offerings read large against the sky.
-const pundenCloseA = (f: number, f0: number) => dolly([0, 3.5, 10], [0, 7.2, -4], pushK(f, f0, 0.001), { fov: 50 });
-const pundenCloseB = (f: number, f0: number) => dolly([0, 3.45, 9.5], [0, 7.2, -4], pushK(f, f0, 0.001), { fov: 48 });
+// shot 16: the punden wide. Standing stones (x -1.2/0/1.2, y 8.4-10,
+// z -1.8/-2.3) + altar (0, 8.75, -0.8) + flower offerings on the top
+// platform. FIX fix-round-3 (batch 2 QA 6.5): the old ground camera
+// (z 14, look y 5) made the stones tiny blocks on the terrace edge
+// (tops at y ~19%). New camera sits up at platform height (y 8, z 6)
+// and looks at the stones themselves (look y 9.0): stones now span
+// y ~39-58%, altar + flowers readable at y ~45% (verified by
+// proj_candisukuh.py rule bk).
+const pundenWideA = (f: number, f0: number) => dolly([0, 8.0, 6.0], [0, 9.0, -1.5], pushK(f, f0, 0.001), { fov: 52 });
+const pundenWideB = (f: number, f0: number) => dolly([0, 7.9, 5.8], [0, 9.0, -1.5], pushK(f, f0, 0.001), { fov: 50 });
+// shot 17: the punden close-up. FIX fix-round-3 (batch 2 QA 6.5): same
+// problem as S16 (altar + offerings tiny at y ~20%, staircase dominated).
+// New camera closer still (y 8.5, z 4.5, look y 9.3): stones span
+// y ~40-67%, altar at y ~51% (verified by proj_candisukuh.py rule bk).
+const pundenCloseA = (f: number, f0: number) => dolly([0, 8.5, 4.5], [0, 9.3, -1.5], pushK(f, f0, 0.001), { fov: 48 });
+const pundenCloseB = (f: number, f0: number) => dolly([0, 8.4, 4.3], [0, 9.3, -1.5], pushK(f, f0, 0.001), { fov: 46 });
 // shot 18: the payoff snap. Same pyramid wide as shot 1.
 const payoffSnapA = pyramidWideA;
 const payoffSnapB = pyramidWideB;
-// shot 19: the affirmation. Same pyramid family, slightly tighter (fov 56/54).
-const affirmA = (f: number, f0: number) => dolly([0, 2.6, 15], [0, 4.2, -4], pushK(f, f0, 0.001), { fov: 56 });
-const affirmB = (f: number, f0: number) => dolly([0, 2.5, 14.2], [0, 4.2, -4], pushK(f, f0, 0.001), { fov: 54 });
+// shot 19: the affirmation. FIX fix-round-3 (batch 2 QA 7.0): the old
+// camera was another gate close-up, nearly identical to S12/S16. The brief
+// asks for a true wide pyramid, slightly different angle from S18
+// (straight-on wide). New camera is a three-quarter view from the
+// southeast (x 16, z 30, look at the pyramid centre): the pyramid spans
+// ~81% of frame width with its east face visible, clearly different from
+// S18 (verified by proj_candisukuh.py rule bl).
+const affirmA = (f: number, f0: number) => dolly([16, 5, 30], [0, 5, -4], pushK(f, f0, 0.001), { fov: 60 });
+const affirmB = (f: number, f0: number) => dolly([15.5, 4.9, 29], [0, 5, -4], pushK(f, f0, 0.001), { fov: 58 });
 // shot 20: dusk visitors. Two visitors at (+-0.9, 0, 9), looking up. Wide +
 // low: camera (0, 2.2, 18), look (0, 4.5, -4), fov 64. The pyramid top reads
 // ~29%, the visitors read head ~65%, feet ~84% (verified by

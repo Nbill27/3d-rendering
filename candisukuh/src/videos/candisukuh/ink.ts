@@ -258,8 +258,22 @@ export class InkPass extends Pass {
       generateMipmaps: false, depthBuffer: false,
     });
 
+    // FIX fix-round-3 (batch 2 QA: wireframe rectangles floating in the sky
+    // just above the pyramid top edge in S12/S16/S17/S19/S20/S21 and at small
+    // scale in S1). The rectangles are ink outlines with sky fill, tracking
+    // the top edge. Birds, clouds, mist, dust, lingga and punden are all
+    // ruled out by projection. Leading hypothesis: the pyramid's top faces
+    // (horizontal, back-facing from these low cameras) render into the
+    // normal buffer because this material is DoubleSide, and their boundary
+    // outlines where the top face meets the sky. FrontSide keeps every
+    // legitimate world outline: all world geometry is closed boxes/spheres/
+    // cones (front-facing from outside) or single planes viewed from the
+    // front (ground quadUp, Lawu spheres); characters/clouds/sky are on
+    // NOINK and never reach this material. HYPOTHESIS TEST: if the
+    // rectangles persist in the re-rendered stills, this is dead and the
+    // next step is a debug render (ink.debug=2) to read the normal buffer.
     this.normalMat = new THREE.ShaderMaterial({
-      vertexShader: NORMAL_VERT, fragmentShader: NORMAL_FRAG, side: THREE.DoubleSide,
+      vertexShader: NORMAL_VERT, fragmentShader: NORMAL_FRAG, side: THREE.FrontSide,
       uniforms: { tCut: { value: null }, cut: { value: 0 }, cutUv: { value: new THREE.Matrix3() } },
     });
     // per object: copy the original material's cut-out (map + alphaTest) so alpha-tested world planes keep their shape
