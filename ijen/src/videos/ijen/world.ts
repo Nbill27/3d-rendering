@@ -21,7 +21,7 @@ import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
-import { FPS, SHOTS, camAt, SEED } from "./story";
+import { FPS, SHOTS, camAt, SEED, minerZ } from "./story";
 
 const quadUp = (x0: number, x1: number, z0: number, z1: number, u: number, v: number, dy = 0) => {
   const y = dy, g = new THREE.BufferGeometry();
@@ -32,9 +32,15 @@ const quadUp = (x0: number, x1: number, z0: number, z1: number, u: number, v: nu
 };
 
 /** one blue flame tongue as its own group (base at local 0,0,0, height h):
- *  3 stacked additive cones (outer blue, mid electric blue, core near-white
- *  blue with colour values above 1 so the bloom pass catches it) + a soft
- *  additive glow sprite at the base. The group origin is the flame BASE. */
+ *  FIX ROUND 1 (wowo: kaku, washout): the old 3 stacked additive cones all
+ *  read as one perfect white pillar (core 0.45h at opacity 0.9 + a huge glow
+ *  sprite = a spotlight, not fire). Now the gradient is blue-first: a deep
+ *  blue outer tongue, an electric-blue mid tongue, and only a SMALL pale
+ *  core low at the base (0.28h, opacity 0.55), so the tip stays blue and
+ *  the white never floods the tongue. Each tongue also leans a different
+ *  way (per-flame lean, stored in userData and swayed in update), so no
+ *  two tongues are identical cones. Cone radius is kept narrow so the
+ *  tongues read as separate licks of gas, not one solid wall. */
 const mkFlame = (h: number, seed: number) => {
   const g = new THREE.Group();
   const r = rng(seed);
@@ -45,22 +51,27 @@ const mkFlame = (h: number, seed: number) => {
     m.layers.set(NOINK);
     return m;
   };
-  const outer = mkCone(0.42 * (h / 5) + 0.12, h, new THREE.Color(0.15, 0.35, 1.8), 0.5);
-  const mid = mkCone(0.26 * (h / 5) + 0.08, h * 0.72, new THREE.Color(0.3, 0.7, 2.6), 0.7);
-  const core = mkCone(0.12 * (h / 5) + 0.05, h * 0.45, new THREE.Color(0.9, 1.6, 3.2), 0.9);
+  const outer = mkCone(0.38 * (h / 5) + 0.10, h, new THREE.Color(0.06, 0.18, 1.1), 0.38);
+  const mid = mkCone(0.22 * (h / 5) + 0.06, h * 0.62, new THREE.Color(0.12, 0.42, 2.0), 0.5);
+  const core = mkCone(0.09 * (h / 5) + 0.03, h * 0.28, new THREE.Color(0.5, 0.85, 2.4), 0.55);
   g.add(outer, mid, core);
-  // glow sprite: a radial-gradient canvas texture, additive, at the base
+  // glow sprite: a radial-gradient canvas texture, additive, at the base.
+  // FIX ROUND 1: was h*1.6 at opacity ~0.75-1.0 = the washout halo that
+  // turned the whole field white. Now h*1.05, opacity ~0.35-0.5.
   const glowTex = ctex("flameGlow" + seed, 128, 128, (cg) => {
     const gr = cg.createRadialGradient(64, 64, 4, 64, 64, 64);
-    gr.addColorStop(0, "rgba(120,180,255,0.9)"); gr.addColorStop(0.5, "rgba(60,110,255,0.35)"); gr.addColorStop(1, "rgba(40,80,255,0)");
+    gr.addColorStop(0, "rgba(90,140,255,0.85)"); gr.addColorStop(0.5, "rgba(50,90,255,0.3)"); gr.addColorStop(1, "rgba(30,60,255,0)");
     cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
   });
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(1.2, 1.5, 2.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-  glow.scale.setScalar(h * 1.6);
-  glow.position.y = h * 0.18;
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(0.9, 1.1, 2.0), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  glow.scale.setScalar(h * 1.05);
+  glow.position.y = h * 0.15;
   glow.layers.set(NOINK);
   g.add(glow);
-  g.userData = { h, ph: r() * 6.28, glow, outer, mid, core };
+  // per-flame lean: each tongue bends a different way, never straight up.
+  const lean = (r() - 0.5) * 0.36, leanX = (r() - 0.5) * 0.2;
+  g.rotation.z = lean; g.rotation.x = leanX;
+  g.userData = { h, ph: r() * 6.28, glow, outer, mid, core, lean, leanX };
   return g;
 };
 
@@ -73,21 +84,24 @@ export class World {
   private fxs: Fx[] = [];
   private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight; private fill: THREE.DirectionalLight;
   private fireLight: THREE.PointLight; private fireLight2: THREE.PointLight;
+  private fireLight3: THREE.PointLight; private minerLight: THREE.PointLight;
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
   private fog = new THREE.Fog("#141c3c", 30, 400);
   private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
   private sunCache = new Map<number, THREE.Vector3>();
   private cloudMaps: Record<Phase, THREE.Texture[]>;
   private clouds: THREE.Mesh[] = [];
-  private cloudBase: { x: number; y: number; z: number; w: number }[] = [];
+  private cloudBase: { x: number; y: number; z: number; w: number; h: number; op: number }[] = [];
   private lakeMat: THREE.MeshLambertMaterial;
+  private lakeInnerMat: THREE.MeshLambertMaterial;
   private lakeGlints: THREE.Mesh[] = [];
   private flames: THREE.Group[] = [];
   private flames2: THREE.Group[] = [];
+  private pathFlames: THREE.Group[] = [];
   private stars: THREE.Points;
-  private smokePlanes: THREE.Mesh[] = [];
-  private smokeBase: { x: number; y: number; z: number; ph: number }[] = [];
-  private vapourPlanes: THREE.Mesh[] = [];
+  private smokePuffs: THREE.Sprite[] = [];
+  private smokeBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
+  private vapourDiscs: THREE.Mesh[] = [];
   private vapourBase: { x: number; y: number; z: number; ph: number }[] = [];
   private motes: THREE.InstancedMesh;
   private motesBase: { x: number; y: number; z: number; ph: number }[] = [];
@@ -95,7 +109,8 @@ export class World {
   private baskets: THREE.Group;
   private field: THREE.Group;
   private field2: THREE.Group;
-  private rimMat: THREE.MeshBasicMaterial;
+  private pathFire: THREE.Group;
+  private rimMat: THREE.MeshLambertMaterial;
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
   private q = new THREE.Quaternion(); private sc = new THREE.Vector3();
@@ -144,25 +159,43 @@ export class World {
     this.fill = new THREE.DirectionalLight("#3a4a7a", 0.2);
     R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target);
     // the blue fire's own light: one blue point light over the main field
-    // (intensity 60, decay 2: at 5 m it gives ~2.4, enough to rim-light the
+    // (intensity 90, decay 2: at 5 m it gives ~3.6, enough to rim-light the
     // miner and the sulfur slabs blue) + a dimmer one over the Dallol cluster.
-    this.fireLight = new THREE.PointLight(new THREE.Color(0.35, 0.6, 2.2), 60, 30, 2);
+    // FIX ROUND 1: was 60, too dim to lift the night shots out of black;
+    // the brighter pool also makes the lake read instead of vanishing.
+    this.fireLight = new THREE.PointLight(new THREE.Color(0.35, 0.6, 2.2), 90, 30, 2);
     this.fireLight.position.set(-7, 2.5, 4);
     R.add(this.fireLight);
-    this.fireLight2 = new THREE.PointLight(new THREE.Color(0.35, 0.6, 2.2), 20, 22, 2);
+    this.fireLight2 = new THREE.PointLight(new THREE.Color(0.35, 0.6, 2.2), 30, 22, 2);
     this.fireLight2.position.set(10, 1.8, 2);
     R.add(this.fireLight2);
+    // FIX ROUND 1 (S11): a small blue fire light by the Paltuding path so
+    // the carry shot has blue fire in the background, and a cool fill light
+    // that follows the miner in S10/S11 so he never reads as a silhouette.
+    this.fireLight3 = new THREE.PointLight(new THREE.Color(0.35, 0.6, 2.2), 0, 18, 2);
+    this.fireLight3.position.set(-3.5, 1.8, 16);
+    R.add(this.fireLight3);
+    this.minerLight = new THREE.PointLight(new THREE.Color(0.55, 0.65, 1.15), 0, 13, 2);
+    this.minerLight.position.set(-6, 2.5, 6.5);
+    R.add(this.minerLight);
     this.cloudMaps = {
       night: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.night.cloud)),
       dawn: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dawn.cloud)),
     };
+    // FIX ROUND 1 (wowo: kaku): clouds were 16 identical blob planes
+    // (same width steps, same 2:1 aspect, same height steps, same opacity).
+    // Now every cloud differs: width 120-260 m, height ratio 0.28-0.55,
+    // slight roll, its own opacity, heights scattered 90-230 m, so the sky
+    // reads as ragged cloud, not a row of matching blobs.
     for (let i = 0; i < 16; i++) {
       const ring = i % 2, a = (i / 16) * Math.PI * 2 + 0.3 + ring * 0.13, d = ring === 0 ? 350 + (i % 4) * 25 : 500 + (i % 4) * 40;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.night[i % 4], color: new THREE.Color(0.5, 0.55, 0.7), transparent: true, depthWrite: false, fog: false }));
-      const w = 170 + (i % 4) * 40;
-      m.position.set(Math.cos(a) * d, 120 + (i % 4) * 38, Math.sin(a) * d); m.scale.set(w, w / 2, 1);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.night[i % 4], color: new THREE.Color(0.5, 0.55, 0.7), transparent: true, depthWrite: false, fog: false, opacity: 0.4 + (i % 5) * 0.08 }));
+      const w = 120 + ((i * 37) % 4) * 35 + (i % 3) * 12;
+      const h = w * (0.28 + (i % 4) * 0.07);
+      m.position.set(Math.cos(a) * d, 90 + (i % 5) * 28 + (i % 3) * 9, Math.sin(a) * d); m.scale.set(w, h, 1);
+      m.rotation.z = ((i * 13) % 7 - 3) * 0.04;
       m.layers.set(NOINK);
-      this.clouds.push(m); this.cloudBase.push({ x: m.position.x, y: m.position.y, z: m.position.z, w }); R.add(m);
+      this.clouds.push(m); this.cloudBase.push({ x: m.position.x, y: m.position.y, z: m.position.z, w, h, op: 0.4 + (i % 5) * 0.08 }); R.add(m);
     }
 
     // ---- stars: 150 tiny white points high in the night sky (Points, fog
@@ -187,7 +220,10 @@ export class World {
     const rockTex = ctex("rockIjen", 512, 512, (g, r) => {
       g.fillStyle = "#241F28"; g.fillRect(0, 0, 512, 512);
       for (let i = 0; i < 4200; i++) {
-        g.fillStyle = ["#1A161E", "#2E2833", "#332A24", "#3A3230", "#4A3A2A"][Math.floor(r() * 5)];
+        // FIX ROUND 1: the old palette had bright tan speckles (#4A3A2A)
+        // that read as a yellow dotted carpet in the S07 foreground.
+        // Speckles now stay dark rock tones, so the ground reads as rock.
+        g.fillStyle = ["#1A161E", "#2E2833", "#332A24", "#3A3230", "#40382E"][Math.floor(r() * 5)];
         g.fillRect(r() * 512, r() * 512, 2 + r() * 4, 2 + r() * 4);
       }
     });
@@ -197,7 +233,9 @@ export class World {
     const floorTex = ctex("floorIjen", 512, 512, (g, r) => {
       g.fillStyle = "#2E2833"; g.fillRect(0, 0, 512, 512);
       for (let i = 0; i < 3000; i++) {
-        g.fillStyle = ["#241F28", "#3A3238", "#4A3A2E", "#5A4A34", "#6A5A3A"][Math.floor(r() * 5)];
+        // FIX ROUND 1: bright tan speckles (#5A4A34, #6A5A3A) removed, they
+        // read as a yellow dotted carpet in the S07 foreground.
+        g.fillStyle = ["#241F28", "#3A3238", "#4A3A2E", "#453C30", "#38302A"][Math.floor(r() * 5)];
         g.fillRect(r() * 512, r() * 512, 2 + r() * 3, 2 + r() * 3);
       }
     });
@@ -217,7 +255,18 @@ export class World {
     });
     pathTex.wrapS = pathTex.wrapT = THREE.RepeatWrapping; pathTex.repeat.set(1, 6);
     const pathM = new THREE.MeshLambertMaterial({ map: pathTex });
-    b.add(quadUp(-1.2, 1.2, 8, 42, 1, 1, 0.02), pathM);
+    // FIX ROUND 1 (wowo: kaku): the old single perfect quad read as a brown
+    // carpet in S07. Now 9 segments, each with its own centre offset
+    // (+-0.3 m) and half-width (0.85-1.25 m), so the path wanders and its
+    // edges are wavy like a worn footpath.
+    {
+      const pr = rng(SEED + 71);
+      for (let s = 0; s < 9; s++) {
+        const z0 = 8 + s * (34 / 9), z1 = 8 + (s + 1) * (34 / 9);
+        const cx = (pr() - 0.5) * 0.6, hw = 0.85 + pr() * 0.4;
+        b.add(quadUp(cx - hw, cx + hw, z0, z1, 1, 1, 0.02), pathM);
+      }
+    }
     b.build(R);
     // path marker posts: two short posts with a yellow band at z 24 and 32.
     {
@@ -232,52 +281,133 @@ export class World {
     }
 
     // ---- THE LAKE: turquoise acid disc, centre (0, 0, -16), radius 15 m.
-    // The material colour is set per phase in update() from LOOK water
-    // (dark at night, turquoise at dawn). Three additive glint strips cross
-    // it so the surface reads as water, not a flat painted disc. ----
+    // FIX ROUND 1 (wowo: kaku): the old lake was ONE perfect flat circle
+    // (CircleGeometry r15, one colour) + 3 dead-straight glint strips, so
+    // S02 read it as a dark puddle and S07 as a flat teal disc with ruler
+    // lines. Now: (a) the shoreline is jittered, no perfect circle; (b) a
+    // darker deep centre disc (r 10.5) gives the water depth; (c) a rocky
+    // shore ring + 14 irregular boulders break the edge; (d) a shallow
+    // crater bowl (open cone wall) holds the lake, so it reads as a crater
+    // lake, not a disc pasted on the floor; (e) glints are small scattered
+    // elliptical patches, never straight strips. The material colour is set
+    // per phase in update() from LOOK water (dark at night, turquoise at
+    // dawn). ----
     this.lakeMat = new THREE.MeshLambertMaterial({ color: "#0e2a30" });
-    const lake = new THREE.Mesh(new THREE.CircleGeometry(15, 48), this.lakeMat);
+    const jitterDisc = (geo: THREE.CircleGeometry, amp: number, seed: number) => {
+      const pos = geo.attributes.position as THREE.BufferAttribute, jr = rng(seed);
+      const ph1 = jr() * 6.28, ph2 = jr() * 6.28;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), rr = Math.hypot(x, y);
+        if (rr < 0.5) continue;
+        const th = Math.atan2(y, x);
+        const k = 1 + amp * (0.6 * Math.sin(3 * th + ph1) + 0.4 * Math.sin(7 * th + ph2));
+        pos.setX(i, x * k); pos.setY(i, y * k);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    };
+    const lakeGeo = jitterDisc(new THREE.CircleGeometry(15, 72), 0.13, SEED + 81);
+    const lake = new THREE.Mesh(lakeGeo, this.lakeMat);
     lake.rotation.x = -Math.PI / 2; lake.position.set(0, 0.05, -16); lake.receiveShadow = true;
     R.add(lake);
-    for (let i = 0; i < 3; i++) {
-      const gl = new THREE.Mesh(new THREE.PlaneGeometry(9 + i * 3, 0.5),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.1, 1.0), transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false }));
-      gl.rotation.x = -Math.PI / 2; gl.rotation.z = 0.2 + i * 0.25;
-      gl.position.set(-4 + i * 4, 0.09 + i * 0.01, -18 + i * 3);
+    // deep centre: darker, slightly higher, so the middle reads deeper
+    this.lakeInnerMat = new THREE.MeshLambertMaterial({ color: "#081a20" });
+    const innerGeo = jitterDisc(new THREE.CircleGeometry(10.5, 48), 0.10, SEED + 82);
+    const inner = new THREE.Mesh(innerGeo, this.lakeInnerMat);
+    inner.rotation.x = -Math.PI / 2; inner.position.set(0.6, 0.07, -16.5); inner.receiveShadow = true;
+    R.add(inner);
+    // rocky shore ring: a flat ring of rock around the water edge
+    const shoreGeo = jitterDisc(new THREE.CircleGeometry(17.2, 72), 0.10, SEED + 83);
+    const shore = new THREE.Mesh(shoreGeo, new THREE.MeshLambertMaterial({ color: "#3A3238" }));
+    shore.rotation.x = -Math.PI / 2; shore.position.set(0, 0.03, -16); shore.receiveShadow = true;
+    R.add(shore);
+    // crater bowl: a shallow open cone wall around the lake (top r 21,
+    // bottom r 14.5, 2.2 m tall) so the lake sits IN the crater.
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(21, 14.5, 2.2, 48, 1, true),
+      new THREE.MeshLambertMaterial({ color: "#2E2833", side: THREE.DoubleSide }));
+    bowl.position.set(0, 1.05, -16); bowl.receiveShadow = true;
+    R.add(bowl);
+    // shore boulders: 14 irregular rocks around the water edge, each a
+    // different size, squash and tilt, half-buried.
+    {
+      const br = rng(SEED + 84);
+      const boulderCols = ["#3A3238", "#4A3A34", "#2E2833", "#453C30"];
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + br() * 0.3, rad = 15.2 + br() * 1.8;
+        const s = 0.5 + br() * 0.7;
+        const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0),
+          new THREE.MeshLambertMaterial({ color: boulderCols[i % 4] }));
+        boulder.position.set(Math.cos(a) * rad, s * 0.25, -16 + Math.sin(a) * rad);
+        boulder.scale.set(1 + br() * 0.6, 0.55 + br() * 0.35, 1 + br() * 0.5);
+        boulder.rotation.set(br() * 0.6, br() * 6.28, br() * 0.6);
+        boulder.castShadow = true; boulder.receiveShadow = true;
+        R.add(boulder);
+      }
+    }
+    // glints: small scattered elliptical patches, never straight strips.
+    for (let i = 0; i < 6; i++) {
+      const gr = rng(SEED + 90 + i);
+      const gl = new THREE.Mesh(new THREE.CircleGeometry(1, 16),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.1, 1.0), transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false }));
+      gl.rotation.x = -Math.PI / 2; gl.rotation.z = gr() * 6.28;
+      gl.scale.set(2.2 + gr() * 2.4, 0.5 + gr() * 0.5, 1);
+      gl.position.set(-8 + gr() * 16, 0.09 + i * 0.005, -24 + gr() * 16);
       gl.layers.set(NOINK);
+      gl.userData = { base: 0.10 + gr() * 0.12 };
       this.lakeGlints.push(gl); R.add(gl);
     }
 
-    // ---- THE CRATER RIM: a ring of dark rock mounds, radius 42-55 m,
-    // heights 8-16 m, seeded. The south saddle (z +42, the path exit) is
-    // low (5-6 m) so the path reads as leaving the crater. Unlit flat
-    // silhouettes (fog off) so the rim reads at night too; update() tints
-    // it per phase. ----
-    this.rimMat = new THREE.MeshBasicMaterial({ color: "#1E1A26", fog: false });
+    // ---- THE CRATER RIM: a ring of dark rock mounds, radius 42-55 m.
+    // FIX ROUND 1 (wowo: kaku): the old rim was 26 identical CONES with a
+    // MeshBasicMaterial and NO NOINK layer, so the ink pass drew black
+    // triangle outlines across the flames and the lake in every wide shot,
+    // and the cones read as flat pyramids. Now the mounds are ROUNDED
+    // (hemispheres, squashed in z, each a different width/height/tilt),
+    // lit Lambert rock (moon/fire catch a gradient, not a flat fill),
+    // explicitly on the NOINK layer (no ink triangle edges ever), and
+    // overlapped into a continuous ragged ridge: 34 outer mounds + a
+    // second inner row of 12 lower mounds for depth. The south saddle
+    // (z +42, the path exit) stays low (4-6 m) so the path reads as
+    // leaving the crater. update() tints the shared material per phase. ----
+    this.rimMat = new THREE.MeshLambertMaterial({ color: "#2A2433" });
     {
       const rr = rng(SEED + 21);
-      for (let i = 0; i < 26; i++) {
-        const a = (i / 26) * Math.PI * 2 + rr() * 0.1;
+      const moundGeo = new THREE.SphereGeometry(1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+      const mkMound = (a: number, rad: number, h: number, w: number) => {
+        const mound = new THREE.Mesh(moundGeo, this.rimMat);
+        mound.scale.set(w / 2, h, w * (0.32 + rr() * 0.18));
+        mound.position.set(Math.cos(a) * rad, -0.5, Math.sin(a) * rad);
+        mound.rotation.y = rr() * 6.28;
+        mound.layers.set(NOINK);
+        R.add(mound);
+      };
+      for (let i = 0; i < 34; i++) {
+        const a = (i / 34) * Math.PI * 2 + rr() * 0.12;
         const rad = 44 + rr() * 10;
         const south = Math.abs(a - Math.PI / 2) < 0.45;
-        const h = south ? 5 + rr() * 1.5 : 8 + rr() * 8;
-        const w = 12 + rr() * 8;
-        const mound = new THREE.Mesh(new THREE.ConeGeometry(w / 2, h, 7), this.rimMat);
-        mound.position.set(Math.cos(a) * rad, h / 2 - 1, Math.sin(a) * rad);
-        mound.rotation.y = rr() * 6.28;
-        R.add(mound);
+        const h = south ? 4 + rr() * 2 : 7 + rr() * 10;
+        const w = 13 + rr() * 12;
+        mkMound(a, rad, h, w);
+      }
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + 0.25 + rr() * 0.2;
+        mkMound(a, 38 + rr() * 4, 4 + rr() * 4, 10 + rr() * 8);
       }
     }
 
-    // ---- THE BLUE FIRE FIELD: 7 tongues around (-7, 0, 4), heights 2-5 m.
-    // The 5 m hero tongue is the tallest. Vents (dark recesses) + ceramic
-    // pipes + a glowing crack at the base. The field group is toggled per
-    // phase in update() (night only). ----
+    // ---- THE BLUE FIRE FIELD: 7 tongues around (-7, 0, 4).
+    // FIX ROUND 1 (wowo: kaku): the old spots were 7 near-identical cones
+    // in a neat arc with near-equal heights (2.2-5.0 m in a tidy spread).
+    // Now heights jump unevenly (1.9-5.0 m, two tall heroes, one short
+    // stub), positions scatter off the arc, and each tongue leans its own
+    // way (mkFlame). The 5 m hero tongue stays the tallest. Vents (dark
+    // recesses) + ceramic pipes + a glowing crack at the base. The field
+    // group is toggled per phase in update() (night only). ----
     {
       const field = new THREE.Group();
       const spots: [number, number, number][] = [
-        [-1.5, 0.5, 5.0], [-0.8, -0.6, 3.2], [0, 0, 4.2], [0.7, 0.8, 2.6],
-        [1.4, -0.3, 3.8], [-0.2, 1.2, 2.2], [1.0, -1.1, 4.6],
+        [-1.7, 0.6, 5.0], [-0.9, -0.8, 2.4], [0.1, 0.2, 4.4], [0.8, 1.0, 1.9],
+        [1.6, -0.4, 3.7], [-0.3, 1.4, 2.8], [1.1, -1.3, 4.8],
       ];
       spots.forEach(([dx, dz, h], i) => {
         const fl = mkFlame(h, SEED + 100 + i);
@@ -295,25 +425,43 @@ export class World {
         new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 0.8, 2.5), fog: false }));
       crack.position.set(-7, 0.06, 4.6); crack.rotation.y = 0.15; crack.layers.set(NOINK);
       field.add(crack);
-      // ceramic pipes: 6 tilted cylinders stuck into the vents, grey-beige
+      // ceramic pipes: 6 tilted cylinders stuck into the vents, grey-beige.
+      // FIX ROUND 1: old pipes were near-identical (same length, same
+      // tilt band). Now lengths 0.9-1.5 m, tilts 0.3-0.9 rad, some
+      // half-buried, so they read as stuck-in crooked pipes, not a set.
       const pipeM = lam("pipeCeramic", () => ({ color: "#B8A890" }));
       const pr = rng(SEED + 31);
       for (let i = 0; i < 6; i++) {
-        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.2, 10), pipeM);
-        pipe.position.set(-8.2 + pr() * 2.4, 0.35, 3.2 + pr() * 1.6);
-        pipe.rotation.set(0.5 + pr() * 0.3, 0, 0.4 + pr() * 0.4);
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.9 + pr() * 0.6, 10), pipeM);
+        pipe.position.set(-8.2 + pr() * 2.4, 0.3 + pr() * 0.15, 3.2 + pr() * 1.6);
+        pipe.rotation.set(0.3 + pr() * 0.6, 0, 0.3 + pr() * 0.6);
         pipe.castShadow = true;
         field.add(pipe);
       }
-      // yellow sulfur slabs: bright yellow boxes heaped near the vents
+      // yellow sulfur slabs: bright yellow boxes heaped near the vents.
+      // FIX ROUND 1: old slabs were identical cubes in a tidy row. Now
+      // each slab is squashed/tilted differently, sunk to a different
+      // depth, and yellow varies across 3 shades, plus small chips.
       const sulfM = lam("sulfurYellow", () => ({ color: "#E8C83A" }));
+      const sulfM2 = lam("sulfurYellow2", () => ({ color: "#D8B828" }));
+      const sulfM3 = lam("sulfurYellow3", () => ({ color: "#F0D84A" }));
+      const sulfMs = [sulfM, sulfM2, sulfM3];
       const sr2 = rng(SEED + 41);
       for (let i = 0; i < 9; i++) {
         const s = 0.35 + sr2() * 0.35;
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.6, s), sulfM);
-        slab.position.set(-8.6 + sr2() * 3.2, s * 0.3, 5.2 + sr2() * 1.6);
-        slab.rotation.y = sr2() * 6.28; slab.castShadow = true;
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.6, s), sulfMs[i % 3]);
+        slab.position.set(-8.6 + sr2() * 3.2, s * (0.18 + sr2() * 0.15), 5.2 + sr2() * 1.6);
+        slab.scale.set(1 + sr2() * 0.5, 0.7 + sr2() * 0.4, 1 + sr2() * 0.4);
+        slab.rotation.set((sr2() - 0.5) * 0.3, sr2() * 6.28, (sr2() - 0.5) * 0.3);
+        slab.castShadow = true;
         field.add(slab);
+      }
+      for (let i = 0; i < 4; i++) {
+        const s = 0.14 + sr2() * 0.12;
+        const chip = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.6, s), sulfMs[i % 3]);
+        chip.position.set(-8.4 + sr2() * 3.0, s * 0.25, 5.4 + sr2() * 1.4);
+        chip.rotation.y = sr2() * 6.28;
+        field.add(chip);
       }
       R.add(field);
       this.field = field;
@@ -336,20 +484,41 @@ export class World {
     }
 
     // ---- sulfur slabs at the miner work spot (shot 10 only): yellow blocks
-    // the miner breaks with his hammer, at (-5, 0, 6). ----
+    // the miner breaks with his hammer, at (-5, 0, 6). FIX ROUND 1: old
+    // slabs were identical cubes; now squashed/tilted/sunk differently,
+    // 2 yellow shades, plus chips. ----
     {
       const slabs = new THREE.Group();
       const sulfM2 = lam("sulfurSlab", () => ({ color: "#E8C83A" }));
+      const sulfM2b = lam("sulfurSlab2", () => ({ color: "#D8B828" }));
       const sr3 = rng(SEED + 51);
       for (let i = 0; i < 5; i++) {
         const s = 0.4 + sr3() * 0.25;
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.55, s), sulfM2);
-        slab.position.set(-6.6 + sr3() * 1.0, s * 0.27, 5.6 + sr3() * 0.8);
-        slab.rotation.y = sr3() * 6.28; slab.castShadow = true;
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.55, s), i % 2 ? sulfM2b : sulfM2);
+        slab.position.set(-6.6 + sr3() * 1.0, s * (0.16 + sr3() * 0.12), 5.6 + sr3() * 0.8);
+        slab.scale.set(1 + sr3() * 0.45, 0.7 + sr3() * 0.35, 1 + sr3() * 0.4);
+        slab.rotation.set((sr3() - 0.5) * 0.3, sr3() * 6.28, (sr3() - 0.5) * 0.3);
+        slab.castShadow = true;
         slabs.add(slab);
       }
       slabs.visible = false;
       R.add(slabs); this.slabs = slabs;
+    }
+
+    // ---- small blue fire by the Paltuding path (shot 11 ONLY): 3 short
+    // tongues at (-3.5, 0, 16), so the carry shot has blue fire glowing
+    // in the background instead of an empty black night. Hidden in every
+    // other shot (update toggles). ----
+    {
+      const pf = new THREE.Group();
+      const pspots: [number, number, number][] = [[0, 0, 2.0], [0.9, 1.4, 1.3], [-0.9, -0.6, 1.6]];
+      pspots.forEach(([dx, dz, h], i) => {
+        const fl = mkFlame(h, SEED + 300 + i);
+        fl.position.set(-3.5 + dx, 0, 16 + dz);
+        pf.add(fl); this.pathFlames.push(fl);
+      });
+      pf.visible = false;
+      R.add(pf); this.pathFire = pf;
     }
 
     // ---- miner baskets on the ground (shot 12 only): two woven baskets with
@@ -390,30 +559,80 @@ export class World {
       }
     }
 
-    // ---- sulfur smoke planes: translucent blue-grey planes over the fire
-    // field (night shots only). Only 4 planes at low opacity: stacked planes
-    // compound opacity, and smoke must soften, never whiten. Oscillation
-    // only, never cumulative drift. ----
-    const smokeM = new THREE.MeshBasicMaterial({ color: "#6A7A9A", transparent: true, opacity: 0.10, depthWrite: false, side: THREE.DoubleSide });
-    const smokeSpots: [number, number, number][] = [[-7, 2.2, 4], [-9, 3.0, 5], [-5, 2.6, 3], [-7, 3.4, 6]];
-    for (let i = 0; i < smokeSpots.length; i++) {
-      const [mx, my, mz] = smokeSpots[i];
-      const mp = new THREE.Mesh(new THREE.PlaneGeometry(10, 3), smokeM.clone());
-      mp.position.set(mx, my, mz);
-      mp.layers.set(NOINK);
-      R.add(mp); this.smokePlanes.push(mp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7 });
+    // ---- scattered boulders: 16 irregular rocks across the crater floor
+    // (FIX ROUND 1: the wide shots were 50-70% empty dark ground with
+    // nothing between the fire/lake and the camera). Each boulder differs
+    // in size, squash, tilt and shade; kept clear of the fire field,
+    // the lake, the path and the miner spots. Three low foreground
+    // boulders sit near the south cameras (z 20-28) so S02/S07 have
+    // foreground to look over instead of a flat dark floor. ----
+    {
+      const br2 = rng(SEED + 121);
+      const rockCols = ["#2E2833", "#3A3238", "#453C30", "#241F28"];
+      const spots: [number, number, number][] = [];
+      for (let i = 0; i < 16; i++) {
+        let bx = -26 + br2() * 52, bz = -30 + br2() * 58;
+        // keep clear of fire (-7,4) r6, lake (0,-16) r18, path |x|<2.5 z 8..42
+        if (Math.hypot(bx + 7, bz - 4) < 7) { bx += 10; }
+        if (Math.hypot(bx, bz + 16) < 19) { bz += 24; }
+        if (Math.abs(bx) < 2.5 && bz > 8 && bz < 42) { bx += 5; }
+        spots.push([bx, 0.35 + br2() * 0.9, bz]);
+      }
+      spots.push([-6, 0.55, 21.5], [5, 0.6, 20.5], [-12, 0.5, 22.5]);
+      for (let i = 0; i < spots.length; i++) {
+        const [bx, by, bz] = spots[i];
+        const s = 0.5 + br2() * 0.9;
+        const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0),
+          new THREE.MeshLambertMaterial({ color: rockCols[i % 4] }));
+        boulder.position.set(bx, by * 0.5, bz);
+        boulder.scale.set(1 + br2() * 0.7, 0.5 + br2() * 0.4, 1 + br2() * 0.6);
+        boulder.rotation.set(br2() * 0.8, br2() * 6.28, br2() * 0.8);
+        boulder.castShadow = true; boulder.receiveShadow = true;
+        R.add(boulder);
+      }
     }
 
-    // ---- lake vapour planes: thin white planes over the lake (dawn shots
-    // only), same oscillation rule as the smoke. ----
-    const vapM = new THREE.MeshBasicMaterial({ color: "#D8E8E8", transparent: true, opacity: 0.10, depthWrite: false, side: THREE.DoubleSide });
-    const vapSpots: [number, number, number][] = [[0, 1.0, -16], [-6, 1.4, -20], [6, 1.2, -12]];
-    for (let i = 0; i < vapSpots.length; i++) {
-      const [mx, my, mz] = vapSpots[i];
-      const mp = new THREE.Mesh(new THREE.PlaneGeometry(16, 2.5), vapM.clone());
-      mp.position.set(mx, my, mz);
+    // ---- sulfur smoke: soft round puffs over the fire field (night shots
+    // only). FIX ROUND 1: the old smoke was 4 vertical PLANE rectangles
+    // (10x3 m, hard straight edges) that read as grey glass walls in S02
+    // and S05, with a hard horizontal bottom edge across the flames in S01.
+    // Now the puffs are soft radial-gradient SPRITES (no edges at all),
+    // each a different size/height/opacity, swaying and bobbing, never
+    // drifting cumulatively. ----
+    const smokeTex = ctex("smokePuffIjen", 128, 128, (cg) => {
+      const gr = cg.createRadialGradient(64, 64, 4, 64, 64, 64);
+      gr.addColorStop(0, "rgba(150,165,195,0.55)"); gr.addColorStop(0.6, "rgba(120,135,170,0.22)"); gr.addColorStop(1, "rgba(100,115,150,0)");
+      cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
+    });
+    const smokeSpots: [number, number, number, number][] = [
+      [-7, 2.4, 4, 4.5], [-9.2, 3.2, 5.2, 3.4], [-5.2, 2.8, 3.2, 3.8],
+      [-7.4, 4.0, 6.2, 5.2], [-6, 5.2, 4.6, 4.0], [-8.6, 5.6, 3.4, 3.2],
+      [-4.6, 4.4, 5.6, 2.8],
+    ];
+    for (let i = 0; i < smokeSpots.length; i++) {
+      const [mx, my, mz, sc] = smokeSpots[i];
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(0.9, 0.95, 1.1), transparent: true, opacity: 0.12, depthWrite: false, fog: false }));
+      sp.scale.setScalar(sc);
+      sp.position.set(mx, my, mz);
+      sp.layers.set(NOINK);
+      R.add(sp); this.smokePuffs.push(sp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op: 0.09 + (i % 3) * 0.03 });
+    }
+
+    // ---- lake vapour: thin mist LYING on the lake (dawn shots only).
+    // FIX ROUND 1: the old vapour was 3 vertical PLANE rectangles
+    // (16x2.5 m) standing on the lake that read as TWO grey glass boxes
+    // floating over the water in S07. Now the mist is 4 flat discs lying
+    // just above the water surface, so it reads as mist hugging the lake,
+    // never as a wall. Same oscillation rule as the smoke. ----
+    for (let i = 0; i < 4; i++) {
+      const vr = rng(SEED + 110 + i);
+      const mp = new THREE.Mesh(new THREE.CircleGeometry(1, 24),
+        new THREE.MeshBasicMaterial({ color: "#D8E8E8", transparent: true, opacity: 0.10, depthWrite: false, side: THREE.DoubleSide }));
+      mp.rotation.x = -Math.PI / 2;
+      mp.scale.set(7 + vr() * 4, 3 + vr() * 2, 1);
+      mp.position.set(-6 + vr() * 12, 0.4 + i * 0.12, -22 + vr() * 12);
       mp.layers.set(NOINK);
-      R.add(mp); this.vapourPlanes.push(mp); this.vapourBase.push({ x: mx, y: my, z: mz, ph: i * 2.1 });
+      R.add(mp); this.vapourDiscs.push(mp); this.vapourBase.push({ x: mp.position.x, y: mp.position.y, z: mp.position.z, ph: i * 2.1 });
     }
 
     // ---- sulfur motes: small soft yellow-white motes near the vents,
@@ -499,16 +718,20 @@ export class World {
       if (m.position.x > 750) m.position.x -= 1500;
       m.lookAt(cam.position.x, m.position.y, cam.position.z);
       mat.map = this.cloudMaps[phase][i % 4];
-      mat.color.setScalar(night ? 0.5 : 0.95);
+      mat.color.setScalar(night ? 0.55 : 0.95);
+      mat.opacity = base.op;
     }
-    // Rim tint per phase (unlit silhouette, fog off): near-black blue at
-    // night, warm brown-grey at dawn.
-    this.rimMat.color.set(night ? "#1E1A26" : "#4A3A34");
+    // Rim tint per phase (lit rock now, not a flat silhouette): dark
+    // blue-grey at night, warm brown-grey at dawn.
+    this.rimMat.color.set(night ? "#2E2838" : "#4A3A34");
     // Lake colour per phase (unlit target via LOOK water mid): dark at night,
-    // turquoise at dawn. Glints read only at dawn.
+    // turquoise at dawn. The deep centre stays a darker shade of the same
+    // water. Glints read only at dawn, each at its own base opacity.
     untone(K.water.mid, this.lakeMat.color);
+    untone(K.water.trough, this.lakeInnerMat.color);
     for (const gl of this.lakeGlints) {
-      (gl.material as THREE.MeshBasicMaterial).opacity = night ? 0.06 : 0.28;
+      const base = (gl.userData.base as number) ?? 0.15;
+      (gl.material as THREE.MeshBasicMaterial).opacity = night ? base * 0.4 : base;
     }
     // Stars only at night.
     this.stars.visible = night;
@@ -517,44 +740,73 @@ export class World {
     // lake takes the shot. Flicker: each tongue breathes in height (seeded
     // noise) and sways, never frozen; the glow pulses with it. ----
     this.field.visible = night;
-    this.fireLight.intensity = night ? 60 : 0;
+    this.fireLight.intensity = night ? 90 : 0;
     if (night) {
       for (const fl of this.flames) {
-        const u = fl.userData as { h: number; ph: number; glow: THREE.Sprite; outer: THREE.Mesh; mid: THREE.Mesh; core: THREE.Mesh };
-        const breathe = 1 + 0.10 * Math.sin(t * 7 + u.ph) + 0.05 * Math.sin(t * 13 + u.ph * 2.3);
+        const u = fl.userData as { h: number; ph: number; glow: THREE.Sprite; outer: THREE.Mesh; mid: THREE.Mesh; core: THREE.Mesh; lean: number; leanX: number };
+        const breathe = 1 + 0.14 * Math.sin(t * 7 + u.ph) + 0.07 * Math.sin(t * 13 + u.ph * 2.3);
         fl.scale.set(1, breathe, 1);
-        fl.rotation.z = 0.05 * Math.sin(t * 3.2 + u.ph);
-        (u.glow.material as THREE.SpriteMaterial).opacity = 0.75 + 0.25 * Math.sin(t * 9 + u.ph);
+        // FIX ROUND 1: tongues now bend and sway, never stand straight:
+        // lean + a slow sway around it, different phase per tongue.
+        fl.rotation.z = u.lean + 0.10 * Math.sin(t * 3.2 + u.ph);
+        fl.rotation.x = u.leanX + 0.05 * Math.sin(t * 2.6 + u.ph * 1.7);
+        (u.glow.material as THREE.SpriteMaterial).opacity = 0.35 + 0.15 * Math.sin(t * 9 + u.ph);
       }
     }
     // The Dallol cluster shows ONLY in shot 6 (its own light follows it).
     this.field2.visible = night && id === 6;
-    this.fireLight2.intensity = night && id === 6 ? 20 : 0;
+    this.fireLight2.intensity = night && id === 6 ? 30 : 0;
     if (this.field2.visible) {
       for (const fl of this.flames2) {
-        const u = fl.userData as { h: number; ph: number; glow: THREE.Sprite };
-        const breathe = 1 + 0.10 * Math.sin(t * 7 + u.ph) + 0.05 * Math.sin(t * 13 + u.ph * 2.3);
+        const u = fl.userData as { h: number; ph: number; glow: THREE.Sprite; lean: number; leanX: number };
+        const breathe = 1 + 0.14 * Math.sin(t * 7 + u.ph) + 0.07 * Math.sin(t * 13 + u.ph * 2.3);
         fl.scale.set(1, breathe, 1);
-        (u.glow.material as THREE.SpriteMaterial).opacity = 0.75 + 0.25 * Math.sin(t * 9 + u.ph);
+        fl.rotation.z = u.lean + 0.10 * Math.sin(t * 3.2 + u.ph);
+        (u.glow.material as THREE.SpriteMaterial).opacity = 0.35 + 0.15 * Math.sin(t * 9 + u.ph);
       }
     }
-    // ---- sulfur smoke (night shots) / lake vapour (dawn shots) ----
-    // Oscillation only: x sways +-3 m, y bobs +-0.3 m, opacity breathes.
-    const smokeOn = night;
-    for (let i = 0; i < this.smokePlanes.length; i++) {
-      const mp = this.smokePlanes[i], base = this.smokeBase[i];
-      mp.visible = smokeOn;
-      const x = base.x + Math.sin(t * 0.15 + base.ph) * 3;
-      mp.position.set(x, base.y + Math.sin(t * 0.4 + base.ph) * 0.3, base.z);
-      (mp.material as THREE.MeshBasicMaterial).opacity = 0.10 + 0.03 * Math.sin(t * 0.5 + base.ph);
+    // The path fire shows ONLY in shot 11, with its own blue light.
+    this.pathFire.visible = night && id === 11;
+    this.fireLight3.intensity = night && id === 11 ? 25 : 0;
+    if (this.pathFire.visible) {
+      for (const fl of this.pathFlames) {
+        const u = fl.userData as { h: number; ph: number; glow: THREE.Sprite; lean: number; leanX: number };
+        const breathe = 1 + 0.14 * Math.sin(t * 7 + u.ph) + 0.07 * Math.sin(t * 13 + u.ph * 2.3);
+        fl.scale.set(1, breathe, 1);
+        fl.rotation.z = u.lean + 0.10 * Math.sin(t * 3.2 + u.ph);
+        (u.glow.material as THREE.SpriteMaterial).opacity = 0.35 + 0.15 * Math.sin(t * 9 + u.ph);
+      }
     }
+    // Miner fill light: follows the miner in S10/S11 so he is lit, never
+    // a silhouette; off everywhere else.
+    if (id === 11) {
+      this.minerLight.intensity = 20;
+      this.minerLight.position.set(0.5, 2.5, minerZ(f) + 0.5);
+    } else if (id === 10) {
+      this.minerLight.intensity = 12;
+      this.minerLight.position.set(-6, 2.5, 6.5);
+    } else {
+      this.minerLight.intensity = 0;
+    }
+    // ---- sulfur smoke (night shots) / lake vapour (dawn shots) ----
+    // Soft sprite puffs: sway and bob, opacity breathes, never a wall.
+    const smokeOn = night;
+    for (let i = 0; i < this.smokePuffs.length; i++) {
+      const sp = this.smokePuffs[i], base = this.smokeBase[i];
+      sp.visible = smokeOn;
+      const x = base.x + Math.sin(t * 0.15 + base.ph) * 2.5;
+      sp.position.set(x, base.y + Math.sin(t * 0.4 + base.ph) * 0.35, base.z);
+      (sp.material as THREE.SpriteMaterial).opacity = base.op + 0.03 * Math.sin(t * 0.5 + base.ph);
+    }
+    // Flat mist discs lying on the lake: sway with the water, opacity
+    // breathes, never a standing glass box.
     const vapOn = !night;
-    for (let i = 0; i < this.vapourPlanes.length; i++) {
-      const mp = this.vapourPlanes[i], base = this.vapourBase[i];
+    for (let i = 0; i < this.vapourDiscs.length; i++) {
+      const mp = this.vapourDiscs[i], base = this.vapourBase[i];
       mp.visible = vapOn;
-      const x = base.x + Math.sin(t * 0.12 + base.ph) * 4;
-      mp.position.set(x, base.y + Math.sin(t * 0.3 + base.ph) * 0.25, base.z);
-      (mp.material as THREE.MeshBasicMaterial).opacity = 0.10 + 0.03 * Math.sin(t * 0.4 + base.ph);
+      const x = base.x + Math.sin(t * 0.12 + base.ph) * 3;
+      mp.position.set(x, base.y + Math.sin(t * 0.3 + base.ph) * 0.08, base.z);
+      (mp.material as THREE.MeshBasicMaterial).opacity = 0.09 + 0.03 * Math.sin(t * 0.4 + base.ph);
     }
     // ---- sulfur motes near the vents (shots 4 and 10 only) ----
     this.motes.visible = id === 4 || id === 10;

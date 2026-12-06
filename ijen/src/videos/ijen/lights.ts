@@ -20,20 +20,24 @@ export type LightPreset = {
 export const LIGHTS: Record<Phase, LightPreset> = {
   night: {
     az: 60, el: 50,
-    lit: [0.27, 0.33, 0.62], shade: [0.10, 0.12, 0.22], lift: [0.04, 0.05, 0.09], lambert: 0.35, sideK: 0.84, term: 0.2,
-    charTint: [0.62, 0.68, 0.95], charShade: 0.8, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.6, 0.65, 0.9],
+    // FIX ROUND 1: night was so dark that S02/S05/S11 read 45-70% black
+    // and the miner was a silhouette. Lit/shade/lift all raised, hemi
+    // and moon nearly doubled, character tint lightened and character
+    // shadow softened, so night still reads as night but nothing vanishes.
+    lit: [0.42, 0.48, 0.78], shade: [0.16, 0.18, 0.30], lift: [0.07, 0.08, 0.13], lambert: 0.35, sideK: 0.84, term: 0.2,
+    charTint: [0.78, 0.82, 1.0], charShade: 0.7, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.72, 0.76, 0.95],
     blob: [0.16, 0.17, 0.26], actorShadow: true,
     top: "#0a1230", hor: "#1a2448", skyCurve: [0.0, 0.5, 0.6], fog: "#141c3c", fogNear: 30, fogFar: 400, sunDisc: "#d8e0f0",
-    sunCol: "#b8c8e8", sunI: 0.9, sky: "#1a2448", ground: "#1a1a26", hemiI: 0.35,
+    sunCol: "#b8c8e8", sunI: 1.35, sky: "#1a2448", ground: "#1a1a26", hemiI: 0.62,
     bias: -0.0003, normalBias: 0.02,
   },
   dawn: {
     az: 75, el: 18,
-    lit: [1.5, 1.2, 0.9], shade: [0.34, 0.32, 0.38], lift: [0.10, 0.08, 0.09], lambert: 0.35, sideK: 0.84, term: 0.2,
+    lit: [1.5, 1.2, 0.9], shade: [0.34, 0.32, 0.38], lift: [0.13, 0.11, 0.11], lambert: 0.35, sideK: 0.84, term: 0.2,
     charTint: [1.0, 0.92, 0.82], charShade: 0.86, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.94, 0.9, 0.84],
     blob: [0.5, 0.46, 0.42], actorShadow: true,
     top: "#7a90b8", hor: "#e8b890", skyCurve: [0.0, 0.5, 0.6], fog: "#c8b8a8", fogNear: 35, fogFar: 450, sunDisc: "#ffe0b0",
-    sunCol: "#ffd9a0", sunI: 2.0, sky: "#b8c0d0", ground: "#4a4438", hemiI: 0.5,
+    sunCol: "#ffd9a0", sunI: 2.4, sky: "#b8c0d0", ground: "#4a4438", hemiI: 0.75,
     bias: -0.0003, normalBias: 0.02,
   },
 };
@@ -50,8 +54,11 @@ export type WorldLook = {
 };
 export const LOOK: Record<Phase, WorldLook> = {
   night: {
-    sky: { c: ["#0a1230", "#101a3e", "#141c3c", "#0e1430", "#080c22"], e: [0, 3, 8, 16, 40] },
-    water: { near: "#0e2a30", mid: "#0a2228", far: "#081a20", crest: "#2a6a6a", trough: "#061014", glint: "#4a9a9a", shade: [0.3, 0.35, 0.4] },
+    // FIX ROUND 1: the night sky was near-black and the lake near-black,
+    // so S02 was 70% empty dark. Horizon band lifted, water lifted to a
+    // readable deep teal (still dark, still night).
+    sky: { c: ["#101736", "#16224a", "#1c2a52", "#141c40", "#0a0e26"], e: [0, 3, 8, 16, 40] },
+    water: { near: "#123a42", mid: "#0e3238", far: "#0a2228", crest: "#3a8a8a", trough: "#071418", glint: "#5ababa", shade: [0.3, 0.35, 0.4] },
     cloud: { lit: "#2a3454", mid: "#1c2440", shade: "#121830" },
     bounce: [0.02, 0.02, 0.04],
     sat: 1.0,

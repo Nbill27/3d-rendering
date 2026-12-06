@@ -163,9 +163,14 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 const hookFireA = (f: number, f0: number) => dolly([-7, 1.8, 12.5], [-7, 2.6, 4], pushK(f, f0, 0.002), { fov: 50 });
 const hookFireB = (f: number, f0: number) => dolly([-7, 1.75, 12.0], [-7, 2.6, 4], pushK(f, f0, 0.002), { fov: 48 });
 // shot 2: crater wide from the south floor. Lake (0, 0, -16) + far rim wall
-// + stars + smoke in frame.
-const craterWideA = (f: number, f0: number) => dolly([0, 6, 32], [0, 1.5, -12], pushK(f, f0, 0.001), { fov: 62 });
-const craterWideB = (f: number, f0: number) => dolly([0, 5.8, 31], [0, 1.5, -12], pushK(f, f0, 0.001), { fov: 60 });
+// + stars + smoke in frame. FIX ROUND 1: was [0,6,32] fov 62, so 70% of
+// the frame was empty dark sky + empty dark ground. Now closer and lower
+// ([-3.5,4.2,24], fov 58): the lake fills the middle, the fire reads big on
+// the left, the rim sits lower in frame, sky is a band, not a void.
+// Camera sits 2 m west of centre so the fire field (-7,0,4) stays in
+// frame at the left edge instead of sliding out (proj: x ~8%).
+const craterWideA = (f: number, f0: number) => dolly([-3.5, 4.2, 24], [-2.5, 1.0, -14], pushK(f, f0, 0.001), { fov: 58 });
+const craterWideB = (f: number, f0: number) => dolly([-3.5, 4.0, 23], [-2.5, 1.0, -14], pushK(f, f0, 0.001), { fov: 56 });
 // shot 3: flame medium, three-quarter from the east so it does not repeat S1.
 // NO orange lava anywhere in frame.
 const flameMedA = (f: number, f0: number) => dolly([-4.5, 1.8, 9.5], [-7, 2.0, 4], pushK(f, f0, 0.002), { fov: 50 });
@@ -174,17 +179,22 @@ const flameMedB = (f: number, f0: number) => dolly([-4.8, 1.75, 9.0], [-7, 2.0, 
 // mouths (y ~0.5) and the flame bases.
 const ventsCloseA = (f: number, f0: number) => dolly([-5, 1.2, 8], [-7, 0.8, 4], pushK(f, f0, 0.002), { fov: 48 });
 const ventsCloseB = (f: number, f0: number) => dolly([-5.2, 1.15, 7.6], [-7, 0.8, 4], pushK(f, f0, 0.002), { fov: 46 });
-// shot 5: fire field wide. Camera pulled back to z 18 so the 8 m field fits
-// the 9:16 width; 5 m tongues read ~37% of frame height.
-const fieldWideA = (f: number, f0: number) => dolly([-7, 2.5, 19.5], [-7, 2.5, 4], pushK(f, f0, 0.001), { fov: 60 });
-const fieldWideB = (f: number, f0: number) => dolly([-7, 2.4, 18.7], [-7, 2.5, 4], pushK(f, f0, 0.001), { fov: 58 });
+// shot 5: fire field wide. FIX ROUND 1: was z 19.5 fov 60, so the top
+// 45% was empty dark sky and the bottom was empty dark ground. Now
+// z 15.5 fov 54: the 5 m tongues read ~45% of frame height and the field
+// fills the middle band.
+const fieldWideA = (f: number, f0: number) => dolly([-7, 2.1, 15.5], [-7, 2.5, 4], pushK(f, f0, 0.001), { fov: 54 });
+const fieldWideB = (f: number, f0: number) => dolly([-7, 2.0, 14.8], [-7, 2.5, 4], pushK(f, f0, 0.001), { fov: 52 });
 // shot 6: two fire groups. Camera far south (z 34) so both clusters fit:
 // main field (-7, 0, 4) left, Dallol stand-in (12, 0, -10) right far.
 const twoFiresA = (f: number, f0: number) => dolly([1.5, 3.5, 36], [1.5, 1.5, -4], pushK(f, f0, 0.001), { fov: 64 });
 const twoFiresB = (f: number, f0: number) => dolly([1.5, 3.4, 35], [1.5, 1.5, -4], pushK(f, f0, 0.001), { fov: 62 });
-// shot 7: lake wide at dawn. High camera on the south floor, lake disc full.
-const lakeWideA = (f: number, f0: number) => dolly([0, 6, 26], [0, 0.5, -16], pushK(f, f0, 0.001), { fov: 60 });
-const lakeWideB = (f: number, f0: number) => dolly([0, 5.8, 25], [0, 0.5, -16], pushK(f, f0, 0.001), { fov: 58 });
+// shot 7: lake wide at dawn. FIX ROUND 1: was [0,6,26] fov 60, so the
+// foreground was 35% dark speckled ground and the lake was a small disc.
+// Now [0,4.2,19] fov 54: the lake fills the frame edge to edge and the
+// foreground is a thin strip, not a third of the shot.
+const lakeWideA = (f: number, f0: number) => dolly([0, 4.2, 19], [0, 0.2, -16], pushK(f, f0, 0.001), { fov: 54 });
+const lakeWideB = (f: number, f0: number) => dolly([0, 4.0, 18.2], [0, 0.2, -16], pushK(f, f0, 0.001), { fov: 52 });
 // shot 8: lake close-up. Low camera near the surface, vapour + acid shimmer.
 const lakeCloseA = (f: number, f0: number) => dolly([0, 1.5, 2], [0, 0.3, -10], pushK(f, f0, 0.002), { fov: 50 });
 const lakeCloseB = (f: number, f0: number) => dolly([0, 1.45, 1.6], [0, 0.3, -10], pushK(f, f0, 0.002), { fov: 48 });
@@ -196,12 +206,12 @@ const lakePayoffB = (f: number, f0: number) => dolly([13.5, 4.9, 17.2], [0, 0.5,
 // reads ~51% of frame height.
 const minerWorkA = (f: number, f0: number) => dolly([-5.2, 1.6, 11], [-6.5, 1.1, 4.5], pushK(f, f0, 0.002), { fov: 50 });
 const minerWorkB = (f: number, f0: number) => dolly([-5.3, 1.55, 10.6], [-6.5, 1.1, 4.5], pushK(f, f0, 0.002), { fov: 48 });
-// shot 11: the carry, tracking shot. Camera east of the path (x 4.5) looking
-// west at the miner, tracking his z so the framing stays constant. The miner
-// walks south (+z) on the path; the camera sees his left side, mirror: true
-// in cast.ts so he faces screen-left (south).
-const carryTrackA = (f: number, f0: number) => dolly([4.5, 1.8, minerZ(f) + 1.5], [0, 1.2, minerZ(f)], pushK(f, f0, 0.001), { fov: 50 });
-const carryTrackB = (f: number, f0: number) => dolly([4.5, 1.75, minerZ(f) + 1.2], [0, 1.2, minerZ(f)], pushK(f, f0, 0.001), { fov: 48 });
+// shot 11: the carry, tracking shot. FIX ROUND 1: was x 4.5 fov 50, so
+// the miner was small against 50%+ empty dark ground and sky. Now x 4.0
+// fov 48: the miner fills more of the frame and the path fire behind him
+// (world.ts, S11 only) reads in the background.
+const carryTrackA = (f: number, f0: number) => dolly([4.0, 1.7, minerZ(f) + 1.3], [0, 1.2, minerZ(f)], pushK(f, f0, 0.001), { fov: 48 });
+const carryTrackB = (f: number, f0: number) => dolly([4.0, 1.65, minerZ(f) + 1.1], [0, 1.2, minerZ(f)], pushK(f, f0, 0.001), { fov: 46 });
 // shot 12: end card. Tourist (-0.9, 0, 34) + miner (0.9, 0, 34) at the south
 // rim, crater + lake behind them. Camera 4 m away, fov 52: both read ~47%.
 const endCardA = (f: number, f0: number) => dolly([0, 1.9, 38.5], [0, 1.3, 34], pushK(f, f0, 0.001), { fov: 52 });

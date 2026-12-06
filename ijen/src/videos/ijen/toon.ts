@@ -1434,20 +1434,25 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     // over the hand, weave bands, YELLOW sulfur chunks heaped on top, so the
     // "carries sulfur" beat reads at a glance. Same drawing as the front-view
     // basket, plus yellow lumps instead of a plain top.
+    // FIX ROUND 1 (wowo: kaku): the two baskets were mirror-perfect
+    // trapezoids with level heaps. Now the near basket leans and bulges
+    // (asymmetric sides, slanted weave bands, heap piled to one side) and
+    // the far basket is smaller, darker and tilted the other way, so the
+    // pair reads as two handmade baskets under a load, not a copy-paste.
     const [hx, hy] = near[2];
     p.arc(hx, hy + 4 * u, 16 * u, 9 * u, 180, 360, 2.5 * u);
-    p.poly([[hx - 17 * u, hy + 4 * u], [hx + 17 * u, hy + 4 * u], [hx + 13 * u, hy + 36 * u], [hx - 13 * u, hy + 36 * u]], "#A8763E", 2.5 * u);
-    p.stroke([[hx - 16 * u, hy + 14 * u], [hx + 16 * u, hy + 14 * u]], 2 * u, "#7A5426");
-    p.stroke([[hx - 15 * u, hy + 24 * u], [hx + 15 * u, hy + 24 * u]], 2 * u, "#7A5426");
-    p.ell(hx, hy + 5 * u, 15 * u, 4 * u, "#E8C83A", 2 * u);
-    p.dot(hx - 6 * u, hy - 1 * u, 5 * u, "#E8C83A"); p.dot(hx + 5 * u, hy - 2 * u, 4.5 * u, "#D8B828");
-    p.dot(hx, hy, 5.5 * u);
+    p.poly([[hx - 17 * u, hy + 4 * u], [hx + 15 * u, hy + 4 * u], [hx + 11 * u, hy + 36 * u], [hx - 13 * u, hy + 36 * u]], "#A8763E", 2.5 * u);
+    p.stroke([[hx - 16 * u, hy + 14 * u], [hx + 15 * u, hy + 16 * u]], 2 * u, "#7A5426");
+    p.stroke([[hx - 15 * u, hy + 24 * u], [hx + 14 * u, hy + 26 * u]], 2 * u, "#7A5426");
+    p.ell(hx - 2 * u, hy + 5 * u, 15 * u, 4 * u, "#E8C83A", 2 * u);
+    p.dot(hx - 8 * u, hy - 1 * u, 5.5 * u, "#E8C83A"); p.dot(hx + 4 * u, hy - 3 * u, 4 * u, "#D8B828");
+    p.dot(hx - 1 * u, hy - 2 * u, 5 * u);
     if (far) {
       const [fx, fy] = far[2];
       p.arc(fx, fy + 4 * u, 13 * u, 7 * u, 180, 360, 2.2 * u);
-      p.poly([[fx - 14 * u, fy + 4 * u], [fx + 14 * u, fy + 4 * u], [fx + 11 * u, fy + 30 * u], [fx - 11 * u, fy + 30 * u]], "#96703A", 2.2 * u);
-      p.ell(fx, fy + 5 * u, 12 * u, 3.5 * u, "#E8C83A", 2 * u);
-      p.dot(fx, fy, 5 * u);
+      p.poly([[fx - 12 * u, fy + 4 * u], [fx + 14 * u, fy + 4 * u], [fx + 12 * u, fy + 30 * u], [fx - 9 * u, fy + 30 * u]], "#96703A", 2.2 * u);
+      p.ell(fx + 2 * u, fy + 5 * u, 12 * u, 3.5 * u, "#E8C83A", 2 * u);
+      p.dot(fx + 3 * u, fy, 5 * u);
     }
   } else if (prop === "form") {
     // white form carried upright in the near hand: paper + three ruled lines (shot 10)
