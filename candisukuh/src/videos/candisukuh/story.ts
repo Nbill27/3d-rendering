@@ -183,16 +183,27 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 // profile reads; verified by proj_candisukuh.py (T2 at x ~1-7%, T3 at
 // ~18-22%, platform top y ~38-40%, base y ~68-70%). The pyramid is smaller
 // in frame than before, but the Lawu ridge + mist read behind it.
-const pyramidWideA = (f: number, f0: number) => dolly([0, 3.4, 26], [0, 5.2, -4], pushK(f, f0, 0.001), { fov: 64 });
-const pyramidWideB = (f: number, f0: number) => dolly([0, 3.4, 24], [0, 5.2, -4], pushK(f, f0, 0.001), { fov: 62 });
+// FIX fix-round-2: fix round 1 pulled back to z 26/24 but the harness only
+// checked centre points, so T1/T2 front corners stayed out of frame and the
+// pyramid still read as a wall. z 35/33 + fov 68/66 puts the T1 corners
+// (x +-9, z 5) at ~5% from the frame edges at the S1 still frame, so the
+// full stepped silhouette reads (T1 5% / T2 17% / T3 28% / platform 33%).
+// The pyramid is smaller in frame (~21% of height) but that is what a
+// wide establishing shot is: small pyramid against the big Lawu ridge.
+const pyramidWideA = (f: number, f0: number) => dolly([0, 3.4, 35], [0, 5.2, -4], pushK(f, f0, 0.001), { fov: 68 });
+const pyramidWideB = (f: number, f0: number) => dolly([0, 3.4, 33], [0, 5.2, -4], pushK(f, f0, 0.001), { fov: 66 });
 // shot 2: the pyramid form. A push into the truncated trapezoid shape.
 // FIX fix-round-1 (batch 1 stills scored 7.0): at z 14-15 the pyramid top
 // was cropped and the terraces read as a flat wall. Pulled back to z 21-22,
 // fov 62-64, look y 4.0: terrace 3 + platform in frame (T3 at x ~13-16%),
 // top y ~32-34%, so the form reads; closer than shot 1, so the push-in
 // from the wide still registers.
-const pyramidFormA = (f: number, f0: number) => dolly([0, 3.0, 22], [0, 4.0, -4], pushK(f, f0, 0.001), { fov: 64 });
-const pyramidFormB = (f: number, f0: number) => dolly([0, 3.0, 21], [0, 4.0, -4], pushK(f, f0, 0.001), { fov: 62 });
+// FIX fix-round-2: same corner problem as pyramidWide. z 28/27 + fov 66/64
+// puts the T2 front corners (x +-7, z 3) at ~7% from the frame edges at
+// the S2 still frame, so all three terraces read. S2 stays closer than S1
+// (pyramid ~28% of frame height vs ~21%).
+const pyramidFormA = (f: number, f0: number) => dolly([0, 3.0, 28], [0, 4.0, -4], pushK(f, f0, 0.001), { fov: 66 });
+const pyramidFormB = (f: number, f0: number) => dolly([0, 3.0, 27], [0, 4.0, -4], pushK(f, f0, 0.001), { fov: 64 });
 // shot 3: the Lawu context. The camera is pulled back into the south grass
 // (z 26) with dedicated pine-edge trees at (+-3.6, 0, 12) (world.ts,
 // shot-3-only) framing the edges, so the pyramid reads small against the
@@ -255,8 +266,16 @@ const enterTerraceB = (f: number, f0: number) => dolly([0, 1.55, 11.5], [0, 1.4,
 // (near edge y ~57%, far edge y ~45%), so the circle + triangle motifs read.
 // Outer edges stay in frame (x ~6-14% / ~86-94%, verified by
 // proj_candisukuh.py); the kala face is out of frame, as a close-up should.
-const floorReliefA = (f: number, f0: number) => dolly([0, 2.8, 12.0], [0, 0.15, 6.5], pushK(f, f0, 0.001), { fov: 52 });
-const floorReliefB = (f: number, f0: number) => dolly([0, 2.6, 11.0], [0, 0.1, 6.5], pushK(f, f0, 0.001), { fov: 50 });
+// FIX fix-round-2: fix round 1 (y 2.6-2.8, z 11-12, look y 0.1) still
+// looked AT the stairs, so the slabs were a thin ~9% band. This camera
+// sits ~2.5 m above the slabs and ~1.5 m in front of them, looking steeply
+// down: the two middle slabs span ~90% of the frame width with motifs
+// ~15% of frame width, the slab band is ~20% of frame height, and the
+// stairs/kala leave the frame. A flat 4.8 x 0.8 m row can never fill a
+// 9:16 frame vertically; ~20% band height with large motifs IS the
+// close-up. Verified with the harness slab-band check (rule bi).
+const floorReliefA = (f: number, f0: number) => dolly([0, 3.0, 8.8], [0, 0, 6.5], pushK(f, f0, 0.001), { fov: 60 });
+const floorReliefB = (f: number, f0: number) => dolly([0, 3.0, 8.0], [0, 0, 6.5], pushK(f, f0, 0.001), { fov: 58 });
 // shot 12: the giant lingga, low angle. The lingga stands at the pyramid
 // top front edge (0, 7.8, -1); the camera looks up at it so it reads
 // towering. Look y 5.0 centres the column above the platform edge

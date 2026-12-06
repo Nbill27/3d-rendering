@@ -352,20 +352,42 @@ export class World {
     // bushes at (+-2.8, 0, 14), framing the pulled-back S3 camera. They sit
     // in the middle of the clearing, so they MUST stay hidden in every other
     // shot: update() toggles.
+    // FIX fix-round-2: the mkTree("cone") pines read as giant green sphere
+    // stacks ("broccoli") even at h 5.5 (bottom lobe r 1.43 m = 35% of frame
+    // width at 13.5 m), and their Batch-built meshes cast shadows, so the
+    // right pine threw a big black ellipse on the ground that read as a hole.
+    // These pines are now proper narrow pines: a visible trunk + 3 stacked
+    // cones (max width 1.4 m, height 4.35 m, ~17% of frame width), and the
+    // whole group casts NO shadow.
+    const mkPine = () => {
+      const g = new THREE.Group();
+      const trunkM = lam("pineTrunk", () => ({ color: "#4A3428" }));
+      const leafM = lam("pineLeaf", () => ({ color: "#2A4A2A" }));
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.0, 8), trunkM);
+      trunk.position.y = 0.5; g.add(trunk);
+      const tiers: [number, number, number][] = [
+        [0.7, 1.7, 1.6], [0.5, 1.4, 2.8], [0.32, 1.1, 3.8],
+      ];
+      for (const [r, ch, cy] of tiers) {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(r, ch, 10), leafM);
+        cone.position.y = cy; g.add(cone);
+      }
+      return g;
+    };
     {
       const fe = new THREE.Group();
       for (const sx of [-1, 1]) {
-        // FIX fix-round-1: was h 7, the stacked-lobe canopy read as giant
-        // green sphere stacks ("broccoli") at 14 m. Smaller (5.5) so the
-        // cone silhouette reads at the edges; kept at x +-3.6 so the trunks
-        // stay in frame (at +-4.2 they fell outside the 58-degree fov).
-        const t = mkTree("cone", 5.5, SEED + 2100 + (sx > 0 ? 1 : 0));
+        const t = mkPine();
         t.position.set(sx * 3.6, 0, 12); t.rotation.y = sx * 0.7;
         fe.add(t);
         const bush = mkTree("bush", 0.9, SEED + 2200 + (sx > 0 ? 1 : 0));
         bush.position.set(sx * 2.8, 0, 14);
         fe.add(bush);
       }
+      fe.traverse((m) => {
+        const mesh = m as THREE.Mesh;
+        if (mesh.isMesh) { mesh.castShadow = false; mesh.receiveShadow = true; }
+      });
       fe.visible = false;
       R.add(fe); this.forestEdge = fe;
     }
@@ -629,7 +651,11 @@ export class World {
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 0.5), birdM);
       g.add(body);
       g.scale.setScalar(1.0);
-      g.position.set(-50 + br2() * 80, 26 + br2() * 8, -12 + br2() * 30);
+      // FIX fix-round-2: was y 26-34, too high to ever be in frame (from the
+      // S1 camera a bird at y 26 is ~39 deg above the look direction, past
+      // the 33 deg half-fov, so no bird ever appeared in the S1 still). Now
+      // y 15-21, so birds read in the upper sky of the wide shots.
+      g.position.set(-50 + br2() * 80, 15 + br2() * 6, -12 + br2() * 30);
       g.userData = { off: br2() * 140, speed: 3 + br2() * 2, y0: g.position.y, z: g.position.z, ph: br2() * 6.28 };
       this.birds.push(g); R.add(g);
     }
