@@ -91,6 +91,11 @@ export class World {
   private museum: THREE.Group;
   private punden: THREE.Group;
   private forestEdge: THREE.Group;
+  // TEMPORARY diagnostic handles (2026-12-06, wireframe-rectangles hunt):
+  // the pyramid Batch meshes + the Lawu hills, so the elimination render can
+  // hide one scene part at a time. Remove after the rectangles are identified.
+  private pyramidMeshes: THREE.Mesh[] = [];
+  private lawuHills: THREE.Mesh[] = [];
   private lawuMat: THREE.MeshBasicMaterial;
   // ---- mist planes, dust particles ----
   private mistPlanes: THREE.Mesh[] = [];
@@ -243,7 +248,7 @@ export class World {
         }
       }
     }
-    tb.build(R);
+    this.pyramidMeshes = tb.build(R);
 
     // ---- THE SENGKALA GATE (gapura) at (0, 0, 5.5): two pillars + lintel
     // with the kala monster relief. The kala MUST read as a monster (rule
@@ -305,6 +310,7 @@ export class World {
       const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), this.lawuMat);
       hill.scale.set(sx, sy, sz);
       hill.position.set(lx, -2, lz);
+      this.lawuHills.push(hill);
       R.add(hill);
     }
 
@@ -680,6 +686,26 @@ export class World {
 
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
+
+  /** TEMPORARY diagnostic (2026-12-06, wireframe-rectangles hunt): hide one
+   *  scene part for a still render. Called from Inner AFTER update() every
+   *  frame, so shot-visibility set by update() (sun disc/halo, linggaTop,
+   *  mist, dust) is re-asserted first and the hide sticks for that frame.
+   *  Pass "" for normal renders (hide nothing). The elimination workflow
+   *  renders S12 f1164 once per part; whichever hide makes the bars vanish
+   *  names the source. Remove after the rectangles are identified. */
+  setDebugHide(part: string) {
+    if (!part) return;
+    switch (part) {
+      case "pyramid": this.pyramidMeshes.forEach((m) => { m.visible = false; }); break;
+      case "sky": this.sky.visible = false; break;
+      case "lingga": this.linggaTop.visible = false; break;
+      case "clouds": this.clouds.forEach((m) => { m.visible = false; }); break;
+      case "lawu": this.lawuHills.forEach((m) => { m.visible = false; }); break;
+      case "sun": this.sunDisc.visible = false; this.sunHalo.visible = false; break;
+      default: break;
+    }
+  }
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const t = f / FPS, s = SHOTS[id - 1], phase = s.light, L = LIGHTS[phase];

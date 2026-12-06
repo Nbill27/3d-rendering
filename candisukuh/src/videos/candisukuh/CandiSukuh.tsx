@@ -36,6 +36,16 @@ const toggles = (): PostToggles => ({ ink: true, lens: true, pre: true, bloom: t
  *  the normal buffer at S12 f1164 instead of guessing another fix). */
 const inkDebug = (): number => ((getInputProps() as { inkDebug?: number }).inkDebug ?? 0);
 
+/** Temporary diagnostic (2026-12-06): hide one scene part for a still render
+ *  (--props '{"debugHide":"pyramid"}', one of pyramid | sky | lingga | clouds |
+ *  lawu | sun), to find which part draws the wireframe rectangles above the
+ *  pyramid top edge. Default "" = hide nothing. The noink test + the exact
+ *  geometry probe both proved the bars are NOT post-processing and NOT any
+ *  mesh the probe could see, so the elimination render hides one part at a
+ *  time instead of guessing another fix. Remove after the rectangles are
+ *  identified. */
+const debugHide = (): string => ((getInputProps() as { debugHide?: string }).debugHide ?? "");
+
 const makeBloom = () => {
   const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
   const mip = b.mipmapBlurPass;
@@ -53,6 +63,7 @@ const Inner: React.FC = () => {
   const target = useMemo(() => new THREE.Vector3(), []);
   const on = useMemo(toggles, []);
   const dbg = useMemo(inkDebug, []);
+  const hide = useMemo(debugHide, []);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
     lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
@@ -76,6 +87,7 @@ const Inner: React.FC = () => {
   const cam = camera as THREE.PerspectiveCamera;
   const id = shotAt(f).id;
   target.copy(world.update(id, f, cam, scene));
+  world.setDebugHide(hide);
   noInkFallback(world.root);
   const d = dofAt(f);
   cam.getWorldDirection(fwd);

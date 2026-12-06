@@ -106,12 +106,15 @@ export class Batch {
     });
   }
   build(parent: THREE.Object3D, cast = true) {
+    const out: THREE.Mesh[] = [];
     for (const [mat, list] of this.g) {
       const mesh = new THREE.Mesh(mergeGeometries(list, false), mat);
       mesh.castShadow = cast; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
       parent.add(mesh);
+      out.push(mesh);
     }
     this.g.clear();
+    return out;
   }
 }
 
