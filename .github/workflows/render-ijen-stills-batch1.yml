@@ -1,0 +1,95 @@
+# Render IjenShort stills: batch 1 (shots 1, 2, 5, 7, 10, 11) - 6 parallel jobs.
+# Trigger: pushing this file to branch remotion-ijen-test. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (ijen-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 6 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio
+# (the mix + karaoke ASS are burned locally after the full render). Fonts travel
+# as base64 text (ijen/public/fonts/*.ttf.b64) because the push path is
+# text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-ijen-test.
+# FRAME TABLE PROVISIONAL 2026-12-06 (1352 f / 45.07 s, 3.7 kata/detik,
+# VO Kira BELUM diterima; relock setelah VO nyata): all frames below are
+# mid-shot stills from the PROVISIONAL table in story.ts. Projection check
+# (proj_ijen.py) status: PASS (see PUSH_CHECKLIST.md).
+# TEST ONLY. Do NOT push this workflow to branch remotion-candisukuh and do
+# NOT trigger while Sukuh is using Actions. Full render is a SEPARATE workflow
+# (15 parallel chunks + assemble, like Papua); it must NOT be pushed until
+# stills batch 1 + batch 2 pass QA and the VO is received.
+name: Render Ijen Stills Batch 1 (6 frames)
+
+on:
+  push:
+    branches:
+      - remotion-ijen-test
+    paths:
+      - ".github/workflows/render-ijen-stills-batch1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 1 (shots 1, 2, 5, 7, 10, 11, provisional mid-shot frames)
+          - frame: 44
+            shot: "01"
+            batch: "batch1"
+          - frame: 148
+            shot: "02"
+            batch: "batch1"
+          - frame: 457
+            shot: "05"
+            batch: "batch1"
+          - frame: 702
+            shot: "07"
+            batch: "batch1"
+          - frame: 986
+            shot: "10"
+            batch: "batch1"
+          - frame: 1098
+            shot: "11"
+            batch: "batch1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-ijen-test
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: ijen
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (ijen/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: ijen
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: ijen
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: ijen
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts IjenShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: ijen-still-shot-${{ matrix.shot }}
+          path: ijen/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
