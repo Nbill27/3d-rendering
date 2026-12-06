@@ -1,0 +1,146 @@
+# Render CandiSukuhShort stills: V2 FIX ROUND (14 frames) - re-render the 14
+# shots changed by the v2 fix round (wowo 2026-12-06 16:12: "benerin dan
+# tambah bagian yg kurang").
+# PROBLEM 1 (pyramid does not read as a pyramid): v1's 3 tiers were flat
+# rectangular boxes shot dead-on from the front, so the pyramid read as a
+# flat wall. FIX v2 (world.ts + story.ts): each tier is now TAPERED (top
+# 1.4 m narrower than its bottom, slope ~15 deg, silhouette a stepped
+# trapezoid) AND the wides are shot from a three-quarter angle (camera x 12,
+# azimuth ~15 deg, z 40/38, fov 64/62, look y 4.8), so the side faces +
+# step depth read. S1/S22/S18 share the framing exactly (loop-back).
+# PROBLEM 2 (5 narration-visual mismatches, all verified in the real v1
+# render): SEG02 ~7s "isinya gambar vulgar" showed only the bare wall
+# (reliefs only at S11 ~33s) -> carved relief panels on the terrace-1 face
+# (world.ts, x +-3.5) now read in S2. SEG04 ~20s "candi lain menjulang
+# megah" showed only the squat wall, no tall temple ever shown -> a tall
+# pointed Prambanan-like temple (28 m, world.ts, (-9, 0, -24), S6 only)
+# towers at the left in S6. SEG03 ~14s "Majapahit menghitung hari menuju
+# runtuh" showed only builders -> the Majapahit royal standard (4 m pole +
+# golden Surya Majapahit sun disc + red banner + gold finial, world.ts)
+# leans beside the builders in S5. SEG08 ~45s "bukan keraton / melawan
+# Majapahit" showed only archaeologists at the same wall -> the standard
+# leans behind them in S14 (the kingdom they say did not build this) and
+# lies FALLEN at the Kediri nobles' feet in S15 (the kingdom they oppose).
+# SEG11 ~62s "kerajaan besar sekarat" showed only modern visitors at dusk
+# -> the fallen standard lies in the dusk in S20/S21 (the kingdom died,
+# the pyramid did not).
+# DESIGN CHANGE (coordinator, before stills): a distant palace was planned
+# but CANNOT work: from the low north-looking cameras the 8.4 m pyramid
+# subtends a larger angle than an 18 m palace 55-60 m away, so the palace
+# is fully hidden behind the pyramid. Replaced by the royal standard in
+# the clearing (foreground, never occluded). Recorded in world.ts comments
+# + STORYBOARD.md + ENVIRONMENT_BIBLE.md so nobody re-adds a distant palace.
+# Trigger: pushing this file to branch remotion-candisukuh. Each job renders
+# ONE mid-shot still frame with `npx remotion still` and uploads it as an
+# artifact (candisukuh-still-v2-shot-XX). No assemble job: stills are
+# downloaded and scored locally after the run. Repo is public, so Actions
+# minutes are free. 14 jobs < 20 concurrent-job limit. No audio decode step:
+# stills need no audio. Fonts travel as base64 text
+# (candisukuh/public/fonts/*.ttf.b64) because the push path is text-only;
+# decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that
+# is absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# Projection check proj_candisukuh.py: PASS, all 22 mid-shot frames + all
+# sweeps clean. tsc exit 0, eslint exit 0, zero em dash. VO, audio, karaoke
+# ASS, frame table UNCHANGED (visual-only fix). Unchanged shots (S4/S7/S10/
+# S11/S12/S13/S16/S17) keep their v1 scores.
+name: Render Candi Sukuh Stills v2 Fix Round (14 frames)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-stills-v2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # v2 fix round (pyramid rebuild + 5 mismatch fixes; locked mid-shot frames)
+          - frame: 73
+            shot: "01"
+            batch: "v2"
+          - frame: 200
+            shot: "02"
+            batch: "v2"
+          - frame: 305
+            shot: "03"
+            batch: "v2"
+          - frame: 463
+            shot: "05"
+            batch: "v2"
+          - frame: 568
+            shot: "06"
+            batch: "v2"
+          - frame: 761
+            shot: "08"
+            batch: "v2"
+          - frame: 862
+            shot: "09"
+            batch: "v2"
+          - frame: 1328
+            shot: "14"
+            batch: "v2"
+          - frame: 1432
+            shot: "15"
+            batch: "v2"
+          - frame: 1699
+            shot: "18"
+            batch: "v2"
+          - frame: 1775
+            shot: "19"
+            batch: "v2"
+          - frame: 1847
+            shot: "20"
+            batch: "v2"
+          - frame: 1929
+            shot: "21"
+            batch: "v2"
+          - frame: 2079
+            shot: "22"
+            batch: "v2"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: candisukuh
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts CandiSukuhShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-still-v2-shot-${{ matrix.shot }}
+          path: candisukuh/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
