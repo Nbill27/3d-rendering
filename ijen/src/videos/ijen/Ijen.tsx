@@ -7,8 +7,11 @@
 //   [bloom (emissive only) + NEUTRAL tone mapping + colour grade] (one merged EffectPass), MSAA 4.
 // Ink runs before the DOF so lines blur with what they belong to; bloom after the DOF so glows defocus
 // with their source; the grade is display-referred, so it comes after tone mapping.
-// Framing changes ONLY via hard cut (no crossfades); on-screen text (big labels)
-// is an HTML overlay, not part of the 3D world. No big keyword overlays anywhere.
+// Framing changes ONLY via hard cut (no crossfades); on-screen text (big
+// keywords bottom centre, word-by-word subtitles top, place label top) is an
+// HTML overlay, not part of the 3D world. Ricks Clips subtitle style
+// (wowo 2026-12-06, test only): one narration word at a time at the top,
+// small white text on a black pill; big keywords stay bottom centre.
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
@@ -21,10 +24,9 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { TOTAL, SHOTS, shotAt, dofAt, LABEL_FRAMES } from "./story";
+import { WORDS } from "./words";
 
 export const IJEN_FRAMES = TOTAL;
-/** the comment question under the INFOIN AJA logo on the last shot (no em dash, per the user rule). */
-const COMMENT_Q = ["Kalau kamu ke Ijen, kamu lihat api biru,", "atau kamu lihat kerja keras mereka dulu?"];
 
 type PostToggles = { ink: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean };
 const toggles = (): PostToggles => ({ ink: true, lens: true, pre: true, bloom: true, grade: true, grain: false, ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}) });
@@ -123,33 +125,57 @@ const ShotText: React.FC = () => {
             </div>
           );
         })}
-        {/* Shot 22 (last shot): the logo + the comment question over the temple. */}
-        {s.id === 12 && (
-          <div style={{ marginTop: 28 }}>
-            {COMMENT_Q.map((ln, i) => (
-              <div key={i} style={{
-                color: "#FFFFFF",
-                fontFamily: '"Poppins", sans-serif', fontWeight: 800, fontSize: 34, lineHeight: 1.35,
-                textShadow: "3px 3px 0 #0B0B0B",
-              }}>
-                {ln}
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </AbsoluteFill>
   );
 };
 
-/** Kawah Ijen text system (Karansebes spec, same as Konda v2 karaoke).
+/** Ricks Clips subtitles (wowo 2026-12-06, Ijen test ONLY, NOT the INFOIN AJA
+ * production karaoke spec): the single narration word spoken at this frame,
+ * small white Poppins ExtraBold on a black pill at the TOP of the frame, one
+ * word at a time, following the narration. Word timing is words.ts (generated
+ * from audio/words_provisional.json, the same timing the frame table was built
+ * from); the even split per word inside a VO segment was NOT used, because
+ * the segment times in story.ts are rounded to 2 decimals and that drift put
+ * the wrong word on screen at 5 of the 12 mid-still frames (checked
+ * 2026-12-06: S05 "adalah" instead of "Ijen", S06 "punya" instead of "yang",
+ * S10 "sudah" instead of "penambang", S11 "kilo" instead of "90", S12 "biru"
+ * instead of "kamu"). With words.ts the word at every mid-still frame matches
+ * the JSON exactly. When the real Kira VO arrives, regenerate words.ts from
+ * Whisper timings at the same moment the frame table relocks. During the
+ * 0.5 s gaps between sentences nothing is shown. The pill sits below the
+ * "IJEN • 02.00" label while the label is up (first 120 frames), then at the
+ * top. Big keywords stay bottom centre (ShotText, unchanged). No em dash. */
+const WordSub: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = f / 30;
+  const w = WORDS.find(([s, e]) => t >= s && t < e);
+  if (!w) return null;
+  const word = w[2].replace(/[,?.]+$/, "");
+  return (
+    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: f < LABEL_FRAMES ? 122 : 36, pointerEvents: "none" }}>
+      <div style={{
+        color: "#FFFFFF", background: "rgba(0,0,0,0.78)", borderRadius: 6, padding: "8px 22px",
+        fontFamily: '"Poppins", sans-serif', fontWeight: 800, fontSize: 40, lineHeight: 1.1, letterSpacing: 1,
+      }}>
+        {word}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Kawah Ijen text system (Ricks Clips style, wowo 2026-12-06, test only).
  * - Top label: "IJEN • 02.00", 44px Poppins ExtraBold, white on a
  *   transparent black pill, top centre. WOWO RULE 2026-12-03 22:21 (corrected from
  *   3 s): the label shows ONLY in the first 4-5 s (long text = 5 s, short = 4 s),
  *   then never again in the whole video. This label is short text (11 chars), so
  *   LABEL_FRAMES = 120 (4 s).
- * - No big keyword overlays anywhere: the keyword slot is the karaoke subtitle position
- *   (words appear as spoken, burned in as ASS in post), so no keyword is rendered here.
+ * - Word-by-word narration subtitle: WordSub above, one word at a time,
+ *   small white text on a black pill at the top (below the label while it is up).
+ * - Big keywords: ShotText, bottom centre, white with thick black outline.
+ * The S12 comment question is NOT rendered under the keyword any more: the
+ * closing question is the narration itself, shown word by word at the top,
+ * so the small text under the keyword would stack and duplicate it.
  * No em dash anywhere. */
 const Overlays: React.FC = () => {
   const f = useCurrentFrame();
@@ -186,6 +212,7 @@ export const IjenShort: React.FC = () => {
         <Inner />
       </ThreeCanvas>
       <ShotText />
+      <WordSub />
       <Overlays />
     </AbsoluteFill>
   );

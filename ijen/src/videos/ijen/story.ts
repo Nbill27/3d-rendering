@@ -189,10 +189,18 @@ const ventsCloseB = (f: number, f0: number) => dolly([-5, 1.2, 8], [-7, 0.8, 4],
 // fills the middle band.
 const fieldWideA = (f: number, f0: number) => dolly([-7, 2.1, 15.5], [-7, 2.5, 4], pushK(f, f0, 0.001), { fov: 54 });
 const fieldWideB = (f: number, f0: number) => dolly([-7, 2.1, 15.5], [-7, 2.5, 4], pushK(f, f0, 0.001), { fov: 52 }); // RICKSTYLE: Ken Burns zoom only
-// shot 6: two fire groups. Camera far south (z 34) so both clusters fit:
-// main field (-7, 0, 4) left, Dallol stand-in (12, 0, -10) right far.
-const twoFiresA = (f: number, f0: number) => dolly([1.5, 3.5, 36], [1.5, 1.5, -4], pushK(f, f0, 0.001), { fov: 64 });
-const twoFiresB = (f: number, f0: number) => dolly([1.5, 3.5, 36], [1.5, 1.5, -4], pushK(f, f0, 0.001), { fov: 62 }); // RICKSTYLE: Ken Burns zoom only
+// shot 6: two fire groups. BATCH2-FIX1: was [1.5,3.5,36] look [1.5,1.5,-4]
+// fov 64, so the shot was a dark wide with ~50% empty foreground, the lake
+// a thin strip, and the Dallol cluster a tiny smudge at the right edge.
+// Now the camera is closer, higher and wider ([1.5,8,32] look [1.5,0.8,-8]
+// fov 72/70): both clusters stay in frame through the Ken Burns zoom
+// (hero tip x 4.6% at the start, 0.2% at the end, Dallol 84-87%), the lake
+// reads as a surface (near 54%, far 46%), the rim fills the top third, and
+// the near path sits at ~90%, so the dark foreground is ~10% instead of
+// ~50%. The push-in rate is 0.0005 (half the usual 0.001): at 0.001 the
+// dolly-in cropped the hero tip out of frame by the end of the shot.
+const twoFiresA = (f: number, f0: number) => dolly([1.5, 8, 32], [1.5, 0.8, -8], pushK(f, f0, 0.0005), { fov: 72 });
+const twoFiresB = (f: number, f0: number) => dolly([1.5, 8, 32], [1.5, 0.8, -8], pushK(f, f0, 0.0005), { fov: 70 }); // RICKSTYLE: Ken Burns zoom only
 // shot 7: lake wide at dawn. FIX ROUND 1: was [0,6,26] fov 60, so the
 // foreground was 35% dark speckled ground and the lake was a small disc.
 // Now [0,4.2,19] fov 54: the lake fills the frame edge to edge and the
@@ -200,8 +208,14 @@ const twoFiresB = (f: number, f0: number) => dolly([1.5, 3.5, 36], [1.5, 1.5, -4
 const lakeWideA = (f: number, f0: number) => dolly([0, 4.2, 19], [0, 0.2, -16], pushK(f, f0, 0.001), { fov: 54 });
 const lakeWideB = (f: number, f0: number) => dolly([0, 4.2, 19], [0, 0.2, -16], pushK(f, f0, 0.001), { fov: 52 }); // RICKSTYLE: Ken Burns zoom only
 // shot 8: lake close-up. Low camera near the surface, vapour + acid shimmer.
-const lakeCloseA = (f: number, f0: number) => dolly([0, 1.5, 2], [0, 0.3, -10], pushK(f, f0, 0.002), { fov: 50 });
-const lakeCloseB = (f: number, f0: number) => dolly([0, 1.5, 2], [0, 0.3, -10], pushK(f, f0, 0.002), { fov: 48 }); // RICKSTYLE: Ken Burns zoom only
+// BATCH2-FIX1: was [0,1.5,2] look [0,0.3,-10], so the near shore + boulders
+// sat below the frame (shore boulder S at y 107%) and the bottom half was
+// one wide empty sheet of water. Now the camera pulls back to [0,1.8,5]
+// look [0,0.1,-12]: the near shore + boulders enter the bottom of the frame
+// (lake near y 69%, boulder S y 70%, rim top y 18%), so the water has a
+// foreground edge instead of running off the bottom.
+const lakeCloseA = (f: number, f0: number) => dolly([0, 1.8, 5], [0, 0.1, -12], pushK(f, f0, 0.002), { fov: 50 });
+const lakeCloseB = (f: number, f0: number) => dolly([0, 1.8, 5], [0, 0.1, -12], pushK(f, f0, 0.002), { fov: 48 }); // RICKSTYLE: Ken Burns zoom only
 // shot 9: lake payoff, three-quarter from the southeast.
 const lakePayoffA = (f: number, f0: number) => dolly([14, 5, 18], [0, 0.5, -14], pushK(f, f0, 0.001), { fov: 58 });
 const lakePayoffB = (f: number, f0: number) => dolly([14, 5, 18], [0, 0.5, -14], pushK(f, f0, 0.001), { fov: 56 }); // RICKSTYLE: Ken Burns zoom only

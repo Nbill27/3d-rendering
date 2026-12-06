@@ -86,6 +86,7 @@ export class World {
   private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight; private fill: THREE.DirectionalLight;
   private fireLight: THREE.PointLight; private fireLight2: THREE.PointLight;
   private fireLight3: THREE.PointLight; private minerLight: THREE.PointLight;
+  private lakeLight: THREE.PointLight;
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
   private fog = new THREE.Fog("#141c3c", 30, 400);
   private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
@@ -98,6 +99,7 @@ export class World {
   private lakeGlints: THREE.Mesh[] = [];
   private flames: THREE.Group[] = [];
   private fireGlow: THREE.Mesh;
+  private dallolGlow: THREE.Mesh;
   private flames2: THREE.Group[] = [];
   private pathFlames: THREE.Group[] = [];
   private stars: THREE.Points;
@@ -105,7 +107,7 @@ export class World {
   private smokeBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
   private vapourDiscs: THREE.Mesh[] = [];
   private vapourBase: { x: number; y: number; z: number; ph: number }[] = [];
-  private motes: THREE.InstancedMesh;
+  private motes: THREE.Sprite[] = [];
   private motesBase: { x: number; y: number; z: number; ph: number }[] = [];
   private slabs: THREE.Group;
   private baskets: THREE.Group;
@@ -115,7 +117,6 @@ export class World {
   private rimMat: THREE.MeshLambertMaterial;
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
-  private q = new THREE.Quaternion(); private sc = new THREE.Vector3();
 
   constructor() {
     const R = this.root, M: Mats = {};
@@ -171,6 +172,19 @@ export class World {
     this.fireLight2 = new THREE.PointLight(new THREE.Color(0.35, 0.6, 2.2), 30, 22, 2);
     this.fireLight2.position.set(10, 1.8, 2);
     R.add(this.fireLight2);
+    // BATCH2-FIX1 (dark band S03/S04): ablation PROVED the dark horizontal
+    // band in S03/S04 is the crater bowl's far wall in shadow (removing the
+    // bowl lifted the band region from lum ~91 to ~128; removing the lake
+    // changed nothing). The wall faces away from the camera-relative moon,
+    // so no directional light ever hits it. This cool point light hangs over
+    // the lake (0, 6, -16), night only, and lifts the bowl wall + lake
+    // surface + shore just enough to read as dark rock/water instead of a
+    // black ribbon. Decay 2, distance 55: at the bowl wall (~16 m) it gives
+    // ~0.6, at the fire field (~22 m) only ~0.3, so the fire shots (S01,
+    // S05, S10, S11) barely move; the lake shots (S02, S03, S04, S06) gain.
+    this.lakeLight = new THREE.PointLight(new THREE.Color(0.5, 0.65, 1.0), 0, 55, 2);
+    this.lakeLight.position.set(0, 6, -16);
+    R.add(this.lakeLight);
     // FIX ROUND 1 (S11): a small blue fire light by the Paltuding path so
     // the carry shot has blue fire in the background, and a cool fill light
     // that follows the miner in S10/S11 so he never reads as a silhouette.
@@ -503,12 +517,17 @@ export class World {
       R.add(this.fireGlow);
     }
 
-    // ---- the second fire cluster ("Dallol", shot 6 ONLY): 3 small tongues
-    // at (12, 0, -10), across the lake from the main field. Hidden in every
-    // other shot (update toggles). ----
+    // ---- the second fire cluster ("Dallol", shot 6 ONLY): 3 tongues
+    // at (10, 0, 2), across the lake from the main field. BATCH2-FIX1:
+    // was 1.6-2.8 m tall, so in the S06 wide it read as a tiny smudge and
+    // QA said Dallol was not visualised at all. Now 2.2-3.4 m (tallest
+    // tongue 3.4 m, still shorter than the 5 m Ijen hero, so the size
+    // hierarchy stays honest) + a blue glow pool under the cluster, so the
+    // second fire group reads as a second place, not a spark. Hidden in
+    // every other shot (update toggles). ----
     {
       const field2 = new THREE.Group();
-      const spots2: [number, number, number][] = [[0, 0, 2.2], [0.9, 0.5, 1.6], [-0.8, -0.4, 2.8]];
+      const spots2: [number, number, number][] = [[0, 0, 3.4], [0.9, 0.5, 2.2], [-0.8, -0.4, 2.6]];
       spots2.forEach(([dx, dz, h], i) => {
         const fl = mkFlame(h, SEED + 200 + i);
         fl.position.set(10 + dx, 0, 2 + dz);
@@ -517,6 +536,19 @@ export class World {
       field2.visible = false;
       R.add(field2);
       this.field2 = field2;
+      const glowTexD = ctex("firePoolDallol", 256, 256, (cg) => {
+        const gr = cg.createRadialGradient(128, 128, 4, 128, 128, 128);
+        gr.addColorStop(0, "rgba(70,110,255,0.55)"); gr.addColorStop(0.5, "rgba(40,70,220,0.22)"); gr.addColorStop(1, "rgba(30,50,200,0)");
+        cg.fillStyle = gr; cg.fillRect(0, 0, 256, 256);
+      });
+      this.dallolGlow = new THREE.Mesh(new THREE.CircleGeometry(1, 32),
+        new THREE.MeshBasicMaterial({ map: glowTexD, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      this.dallolGlow.rotation.x = -Math.PI / 2;
+      this.dallolGlow.scale.set(4, 3, 1);
+      this.dallolGlow.position.set(10, 0.08, 2);
+      this.dallolGlow.layers.set(NOINK);
+      this.dallolGlow.visible = false;
+      R.add(this.dallolGlow);
     }
 
     // ---- sulfur slabs at the miner work spot (shot 10 only): yellow blocks
@@ -671,18 +703,29 @@ export class World {
     }
 
     // ---- sulfur motes: small soft yellow-white motes near the vents,
-    // visible in night shots 4 and 10. MeshBasicMaterial so they read bright
-    // from every camera angle, oscillation instead of drift. 60 boxes,
-    // 0.12 m, opacity 0.35, staying below face height. ----
-    const moteGeo = new THREE.BoxGeometry(0.12, 0.12, 0.12);
-    const moteM = new THREE.MeshBasicMaterial({ color: "#E8DCA8", transparent: true, opacity: 0.35, depthWrite: false });
+    // visible in night shots 4 and 10. BATCH2-FIX1 (white squares, PROVEN):
+    // the old motes were 60 InstancedMesh BOXES, 0.12 m, MeshBasic #E8DCA8
+    // opacity 0.35. In S04 the camera sits 2-4 m from them, so each box read
+    // as a ~40-90 px pale square with hard edges, scattered across the whole
+    // frame. Ablation PROVED it: hiding the motes removed every square from
+    // the local S04 f332 render (bit-identical to the GitHub shot-04). Now
+    // the motes are soft radial-gradient SPRITES (same proven pattern as the
+    // smoke puffs): no edges at all, 0.08 m, additive, dim and breathing,
+    // so they read as glowing sulfur dust, never as pixel squares. ----
+    const moteTex = ctex("moteSoftIjen", 64, 64, (cg) => {
+      const gr = cg.createRadialGradient(32, 32, 1, 32, 32, 32);
+      gr.addColorStop(0, "rgba(232,220,168,0.9)"); gr.addColorStop(0.5, "rgba(232,220,168,0.35)"); gr.addColorStop(1, "rgba(232,220,168,0)");
+      cg.fillStyle = gr; cg.fillRect(0, 0, 64, 64);
+    });
     const N_M = 60;
-    this.motes = new THREE.InstancedMesh(moteGeo, moteM, N_M);
     const mr = rng(SEED + 99);
     for (let i = 0; i < N_M; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      sp.scale.setScalar(0.08);
+      sp.frustumCulled = false; sp.layers.set(NOINK);
+      R.add(sp); this.motes.push(sp);
       this.motesBase.push({ x: -9 + mr() * 4, y: 0.2 + mr() * 1.1, z: 2.5 + mr() * 3, ph: mr() * 6.28 });
     }
-    this.motes.frustumCulled = false; this.motes.layers.set(NOINK); R.add(this.motes);
   }
 
   /** camera-relative moon/sun, frozen per shot: the shot's mean view direction turned by az toward screen right, lifted by el */
@@ -766,7 +809,9 @@ export class World {
     untone(K.water.trough, this.lakeInnerMat.color);
     for (const gl of this.lakeGlints) {
       const base = (gl.userData.base as number) ?? 0.15;
-      (gl.material as THREE.MeshBasicMaterial).opacity = night ? base * 0.4 : base;
+      // BATCH2-FIX1: was base * 0.4 at night, so the lake had almost no
+      // sparkle and read as flat black water in the night shots. Now 0.65.
+      (gl.material as THREE.MeshBasicMaterial).opacity = night ? base * 0.65 : base;
     }
     // Stars only at night.
     this.stars.visible = night;
@@ -777,6 +822,9 @@ export class World {
     this.field.visible = night;
     this.fireGlow.visible = night;
     this.fireLight.intensity = night ? 90 : 0;
+    // BATCH2-FIX1: the lake light lifts the bowl wall + lake surface at
+    // night (see the constructor comment for the ablation proof).
+    this.lakeLight.intensity = night ? 160 : 0;
     if (night) {
       for (const fl of this.flames) {
         const u = fl.userData as { h: number; ph: number; glow: THREE.Sprite; outer: THREE.Mesh; mid: THREE.Mesh; core: THREE.Mesh; lean: number; leanX: number };
@@ -790,8 +838,11 @@ export class World {
       }
     }
     // The Dallol cluster shows ONLY in shot 6 (its own light follows it).
+    // BATCH2-FIX1: fireLight2 was 30, too dim for the wide S06; now 55, and
+    // the blue glow pool under the cluster follows the same toggle.
     this.field2.visible = night && id === 6;
-    this.fireLight2.intensity = night && id === 6 ? 30 : 0;
+    this.dallolGlow.visible = night && id === 6;
+    this.fireLight2.intensity = night && id === 6 ? 55 : 0;
     if (this.field2.visible) {
       for (const fl of this.flames2) {
         const u = fl.userData as { h: number; ph: number; glow: THREE.Sprite; lean: number; leanX: number };
@@ -845,18 +896,17 @@ export class World {
       (mp.material as THREE.MeshBasicMaterial).opacity = 0.09 + 0.03 * Math.sin(t * 0.4 + base.ph);
     }
     // ---- sulfur motes near the vents (shots 4 and 10 only) ----
-    this.motes.visible = id === 4 || id === 10;
-    if (this.motes.visible) {
-      const fallH = 1.3;
-      for (let i = 0; i < this.motesBase.length; i++) {
-        const a = this.motesBase[i];
-        const y = fallH - ((t * 0.5 + a.ph) % fallH);
-        const x = a.x + Math.sin(t * 0.5 + a.ph) * 1.0;
-        this.q.identity();
-        this.m4.compose(this.v.set(x, Math.max(0.1, y), a.z), this.q, this.sc.set(1, 1, 1));
-        this.motes.setMatrixAt(i, this.m4);
-      }
-      this.motes.instanceMatrix.needsUpdate = true;
+    // BATCH2-FIX1: soft sprite motes now, same fall + sway as before,
+    // opacity breathing per mote; no hard-edged boxes anywhere.
+    const fallH = 1.3;
+    const motesOn = id === 4 || id === 10;
+    for (let i = 0; i < this.motesBase.length; i++) {
+      const sp = this.motes[i], a = this.motesBase[i];
+      sp.visible = motesOn;
+      const y = fallH - ((t * 0.5 + a.ph) % fallH);
+      const x = a.x + Math.sin(t * 0.5 + a.ph) * 1.0;
+      sp.position.set(x, Math.max(0.1, y), a.z);
+      (sp.material as THREE.SpriteMaterial).opacity = 0.18 + 0.07 * Math.sin(t * 1.3 + a.ph * 2.1);
     }
     // ---- shot-only props ----
     this.slabs.visible = id === 10;
