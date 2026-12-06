@@ -144,8 +144,15 @@ export const SHOTS: ShotDef[] = [
   { id: 21, a: 1890, b: 1969, light: "dusk", vo: "SEG11", beat: "The enduring pyramid, visitors in the clearing; the fallen standard still behind them: the pyramid outlives the kingdom; VO: dan justru itu yang membuatnya abadi",
     chars: "CHAR_WARGA_1 + CHAR_IBU", moves: ["camera glide in", "visitors look up", "birds"], text: "ABADI" },
   // ---- SCENE 12 the loop (SEG12: 65.98-71.10 s, f1969-2190) ----
-  { id: 22, a: 1969, b: 2190, light: "mist", vo: "SEG12", beat: "End card: the SAME framing as shot 1, the pyramid in mist; VO: Menurutmu, ini protes dalam bentuk batu, atau candi yang gagal megah? Tulis di komentar",
-    chars: "none", moves: ["camera slow push-in", "logo fades in", "mist drifts", "birds"], text: "PROTES ATAU GAGAL MEGAH? / TULIS DI KOMENTAR / INFOIN AJA" },
+  // FIX v3 (wowo 2026-12-06 19:58, "iyaaa gtu"): the loop-back is GONE. The
+  // last ~7 s is the framed showcase of 3 REAL photos (CandiSukuh.tsx
+  // EndFrame, mockup photos-real/MOCKUP_endframe_3foto.jpg): near-black
+  // card, title + subtitle, pyramid 2007 big on top, relief + kala head
+  // small below, each in a white frame; photos pop in one by one, then the
+  // closing question. S1 keeps the pyramid-wide framing; S22 no longer
+  // reuses it, so the S1/S22 loop-back note below is history.
+  { id: 22, a: 1969, b: 2190, light: "mist", vo: "SEG12", beat: "End frame: 3 REAL photos in white frames on a near-black card (pyramid 2007, relief, kala head) pop in one by one, then the closing question; VO: Menurutmu, ini protes dalam bentuk batu, atau candi yang gagal megah? Tulis di komentar",
+    chars: "none", moves: ["title fades in", "pyramid photo pops in", "relief photo pops in", "kala photo pops in", "question fades in"] },
 ];
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 
@@ -178,9 +185,11 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
   ({ pos: [look[0] + (pos[0] - look[0]) * k, look[1] + (pos[1] - look[1]) * k, look[2] + (pos[2] - look[2]) * k], look, ...rest });
 
 // ---- shared framings (f, f0) -> Shot; f0 is the key's start frame ----
-// shots 1, 22: the pyramid wide from the clearing, looking north. The pyramid
-// (0, 0, -4, ~8.4 m tall, 18 m wide) sits at the look point. Shots 1 and 22
-// reuse this framing EXACTLY (the loop: the story returns to its first image).
+// shot 1: the pyramid wide from the clearing, looking north. The pyramid
+// (0, 0, -4, ~8.4 m tall, 18 m wide) sits at the look point. Shot 18 reuses
+// this framing (the payoff snap). FIX v3 (wowo 2026-12-06 19:58): shot 22
+// NO LONGER uses this framing; the S1/S22 loop-back is replaced by the
+// real-photo end frame (CandiSukuh.tsx EndFrame).
 // FIX fix-round-1 (batch 1 stills scored 7.0): at z 15-16 the 18 m base sits
 // far outside the portrait frame, so the pyramid read as a flat grey WALL,
 // not a pyramid. Pulled back to z 24-26, fov 62-64, look y 5.2: terrace 2
@@ -203,7 +212,8 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 // look y 4.8): the side faces + step depth read, so the pyramid reads as a
 // 3D stepped pyramid, not a wall. Verified by proj_candisukuh.py (T1 corners
 // x ~10-76%, T2 ~23-67%, T3 ~32-61%, platform front y ~43%, Lawu peak in
-// frame at x ~78%, y ~29%). S1/S22/S18 share this framing exactly (loop).
+// frame at x ~78%, y ~29%). S1/S18 share this framing exactly. (FIX v3:
+// S22 no longer shares it; the loop-back is replaced by the photo end frame.)
 const pyramidWideA = (f: number, f0: number) => dolly([12, 4.5, 40], [0, 4.8, -4], pushK(f, f0, 0.001), { fov: 64 });
 const pyramidWideB = (f: number, f0: number) => dolly([11.5, 4.4, 38], [0, 4.8, -4], pushK(f, f0, 0.001), { fov: 62 });
 // shot 2: the pyramid form. A push into the truncated trapezoid shape.
