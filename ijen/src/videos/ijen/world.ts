@@ -16,7 +16,7 @@
 // south z 8..42, miner work spot (-6, 0, 6.5), rim end-card spot z 34.
 import * as THREE from "three";
 import { Batch, V, lam } from "./build";
-import { ctex, cloudHD, rng, rockVolcanic, craterWallTex, lakeAcidTex, sulfurTex, pathDirtTex, flameGradTex } from "./paint";
+import { ctex, cloudHD, rng, rockVolcanic, craterWallTex, lakeAcidTex, sulfurTex, pathDirtTex, ridgePanorama, flameTongue, groundPainted } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
@@ -32,48 +32,78 @@ const quadUp = (x0: number, x1: number, z0: number, z1: number, u: number, v: nu
 };
 
 /** one blue flame tongue as its own group (base at local 0,0,0, height h):
- *  FIX ROUND 1 (wowo: kaku, washout): the old 3 stacked additive cones all
- *  read as one perfect white pillar (core 0.45h at opacity 0.9 + a huge glow
- *  sprite = a spotlight, not fire). Now the gradient is blue-first: a deep
- *  blue outer tongue, an electric-blue mid tongue, and only a SMALL pale
- *  core low at the base (0.28h, opacity 0.55), so the tip stays blue and
- *  the white never floods the tongue. Each tongue also leans a different
- *  way (per-flame lean, stored in userData and swayed in update), so no
- *  two tongues are identical cones. Cone radius is kept narrow so the
- *  tongues read as separate licks of gas, not one solid wall. */
+ *  PAINTED ILLUSTRATION REBUILD (2026-12-06, wowo: still too rough, not like
+ *  Ricks Clips): the old 3 stacked additive CONES read as perfect triangles
+ *  with hard straight edges, the single biggest "kasar" tell in S01/S03/S05.
+ *  Now each tongue is a PAINTED flame (flameTongue canvas: wavy teardrop,
+ *  layered blue gradients, pale core, thin licks) on an additive sprite, so
+ *  the fire reads as painted gas flame, never as a triangle. Two sprites per
+ *  tongue (outer tongue + smaller brighter core), one of 3 painted variants,
+ *  each with its own lean (stored in userData, swayed in update). Sprites
+ *  always face the camera, which is the illustrated look; additive blending
+ *  makes overlap order irrelevant. */
 const mkFlame = (h: number, seed: number) => {
   const g = new THREE.Group();
   const r = rng(seed);
-  const gradTex = flameGradTex();
-  const mkCone = (rr: number, hh: number, col: THREE.Color, op: number) => {
-    const m = new THREE.Mesh(new THREE.ConeGeometry(rr, hh, 10),
-      new THREE.MeshBasicMaterial({ map: gradTex, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
-    m.position.y = hh / 2;
-    m.layers.set(NOINK);
-    return m;
-  };
-  const outer = mkCone(0.38 * (h / 5) + 0.10, h, new THREE.Color(0.06, 0.18, 1.1), 0.38);
-  const mid = mkCone(0.22 * (h / 5) + 0.06, h * 0.62, new THREE.Color(0.12, 0.42, 2.0), 0.5);
-  const core = mkCone(0.09 * (h / 5) + 0.03, h * 0.28, new THREE.Color(0.5, 0.85, 2.4), 0.55);
-  g.add(outer, mid, core);
+  // RIDGEREBUILD2: 4 painted lean variants (was 3), and each tongue gets its
+  // own width (0.20-0.30h, stored in userData so flickerFlames keeps it), so
+  // S03/S05 stop reading as a row of identical columns.
+  const variant = Math.floor(r() * 4);
+  const tex = flameTongue("flameTongueV" + variant, variant);
+  const wdt = 0.20 + r() * 0.10;
+  // Narrower + dimmer than the first proof: the old outer (0.30h wide, colour
+  // up to 1.9) bloomed into straight vertical pillars and the tongues merged
+  // into one blue wall. Now ~0.24h wide, blue capped at 1.3 so only the core
+  // blooms, opacity 0.85.
+  const outer = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color(0.35, 0.6, 1.3), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  outer.scale.set(h * wdt, h * 1.12, 1);
+  outer.position.y = h * 0.56;
+  outer.layers.set(NOINK);
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color(0.7, 1.0, 2.0), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  core.scale.set(h * 0.15, h * 0.55, 1);
+  core.position.y = h * 0.275;
+  core.layers.set(NOINK);
+  g.add(outer, core);
   // glow sprite: a radial-gradient canvas texture, additive, at the base.
   // FIX ROUND 1: was h*1.6 at opacity ~0.75-1.0 = the washout halo that
-  // turned the whole field white. Now h*1.05, opacity ~0.35-0.5.
+  // turned the whole field white. Now h*0.8 (the first painted proof still
+  // washed out at h*1.05: the wide glow of 11 tongues merged into pillars).
   const glowTex = ctex("flameGlow" + seed, 128, 128, (cg) => {
     const gr = cg.createRadialGradient(64, 64, 4, 64, 64, 64);
     gr.addColorStop(0, "rgba(90,140,255,0.85)"); gr.addColorStop(0.5, "rgba(50,90,255,0.3)"); gr.addColorStop(1, "rgba(30,60,255,0)");
     cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
   });
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(0.9, 1.1, 2.0), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-  glow.scale.setScalar(h * 1.05);
+  glow.scale.setScalar(h * 0.55);
   glow.position.y = h * 0.15;
   glow.layers.set(NOINK);
   g.add(glow);
   // per-flame lean: each tongue bends a different way, never straight up.
-  const lean = (r() - 0.5) * 0.36, leanX = (r() - 0.5) * 0.2;
-  g.rotation.z = lean; g.rotation.x = leanX;
-  g.userData = { h, ph: r() * 6.28, glow, outer, mid, core, lean, leanX };
+  // Applied as sprite material rotation in update() (sprites always face the
+  // camera, so group rotation would not lean the painted tongue on screen).
+  // RIDGEREBUILD2: lean range widened 0.30 -> 0.55 so the S-curve reads at
+  // full frame height in S03/S05.
+  const lean = (r() - 0.5) * 0.55;
+  g.userData = { h, w: wdt, ph: r() * 6.28, glow, outer, core, lean };
   return g;
+};
+
+/** Flicker for one flame cluster: each painted tongue breathes in height
+ *  (seeded noise), sways around its lean, and its glow pulses. The sprite
+ *  base stays on the ground (position.y follows the breathing scale). */
+const flickerFlames = (list: THREE.Group[], t: number) => {
+  for (const fl of list) {
+    const u = fl.userData as { h: number; w: number; ph: number; glow: THREE.Sprite; outer: THREE.Sprite; core: THREE.Sprite; lean: number };
+    const breathe = 1 + 0.14 * Math.sin(t * 7 + u.ph) + 0.07 * Math.sin(t * 13 + u.ph * 2.3);
+    const sway = 0.08 * Math.sin(t * 3.2 + u.ph);
+    u.outer.scale.set(u.h * u.w, u.h * 1.12 * breathe, 1);
+    u.outer.position.y = (u.h * 1.12 * breathe) / 2;
+    (u.outer.material as THREE.SpriteMaterial).rotation = u.lean + sway;
+    u.core.scale.set(u.h * 0.15, u.h * 0.55 * breathe, 1);
+    u.core.position.y = (u.h * 0.55 * breathe) / 2;
+    (u.core.material as THREE.SpriteMaterial).rotation = u.lean * 0.7 + sway;
+    (u.glow.material as THREE.SpriteMaterial).opacity = 0.35 + 0.15 * Math.sin(t * 9 + u.ph);
+  }
 };
 
 type Mats = Record<string, THREE.Material>;
@@ -114,7 +144,9 @@ export class World {
   private field: THREE.Group;
   private field2: THREE.Group;
   private pathFire: THREE.Group;
-  private rimMat: THREE.MeshLambertMaterial;
+  private ridgeNear: THREE.Mesh;
+  private ridgeFar: THREE.Mesh;
+  private ridgeMaps: Record<Phase, { near: THREE.Texture; far: THREE.Texture }>;
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
@@ -237,8 +269,12 @@ export class World {
     // (cracks, tone drift, sulfur stains, speckles). The old separate
     // crater-floor disc (r45, y 0.01) is REMOVED: its edge was a candidate
     // for the black horizontal line across S01/S05/S10 in fix1.
-    const rockTex = rockVolcanic("rockRicks");
-    rockTex.wrapS = rockTex.wrapT = THREE.RepeatWrapping; rockTex.repeat.set(60, 60);
+    // PAINTED ILLUSTRATION REBUILD: the old ground was one 512 noise texture
+    // repeated 60x60 = flat dark speckle. Now a painted crater floor
+    // (groundPainted: big tone patches, long cracks, painted pebbles, sulfur
+    // flecks) repeated 10x10, so features sit at metre scale.
+    const rockTex = groundPainted("groundRicks");
+    rockTex.wrapS = rockTex.wrapT = THREE.RepeatWrapping; rockTex.repeat.set(10, 10);
     M.rock = lam("rockRicks", () => ({ map: rockTex, color: "#9A9088" }));
     b.add(quadUp(-350, 350, -350, 350, 1, 1), M.rock);
     // the Paltuding path: a dirt strip from the fire field (z 8) to the south
@@ -247,14 +283,16 @@ export class World {
     pathTex.wrapS = pathTex.wrapT = THREE.RepeatWrapping; pathTex.repeat.set(1, 6);
     const pathM = new THREE.MeshLambertMaterial({ map: pathTex });
     // FIX ROUND 1 (wowo: kaku): the old single perfect quad read as a brown
-    // carpet in S07. Now 9 segments, each with its own centre offset
-    // (+-0.3 m) and half-width (0.85-1.25 m), so the path wanders and its
-    // edges are wavy like a worn footpath.
+    // carpet in S07. Now 9 segments, each with its own centre offset and
+    // half-width, so the path wanders and its edges are wavy like a worn
+    // footpath. PAINTED REBUILD: the wander was still too small (+-0.3 m) so
+    // the path read as a straight carpet in S07; now +-0.7 m centre offset
+    // and 0.8-1.6 m half-width.
     {
       const pr = rng(SEED + 71);
       for (let s = 0; s < 9; s++) {
         const z0 = 8 + s * (34 / 9), z1 = 8 + (s + 1) * (34 / 9);
-        const cx = (pr() - 0.5) * 0.6, hw = 0.85 + pr() * 0.4;
+        const cx = (pr() - 0.5) * 1.4, hw = 0.8 + pr() * 0.8;
         b.add(quadUp(cx - hw, cx + hw, z0, z1, 1, 1, 0.02), pathM);
       }
     }
@@ -344,15 +382,16 @@ export class World {
     bowl.layers.set(NOINK);
     R.add(bowl);
     // shore boulders: 14 irregular rocks around the water edge, each a
-    // different size, squash and tilt, half-buried.
+    // different size, squash and tilt, half-buried. PAINTED REBUILD: the old
+    // flat dark colours read as black blobs in S07/S09 (no texture, no light
+    // catch). Now the volcanic rock texture, like the scattered boulders.
     {
       const br = rng(SEED + 84);
-      const boulderCols = ["#3A3238", "#4A3A34", "#2E2833", "#453C30"];
+      const shoreBoulderMat = new THREE.MeshLambertMaterial({ map: rockVolcanic("shoreBoulderRicks"), color: "#D8D0C8" });
       for (let i = 0; i < 14; i++) {
         const a = (i / 14) * Math.PI * 2 + br() * 0.3, rad = 15.2 + br() * 1.8;
         const s = 0.5 + br() * 0.7;
-        const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0),
-          new THREE.MeshLambertMaterial({ color: boulderCols[i % 4] }));
+        const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), shoreBoulderMat);
         boulder.position.set(Math.cos(a) * rad, s * 0.25, -16 + Math.sin(a) * rad);
         boulder.scale.set(1 + br() * 0.6, 0.55 + br() * 0.35, 1 + br() * 0.5);
         boulder.rotation.set(br() * 0.6, br() * 6.28, br() * 0.6);
@@ -373,57 +412,56 @@ export class World {
       this.lakeGlints.push(gl); R.add(gl);
     }
 
-    // ---- THE CRATER RIM: a ring of dark rock mounds, radius 42-55 m.
-    // FIX ROUND 1 (wowo: kaku): the old rim was 26 identical CONES with a
-    // MeshBasicMaterial and NO NOINK layer, so the ink pass drew black
-    // triangle outlines across the flames and the lake in every wide shot,
-    // and the cones read as flat pyramids. Now the mounds are ROUNDED
-    // (hemispheres, squashed in z, each a different width/height/tilt),
-    // lit Lambert rock (moon/fire catch a gradient, not a flat fill),
-    // explicitly on the NOINK layer (no ink triangle edges ever), and
-    // overlapped into a continuous ragged ridge: 34 outer mounds + a
-    // second inner row of 12 lower mounds for depth. The south saddle
-    // (z +42, the path exit) stays low (4-6 m) so the path reads as
-    // leaving the crater. update() tints the shared material per phase. ----
-    // RICKSTYLE: rim rock carries the stratified wall texture, not one
-    // flat colour, so the ridge reads as layered rock in the wides.
-    this.rimMat = new THREE.MeshLambertMaterial({ map: craterWallTex("rimRicks"), color: "#C8BCAC" });
-    {
-      const rr = rng(SEED + 21);
-      const moundGeo = new THREE.SphereGeometry(1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
-      const mkMound = (a: number, rad: number, h: number, w: number) => {
-        const mound = new THREE.Mesh(moundGeo, this.rimMat);
-        mound.scale.set(w / 2, h, w * (0.32 + rr() * 0.18));
-        mound.position.set(Math.cos(a) * rad, -0.5, Math.sin(a) * rad);
-        mound.rotation.y = rr() * 6.28;
-        mound.layers.set(NOINK);
-        R.add(mound);
-      };
-      for (let i = 0; i < 34; i++) {
-        const a = (i / 34) * Math.PI * 2 + rr() * 0.12;
-        const rad = 44 + rr() * 10;
-        const south = Math.abs(a - Math.PI / 2) < 0.45;
-        const h = south ? 4 + rr() * 2 : 7 + rr() * 10;
-        const w = 13 + rr() * 12;
-        mkMound(a, rad, h, w);
-      }
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2 + 0.25 + rr() * 0.2;
-        mkMound(a, 38 + rr() * 4, 4 + rr() * 4, 10 + rr() * 8);
-      }
-      // far ridge: a second, larger, hazier ring (r 85-110) for depth,
-      // the Ricks background layer. Same mound shape, dimmer material.
-      const farMat = new THREE.MeshLambertMaterial({ map: craterWallTex("farRicks"), color: "#5A5A72" });
-      for (let i = 0; i < 18; i++) {
-        const a = (i / 18) * Math.PI * 2 + rr() * 0.2;
-        const mound = new THREE.Mesh(moundGeo, farMat);
-        mound.scale.set((20 + rr() * 18) / 2, 14 + rr() * 18, (20 + rr() * 18) * (0.32 + rr() * 0.18));
-        mound.position.set(Math.cos(a) * (88 + rr() * 20), -0.5, Math.sin(a) * (88 + rr() * 20));
-        mound.rotation.y = rr() * 6.28;
-        mound.layers.set(NOINK);
-        R.add(mound);
-      }
-    }
+    // ---- PAINTED RIDGE PANORAMAS (illustration rebuild 2026-12-06): the old
+    // rim was 34+12+18 hemisphere mounds = perfect black domes, the single
+    // biggest "kasar" complaint from wowo. Now two seamless painted panorama
+    // cylinders (ridgePanorama canvas art: jagged crests, strata, cracks,
+    // haze, low south saddle at the path exit): a near ridge (r 62, crest
+    // 8-22 m, detailed) and a far ridge (r 150, crest 25-45 m, hazier and
+    // softer). MeshBasicMaterial, so the painting IS the shading (no Lambert
+    // light to flatten it); NOINK, so the ink pass never draws outlines on
+    // them (same as the old mounds); fog OFF (RIDGEREBUILD2: dawn scene fog
+    // is pale beige and was washing the painted ridges beige; haze is baked
+    // into the painting instead). The
+    // cylinders are tall enough (tops y 80 / 150) that their top edge sits
+    // above the highest frame top in every shot (~26 deg), so no hard edge
+    // ever shows against the sky sphere. Textures swap per phase in update().
+    // RIDGEREBUILD2: crestAmp raised (near 9 -> 13, far 14 -> 19) so the
+    // jagged crest has real vertical range on screen; the old 9 m at r 62
+    // subtended too little angle to read as mountain relief.
+    this.ridgeMaps = {
+      night: {
+        near: ridgePanorama("ridgeNearNight", "night", 80, -20, 12, 13),
+        far: ridgePanorama("ridgeFarNight", "night", 150, -30, 30, 19),
+      },
+      dawn: {
+        near: ridgePanorama("ridgeNearDawn", "dawn", 80, -20, 12, 13),
+        far: ridgePanorama("ridgeFarDawn", "dawn", 150, -30, 30, 19),
+      },
+    };
+    // transparent + depthWrite false: the panorama canvas is transparent
+    // above the ridges, so the real sky sphere (gradient + clouds + stars)
+    // shows through and the far ridge shows above the near ridge. Without
+    // depthWrite false the transparent top would occlude the clouds behind it.
+    // RIDGEREBUILD2: fog FALSE on both panoramas. The scene fog at dawn is
+    // pale warm beige (#c8b8a8, near 35 far 450): at r 150 the far ridge was
+    // 28% fogged toward beige, on top of the painted haze, which is a real
+    // part of why the dawn ridges rendered as flat beige bands instead of
+    // the dark purple painted in the canvas. Aerial perspective is already
+    // baked into the painting (far layer blur + lighter colours); the
+    // material must show the painting exactly.
+    this.ridgeNear = new THREE.Mesh(
+      new THREE.CylinderGeometry(62, 62, 100, 96, 1, true),
+      new THREE.MeshBasicMaterial({ map: this.ridgeMaps.night.near, side: THREE.BackSide, transparent: true, depthWrite: false, fog: false }));
+    this.ridgeNear.position.y = 30;
+    this.ridgeNear.layers.set(NOINK);
+    R.add(this.ridgeNear);
+    this.ridgeFar = new THREE.Mesh(
+      new THREE.CylinderGeometry(150, 150, 180, 96, 1, true),
+      new THREE.MeshBasicMaterial({ map: this.ridgeMaps.night.far, side: THREE.BackSide, transparent: true, depthWrite: false, fog: false }));
+    this.ridgeFar.position.y = 60;
+    this.ridgeFar.layers.set(NOINK);
+    R.add(this.ridgeFar);
 
     // ---- THE BLUE FIRE FIELD: 7 tongues around (-7, 0, 4).
     // FIX ROUND 1 (wowo: kaku): the old spots were 7 near-identical cones
@@ -646,7 +684,7 @@ export class World {
         spots.push([bx, 0.35 + br2() * 0.9, bz]);
       }
       spots.push([-6, 0.55, 21.5], [5, 0.6, 20.5], [-12, 0.5, 22.5]);
-      const boulderMat = new THREE.MeshLambertMaterial({ map: rockVolcanic("boulderRicks"), color: "#A8A098" });
+      const boulderMat = new THREE.MeshLambertMaterial({ map: rockVolcanic("boulderRicks"), color: "#D8D0C8" });
       for (let i = 0; i < spots.length; i++) {
         const [bx, by, bz] = spots[i];
         const s = 0.5 + br2() * 0.9;
@@ -799,9 +837,12 @@ export class World {
       mat.color.setScalar(night ? 0.55 : 0.95);
       mat.opacity = base.op;
     }
-    // Rim tint per phase (lit rock now, not a flat silhouette): dark
-    // blue-grey at night, warm brown-grey at dawn.
-    this.rimMat.color.set(night ? "#2E2838" : "#4A3A34");
+    // Painted ridges swap palette per phase (night/dawn painted panoramas,
+    // same geometry). Swapping .map between two existing textures needs no
+    // program recompile.
+    const rm = this.ridgeMaps[phase];
+    (this.ridgeNear.material as THREE.MeshBasicMaterial).map = rm.near;
+    (this.ridgeFar.material as THREE.MeshBasicMaterial).map = rm.far;
     // Lake colour per phase (unlit target via LOOK water mid): dark at night,
     // turquoise at dawn. The deep centre stays a darker shade of the same
     // water. Glints read only at dawn, each at its own base opacity.
@@ -825,45 +866,19 @@ export class World {
     // BATCH2-FIX1: the lake light lifts the bowl wall + lake surface at
     // night (see the constructor comment for the ablation proof).
     this.lakeLight.intensity = night ? 160 : 0;
-    if (night) {
-      for (const fl of this.flames) {
-        const u = fl.userData as { h: number; ph: number; glow: THREE.Sprite; outer: THREE.Mesh; mid: THREE.Mesh; core: THREE.Mesh; lean: number; leanX: number };
-        const breathe = 1 + 0.14 * Math.sin(t * 7 + u.ph) + 0.07 * Math.sin(t * 13 + u.ph * 2.3);
-        fl.scale.set(1, breathe, 1);
-        // FIX ROUND 1: tongues now bend and sway, never stand straight:
-        // lean + a slow sway around it, different phase per tongue.
-        fl.rotation.z = u.lean + 0.10 * Math.sin(t * 3.2 + u.ph);
-        fl.rotation.x = u.leanX + 0.05 * Math.sin(t * 2.6 + u.ph * 1.7);
-        (u.glow.material as THREE.SpriteMaterial).opacity = 0.35 + 0.15 * Math.sin(t * 9 + u.ph);
-      }
-    }
+    // Painted tongues breathe and sway (flickerFlames, module helper).
+    if (night) flickerFlames(this.flames, t);
     // The Dallol cluster shows ONLY in shot 6 (its own light follows it).
     // BATCH2-FIX1: fireLight2 was 30, too dim for the wide S06; now 55, and
     // the blue glow pool under the cluster follows the same toggle.
     this.field2.visible = night && id === 6;
     this.dallolGlow.visible = night && id === 6;
     this.fireLight2.intensity = night && id === 6 ? 55 : 0;
-    if (this.field2.visible) {
-      for (const fl of this.flames2) {
-        const u = fl.userData as { h: number; ph: number; glow: THREE.Sprite; lean: number; leanX: number };
-        const breathe = 1 + 0.14 * Math.sin(t * 7 + u.ph) + 0.07 * Math.sin(t * 13 + u.ph * 2.3);
-        fl.scale.set(1, breathe, 1);
-        fl.rotation.z = u.lean + 0.10 * Math.sin(t * 3.2 + u.ph);
-        (u.glow.material as THREE.SpriteMaterial).opacity = 0.35 + 0.15 * Math.sin(t * 9 + u.ph);
-      }
-    }
+    if (this.field2.visible) flickerFlames(this.flames2, t);
     // The path fire shows ONLY in shot 11, with its own blue light.
     this.pathFire.visible = night && id === 11;
     this.fireLight3.intensity = night && id === 11 ? 25 : 0;
-    if (this.pathFire.visible) {
-      for (const fl of this.pathFlames) {
-        const u = fl.userData as { h: number; ph: number; glow: THREE.Sprite; lean: number; leanX: number };
-        const breathe = 1 + 0.14 * Math.sin(t * 7 + u.ph) + 0.07 * Math.sin(t * 13 + u.ph * 2.3);
-        fl.scale.set(1, breathe, 1);
-        fl.rotation.z = u.lean + 0.10 * Math.sin(t * 3.2 + u.ph);
-        (u.glow.material as THREE.SpriteMaterial).opacity = 0.35 + 0.15 * Math.sin(t * 9 + u.ph);
-      }
-    }
+    if (this.pathFire.visible) flickerFlames(this.pathFlames, t);
     // Miner fill light: follows the miner in S10/S11 so he is lit, never
     // a silhouette; off everywhere else.
     if (id === 11) {
