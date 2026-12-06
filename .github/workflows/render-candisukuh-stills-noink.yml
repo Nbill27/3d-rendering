@@ -1,0 +1,99 @@
+# Render CandiSukuhShort NO-INK diagnostic stills: wireframe-rectangles cause split
+# (2 frames) - S12 f1164 with the ink pass disabled, and with ALL post off.
+#
+# CONTEXT: the debug render (run 47619536415) proved the rectangles ARE in the
+# normal buffer (debug2: south-face-coloured pixels at bar1 x 40-86% y 29-31%
+# and bar2 x 71-100% y 31-32%) and in the ink mask (debug1: black outlines).
+# But an exact ray-cast probe (proj camera validated on lingga cap + pyramid
+# top edge; 129 layer-0 AABBs incl. pyramid, stairs, moss faces, gate, lingga,
+# Lawu, all trees/bushes/birds with exact seeded RNG) finds NO mesh at the bar
+# rays: every ray MISSES. Birds, clouds, mist, dust, sky, sun, characters are
+# all ruled out by projection AND by layer (all NOINK). So either the bars are
+# geometry the probe missed (they would then also be in the MAIN render), or
+# they are created by the ink pass / post chain alone (they would vanish here).
+#
+# WHAT THE TWO STILLS ANSWER:
+# - noink (post.ink=false, lens/bloom/tone/grade still on): olive rectangles
+#   still there (no black outlines) = GEOMETRY in the main render; the probe
+#   missed a mesh, find it. Clean sky = the bars are made by the ink pass.
+# - raw (all post off): rectangles there = geometry, full stop. Gone here but
+#   present in noink = lens/bloom/tone/grade creates them, not ink, not geometry.
+#
+# Trigger: pushing this file to branch remotion-candisukuh. Each job renders ONE
+# still with `npx remotion still` and the post input prop, and uploads it as an
+# artifact. No assemble job. Repo is public, so Actions minutes are free.
+# Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before
+# rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# Code change: NONE. The `post` input prop already exists in CandiSukuh.tsx
+# (toggles(): ink/lens/pre/bloom/grade/grain, all default true).
+# tsc exit 0, eslint exit 0, proj_candisukuh.py PASS (no code touched).
+name: Render Candi Sukuh No-Ink Diagnostic Stills (2 frames)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-stills-noink.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: ${{ matrix.batch }} shot 12 (frame 1164)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # No ink pass at all (lens/bloom/tone/grade still on). S12 f1164.
+          - frame: 1164
+            shot: "12"
+            batch: "noink"
+            props: '{"post":{"ink":false}}'
+          # No post-processing at all: raw main render. S12 f1164.
+          - frame: 1164
+            shot: "12"
+            batch: "raw"
+            props: '{"post":{"ink":false,"lens":false,"bloom":false,"grade":false}}'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render diagnostic still
+        working-directory: candisukuh
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts CandiSukuhShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --props '${{ matrix.props }}' --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-still-${{ matrix.batch }}-shot-${{ matrix.shot }}
+          path: candisukuh/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
