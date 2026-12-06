@@ -281,11 +281,17 @@ const floorReliefB = (f: number, f0: number) => dolly([0, 3.0, 8.0], [0, 0, 6.5]
 // towering. FIX fix-round-3 (batch 2 QA 6.5): the old low camera (z 12,
 // look y 5.0) made the column only 15% of frame height and the kala face
 // dominated. New camera sits close (z 5, y 5, just south of the gate,
-// above the lintel) and looks up at the column itself (look y 9.5):
-// the column now spans ~28% of frame height, centred, kala out of frame
-// (verified by proj_candisukuh.py rule bj).
-const linggaLowA = (f: number, f0: number) => dolly([0, 5.0, 5.0], [0, 9.5, -1], pushK(f, f0, 0.001), { fov: 48 });
-const linggaLowB = (f: number, f0: number) => dolly([0, 4.9, 4.8], [0, 9.5, -1], pushK(f, f0, 0.001), { fov: 46 });
+// above the lintel) and looks up at the column itself (look y 9.5).
+// FIX fix-round-4 (fix3 QA 7.0): fix round 3 measured ~28% in the harness
+// but the real still showed the column only ~16-20% tall, because the
+// platform front edge hides the column base from the low y-5 camera, so
+// only cap-to-edge reads. Raised camera to y 6.0-6.1 (above the stairs,
+// between gate and pyramid) + narrower fov 44/42: the platform edge drops
+// to y ~60% so the visible column (cap ~30% to edge ~60%) spans ~30% of
+// frame height, centred, kala out of frame (verified by
+// proj_candisukuh.py rule bj).
+const linggaLowA = (f: number, f0: number) => dolly([0, 6.1, 4.7], [0, 9.5, -1], pushK(f, f0, 0.001), { fov: 44 });
+const linggaLowB = (f: number, f0: number) => dolly([0, 6.0, 4.5], [0, 9.5, -1], pushK(f, f0, 0.001), { fov: 42 });
 // shot 13: the museum. The lingga on its plinth at (0, 0, 8) + the brass
 // plaque + the rope barrier; the back wall at z 6 hides the pyramid from
 // this camera (the camera is INSIDE the room, rule ba). Camera pulled back

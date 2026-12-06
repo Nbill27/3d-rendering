@@ -238,13 +238,22 @@ export class World {
         const ps = 0.25 + mr() * 0.25;
         tb.add(boxGeo(V(px - ps / 2, py - ps / 2, fz), V(px + ps / 2, py + ps / 2, fz + 0.06 + mr() * 0.09), 0), stairM);
       }
-      // moss on the exposed tread south of the next terrace face
+      // moss on the exposed tread south of the next terrace face.
+      // FIX fix-round-4: tz used to run past the tread's south edge
+      // (faceZ[i]), so the slabs FLOATED in the air in front of the
+      // terrace face; from the low S12/S16/S17/S19/S20/S21 cameras the
+      // two T3 slabs (tz 1.33, y 7.81) projected as wide olive bars
+      // across the sky (11 moss triangles, proven by a re-probe with
+      // the exact branch camera + pixel measurement of the fix3 still).
+      // Clamp tz and depth so every patch stays on its tread (same
+      // mr() call order, so the rest of the layout is unchanged).
       if (i < 3) {
-        const tz = faceZ[i + 1] + 0.3 + mr() * 1.2;
+        const tz = Math.min(faceZ[i + 1] + 0.3 + mr() * 1.2, faceZ[i] - 0.45);
         for (let k = 0; k < 5; k++) {
           const mx = -faceW[i] / 2 + 1 + mr() * (faceW[i] - 2);
           const mw = 0.5 + mr() * 0.8;
-          tb.add(boxGeo(V(mx - mw / 2, y1 + 0.01, tz), V(mx + mw / 2, y1 + 0.05, tz + 0.4 + mr() * 0.5), 0), mossM);
+          const d = Math.min(0.4 + mr() * 0.5, faceZ[i] - tz - 0.02);
+          tb.add(boxGeo(V(mx - mw / 2, y1 + 0.01, tz), V(mx + mw / 2, y1 + 0.05, tz + d), 0), mossM);
         }
       }
     }
