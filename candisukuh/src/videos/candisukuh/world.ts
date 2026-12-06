@@ -1013,7 +1013,7 @@ export class World {
     // flat pointing north, disc face-up, group y 0.06 (the pole radius).
     const std = this.royalStandard;
     if (id === 5) { std.visible = true; std.position.set(1.8, 0, 9.3); std.rotation.set(0, 0, -0.17); }
-    else if (id === 14) { std.visible = true; std.position.set(1.1, 0, 8.5); std.rotation.set(0, 0, -0.17); }
+    else if (id === 14) { std.visible = true; std.position.set(1.1, 0, 7.0); std.rotation.set(0, 0, -0.08); } // FIX v2 fix1: was (1.1, 0, 8.5) lean -0.17, sun disc cut at top-right corner at fov 50; moved 1.5 m further from camera + lean halved so the disc + finial sit fully in frame across the whole shot (probe: worst point disc right tip 97.3% at f1375); banner stays clear of the kala face (banner L ~66% vs face right edge ~61%)
     else if (id === 15) { std.visible = true; std.position.set(-1.0, 0.06, 10.0); std.rotation.set(-Math.PI / 2, 0, 0); }
     else if (id === 20 || id === 21) { std.visible = true; std.position.set(1.8, 0.06, 10.5); std.rotation.set(-Math.PI / 2, 0, 0); }
     else { std.visible = false; }
