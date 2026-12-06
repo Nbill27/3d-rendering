@@ -1,0 +1,139 @@
+# Render CandiSukuhShort ELIMINATION diagnostic stills: wireframe-rectangles source split
+# (6 frames) - S12 f1164 with ONE scene part hidden per job.
+#
+# CONTEXT: the bars above the pyramid top edge (fix3 S12: bar1 x 40-86% y 29-31%,
+# bar2 x 71-100% y 31-32%, olive, flat, with black ink outlines in the full
+# render) have survived every elimination so far:
+# - ink FrontSide (fix3): persist.
+# - noink test (run 47621772602): persist in BOTH noink (ink off) and raw (all
+#   post off), so they are NOT ink and NOT lens/bloom/tone/grade.
+# - exact geometry probe (real World in Node, 307 meshes / 191,956 triangles,
+#   Raycaster 0 hits, only the sky sphere covers the bar pixels, sky is blue
+#   (42,58,120) vs bars olive (90,89,68)): NO mesh is there.
+# Full evidence: remotion/stills/noink/DIAGNOSIS.md. So DO NOT guess another
+# code fix. This workflow hides one scene part at a time; whichever hide makes
+# the bars disappear names the source.
+#
+# WHAT EACH STILL ANSWERS (all S12 f1164, full post on, only debugHide differs):
+# - hide-pyramid: bars gone = the pyramid Batch meshes draw them (stale
+#   matrix? merged-geometry artefact?); bars stay = not the pyramid.
+# - hide-sky: bars gone = the sky sphere/shader draws them (elevation band?);
+#   bars stay = not the sky (they show against the clear colour instead).
+# - hide-lingga: bars gone = the lingga column/cap (already unlikely: the bars
+#   also appear in S16/S17/S19/S20/S21 where the lingga is hidden); stay = not it.
+# - hide-clouds: bars gone = a cloud plane (already unlikely: clouds drift with
+#   time, the bars track the pyramid top edge in 6 shots); stay = not clouds.
+# - hide-lawu: bars gone = the Lawu ridge silhouette behind the pyramid;
+#   stay = not Lawu.
+# - hide-sun: bars gone = the sun disc/halo sprite (halo left edge sits ~1 deg
+#   off the right frame edge per the probe, so this is a live candidate for
+#   bar2); stay = not the sun sprites.
+# - If NO hide removes the bars: they come from outside world.root (composer /
+#   clear colour / a pass), and the next step is a still with the whole world
+#   hidden, not another part guess.
+#
+# CODE CHANGE: CandiSukuh.tsx gains a temporary `debugHide` input prop
+# ("" = hide nothing, default; "pyramid" | "sky" | "lingga" | "clouds" |
+# "lawu" | "sun"), wired to World.setDebugHide() (world.ts), called from
+# Inner AFTER update() every frame. Batch.build (build.ts) now returns the
+# created meshes so World can keep the pyramid Batch meshes. story.ts is
+# DELIBERATELY NOT changed: the elimination runs on the fix3 cameras so the
+# bars stay at the diagnosed position; the S12 camera fix stays held in the
+# project for fix round 4.
+# tsc exit 0, eslint exit 0, proj_candisukuh.py PASS (no geometry/camera change).
+#
+# Trigger: pushing this file to branch remotion-candisukuh. Each job renders ONE
+# still with `npx remotion still` and the debugHide input prop, and uploads it
+# as an artifact. No assemble job. Repo is public, so Actions minutes are free.
+# Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before
+# rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+name: Render Candi Sukuh Elimination Diagnostic Stills (6 frames)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-stills-elim.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: hide-${{ matrix.part }} shot 12 (frame 1164)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Hide the pyramid Batch meshes (terraces + platform + stairs + moss).
+          - frame: 1164
+            shot: "12"
+            part: "pyramid"
+            props: '{"debugHide":"pyramid"}'
+          # Hide the sky sphere (bars would show against the clear colour).
+          - frame: 1164
+            shot: "12"
+            part: "sky"
+            props: '{"debugHide":"sky"}'
+          # Hide the giant lingga on the pyramid top.
+          - frame: 1164
+            shot: "12"
+            part: "lingga"
+            props: '{"debugHide":"lingga"}'
+          # Hide all 24 cloud planes.
+          - frame: 1164
+            shot: "12"
+            part: "clouds"
+            props: '{"debugHide":"clouds"}'
+          # Hide the 3 Lawu ridge hills behind the pyramid.
+          - frame: 1164
+            shot: "12"
+            part: "lawu"
+            props: '{"debugHide":"lawu"}'
+          # Hide the sun disc + halo sprites.
+          - frame: 1164
+            shot: "12"
+            part: "sun"
+            props: '{"debugHide":"sun"}'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render diagnostic still
+        working-directory: candisukuh
+        run: |
+          mkdir -p stills/hide-${{ matrix.part }}
+          npx remotion still src/index.ts CandiSukuhShort stills/hide-${{ matrix.part }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --props '${{ matrix.props }}' --timeout=600000
+          ls -l stills/hide-${{ matrix.part }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-still-hide-${{ matrix.part }}-shot-${{ matrix.shot }}
+          path: candisukuh/stills/hide-${{ matrix.part }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
