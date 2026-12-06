@@ -1,0 +1,131 @@
+# DRAFT ONLY - JANGAN DI-PUSH.
+# Render IjenShort ("Kenapa Api di Kawah Ijen Biru?") - 15 parallel jobs,
+# pola production spec seperti render Papua (15 chunk, 0 gagal, sekitar
+# 18 menit) dan render-candisukuh-remotion.yml.
+# SYARAT PUSH (semua harus terpenuhi dulu):
+#   1. [OK 2026-12-06] Stills batch 1 + batch 2 LOLOS QA rebuild2
+#      (avg 8,12, 12/12 pass, bar INFOIN AJA min 7,5 target 8).
+#   2. [OK 2026-12-06] VO Kira DITERIMA + frame table DIKUNCI ULANG dari
+#      timing kata terukur (Whisper): TOTAL 1736 frame, chunk 116.
+#   3. [BELUM] final_mix.wav dibuat (musik + SFX + VO) dan disimpan
+#      sebagai ijen/audio/final_mix.wav.b64.part* di staging.
+#   4. [OK 2026-12-06] Chunk dihitung ulang: TOTAL 1736, CHUNK 116;
+#      chunk 0-13: 116 frame, chunk 14: 112 frame (1624-1735).
+#   5. [BELUM] ijen/scripts/assemble.py disiapkan di staging sebelum
+#      push; workflow ini memanggilnya (pola Sukuh).
+# Trigger: pushing this file to branch remotion-ijen-test, or manual Run workflow.
+# Each render job renders one chunk as a JPEG sequence and uploads it as an
+# artifact (15 chunks). The assemble job downloads all 15 chunks, renames
+# frames to a global sequence, encodes with ffmpeg and muxes the approved
+# final mix. Repo is public, so Actions minutes are free. 15 jobs < 20
+# concurrent-job limit.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-ijen-test.
+# FRAME TABLE LOCKED 2026-12-06 (1736 f / 57.87 s, Whisper VO Kira 55.88 s).
+# Karaoke dibakar lokal setelah render dari remotion/karaoke.ass, seperti
+# Konda/4K/MBG/Singhasari/Majapahit/Ratu Shima/Keumalahayati/Borobudur.
+name: Render IjenShort (15 parallel) - DRAFT
+
+on:
+  push:
+    branches:
+      - remotion-ijen-test
+    paths:
+      - ".github/workflows/render-ijen-remotion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-ijen-test
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: ijen
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (ijen/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: ijen
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: ijen
+        run: npx remotion browser install
+      - name: Render chunk frames
+        working-directory: ijen
+        run: |
+          # LOCKED 2026-12-06: TOTAL 1736 frame, CHUNK 116 (ceil(1736/15)).
+          # Chunk 0-13: 116 frame; chunk 14: 112 frame (1624-1735).
+          START=$(( ${{ matrix.chunk }} * 116 ))
+          END=$(( START + 115 ))
+          if [ $END -gt 1735 ]; then END=1735; fi
+          EXPECTED=$(( END - START + 1 ))
+          echo "chunk ${{ matrix.chunk }}: frames $START-$END (expected $EXPECTED)"
+          mkdir -p frames
+          npx remotion render src/index.ts IjenShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          echo "frames rendered: $(ls frames/*.jpeg | wc -l)"
+          test "$(ls frames/*.jpeg | wc -l)" = "$EXPECTED"
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: ijen-frames-chunk-${{ matrix.chunk }}
+          path: ijen/frames/
+          retention-days: 1
+
+  assemble:
+    name: assemble final video
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-ijen-test
+      - name: Download all frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ijen-frames-chunk-*
+          path: frames
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        # final_mix.wav HARUS ada sebagai ijen/audio/final_mix.wav.b64.part*
+        # sebelum workflow ini di-push (dibuat setelah VO diterima).
+        run: |
+          cat ijen/audio/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - name: Assemble frames + encode + mux
+        run: |
+          python3 ijen/scripts/assemble.py frames frames-seq
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_IJEN.mp4
+          ffprobe -hide_banner FINAL_IJEN.mp4
+          ls -lh FINAL_IJEN.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_IJEN
+          path: FINAL_IJEN.mp4
+          retention-days: 30
