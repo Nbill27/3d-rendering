@@ -1,0 +1,109 @@
+# Render CandiSukuhShort stills: FIX ROUND 2 (4 frames) - re-render the
+# shots that still failed fix1 QA, with the fixed code.
+# Trigger: pushing this file to branch remotion-candisukuh. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (candisukuh-still-fix2-shot-XX). No assemble job: stills are downloaded and
+# scored locally after the run. Repo is public, so Actions minutes are free.
+# 4 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before
+# rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# FIX ROUND 2 (2026-12-06, fix1 QA avg 7.61, 3/9 fail; dust PROVEN fixed):
+# - pyramidWideA/B (story.ts): z 26/24 -> 35/33, fov 64/62 -> 68/66, look
+#   y 5.2. Fix1 only checked centre points, so T1/T2 front corners stayed
+#   out of frame and the pyramid still read as a wall (S1/S2 scored 7.0).
+#   Now the T1 corners sit ~5% from the frame edges at the S1 still, so
+#   the full stepped silhouette reads (T1 5% / T2 17% / T3 28% / platform
+#   33%). New harness rule bh checks every terrace front-top corner.
+# - pyramidFormA/B: z 22/21 -> 28/27, fov 64/62 -> 66/64, look y 4.0.
+#   T2 corners now ~7% from the frame edges at the S2 still.
+# - floorReliefA/B (S11): y 2.6-2.8, z 11-12, look y 0.1 -> y 3.0, z 8.8/8.0,
+#   look y 0, fov 60/58. The camera now sits ~2.5 m above the slabs and
+#   ~1.5 m in front, looking steeply down: the slab band is ~20% of frame
+#   height (was ~9%) and the motifs span ~88% of frame width. New harness
+#   rule bi checks the slab band height (>= 15%) and motif span (>= 60%).
+#   The slab outer edges are cropped by design in this close-up.
+# - forest-edge pines (S3): mkTree("cone") pines rebuilt as proper narrow
+#   pines (trunk r 0.08 + 3 stacked cones r 0.7/0.5/0.32, height 4.35 m,
+#   max width 1.4 m) and the whole forestEdge group casts NO shadow. The
+#   cone pines read as giant green sphere stacks ("broccoli") and their
+#   shadows threw a black ellipse on the ground.
+# - birds (world.ts): flight band y 26-34 -> 15-21, so birds read in the
+#   upper sky of the wide shots (at y 26 they were ~39 deg above the S1
+#   look direction, past the 33 deg half-fov, never in frame).
+# Projection check proj_candisukuh.py: PASS, all 22 mid-shot frames + sweeps
+# clean (re-verified after the fix; one failure round on the old slab-edge
+# check points, fixed by marking the cropped outer edges "info" and
+# checking the motifs instead). tsc exit 0, eslint exit 0, zero em dash.
+name: Render Candi Sukuh Stills Fix Round 2 (4 frames)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-stills-fix2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # fix round 2 (re-render the 4 shots that still fail)
+          - frame: 73
+            shot: "01"
+            batch: "fix2"
+          - frame: 200
+            shot: "02"
+            batch: "fix2"
+          - frame: 305
+            shot: "03"
+            batch: "fix2"
+          - frame: 1059
+            shot: "11"
+            batch: "fix2"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: candisukuh
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts CandiSukuhShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-still-fix2-shot-${{ matrix.shot }}
+          path: candisukuh/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
