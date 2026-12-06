@@ -27,9 +27,13 @@
 // ATURAN WOWO (2026-12-03, WAJIB): setiap shot harus menggambarkan PERSIS kata VO di detik
 // itu. Setiap shot di bawah mencantumkan kata VO yang digambarkannya.
 //
-// Camera grammar (from cartoon_3d_short, per the user spec): every move is a smootherstep glide,
-// every hold creeps push-in (never a static hold >= 4 f), framing changes ONLY via hard cut,
-// one narrative beat = one cut, NO cross-dissolves, NO random shake. Wind blows +x.
+// Camera grammar (RICKSTYLE pivot 2026-12-06, wowo chose Ricks Clips):
+// Ricks Clips does NOT glide/dolly/orbit in 3D. Each shot is a STATIC
+// framing, plus a slow Ken Burns zoom-in (fov narrows ~2 deg over the shot)
+// and, in S11 only, a slow pan tracking the walking miner. So every B key
+// below is the SAME position and look as its A key, only fov -2. Framing
+// changes ONLY via hard cut, one narrative beat = one cut, NO cross-dissolves,
+// NO random shake. Wind blows +x.
 // Sulfur smoke drifts in the night-phase shots (fog + translucent planes, world.ts).
 // The blue fire field is at (-7, 0, 4) in EVERY night shot; the lake disc is at
 // (0, 0, -16), radius 15 m, in EVERY shot; the crater rim ring is at radius
@@ -83,40 +87,40 @@ export type ShotDef = {
 export const SHOTS: ShotDef[] = [
   // ---- SCENE 1 hook (SEG01: 0-2.97 s, f0-89) ----
   { id: 1, a: 0, b: 89, light: "night", vo: "SEG01", beat: "Hook: blue fire close-up, tongues licking; VO: Api biru, 600 derajat, cuma kelihatan jam 2 sampai 5 pagi",
-    chars: "none", moves: ["camera push-in", "flames flicker + flare", "smoke drifts"], text: "600 DERAJAT / JAM 2 SAMPAI 5 PAGI" },
+    chars: "none", moves: ["Ken Burns slow zoom-in (static frame)", "flames flicker + flare", "smoke drifts"], text: "600 DERAJAT / JAM 2 SAMPAI 5 PAGI" },
   // ---- SCENE 2 the crater (SEG02: 3.47-6.44 s, f104-193) ----
   { id: 2, a: 104, b: 193, light: "night", vo: "SEG02", beat: "Wide crater at night, rim + dark lake + smoke; VO: Ini Kawah Ijen, di ujung timur Jawa, antara Banyuwangi dan Bondowoso",
-    chars: "none", moves: ["camera glide in", "smoke drifts", "stars"], text: "KAWAH IJEN" },
+    chars: "none", moves: ["Ken Burns slow zoom-in (static frame)", "smoke drifts", "stars"], text: "KAWAH IJEN" },
   // ---- SCENE 3 not lava (SEG03: 6.94-8.83 s, f208-265) ----
   { id: 3, a: 208, b: 265, light: "night", vo: "SEG03", beat: "Blue flame medium, no orange lava anywhere; VO: Apinya bukan lava, dan bukan cahaya biasa",
-    chars: "none", moves: ["camera push-in", "flames flicker"], text: "BUKAN LAVA" },
+    chars: "none", moves: ["Ken Burns slow zoom-in (static frame)", "flames flicker"], text: "BUKAN LAVA" },
   // ---- SCENE 4 the gas (SEG04: 9.33-12.84 s, f280-385) ----
   { id: 4, a: 280, b: 385, light: "night", vo: "SEG04", beat: "Crack + ceramic pipes, gas ignites at the crack mouth; VO: Ini gas belerang yang keluar dari retakan kawah, lalu menyala begitu kena oksigen",
-    chars: "none", moves: ["camera push-in", "gas wisps", "ignition flash", "smoke drifts"], text: "GAS BELERANG" },
+    chars: "none", moves: ["Ken Burns slow zoom-in (static frame)", "gas wisps", "ignition flash", "smoke drifts"], text: "GAS BELERANG" },
   // ---- SCENE 5 five metres (SEG05: 13.34-17.12 s, f400-514) ----
   { id: 5, a: 400, b: 514, light: "night", vo: "SEG05", beat: "The whole fire field wide, tall tongues; VO: Apinya bisa setinggi 5 meter, dan Ijen adalah area api biru terbesar di dunia",
-    chars: "none", moves: ["camera pull-back", "tall jet rises", "flames flicker"], text: "5 METER / TERBESAR DI DUNIA" },
+    chars: "none", moves: ["Ken Burns slow zoom-out (static frame)", "tall jet rises", "flames flicker"], text: "5 METER / TERBESAR DI DUNIA" },
   // ---- SCENE 6 two places (SEG06: 17.62-21.40 s, f529-643) ----
   { id: 6, a: 529, b: 643, light: "night", vo: "SEG06", beat: "Two fire groups in one wide (Ijen big left, Dallol small far right); VO: Cuma ada dua tempat di dunia yang punya ini, Ijen dan Dallol di Ethiopia",
-    chars: "none", moves: ["camera glide", "both fires flicker"], text: "DUA TEMPAT DI DUNIA" },
+    chars: "none", moves: ["Ken Burns slow zoom-in (static frame)", "both fires flicker"], text: "DUA TEMPAT DI DUNIA" },
   // ---- SCENE 7 the lake (SEG07: 21.90-24.87 s, f658-747) ----
   { id: 7, a: 658, b: 747, light: "dawn", vo: "SEG07", beat: "Turquoise lake wide at dawn; VO: Di kawah yang sama, ada danau selebar 1 kilometer, warnanya toska",
-    chars: "none", moves: ["camera glide in", "dawn light rises", "lake vapour"], text: "DANAU 1 KILOMETER / TOSKA" },
+    chars: "none", moves: ["Ken Burns slow zoom-in (static frame)", "dawn light rises", "lake vapour"], text: "DANAU 1 KILOMETER / TOSKA" },
   // ---- SCENE 8 the acid (SEG08: 25.37-27.80 s, f762-835) ----
   { id: 8, a: 762, b: 835, light: "dawn", vo: "SEG08", beat: "Lake close-up, acid shimmer + thin vapour; VO: Tapi jangan tertipu, pH-nya 0,5, hampir sekuat asam aki",
-    chars: "none", moves: ["camera push-in", "acid shimmer", "vapour"], text: "pH 0,5 / SEKUAT ASAM AKI" },
+    chars: "none", moves: ["Ken Burns slow zoom-in (static frame)", "acid shimmer", "vapour"], text: "pH 0,5 / SEKUAT ASAM AKI" },
   // ---- SCENE 9 the payoff (SEG09: 28.30-30.73 s, f850-923) ----
   { id: 9, a: 850, b: 923, light: "dawn", vo: "SEG09", beat: "Lake payoff, full crater + dawn sky; VO: Danau ini adalah danau kawah paling asam di dunia",
-    chars: "none", moves: ["camera glide in", "dawn light", "vapour"], text: "PALING ASAM DI DUNIA" },
+    chars: "none", moves: ["Ken Burns slow zoom-in (static frame)", "dawn light", "vapour"], text: "PALING ASAM DI DUNIA" },
   // ---- SCENE 10 the miner (SEG10: 31.23-34.47 s, f938-1035) ----
   { id: 10, a: 938, b: 1035, light: "night", vo: "SEG10", beat: "The miner breaks yellow sulfur under the blue fire; VO: Di bawah api biru itu, penambang sudah bekerja jauh sebelum turis datang",
-    chars: "CHAR_PENAMBANG_IJEN", moves: ["camera push-in", "hammer strikes", "flames flicker behind", "smoke"], text: "PENAMBANG" },
+    chars: "CHAR_PENAMBANG_IJEN", moves: ["Ken Burns slow zoom-in (static frame)", "hammer strikes", "flames flicker behind", "smoke"], text: "PENAMBANG" },
   // ---- SCENE 11 the carry (SEG11: 34.97-38.21 s, f1050-1147) ----
   { id: 11, a: 1050, b: 1147, light: "night", vo: "SEG11", beat: "The miner carries two baskets up the path to Paltuding (tracking shot); VO: Mereka memikul belerang 70 sampai 90 kilo, naik 3 kilometer ke Paltuding",
-    chars: "CHAR_PENAMBANG_IJEN", moves: ["camera tracks miner", "walk cycle", "baskets sway", "smoke"], text: "70 SAMPAI 90 KILO / 3 KILOMETER" },
+    chars: "CHAR_PENAMBANG_IJEN", moves: ["slow pan tracking the miner (no dolly)", "walk cycle", "baskets sway", "smoke"], text: "70 SAMPAI 90 KILO / 3 KILOMETER" },
   // ---- SCENE 12 the loop (SEG12: 38.71-43.03 s, f1162-1352) ----
   { id: 12, a: 1162, b: 1352, light: "dawn", vo: "SEG12", beat: "End card: tourist + miner at the south rim, thin dawn; VO: Jadi, kalau kamu ke Ijen, kamu lihat api biru, atau kamu lihat kerja keras mereka dulu?",
-    chars: "CHAR_TURIS_IJEN + CHAR_PENAMBANG_IJEN", moves: ["camera slow push-in", "tourist points at fire, turns to miner", "dawn light"], text: "API BIRU ATAU KERJA KERAS? / TULIS DI KOMENTAR / INFOIN AJA" },
+    chars: "CHAR_TURIS_IJEN + CHAR_PENAMBANG_IJEN", moves: ["Ken Burns slow zoom-in (static frame)", "tourist points at fire, turns to miner", "dawn light"], text: "API BIRU ATAU KERJA KERAS? / TULIS DI KOMENTAR / INFOIN AJA" },
 ];
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 
@@ -161,7 +165,7 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 // tallest tongues 5 m. Camera 6.5 m south of the field, look y 2.2: the
 // 5 m tips sit near the frame top, the base near the bottom.
 const hookFireA = (f: number, f0: number) => dolly([-7, 1.8, 12.5], [-7, 2.6, 4], pushK(f, f0, 0.002), { fov: 50 });
-const hookFireB = (f: number, f0: number) => dolly([-7, 1.75, 12.0], [-7, 2.6, 4], pushK(f, f0, 0.002), { fov: 48 });
+const hookFireB = (f: number, f0: number) => dolly([-7, 1.8, 12.5], [-7, 2.6, 4], pushK(f, f0, 0.002), { fov: 48 }); // RICKSTYLE: Ken Burns zoom only, same pos as A
 // shot 2: crater wide from the south floor. Lake (0, 0, -16) + far rim wall
 // + stars + smoke in frame. FIX ROUND 1: was [0,6,32] fov 62, so 70% of
 // the frame was empty dark sky + empty dark ground. Now closer and lower
@@ -170,52 +174,52 @@ const hookFireB = (f: number, f0: number) => dolly([-7, 1.75, 12.0], [-7, 2.6, 4
 // Camera sits 2 m west of centre so the fire field (-7,0,4) stays in
 // frame at the left edge instead of sliding out (proj: x ~8%).
 const craterWideA = (f: number, f0: number) => dolly([-3.5, 4.2, 24], [-2.5, 1.0, -14], pushK(f, f0, 0.001), { fov: 58 });
-const craterWideB = (f: number, f0: number) => dolly([-3.5, 4.0, 23], [-2.5, 1.0, -14], pushK(f, f0, 0.001), { fov: 56 });
+const craterWideB = (f: number, f0: number) => dolly([-3.5, 4.2, 24], [-2.5, 1.0, -14], pushK(f, f0, 0.001), { fov: 56 }); // RICKSTYLE: Ken Burns zoom only
 // shot 3: flame medium, three-quarter from the east so it does not repeat S1.
 // NO orange lava anywhere in frame.
 const flameMedA = (f: number, f0: number) => dolly([-4.5, 1.8, 9.5], [-7, 2.0, 4], pushK(f, f0, 0.002), { fov: 50 });
-const flameMedB = (f: number, f0: number) => dolly([-4.8, 1.75, 9.0], [-7, 2.0, 4], pushK(f, f0, 0.002), { fov: 48 });
+const flameMedB = (f: number, f0: number) => dolly([-4.5, 1.8, 9.5], [-7, 2.0, 4], pushK(f, f0, 0.002), { fov: 48 }); // RICKSTYLE: Ken Burns zoom only
 // shot 4: vents + ceramic pipes close-up. Low camera looking at the crack
 // mouths (y ~0.5) and the flame bases.
 const ventsCloseA = (f: number, f0: number) => dolly([-5, 1.2, 8], [-7, 0.8, 4], pushK(f, f0, 0.002), { fov: 48 });
-const ventsCloseB = (f: number, f0: number) => dolly([-5.2, 1.15, 7.6], [-7, 0.8, 4], pushK(f, f0, 0.002), { fov: 46 });
+const ventsCloseB = (f: number, f0: number) => dolly([-5, 1.2, 8], [-7, 0.8, 4], pushK(f, f0, 0.002), { fov: 46 }); // RICKSTYLE: Ken Burns zoom only
 // shot 5: fire field wide. FIX ROUND 1: was z 19.5 fov 60, so the top
 // 45% was empty dark sky and the bottom was empty dark ground. Now
 // z 15.5 fov 54: the 5 m tongues read ~45% of frame height and the field
 // fills the middle band.
 const fieldWideA = (f: number, f0: number) => dolly([-7, 2.1, 15.5], [-7, 2.5, 4], pushK(f, f0, 0.001), { fov: 54 });
-const fieldWideB = (f: number, f0: number) => dolly([-7, 2.0, 14.8], [-7, 2.5, 4], pushK(f, f0, 0.001), { fov: 52 });
+const fieldWideB = (f: number, f0: number) => dolly([-7, 2.1, 15.5], [-7, 2.5, 4], pushK(f, f0, 0.001), { fov: 52 }); // RICKSTYLE: Ken Burns zoom only
 // shot 6: two fire groups. Camera far south (z 34) so both clusters fit:
 // main field (-7, 0, 4) left, Dallol stand-in (12, 0, -10) right far.
 const twoFiresA = (f: number, f0: number) => dolly([1.5, 3.5, 36], [1.5, 1.5, -4], pushK(f, f0, 0.001), { fov: 64 });
-const twoFiresB = (f: number, f0: number) => dolly([1.5, 3.4, 35], [1.5, 1.5, -4], pushK(f, f0, 0.001), { fov: 62 });
+const twoFiresB = (f: number, f0: number) => dolly([1.5, 3.5, 36], [1.5, 1.5, -4], pushK(f, f0, 0.001), { fov: 62 }); // RICKSTYLE: Ken Burns zoom only
 // shot 7: lake wide at dawn. FIX ROUND 1: was [0,6,26] fov 60, so the
 // foreground was 35% dark speckled ground and the lake was a small disc.
 // Now [0,4.2,19] fov 54: the lake fills the frame edge to edge and the
 // foreground is a thin strip, not a third of the shot.
 const lakeWideA = (f: number, f0: number) => dolly([0, 4.2, 19], [0, 0.2, -16], pushK(f, f0, 0.001), { fov: 54 });
-const lakeWideB = (f: number, f0: number) => dolly([0, 4.0, 18.2], [0, 0.2, -16], pushK(f, f0, 0.001), { fov: 52 });
+const lakeWideB = (f: number, f0: number) => dolly([0, 4.2, 19], [0, 0.2, -16], pushK(f, f0, 0.001), { fov: 52 }); // RICKSTYLE: Ken Burns zoom only
 // shot 8: lake close-up. Low camera near the surface, vapour + acid shimmer.
 const lakeCloseA = (f: number, f0: number) => dolly([0, 1.5, 2], [0, 0.3, -10], pushK(f, f0, 0.002), { fov: 50 });
-const lakeCloseB = (f: number, f0: number) => dolly([0, 1.45, 1.6], [0, 0.3, -10], pushK(f, f0, 0.002), { fov: 48 });
+const lakeCloseB = (f: number, f0: number) => dolly([0, 1.5, 2], [0, 0.3, -10], pushK(f, f0, 0.002), { fov: 48 }); // RICKSTYLE: Ken Burns zoom only
 // shot 9: lake payoff, three-quarter from the southeast.
 const lakePayoffA = (f: number, f0: number) => dolly([14, 5, 18], [0, 0.5, -14], pushK(f, f0, 0.001), { fov: 58 });
-const lakePayoffB = (f: number, f0: number) => dolly([13.5, 4.9, 17.2], [0, 0.5, -14], pushK(f, f0, 0.001), { fov: 56 });
+const lakePayoffB = (f: number, f0: number) => dolly([14, 5, 18], [0, 0.5, -14], pushK(f, f0, 0.001), { fov: 56 }); // RICKSTYLE: Ken Burns zoom only
 // shot 10: the miner at work. Miner at (-6, 0, 6.5), sulfur slabs at
 // (-5, 0, 6), fire field behind-left. Camera ~4 m away, fov 50: the miner
 // reads ~51% of frame height.
 const minerWorkA = (f: number, f0: number) => dolly([-5.2, 1.6, 11], [-6.5, 1.1, 4.5], pushK(f, f0, 0.002), { fov: 50 });
-const minerWorkB = (f: number, f0: number) => dolly([-5.3, 1.55, 10.6], [-6.5, 1.1, 4.5], pushK(f, f0, 0.002), { fov: 48 });
+const minerWorkB = (f: number, f0: number) => dolly([-5.2, 1.6, 11], [-6.5, 1.1, 4.5], pushK(f, f0, 0.002), { fov: 48 }); // RICKSTYLE: Ken Burns zoom only, close-up on the miner
 // shot 11: the carry, tracking shot. FIX ROUND 1: was x 4.5 fov 50, so
 // the miner was small against 50%+ empty dark ground and sky. Now x 4.0
 // fov 48: the miner fills more of the frame and the path fire behind him
 // (world.ts, S11 only) reads in the background.
 const carryTrackA = (f: number, f0: number) => dolly([4.0, 1.7, minerZ(f) + 1.3], [0, 1.2, minerZ(f)], pushK(f, f0, 0.001), { fov: 48 });
-const carryTrackB = (f: number, f0: number) => dolly([4.0, 1.65, minerZ(f) + 1.1], [0, 1.2, minerZ(f)], pushK(f, f0, 0.001), { fov: 46 });
+const carryTrackB = (f: number, f0: number) => dolly([4.0, 1.7, minerZ(f) + 1.3], [0, 1.2, minerZ(f)], pushK(f, f0, 0.001), { fov: 46 }); // RICKSTYLE: slow pan tracking the walker, same distance as A
 // shot 12: end card. Tourist (-0.9, 0, 34) + miner (0.9, 0, 34) at the south
 // rim, crater + lake behind them. Camera 4 m away, fov 52: both read ~47%.
 const endCardA = (f: number, f0: number) => dolly([0, 1.9, 38.5], [0, 1.3, 34], pushK(f, f0, 0.001), { fov: 52 });
-const endCardB = (f: number, f0: number) => dolly([0, 1.85, 38.1], [0, 1.3, 34], pushK(f, f0, 0.001), { fov: 50 });
+const endCardB = (f: number, f0: number) => dolly([0, 1.9, 38.5], [0, 1.3, 34], pushK(f, f0, 0.001), { fov: 50 }); // RICKSTYLE: Ken Burns zoom only
 
 const CAMS: Record<number, Key[]> = {
   // Rule (Konda/4K/Majapahit/Ratu Shima/Keumalahayati/Borobudur/Sukuh): a glide key starts 20 f BEFORE the mid-shot still frame (dur 20), so the

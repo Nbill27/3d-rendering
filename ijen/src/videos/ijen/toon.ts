@@ -311,12 +311,17 @@ export const ARKEOLOG_2: Outfit = { jacket: "#6A6A4A", pants: "#2E2A26", boots: 
  *  ikat kepala GELAP + celana gelap + boots, prop hammer (S10) dan basket
  *  belerang kuning (S11, side prop "basket"). Kulit sawo matang, tanpa kumis.
  *  Beda dari turis: hangat + ikat kepala + keranjang kuning. */
+/** RICKSTYLE: pale head (#F2E8D8, like a Ricks Clips figure), flat block
+ *  jacket, no shading detail on the clothes. Role marker stays the yellow
+ *  sulfur sash. */
 export const PENAMBANG_IJEN: Outfit = { jacket: "#7A4A22", pants: "#2E2A26", boots: "#2A1A10", skin: "#F2E8D8", hat: "udeng", hatCol: "#2A2A2A", sash: "#C8A83A" };
 /** CHAR_TURIS_IJEN: turis malam Ijen. Jaket BIRU TUA + celana gelap + boots,
  *  headlamp putih di dahi (digambar sebagai titik terang di topi, lihat
  *  cast.ts S12), masker gas di leher (bukan di wajah: wajah harus terbaca),
  *  kamera kecil di tangan (S12, prop "form" diganti kamera di staging).
  *  Beda dari penambang: dingin + headlamp + tanpa keranjang. */
+/** RICKSTYLE: pale head (#F2E8D8), flat block navy jacket. Role marker
+ *  stays the white cap / headlamp. */
 export const TURIS_IJEN: Outfit = { jacket: "#20486E", pants: "#2A2E36", boots: "#1A1A1A", skin: "#F2E8D8", hat: "cap", cap: "#E8E8E8", hair: "#1A1A1A" };
 
 export const soldier = (v = 0, extra: Partial<Outfit> = {}): Outfit => {

@@ -16,7 +16,7 @@
 // south z 8..42, miner work spot (-6, 0, 6.5), rim end-card spot z 34.
 import * as THREE from "three";
 import { Batch, V, lam } from "./build";
-import { ctex, cloudHD, rng } from "./paint";
+import { ctex, cloudHD, rng, rockVolcanic, craterWallTex, lakeAcidTex, sulfurTex, pathDirtTex, flameGradTex } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
@@ -44,9 +44,10 @@ const quadUp = (x0: number, x1: number, z0: number, z1: number, u: number, v: nu
 const mkFlame = (h: number, seed: number) => {
   const g = new THREE.Group();
   const r = rng(seed);
+  const gradTex = flameGradTex();
   const mkCone = (rr: number, hh: number, col: THREE.Color, op: number) => {
     const m = new THREE.Mesh(new THREE.ConeGeometry(rr, hh, 10),
-      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+      new THREE.MeshBasicMaterial({ map: gradTex, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
     m.position.y = hh / 2;
     m.layers.set(NOINK);
     return m;
@@ -96,6 +97,7 @@ export class World {
   private lakeInnerMat: THREE.MeshLambertMaterial;
   private lakeGlints: THREE.Mesh[] = [];
   private flames: THREE.Group[] = [];
+  private fireGlow: THREE.Mesh;
   private flames2: THREE.Group[] = [];
   private pathFlames: THREE.Group[] = [];
   private stars: THREE.Points;
@@ -217,42 +219,17 @@ export class World {
     // ---- ground: dark volcanic rock everywhere + a slightly lighter crater
     // floor disc (radius 45) + the dirt Paltuding path south (z 8..42). ----
     const b = new Batch();
-    const rockTex = ctex("rockIjen", 512, 512, (g, r) => {
-      g.fillStyle = "#241F28"; g.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 4200; i++) {
-        // FIX ROUND 1: the old palette had bright tan speckles (#4A3A2A)
-        // that read as a yellow dotted carpet in the S07 foreground.
-        // Speckles now stay dark rock tones, so the ground reads as rock.
-        g.fillStyle = ["#1A161E", "#2E2833", "#332A24", "#3A3230", "#40382E"][Math.floor(r() * 5)];
-        g.fillRect(r() * 512, r() * 512, 2 + r() * 4, 2 + r() * 4);
-      }
-    });
+    // RICKSTYLE: one ground plane only, rich procedural volcanic rock
+    // (cracks, tone drift, sulfur stains, speckles). The old separate
+    // crater-floor disc (r45, y 0.01) is REMOVED: its edge was a candidate
+    // for the black horizontal line across S01/S05/S10 in fix1.
+    const rockTex = rockVolcanic("rockRicks");
     rockTex.wrapS = rockTex.wrapT = THREE.RepeatWrapping; rockTex.repeat.set(60, 60);
-    M.rock = lam("rockIjen", () => ({ map: rockTex, color: "#8A8078" }));
+    M.rock = lam("rockRicks", () => ({ map: rockTex, color: "#9A9088" }));
     b.add(quadUp(-350, 350, -350, 350, 1, 1), M.rock);
-    const floorTex = ctex("floorIjen", 512, 512, (g, r) => {
-      g.fillStyle = "#2E2833"; g.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 3000; i++) {
-        // FIX ROUND 1: bright tan speckles (#5A4A34, #6A5A3A) removed, they
-        // read as a yellow dotted carpet in the S07 foreground.
-        g.fillStyle = ["#241F28", "#3A3238", "#4A3A2E", "#453C30", "#38302A"][Math.floor(r() * 5)];
-        g.fillRect(r() * 512, r() * 512, 2 + r() * 3, 2 + r() * 3);
-      }
-    });
-    floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(8, 8);
-    const floorM = new THREE.MeshLambertMaterial({ map: floorTex });
-    const floorDisc = new THREE.Mesh(new THREE.CircleGeometry(45, 48), floorM);
-    floorDisc.rotation.x = -Math.PI / 2; floorDisc.position.y = 0.01; floorDisc.receiveShadow = true;
-    R.add(floorDisc);
     // the Paltuding path: a dirt strip from the fire field (z 8) to the south
     // saddle (z 42), 2.4 m wide, y 0.02.
-    const pathTex = ctex("pathIjen", 256, 256, (g, r) => {
-      g.fillStyle = "#5A4A38"; g.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 900; i++) {
-        g.fillStyle = ["#4A3A2E", "#6A5A48", "#3A2E24", "#7A6A52"][Math.floor(r() * 4)];
-        g.fillRect(r() * 256, r() * 256, 2 + r() * 3, 2 + r() * 3);
-      }
-    });
+    const pathTex = pathDirtTex("pathRicks");
     pathTex.wrapS = pathTex.wrapT = THREE.RepeatWrapping; pathTex.repeat.set(1, 6);
     const pathM = new THREE.MeshLambertMaterial({ map: pathTex });
     // FIX ROUND 1 (wowo: kaku): the old single perfect quad read as a brown
@@ -292,7 +269,10 @@ export class World {
     // elliptical patches, never straight strips. The material colour is set
     // per phase in update() from LOOK water (dark at night, turquoise at
     // dawn). ----
-    this.lakeMat = new THREE.MeshLambertMaterial({ color: "#0e2a30" });
+    // RICKSTYLE: the water carries its own procedural acid texture
+    // (turquoise gradient, milky streaks, bubbles, foam) instead of one
+    // flat colour, so it reads as chemical lake water, not a teal disc.
+    this.lakeMat = new THREE.MeshLambertMaterial({ map: lakeAcidTex("lakeRicks"), color: "#BFE8E0" });
     const jitterDisc = (geo: THREE.CircleGeometry, amp: number, seed: number) => {
       const pos = geo.attributes.position as THREE.BufferAttribute, jr = rng(seed);
       const ph1 = jr() * 6.28, ph2 = jr() * 6.28;
@@ -310,22 +290,32 @@ export class World {
     const lake = new THREE.Mesh(lakeGeo, this.lakeMat);
     lake.rotation.x = -Math.PI / 2; lake.position.set(0, 0.05, -16); lake.receiveShadow = true;
     R.add(lake);
+    // shallow shelf: a pale turquoise ring (r15-20) hugging the water edge,
+    // so the lake reads wider than the main disc, especially in S02.
+    const shelf = new THREE.Mesh(new THREE.RingGeometry(14.5, 20, 72),
+      new THREE.MeshLambertMaterial({ map: lakeAcidTex("lakeShelf"), color: "#8FD8CC", transparent: true, opacity: 0.85 }));
+    shelf.rotation.x = -Math.PI / 2; shelf.position.set(0, 0.06, -16); shelf.receiveShadow = true;
+    R.add(shelf);
     // deep centre: darker, slightly higher, so the middle reads deeper
     this.lakeInnerMat = new THREE.MeshLambertMaterial({ color: "#081a20" });
     const innerGeo = jitterDisc(new THREE.CircleGeometry(10.5, 48), 0.10, SEED + 82);
     const inner = new THREE.Mesh(innerGeo, this.lakeInnerMat);
     inner.rotation.x = -Math.PI / 2; inner.position.set(0.6, 0.07, -16.5); inner.receiveShadow = true;
     R.add(inner);
-    // rocky shore ring: a flat ring of rock around the water edge
-    const shoreGeo = jitterDisc(new THREE.CircleGeometry(17.2, 72), 0.10, SEED + 83);
-    const shore = new THREE.Mesh(shoreGeo, new THREE.MeshLambertMaterial({ color: "#3A3238" }));
-    shore.rotation.x = -Math.PI / 2; shore.position.set(0, 0.03, -16); shore.receiveShadow = true;
+    // rocky shore ring: a RING (not a disc) of textured rock around the
+    // water edge, so no disc edge can draw a straight line across the lake.
+    const shore = new THREE.Mesh(new THREE.RingGeometry(15.5, 20.5, 72),
+      new THREE.MeshLambertMaterial({ map: rockVolcanic("shoreRicks"), color: "#8A8078" }));
+    shore.rotation.x = -Math.PI / 2; shore.position.set(0, 0.04, -16); shore.receiveShadow = true;
     R.add(shore);
     // crater bowl: a shallow open cone wall around the lake (top r 21,
     // bottom r 14.5, 2.2 m tall) so the lake sits IN the crater.
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(21, 14.5, 2.2, 48, 1, true),
-      new THREE.MeshLambertMaterial({ color: "#2E2833", side: THREE.DoubleSide }));
-    bowl.position.set(0, 1.05, -16); bowl.receiveShadow = true;
+    // RICKSTYLE: bowl lowered (2.2 -> 1.4 m) and given the stratified
+    // crater-wall texture, so its top edge sits low and textured, not a
+    // sharp dark rim line across the lake shots.
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(21, 14.5, 1.4, 48, 1, true),
+      new THREE.MeshLambertMaterial({ map: craterWallTex("bowlRicks"), color: "#B0A898", side: THREE.DoubleSide }));
+    bowl.position.set(0, 0.65, -16); bowl.receiveShadow = true;
     R.add(bowl);
     // shore boulders: 14 irregular rocks around the water edge, each a
     // different size, squash and tilt, half-buried.
@@ -345,7 +335,7 @@ export class World {
       }
     }
     // glints: small scattered elliptical patches, never straight strips.
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 10; i++) {
       const gr = rng(SEED + 90 + i);
       const gl = new THREE.Mesh(new THREE.CircleGeometry(1, 16),
         new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.1, 1.0), transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -369,7 +359,9 @@ export class World {
     // second inner row of 12 lower mounds for depth. The south saddle
     // (z +42, the path exit) stays low (4-6 m) so the path reads as
     // leaving the crater. update() tints the shared material per phase. ----
-    this.rimMat = new THREE.MeshLambertMaterial({ color: "#2A2433" });
+    // RICKSTYLE: rim rock carries the stratified wall texture, not one
+    // flat colour, so the ridge reads as layered rock in the wides.
+    this.rimMat = new THREE.MeshLambertMaterial({ map: craterWallTex("rimRicks"), color: "#C8BCAC" });
     {
       const rr = rng(SEED + 21);
       const moundGeo = new THREE.SphereGeometry(1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -393,6 +385,18 @@ export class World {
         const a = (i / 12) * Math.PI * 2 + 0.25 + rr() * 0.2;
         mkMound(a, 38 + rr() * 4, 4 + rr() * 4, 10 + rr() * 8);
       }
+      // far ridge: a second, larger, hazier ring (r 85-110) for depth,
+      // the Ricks background layer. Same mound shape, dimmer material.
+      const farMat = new THREE.MeshLambertMaterial({ map: craterWallTex("farRicks"), color: "#5A5A72" });
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2 + rr() * 0.2;
+        const mound = new THREE.Mesh(moundGeo, farMat);
+        mound.scale.set((20 + rr() * 18) / 2, 14 + rr() * 18, (20 + rr() * 18) * (0.32 + rr() * 0.18));
+        mound.position.set(Math.cos(a) * (88 + rr() * 20), -0.5, Math.sin(a) * (88 + rr() * 20));
+        mound.rotation.y = rr() * 6.28;
+        mound.layers.set(NOINK);
+        R.add(mound);
+      }
     }
 
     // ---- THE BLUE FIRE FIELD: 7 tongues around (-7, 0, 4).
@@ -405,9 +409,13 @@ export class World {
     // group is toggled per phase in update() (night only). ----
     {
       const field = new THREE.Group();
+      // RICKSTYLE: 11 tongues (was 7), heights 1.6-5.0 m in uneven jumps,
+      // scattered wider, two tall heroes. The 5 m hero stays at (-8.7, 4.6)
+      // so the projection check (hero tip) still holds.
       const spots: [number, number, number][] = [
         [-1.7, 0.6, 5.0], [-0.9, -0.8, 2.4], [0.1, 0.2, 4.4], [0.8, 1.0, 1.9],
         [1.6, -0.4, 3.7], [-0.3, 1.4, 2.8], [1.1, -1.3, 4.8],
+        [-2.3, -1.2, 3.1], [2.2, 0.9, 2.2], [-0.6, -1.8, 4.1], [0.5, 1.9, 1.6],
       ];
       spots.forEach(([dx, dz, h], i) => {
         const fl = mkFlame(h, SEED + 100 + i);
@@ -442,9 +450,10 @@ export class World {
       // FIX ROUND 1: old slabs were identical cubes in a tidy row. Now
       // each slab is squashed/tilted differently, sunk to a different
       // depth, and yellow varies across 3 shades, plus small chips.
-      const sulfM = lam("sulfurYellow", () => ({ color: "#E8C83A" }));
-      const sulfM2 = lam("sulfurYellow2", () => ({ color: "#D8B828" }));
-      const sulfM3 = lam("sulfurYellow3", () => ({ color: "#F0D84A" }));
+      const sulfTex = sulfurTex("sulfurRicks");
+      const sulfM = lam("sulfurYellow", () => ({ map: sulfTex, color: "#E8C83A" }));
+      const sulfM2 = lam("sulfurYellow2", () => ({ map: sulfTex, color: "#D8B828" }));
+      const sulfM3 = lam("sulfurYellow3", () => ({ map: sulfTex, color: "#F0D84A" }));
       const sulfMs = [sulfM, sulfM2, sulfM3];
       const sr2 = rng(SEED + 41);
       for (let i = 0; i < 9; i++) {
@@ -465,6 +474,21 @@ export class World {
       }
       R.add(field);
       this.field = field;
+      // blue light pool: a soft radial-gradient disc lying on the floor
+      // under the fire field, so the ground around the flames glows blue
+      // instead of staying flat dark rock. Night only (toggled in update).
+      const glowTex2 = ctex("firePoolRicks", 256, 256, (cg) => {
+        const gr = cg.createRadialGradient(128, 128, 4, 128, 128, 128);
+        gr.addColorStop(0, "rgba(70,110,255,0.55)"); gr.addColorStop(0.5, "rgba(40,70,220,0.22)"); gr.addColorStop(1, "rgba(30,50,200,0)");
+        cg.fillStyle = gr; cg.fillRect(0, 0, 256, 256);
+      });
+      this.fireGlow = new THREE.Mesh(new THREE.CircleGeometry(1, 32),
+        new THREE.MeshBasicMaterial({ map: glowTex2, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      this.fireGlow.rotation.x = -Math.PI / 2;
+      this.fireGlow.scale.set(7, 5, 1);
+      this.fireGlow.position.set(-7, 0.08, 4);
+      this.fireGlow.layers.set(NOINK);
+      R.add(this.fireGlow);
     }
 
     // ---- the second fire cluster ("Dallol", shot 6 ONLY): 3 small tongues
@@ -568,7 +592,6 @@ export class World {
     // foreground to look over instead of a flat dark floor. ----
     {
       const br2 = rng(SEED + 121);
-      const rockCols = ["#2E2833", "#3A3238", "#453C30", "#241F28"];
       const spots: [number, number, number][] = [];
       for (let i = 0; i < 16; i++) {
         let bx = -26 + br2() * 52, bz = -30 + br2() * 58;
@@ -579,11 +602,11 @@ export class World {
         spots.push([bx, 0.35 + br2() * 0.9, bz]);
       }
       spots.push([-6, 0.55, 21.5], [5, 0.6, 20.5], [-12, 0.5, 22.5]);
+      const boulderMat = new THREE.MeshLambertMaterial({ map: rockVolcanic("boulderRicks"), color: "#A8A098" });
       for (let i = 0; i < spots.length; i++) {
         const [bx, by, bz] = spots[i];
         const s = 0.5 + br2() * 0.9;
-        const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0),
-          new THREE.MeshLambertMaterial({ color: rockCols[i % 4] }));
+        const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), boulderMat);
         boulder.position.set(bx, by * 0.5, bz);
         boulder.scale.set(1 + br2() * 0.7, 0.5 + br2() * 0.4, 1 + br2() * 0.6);
         boulder.rotation.set(br2() * 0.8, br2() * 6.28, br2() * 0.8);
@@ -740,6 +763,7 @@ export class World {
     // lake takes the shot. Flicker: each tongue breathes in height (seeded
     // noise) and sways, never frozen; the glow pulses with it. ----
     this.field.visible = night;
+    this.fireGlow.visible = night;
     this.fireLight.intensity = night ? 90 : 0;
     if (night) {
       for (const fl of this.flames) {

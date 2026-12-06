@@ -720,3 +720,128 @@ export const chainHD = () => ctex("chainHD", 256, 1024, (g) => {
   }
 });
 
+
+// ---------------- RICKSTYLE textures (Kawah Ijen pivot, 2026-12-06) ----------------
+// Ricks Clips backgrounds are rich, textured, layered illustration, not flat
+// primitives. These are all PROCEDURAL canvas textures (no AI image, no pasted
+// photo, no GLB): noise, cracks, strata, stains and speckles painted in code,
+// so the world reads as textured rock / water / sulfur instead of one flat colour.
+/** Volcanic rock: dark basalt with warm/cool tone drift, hairline cracks,
+ *  sulfur-yellow stains near vents, pebble speckles. */
+export const rockVolcanic = (key = "rockVolcanic") => ctex(key, 512, 512, (g, r) => {
+  g.fillStyle = "#241F28"; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 24; i++) { // broad tone drift, warm and cool patches
+    const x = r() * 512, y = r() * 512, rad = 40 + r() * 110, warm = r() > 0.5;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, warm ? "rgba(90,70,50,0.28)" : "rgba(50,60,90,0.28)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  for (let i = 0; i < 4200; i++) { // pebble speckle, dark rock tones only
+    g.fillStyle = pick(r, ["#1A161E", "#2E2833", "#332A24", "#3A3230", "#40382E", "#4A4038"]);
+    g.fillRect(r() * 512, r() * 512, 2 + r() * 4, 2 + r() * 4);
+  }
+  for (let i = 0; i < 26; i++) { // hairline cracks, random walk
+    let x = r() * 512, y = r() * 512;
+    g.strokeStyle = "rgba(12,10,14,0.7)"; g.lineWidth = 1 + r() * 1.5; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 6; k++) { x += (r() - 0.5) * 70; y += (r() - 0.5) * 70; g.lineTo(x, y); }
+    g.stroke();
+  }
+  for (let i = 0; i < 10; i++) { // sulfur stains, soft yellow blotches
+    const x = r() * 512, y = r() * 512, rad = 14 + r() * 30;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, "rgba(220,190,50,0.30)"); gr.addColorStop(1, "rgba(220,190,50,0)");
+    g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+});
+
+/** Crater wall: horizontal strata bands (dark rock / warm ash / sulfur),
+ *  with vertical cracks and sulfur streaks running down the bands. */
+export const craterWallTex = (key = "craterWall") => ctex(key, 512, 512, (g, r) => {
+  const bands = ["#2E2833", "#3A2E28", "#241F28", "#4A3A2E", "#332A30", "#2A2433"];
+  for (let row = 0; row < 8; row++) {
+    const y = row * 64, h = 64;
+    g.fillStyle = bands[row % bands.length]; g.fillRect(0, y, 512, h);
+    g.fillStyle = "rgba(255,235,200,0.10)"; g.fillRect(0, y, 512, 4); // sunlit top lip
+    g.fillStyle = "rgba(10,8,12,0.25)"; g.fillRect(0, y + h - 6, 512, 6); // shaded bottom
+    for (let i = 0; i < 60; i++) {
+      g.fillStyle = pick(r, ["rgba(255,255,255,0.08)", "rgba(0,0,0,0.10)"]);
+      g.fillRect(r() * 512, y + r() * h, 3 + r() * 8, 2 + r() * 3);
+    }
+  }
+  for (let i = 0; i < 18; i++) { // vertical cracks across bands
+    let x = r() * 512, y = r() * 200;
+    g.strokeStyle = "rgba(12,10,14,0.6)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 5; k++) { x += (r() - 0.5) * 24; y += 20 + r() * 30; g.lineTo(x, y); }
+    g.stroke();
+  }
+  for (let i = 0; i < 8; i++) { // sulfur streaks running down
+    const x = r() * 512, y = r() * 150, w = 6 + r() * 14, h = 60 + r() * 140;
+    const gr = g.createLinearGradient(0, y, 0, y + h);
+    gr.addColorStop(0, "rgba(230,200,60,0.35)"); gr.addColorStop(1, "rgba(230,200,60,0)");
+    g.fillStyle = gr; g.fillRect(x, y, w, h);
+  }
+});
+
+/** Acid lake: turquoise gradient with milky acid streaks, bubbles and foam
+ *  flecks, so the water reads as chemical and alive, not a flat teal disc. */
+export const lakeAcidTex = (key = "lakeAcid") => ctex(key, 512, 512, (g, r) => {
+  const gr = g.createRadialGradient(256, 256, 20, 256, 256, 360);
+  gr.addColorStop(0, "#0E4A44"); gr.addColorStop(0.5, "#1F9E92"); gr.addColorStop(1, "#2AB8A8");
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  g.lineCap = "round";
+  for (let i = 0; i < 46; i++) { // milky acid streaks, pale and wavy
+    const x = r() * 512, y = r() * 512, l = 40 + r() * 120;
+    g.strokeStyle = pick(r, ["rgba(220,245,235,0.35)", "rgba(180,230,215,0.30)", "rgba(240,255,245,0.25)"]);
+    g.lineWidth = 3 + r() * 5; g.beginPath(); g.moveTo(x, y);
+    g.quadraticCurveTo(x + l / 2, y - 8 + r() * 16, x + l, y + (r() - 0.5) * 10); g.stroke();
+  }
+  for (let i = 0; i < 90; i++) { // bubbles, small pale rings
+    const x = r() * 512, y = r() * 512, rad = 2 + r() * 6;
+    g.strokeStyle = "rgba(230,250,240,0.5)"; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(x, y, rad, 0, 7); g.stroke();
+  }
+  for (let i = 0; i < 300; i++) { // foam flecks
+    g.fillStyle = pick(r, ["rgba(255,255,255,0.25)", "rgba(200,240,225,0.25)"]);
+    g.fillRect(r() * 512, r() * 512, 2 + r() * 3, 2 + r() * 3);
+  }
+});
+
+/** Sulfur crystal: faceted yellow with lighter facet tops and darker seams. */
+export const sulfurTex = (key = "sulfurTex") => ctex(key, 256, 256, (g, r) => {
+  g.fillStyle = "#D8B828"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 40; i++) {
+    const x = r() * 256, y = r() * 256, s = 14 + r() * 30;
+    g.fillStyle = pick(r, ["#E8C83A", "#F0D84A", "#C8A818", "#E8D84A"]);
+    g.beginPath(); g.moveTo(x, y - s / 2); g.lineTo(x + s / 2, y); g.lineTo(x, y + s / 2); g.lineTo(x - s / 2, y); g.closePath(); g.fill();
+    g.fillStyle = "rgba(255,255,255,0.18)"; g.beginPath(); g.moveTo(x, y - s / 2); g.lineTo(x + s / 2, y); g.lineTo(x, y); g.closePath(); g.fill();
+  }
+  g.strokeStyle = "rgba(120,90,10,0.4)"; g.lineWidth = 1.5;
+  for (let i = 0; i < 20; i++) { const x = r() * 256, y = r() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 50, y + (r() - 0.5) * 50); g.stroke(); }
+});
+
+/** Dirt path: packed earth with stones, footprints and edge grass flecks. */
+export const pathDirtTex = (key = "pathDirt") => ctex(key, 256, 256, (g, r) => {
+  g.fillStyle = "#5A4A38"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 700; i++) {
+    g.fillStyle = pick(r, ["#4A3A2E", "#6A5A48", "#3A2E24", "#7A6A52", "#8A7A5A"]);
+    g.fillRect(r() * 256, r() * 256, 2 + r() * 4, 2 + r() * 4);
+  }
+  for (let i = 0; i < 40; i++) { // stones in the path
+    const x = r() * 256, y = r() * 256;
+    g.fillStyle = pick(r, ["#8A8078", "#6A6258", "#9A8A72"]); g.beginPath(); g.ellipse(x, y, 3 + r() * 5, 2 + r() * 4, r() * 3, 0, 7); g.fill();
+  }
+  for (let i = 0; i < 12; i++) { // footprints, dark ovals in pairs
+    const x = r() * 256, y = r() * 256;
+    g.fillStyle = "rgba(40,30,20,0.35)"; g.beginPath(); g.ellipse(x, y, 5, 8, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(x + 12, y + 14, 5, 8, 0, 0, 7); g.fill();
+  }
+});
+
+/** Blue flame gradient: deep blue at the tip, electric blue mid, pale base.
+ *  Painted on canvas and mapped vertically onto the flame cones, so the
+ *  tongues read as gas fire with a gradient, not as flat blue cones. */
+export const flameGradTex = (key = "flameGrad") => ctex(key, 64, 256, (g) => {
+  const gr = g.createLinearGradient(0, 256, 0, 0);
+  gr.addColorStop(0, "#BFD8FF"); gr.addColorStop(0.25, "#5A8CFF"); gr.addColorStop(0.6, "#2A55FF"); gr.addColorStop(1, "#0A1A8A");
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
+});
