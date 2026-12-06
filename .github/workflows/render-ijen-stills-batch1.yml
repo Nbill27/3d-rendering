@@ -2,6 +2,8 @@
 # RICKS 2026-12-06: re-render batch 1 after Ricks Clips pivot (procedural textures, pale stick characters, Ken Burns cameras, lake shelf, black-line fix).
 # BLACKLINE 2026-12-06: re-render batch 1 after bowl NOINK fix (black line proven to be the ink crease on the crater bowl top rim, see RICKSTYLE.md). Comment-only change, code is world.ts.
 # BATCH2FIX1 2026-12-06: re-render batch 1 after fix round batch 2 (motes sprite di S10, lakeLight di S02, subtitle kata-per-kata di semua shot).
+# PAINTED 2026-12-06: re-render after painted illustration rebuild (panorama ridge berlapis, api lidah lukis, danau asam lukis, tanah lukis; gunung kubah + kerucut segitiga DIHAPUS; lihat RICKSTYLE.md + QA_RICKS_REBUILD_LOCAL.md).
+# RIDGEREBUILD2 2026-12-06: re-render after ridge fix round 2 (crest bergerigi tajam + spike segitiga, warna fajar gelap jenuh, crestLight tipis, haze dipersempit, fog panorama OFF, sulfur streak dipendekkan, api 4 varian lean; lihat RICKSTYLE.md + QA_RICKS_REBUILD2_LOCAL.md).
 # Trigger: pushing this file to branch remotion-ijen-test. Each job renders ONE
 # mid-shot still frame with `npx remotion still` and uploads it as an artifact
 # (ijen-still-shot-XX). No assemble job: stills are downloaded and scored

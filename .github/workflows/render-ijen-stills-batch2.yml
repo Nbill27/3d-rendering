@@ -1,5 +1,7 @@
 # Render IjenShort stills: batch 2 (shots 3, 4, 6, 8, 9, 12) - 6 parallel jobs.
 # BATCH2FIX1 2026-12-06: re-render batch 2 after fix round 1 (motes jadi sprite lembut, lakeLight angkat dinding mangkuk, kamera S06/S08 baru, subtitle kata-per-kata gaya Ricks di atas, lihat RICKSTYLE.md).
+# PAINTED 2026-12-06: re-render after painted illustration rebuild (panorama ridge berlapis, api lidah lukis, danau asam lukis, tanah lukis; gunung kubah + kerucut segitiga DIHAPUS; lihat RICKSTYLE.md + QA_RICKS_REBUILD_LOCAL.md).
+# RIDGEREBUILD2 2026-12-06: re-render after ridge fix round 2 (crest bergerigi tajam + spike segitiga, warna fajar gelap jenuh, crestLight tipis, haze dipersempit, fog panorama OFF, sulfur streak dipendekkan, api 4 varian lean; lihat RICKSTYLE.md + QA_RICKS_REBUILD2_LOCAL.md).
 # BATCH2 2026-12-06: batch 2 gaya Ricks Clips yang sama (tekstur prosedural,
 # kepala pucat, kamera Ken Burns) + perbaikan garis hitam (bowl NOINK di
 # world.ts, lihat RICKSTYLE.md). Workflow BARU, tidak menyentuh workflow
