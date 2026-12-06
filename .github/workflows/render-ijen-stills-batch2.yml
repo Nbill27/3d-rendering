@@ -1,4 +1,5 @@
 # Render IjenShort stills: batch 2 (shots 3, 4, 6, 8, 9, 12) - 6 parallel jobs.
+# BATCH2FIX1 2026-12-06: re-render batch 2 after fix round 1 (motes jadi sprite lembut, lakeLight angkat dinding mangkuk, kamera S06/S08 baru, subtitle kata-per-kata gaya Ricks di atas, lihat RICKSTYLE.md).
 # BATCH2 2026-12-06: batch 2 gaya Ricks Clips yang sama (tekstur prosedural,
 # kepala pucat, kamera Ken Burns) + perbaikan garis hitam (bowl NOINK di
 # world.ts, lihat RICKSTYLE.md). Workflow BARU, tidak menyentuh workflow
