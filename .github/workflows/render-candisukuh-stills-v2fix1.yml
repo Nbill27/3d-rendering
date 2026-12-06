@@ -1,0 +1,86 @@
+# Render CandiSukuhShort stills: V2 FIX 1 (1 frame) - re-render shot 14 only.
+# V2 stills QA (2026-12-06 ~16:45): 13 x 8.0 + S14 7.5 marginal. S14 defect:
+# the leaning Majapahit royal standard's gold sun disc is CUT at the
+# top-right corner (v2 still f1328: disc right tip x 113.3%, finial x ~94%
+# at the top edge). Cause: standard at (1.1, 0, 8.5) with lean -0.17 rad
+# puts the disc ~1.7 m right of the look axis only ~7 m from the camera;
+# at the end of the debate glide (fov 50) the disc exceeds the ~14.7 deg
+# half horizontal fov. The old proj point check tested only the disc CENTRE
+# (x 91.9%, "in") while the extent was out; proj now checks the disc right
+# + top ray tips too (see proj_candisukuh.py, FIX v2 fix1).
+# FIX (world.ts, id === 14 only): position (1.1, 0, 8.5) -> (1.1, 0, 7.0),
+# lean -0.17 -> -0.08 rad. Probe (script's own camera math): worst point
+# disc right tip 94.5% at f1328, 97.3% at f1375 (in frame across the whole
+# shot); banner stays clear of the kala face (banner L ~66% vs face right
+# edge ~61%). S5/S15/S20/S21 standard poses untouched.
+# Trigger: pushing this file to branch remotion-candisukuh. One job renders
+# the S14 mid-shot still frame with `npx remotion still` and uploads it as
+# artifact candisukuh-still-v2fix1-shot-14. No assemble job. Fonts travel as
+# base64 text (candisukuh/public/fonts/*.ttf.b64) because the push path is
+# text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that
+# is absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# Projection check proj_candisukuh.py: PASS, all 22 mid-shot frames + all
+# sweeps clean (new S14 disc extent points included). tsc exit 0, eslint
+# exit 0, zero em dash. VO, audio, karaoke ASS, frame table UNCHANGED.
+name: Render Candi Sukuh Stills v2 Fix 1 (1 frame)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-stills-v2fix1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # v2 fix 1: S14 standard disc cut fix (locked mid-shot frame)
+          - frame: 1328
+            shot: "14"
+            batch: "v2fix1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: candisukuh
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts CandiSukuhShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-still-v2fix1-shot-${{ matrix.shot }}
+          path: candisukuh/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
