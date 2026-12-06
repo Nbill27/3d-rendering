@@ -1,5 +1,5 @@
 # Render IjenShort stills: batch 1 (shots 1, 2, 5, 7, 10, 11) - 6 parallel jobs.
-# FIX1 2026-12-06: re-render batch 1 after fix round 1 (organic shapes, blue-fire gradient, lake rebuild, brighter night, S11 path fire).
+# RICKS 2026-12-06: re-render batch 1 after Ricks Clips pivot (procedural textures, pale stick characters, Ken Burns cameras, lake shelf, black-line fix).
 # Trigger: pushing this file to branch remotion-ijen-test. Each job renders ONE
 # mid-shot still frame with `npx remotion still` and uploads it as an artifact
 # (ijen-still-shot-XX). No assemble job: stills are downloaded and scored
