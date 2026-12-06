@@ -1,0 +1,135 @@
+# Render CandiSukuhShort stills: FIX ROUND 3 (11 frames) - re-render all
+# batch-2 shots with the fixed code. The ink change (normalMat DoubleSide
+# -> FrontSide) is GLOBAL, so every batch-2 shot must be re-rendered to
+# check for ink regressions, not just the 4 that failed QA.
+# Trigger: pushing this file to branch remotion-candisukuh. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (candisukuh-still-fix3-shot-XX). No assemble job: stills are downloaded and
+# scored locally after the run. Repo is public, so Actions minutes are free.
+# 11 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before
+# rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# FIX ROUND 3 (2026-12-06, batch 2 QA avg 7.32, 4/11 fail: S12 6.5, S16 6.5,
+# S17 6.5, S19 7.0; S13/S14/S18/S20/S21/S22 pass, S15 7.5 marginal):
+# - S12 lingga (story.ts): camera (0,1.2,12) look (0,5,-4) fov 56 -> (0,5,5)
+#   look (0,9.5,-1) fov 48. The old low camera made the column only 15% of
+#   frame height and the kala face dominated. Now the column spans ~30% of
+#   frame height, centred, kala out of frame. New harness rule bj checks
+#   the column height (>= 25%), centre (45-55%) and kala out of frame.
+# - S16/S17 punden (story.ts): cameras (0,2.2,14)/(0,3.5,10) look y 5/7.2
+#   -> (0,8,6)/(0,8.5,4.5) look (0,9,-1.5)/(0,9.3,-1.5) fov 52/48. The old
+#   ground cameras made the stones tiny blocks on the terrace edge (tops at
+#   y ~19%). Now the stones span y ~39-59% (S16) / ~40-67% (S17), altar +
+#   flowers readable. New harness rule bk checks stone height (>= 15%),
+#   spread (L x <= 30%, R x >= 70%) and altar/flowers in frame.
+# - S19 affirm (story.ts): camera (0,2.6,15) look (0,4.2,-4) fov 56 -> a
+#   three-quarter wide from the southeast (16,5,30) look (0,5,-4) fov 60.
+#   The old camera was a gate close-up identical to S12/S16. Now the
+#   pyramid spans ~79% of frame width, clearly different from S18. New
+#   harness rule bl checks camera x offset (>= 10 m) and pyramid width
+#   (>= 60%).
+# - Wireframe rectangles (ink.ts): the ink normal material side
+#   DoubleSide -> FrontSide. HYPOTHESIS TEST, not a proven fix: the
+#   rectangles (black outlines, sky fill, just above the pyramid top edge
+#   in S12/S16/S17/S19/S20/S21 and small in S1) are ruled out as birds,
+#   clouds, mist, dust, lingga and punden by projection. Leading
+#   hypothesis is the pyramid top faces rendering into the normal buffer
+#   because the normal material is DoubleSide. If the rectangles persist
+#   in these stills, the hypothesis is dead and the next step is a debug
+#   render (ink.debug=2) to read the normal buffer.
+# Projection check proj_candisukuh.py: PASS, all 22 mid-shot frames + all
+# sweeps clean (rules bj/bk/bl added). tsc exit 0, eslint exit 0, zero em dash.
+name: Render Candi Sukuh Stills Fix Round 3 (11 frames)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-stills-fix3.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # fix round 3 (shots 12-22, locked mid-shot frames)
+          - frame: 1164
+            shot: "12"
+            batch: "fix3"
+          - frame: 1246
+            shot: "13"
+            batch: "fix3"
+          - frame: 1328
+            shot: "14"
+            batch: "fix3"
+          - frame: 1432
+            shot: "15"
+            batch: "fix3"
+          - frame: 1527
+            shot: "16"
+            batch: "fix3"
+          - frame: 1609
+            shot: "17"
+            batch: "fix3"
+          - frame: 1699
+            shot: "18"
+            batch: "fix3"
+          - frame: 1775
+            shot: "19"
+            batch: "fix3"
+          - frame: 1847
+            shot: "20"
+            batch: "fix3"
+          - frame: 1929
+            shot: "21"
+            batch: "fix3"
+          - frame: 2079
+            shot: "22"
+            batch: "fix3"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: candisukuh
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts CandiSukuhShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-still-fix3-shot-${{ matrix.shot }}
+          path: candisukuh/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
