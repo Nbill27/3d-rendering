@@ -13,6 +13,7 @@ name: Render Video52
 # LESSONS: the publish job MUST have an actions/checkout step first,
 # otherwise `gh release` fails with "fatal: not a git repository", and
 # MUST have env GH_TOKEN or `gh release` fails with exit code 4.
+# Trigger: validate corrected Composition (main 85d1ede base)
 
 on:
   workflow_dispatch:
