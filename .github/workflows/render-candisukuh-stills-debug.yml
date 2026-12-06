@@ -1,0 +1,100 @@
+# Render CandiSukuhShort DEBUG stills: ink pass diagnostics for the wireframe
+# rectangles (2 frames) - S12 f1164 with ink.debug=1 (mask only) and
+# ink.debug=2 (world normal buffer).
+#
+# CONTEXT: fix round 3 QA (remotion/stills/fix3/SCORES.md, avg 7.73, 10/11 pass,
+# S12 FAILS at 7.0) proved the ink FrontSide hypothesis DEAD: the rectangles
+# persist in S12 (two olive bars + vertical line, y 28-45%) and as thin dashes
+# at the pyramid top edge in S20/S21. Birds are ruled out AGAIN for the fix3
+# cameras by an exact probe (replicates world.ts bird math + fix3 cameras;
+# validated on S1/S22 birds). Clouds, mist, dust, lingga, punden, Lawu ridge
+# (z -120, peak projects to y ~92% in S12, behind the pyramid) are all ruled out.
+# MASK_FRAG returns 0 at sky pixels (normal alpha < 0.5), so ink cannot appear
+# in empty sky: the rectangles are either geometry in the normal buffer that is
+# invisible in the colour buffer, or not ink at all. Do NOT guess another fix.
+#
+# WHAT THE TWO STILLS ANSWER:
+# - debug=1 (mask only): are the rectangles ink? White shapes at the rectangle
+#   positions = yes, ink from the normal/depth buffer. Black there = not ink.
+# - debug=2 (normals): what geometry is at those positions? The normal colour
+#   (x/y/z mapped to rgb) identifies the object by its facing direction, and
+#   the shape shows its silhouette. Sky (no geometry) renders black.
+#
+# Trigger: pushing this file to branch remotion-candisukuh. Each job renders ONE
+# still with `npx remotion still` and the inkDebug input prop, and uploads it as
+# an artifact. No assemble job. Repo is public, so Actions minutes are free.
+# Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before
+# rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# Code change (CandiSukuh.tsx, already in the project): an `inkDebug` input prop
+# (0 = normal, 1 = mask, 2 = normals), default 0, so normal renders are unaffected.
+# tsc exit 0, eslint exit 0, proj_candisukuh.py PASS.
+name: Render Candi Sukuh Ink Debug Stills (2 frames)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-stills-debug.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: debug${{ matrix.mode }} shot 12 (frame 1164)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ink.debug=1: ink mask only (white = ink). S12 f1164.
+          - frame: 1164
+            shot: "12"
+            mode: "1"
+            batch: "debug1"
+          # ink.debug=2: world normal buffer (rgb = normal xyz). S12 f1164.
+          - frame: 1164
+            shot: "12"
+            mode: "2"
+            batch: "debug2"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render debug still
+        working-directory: candisukuh
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts CandiSukuhShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --props '{"inkDebug":${{ matrix.mode }}}' --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-still-debug${{ matrix.mode }}-shot-${{ matrix.shot }}
+          path: candisukuh/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
