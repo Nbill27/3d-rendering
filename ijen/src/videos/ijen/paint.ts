@@ -668,28 +668,50 @@ export const CLOUD_DAY = { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" };
 export const CLOUD_GOLD = { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" };
 export const cloudHD = (seed: number, pal = CLOUD_DAY) => ctex(`cloudHD_${pal.lit}_${seed}`, 1024, 512, (g) => {
   const r = rng(seed * 7919 + 17); // own seed: ctex keys of equal length would otherwise share shapes
-  const W = 1024, H = 512, base = 400;
-  const n = 6 + Math.floor(r() * 4), lobes: { x: number; y: number; r: number }[] = [];
+  const W = 1024, base = 380;
+  const n = 6 + Math.floor(r() * 4), lobes: { x: number; y: number; r: number; a: number }[] = [];
   for (let i = 0; i < n; i++) { // main row, biggest in the middle
     const t = (i + 0.5) / n, rad = (60 + 110 * Math.sin(Math.PI * t) ** 0.8) * U(r, 0.75, 1.15);
-    lobes.push({ x: 150 + t * 724 + U(r, -30, 30), y: base - rad * U(r, 0.35, 0.65), r: rad });
+    lobes.push({ x: 170 + t * 684 + U(r, -30, 30), y: base - rad * U(r, 0.35, 0.65), r: rad, a: 0.75 + r() * 0.25 });
   }
   for (let i = 0; i < Math.floor(n / 2); i++) { // crown
     const t = U(r, 0.25, 0.75), rad = U(r, 60, 110);
-    lobes.push({ x: 150 + t * 724, y: base - 150 - rad * U(r, 0.3, 0.7), r: rad });
+    lobes.push({ x: 170 + t * 684, y: base - 150 - rad * U(r, 0.3, 0.7), r: rad, a: 0.7 + r() * 0.3 });
+  }
+  for (let i = 0; i < 4; i++) { // lower skirt: small lobes under the main row, so the bottom edge is ragged, never a straight line
+    const t = U(r, 0.1, 0.9), rad = U(r, 35, 70);
+    lobes.push({ x: 170 + t * 684, y: base + rad * U(r, 0.1, 0.45), r: rad, a: 0.5 + r() * 0.3 });
   }
   const layer = (dx: number, dy: number, k: number, col: string, blur: number) => {
-    g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = col; g.beginPath();
-    for (const l of lobes) { const x = l.x + dx * l.r, y = l.y + dy * l.r; g.moveTo(x + l.r * k, y); g.arc(x, y, l.r * k, 0, TAU); }
-    g.fill(); g.restore();
+    g.save(); g.filter = `blur(${blur}px)`;
+    for (const l of lobes) { // each lobe its own alpha: the cloud has internal opacity variation, not one flat tone
+      g.globalAlpha = l.a; g.fillStyle = col;
+      g.beginPath(); g.arc(l.x + dx * l.r, l.y + dy * l.r, l.r * k, 0, TAU); g.fill();
+    }
+    g.restore();
   };
   layer(0, 0, 1.0, pal.shade, 6);         // silhouette in the underside tone
   layer(-0.04, -0.12, 0.9, pal.mid, 8);   // mid band
   layer(-0.1, -0.26, 0.72, pal.lit, 10);  // sunlit crown, offset up-left
-  g.globalCompositeOperation = "destination-in"; // flat, soft bottom
-  const m = g.createLinearGradient(0, base - 18, 0, base + 6);
-  m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
-  g.fillStyle = m; g.fillRect(0, 0, W, H);
+  // VISUAL FIX 8 ROUND 2 (2026-12-06): feather EVERY edge. The old texture
+  // only faded its FLAT bottom over 24 px, so the plane's top/side edges
+  // and the straight bottom read as a hard "glass" slab once the plane was
+  // rolled. (Ablation later PROVED the big pale slabs in S01/S05/S11 were
+  // the ridge white patches, not these planes, but this texture still had
+  // the hard edges, so it is fixed here too.) An elliptical destination-in
+  // mask now fades alpha to 0 well inside all four plane borders; the
+  // bottom edge is defined by the skirt lobes' arcs, never a straight line.
+  g.globalCompositeOperation = "destination-in";
+  g.save();
+  g.translate(W / 2, base - 40);
+  g.scale(1, 0.52);
+  const mask = g.createRadialGradient(0, 0, 60, 0, 0, 470);
+  mask.addColorStop(0, "rgba(0,0,0,1)");
+  mask.addColorStop(0.72, "rgba(0,0,0,1)");
+  mask.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = mask;
+  g.beginPath(); g.arc(0, 0, 470, 0, TAU); g.fill();
+  g.restore();
   g.globalCompositeOperation = "source-over";
 });
 
@@ -759,7 +781,14 @@ export const rockVolcanic = (key = "rockVolcanic") => ctex(key, 512, 512, (g, r)
  *  rock) with strong top lips and shaded bottoms, so the strata read at a
  *  glance instead of as one dark mass. More cracks and sulfur streaks. */
 export const craterWallTex = (key = "craterWall") => ctex(key, 512, 512, (g, r) => {
-  const bands = ["#2E2833", "#4A3A2E", "#6A5A48", "#332A30"];
+  // FIX 8 (round 3): bands lightened ~2.5x (#2E2833 -> #6E626E etc.). The old
+  // bands were so dark (linear albedo ~0.01) that even a wallFill at 20
+  // barely moved the far wall (red test: R 7 -> 15). The far wall faces away
+  // from the sun, so its only light is the wallFill + lakeLight; with these
+  // bands it reads as dark painted rock (lum ~45-60) instead of a black cut.
+  // Round 3b: lightened again (~1.6x) after the first lighten only lifted
+  // the wall to lum 20-38 (still a visible step vs the lake at 150+).
+  const bands = ["#8A7E88", "#A88A6E", "#C4AC92", "#8A6A72"];
   for (let row = 0; row < 4; row++) {
     const y = row * 128, h = 128;
     g.fillStyle = bands[row % bands.length]; g.fillRect(0, y, 512, h);
@@ -784,25 +813,42 @@ export const craterWallTex = (key = "craterWall") => ctex(key, 512, 512, (g, r) 
   }
 });
 
-/** Acid lake (REWRITE, painted illustration rebuild 2026-12-06): the old lake
- *  was a flat teal disc with thin streaks. Now the water is painted with depth
- *  (dark centre, bright mid, pale shore), a soft sky/mountain reflection on the
- *  far half (canvas top = far side, -z), big milky acid swirls, foam at the
- *  shore, dark depth patches and bubbles, so the lake reads as chemical water
- *  with depth, not a flat disc. */
+/** Acid lake (REWRITE 2, visual fix 8, 2026-12-06): the old lake still read
+ *  as a flat teal disc in S08 (one even radial gradient + a perfectly round
+ *  foam ring = a plastic plate). Now: the depth gradient is stronger
+ *  (near-black centre, pale milky shore), the foam ring is IRREGULAR
+ *  (radius wobbles with angle, gaps where rocks break it), the milky swirls
+ *  are bigger and fewer, the sky reflection bands are wavier and broken,
+ *  and dark depth patches cluster off-centre so the water has a direction.
+ *  The shoreline irregularity in 3D comes from the jittered disc geometry
+ *  (world.ts) + shore boulders; this texture must not fight it with a
+ *  perfect circle. Animated glints + drifting vapour (world.ts) give the
+ *  moving reflection; the texture itself stays still. */
 export const lakeAcidTex = (key = "lakeAcid") => ctex(key, 1024, 1024, (g, r) => {
   const S = 1024, C = 512;
   const gr = g.createRadialGradient(C, C, 20, C, C, 500);
-  gr.addColorStop(0, "#0A3A34"); gr.addColorStop(0.45, "#1F9E92"); gr.addColorStop(0.75, "#2AB8A8");
-  gr.addColorStop(0.92, "#6AD8C8"); gr.addColorStop(1, "#9AE8DC");
+  gr.addColorStop(0, "#062A26"); gr.addColorStop(0.4, "#147A6C"); gr.addColorStop(0.7, "#22A894");
+  gr.addColorStop(0.88, "#5AC8B4"); gr.addColorStop(0.97, "#A8E8D8"); gr.addColorStop(1, "#C8F0E4");
   g.fillStyle = gr; g.fillRect(0, 0, S, S);
-  // sky reflection on the far half (canvas top = far side).
-  for (let i = 0; i < 3; i++) {
-    const y = 60 + i * 70 + r() * 30, w = 500 + r() * 200;
-    const rg = g.createLinearGradient(0, y - 26, 0, y + 26);
-    rg.addColorStop(0, "rgba(200,230,255,0)"); rg.addColorStop(0.5, "rgba(200,230,255,0.22)"); rg.addColorStop(1, "rgba(200,230,255,0)");
+  // sky reflection on the far half (canvas top = far side): wavier, broken
+  // bands (the old straight ellipses read as painted stripes, not sky).
+  for (let i = 0; i < 4; i++) {
+    const y = 60 + i * 62 + r() * 26, w = 420 + r() * 260;
+    const rg = g.createLinearGradient(0, y - 22, 0, y + 22);
+    rg.addColorStop(0, "rgba(200,230,255,0)"); rg.addColorStop(0.5, "rgba(200,230,255,0.20)"); rg.addColorStop(1, "rgba(200,230,255,0)");
     g.fillStyle = rg;
-    g.beginPath(); g.ellipse(C + (r() - 0.5) * 120, y, w / 2, 24 + r() * 10, 0, 0, TAU); g.fill();
+    g.beginPath();
+    for (let k = 0; k <= 24; k++) {
+      const x = C - w / 2 + (w * k) / 24;
+      const yy = y + 10 * Math.sin((k / 24) * TAU * 2 + i);
+      if (k === 0) g.moveTo(x, yy); else g.lineTo(x, yy);
+    }
+    for (let k = 24; k >= 0; k--) {
+      const x = C - w / 2 + (w * k) / 24;
+      const yy = y + 20 + 10 * Math.sin((k / 24) * TAU * 2 + i);
+      g.lineTo(x, yy);
+    }
+    g.closePath(); g.fill();
   }
   // dark mountain reflection just under the sky bands.
   for (let i = 0; i < 2; i++) {
@@ -810,18 +856,18 @@ export const lakeAcidTex = (key = "lakeAcid") => ctex(key, 1024, 1024, (g, r) =>
     g.fillStyle = "rgba(20,40,60,0.16)";
     g.beginPath(); g.ellipse(C + (r() - 0.5) * 160, y, 300 + r() * 120, 16 + r() * 8, 0, 0, TAU); g.fill();
   }
-  // dark depth patches.
-  for (let i = 0; i < 5; i++) {
-    const x = C + (r() - 0.5) * 500, y = C + (r() - 0.5) * 500, rad = 80 + r() * 90;
+  // dark depth patches, clustered off-centre.
+  for (let i = 0; i < 6; i++) {
+    const x = C + (r() - 0.5) * 560, y = C + (r() - 0.5) * 560, rad = 90 + r() * 110;
     const dg = g.createRadialGradient(x, y, 0, x, y, rad);
-    dg.addColorStop(0, "rgba(8,50,46,0.35)"); dg.addColorStop(1, "rgba(8,50,46,0)");
+    dg.addColorStop(0, "rgba(6,42,38,0.45)"); dg.addColorStop(1, "rgba(6,42,38,0)");
     g.fillStyle = dg; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
-  // big milky acid swirls.
-  for (let i = 0; i < 9; i++) {
-    const x = r() * S, y = r() * S, rad = 60 + r() * 100;
+  // big milky acid swirls, fewer and larger (was 9 small).
+  for (let i = 0; i < 6; i++) {
+    const x = r() * S, y = r() * S, rad = 110 + r() * 130;
     const mg = g.createRadialGradient(x, y, 0, x, y, rad);
-    mg.addColorStop(0, "rgba(220,245,235,0.30)"); mg.addColorStop(1, "rgba(220,245,235,0)");
+    mg.addColorStop(0, "rgba(220,245,235,0.32)"); mg.addColorStop(1, "rgba(220,245,235,0)");
     g.fillStyle = mg; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
   // thin wavy milky streaks.
@@ -832,12 +878,15 @@ export const lakeAcidTex = (key = "lakeAcid") => ctex(key, 1024, 1024, (g, r) =>
     g.lineWidth = 3 + r() * 5; g.beginPath(); g.moveTo(x, y);
     g.quadraticCurveTo(x + l / 2, y - 8 + r() * 16, x + l, y + (r() - 0.5) * 10); g.stroke();
   }
-  // foam ring at the shore (edge of the disc).
-  for (let i = 0; i < 130; i++) {
-    const a = r() * TAU, rr2 = 470 + r() * 28;
+  // foam ring at the shore (edge of the disc): IRREGULAR radius (wobbles
+  // with angle) and gaps, so the shoreline reads broken by rocks, not a
+  // perfect circle drawn with a compass.
+  for (let i = 0; i < 170; i++) {
+    const a = r() * TAU, rr2 = 462 + 22 * Math.sin(a * 3 + 1.3) + 14 * Math.sin(a * 7 + 4.1) + r() * 16;
+    if (r() < 0.18) continue; // gaps where rocks break the foam
     const x = C + Math.cos(a) * rr2, y = C + Math.sin(a) * rr2;
-    g.fillStyle = pick(r, ["rgba(255,255,255,0.5)", "rgba(220,245,235,0.45)"]);
-    g.beginPath(); g.arc(x, y, 2 + r() * 5, 0, TAU); g.fill();
+    g.fillStyle = pick(r, ["rgba(255,255,255,0.55)", "rgba(220,245,235,0.5)"]);
+    g.beginPath(); g.arc(x, y, 2 + r() * 6, 0, TAU); g.fill();
   }
   for (let i = 0; i < 90; i++) { // bubbles, small pale rings
     const x = r() * S, y = r() * S, rad = 2 + r() * 6;
@@ -848,6 +897,23 @@ export const lakeAcidTex = (key = "lakeAcid") => ctex(key, 1024, 1024, (g, r) =>
     g.fillStyle = "rgba(255,255,255,0.4)";
     g.fillRect(r() * S, r() * S, 2, 2);
   }
+});
+
+/** Deep water centre: a radial gradient, dark teal at the centre fading to
+ *  TRANSPARENT at the edge, so the lake's deep centre reads deeper without
+ *  drawing a hard black disc edge across the water (the old inner disc was
+ *  a solid near-black circle: its hard edge IS the black line across S01 /
+ *  S03, bright lake above it, black disc below it, measured lum 9 at the
+ *  edge in the fix-8 proof stills). Used as the inner disc's map with
+ *  transparent: true; the material colour stays white so the map is the
+ *  only tint. */
+export const deepWaterTex = (key = "deepWater") => ctex(key, 256, 256, (g) => {
+  const gr = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+  gr.addColorStop(0, "rgba(10,42,44,0.9)");
+  gr.addColorStop(0.55, "rgba(12,52,50,0.55)");
+  gr.addColorStop(0.85, "rgba(16,70,64,0.18)");
+  gr.addColorStop(1, "rgba(16,70,64,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
 });
 
 /** Sulfur crystal: faceted yellow with lighter facet tops and darker seams. */
@@ -899,7 +965,7 @@ export const pathDirtTex = (key = "pathDirt") => ctex(key, 256, 256, (g, r) => {
  *  lines, cracks, facets and sulfur streaks are clipped inside the shape. */
 const ridgeLayer = (
   g: G, W: number, H: number, topY: number, botY: number,
-  o: { base: number; amp: number; top: string; bot: string; blur: number; strata: boolean; facets: boolean; sulfur: boolean; rim: string | null; crestLight: string; seed: number }
+  o: { base: number; amp: number; top: string; bot: string; blur: number; strata: boolean; facets: boolean; sulfur: boolean; rim: string | null; crestLight: string; seed: number; patchDark?: number }
 ) => {
   const y2px = (y: number) => ((topY - y) / (topY - botY)) * H;
   const ppm = H / (topY - botY); // canvas px per world metre
@@ -908,13 +974,14 @@ const ridgeLayer = (
   for (let k = 0; k <= 24; k++) ph.push(lr() * TAU);
   const peaks: { x: number; w: number; h: number }[] = [];
   for (let i = 0; i < 7; i++) peaks.push({ x: lr() * W, w: W * (0.03 + lr() * 0.03), h: o.amp * (0.3 + lr() * 0.7) });
-  // Sharp triangular SPIKES: narrow (4-12 deg of sky), tall, pointed apexes.
-  // RIDGEREBUILD2: the old crest read as one smooth undulating line in S07/
-  // S09/S12 because within one 90-deg camera view the k=1 sine is a quarter
-  // wave (nearly a straight slope) and the 5 wide gaussians were broad gentle
-  // bumps. Spikes are what make a silhouette read as jagged mountain peaks.
+  // Rounded peaks: wide gaussians (0.3-1.0 amp), so the crest rolls like
+  // a painted mountain, not a paper triangle. FIX 8 (round 2): the old
+  // SPIKES (narrow linear triangles, 0.5-1.3 amp) made the ridge read as
+  // flat paper pyramids with hard straight edges (S07). Now only 5 short
+  // spikes with a GAUSSIAN falloff (same curve as the peaks), so the crest
+  // keeps a few accents but never a straight triangular edge.
   const spikes: { x: number; w: number; h: number }[] = [];
-  for (let i = 0; i < 9; i++) spikes.push({ x: lr() * W, w: W * (0.012 + lr() * 0.02), h: o.amp * (0.5 + lr() * 0.8) });
+  for (let i = 0; i < 5; i++) spikes.push({ x: lr() * W, w: W * (0.02 + lr() * 0.03), h: o.amp * (0.3 + lr() * 0.5) });
   // Jagged crest: sines k=1..12 with 1/k^1.05 falloff (was 1/k^1.6: the
   // high-k terms that make a crest jagged were 5-10x too small), plus a
   // micro-jagged octave k=13..24. Normalised by the sum of amplitudes.
@@ -943,7 +1010,7 @@ const ridgeLayer = (
     for (const sp of spikes) {
       let dx = Math.abs(x - sp.x);
       dx = Math.min(dx, W - dx);
-      if (dx < sp.w) y += sp.h * (1 - dx / sp.w) * saddle(x);
+      y += sp.h * Math.exp(-((dx / sp.w) ** 2)) * saddle(x); // gaussian, like the peaks: no straight triangle edges
     }
     return y;
   };
@@ -989,14 +1056,35 @@ const ridgeLayer = (
   g.moveTo(xs[0], ys[0]);
   for (let i = 1; i <= N; i++) g.lineTo(xs[i], ys[i]);
   g.stroke();
-  // Rock patches: large soft tonal ellipses that break the flat band of one
-  // colour (the S07 wall read as one solid brown slab).
+  // Rock patches: LARGE soft tonal ellipses that break the flat band of one
+  // colour (the S07 wall read as one solid brown slab). FIX 8: patches are
+  // 2x bigger (30-100 m wide, was 15-50) so they read from 60+ m away;
+  // the old ones vanished in the upsampling. Round 2: stronger (dark 0.22,
+  // light 0.15) so they actually show on the dark ridge.
+  // VISUAL FIX 8 ROUND 2 (2026-12-06, ABLATION-PROVEN): the LIGHT patches
+  // were the "cloud slab" / "glass" defect, NOT the cloud planes (hiding
+  // the clouds left S05/S11 bit-identical; hiding the light patches removed
+  // the whole pale band). The old light patch was flat WHITE at 0.30 alpha
+  // in ellipses 30-100 m wide: over the dark night ridge it rendered as a
+  // huge pale grey slab (S11 measured (146,146,158), lum 147) with the
+  // strata dashes and facet triangles showing through it. Now the light
+  // patch is a FAINT cool moonlight tint (0.10), HALF the size, and BLURRED
+  // so its edge melts into the rock instead of drawing a slab boundary.
+  // The dark patches stay (0.38): they give the ridge its depth.
   for (let i = 0; i < 12; i++) {
     const px = lr() * W, py = Math.min(...ys) + lr() * (H - Math.min(...ys)) * 0.7;
-    g.fillStyle = i % 2 ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.07)";
+    const light = i % 2 === 0;
+    g.save();
+    if (light) g.filter = `blur(${Math.max(2, 3 * ppm)}px)`;
+    // VISUAL FIX 8 ROUND 2 (iter 2): dark patches are fainter at night
+    // (0.28, was 0.38): the old 0.38 patches over the dark night base were
+    // the lum ~23-28 areas filling the lower 2/3 of the ridge in S11.
+    // Dawn keeps 0.38 (its base is lighter, the contrast is needed there).
+    g.fillStyle = light ? "rgba(150,170,220,0.10)" : `rgba(0,0,0,${o.patchDark ?? 0.38})`;
     g.beginPath();
-    g.ellipse(px, py, (15 + lr() * 35) * ppm, (6 + lr() * 14) * ppm, 0, 0, TAU);
+    g.ellipse(px, py, (15 + lr() * 35) * ppm, (6 + lr() * 12) * ppm, 0, 0, TAU);
     g.fill();
+    g.restore();
   }
   if (o.strata) {
     // strata: wavy lines following the crest at increasing depth, drawn in
@@ -1004,8 +1092,8 @@ const ridgeLayer = (
     // siding / panel joints on the S07 wall).
     for (let b = 0; b < 3; b++) {
       const off = (7 + b * 14) * ppm;
-      g.strokeStyle = b % 2 ? "rgba(150,170,220,0.15)" : "rgba(10,10,20,0.16)";
-      g.lineWidth = 2 + b * 0.5;
+      g.strokeStyle = b % 2 ? "rgba(150,170,220,0.30)" : "rgba(10,10,20,0.30)";
+      g.lineWidth = 3 + b * 0.8;
       let drawing = false;
       g.beginPath();
       for (let i = 0; i <= N; i++) {
@@ -1020,17 +1108,20 @@ const ridgeLayer = (
   }
   // cracks running down from the crest: shorter, thinner, more diagonal and
   // wandering, lower alpha (the old long straight dark cracks read as panel
-  // seams on the S07 wall).
+  // seams on the S07 wall). FIX 8 (round 2): cracks ONLY on the stratified
+  // layers (mid + near): on the blurred far layer they read as black
+  // lightning bolts on a soft mountain. Fainter and shorter still.
+  if (o.strata) {
   const nCrack = Math.round(W / 200);
   for (let i = 0; i < nCrack; i++) {
     const x = lr() * W;
     const idx = Math.min(N, Math.round((x / W) * N));
     let cx = x, cy = ys[idx] + 4;
-    g.strokeStyle = "rgba(8,8,16,0.35)";
-    g.lineWidth = 1 + lr() * 1;
+    g.strokeStyle = "rgba(8,8,16,0.22)";
+    g.lineWidth = 0.8 + lr() * 0.7;
     g.beginPath();
     g.moveTo(cx, cy);
-    const len = (6 + lr() * 10) * ppm;
+    const len = (4 + lr() * 6) * ppm;
     const steps = 4 + Math.floor(lr() * 3);
     for (let k = 0; k < steps; k++) {
       cx += (lr() - 0.5) * 26;
@@ -1038,6 +1129,7 @@ const ridgeLayer = (
       g.lineTo(cx, cy);
     }
     g.stroke();
+  }
   }
   if (o.facets) {
     // rock facets: small polygons, some catching light, some in shade.
@@ -1083,13 +1175,23 @@ const ridgeLayer = (
     g.fill();
   }
   g.restore();
-  // moonlit / dawn rim light along the crest: a thin bright line so the ridge
-  // reads against the sky (the first proof had the ridge invisible because
-  // its top colour matched the sky behind it).
+  // moonlit / dawn rim light along the crest: FEATHERED, not a hard line.
+  // FIX 8: the old single 2.5 px stroke read as a hard white wire along
+  // every crest. Now two passes: a wide faint wash (8 px, low alpha) that
+  // melts into the rock, plus the thin bright line on top of it.
   if (o.rim) {
     g.save();
     g.strokeStyle = o.rim;
-    g.lineWidth = 2.5;
+    g.lineWidth = 8;
+    g.globalAlpha = 0.25;
+    g.beginPath();
+    for (let i = 0; i <= N; i++) {
+      if (i === 0) g.moveTo(xs[i], ys[i] - 2);
+      else g.lineTo(xs[i], ys[i] - 2);
+    }
+    g.stroke();
+    g.globalAlpha = 0.8;
+    g.lineWidth = 2;
     g.beginPath();
     for (let i = 0; i <= N; i++) {
       if (i === 0) g.moveTo(xs[i], ys[i] - 1);
@@ -1115,14 +1217,12 @@ export const ridgePanorama = (
   ctex(key, W, H, (g) => {
     const y2px = (y: number) => ((topY - y) / (topY - botY)) * H;
     // haze band just above the far crest, so the ridge dissolves into sky.
-    // RIDGEREBUILD2: the old band ran DOWN to 4 m below the far crest base,
-    // so the beige haze washed the far ridge itself (0.5 alpha) on top of
-    // the pale crestLight. Now the band ends above the far crest's mid-range
-    // and is much weaker, so it only softens the sky just above the ridge.
-    const hazeTop = y2px(crestBase + crestAmp * 2 + 12), hazeBot = y2px(crestBase + crestAmp * 1.6);
+    // FIX 8 (round 2): the band now ends at the RAISED far crest base
+    // (+2.2A, was +1.6A), so it only softens the sky just above the ridge.
+    const hazeTop = y2px(crestBase + crestAmp * 2.6 + 12), hazeBot = y2px(crestBase + crestAmp * 2.2);
     const haze = g.createLinearGradient(0, hazeTop, 0, hazeBot);
-    haze.addColorStop(0, phase === "night" ? "rgba(22,34,74,0)" : "rgba(232,184,144,0)");
-    haze.addColorStop(1, phase === "night" ? "rgba(22,34,74,0.35)" : "rgba(232,184,144,0.18)");
+    haze.addColorStop(0, phase === "night" ? "rgba(44,58,96,0)" : "rgba(232,184,144,0)");
+    haze.addColorStop(1, phase === "night" ? "rgba(44,58,96,0.35)" : "rgba(232,184,144,0.18)");
     g.fillStyle = haze;
     g.fillRect(0, hazeTop, W, hazeBot - hazeTop);
     // Ridge colours are DARKER than the sky behind them (night sky at the
@@ -1133,23 +1233,39 @@ export const ridgePanorama = (
     // sky). Dawn ridges are now dark saturated blue-purple, clearly darker
     // than the sky at every layer, so the silhouette reads as mountains.
     const night = phase === "night";
-    // far ridge: soft, hazy, tallest.
+    // far ridge: soft, hazy, tallest. FIX 8 (round 2): its crest floor is
+    // RAISED again (base crestBase + crestAmp*2.2, amp *0.35, was +1.6 /
+    // *0.6): the first raise still left a pale sky wedge in S07, because
+    // the far crest's SADDLE (min = base + 1.0A) dipped ~200 px below the
+    // frame top (measured: saddle elevation 16.6 deg vs frame top 20.5 deg
+    // at 150 m). Now the saddle min is base + 1.85A, above the frame top
+    // in the lake shots, so no sky wedge can open. Dawn colours are also
+    // lightened a step (far #6e5c7e, mid #54405c, near #402e3c): the ridge
+    // stays a dark silhouette against the bright dawn sky, but it reads as
+    // painted rock, not a black void (S07 was 58% dark).
+    // VISUAL FIX 8 ROUND 2 (2026-12-06, night regrade): the night ridge
+    // rendered at lum ~15-20 (on-screen, after the Neutral tone-map toe),
+    // so the whole top half of every night wide shot counted as dark. The
+    // palette is brightened ~2.5x in sRGB so the ridge reads at lum ~35-45
+    // on screen, still clearly darker than the night sky behind it
+    // (horizon #35447c, lum ~69) so the silhouette holds. Dawn palette
+    // UNCHANGED.
     ridgeLayer(g, W, H, topY, botY, {
-      base: crestBase + crestAmp * 1.1, amp: crestAmp * 0.9,
-      top: night ? "#1c2440" : "#5a4a68", bot: night ? "#141a30" : "#332a3a",
-      blur: 6, strata: false, facets: false, sulfur: false, rim: null, crestLight: night ? "rgba(150,170,220,0.08)" : "rgba(255,200,150,0.06)", seed: 11,
+      base: crestBase + crestAmp * 2.2, amp: crestAmp * 0.35,
+      top: night ? "#4a5280" : "#7e6c90", bot: night ? "#3e4568" : "#52465c",
+      blur: 6, strata: false, facets: false, sulfur: false, rim: null, crestLight: night ? "rgba(150,170,220,0.08)" : "rgba(255,200,150,0.06)", seed: 11, patchDark: night ? 0.28 : 0.38,
     });
     // mid ridge: stratified rock.
     ridgeLayer(g, W, H, topY, botY, {
       base: crestBase + crestAmp * 0.45, amp: crestAmp * 0.8,
-      top: night ? "#121828" : "#42304a", bot: night ? "#0a0e1c" : "#251c2a",
-      blur: 2, strata: true, facets: false, sulfur: false, rim: night ? "rgba(150,170,220,0.35)" : "rgba(255,190,140,0.3)", crestLight: night ? "rgba(150,170,220,0.12)" : "rgba(255,200,150,0.08)", seed: 23,
+      top: night ? "#424870" : "#6e5678", bot: night ? "#343a5e" : "#42344a",
+      blur: 2, strata: true, facets: false, sulfur: false, rim: night ? "rgba(150,170,220,0.35)" : "rgba(255,190,140,0.3)", crestLight: night ? "rgba(150,170,220,0.12)" : "rgba(255,200,150,0.08)", seed: 23, patchDark: night ? 0.28 : 0.38,
     });
     // near ridge: darkest, most detailed.
     ridgeLayer(g, W, H, topY, botY, {
       base: crestBase, amp: crestAmp,
-      top: night ? "#0e1226" : "#31222e", bot: night ? "#070a16" : "#160f15",
-      blur: 0, strata: true, facets: true, sulfur: true, rim: night ? "rgba(150,170,220,0.4)" : "rgba(255,190,140,0.3)", crestLight: night ? "rgba(150,170,220,0.16)" : "rgba(255,200,150,0.10)", seed: 37,
+      top: night ? "#3c4268" : "#5c465e", bot: night ? "#2e3454" : "#332631",
+      blur: 0, strata: true, facets: true, sulfur: true, rim: night ? "rgba(150,170,220,0.4)" : "rgba(255,190,140,0.3)", crestLight: night ? "rgba(150,170,220,0.16)" : "rgba(255,200,150,0.10)", seed: 37, patchDark: night ? 0.28 : 0.38,
     });
   });
 
@@ -1157,24 +1273,32 @@ export const ridgePanorama = (
  *  teardrop (never a triangle), layered gradients (deep blue tip, electric
  *  mid, pale base), a brighter mid tongue and a near-white core low at the
  *  base, plus thin pale licks inside. Mapped onto additive sprites in
- *  world.ts (mkFlame), so the fire reads as painted gas flame, not cones. */
+ *  world.ts (mkFlame), so the fire reads as painted gas flame, not cones.
+ *  VISUAL FIX 8 (2026-12-06): the old tongue still read as a straight
+ *  vertical column in S03/S05 (thin, symmetric, hard pale licks). Now:
+ *  base MUCH wider than the tip (wide foot, pointed tip), S-curve deeper
+ *  (4 lean variants -1.5..1.5, tip offset 72 px), width varies 55% along
+ *  the height + a second harmonic so no two tongues share one spine, the
+ *  core is SMALL and white-YELLOW at the very base (gas flame root),
+ *  and the pale licks are thinner/fainter (they read as hard white edge
+ *  lines before). A soft blue halo is painted behind the tongue (blurred
+ *  silhouette, no hard edge) so the flame glows instead of cutting. */
 export const flameTongue = (key: string, variant = 0) =>
   ctex(key, 160, 512, (g, r) => {
     const H = 512;
-    // Strong S-curve and waviness: the first proof read as straight vertical
-    // pillars because the tongue was too symmetric. RIDGEREBUILD2: S03/S05
-    // still read slightly columnar at full frame height, so lean is stronger
-    // (4 variants, tip offset up to 58 px on a 160 px canvas), centre wobble
-    // 14 px, width waviness 42% + a second harmonic, so no two tongues share
-    // one straight spine.
-    const lean = [-1.1, -0.4, 0.4, 1.1][variant % 4];
+    // FIX 8: lean variants -1.5/-0.6/0.6/1.5 (was -1.1..1.1), tip offset
+    // 72 px (was 58), centre wobble 18 px (was 14), so tongues lean into
+    // each other and overlap instead of standing parallel like a fence.
+    const lean = [-1.5, -0.6, 0.6, 1.5][variant % 4];
     const wob = r() * TAU;
-    // flame silhouette: t=0 tip, t=1 base. Pointed tip, bulge low, narrow base.
-    const cx = (t: number) => 80 + lean * 58 * (1 - t) * (1 - t) + 14 * Math.sin(t * 9 + wob);
+    // flame silhouette: t=0 tip, t=1 base. Pointed tip, WIDE foot, narrow
+    // waist: base width 64 (was 50), waist pinch at t~0.55.
+    const cx = (t: number) => 80 + lean * 72 * (1 - t) * (1 - t) + 18 * Math.sin(t * 9 + wob);
     const wdt = (t: number) => {
-      const base = 50 * Math.pow(Math.max(0.001, t), 0.55) * (1 - 0.28 * t);
-      const wav = 1 + 0.42 * Math.sin(t * 14 + wob * 2) + 0.25 * Math.sin(t * 23 + wob);
-      return Math.max(1.5, base * wav);
+      const base = 64 * Math.pow(Math.max(0.001, t), 0.45) * (1 - 0.30 * t);
+      const waist = 1 - 0.18 * Math.exp(-(((t - 0.55) / 0.16) ** 2));
+      const wav = 1 + 0.55 * Math.sin(t * 14 + wob * 2) + 0.32 * Math.sin(t * 23 + wob);
+      return Math.max(1.5, base * waist * wav);
     };
     const tonguePath = () => {
       g.beginPath();
@@ -1199,10 +1323,13 @@ export const flameTongue = (key: string, variant = 0) =>
       gr.addColorStop(1, c3);
       return gr;
     };
-    // soft outer glow: the same silhouette, blurred, behind the tongue.
+    // soft outer halo: the same silhouette, blurred, behind the tongue.
+    // FIX 8: halo is a SOFT blue glow (blur 30, low alpha), never a hard
+    // white edge: the old shadowBlur 22 with a saturated blue read as a
+    // white-hot rim on the tongue sides in S01/S03.
     g.save();
-    g.shadowColor = "rgba(70,110,255,0.85)";
-    g.shadowBlur = 22;
+    g.shadowColor = "rgba(70,110,255,0.55)";
+    g.shadowBlur = 30;
     tonguePath();
     g.fillStyle = grad("#16249e", "#2a55ff", "#5a8cff", "#bfd8ff");
     g.fill();
@@ -1216,25 +1343,21 @@ export const flameTongue = (key: string, variant = 0) =>
     g.fillStyle = grad("#3a6cff", "#6a9cff", "#a8c8ff", "#eef6ff");
     g.fill();
     g.restore();
-    // core: small, near-white, low at the base.
+    // core: SMALL, white-yellow, low at the base (the gas root). FIX 8:
+    // was 0.34 x 0.36 of the tongue and near-white blue, so the whole base
+    // read as a white pillar; now 0.26 x 0.28, warm white-yellow.
     g.save();
     g.translate(80, H);
-    g.scale(0.34, 0.36);
+    g.scale(0.26, 0.28);
     g.translate(-80, -H);
     tonguePath();
-    g.fillStyle = grad("#9cc0ff", "#cfe0ff", "#eef6ff", "#ffffff");
+    g.fillStyle = grad("#ffe9b0", "#fff6d8", "#ffffff", "#ffffff");
     g.fill();
     g.restore();
-    // thin pale licks inside the tongue.
-    g.strokeStyle = "rgba(225,238,255,0.5)";
-    g.lineCap = "round";
-    for (const off of [-14, 10]) {
-      g.lineWidth = 3.5;
-      g.beginPath();
-      g.moveTo(80 + off, H);
-      g.bezierCurveTo(80 + off - 8, H * 0.7, 80 + off + 10, H * 0.45, 80 + off + lean * 20, H * 0.12);
-      g.stroke();
-    }
+    // FIX 8 (round 2): the pale licks are REMOVED entirely. They read as
+    // thin white vertical streaks running the full tongue height (the
+    // "glass cylinder" lines in every fire still), not as flame detail:
+    // the layered gradients already give the tongue its inner structure.
   });
 
 /** Crater floor (painted illustration rebuild): the old ground was one 512
@@ -1244,7 +1367,14 @@ export const flameTongue = (key: string, variant = 0) =>
  *  (70 m a tile, features at metre scale). */
 export const groundPainted = (key = "groundPainted") => ctex(key, 1024, 1024, (g, r) => {
   const S = 1024;
-  g.fillStyle = "#241F28";
+  // FIX 8 (round 4): base lightened #241F28 -> #322C38, then #453E4C.
+  // The night wide shots (S02/S06/S11) read 66-80% dark: the crater floor
+  // is a big dark void. The ground is a twoTone material (lam), so the
+  // hemi and point lights do NOTHING for it (indirectDiffuse = 0); only
+  // the sun term x albedo matters, and the albedo was ~0.01. Lightening
+  // the base (and the material colour #9A9088 -> #C8C0B0) lifts the floor
+  // to dark rock (~lum 30-40) instead of a black void.
+  g.fillStyle = "#453E4C";
   g.fillRect(0, 0, S, S);
   for (let i = 0; i < 14; i++) {
     const x = r() * S, y = r() * S, rad = 120 + r() * 160, warm = r() > 0.5;
@@ -1298,5 +1428,94 @@ export const groundPainted = (key = "groundPainted") => ctex(key, 1024, 1024, (g
   for (let i = 0; i < 1600; i++) {
     g.fillStyle = pick(r, ["#1A161E", "#2E2833", "#40382E", "#4A4038"]);
     g.fillRect(r() * S, r() * S, 2, 2);
+  }
+});
+
+// ---------------- VISUAL FIX 8 textures (2026-12-06) ----------------
+/** Sulfur chunk: cracked irregular lumps, NOT flat yellow boxes. Faceted
+ *  yellow with strong value variation (pale lemon to deep ochre), dark
+ *  crack seams, white-yellow crystal glints. Mapped onto dodecahedron
+ *  lumps (world.ts), so the shape is irregular too. */
+export const sulfurChunkTex = (key = "sulfurChunk") => ctex(key, 256, 256, (g, r) => {
+  g.fillStyle = "#D8B828"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 26; i++) {
+    const x = r() * 256, y = r() * 256, s = 18 + r() * 42;
+    g.fillStyle = pick(r, ["#E8C83A", "#F0D84A", "#C8A818", "#E8D84A", "#F5E06A", "#B89A18"]);
+    g.beginPath(); g.moveTo(x, y - s / 2); g.lineTo(x + s / 2, y - s / 6); g.lineTo(x + s / 3, y + s / 2); g.lineTo(x - s / 3, y + s / 2); g.lineTo(x - s / 2, y - s / 6); g.closePath(); g.fill();
+    g.fillStyle = "rgba(255,255,255,0.22)"; g.beginPath(); g.moveTo(x, y - s / 2); g.lineTo(x + s / 2, y - s / 6); g.lineTo(x, y); g.closePath(); g.fill();
+  }
+  g.strokeStyle = "rgba(90,70,8,0.55)"; g.lineWidth = 2;
+  for (let i = 0; i < 22; i++) {
+    let x = r() * 256, y = r() * 256;
+    g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 4; k++) { x += (r() - 0.5) * 46; y += (r() - 0.5) * 46; g.lineTo(x, y); }
+    g.stroke();
+  }
+  for (let i = 0; i < 40; i++) { // crystal glints
+    g.fillStyle = "rgba(255,250,200,0.7)";
+    g.fillRect(r() * 256, r() * 256, 2, 2);
+  }
+});
+
+/** Woven bamboo basket: horizontal weave bands + vertical splints, warm
+ *  bamboo tones. For the S12 baskets and the S11 shoulder-pole baskets. */
+export const bambooWeaveTex = (key = "bambooWeave") => ctex(key, 256, 256, (g, r) => {
+  g.fillStyle = "#A8763E"; g.fillRect(0, 0, 256, 256);
+  for (let row = 0; row < 8; row++) {
+    const y = row * 32;
+    g.fillStyle = row % 2 ? "#B98A4A" : "#96682F"; g.fillRect(0, y, 256, 32);
+    g.fillStyle = "rgba(60,35,10,0.5)"; g.fillRect(0, y, 256, 2);
+    g.fillStyle = "rgba(255,230,180,0.18)"; g.fillRect(0, y + 3, 256, 3);
+    for (let x = 0; x < 256; x += 32) {
+      g.fillStyle = row % 2 ? "rgba(70,45,15,0.35)" : "rgba(255,220,160,0.15)";
+      g.fillRect(x + (row % 2) * 16, y + 2, 3, 28);
+    }
+  }
+  for (let i = 0; i < 30; i++) { // wear speckles
+    g.fillStyle = pick(r, ["rgba(60,40,15,0.25)", "rgba(255,230,180,0.2)"]);
+    g.fillRect(r() * 256, r() * 256, 3, 2);
+  }
+});
+
+/** Glazed ceramic pipe: warm grey-beige glaze with a vertical sheen band,
+ *  dark soot ring at the mouth end (canvas top) and soot streaks running
+ *  down, faint throwing rings. The old pipe was one flat grey cylinder. */
+export const pipeGlazeTex = (key = "pipeGlaze") => ctex(key, 128, 256, (g, r) => {
+  g.fillStyle = "#B8A890"; g.fillRect(0, 0, 128, 256);
+  const sheen = g.createLinearGradient(0, 0, 128, 0);
+  sheen.addColorStop(0, "rgba(60,45,30,0.25)"); sheen.addColorStop(0.35, "rgba(255,240,220,0.35)");
+  sheen.addColorStop(0.6, "rgba(255,240,220,0.05)"); sheen.addColorStop(1, "rgba(60,45,30,0.3)");
+  g.fillStyle = sheen; g.fillRect(0, 0, 128, 256);
+  for (let y = 0; y < 256; y += 18) { // throwing rings
+    g.fillStyle = "rgba(90,70,50,0.12)"; g.fillRect(0, y, 128, 2);
+  }
+  const soot = g.createLinearGradient(0, 0, 0, 90);
+  soot.addColorStop(0, "rgba(20,15,10,0.85)"); soot.addColorStop(1, "rgba(20,15,10,0)");
+  g.fillStyle = soot; g.fillRect(0, 0, 128, 90);
+  for (let i = 0; i < 8; i++) { // soot streaks running down from the mouth
+    const x = r() * 128, h = 40 + r() * 90;
+    const sg = g.createLinearGradient(0, 0, 0, h);
+    sg.addColorStop(0, "rgba(25,18,12,0.5)"); sg.addColorStop(1, "rgba(25,18,12,0)");
+    g.fillStyle = sg; g.fillRect(x, 0, 3 + r() * 5, h);
+  }
+});
+
+/** Foreground rock: DARK but not black (deep blue-brown with faint warm
+ *  speckles and one soft top-light catch), low detail, soft edges. For the
+ *  big foreground boulders (world.ts) that frame every shot: dark enough
+ *  to read as foreground shadow, light enough to never be a black void. */
+export const fgRockTex = (key = "fgRock") => ctex(key, 256, 256, (g, r) => {
+  g.fillStyle = "#2E2838"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 12; i++) {
+    const x = r() * 256, y = r() * 256, rad = 40 + r() * 80;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, r() > 0.5 ? "rgba(110,100,140,0.35)" : "rgba(140,110,85,0.30)");
+    gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  g.fillStyle = "rgba(190,200,240,0.16)"; g.fillRect(0, 0, 256, 26); // faint top light
+  for (let i = 0; i < 300; i++) {
+    g.fillStyle = pick(r, ["rgba(170,160,190,0.24)", "rgba(220,200,160,0.18)", "rgba(0,0,0,0.2)"]);
+    g.fillRect(r() * 256, r() * 256, 2 + r() * 3, 2);
   }
 });

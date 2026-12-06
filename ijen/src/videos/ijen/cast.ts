@@ -223,11 +223,12 @@ const minerWork10 = (cam: CamInfo, f: number, out: Stage) => {
 /** shot 11: the carry (SEG11: "Mereka memikul belerang 70 sampai 90 kilo, naik
  *  3 kilometer ke Paltuding"). The miner walks south on the Paltuding path
  *  (z 10 -> 20 over the shot, story.ts minerZ), side view, mirror: true so he
- *  faces screen-left (south, toward Paltuding), two woven sulfur baskets
- *  (side prop "basket", NEW in toon.ts) hanging from his hands, leaning
- *  forward under the load (side march lean is automatic, 1-7 deg). The camera
- *  tracks him (story.ts carryTrack), so the framing stays constant. Walk
- *  phase from distance: one full step cycle per 0.8 m. */
+ *  faces screen-left (south, toward Paltuding), a shoulder pole (pikulan
+ *  bahu, side prop "yoke" in toon.ts) across his shoulders with two big
+ *  woven sulfur baskets hanging front and back, leaning forward under the
+ *  load (side march lean is automatic, 1-7 deg). The camera is a static
+ *  wide frame (story.ts, FIX 8: no more tracking) that he walks across.
+ *  Walk phase from distance: one full step cycle per 0.8 m. */
 const minerCarry11 = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   const z = minerZ(f);
@@ -235,9 +236,10 @@ const minerCarry11 = (cam: CamInfo, f: number, out: Stage) => {
   // RICKSTYLE: the walk stays (it is the shot), but the lean is cut back
   // (pose 0.6 -> 0.35, stride 1.15 -> 1.05): a Ricks figure walks upright
   // with a pained face, the baskets carry the weight, not a big body bend.
+  // FIX 8: prop "yoke" (shoulder pole, two big baskets) replaces "basket".
   out.places.push(person(cam, PENAMBANG_WHO, 0, 0, z, { side: true, mirror: true },
     { mode: "stand", expr: "stern", blink: lidAt(t, 4) },
-    { mode: "march", phase, expr: "pained", blink: lidAt(t, 4), prop: "basket", pose: 0.35, stride: 1.05 }));
+    { mode: "march", phase, expr: "pained", blink: lidAt(t, 4), prop: "yoke", pose: 0.35, stride: 1.05 }));
   blob(out, 0, 0, z);
 };
 

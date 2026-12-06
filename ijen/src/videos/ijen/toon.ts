@@ -21,6 +21,8 @@ export type Outfit = {
   scar?: boolean; // Singhasari: red gash + stitches on the cheek (CHAR_MENGCHI, Yuan Shi record)
   beard?: string; // Majapahit: grey beard under the mouth (CHAR_GAJAHMADA, the old Mahapatih)
   hatCol?: string; // Majapahit: colour of the udeng / sorban headcloth (hat "udeng", "udeng_tall", "sorban")
+  headlamp?: boolean; // Ijen: a real headlamp on the cap forehead (CHAR_TURIS_IJEN). Without it the
+  // cap peak + shading read as dark sunglasses across the eyes (S12, fix 8).
 };
 type P2 = [number, number];
 
@@ -322,7 +324,7 @@ export const PENAMBANG_IJEN: Outfit = { jacket: "#7A4A22", pants: "#2E2A26", boo
  *  Beda dari penambang: dingin + headlamp + tanpa keranjang. */
 /** RICKSTYLE: pale head (#F2E8D8), flat block navy jacket. Role marker
  *  stays the white cap / headlamp. */
-export const TURIS_IJEN: Outfit = { jacket: "#20486E", pants: "#2A2E36", boots: "#1A1A1A", skin: "#F2E8D8", hat: "cap", cap: "#E8E8E8", hair: "#1A1A1A" };
+export const TURIS_IJEN: Outfit = { jacket: "#20486E", pants: "#2A2E36", boots: "#1A1A1A", skin: "#F2E8D8", hat: "cap", cap: "#E8E8E8", hair: "#1A1A1A", headlamp: true };
 
 export const soldier = (v = 0, extra: Partial<Outfit> = {}): Outfit => {
   const o: Outfit = { ...RIFLEMAN, skin: SKINS[v % 4] };
@@ -724,6 +726,25 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
         const s = facing || (rnd(seed, 21) < 0.5 ? -1 : 1), [px, py] = R([[cx + s * 4 * u, cut + 1.5 * u]])[0];
         p.ell(px, py, 32 * u, 0.06 * HH, shade(col, 0.8), ow, 0, 180, deg);
       }
+      if (o.headlamp) {
+        // FIX 8: a REAL headlamp on the forehead, so the cap never reads as
+        // dark sunglasses (S12). Dark strap across the cap + a bright
+        // warm-white lamp box with a glow, sitting ON the cap above the eye
+        // line. The lamp is the brightest thing on the face, so the eye
+        // reads the forehead as "lamp", not "shades".
+        if (side) {
+          p.stroke([[cx - 30 * u, cut - 14 * u], [cx + 44 * u, cut - 14 * u]], 3 * u, "#2A2A2A");
+          const [lx, ly] = R([[cx + 30 * u, cut - 14 * u]])[0];
+          p.ell(lx, ly, 7 * u, 6 * u, "#FFF6C8", 2 * u);
+          p.dot(lx, ly, 3 * u, "#FFFFFF");
+        } else {
+          p.stroke([[cx - 34 * u, cut - 14 * u], [cx + 34 * u, cut - 14 * u]], 3 * u, "#2A2A2A");
+          const [lx, ly] = R([[cx, cut - 14 * u]])[0];
+          p.ell(lx, ly, 13 * u, 9 * u, "rgba(255,246,200,0.35)", 0); // soft glow, no outline
+          p.ell(lx, ly, 8 * u, 6 * u, "#FFF6C8", 2 * u); // lamp box
+          p.dot(lx, ly, 3 * u, "#FFFFFF"); // bulb
+        }
+      }
     }
   } else if (o.hat === "helmet") {
     // firefighter helmet: yellow dome + wide brim + centre ridge (Papua CHAR_PETUGAS)
@@ -863,7 +884,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck); for money/mend the
  *  number is the flick/stitch pulse 0..1 (Batch 4: the mother's money-counting and mending) */
-export type Prop = null | "icecream" | "shako" | "bucket" | "basket" | "hose" | "form" | "bags" | ["hammer", number] | ["money", number] | ["mend", number];
+export type Prop = null | "icecream" | "shako" | "bucket" | "basket" | "yoke" | "hose" | "form" | "bags" | ["hammer", number] | ["money", number] | ["mend", number];
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -1270,7 +1291,7 @@ export type SideOpts = {
    *  bags: a heavy grocery bag hangs from each hand, so the "carries heavy bags" beat reads in the walk;
    *  broom: a push-broom held in the near hand, handle down-forward to a straw fan on the ground, so the
    *  "sweeps the street" beat reads (Fix 16, shots 32-33: the push pose had no broom at all) */
-  prop?: "bucket" | "hose" | "form" | "bags" | "broom" | "basket";
+  prop?: "bucket" | "hose" | "form" | "bags" | "broom" | "basket" | "yoke";
 };
 
 /** two-bone leg, knee bending forward (+x) */
@@ -1368,6 +1389,16 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   } else if (rifle) { near = [S, [S[0] - 4 * u, S[1] + 0.42 * HH], B0]; far = mode === "march" ? swingArm(rad(30) * nearFwd) : swingArm(0); }
   else if (mode === "run") { near = swingArm(rad(-10)); far = swingArm(rad(35) * Math.sin(two * phase)); } // run: near arm carries the bucket low, far arm pumps with the stride
   else if (prop === "bucket" || prop === "bags" || prop === "basket") { near = swingArm(rad(10)); far = swingArm(rad(-8)); }
+  else if (prop === "yoke") {
+    // shoulder pole: both hands grip the pole just above shoulder height,
+    // near hand forward, far hand back. Custom two-segment arms: the
+    // swingArm helper cannot bend the elbow back up to the pole (its
+    // forearm continues the upper arm's direction, always downward).
+    const hN: P2 = [S[0] + 0.52 * HH, S[1] - 0.10 * HH];
+    const hF: P2 = [S[0] - 0.52 * HH, S[1] - 0.10 * HH];
+    near = [S, [(S[0] + hN[0]) / 2, (S[1] + hN[1]) / 2 + 0.08 * HH], hN];
+    far = [S, [(S[0] + hF[0]) / 2, (S[1] + hF[1]) / 2 + 0.08 * HH], hF];
+  }
   else if (prop === "form") { near = swingArm(rad(10)); far = swingArm(rad(-8)); } // paper carried at waist level
   else if (prop === "hose") {
     const reach = 0.6 * HH;
@@ -1458,6 +1489,29 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
       p.poly([[fx - 12 * u, fy + 4 * u], [fx + 14 * u, fy + 4 * u], [fx + 12 * u, fy + 30 * u], [fx - 9 * u, fy + 30 * u]], "#96703A", 2.2 * u);
       p.ell(fx + 2 * u, fy + 5 * u, 12 * u, 3.5 * u, "#E8C83A", 2 * u);
       p.dot(fx + 3 * u, fy, 5 * u);
+    }
+  } else if (prop === "yoke") {
+    // FIX 8: pikulan bahu (shoulder pole) with two BIG woven baskets, one
+    // hanging in front of the chest, one behind the back, yellow sulfur
+    // heaped on top of each. Replaces the two small hand baskets (the old
+    // S11 read as "carrying shopping bags", not a sulfur miner carrying a
+    // 90 kg load). The pole rests across the shoulders; the hands grip it
+    // (arm endpoints set in the "yoke" arm branch above).
+    const py = S[1] - 0.06 * HH; // pole height, just above the shoulders
+    const px0 = S[0] - 0.62 * HH, px1 = S[0] + 0.62 * HH;
+    for (const [rx, dir] of [[px0, -1], [px1, 1]] as const) // ropes, behind the baskets
+      p.stroke([[rx, py], [rx + dir * 2 * u, py + 0.30 * HH]], 2 * u, "#6A4A2A");
+    p.band([[px0, py + 2 * u], [S[0], py - 3 * u]], "#8A6A3A", 5 * u, 1.5 * u, "round");
+    p.band([[S[0], py - 3 * u], [px1, py + 2 * u]], "#8A6A3A", 5 * u, 1.5 * u, "round");
+    p.dot(S[0] + 0.52 * HH, py - 1 * u, 5.5 * u); // near hand grips the pole
+    p.dot(S[0] - 0.52 * HH, py - 1 * u, 5.5 * u); // far hand grips the pole
+    for (const [bx, dark] of [[px0, true], [px1, false]] as const) { // two big baskets
+      const by = py + 0.30 * HH;
+      p.poly([[bx - 22 * u, by], [bx + 22 * u, by], [bx + 17 * u, by + 38 * u], [bx - 17 * u, by + 38 * u]], dark ? "#96703A" : "#A8763E", 2.5 * u);
+      p.stroke([[bx - 21 * u, by + 13 * u], [bx + 21 * u, by + 13 * u]], 2 * u, "#7A5426");
+      p.stroke([[bx - 19 * u, by + 25 * u], [bx + 19 * u, by + 25 * u]], 2 * u, "#7A5426");
+      p.ell(bx, by + 1 * u, 20 * u, 5 * u, "#E8C83A", 2 * u);
+      p.dot(bx - 8 * u, by - 4 * u, 6 * u, "#E8C83A"); p.dot(bx + 7 * u, by - 5 * u, 5 * u, "#D8B828"); p.dot(bx, by - 2 * u, 5 * u, "#F0D84A");
     }
   } else if (prop === "form") {
     // white form carried upright in the near hand: paper + three ruled lines (shot 10)

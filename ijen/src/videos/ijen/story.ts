@@ -101,7 +101,11 @@ export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? S
 // (149 f, 10 m in 5.0 s is a steady loaded walk, and the camera tracks him).
 // cast.ts and world.ts import this same helper so the walk cycle phase and
 // the camera track stay in sync.
-export const minerZ = (f: number) => 10 + clamp01((f - 1373) / 149) * 10;
+/** FIX 8: the carry walk is shorter and slower (z 12.3 -> 16.7, 4.4 m in
+ *  149 f, ~1 m/s, was 10 -> 20, ~2 m/s): the static wide camera frames a
+ *  4.4 m stretch of path, and the miner crosses it in one shot. A burdened
+ *  trudge under a 90 kg load, not a brisk hike. */
+export const minerZ = (f: number) => 12.3 + clamp01((f - 1373) / 149) * 4.4;
 
 // ---------------- camera ----------------
 // Grammar (cartoon_3d_short): every move is a symmetric smootherstep glide of 18-40 f; a reframe bigger than
@@ -135,8 +139,8 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 // shot 1: hook close-up of the blue fire. Fire field centre (-7, 0, 4),
 // tallest tongues 5 m. Camera 6.5 m south of the field, look y 2.2: the
 // 5 m tips sit near the frame top, the base near the bottom.
-const hookFireA = (f: number, f0: number) => dolly([-7, 1.8, 12.5], [-7, 2.6, 4], pushK(f, f0, 0.002), { fov: 50 });
-const hookFireB = (f: number, f0: number) => dolly([-7, 1.8, 12.5], [-7, 2.6, 4], pushK(f, f0, 0.002), { fov: 48 }); // RICKSTYLE: Ken Burns zoom only, same pos as A
+const hookFireA = (f: number, f0: number) => dolly([-7, 1.8, 12.5], [-7, 2.6, 4], pushK(f, f0, 0), { fov: 50 });
+const hookFireB = (f: number, f0: number) => dolly([-7, 1.8, 12.5], [-7, 2.6, 4], pushK(f, f0, 0), { fov: 50 }); // FIX 8: frozen, same fov as A (pure static frame)
 // shot 2: crater wide from the south floor. Lake (0, 0, -16) + far rim wall
 // + stars + smoke in frame. FIX ROUND 1: was [0,6,32] fov 62, so 70% of
 // the frame was empty dark sky + empty dark ground. Now closer and lower
@@ -144,40 +148,40 @@ const hookFireB = (f: number, f0: number) => dolly([-7, 1.8, 12.5], [-7, 2.6, 4]
 // the left, the rim sits lower in frame, sky is a band, not a void.
 // Camera sits 2 m west of centre so the fire field (-7,0,4) stays in
 // frame at the left edge instead of sliding out (proj: x ~8%).
-const craterWideA = (f: number, f0: number) => dolly([-3.5, 4.2, 24], [-2.5, 1.0, -14], pushK(f, f0, 0.001), { fov: 58 });
-const craterWideB = (f: number, f0: number) => dolly([-3.5, 4.2, 24], [-2.5, 1.0, -14], pushK(f, f0, 0.001), { fov: 56 }); // RICKSTYLE: Ken Burns zoom only
+const craterWideA = (f: number, f0: number) => dolly([-3.5, 4.2, 24], [-2.5, 1.0, -14], pushK(f, f0, 0), { fov: 58 });
+const craterWideB = (f: number, f0: number) => dolly([-3.5, 4.2, 24], [-2.5, 1.0, -14], pushK(f, f0, 0), { fov: 58 }); // FIX 8: frozen, same fov as A
 // shot 3: flame medium, three-quarter from the east so it does not repeat S1.
 // NO orange lava anywhere in frame.
-const flameMedA = (f: number, f0: number) => dolly([-4.5, 1.8, 9.5], [-7, 2.0, 4], pushK(f, f0, 0.002), { fov: 50 });
-const flameMedB = (f: number, f0: number) => dolly([-4.5, 1.8, 9.5], [-7, 2.0, 4], pushK(f, f0, 0.002), { fov: 48 }); // RICKSTYLE: Ken Burns zoom only
+const flameMedA = (f: number, f0: number) => dolly([-4.5, 1.8, 9.5], [-7, 2.0, 4], pushK(f, f0, 0), { fov: 50 });
+const flameMedB = (f: number, f0: number) => dolly([-4.5, 1.8, 9.5], [-7, 2.0, 4], pushK(f, f0, 0), { fov: 50 }); // FIX 8: frozen, same fov as A
 // shot 4: vents + ceramic pipes close-up. Low camera looking at the crack
 // mouths (y ~0.5) and the flame bases.
-const ventsCloseA = (f: number, f0: number) => dolly([-5, 1.2, 8], [-7, 0.8, 4], pushK(f, f0, 0.002), { fov: 48 });
-const ventsCloseB = (f: number, f0: number) => dolly([-5, 1.2, 8], [-7, 0.8, 4], pushK(f, f0, 0.002), { fov: 46 }); // RICKSTYLE: Ken Burns zoom only
+const ventsCloseA = (f: number, f0: number) => dolly([-5, 1.2, 8], [-7, 0.8, 4], pushK(f, f0, 0), { fov: 48 });
+const ventsCloseB = (f: number, f0: number) => dolly([-5, 1.2, 8], [-7, 0.8, 4], pushK(f, f0, 0), { fov: 48 }); // FIX 8: frozen, same fov as A
 // shot 5: fire field wide. FIX ROUND 1: was z 19.5 fov 60, so the top
 // 45% was empty dark sky and the bottom was empty dark ground. Now
 // z 15.5 fov 54: the 5 m tongues read ~45% of frame height and the field
 // fills the middle band.
-const fieldWideA = (f: number, f0: number) => dolly([-7, 2.1, 15.5], [-7, 2.5, 4], pushK(f, f0, 0.001), { fov: 54 });
-const fieldWideB = (f: number, f0: number) => dolly([-7, 2.1, 15.5], [-7, 2.5, 4], pushK(f, f0, 0.001), { fov: 52 }); // RICKSTYLE: Ken Burns zoom only
+const fieldWideA = (f: number, f0: number) => dolly([-7, 2.1, 15.5], [-7, 2.5, 4], pushK(f, f0, 0), { fov: 54 });
+const fieldWideB = (f: number, f0: number) => dolly([-7, 2.1, 15.5], [-7, 2.5, 4], pushK(f, f0, 0), { fov: 54 }); // FIX 8: frozen, same fov as A
 // shot 6: two fire groups. BATCH2-FIX1: was [1.5,3.5,36] look [1.5,1.5,-4]
 // fov 64, so the shot was a dark wide with ~50% empty foreground, the lake
 // a thin strip, and the Dallol cluster a tiny smudge at the right edge.
 // Now the camera is closer, higher and wider ([1.5,8,32] look [1.5,0.8,-8]
-// fov 72/70): both clusters stay in frame through the Ken Burns zoom
-// (hero tip x 4.6% at the start, 0.2% at the end, Dallol 84-87%), the lake
-// reads as a surface (near 54%, far 46%), the rim fills the top third, and
-// the near path sits at ~90%, so the dark foreground is ~10% instead of
-// ~50%. The push-in rate is 0.0005 (half the usual 0.001): at 0.001 the
-// dolly-in cropped the hero tip out of frame by the end of the shot.
-const twoFiresA = (f: number, f0: number) => dolly([1.5, 8, 32], [1.5, 0.8, -8], pushK(f, f0, 0.0005), { fov: 72 });
-const twoFiresB = (f: number, f0: number) => dolly([1.5, 8, 32], [1.5, 0.8, -8], pushK(f, f0, 0.0005), { fov: 70 }); // RICKSTYLE: Ken Burns zoom only
+// fov 72): both clusters stay in frame in the frozen wide (hero tip
+// x ~4.6%, Dallol 84-87%), the lake reads as a surface (near 54%, far
+// 46%), the rim fills the top third, and the near path sits at ~90%, so
+// the dark foreground is ~10% instead of ~50%. FIX 8: push-in frozen
+// (rate 0): the old 0.0005 dolly-in cropped the hero tip out of frame by
+// the end of the shot; frozen, the tip stays at its start position.
+const twoFiresA = (f: number, f0: number) => dolly([1.5, 8, 32], [1.5, 0.8, -8], pushK(f, f0, 0), { fov: 72 });
+const twoFiresB = (f: number, f0: number) => dolly([1.5, 8, 32], [1.5, 0.8, -8], pushK(f, f0, 0), { fov: 72 }); // FIX 8: frozen, same fov as A
 // shot 7: lake wide at dawn. FIX ROUND 1: was [0,6,26] fov 60, so the
 // foreground was 35% dark speckled ground and the lake was a small disc.
 // Now [0,4.2,19] fov 54: the lake fills the frame edge to edge and the
 // foreground is a thin strip, not a third of the shot.
-const lakeWideA = (f: number, f0: number) => dolly([0, 4.2, 19], [0, 0.2, -16], pushK(f, f0, 0.001), { fov: 54 });
-const lakeWideB = (f: number, f0: number) => dolly([0, 4.2, 19], [0, 0.2, -16], pushK(f, f0, 0.001), { fov: 52 }); // RICKSTYLE: Ken Burns zoom only
+const lakeWideA = (f: number, f0: number) => dolly([0, 4.2, 19], [0, 0.2, -16], pushK(f, f0, 0), { fov: 54 });
+const lakeWideB = (f: number, f0: number) => dolly([0, 4.2, 19], [0, 0.2, -16], pushK(f, f0, 0), { fov: 54 }); // FIX 8: frozen, same fov as A
 // shot 8: lake close-up. Low camera near the surface, vapour + acid shimmer.
 // BATCH2-FIX1: was [0,1.5,2] look [0,0.3,-10], so the near shore + boulders
 // sat below the frame (shore boulder S at y 107%) and the bottom half was
@@ -185,26 +189,39 @@ const lakeWideB = (f: number, f0: number) => dolly([0, 4.2, 19], [0, 0.2, -16], 
 // look [0,0.1,-12]: the near shore + boulders enter the bottom of the frame
 // (lake near y 69%, boulder S y 70%, rim top y 18%), so the water has a
 // foreground edge instead of running off the bottom.
-const lakeCloseA = (f: number, f0: number) => dolly([0, 1.8, 5], [0, 0.1, -12], pushK(f, f0, 0.002), { fov: 50 });
-const lakeCloseB = (f: number, f0: number) => dolly([0, 1.8, 5], [0, 0.1, -12], pushK(f, f0, 0.002), { fov: 48 }); // RICKSTYLE: Ken Burns zoom only
+const lakeCloseA = (f: number, f0: number) => dolly([0, 1.8, 5], [0, 0.1, -12], pushK(f, f0, 0), { fov: 50 });
+const lakeCloseB = (f: number, f0: number) => dolly([0, 1.8, 5], [0, 0.1, -12], pushK(f, f0, 0), { fov: 50 }); // FIX 8: frozen, same fov as A
 // shot 9: lake payoff, three-quarter from the southeast.
-const lakePayoffA = (f: number, f0: number) => dolly([14, 5, 18], [0, 0.5, -14], pushK(f, f0, 0.001), { fov: 58 });
-const lakePayoffB = (f: number, f0: number) => dolly([14, 5, 18], [0, 0.5, -14], pushK(f, f0, 0.001), { fov: 56 }); // RICKSTYLE: Ken Burns zoom only
-// shot 10: the miner at work. Miner at (-6, 0, 6.5), sulfur slabs at
-// (-5, 0, 6), fire field behind-left. Camera ~4 m away, fov 50: the miner
-// reads ~51% of frame height.
-const minerWorkA = (f: number, f0: number) => dolly([-5.2, 1.6, 11], [-6.5, 1.1, 4.5], pushK(f, f0, 0.002), { fov: 50 });
-const minerWorkB = (f: number, f0: number) => dolly([-5.2, 1.6, 11], [-6.5, 1.1, 4.5], pushK(f, f0, 0.002), { fov: 48 }); // RICKSTYLE: Ken Burns zoom only, close-up on the miner
-// shot 11: the carry, tracking shot. FIX ROUND 1: was x 4.5 fov 50, so
-// the miner was small against 50%+ empty dark ground and sky. Now x 4.0
-// fov 48: the miner fills more of the frame and the path fire behind him
-// (world.ts, S11 only) reads in the background.
-const carryTrackA = (f: number, f0: number) => dolly([4.0, 1.7, minerZ(f) + 1.3], [0, 1.2, minerZ(f)], pushK(f, f0, 0.001), { fov: 48 });
-const carryTrackB = (f: number, f0: number) => dolly([4.0, 1.7, minerZ(f) + 1.3], [0, 1.2, minerZ(f)], pushK(f, f0, 0.001), { fov: 46 }); // RICKSTYLE: slow pan tracking the walker, same distance as A
+const lakePayoffA = (f: number, f0: number) => dolly([14, 5, 18], [0, 0.5, -14], pushK(f, f0, 0), { fov: 58 });
+const lakePayoffB = (f: number, f0: number) => dolly([14, 5, 18], [0, 0.5, -14], pushK(f, f0, 0), { fov: 58 }); // FIX 8: frozen, same fov as A
+// shot 10: the miner at work. Miner at (-6, 0, 6.5), sulfur lumps beside
+// him at (-3.8..-2.2, 5.2..6.8) (FIX 8: no longer under his feet), fire
+// field behind-left. Camera ~4 m away, fov 50: the miner reads ~51% of
+// frame height. Hard cut at f1330 to a face close-up (head ~60%).
+const minerWorkA = (f: number, f0: number) => dolly([-5.2, 1.6, 11], [-6.5, 1.1, 4.5], pushK(f, f0, 0), { fov: 50 });
+const minerWorkB = (f: number, f0: number) => dolly([-5.2, 1.6, 11], [-6.5, 1.1, 4.5], pushK(f, f0, 0), { fov: 50 }); // FIX 8: frozen, same fov as A
+// shot 10 close-up (FIX 8): the miner's face, head ~60% of frame height.
+// Camera 2.4 m from his face, fov 36: the head (0.9 m) subtends ~58% of
+// frame height. Hard cut at f1330, AFTER the mid still (f1311), so the
+// still still shows the medium work shot and the close-up is a 1.4 s
+// insert at the end of the shot. DOF focus stays on the miner (story.ts
+// DOF table), so the close-up stays sharp.
+const minerCloseup = (f: number, f0: number) => dolly([-5.0, 1.7, 8.7], [-6, 1.5, 6.5], pushK(f, f0, 0), { fov: 36 });
+// shot 11: the carry, STATIC WIDE framing (FIX 8). The old shot tracked
+// the miner (camera x 4.0 following minerZ), so the framing never changed
+// and the walk read as a treadmill. Now the camera is frozen west of the
+// path, looking east across it, fov 72: the miner walks z 12 -> 17 across
+// a still frame (enters screen-left far, exits screen-right near, ~23% of
+// frame height at mid-shot: a wide shot, like Ricks). The walk is shorter
+// (5 m, was 10 m) and slower (1 m/s, was 2 m/s): a burdened trudge under
+// a 90 kg load, not a brisk hike. The path fire (world.ts) moved to
+// (2.5, 11.5) so it stays in the left background of this framing.
+const carryStaticA = (f: number, f0: number) => dolly([-6.0, 1.7, 14.5], [0, 1.2, 14.5], pushK(f, f0, 0), { fov: 72 });
+const carryStaticB = (f: number, f0: number) => dolly([-6.0, 1.7, 14.5], [0, 1.2, 14.5], pushK(f, f0, 0), { fov: 72 }); // FIX 8: frozen, same fov as A
 // shot 12: end card. Tourist (-0.9, 0, 34) + miner (0.9, 0, 34) at the south
 // rim, crater + lake behind them. Camera 4 m away, fov 52: both read ~47%.
-const endCardA = (f: number, f0: number) => dolly([0, 1.9, 38.5], [0, 1.3, 34], pushK(f, f0, 0.001), { fov: 52 });
-const endCardB = (f: number, f0: number) => dolly([0, 1.9, 38.5], [0, 1.3, 34], pushK(f, f0, 0.001), { fov: 50 }); // RICKSTYLE: Ken Burns zoom only
+const endCardA = (f: number, f0: number) => dolly([0, 1.9, 38.5], [0, 1.3, 34], pushK(f, f0, 0), { fov: 52 });
+const endCardB = (f: number, f0: number) => dolly([0, 1.9, 38.5], [0, 1.3, 34], pushK(f, f0, 0), { fov: 52 }); // FIX 8: frozen, same fov as A
 
 const CAMS: Record<number, Key[]> = {
   // Rule (Konda/4K/Majapahit/Ratu Shima/Keumalahayati/Borobudur/Sukuh): a glide key starts 20 f BEFORE the mid-shot still frame (dur 20), so the
@@ -220,8 +237,8 @@ const CAMS: Record<number, Key[]> = {
   7: [{ f: 852, s: (f) => lakeWideA(f, 852) }, { f: 911, dur: 20, s: (f) => lakeWideB(f, 911) }],
   8: [{ f: 1011, s: (f) => lakeCloseA(f, 1011) }, { f: 1059, dur: 20, s: (f) => lakeCloseB(f, 1059) }],
   9: [{ f: 1148, s: (f) => lakePayoffA(f, 1148) }, { f: 1178, dur: 20, s: (f) => lakePayoffB(f, 1178) }],
-  10: [{ f: 1249, s: (f) => minerWorkA(f, 1249) }, { f: 1291, dur: 20, s: (f) => minerWorkB(f, 1291) }],
-  11: [{ f: 1373, s: (f) => carryTrackA(f, 1373) }, { f: 1427, dur: 20, s: (f) => carryTrackB(f, 1427) }],
+  10: [{ f: 1249, s: (f) => minerWorkA(f, 1249) }, { f: 1291, dur: 20, s: (f) => minerWorkB(f, 1291) }, { f: 1330, cut: true, s: (f) => minerCloseup(f, 1330) }],
+  11: [{ f: 1373, s: (f) => carryStaticA(f, 1373) }, { f: 1427, dur: 20, s: (f) => carryStaticB(f, 1427) }],
   12: [{ f: 1522, s: (f) => endCardA(f, 1522) }, { f: 1609, dur: 20, s: (f) => endCardB(f, 1609) }],
 };
 export const camAt = (id: number, f: number): Cam => run(CAMS[id], f);
