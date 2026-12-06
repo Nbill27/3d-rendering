@@ -1,8 +1,10 @@
 // The Candi Sukuh diorama as one three.js scene: the truncated 3-terrace
-// pyramid at (0, 0, -4) (18/14/10 m, 2.6 m each + 0.6 m top platform,
-// ~8.4 m total), the sengkala gate at (0, 0, 5.5) with the kala monster
-// relief, Gunung Lawu ridge at (0, 0, -120), pine forest all around, the
-// clearing south (z 8..20) where the ground action happens. All from code
+// pyramid at (0, 0, -4) (18/14/10 m TAPERED to 16.6/12.6/8.6 m, 2.6 m each
+// + 0.6 m top platform, ~8.4 m total, FIX v2: the flat box tiers read as a
+// wall, so each tier is now a frustum with 0.7 m inset per side), the
+// sengkala gate at (0, 0, 5.5) with the kala monster relief, Gunung Lawu
+// ridge at (0, 0, -120), pine forest all around, the clearing south
+// (z 8..20) where the ground action happens. All from code
 // (boxGeometry, cylinders, canvas-painted textures). NO GLB props anywhere.
 // update(id, f, camera) poses everything for shot `id` at frame f (pure function of id + f).
 // Deterministic seeded layout (seed 20261206). Wind blows +x. Mist drifts in the
@@ -11,11 +13,15 @@
 // Shot-only props: stone block pile (shots 4-7), floor relief slabs (shots
 // 10-11), giant lingga on the pyramid top (shot 12) and in the museum (shot
 // 13), punden standing stones (shots 16-17), pine-edge trees + bushes
-// (shot 3 only). NO ash phase, NO Merapi, NO vines, NO scaffolding, NO gold
-// plaque, NO felled trees, NO Buddha statues, NO stupas: this is Sukuh,
-// not Borobudur. The pyramid is the only large structure.
+// (shot 3 only), tall temple (shot 6 only, FIX v2), Majapahit royal
+// standard in the clearing (shots 5/14/15/20/21, FIX v2: leaning, then
+// fallen). NO ash phase,
+// NO Merapi, NO vines, NO scaffolding, NO gold plaque, NO felled trees,
+// NO Buddha statues, NO stupas: this is Sukuh, not Borobudur. The pyramid
+// is the only large structure (plus the FIX v2 tall temple, shot-gated,
+// in the northern forest; the royal standard stands in the clearing).
 import * as THREE from "three";
-import { Batch, boxGeo, V, lam, addVeg, VegKind } from "./build";
+import { Batch, boxGeo, quad, V, lam, addVeg, VegKind } from "./build";
 import { ctex, grassHD, cloudHD, stoneHD, rng } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
@@ -91,6 +97,12 @@ export class World {
   private museum: THREE.Group;
   private punden: THREE.Group;
   private forestEdge: THREE.Group;
+  // FIX v2 landmarks (shot-gated in update()): the tall temple (shot 6
+  // only), the royal standard (leaning S5/S14, fallen S15/S20/S21).
+  // The relief panels live in the pyramid Batch (always
+  // visible, they are part of the pyramid face).
+  private tallTemple: THREE.Group;
+  private royalStandard: THREE.Group;
   // TEMPORARY diagnostic handles (2026-12-06, wireframe-rectangles hunt):
   // the pyramid Batch meshes + the Lawu hills, so the elimination render can
   // hide one scene part at a time. Remove after the rectangles are identified.
@@ -186,31 +198,51 @@ export class World {
     b.add(quadUp(-14, 14, 8, 20, 1, 1, 0.02), dirtM);
     b.build(R);
 
-    // ---- THE PYRAMID: 3 square terraces + top platform, centred (0, -4) ----
-    // T1 18 m (x -9..9, z -13..5, y 0..2.6), T2 14 m (x -7..7, z -11..3,
-    // y 2.6..5.2), T3 10 m (x -5..5, z -9..1, y 5.2..7.8), top platform 8 m
-    // (x -4..4, z -8..0, y 7.8..8.4). Rough stone #8A7A68 + moss #4A5A2A.
-    // The stone texture MUST read in stills: moss patches + small stones
-    // protruding from the south faces, not a flat grey wall.
+    // ---- THE PYRAMID: 3 TAPERED terraces + top platform, centred (0, -4) ----
+    // FIX v2 (wowo 2026-12-06: the flat box tiers shot frontal read as a WALL,
+    // not a pyramid): each terrace is now a FRUSTUM, tapered inward 0.7 m
+    // per side over its 2.6 m height (slope ~15 deg), so the silhouette from
+    // the front is a stepped pyramid (each tier's top 1.4 m narrower than its
+    // bottom) and the side faces read from the three-quarter wides.
+    // T1 18 -> 16.6 m (x -9..9 -> -8.3..8.3, z -13..5 -> -12.3..4.3,
+    // y 0..2.6), T2 14 -> 12.6 m (x -7..7 -> -6.3..6.3, z -11..3 -> -10.3..2.3,
+    // y 2.6..5.2), T3 10 -> 8.6 m (x -5..5 -> -4.3..4.3, z -9..1 -> -8.3..0.3,
+    // y 5.2..7.8), top platform 8 m STRAIGHT box (x -4..4, z -8..0,
+    // y 7.8..8.4) so the punden + lingga on its unchanged top do not move.
+    // Rough stone #8A7A68 + moss #4A5A2A. The stone texture MUST read in
+    // stills: moss patches + small stones protruding from the south faces,
+    // not a flat grey wall.
     const stoneM = lam("pyramidStone", () => ({ map: stoneHD("stoneSukuh"), color: "#8A7A68" }));
     const stairM = lam("stairStone", () => ({ map: stoneHD("stoneStairSukuh"), color: "#7A6A58" }));
     const mossM = lam("mossSukuh", () => ({ color: "#4A5A2A" }));
     const tb = new Batch();
+    const INSET = 0.7; // taper per side per terrace (slope atan(0.7/2.6) ~ 15 deg)
     const TERR: [number, number, number][] = [
       [18, 0, 2.6], [14, 2.6, 5.2], [10, 5.2, 7.8],
     ];
-    for (const [s, y0, y1] of TERR) {
-      tb.add(boxGeo(V(-s / 2, y0, -4 - s / 2), V(s / 2, y1, -4 + s / 2), 0), stoneM);
-    }
+    // one tapered tier (square frustum, centre (0, cz), bottom side s at y0,
+    // top side s - 2*INSET at y1): 4 sloped side quads + the top face. The
+    // winding gives outward normals (south/north/west/east + up, rule bn).
+    const frustum = (s: number, y0: number, y1: number, cz: number) => {
+      const hb = s / 2, ht = hb - INSET;
+      tb.add(quad(V(-hb, y0, cz + hb), V(hb, y0, cz + hb), V(ht, y1, cz + ht), V(-ht, y1, cz + ht)), stoneM);
+      tb.add(quad(V(hb, y0, cz - hb), V(-hb, y0, cz - hb), V(-ht, y1, cz - ht), V(ht, y1, cz - ht)), stoneM);
+      tb.add(quad(V(-hb, y0, cz - hb), V(-hb, y0, cz + hb), V(-ht, y1, cz + ht), V(-ht, y1, cz - ht)), stoneM);
+      tb.add(quad(V(hb, y0, cz + hb), V(hb, y0, cz - hb), V(ht, y1, cz - ht), V(ht, y1, cz + ht)), stoneM);
+      tb.add(quad(V(-ht, y1, cz + ht), V(ht, y1, cz + ht), V(ht, y1, cz - ht), V(-ht, y1, cz - ht)), stoneM);
+    };
+    for (const [s, y0, y1] of TERR) frustum(s, y0, y1, -4);
     tb.add(boxGeo(V(-4, 7.8, -8), V(4, 8.4, 0), 0), stoneM);
     // centre stairs on the front (south) face, x -0.85..0.85, steep like the
-    // real Sukuh stairs. Four flights, one per terrace face:
-    // F1 (y 0, z 6.0) -> (y 2.6, z 5.0), F2 (2.6, 5.0) -> (5.2, 3.0),
-    // F3 (5.2, 3.0) -> (7.8, 1.0), F4 (7.8, 1.0) -> (8.4, 0.0).
+    // real Sukuh stairs. Four flights, one per terrace face, hugging the
+    // SLOPED faces (FIX v2: the old flights landed on the flat-face z
+    // values and would float in front of the tapered faces):
+    // F1 (y 0, z 6.0) -> (y 2.6, z 4.2), F2 (2.6, 4.2) -> (5.2, 2.2),
+    // F3 (5.2, 2.2) -> (7.8, 0.2), F4 (7.8, 0.2) -> (8.4, 0.0).
     // F1 passes between the gate pillars (x +-1.2) and under its lintel
-    // (bottom y 2.2): at the lintel the stair top is y ~1.8, clear of it.
+    // (bottom y 2.2): at the lintel the stair top is y ~0.7, clear of it.
     const flights: [number, number, number, number, number][] = [
-      [0, 6.0, 2.6, 5.0, 10], [2.6, 5.0, 5.2, 3.0, 10], [5.2, 3.0, 7.8, 1.0, 10], [7.8, 1.0, 8.4, 0.0, 3],
+      [0, 6.0, 2.6, 4.2, 10], [2.6, 4.2, 5.2, 2.2, 10], [5.2, 2.2, 7.8, 0.2, 10], [7.8, 0.2, 8.4, 0.0, 3],
     ];
     for (const [y0, z0, y1, z1, n] of flights) {
       const rise = (y1 - y0) / n, run = (z0 - z1) / n;
@@ -221,22 +253,51 @@ export class World {
     }
     // moss patches on the south faces + treads, and rough stones protruding
     // from the south faces (seeded, deterministic).
+    // FIX v2: the terraces are tapered, so the south face at height y is at
+    // z = faceZ[i] - INSET * (y - y0) / (y1 - y0). Face moss + protruding
+    // stones are TILTED to lie ON the sloped face (rotation.x =
+    // -atan(INSET / 2.6), rule bn): an axis-aligned box on a sloped face
+    // floats at one edge and sinks at the other, and from a low camera the
+    // floating edge reads as a bar (the fix4 rectangles lesson, rule bj).
+    // Each tilted prop is built centred at the origin, then placed with a
+    // composed matrix (rotation + translation). The platform (i 3) is a
+    // straight box, so its face moss stays axis-aligned at z 0.
     const mr = rng(SEED + 41);
     const faceZ = [5, 3, 1, 0], faceY: [number, number][] = [[0, 2.6], [2.6, 5.2], [5.2, 7.8], [7.8, 8.4]];
     const faceW = [18, 14, 10, 8];
+    const SLOPE = Math.atan(INSET / 2.6);
+    const faceZat = (i: number, y: number) => faceZ[i] - INSET * (y - faceY[i][0]) / (faceY[i][1] - faceY[i][0]);
+    const tiltM = (mx: number, my: number, zc: number) =>
+      new THREE.Matrix4().makeRotationX(-SLOPE).setPosition(mx, my, zc);
     for (let i = 0; i < 4; i++) {
       const [y0, y1] = faceY[i], fz = faceZ[i];
       for (let k = 0; k < 12; k++) {
-        const mx = -faceW[i] / 2 + 1 + mr() * (faceW[i] - 2);
+        const mxRaw = -faceW[i] / 2 + 1 + mr() * (faceW[i] - 2);
         const my = y0 + 0.2 + mr() * (y1 - y0 - 0.4);
         const mw = 0.4 + mr() * 0.7, mh = 0.2 + mr() * 0.35;
-        tb.add(boxGeo(V(mx - mw / 2, my - mh / 2, fz + 0.01), V(mx + mw / 2, my + mh / 2, fz + 0.05), 0), mossM);
+        // the tapered face is narrower at the patch's top edge: clamp the
+        // patch inside the face width there, or it overhangs the side edge.
+        const topHalf = i < 3 ? faceW[i] / 2 - INSET * (my + mh / 2 - y0) / (y1 - y0) : faceW[i] / 2;
+        const mx = Math.max(-topHalf + mw / 2 + 0.05, Math.min(topHalf - mw / 2 - 0.05, mxRaw));
+        if (i < 3) {
+          tb.add(boxGeo(V(-mw / 2, -mh / 2, -0.02), V(mw / 2, mh / 2, 0.02), 0), mossM, tiltM(mx, my, faceZat(i, my) + 0.03));
+        } else {
+          tb.add(boxGeo(V(mx - mw / 2, my - mh / 2, fz + 0.01), V(mx + mw / 2, my + mh / 2, fz + 0.05), 0), mossM);
+        }
       }
       for (let k = 0; k < 9; k++) {
-        const px = -faceW[i] / 2 + 1 + mr() * (faceW[i] - 2);
+        const pxRaw = -faceW[i] / 2 + 1 + mr() * (faceW[i] - 2);
         const py = y0 + 0.3 + mr() * (y1 - y0 - 0.6);
         const ps = 0.25 + mr() * 0.25;
-        tb.add(boxGeo(V(px - ps / 2, py - ps / 2, fz), V(px + ps / 2, py + ps / 2, fz + 0.06 + mr() * 0.09), 0), stairM);
+        const protrude = 0.06 + mr() * 0.09;
+        // same taper clamp as the moss: keep the stone on the face.
+        const faceHalf = i < 3 ? faceW[i] / 2 - INSET * (py - y0) / (y1 - y0) : faceW[i] / 2;
+        const px = Math.max(-faceHalf + ps / 2 + 0.05, Math.min(faceHalf - ps / 2 - 0.05, pxRaw));
+        if (i < 3) {
+          tb.add(boxGeo(V(-ps / 2, -ps / 2, 0), V(ps / 2, ps / 2, protrude), 0), stairM, tiltM(px, py, faceZat(i, py) + protrude / 2 - 0.01));
+        } else {
+          tb.add(boxGeo(V(px - ps / 2, py - ps / 2, fz), V(px + ps / 2, py + ps / 2, fz + protrude), 0), stairM);
+        }
       }
       // moss on the exposed tread south of the next terrace face.
       // FIX fix-round-4: tz used to run past the tread's south edge
@@ -247,17 +308,134 @@ export class World {
       // the exact branch camera + pixel measurement of the fix3 still).
       // Clamp tz and depth so every patch stays on its tread (same
       // mr() call order, so the rest of the layout is unchanged).
+      // FIX v2 (rule bo): the tread is now the tapered tier's top ring:
+      // south edge faceZ[i] - INSET, north edge faceZ[i+1] (the next
+      // tier's bottom). T1/T2 treads are 1.3 m deep, T3 only 0.3 m, so
+      // T3 takes a shallow patch. The fix4 clamp is re-derived per tier
+      // from its own tread depth.
       if (i < 3) {
-        const tz = Math.min(faceZ[i + 1] + 0.3 + mr() * 1.2, faceZ[i] - 0.45);
+        const treadS = faceZ[i] - INSET, treadN = faceZ[i + 1], treadD = treadS - treadN;
+        const tz = Math.min(treadN + 0.05 + mr() * Math.max(0, treadD - 0.55), treadS - 0.05);
         for (let k = 0; k < 5; k++) {
           const mx = -faceW[i] / 2 + 1 + mr() * (faceW[i] - 2);
           const mw = 0.5 + mr() * 0.8;
-          const d = Math.min(0.4 + mr() * 0.5, faceZ[i] - tz - 0.02);
+          const d = Math.min(0.4 + mr() * 0.5, treadS - tz - 0.02);
           tb.add(boxGeo(V(mx - mw / 2, y1 + 0.01, tz), V(mx + mw / 2, y1 + 0.05, tz + d), 0), mossM);
         }
       }
     }
     this.pyramidMeshes = tb.build(R);
+
+    // ---- CARVED RELIEF PANELS on the terrace-1 south face (FIX v2, SEG02) ----
+    // Two panels (2.4 x 1.6 m) at x +-3.5, y 0.6..2.2, tilted to the T1 face
+    // slope, with GEOMETRIC lingga-yoni motifs (circle + dot, triangle,
+    // carved lines) in a dark carve colour. TASTEFUL, never explicit
+    // (rule bc). A fixed landmark on the pyramid face: the reliefs are
+    // visible in the S2 wide when the VO says "isinya gambar vulgar"
+    // (v1 showed only the bare wall until S11). The panels are clear of the
+    // gate pillars (x +-1.2) and the stairs (x +-0.85), and out of frame in
+    // the builders' medium shots (x +-3.5 is past the portrait half-fov at
+    // 6-8 m), so they read only in the wides, where they belong.
+    {
+      const panelM = lam("reliefPanel", () => ({ map: stoneHD("stonePanelSukuh"), color: "#7A6A58" }));
+      const carveM = lam("reliefCarve", () => ({ color: "#3A2E24" }));
+      const mkPanel = (px: number) => {
+        const g = new THREE.Group();
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.6, 0.06), panelM);
+        slab.castShadow = true; g.add(slab);
+        // raised border frame
+        for (const [w, h, bx, by] of [[2.4, 0.1, 0, 0.75], [2.4, 0.1, 0, -0.75], [0.1, 1.4, -1.15, 0], [0.1, 1.4, 1.15, 0]] as const) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.02), carveM);
+          bar.position.set(bx, by, 0.04); g.add(bar);
+        }
+        // circle + dot (left), triangle (right), carved lines (bottom)
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.03, 20), carveM);
+        disc.rotation.x = Math.PI / 2; disc.position.set(-0.55, 0.15, 0.045); g.add(disc);
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), carveM);
+        dot.scale.set(1, 1, 0.5); dot.position.set(-0.55, 0.15, 0.06); g.add(dot);
+        const triM = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.03, 3), carveM);
+        triM.rotation.x = Math.PI / 2; triM.position.set(0.55, 0.15, 0.045); g.add(triM);
+        for (const ly of [-0.45, -0.58, -0.71]) {
+          const line = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 0.03), carveM);
+          line.position.set(0, ly, 0.045); g.add(line);
+        }
+        g.position.set(px, 1.4, faceZat(0, 1.4) + 0.03);
+        g.rotation.x = -SLOPE;
+        return g;
+      };
+      R.add(mkPanel(-3.5), mkPanel(3.5));
+    }
+
+    // ---- TALL TEMPLE (FIX v2, SEG04 "candi lain menjulang megah") ----
+    // A Prambanan-like pointed tower at (-9, 0, -24), ~28 m tall, lighter
+    // stone #9A8A78: base platform + 3 narrowing tiers + a pointed spire.
+    // Shot 6 ONLY (update() toggles): the contrast the VO builds on needs a
+    // tall temple in the frame; v1 showed only the squat Sukuh wall, so the
+    // contrast had no image. It stands in the northern pine forest (the
+    // nearest pine is 7 m away, off the S6 sightline, verified by probe).
+    {
+      const tM = lam("templeStone", () => ({ map: stoneHD("stoneTempleSukuh"), color: "#9A8A78" }));
+      const tDark = lam("templeDark", () => ({ color: "#5A4A3A" }));
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(10, 1.2, 10), tM);
+      base.position.y = 0.6; base.castShadow = true; g.add(base);
+      const tiers: [number, number, number][] = [[8, 1.2, 6], [6, 7.2, 6], [4.5, 13.2, 6]];
+      for (const [w, y0, h] of tiers) {
+        const tier = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), tM);
+        tier.position.y = y0 + h / 2; tier.castShadow = true; g.add(tier);
+      }
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 4), tM);
+      spire.position.y = 19.2 + 4.5; spire.rotation.y = Math.PI / 4; spire.castShadow = true; g.add(spire);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3.2, 0.12), tDark);
+      door.position.set(0, 2.8, 4.06); g.add(door);
+      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 6), tDark);
+      finial.position.y = 28.4; g.add(finial);
+      g.position.set(-9, 0, -24);
+      this.tallTemple = g;
+      R.add(g);
+    }
+
+    // ---- ROYAL STANDARD (FIX v2, SEG03 + SEG08 + SEG11) ----
+    // A Majapahit royal standard in the CLEARING (foreground, so it is
+    // never occluded by the pyramid): a tall pole + a golden sun disc
+    // (Surya Majapahit, the kingdom's emblem) + a red banner. It is the
+    // visible "Majapahit" in S5/S14/S15/S20/S21, with its state telling
+    // the decline: LEANING in S5 (10 deg) and S14 (18 deg, the kingdom
+    // counting its days), FALLEN flat on the ground in S15 (cast down by
+    // the Kediri opposition) and S20/S21 (dead; the pyramid endures).
+    // NOTE (geometry, verified by ray trace 2026-12-06): a distant palace
+    // at (8, 0, -40) does NOT work here. From the low north-looking
+    // cameras (y ~2 m, z 15-22 m) the 8.4 m pyramid subtends a larger
+    // angle than an 18 m palace 55-60 m away, so the palace is FULLY
+    // hidden behind the pyramid (its top would need to be above ~20-25 m
+    // to clear). A foreground prop is the only robust Majapahit visual.
+    // The standard falls NORTH (rotation.x = -PI/2): pole + disc + banner
+    // lie flat on the ground, face-up, no clipping (group y 0.06).
+    {
+      const g = new THREE.Group();
+      const woodM = lam("standardWood", () => ({ color: "#4A3428" }));
+      const goldM = lam("standardGold", () => ({ color: "#D8A838" }));
+      const redM = lam("standardRed", () => ({ color: "#8A2A2A" }));
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.0, 8), woodM);
+      pole.position.y = 2.0; pole.castShadow = true; g.add(pole);
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.06, 24), goldM);
+      disc.rotation.x = Math.PI / 2; disc.position.set(0, 3.6, 0); disc.castShadow = true; g.add(disc);
+      // 8 sun rays around the disc, in the disc's plane (facing south)
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        const ray = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.06, 0.04), goldM);
+        ray.position.set(Math.cos(a) * 0.62, 3.6 + Math.sin(a) * 0.62, 0);
+        ray.rotation.z = a; g.add(ray);
+      }
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.06), woodM);
+      bar.position.set(0, 3.1, 0); g.add(bar);
+      const banner = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.02), redM);
+      banner.position.set(0, 2.55, 0); banner.castShadow = true; g.add(banner);
+      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), goldM);
+      finial.position.y = 4.05; g.add(finial);
+      this.royalStandard = g;
+      R.add(g);
+    }
 
     // ---- THE SENGKALA GATE (gapura) at (0, 0, 5.5): two pillars + lintel
     // with the kala monster relief. The kala MUST read as a monster (rule
@@ -824,6 +1002,21 @@ export class World {
     this.museum.visible = id === 13;
     this.punden.visible = id === 16 || id === 17;
     this.forestEdge.visible = id === 3;
+    // FIX v2 shot-gated landmarks (rule bm): the tall temple is the S6
+    // contrast only; the royal standard leans where Majapahit is named
+    // (S5/S14) and lies fallen where the kingdom is dying (S15/S20/S21).
+    this.tallTemple.visible = id === 6;
+    // royal standard: leaning in S5/S14 (the kingdom counting its days),
+    // fallen flat on the ground in S15/S20/S21 (cast down / dead).
+    // Pose is set per shot: position + lean/fall rotation. The group origin
+    // is the pole base; the fallen pose rotates about x so the pole lies
+    // flat pointing north, disc face-up, group y 0.06 (the pole radius).
+    const std = this.royalStandard;
+    if (id === 5) { std.visible = true; std.position.set(1.8, 0, 9.3); std.rotation.set(0, 0, -0.17); }
+    else if (id === 14) { std.visible = true; std.position.set(1.1, 0, 8.5); std.rotation.set(0, 0, -0.17); }
+    else if (id === 15) { std.visible = true; std.position.set(-1.0, 0.06, 10.0); std.rotation.set(-Math.PI / 2, 0, 0); }
+    else if (id === 20 || id === 21) { std.visible = true; std.position.set(1.8, 0.06, 10.5); std.rotation.set(-Math.PI / 2, 0, 0); }
+    else { std.visible = false; }
     // ---- birds fly +x across the sky ----
     for (const b of this.birds) {
       const d = b.userData as { off: number; speed: number; y0: number; z: number; ph: number };

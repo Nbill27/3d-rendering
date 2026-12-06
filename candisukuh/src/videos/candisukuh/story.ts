@@ -38,10 +38,15 @@
 //
 // World layout (ENVIRONMENT_BIBLE.md, fixed landmarks, same in every shot):
 // the pyramid is centred at (0, 0, -4), base 18 m wide (x -9..9, z -13..5),
-// 3 terraces (18/14/10 m, 2.6 m each) + top platform 0.6 m (~8.4 m total).
-// Rough stone #8A7A68 + moss patches. Centre stairs on the front face.
+// 3 TAPERED terraces (FIX v2: 18 -> 16.6 / 14 -> 12.6 / 10 -> 8.6 m, 2.6 m
+// each, inset 0.7 m per side, slope ~15 deg) + top platform 0.6 m (~8.4 m
+// total). Rough stone #8A7A68 + moss patches. Centre stairs on the front face.
 // The sengkala gate at (0, 0, 5.5): two pillars + lintel with the kala relief.
 // Lawu ridge at (0, 0, -120), ~200 m wide, ~48 m tall at the peak. Pine forest all around.
+// FIX v2 landmarks (shot-gated, world.ts): carved relief panels on the
+// terrace-1 face (x +-3.5); the tall Prambanan-like temple at (-9, 0, -24),
+// shot 6 only; the Majapahit royal standard in the clearing, leaning in
+// S5/S14, fallen flat in S15/S20/S21.
 export const FPS = 30;
 export const TOTAL = 2190;
 // Top place/year label (wowo 2026-12-03 22:21, corrected from 3 s): the label shows
@@ -86,20 +91,20 @@ export type ShotDef = {
 };
 export const SHOTS: ShotDef[] = [
   // ---- SCENE 1 hook (SEG01: 0-4.58 s, f0-146) ----
-  { id: 1, a: 0, b: 146, light: "mist", vo: "SEG01", beat: "The pyramid in the Lawu mist, silent; VO: Tahun 1437, ada piramida suku Maya di tengah Jawa",
+  { id: 1, a: 0, b: 146, light: "mist", vo: "SEG01", beat: "The pyramid in the Lawu mist, three-quarter wide; VO: Tahun 1437, ada piramida suku Maya di tengah Jawa",
     chars: "none", moves: ["camera glide in", "mist drifts", "birds", "clouds"], text: "1437" },
   // ---- SCENE 2 the form (SEG02: 5.14-11.48 s, f146-355) ----
-  { id: 2, a: 146, b: 255, light: "day", vo: "SEG02", beat: "The pyramid form, camera push; VO: Candi ini bentuknya piramida, isinya gambar vulgar",
+  { id: 2, a: 146, b: 255, light: "day", vo: "SEG02", beat: "The pyramid form, three-quarter push; the carved relief panels on the terrace-1 face read as the VO says 'gambar vulgar'; VO: Candi ini bentuknya piramida, isinya gambar vulgar",
     chars: "none", moves: ["camera push-in", "birds", "clouds"], text: "PIRAMIDA DI JAWA" },
   { id: 3, a: 255, b: 355, light: "day", vo: "SEG02", beat: "The Lawu slope + pine forest, context; VO: dan ada di lereng Gunung Lawu, bukan di Meksiko",
     chars: "none", moves: ["camera glide in", "pines frame the edges", "birds"], text: "BUKAN DI MEKSIKO" },
   // ---- SCENE 3 the name (SEG03: 12.20-16.88 s, f355-515) ----
   { id: 4, a: 355, b: 412, light: "dust", vo: "SEG03", beat: "Builders carving stone at the pyramid base; VO: Namanya Candi Sukuh",
     chars: "CHAR_PEMBANGUN_SUKUH_1 + CHAR_PEMBANGUN_SUKUH_2", moves: ["camera push-in", "hammers strike", "dust puffs", "birds"], text: "CANDI SUKUH" },
-  { id: 5, a: 412, b: 515, light: "dust", vo: "SEG03", beat: "The builders at work before the rising pyramid, wider; VO: dibangun saat Majapahit menghitung hari menuju runtuh",
+  { id: 5, a: 412, b: 515, light: "dust", vo: "SEG03", beat: "The builders at work before the rising pyramid, wider; the Majapahit royal standard leans beside them, its golden sun still up; VO: dibangun saat Majapahit menghitung hari menuju runtuh",
     chars: "CHAR_PEMBANGUN_SUKUH_1 + CHAR_PEMBANGUN_SUKUH_2", moves: ["camera glide in", "hammers strike", "dust puffs", "birds"], text: "MENUJU RUNTUH" },
   // ---- SCENE 4 the contrast (SEG04: 17.48-23.66 s, f515-709) ----
-  { id: 6, a: 515, b: 621, light: "dust", vo: "SEG04", beat: "The short pyramid vs the towering Lawu, builders look up; VO: Bayangkan, di zaman ketika candi lain menjulang megah",
+  { id: 6, a: 515, b: 621, light: "dust", vo: "SEG04", beat: "The contrast: the tall pointed temple towers at the left, the squat Sukuh pyramid at the right, builders look up; VO: Bayangkan, di zaman ketika candi lain menjulang megah",
     chars: "CHAR_PEMBANGUN_SUKUH_1 + CHAR_PEMAHAT_SUKUH", moves: ["builders look up", "camera push-in", "dust"], text: "MENJULANG MEGAH" },
   { id: 7, a: 621, b: 709, light: "dust", vo: "SEG04", beat: "Close-up of the rough stone wall, the carver at work; VO: orang malah membangun piramida pendek dari batu kasar",
     chars: "CHAR_PEMAHAT_SUKUH + CHAR_PEMBANGUN_SUKUH_2", moves: ["camera push-in", "hammer strikes", "stone details", "dust"], text: "BATU KASAR" },
@@ -119,9 +124,9 @@ export const SHOTS: ShotDef[] = [
   { id: 13, a: 1212, b: 1281, light: "day", vo: "SEG07", beat: "The museum: the lingga on its plinth + brass plaque + rope barrier; VO: sekarang di Museum Nasional",
     chars: "none", moves: ["camera push-in"], text: "MUSEUM NASIONAL" },
   // ---- SCENE 8 the debate (SEG08: 43.04-49.68 s, f1281-1490) ----
-  { id: 14, a: 1281, b: 1375, light: "day", vo: "SEG08", beat: "Two archaeologists debate with a notebook in the clearing; VO: Para arkeolog menduga pembangunnya bukan keraton",
+  { id: 14, a: 1281, b: 1375, light: "day", vo: "SEG08", beat: "Two archaeologists debate with a notebook in the clearing; the palace's royal standard leans behind them, the kingdom they say did not build this; VO: Para arkeolog menduga pembangunnya bukan keraton",
     chars: "CHAR_ARKEOLOG_1 + CHAR_ARKEOLOG_2", moves: ["camera push-in", "archaeologist points", "notebook", "birds"], text: "BUKAN KERATON" },
-  { id: 15, a: 1375, b: 1490, light: "day", vo: "SEG08", beat: "The Kediri nobles confer at the pyramid base; VO: tapi kubu oposisi dari bangsawan Kediri yang melawan Majapahit",
+  { id: 15, a: 1375, b: 1490, light: "day", vo: "SEG08", beat: "The Kediri nobles confer at the pyramid base, the royal standard lying fallen at their feet: the kingdom they oppose; VO: tapi kubu oposisi dari bangsawan Kediri yang melawan Majapahit",
     chars: "CHAR_BANGSAWAN_KEDIRI_1 + CHAR_BANGSAWAN_KEDIRI_2", moves: ["camera push-in", "noble points", "kris", "dust"], text: "KUBU OPOSISI" },
   // ---- SCENE 9 the punden (SEG09: 49.68-54.86 s, f1490-1654) ----
   { id: 16, a: 1490, b: 1565, light: "day", vo: "SEG09", beat: "The punden wide: standing stones + altar + flower offerings on the top terrace; VO: Mereka kembali ke punden berundak",
@@ -134,9 +139,9 @@ export const SHOTS: ShotDef[] = [
   { id: 19, a: 1745, b: 1805, light: "day", vo: "SEG10", beat: "The affirmation: the pyramid standing firm; VO: ini protes dalam bentuk batu",
     chars: "none", moves: ["camera push-in", "birds", "clouds"], text: "PROTES DALAM BENTUK BATU" },
   // ---- SCENE 11 dusk (SEG11: 60.42-65.30 s, f1805-1969) ----
-  { id: 20, a: 1805, b: 1890, light: "dusk", vo: "SEG11", beat: "Dusk: the pyramid + visitors looking up; VO: Candi yang dibangun saat kerajaan besar sekarat",
+  { id: 20, a: 1805, b: 1890, light: "dusk", vo: "SEG11", beat: "Dusk: the pyramid + visitors looking up; the royal standard lies fallen in the dusk: the kingdom died, the pyramid did not; VO: Candi yang dibangun saat kerajaan besar sekarat",
     chars: "CHAR_WARGA_1 + CHAR_IBU", moves: ["camera glide in", "visitors look up", "birds", "clouds"], text: "KERAJAAN BESAR SEKARAT" },
-  { id: 21, a: 1890, b: 1969, light: "dusk", vo: "SEG11", beat: "The enduring pyramid, visitors in the clearing; VO: dan justru itu yang membuatnya abadi",
+  { id: 21, a: 1890, b: 1969, light: "dusk", vo: "SEG11", beat: "The enduring pyramid, visitors in the clearing; the fallen standard still behind them: the pyramid outlives the kingdom; VO: dan justru itu yang membuatnya abadi",
     chars: "CHAR_WARGA_1 + CHAR_IBU", moves: ["camera glide in", "visitors look up", "birds"], text: "ABADI" },
   // ---- SCENE 12 the loop (SEG12: 65.98-71.10 s, f1969-2190) ----
   { id: 22, a: 1969, b: 2190, light: "mist", vo: "SEG12", beat: "End card: the SAME framing as shot 1, the pyramid in mist; VO: Menurutmu, ini protes dalam bentuk batu, atau candi yang gagal megah? Tulis di komentar",
@@ -190,8 +195,17 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 // full stepped silhouette reads (T1 5% / T2 17% / T3 28% / platform 33%).
 // The pyramid is smaller in frame (~21% of height) but that is what a
 // wide establishing shot is: small pyramid against the big Lawu ridge.
-const pyramidWideA = (f: number, f0: number) => dolly([0, 3.4, 35], [0, 5.2, -4], pushK(f, f0, 0.001), { fov: 68 });
-const pyramidWideB = (f: number, f0: number) => dolly([0, 3.4, 33], [0, 5.2, -4], pushK(f, f0, 0.001), { fov: 66 });
+// FIX v2 (wowo 2026-12-06: the pyramid still read as a flat wall in the real
+// render): the frontal camera was the problem, not the distance. The tiers
+// are now TAPERED (world.ts: each tier's top 1.4 m narrower than its bottom,
+// so the silhouette is a stepped trapezoid) AND the wide is shot from a
+// three-quarter angle (camera x 12, azimuth ~15 deg, z 40/38, fov 64/62,
+// look y 4.8): the side faces + step depth read, so the pyramid reads as a
+// 3D stepped pyramid, not a wall. Verified by proj_candisukuh.py (T1 corners
+// x ~10-76%, T2 ~23-67%, T3 ~32-61%, platform front y ~43%, Lawu peak in
+// frame at x ~78%, y ~29%). S1/S22/S18 share this framing exactly (loop).
+const pyramidWideA = (f: number, f0: number) => dolly([12, 4.5, 40], [0, 4.8, -4], pushK(f, f0, 0.001), { fov: 64 });
+const pyramidWideB = (f: number, f0: number) => dolly([11.5, 4.4, 38], [0, 4.8, -4], pushK(f, f0, 0.001), { fov: 62 });
 // shot 2: the pyramid form. A push into the truncated trapezoid shape.
 // FIX fix-round-1 (batch 1 stills scored 7.0): at z 14-15 the pyramid top
 // was cropped and the terraces read as a flat wall. Pulled back to z 21-22,
@@ -202,8 +216,15 @@ const pyramidWideB = (f: number, f0: number) => dolly([0, 3.4, 33], [0, 5.2, -4]
 // puts the T2 front corners (x +-7, z 3) at ~7% from the frame edges at
 // the S2 still frame, so all three terraces read. S2 stays closer than S1
 // (pyramid ~28% of frame height vs ~21%).
-const pyramidFormA = (f: number, f0: number) => dolly([0, 3.0, 28], [0, 4.0, -4], pushK(f, f0, 0.001), { fov: 66 });
-const pyramidFormB = (f: number, f0: number) => dolly([0, 3.0, 27], [0, 4.0, -4], pushK(f, f0, 0.001), { fov: 64 });
+// FIX v2 (wowo 2026-12-06): same frontal-wall problem as S1, plus the VO
+// says "isinya gambar vulgar" here and v1 showed only the bare wall. The
+// form shot is now three-quarter (camera x 12, z 32, fov 62, look y 4.2)
+// and the carved relief panels on the terrace-1 face (world.ts, x +-3.5)
+// read at x ~21%/54%, y ~58% at the still: the reliefs are visible when
+// the words are spoken. T1 top corner just in frame (x ~2.5%), T2/T3
+// corners comfortable.
+const pyramidFormA = (f: number, f0: number) => dolly([12.5, 3.9, 33], [0, 4.2, -4], pushK(f, f0, 0.001), { fov: 63 });
+const pyramidFormB = (f: number, f0: number) => dolly([12, 3.8, 32], [0, 4.2, -4], pushK(f, f0, 0.001), { fov: 62 });
 // shot 3: the Lawu context. The camera is pulled back into the south grass
 // (z 26) with dedicated pine-edge trees at (+-3.6, 0, 12) (world.ts,
 // shot-3-only) framing the edges, so the pyramid reads small against the
@@ -224,14 +245,26 @@ const buildersB = (f: number, f0: number) => dolly([1.55, 1.75, 13.5], [1.5, 1.2
 // back so the pyramid rises behind them: the building, not just the carving.
 // Look y 2.4 (not 2.6): tilting down brings both builders' feet into frame
 // (verified by proj_candisukuh.py; at look 2.6 builder2's feet sat at 101%).
-const buildersWideA = (f: number, f0: number) => dolly([0, 2.2, 16], [0, 2.4, 9], pushK(f, f0, 0.001), { fov: 54 });
-const buildersWideB = (f: number, f0: number) => dolly([0, 2.15, 15.2], [0, 2.4, 9], pushK(f, f0, 0.001), { fov: 52 });
-// shot 6: the contrast. The short pyramid in the lower frame, Lawu towering
-// behind it; the builder at (0, 0, 9) and the carver at (0.7, 0, 9.5) look up.
-// Medium shot: a wide from z 16 would put the men below the frame entirely,
-// so the men read centre-frame with the pyramid + Lawu looming behind them.
-const contrastA = (f: number, f0: number) => dolly([0, 1.9, 15], [0, 2.2, 9], pushK(f, f0, 0.001), { fov: 54 });
-const contrastB = (f: number, f0: number) => dolly([0, 1.85, 14.5], [0, 2.2, 9], pushK(f, f0, 0.001), { fov: 52 });
+// FIX v2 (wowo 2026-12-06): the VO says "Majapahit menghitung hari menuju
+// runtuh" here and v1 showed only the builders. The camera is pulled back
+// further (z 20/19.2, look (2.5, 2.8, -6)) so the Majapahit royal STANDARD
+// (world.ts, leaning 10 deg at (1.8, 0, 9.3)) reads at the right
+// (x ~65-77%, finial y ~35%, base y ~75%) while the builders (x ~23-44%,
+// heads y ~58%, feet y ~74%, ~16% tall by design for a wide) and the
+// pyramid top (x ~33%, y ~22%) stay in frame. Verified by proj_candisukuh.py.
+const buildersWideA = (f: number, f0: number) => dolly([0, 2.3, 20], [2.5, 2.8, -6], pushK(f, f0, 0.001), { fov: 54 });
+const buildersWideB = (f: number, f0: number) => dolly([0, 2.25, 19.2], [2.5, 2.8, -6], pushK(f, f0, 0.001), { fov: 52 });
+// shot 6: the contrast. FIX v2 (wowo 2026-12-06): the VO says "candi lain
+// menjulang megah" and v1 showed only the squat Sukuh wall with two builders;
+// NO tall temple was ever shown, so the contrast the sentence builds on had
+// no image. The camera is re-aimed at the TALL TEMPLE (world.ts, (-9, 0, -24),
+// Prambanan-like pointed tower ~28 m, shot 6 only): the temple towers at the
+// left (x ~14-43%, y ~14-72%), the squat Sukuh pyramid at the right (top
+// x ~53%, y ~37%), the builder + carver bottom-centre (heads y ~70%, feet
+// y ~86-87%) looking up. The Lawu peak reads at the right (x ~67%, y ~36%).
+// Verified by proj_candisukuh.py.
+const contrastA = (f: number, f0: number) => dolly([2, 2.0, 20], [-2, 8, -14], pushK(f, f0, 0.001), { fov: 54 });
+const contrastB = (f: number, f0: number) => dolly([1.8, 1.95, 19], [-2, 8, -14], pushK(f, f0, 0.001), { fov: 52 });
 // shot 7: the rough-stone close-up. The carver at (0, 0, 9.5) leans into the
 // stone wall (tilt 14, the Borobudur S6 pattern), hammer striking; the second
 // builder at (0.6, 0, 9.8) works beside him. Camera ~4.5 m away, fov 52/50,
