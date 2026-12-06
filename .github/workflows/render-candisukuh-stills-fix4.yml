@@ -1,0 +1,100 @@
+# Render CandiSukuhShort stills: FIX ROUND 4 (6 frames) - re-render the 6
+# shots affected by the wireframe rectangles + the S12 camera fix.
+# ROOT CAUSE (proven 2026-12-06 by the elimination render + a re-probe with
+# the exact branch camera): the tread-moss patches on the pyramid terraces
+# FLOATED in the air south of the tread edge (tz ran past faceZ[i]); from
+# the low cameras the two T3 slabs projected as wide olive bars across the
+# sky, and one side face as the vertical line. Fix in world.ts: tz clamped
+# to faceZ[i] - 0.45 and depth clamped to faceZ[i] - tz - 0.02, so every
+# patch stays on its tread (same mr() call order, rest of layout unchanged).
+# S12 camera fix (story.ts, coded + verified earlier, held for this push):
+# linggaLowA (0,6.1,4.7) fov 44, linggaLowB (0,6.0,4.5) fov 42, visible
+# column cap-to-edge 30.2% (was ~16%).
+# Trigger: pushing this file to branch remotion-candisukuh. Each job renders
+# ONE mid-shot still frame with `npx remotion still` and uploads it as an
+# artifact (candisukuh-still-fix4-shot-XX). No assemble job: stills are
+# downloaded and scored locally after the run. Repo is public, so Actions
+# minutes are free. 6 jobs < 20 concurrent-job limit. No audio decode step:
+# stills need no audio. Fonts travel as base64 text
+# (candisukuh/public/fonts/*.ttf.b64) because the push path is text-only;
+# decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that
+# is absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# Projection check proj_candisukuh.py: PASS, all 22 mid-shot frames + all
+# sweeps clean. tsc exit 0, eslint exit 0, zero em dash.
+name: Render Candi Sukuh Stills Fix Round 4 (6 frames)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-stills-fix4.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # fix round 4 (rectangles + S12 camera; locked mid-shot frames)
+          - frame: 1164
+            shot: "12"
+            batch: "fix4"
+          - frame: 1527
+            shot: "16"
+            batch: "fix4"
+          - frame: 1609
+            shot: "17"
+            batch: "fix4"
+          - frame: 1775
+            shot: "19"
+            batch: "fix4"
+          - frame: 1847
+            shot: "20"
+            batch: "fix4"
+          - frame: 1929
+            shot: "21"
+            batch: "fix4"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: candisukuh
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts CandiSukuhShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-still-fix4-shot-${{ matrix.shot }}
+          path: candisukuh/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
