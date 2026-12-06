@@ -1,0 +1,111 @@
+# Render CandiSukuhShort stills: FIX ROUND 1 (9 frames) - re-render the batch-1
+# shots that failed QA, with the fixed code.
+# Trigger: pushing this file to branch remotion-candisukuh. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (candisukuh-still-fix1-shot-XX). No assemble job: stills are downloaded and
+# scored locally after the run. Repo is public, so Actions minutes are free.
+# 9 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before
+# rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# FIX ROUND 1 (2026-12-06, batch 1 QA avg 6.91, 6/11 fail):
+# - dust system (world.ts): 160 opaque 0.28 m boxes falling 4.2 m read as cream
+#   paper rectangles covering faces (S4-S7 scored 6.0-6.5). Now 90 boxes,
+#   0.16 m, opacity 0.30, depthWrite false, fall 1.3 m (below face height).
+# - pyramidWideA/B (story.ts): pulled back z 15-16 -> 24-26, fov 56-58 -> 62-64,
+#   look y 4.2 -> 5.2, so T2/T3/platform edges read and the pyramid stops
+#   reading as a flat wall (S1/S2 scored 7.0).
+# - pyramidFormA/B: pulled back z 14-15 -> 21-22, fov 54-56 -> 62-64, look 4.0.
+# - enterTerraceA/B (S10): look y 1.2 -> 1.4, kala face top back in frame.
+# - floorReliefA/B (S11): camera now looks DOWN at the slabs (y 2.6-2.8,
+#   look y 0.1-0.15, fov 50-52) so the motifs read as a close-up.
+# - forest-edge pines (S3): h 7 -> 5.5, less "broccoli".
+# Projection check proj_candisukuh.py: PASS, all 22 mid-shot frames + sweeps
+# clean (re-verified after the fix). tsc exit 0, eslint exit 0, zero em dash.
+name: Render Candi Sukuh Stills Fix Round 1 (9 frames)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-stills-fix1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # fix round 1 (re-render the 9 batch-1 shots that changed)
+          - frame: 73
+            shot: "01"
+            batch: "fix1"
+          - frame: 200
+            shot: "02"
+            batch: "fix1"
+          - frame: 305
+            shot: "03"
+            batch: "fix1"
+          - frame: 383
+            shot: "04"
+            batch: "fix1"
+          - frame: 463
+            shot: "05"
+            batch: "fix1"
+          - frame: 568
+            shot: "06"
+            batch: "fix1"
+          - frame: 665
+            shot: "07"
+            batch: "fix1"
+          - frame: 956
+            shot: "10"
+            batch: "fix1"
+          - frame: 1059
+            shot: "11"
+            batch: "fix1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: candisukuh
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts CandiSukuhShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-still-fix1-shot-${{ matrix.shot }}
+          path: candisukuh/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
