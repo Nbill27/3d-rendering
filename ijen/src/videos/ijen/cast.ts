@@ -213,7 +213,7 @@ const minerWork10 = (cam: CamInfo, f: number, out: Stage) => {
   // head turned toward the sulfur he is breaking (headTilt 12, look 0.4),
   // so the working pose reads as effort, not a statue.
   out.places.push(person(cam, PENAMBANG_WHO, -6, 0, 6.5, { side: false, mirror: false },
-    { mode: "stand", expr: "stern", blink: lidAt(t, 4), facing: 0, tilt: 14, headTilt: 12, look: 0.4, prop: ["hammer", hammerAt(t, 0)] }, { mode: "stand" }));
+                         { mode: "stand", expr: "stern", blink: lidAt(t, 4), facing: 0, tilt: 7, headTilt: 6, look: 0.4, prop: ["hammer", hammerAt(t, 0)]}, { mode: "stand" }));
   blob(out, -6, 0, 6.5);
   const ph10 = hammerAt(t, 0);
   out.fx.push({ key: `puff|miner10|${ph10}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, ph10), x: -6.0, y: 0.9, z: 6.2, w: 0.9, h: 0.9 });
@@ -238,7 +238,7 @@ const minerCarry11 = (cam: CamInfo, f: number, out: Stage) => {
   // baskets.
   out.places.push(person(cam, PENAMBANG_WHO, 0, 0, z, { side: true, mirror: true },
     { mode: "stand", expr: "stern", blink: lidAt(t, 4) },
-    { mode: "march", phase, expr: "pained", blink: lidAt(t, 4), prop: "basket", pose: 0.6, stride: 1.15 }));
+                         { mode: "march", phase, expr: "pained", blink: lidAt(t, 4), prop: "basket", pose: 0.35, stride: 1.05 }));
   blob(out, 0, 0, z);
 };
 
@@ -254,11 +254,11 @@ const rimEnd12 = (cam: CamInfo, f: number, out: Stage) => {
   // Tourist leans toward the crater as he points (tilt 4, headTilt -6);
   // miner stands with his weight on one leg, head turned to the tourist
   // (tilt 6, headTilt 5).
-  out.places.push(person(cam, TURIS_WHO, -0.6, 0, 34, { side: false, mirror: false },
-    { mode: "stand", expr: "smile", blink: lidAt(t, 5), facing: 0, tilt: 4, headTilt: -6, lookUp: 0.5, point: 1 }, { mode: "stand" }));
+    out.places.push(person(cam, TURIS_WHO, -0.6, 0, 34, { side: false, mirror: false },
+                           { mode: "stand", expr: "smile", blink: lidAt(t, 5), facing: 0, tilt: 2, headTilt: -3, lookUp: 0.5, point: 1 }, { mode: "stand" }));
   blob(out, -0.6, 0, 34);
   out.places.push(person(cam, PENAMBANG_WHO, 0.6, 0, 34, { side: false, mirror: false },
-    { mode: "stand", expr: "neutral", blink: lidAt(t, 4), facing: 0, tilt: 6, headTilt: 5 }, { mode: "stand" }));
+                         { mode: "stand", expr: "neutral", blink: lidAt(t, 4), facing: 0, tilt: 3, headTilt: 3 }, { mode: "stand" }));
   blob(out, 0.6, 0, 34);
 };
 
