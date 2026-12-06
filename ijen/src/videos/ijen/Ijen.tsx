@@ -1,5 +1,5 @@
-// "KAWAH IJEN, API BIRU - Kenapa Api di Kawah Ijen Biru?" - 45.07 s vertical short
-// (1352 f, frame table PROVISIONAL 2026-12-06, 3,7 kata/detik; DIKUNCI ULANG
+// "KAWAH IJEN, API BIRU - Kenapa Api di Kawah Ijen Biru?" - 57.87 s vertical short
+// (1736 f, frame table LOCKED 2026-12-06 dari Whisper VO Kira; relock
 // setelah VO Kira nyata diterima. TEST ONLY, jangan upload.)
 // in the flat-characters-in-a-3D-toon-world style (same engine as the Candi Sukuh video).
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain:
