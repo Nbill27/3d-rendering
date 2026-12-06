@@ -1,0 +1,105 @@
+# Render CandiSukuhShort V3 S22 ONLY ("Ada Piramida di Jawa? Ini Candi Sukuh") - 221 frames, f1969-2189 @ 30 fps, 1080x1920.
+# V3 (wowo 2026-12-06 19:58, "iyaaa gtu"): S22 is a framed showcase of 3 REAL
+# photos on a near-black card (EndFrame, mockup photos-real/MOCKUP_endframe_3foto.jpg).
+# Only S22 changed; S1-S21 are byte-identical to v2, so only the S22 range is
+# rendered here (221 frames) and spliced onto the v2 raw render (frames 0-1968)
+# locally with ffmpeg to make FINAL_CANDISUKUH_v3.mp4. If the splice proves
+# unreliable, fall back to a full v2-style re-render (15 chunks + assemble).
+# The 3 photos are Wikimedia Commons, CC-licensed (Anton Leddin CC BY-SA 3.0,
+# Crisco 1492 CC BY-SA 4.0, Michael Gunther CC BY-SA 4.0). Binaries cannot
+# travel the text-only push path, so this workflow downloads the full-res
+# originals from upload.wikimedia.org at render time (curl, with a proper
+# User-Agent) into candisukuh/public/photos/, which the EndFrame component
+# reads via staticFile. The download step fails fast (file + size checks) if
+# any photo is missing, so the clip never renders with a blank frame.
+# Trigger: pushing this file to branch remotion-candisukuh, or manual Run workflow.
+# One job renders the 221-frame range as a video-only mp4 (no audio: the v2
+# raw audio is kept whole in the splice) and uploads it as artifact
+# FINAL_CANDISUKUH_v3_s22 (retention 30 days). The job verifies the clip has
+# exactly 221 frames before uploading. Repo is public, so Actions minutes
+# are free. No audio decode step: the clip carries no audio.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that
+# is absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# FRAME TABLE LOCKED 2026-12-06 (2190 f / 73.00 s, VO wowo terukur faster-whisper
+# whisper_mix.json 71.59 s, last word ends 71.10 s, audio mix 73.00 s).
+# V3 stills QA must PASS before this is pushed (3 stills: f2000/f2079/f2150).
+# Branch code already holds the v3 code (CandiSukuh.tsx + story.ts); no code
+# push needed with this workflow. VO, audio, karaoke ASS, frame table
+# UNCHANGED (visual-only change); karaoke is burned locally after the splice
+# from remotion/karaoke.ass.
+name: Render CandiSukuhShort v3 S22 Only (221 frames)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-s22-v3.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render S22 clip (frames 1969-2189)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Download real photos for the end frame
+        # FIX v3: the S22 end frame shows 3 REAL photos (Wikimedia Commons,
+        # CC-licensed). Binaries cannot travel the text-only push path, so
+        # the workflow downloads the full-res originals at render time.
+        # Verified sizes (2026-12-06): pyramid 3,966,411 B, relief 9,707,957 B,
+        # kala 5,802,098 B. Fail fast if any download is missing or truncated.
+        working-directory: candisukuh
+        run: |
+          mkdir -p public/photos
+          UA="MuseAgent/1.0 (INFOIN AJA Candi Sukuh video; contact via GitHub Nbill27)"
+          curl -sL -A "$UA" -o public/photos/pyramid-2007.jpg "https://upload.wikimedia.org/wikipedia/commons/7/70/Candi_Sukuh_2007.JPG"
+          curl -sL -A "$UA" -o public/photos/relief-2016.jpg "https://upload.wikimedia.org/wikipedia/commons/8/8f/Relief_at_Sukuh_Temple%2C_2016-10-13_02.jpg"
+          curl -sL -A "$UA" -o public/photos/kala-head.jpg "https://upload.wikimedia.org/wikipedia/commons/7/70/Kala_Head%2C_Candi_Sukuh_1224.jpg"
+          ls -l public/photos/
+          file public/photos/*.jpg
+          test "$(stat -c%s public/photos/pyramid-2007.jpg)" -gt 1000000
+          test "$(stat -c%s public/photos/relief-2016.jpg)" -gt 1000000
+          test "$(stat -c%s public/photos/kala-head.jpg)" -gt 1000000
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render S22 clip
+        working-directory: candisukuh
+        run: |
+          npx remotion render src/index.ts CandiSukuhShort s22.mp4 --frames=1969-2189 --timeout=300000 --concurrency=1
+          ls -lh s22.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 s22.mp4)
+          echo "s22 frames: $FRAMES (expect 221)"
+          test "$FRAMES" = "221"
+          ffprobe -hide_banner s22.mp4
+      - name: Upload S22 clip
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_CANDISUKUH_v3_s22
+          path: candisukuh/s22.mp4
+          retention-days: 30
