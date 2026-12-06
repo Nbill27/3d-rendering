@@ -316,6 +316,18 @@ export class World {
     const bowl = new THREE.Mesh(new THREE.CylinderGeometry(21, 14.5, 1.4, 48, 1, true),
       new THREE.MeshLambertMaterial({ map: craterWallTex("bowlRicks"), color: "#B0A898", side: THREE.DoubleSide }));
     bowl.position.set(0, 0.65, -16); bowl.receiveShadow = true;
+    // BLACK-LINE FIX (2026-12-06, hunt proven by local render, see RICKSTYLE.md):
+    // the bowl stays in the main render but MUST be on the NOINK layer. Its top
+    // rim is a ~170 deg normal crease (up-facing lake/ground above, down-and-out
+    // flaring wall below), so the ink pass drew a thick black crease line along
+    // the whole near rim arc, straight across S01/S02/S05/S10 (it even crossed
+    // the flames, because flames are NOINK and write no depth). The earlier
+    // "floor disc edge" diagnosis was wrong: the disc was removed in the Ricks
+    // pivot and the line survived. Ablation proof: local still S01 f44 is
+    // bit-identical to the GitHub run #3 still; with the bowl on NOINK the
+    // line vanishes from both the still and the ink mask (inkDebug=1), while
+    // the bowl itself still renders. Same pattern as the rim mounds (NOINK).
+    bowl.layers.set(NOINK);
     R.add(bowl);
     // shore boulders: 14 irregular rocks around the water edge, each a
     // different size, squash and tilt, half-buried.
