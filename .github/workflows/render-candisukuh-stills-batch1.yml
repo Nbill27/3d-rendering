@@ -1,0 +1,106 @@
+# Render CandiSukuhShort stills: batch 1 (shots 1-11) - 11 parallel jobs.
+# Trigger: pushing this file to branch remotion-candisukuh. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (candisukuh-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 11 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio
+# (the mix + karaoke ASS are burned locally after the full render). Fonts travel
+# as base64 text (candisukuh/public/fonts/*.ttf.b64) because the push path is
+# text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# FRAME TABLE LOCKED 2026-12-06 (2190 f / 73.00 s, VO wowo terukur faster-whisper,
+# kata terakhir berakhir 71.10 s): all frames below are mid-shot stills from the
+# LOCKED table in story.ts. Projection check (proj_candisukuh.py) status: see
+# PUSH_CHECKLIST.md (must PASS before this batch is pushed).
+name: Render Candi Sukuh Stills Batch 1 (11 frames)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-stills-batch1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 1 (shots 1-11, locked mid-shot frames)
+          - frame: 73
+            shot: "01"
+            batch: "batch1"
+          - frame: 200
+            shot: "02"
+            batch: "batch1"
+          - frame: 305
+            shot: "03"
+            batch: "batch1"
+          - frame: 383
+            shot: "04"
+            batch: "batch1"
+          - frame: 463
+            shot: "05"
+            batch: "batch1"
+          - frame: 568
+            shot: "06"
+            batch: "batch1"
+          - frame: 665
+            shot: "07"
+            batch: "batch1"
+          - frame: 761
+            shot: "08"
+            batch: "batch1"
+          - frame: 862
+            shot: "09"
+            batch: "batch1"
+          - frame: 956
+            shot: "10"
+            batch: "batch1"
+          - frame: 1059
+            shot: "11"
+            batch: "batch1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: candisukuh
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts CandiSukuhShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-still-shot-${{ matrix.shot }}
+          path: candisukuh/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
