@@ -1,3 +1,5 @@
+# VISUALFIX8 2026-12-06: re-render after visual fix 8 (8 Ricks fixes + 5 new skills: quarks sparks hybrid, librosa beat pulse, rapier chunk S10, Tweakpane tuning; subtitle Full Ricks included; see RICKS_TEARDOWN.md + QA_VISUAL_FIX8_LOCAL.md).
+# SUBTITLEFIX 2026-12-06: re-render after subtitle fix to TRUE Ricks style (big word lower third ~72%, NO pill, keywords DELETED; frame numbers updated to LOCKED 1736f table, see RICKSTYLE.md correction).
 # Render IjenShort stills: batch 1 (shots 1, 2, 5, 7, 10, 11) - 6 parallel jobs.
 # RICKS 2026-12-06: re-render batch 1 after Ricks Clips pivot (procedural textures, pale stick characters, Ken Burns cameras, lake shelf, black-line fix).
 # BLACKLINE 2026-12-06: re-render batch 1 after bowl NOINK fix (black line proven to be the ink crease on the crater bowl top rim, see RICKSTYLE.md). Comment-only change, code is world.ts.
@@ -15,10 +17,9 @@
 # NOTE: the manual Run workflow button does NOT appear for a workflow that is
 # absent from the default branch (Majapahit lesson). A re-run needs a
 # comment-only edit to this file, pushed to branch remotion-ijen-test.
-# FRAME TABLE PROVISIONAL 2026-12-06 (1352 f / 45.07 s, 3.7 kata/detik,
-# VO Kira BELUM diterima; relock setelah VO nyata): all frames below are
-# mid-shot stills from the PROVISIONAL table in story.ts. Projection check
-# (proj_ijen.py) status: PASS (see PUSH_CHECKLIST.md).
+# FRAME TABLE LOCKED 2026-12-06 (1736 f / 57.87 s, Whisper Kira VO): all
+# frames below are mid-shot stills from the LOCKED table in story.ts.
+# Projection check (proj_ijen.py) status: PASS (see PUSH_CHECKLIST.md).
 # TEST ONLY. Do NOT push this workflow to branch remotion-candisukuh and do
 # NOT trigger while Sukuh is using Actions. Full render is a SEPARATE workflow
 # (15 parallel chunks + assemble, like Papua); it must NOT be pushed until
@@ -45,23 +46,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # batch 1 (shots 1, 2, 5, 7, 10, 11, provisional mid-shot frames)
-          - frame: 44
+          # batch 1 (shots 1, 2, 5, 7, 10, 11, LOCKED-table mid-shot frames)
+          - frame: 78
             shot: "01"
             batch: "batch1"
-          - frame: 148
+          - frame: 234
             shot: "02"
             batch: "batch1"
-          - frame: 457
+          - frame: 640
             shot: "05"
             batch: "batch1"
-          - frame: 702
+          - frame: 931
             shot: "07"
             batch: "batch1"
-          - frame: 986
+          - frame: 1311
             shot: "10"
             batch: "batch1"
-          - frame: 1098
+          - frame: 1447
             shot: "11"
             batch: "batch1"
     steps:
