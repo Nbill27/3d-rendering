@@ -24,20 +24,23 @@ export const LIGHTS: Record<Phase, LightPreset> = {
     // and the miner was a silhouette. Lit/shade/lift all raised, hemi
     // and moon nearly doubled, character tint lightened and character
     // shadow softened, so night still reads as night but nothing vanishes.
-    lit: [0.42, 0.48, 0.78], shade: [0.16, 0.18, 0.30], lift: [0.07, 0.08, 0.13], lambert: 0.35, sideK: 0.84, term: 0.2,
+    // RICKSTYLE: stronger blue night contrast + saturation, so the fire-lit
+    // night reads cinematic, not flat dark blue.
+    lit: [0.50, 0.56, 0.95], shade: [0.14, 0.16, 0.32], lift: [0.08, 0.09, 0.15], lambert:0.35, sideK: 0.84, term: 0.2,
     charTint: [0.78, 0.82, 1.0], charShade: 0.7, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.72, 0.76, 0.95],
     blob: [0.16, 0.17, 0.26], actorShadow: true,
     top: "#0a1230", hor: "#1a2448", skyCurve: [0.0, 0.5, 0.6], fog: "#141c3c", fogNear: 30, fogFar: 400, sunDisc: "#d8e0f0",
-    sunCol: "#b8c8e8", sunI: 1.35, sky: "#1a2448", ground: "#1a1a26", hemiI: 0.62,
+      sunCol: "#c8d8f8", sunI: 1.5, sky: "#1a2448", ground: "#1a1a26", hemiI: 0.7,
     bias: -0.0003, normalBias: 0.02,
   },
   dawn: {
     az: 75, el: 18,
-    lit: [1.5, 1.2, 0.9], shade: [0.34, 0.32, 0.38], lift: [0.13, 0.11, 0.11], lambert: 0.35, sideK: 0.84, term: 0.2,
+// RICKSTYLE: warmer, more saturated dawn so the turquoise lake pops.
+    lit: [1.65, 1.25, 0.85], shade: [0.32, 0.30, 0.38], lift: [0.14, 0.12, 0.11], lambert:0.35, sideK: 0.84, term: 0.2,
     charTint: [1.0, 0.92, 0.82], charShade: 0.86, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.94, 0.9, 0.84],
     blob: [0.5, 0.46, 0.42], actorShadow: true,
     top: "#7a90b8", hor: "#e8b890", skyCurve: [0.0, 0.5, 0.6], fog: "#c8b8a8", fogNear: 35, fogFar: 450, sunDisc: "#ffe0b0",
-    sunCol: "#ffd9a0", sunI: 2.4, sky: "#b8c0d0", ground: "#4a4438", hemiI: 0.75,
+      sunCol: "#ffe0a8", sunI: 2.6, sky: "#b8c0d0", ground: "#4a4438", hemiI: 0.8,
     bias: -0.0003, normalBias: 0.02,
   },
 };
@@ -58,16 +61,16 @@ export const LOOK: Record<Phase, WorldLook> = {
     // so S02 was 70% empty dark. Horizon band lifted, water lifted to a
     // readable deep teal (still dark, still night).
     sky: { c: ["#101736", "#16224a", "#1c2a52", "#141c40", "#0a0e26"], e: [0, 3, 8, 16, 40] },
-    water: { near: "#123a42", mid: "#0e3238", far: "#0a2228", crest: "#3a8a8a", trough: "#071418", glint: "#5ababa", shade: [0.3, 0.35, 0.4] },
+      water: { near: "#1444e", mid: "#0f3a44", far: "#0a2830", crest: "#4aa8a0", trough: "#081820", glint: "#6ac8c0", shade: [0.3, 0.35, 0.4] },
     cloud: { lit: "#2a3454", mid: "#1c2440", shade: "#121830" },
     bounce: [0.02, 0.02, 0.04],
-    sat: 1.0,
+      sat: 1.12,
   },
   dawn: {
     sky: { c: ["#e8b890", "#d8a880", "#a88898", "#7a90b8", "#5a6a98"], e: [0, 3, 8, 16, 40] },
-    water: { near: "#2ab8a8", mid: "#1f9e92", far: "#17887c", crest: "#7ae8d8", trough: "#0f6a60", glint: "#d8f8f0", shade: [0.5, 0.55, 0.5] },
+      water: { near: "#2ac8b8", mid: "#1fb8a8", far: "#14988c", crest: "#8af0e0", trough: "#0f7a6e", glint: "#e0fff8", shade: [0.5, 0.55, 0.5] },
     cloud: { lit: "#f0d8b8", mid: "#c8a890", shade: "#8a7a88" },
     bounce: [0.05, 0.04, 0.02],
-    sat: 1.05,
+      sat: 1.15,
   },
 };
