@@ -1,0 +1,113 @@
+# Render CandiSukuhShort ("Ada Piramida di Jawa? Ini Candi Sukuh", Lawu 1437) - 15 parallel jobs, 2190 frames @ 30 fps, 1080x1920.
+# Trigger: pushing this file to branch remotion-candisukuh, or manual Run workflow.
+# Each render job renders one 146-frame chunk as a JPEG sequence and uploads it as an artifact
+# (15 chunks x 146 frames = 2190 frames exactly, no partial chunk).
+# The assemble job downloads all 15 chunks, renames frames to a global 0-2189 sequence,
+# encodes with ffmpeg and muxes the approved final mix (candisukuh/audio/final_mix.wav, stored as
+# base64 parts because the push path is text-only; decoded in the assemble job).
+# Repo is public, so Actions minutes are free. 15 jobs < 20 concurrent-job limit.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-candisukuh.
+# FRAME TABLE LOCKED 2026-12-06 (2190 f / 73.00 s, VO wowo terukur faster-whisper
+# whisper_mix.json 71.59 s, last word ends 71.10 s, audio mix 73.00 s). Karaoke is burned locally after
+# the render from remotion/karaoke.ass, as for Konda/4K/MBG/Singhasari/Majapahit/Ratu Shima/Keumalahayati/Borobudur.
+# All 22 stills must pass QA (batch 1 + batch 2, bar 8, minimum 7.5) before this render is pushed.
+name: Render CandiSukuhShort (15 parallel)
+
+on:
+  push:
+    branches:
+      - remotion-candisukuh
+    paths:
+      - ".github/workflows/render-candisukuh-remotion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: candisukuh
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (candisukuh/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: candisukuh
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: candisukuh
+        run: npx remotion browser install
+      - name: Render chunk frames
+        working-directory: candisukuh
+        run: |
+          START=$(( ${{ matrix.chunk }} * 146 ))
+          END=$(( START + 145 ))
+          echo "chunk ${{ matrix.chunk }}: frames $START-$END"
+          mkdir -p frames
+          npx remotion render src/index.ts CandiSukuhShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          echo "frames rendered: $(ls frames/*.jpeg | wc -l)"
+          test "$(ls frames/*.jpeg | wc -l)" = "146"
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: candisukuh-frames-chunk-${{ matrix.chunk }}
+          path: candisukuh/frames/
+          retention-days: 1
+
+  assemble:
+    name: assemble final video
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-candisukuh
+      - name: Download all frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: candisukuh-frames-chunk-*
+          path: frames
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat candisukuh/audio/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - name: Assemble frames + encode + mux
+        run: |
+          python3 candisukuh/scripts/assemble.py frames frames-seq
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_CANDISUKUH.mp4
+          ffprobe -hide_banner FINAL_CANDISUKUH.mp4
+          ls -lh FINAL_CANDISUKUH.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_CANDISUKUH
+          path: FINAL_CANDISUKUH.mp4
+          retention-days: 30
