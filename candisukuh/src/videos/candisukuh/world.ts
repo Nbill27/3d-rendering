@@ -355,7 +355,11 @@ export class World {
     {
       const fe = new THREE.Group();
       for (const sx of [-1, 1]) {
-        const t = mkTree("cone", 7, SEED + 2100 + (sx > 0 ? 1 : 0));
+        // FIX fix-round-1: was h 7, the stacked-lobe canopy read as giant
+        // green sphere stacks ("broccoli") at 14 m. Smaller (5.5) so the
+        // cone silhouette reads at the edges; kept at x +-3.6 so the trunks
+        // stay in frame (at +-4.2 they fell outside the 58-degree fov).
+        const t = mkTree("cone", 5.5, SEED + 2100 + (sx > 0 ? 1 : 0));
         t.position.set(sx * 3.6, 0, 12); t.rotation.y = sx * 0.7;
         fe.add(t);
         const bush = mkTree("bush", 0.9, SEED + 2200 + (sx > 0 ? 1 : 0));
@@ -544,18 +548,23 @@ export class World {
       R.add(mp); this.mistPlanes.push(mp); this.mistBase.push({ x: mx, y: my, z: mz, ph: i * 1.7 });
     }
 
-    // ---- dust particles: 160 larger, brighter warm-tan boxes, visible only
-    // in the construction shots 4-7 and at the nobles' feet in shot 15.
+    // ---- dust particles: small, soft warm-tan motes, visible only in the
+    // construction shots 4-7 and at the nobles' feet in shot 15.
     // MeshBasicMaterial so they read bright from every camera angle (rule
     // as: Lambert boxes render near-black from a low camera), oscillation
-    // instead of drift (rule an), ~0.28 m so they read at 15 m (rule aq). ----
-    const dustGeo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
-    const dustM = new THREE.MeshBasicMaterial({ color: "#D8C8A8" });
-    const N_D = 160;
+    // instead of drift (rule an). FIX fix-round-1 (batch 1 stills S4-S7
+    // scored 6.0-6.5): the old 160 opaque 0.28 m boxes falling 4.2 m read
+    // as large cream PAPER RECTANGLES covering faces, torsos and props at
+    // ~5 m camera distance. Now 90 boxes, 0.16 m, opacity 0.30, depthWrite
+    // false, falling only 1.3 m so the dust stays below face height: a soft
+    // haze at the builders' feet, never a veil over a face. ----
+    const dustGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+    const dustM = new THREE.MeshBasicMaterial({ color: "#D8C8A8", transparent: true, opacity: 0.3, depthWrite: false });
+    const N_D = 90;
     this.dust = new THREE.InstancedMesh(dustGeo, dustM, N_D);
     const dr = rng(SEED + 99);
     for (let i = 0; i < N_D; i++) {
-      this.dustBase.push({ x: -6 + dr() * 12, y: 0.2 + dr() * 4, z: 6 + dr() * 6, ph: dr() * 6.28 });
+      this.dustBase.push({ x: -6 + dr() * 12, y: 0.2 + dr() * 1.1, z: 6 + dr() * 6, ph: dr() * 6.28 });
     }
     this.dust.frustumCulled = false; this.dust.layers.set(NOINK); R.add(this.dust);
 
@@ -736,7 +745,7 @@ export class World {
     // Oscillation in x, slow fall loop in y (rule an: no cumulative drift).
     this.dust.visible = (id >= 4 && id <= 7) || id === 15;
     if (this.dust.visible) {
-      const fallH = 4.2;
+      const fallH = 1.3; // FIX fix-round-1: was 4.2, dust reached face height and covered faces (batch 1 S4-S7).
       for (let i = 0; i < this.dustBase.length; i++) {
         const a = this.dustBase[i];
         const y = fallH - ((t * 0.5 + a.ph) % fallH);

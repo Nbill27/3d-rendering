@@ -176,15 +176,23 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 // shots 1, 22: the pyramid wide from the clearing, looking north. The pyramid
 // (0, 0, -4, ~8.4 m tall, 18 m wide) sits at the look point. Shots 1 and 22
 // reuse this framing EXACTLY (the loop: the story returns to its first image).
-// Rule (az): the pyramid is only ~8.4 m (not 15 m Borobudur), so the look
-// point is y 4.2 (not 6.5); verified by proj_candisukuh.py: the platform
-// front-top edge (the visible apex of the flat-topped pyramid) sits at
-// y ~22%, the terrace-1 top edge at ~60%, the base at ~85%.
-const pyramidWideA = (f: number, f0: number) => dolly([0, 3.0, 16], [0, 4.2, -4], pushK(f, f0, 0.001), { fov: 58 });
-const pyramidWideB = (f: number, f0: number) => dolly([0, 2.9, 15.2], [0, 4.2, -4], pushK(f, f0, 0.001), { fov: 56 });
+// FIX fix-round-1 (batch 1 stills scored 7.0): at z 15-16 the 18 m base sits
+// far outside the portrait frame, so the pyramid read as a flat grey WALL,
+// not a pyramid. Pulled back to z 24-26, fov 62-64, look y 5.2: terrace 2
+// and 3 front-top corners + the platform are all in frame, so the stepped
+// profile reads; verified by proj_candisukuh.py (T2 at x ~1-7%, T3 at
+// ~18-22%, platform top y ~38-40%, base y ~68-70%). The pyramid is smaller
+// in frame than before, but the Lawu ridge + mist read behind it.
+const pyramidWideA = (f: number, f0: number) => dolly([0, 3.4, 26], [0, 5.2, -4], pushK(f, f0, 0.001), { fov: 64 });
+const pyramidWideB = (f: number, f0: number) => dolly([0, 3.4, 24], [0, 5.2, -4], pushK(f, f0, 0.001), { fov: 62 });
 // shot 2: the pyramid form. A push into the truncated trapezoid shape.
-const pyramidFormA = (f: number, f0: number) => dolly([0, 2.6, 15], [0, 3.4, -4], pushK(f, f0, 0.001), { fov: 56 });
-const pyramidFormB = (f: number, f0: number) => dolly([0, 2.5, 14.2], [0, 3.4, -4], pushK(f, f0, 0.001), { fov: 54 });
+// FIX fix-round-1 (batch 1 stills scored 7.0): at z 14-15 the pyramid top
+// was cropped and the terraces read as a flat wall. Pulled back to z 21-22,
+// fov 62-64, look y 4.0: terrace 3 + platform in frame (T3 at x ~13-16%),
+// top y ~32-34%, so the form reads; closer than shot 1, so the push-in
+// from the wide still registers.
+const pyramidFormA = (f: number, f0: number) => dolly([0, 3.0, 22], [0, 4.0, -4], pushK(f, f0, 0.001), { fov: 64 });
+const pyramidFormB = (f: number, f0: number) => dolly([0, 3.0, 21], [0, 4.0, -4], pushK(f, f0, 0.001), { fov: 62 });
 // shot 3: the Lawu context. The camera is pulled back into the south grass
 // (z 26) with dedicated pine-edge trees at (+-3.6, 0, 12) (world.ts,
 // shot-3-only) framing the edges, so the pyramid reads small against the
@@ -233,18 +241,22 @@ const gateApproachB = (f: number, f0: number) => dolly([0, 1.75, 12.5], [0, 1.5,
 const monsterCloseA = (f: number, f0: number) => dolly([0, 1.7, 10.0], [0, 2.2, 6.5], pushK(f, f0, 0.002), { fov: 48 });
 const monsterCloseB = (f: number, f0: number) => dolly([0, 1.65, 9.5], [0, 2.2, 6.5], pushK(f, f0, 0.002), { fov: 46 });
 // shot 10: entering the terrace. The floor slabs at terrace 1 (z 6.5), camera
-// gliding in low from the south.
-const enterTerraceA = (f: number, f0: number) => dolly([0, 1.6, 12], [0, 1.2, 8], pushK(f, f0, 0.001), { fov: 50 });
-const enterTerraceB = (f: number, f0: number) => dolly([0, 1.55, 11.5], [0, 1.2, 8], pushK(f, f0, 0.001), { fov: 48 });
-// shot 11: the floor relief close-up. Camera LOW (y ~0.85) looking at the
-// floor slabs from close by; the geometric lingga-yoni motifs must read.
-// Camera pulled back to z 11.5/11, fov 58/56, pushK 0.001, so BOTH middle
-// slabs' outer edges + all four inner motifs fit through the whole shot
-// (verified by proj_candisukuh.py; at z 9.5 / fov 46 the slab edges were
-// cut at -35% / +135%, and at pushK 0.002 the left edge left the frame
-// again by f1116).
-const floorReliefA = (f: number, f0: number) => dolly([0, 0.9, 11.5], [0, 0.7, 7.5], pushK(f, f0, 0.001), { fov: 58 });
-const floorReliefB = (f: number, f0: number) => dolly([0, 0.85, 11], [0, 0.7, 7.5], pushK(f, f0, 0.001), { fov: 56 });
+// gliding in low from the south. FIX fix-round-1: look y 1.2 -> 1.4 so the
+// kala face top (cropped at the frame top in batch 1) sits at y ~4-9%; the
+// slabs move to y ~74-78%, still clear of the big text.
+const enterTerraceA = (f: number, f0: number) => dolly([0, 1.6, 12], [0, 1.4, 8], pushK(f, f0, 0.001), { fov: 50 });
+const enterTerraceB = (f: number, f0: number) => dolly([0, 1.55, 11.5], [0, 1.4, 8], pushK(f, f0, 0.001), { fov: 48 });
+// shot 11: the floor relief close-up. The geometric lingga-yoni motifs must
+// read. FIX fix-round-1 (batch 1 stills scored 7.0): the low camera (y 0.85,
+// look y 0.7) saw the flat slabs nearly edge-on, so they were a thin band
+// at the frame bottom and the motifs were too small to be the subject. The
+// camera now looks DOWN at the slabs (y 2.6-2.8, look y 0.1-0.15, fov
+// 50-52): the slabs span ~89% of the frame width and ~12% of its height
+// (near edge y ~57%, far edge y ~45%), so the circle + triangle motifs read.
+// Outer edges stay in frame (x ~6-14% / ~86-94%, verified by
+// proj_candisukuh.py); the kala face is out of frame, as a close-up should.
+const floorReliefA = (f: number, f0: number) => dolly([0, 2.8, 12.0], [0, 0.15, 6.5], pushK(f, f0, 0.001), { fov: 52 });
+const floorReliefB = (f: number, f0: number) => dolly([0, 2.6, 11.0], [0, 0.1, 6.5], pushK(f, f0, 0.001), { fov: 50 });
 // shot 12: the giant lingga, low angle. The lingga stands at the pyramid
 // top front edge (0, 7.8, -1); the camera looks up at it so it reads
 // towering. Look y 5.0 centres the column above the platform edge
