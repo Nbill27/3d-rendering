@@ -21,16 +21,30 @@ Assumptions (from the build briefs; proj FAILs if the staging drifts from them):
   (~72% height); the neck and shoulders are redrawn as a tapered
   feathered neck + a real torso (breast, wing panel, belly). Eye, crest
   and wattle untouched (fixed in batch 5).
-- B05 pecking bird: the bird WADES in the flood water and pecks AT the
-  water (batch 6 rebuild, wowo 2026-12-07 14:28 "lah ini ngapain"). The
-  head is at world y ~0.31 m and the beak tip TOUCHES the flood surface
-  (~0.065 m) at k = 1 (peck phase 0.5 at f540); the ripple ring sits at
-  the beak's ground projection (0.49, 0.27), not at the feet. The body
-  is nearly level (back ~0.95 m), both legs planted, the neck tapered
-  and feathered. The feet must clear the subtitle line (feet y under
-  71%, the word sits at ~72%); the camera look drops to y 0.55-0.65.
-  The on-screen vertical extent is back -> feet (~0.90 m), not the
-  standing height.
+- B05 foraging bird (B05v2, wowo 2026-12-07 15:08, "masa nunduknya
+  aneh"): the deep peck pose is RETIRED (scored 68 in batch 6, failed
+  twice). The scene concept changes: the bird forages HALF-HIDDEN in
+  the reeds, side profile, from a LOW crouched body (bodyDy 150, body
+  top ~0.98 m, not 1.31 m). The neck arcs DIAGONALLY down-forward at
+  ~45 degrees, the head stays FORWARD of the body front (canvas x
+  500-520, world x ~0.4 m), and the beak tip TOUCHES the flood surface
+  at the dip (canvas (650,945), world y ~0.065 m, ground (0.68, 0.17)).
+  The head is at world y ~0.42 m at the dip (canvas (520,780)), the eye
+  at (535,760). Two ripple rings: the beak ring lerps between the
+  search beak ground (0.62, 0.20) and the dip beak ground (0.68, 0.17)
+  with the dip phase and fades in only as the beak reaches the water;
+  a second ring sits at the LEGS (0, 0.065, 0.5) so the wading legs
+  read as standing IN the water. Both rings have renderOrder 2 (the
+  batch 6 beak ring drew UNDER the 92%-opaque flood plane, renderOrder
+  1, and was invisible in the still). Two new reed clumps frame the
+  bird on the TAIL side (b05ReedsL at (-0.7, 0.5), 10 blades, h 1.15;
+  b05ReedsBack at (-1.3, 0, -0.8), 8 blades, h 1.4); their rightmost
+  blades reach screen x ~38% / ~42%, clear of the eye (78%). NO
+  right-side clump: the head and beak occupy screen x 68-91%, and the
+  narrow horizontal half-fov leaves no right-side spot that does not
+  cross the head. The feet must clear the subtitle line (feet y under
+  71%, the word sits at ~72%); the camera look stays y 0.55-0.65.
+  The on-screen vertical extent is body top -> feet (~0.93 m).
 - B06 flying bird: the wingspan is ~1.76 m (the fly billboard is 2.16 m
   wide but only 1.30 m tall; the wingtips reach y ~30-570 of 600, and
   the fly actor scale is 1.5 in batch 6), so the wingspan % uses by
@@ -68,17 +82,21 @@ Assumptions (from the build briefs; proj FAILs if the staging drifts from them):
   wall hid two of the three huts); fgThin adds B08, B09, B12 (their walls
   were big dark masses ~25-30% of frame width). Batch 6: B01 joins fgThin
   (its left wall was a soft green smear over ~30% of the frame).
+  Batch 7 (B05v2): two NEW reed clumps frame the B05 bird on the tail
+  side only (b05ReedsL (-0.7, 0.5), b05ReedsBack (-1.3, -0.8)), visible
+  ONLY in B05; the head side stays clear by projection (rightmost blades
+  x ~38% / ~42%, eye at 78%).
 - Mud: the main disc (centre (0,-1), r 9.5) is scaled 0.55 (r 5.2, far edge
   z -6.2) in B01, B05, B06, B07, B12, so the wetland reads as water with
   reeds instead of a mudflat. All bird placements stay on the shrunk disc
-  (B05 peck 1.5 m, B07 birds max 4.12 m from (0,-1), both under 5.2 m).
+  (B05 forage 1.5 m, B07 birds max 4.12 m from (0,-1), both under 5.2 m).
   The B12 sun path sits at (0, 0.03, -16), scale (3, 18, 1), spanning
   z -25..-7, fully on the water past the shrunk disc edge; B11 keeps the
   original (0, 0.02, -12), scale (3, 25, 1).
 - REVISION COUNT (MASTER v1.0, wowo 2026-12-07 13:55: max 3 fix attempts
   per still, then a different approach is mandatory): batch 3 was the
   first generation; the batch 4 fix round was revision attempt 1; the
-  batch 5 round was revision attempt 2; THIS batch 6 round is revision
+  batch 5 round was revision attempt 2; the batch 6 round was revision
   attempt 3, the LAST one. Any still that fails again in batch 6 must be
   escalated to wowo, not fixed again with the same approach. The
   environment fixes change approach here (flood plane + real trees +
@@ -87,6 +105,13 @@ Assumptions (from the build briefs; proj FAILs if the staging drifts from them):
   each failed twice. B05 is a new fix item in this round: its batch 5
   PASS (75) was voided by wowo's verdict 2026-12-07 14:28 ("lah ini
   ngapain"), so it is Failed with revision count 3.
+- BATCH 7 (2026-12-07 15:08): wowo chose to REPLACE the B05 scene
+  ("Ganti adegannya: burung setengah sembunyi di alang-alang"). The old
+  peck pose is RETIRED; B05v2 is a NEW scene (half-hidden in the reeds,
+  side profile, low crouch, head dipping to the water), so it is
+  revision attempt 1 of the NEW scene, NOT attempt 4 of the peck. B03
+  and B12 are still undecided by wowo and are NOT touched in batch 7;
+  only B05 renders in the batch 7 workflow (1 job, frame 540).
 
 Checks per mid-shot still frame (B1 f60, B2 f180, B3 f300, B4 f420, B5 f540,
 B6 f675, B7 f825, B8 f975, B9 f1125, B10 f1275, B11 f1425, B12 f1650):
@@ -174,7 +199,7 @@ def camAt(shot, f):
     a, b, s, e = CAMS[shot]
     return mix_cam(s, e, glide((f - a) / (b - a)))
 
-# ---- bird helpers (story.ts birdPos / birdPoseAt / walkPhase / peckPhase / flapPhase) ----
+# ---- bird helpers (story.ts birdPos / birdPoseAt / walkPhase / foragePhase / flapPhase) ----
 def birdPos(f):
     s = shot_at(f)
     u = glide((f - s[1]) / (s[2] - s[1]))
@@ -193,7 +218,7 @@ def birdPoseAt(f):
     sid = shot_at(f)[0]
     if sid in (2, 4): return "walk"
     if sid == 3: return "stand"
-    if sid == 5: return "peck"
+    if sid == 5: return "forage"
     if sid == 6: return "fly"
     if sid == 11: return "silhouette"
     return "idle"
@@ -204,10 +229,11 @@ def walkPhase(f):
     if sid == 4: return ((f - 360) / 30) % 1
     return 0
 
-def peckPhase(f):
+def foragePhase(f):
     if shot_at(f)[0] != 5: return 0
-    # Batch 5 fix: shifted +30 frames, so f540 is phase 0.5 (the BOTTOM
-    # of the cosine arc, head at the water), not phase 0 (head up).
+    # B05v2: shifted +30 frames, so f540 is phase 0.5 (the BOTTOM of
+    # the cosine arc, beak at the water), not phase 0 (head up). The dip
+    # timing is unchanged from the retired peck; only the pose changed.
     return ((f - 480 + 30) / 60) % 1
 
 def flapPhase(f):
@@ -484,7 +510,7 @@ def main():
     expect(d01b < d01a - 2.5, f"B01 push-in: distance to marsh {d01a:.1f} -> {d01b:.1f} m")
 
     print("\n=== BIRD POSE / PATH (birdPoseAt, birdPos, phases) ===")
-    expect_pose = {1: "idle", 2: "walk", 3: "stand", 4: "walk", 5: "peck", 6: "fly",
+    expect_pose = {1: "idle", 2: "walk", 3: "stand", 4: "walk", 5: "forage", 6: "fly",
                    7: "idle", 8: "idle", 9: "idle", 10: "idle", 11: "silhouette", 12: "idle"}
     for sid, want in expect_pose.items():
         f = STILL_FRAME[sid]
@@ -492,7 +518,7 @@ def main():
         expect(got == want, f"B{sid:02d} f{f} pose {got} (want {want})")
     expect([s[0] for s in SHOTS if birdPoseAt(STILL_FRAME[s[0]]) == "fly"] == [6], "B06 is the only flying shot")
     expect([s[0] for s in SHOTS if birdPoseAt(STILL_FRAME[s[0]]) == "silhouette"] == [11], "B11 is the only silhouette shot")
-    expect([s[0] for s in SHOTS if birdPoseAt(STILL_FRAME[s[0]]) == "peck"] == [5], "B05 is the only pecking shot")
+    expect([s[0] for s in SHOTS if birdPoseAt(STILL_FRAME[s[0]]) == "forage"] == [5], "B05 is the only foraging shot")
     # birdPos endpoints
     # birdPos endpoints (checked at the last frame b-1, where glide is a hair
     # under 1, so compare with a 0.01 tolerance, not exact equality)
@@ -501,7 +527,7 @@ def main():
     bp = birdPos(239); expect(abs(bp[0] - 0.5) < 0.01 and bp[2] == 0, f"B02 bird ends x +0.5 z 0 (got {bp})")
     bp = birdPos(360); expect(abs(bp[0] + 3) < 1e-9 and bp[2] == -1, f"B04 bird starts x -3 z -1 (got {bp})")
     bp = birdPos(479); expect(abs(bp[0] - 1) < 0.01 and bp[2] == -1, f"B04 bird ends x +1 z -1 (got {bp})")
-    expect(birdPos(540) == (0, 0, 0.5), f"B05 bird pecking at (0,0,0.5) (got {birdPos(540)})")
+    expect(birdPos(540) == (0, 0, 0.5), f"B05 bird foraging at (0,0,0.5) (got {birdPos(540)})")
     bp = birdPos(600); expect(bp == (-8, 3.5, -6), f"B06 bird starts (-8,3.5,-6) (got {bp})")
     bp = birdPos(749); expect(abs(bp[0] - 8) < 0.01 and abs(bp[1] - 4.5) < 0.01 and abs(bp[2] + 10) < 0.01, f"B06 bird ends (8,4.5,-10) (got {bp})")
     expect(birdPos(825) == (0, 0, -4), "B07 hero bird at (0,0,-4)")
@@ -514,13 +540,13 @@ def main():
     expect(abs(walkPhase(150) - 0.0) < 1e-9, "walkPhase B02 f150 = 0 (full cycle = 30 f)")
     expect(abs(walkPhase(390) - 0.0) < 1e-9, "walkPhase B04 f390 = 0")
     expect(walkPhase(300) == 0 and walkPhase(540) == 0 and walkPhase(1425) == 0, "walkPhase 0 outside B02/B04")
-    # Batch 5 fix: peckPhase shifted +30 frames, so f540 is phase 0.5
-    # (BOTTOM of the cosine arc, head at the water), f480 is phase 0.5
+    # B05v2: foragePhase shifted +30 frames, so f540 is phase 0.5
+    # (BOTTOM of the cosine arc, beak at the water), f480 is phase 0.5
     # too (the shift wraps: (480-480+30)/60 = 0.5), f510 is phase 0.
-    expect(abs(peckPhase(480) - 0.5) < 1e-9, "peckPhase B05 f480 = 0.5 (shifted +30 f)")
-    expect(abs(peckPhase(510) - 0.0) < 1e-9, "peckPhase B05 f510 = 0 (top of the arc)")
-    expect(abs(peckPhase(540) - 0.5) < 1e-9, "peckPhase B05 f540 = 0.5 (BOTTOM: head at the water at the mid-shot frame)")
-    expect(peckPhase(300) == 0 and peckPhase(675) == 0, "peckPhase 0 outside B05")
+    expect(abs(foragePhase(480) - 0.5) < 1e-9, "foragePhase B05 f480 = 0.5 (shifted +30 f)")
+    expect(abs(foragePhase(510) - 0.0) < 1e-9, "foragePhase B05 f510 = 0 (top of the arc)")
+    expect(abs(foragePhase(540) - 0.5) < 1e-9, "foragePhase B05 f540 = 0.5 (BOTTOM: beak at the water at the mid-shot frame)")
+    expect(foragePhase(300) == 0 and foragePhase(675) == 0, "foragePhase 0 outside B05")
     expect(abs(flapPhase(600) - 0.75) < 1e-9, "flapPhase B06 f600 = 0.75 (shifted +15 f)")
     expect(abs(flapPhase(610) - 0.25) < 1e-9, "flapPhase B06 f610 = 0.25")
     expect(abs(flapPhase(675) - 0.5) < 1e-9, "flapPhase B06 f675 = 0.5 (FULL SPREAD at the mid-shot frame)")
@@ -569,23 +595,38 @@ def main():
     bx, _, bz = birdPos(420)
     figure_range(4, 420, "bird", bx, bz, 1.85, 0.05, 28, 33)
     check(4, 420, "bird head x locked left-of-centre", (bx, 1.85, bz), "in", xrange=(25, 45))
-    # B05 mencari makan (batch 6 rebuild, wowo 2026-12-07 14:28 "lah ini
-    # ngapain"): the bird WADES in the flood water and pecks AT the
-    # water. The head is at the water (canvas [420,830], world y ~0.31 m),
-    # the beak tip TOUCHES the flood surface (canvas [555,945], world y
-    # ~0.065 m, ground projection (0.49, 0.27)), the ripple ring sits at
-    # the beak (not the feet), the body is nearly level (back ~0.95 m)
-    # with both legs planted. The feet must clear the subtitle line
-    # (feet y under 71%, the word sits at ~72%). The camera look drops
-    # to y 0.55-0.65, so the bird rides ~6% higher in frame.
-    figure_range(5, 540, "pecking bird", 0, 0.5, 0.95, 0.05, 24, 36)
+    # B05 half-hidden in the reeds (B05v2, wowo 2026-12-07 15:08 "masa
+    # nunduknya aneh"): the old peck pose is RETIRED. The bird forages
+    # from a LOW crouched body (body top ~0.98 m), head down-forward at
+    # the dip (canvas [520,780], world y ~0.42 m), eye at (535,760),
+    # beak tip TOUCHING the flood surface (canvas [650,945], world y
+    # ~0.065 m, ground (0.68, 0.17)). Two ripple rings: the beak ring
+    # at (0.68, 0.065, 0.17) and the leg ring at the wading legs
+    # (0, 0.065, 0.5). The feet must clear the subtitle line (feet y
+    # under 71%, the word sits at ~72%). The camera is UNCHANGED
+    # (look y 0.55-0.65). The reeds frame the TAIL side: b05ReedsL
+    # centre (-0.7, 0, 0.5) at screen (18%, 66%), top (17%, 33%); its
+    # rightmost blades reach x ~38%, clear of the eye (78%).
+    # b05ReedsBack centre (-1.3, 0, -0.8) at (28%, 57%), top (27%, 28%);
+    # its rightmost blades reach x ~42%. No right-side reeds: the head
+    # and beak occupy x 68-91%.
+    figure_range(5, 540, "foraging bird", 0, 0.5, 0.98, 0.05, 24, 36)
     check(5, 540, "feet above the subtitle line (0,0.05,0.5)", (0, 0.05, 0.5), "in", (50, 71))
-    head05 = billboard_point(camAt(5, 540), (0, 0, 0.5), 420, 830)
-    check(5, 540, "head down at the water at f540", head05, "in", (45, 75))
-    beak05 = billboard_point(camAt(5, 540), (0, 0, 0.5), 555, 945)
-    check(5, 540, "beak tip at the flood water at f540", beak05, "in", (55, 85))
-    check(5, 540, "ripple ring at the beak (0.49,0.065,0.27)", (0.49, 0.065, 0.27), "in", (55, 85))
+    head05 = billboard_point(camAt(5, 540), (0, 0, 0.5), 520, 780)
+    check(5, 540, "head down-forward at the dip at f540", head05, "in", (45, 75), (65, 85))
+    eye05 = billboard_point(camAt(5, 540), (0, 0, 0.5), 535, 760)
+    check(5, 540, "eye visible at f540", eye05, "in", (45, 65), (70, 85))
+    beak05 = billboard_point(camAt(5, 540), (0, 0, 0.5), 650, 945)
+    check(5, 540, "beak tip at the flood water at f540", beak05, "in", (55, 85), (85, 97))
+    check(5, 540, "beak ripple ring at (0.68,0.065,0.17)", (0.68, 0.065, 0.17), "in", (55, 85))
+    check(5, 540, "leg ripple ring at (0,0.065,0.5)", (0, 0.065, 0.5), "in", (60, 75))
     check(5, 540, "flood water under the bird (0,0.06,0.5)", (0, 0.06, 0.5), "in", (60, 95))
+    check(5, 540, "reed clump L centre (-0.7,0,0.5)", (-0.7, 0, 0.5), "in", (55, 75), (5, 30))
+    check(5, 540, "reed clump L top (-0.7,1.15,0.5)", (-0.7, 1.15, 0.5), "in", (25, 45), (5, 30))
+    check(5, 540, "reed clump L rightmost blade (-0.25,0.8,0.5) clear of the eye", (-0.25, 0.8, 0.5), "in", xrange=(0, 50))
+    check(5, 540, "reed clump back centre (-1.3,0,-0.8)", (-1.3, 0, -0.8), "in", (45, 65), (15, 40))
+    check(5, 540, "reed clump back top (-1.3,1.4,-0.8)", (-1.3, 1.4, -0.8), "in", (20, 40), (15, 40))
+    check(5, 540, "reed clump back rightmost blade (-0.85,1.0,-0.8) clear of the eye", (-0.85, 1.0, -0.8), "in", xrange=(0, 50))
     # B06 terbang: bird in frame, wingspan ~30% (the fly billboard is
     # 2.16 m wide but only 1.30 m tall; the wingtips reach y ~30-570 of
     # 600). Batch 6 fix: the fly actor scale is 1.5 (was 1.0), so the
@@ -673,7 +714,7 @@ def main():
         bx, _, bz = birdPos(f)
         check(4, f, "bird head sweep", (bx, 1.85, bz), "in")
     for f in (480, 540, 599):
-        check(5, f, "peck point sweep", (0, 0.3, 0.5), "in")
+        check(5, f, "forage bird sweep", (0, 0.3, 0.5), "in")
     for f in (600, 640, 675, 710, 749):
         bx, by, bz = birdPos(f)
         check(6, f, "flying bird sweep", (bx, by, bz), "in")
@@ -699,7 +740,7 @@ def main():
     # The main mud disc (centre (0,-1), r 9.5) is scaled 0.55 (r 5.2) in
     # B01, B05, B06, B07, B12. Every bird placement in those shots must
     # sit on the shrunk disc (distance from (0,-1) under 5.2 m).
-    for (bx, bz, name) in ((0.8, 4, "B01 bird"), (0, 0.5, "B05 peck bird"),
+    for (bx, bz, name) in ((0.8, 4, "B01 bird"), (0, 0.5, "B05 forage bird"),
                            (-3, -2, "B07 left bird"), (0, -4, "B07 hero bird"), (3, -1, "B07 right bird")):
         d = math.hypot(bx - 0, bz - (-1))
         expect(d < 5.2, f"{name} at ({bx},{bz}) is {d:.2f} m from (0,-1), on the shrunk mud disc (r 5.2)")
@@ -730,10 +771,10 @@ def main():
     # The flood plane sits above the mud disc (y 0.045) and the channels
     # (y 0.02), so it covers them in the near field instead of z-fighting.
     expect(0.06 > 0.045 and 0.06 > 0.02, "flood plane y 0.06 is above the mud disc y 0.045 and the channels y 0.02")
-    # The B05 beak ground projection (0.49, 0.27) is inside the flood
+    # The B05 beak ground projection (0.68, 0.17) is inside the flood
     # plane (x -30..30, z -3..30) and inside the ripple ring's reach, so
-    # the bird pecks in the flood water, not on dry mud.
-    expect(-30 < 0.49 < 30 and -3 < 0.27 < 30, "B05 beak ground (0.49,0.27) is inside the flood plane")
+    # the bird forages in the flood water, not on dry mud.
+    expect(-30 < 0.68 < 30 and -3 < 0.17 < 30, "B05 beak ground (0.68,0.17) is inside the flood plane")
     # The geometry mountain ridge (z -150, peaks 42-68 m) shows above
     # the treeline in the wide shots. The dusk-sun valley (x 15..65)
     # dips to ~23 m so the low sun clears it. (The ridge spans x -180..180
