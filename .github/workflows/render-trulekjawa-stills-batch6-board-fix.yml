@@ -1,0 +1,202 @@
+# Render TrulekJawaShort stills: batch 6, fix round 3 (revision attempt 3, the LAST one) for the 12-shot board
+# (batch 5 scored 6 PASS / 6 FAIL, average 74.2 on the 100-point MASTER v1.0 scale; B05's 75 PASS was
+# VOIDED by wowo's verdict 2026-12-07 14:28 "lah ini ngapain", so B05 is a fix item here, not a control).
+# Same 12 mid-shot frames PLUS one extra frame f1750 for the B12 closing-question legibility check
+# (the question fades in at f1740, after the f1650 still, so its legibility could not be verified before).
+# The 5 passing stills (B02, B04, B08, B10, B11) re-render as controls (must stay PASS).
+# Revision count per MASTER v1.0: batch 3 was the first generation, batch 4
+# was revision attempt 1, batch 5 was revision attempt 2, THIS round is
+# revision attempt 3, the LAST one. Any still that fails again in batch 6
+# must be escalated to wowo, not fixed again with the same approach.
+# Trigger: pushing this file to branch remotion-trulekjawa. Each job renders ONE
+# still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-NN). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 13 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# 12-SHOT BOARD (wowo 2026-12-07 12:29, "ini bersih 60 detik"; replaces the
+# 19-shot structure entirely). 12 shots, 1800 frames, 60.00 s, 30 fps, 1080x1920.
+# Every shot has a MOVING camera (wowo: "not a slideshow"). Audio, script, VO
+# and subtitle timings are UNCHANGED; the label "JAWA - 1939" shows only in B01
+# (first 4 s). No S19 end card: the 1939 facts live in B10's photo card, and
+# the comment question + INFOIN AJA mark fade in at f1740 over B12.
+# B01 f0-119 establishing habitat, slow push-in (sunrise marsh, mountain).
+# B02 f120-239 perkenalan, slow push-in (bird walking, full body).
+# B03 f240-359 ciri khas (wattle), dolly-in face close-up.
+# B04 f360-479 walking in the wetland, side tracking.
+# B05 f480-599 feeding, close low angle (bird pecking, water ripples).
+# B06 f600-749 flying across the marsh, tracking follow (wings spread).
+# B07 f750-899 life in the habitat, slow pan (multiple birds, wide wetland).
+# B08 f900-1049 habitat damage, pan reveal (EXCAVATOR on cleared land).
+# B09 f1050-1199 shrinking wetland, dolly-out (dry cracked land, distant huts).
+# B10 f1200-1349 last record (1939), slow push-in on the photo card (framed
+# sepia Naturalis specimen photo RMNH.AVES.87518, CC BY-SA 3.0, "1939" tag,
+# credit "Naturalis Biodiversity Center" on the card).
+# B11 f1350-1499 now extinct, near-hold + slight wind (bird SILHOUETTE against
+# the orange sunset, reeds swaying).
+# B12 f1500-1799 message: protect the wetlands, slow pull-out (wide sunset
+# over reflective water, sun path).
+# BATCH 6 FIXES (2026-12-07, all projection-verified, proj_trulekjawa.py PASS;
+# the flood texture is pixel-measured by a node-canvas reproduction, see SCORES.md).
+# The batch 5 fixes STAY (shadeLift in shade.ts is CONFIRMED, do not regress;
+# white bands are GONE; the B03 eye/crest/wattle are FIXED, do not touch them;
+# the B08 excavator reads; B10 stays PASS).
+# ENVIRONMENT (the big one; the treeline ampY repaint, the water gradient plane
+# and the mud disc scale each failed TWICE, so this round CHANGES approach):
+# a real foreground flood plane (paint.ts floodWaterTex + world.ts, y 0.06,
+# x -30..30, z -3..30, visible ONLY in ids 1, 5, 6, 7, 12) so the low cameras
+# see reflective water, not mud; the mud disc becomes an island strip. Real
+# 3D tree masses (40 seeded trees, ring r 32-52, heights 10-24 m) + a geometry
+# mountain ridge at z -150 (peaks 42-68 m, a low pass at x 15..65 so the dusk
+# sun clears it); the far panoramas are built with mountain=false, so the
+# painted green blob is gone. The sky-reflection plane is gated OFF in the
+# failing shots (visible only in ids 2, 4, 8, 11); the channels are rebuilt as
+# 6 overlapping jittered ellipse discs, not rectangles. B12 uses the flood
+# plane (pull the water up), NOT a camera raise, so the pull-out framing stays.
+# B01 (was 73): the left fg reed wall joins fgThin (scale 0.64, further out);
+# the mountain blob is replaced by the geometry ridge.
+# B03 (was 72): the neck is redrawn as a tapered, S-curved, feathered neck
+# into a real torso (breast, wing panel, belly); the whole B03 camera shifts
+# +0.35 m in x so the neck (screen x ~21%) clears the centred subtitle word
+# "di". Eye, crest, wattle UNTOUCHED.
+# B05 (wowo's verdict, batch 5 PASS 75 voided): the peck is REBUILT, not
+# deepened again. The bird WADES in the flood water and pecks AT the water:
+# the head is at the water (world y ~0.31 m), the beak tip touches the flood
+# surface (~0.065 m), the ripple ring sits AT the beak (ground 0.49, 0.27),
+# the body is nearly level with a visible wing panel, both legs stay planted
+# (the lifted trailing leg is gone), the neck is tapered and feathered. The
+# B05 look y drops to 0.55-0.65 so the feet (y ~67%) clear the subtitle line.
+# B06 (was 70): skyReflect gated off, channel ellipses, flood plane in the
+# foreground; the flying bird scale is 1.5 (was 1.0), wingspan ~1.76 m, ~30%
+# of frame height (was ~20%).
+# B07 (was 73): the front bird's eyes now have an amber iris ring + dark
+# pupil + white glint (the dark pupil had no contrast against the black head,
+# so only the glint showed as a white dot); the beak is longer and narrower
+# with pale rim strokes; the belly is dimmed (it blew out white). Water is
+# the flood plane + textured water.
+# B09 (was 71): the huts move toward the centre and grow ~40% ((-3,-22, s 1.4),
+# (-5,-25, s 1.6), (-6,-23, s 1.3), ridge heights 4.69/5.36/4.36 m), so they
+# read as ~14% tall near the centre-left, not ~8% at the left edge; the farm
+# slab extends east to x 0; the walls are a warm shaded tan #C8B090, not
+# blown-out white.
+# B12 (was 71): the flood plane pulls the water up; the camera is UNCHANGED.
+# The extra f1750 frame checks the closing question's legibility.
+# DO NOT TOUCH B02, B04, B08, B10, B11 (all PASS, re-render as controls).
+# DO NOT TOUCH B10 (photo card, passed 81). Audio, script, VO, subtitles
+# UNCHANGED. Frame table unchanged (12 shots, 1800 frames, 60.00 s).
+# SCORE these stills with the 100-point weighted QA (MASTER v1.0):
+# anatomy 20, environment 20, composition 20, lighting 15, integration
+# 15, story 10; pass 80 target, 75 minimum; critical override fails
+# regardless. Bar stays 8, min 7.5 on the old 10-point scale.
+# SCORE these stills against the board-look checks + pose-variety + Ricks
+# checks + the white-bands check: mean luminance over 90 except B11
+# (silhouette by design), black % under 15% except B11, no white diagonal
+# streaks on the mud/water, treeline top smooth, water blue-green with a
+# sky-reflection gradient, bird pose mid-motion and different in every bird
+# shot, camera framing per the board. Bar stays 8, min 7.5. Wowo judges the
+# new look BEFORE any full render. B05 must read as "pecking for food in the
+# water" in one second, to a stranger. The f1750 frame must show the closing
+# question readable in white 64 px.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the stills already show the real subtitle word.
+name: Render TrulekJawa Stills Batch 6 Board Fix (13 frames)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch6-board-fix.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 6 board: one mid-shot frame per shot (B01..B12) + f1750 for the B12 closing question
+          - frame: 60
+            shot: "01"
+            batch: "batch6-board-fix"
+          - frame: 180
+            shot: "02"
+            batch: "batch6-board-fix"
+          - frame: 300
+            shot: "03"
+            batch: "batch6-board-fix"
+          - frame: 420
+            shot: "04"
+            batch: "batch6-board-fix"
+          - frame: 540
+            shot: "05"
+            batch: "batch6-board-fix"
+          - frame: 675
+            shot: "06"
+            batch: "batch6-board-fix"
+          - frame: 825
+            shot: "07"
+            batch: "batch6-board-fix"
+          - frame: 975
+            shot: "08"
+            batch: "batch6-board-fix"
+          - frame: 1125
+            shot: "09"
+            batch: "batch6-board-fix"
+          - frame: 1275
+            shot: "10"
+            batch: "batch6-board-fix"
+          - frame: 1425
+            shot: "11"
+            batch: "batch6-board-fix"
+          - frame: 1650
+            shot: "12"
+            batch: "batch6-board-fix"
+          - frame: 1750
+            shot: "12b"
+            batch: "batch6-board-fix"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts TrulekJawaShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-${{ matrix.shot }}
+          path: trulekjawa/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
