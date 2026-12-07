@@ -1,0 +1,223 @@
+# Render TrulekJawaShort stills: batch 5, fix round 2 (revision attempt 2) for the 12-shot board
+# (batch 4 scored 4 PASS / 8 FAIL, average 7.1; B02, B04, B10, B11 passed).
+# Same 12 mid-shot frames; B02/B04/B10/B11 re-render as controls (must stay PASS).
+# Revision count per MASTER v1.0: batch 3 was the first generation, batch 4
+# was revision attempt 1, THIS round is revision attempt 2. The 8 failing
+# stills have ONE revision attempt left after this round, and it must change
+# approach, not repeat the same fix.
+# Trigger: pushing this file to branch remotion-trulekjawa. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-NN). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 12 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# 12-SHOT BOARD (wowo 2026-12-07 12:29, "ini bersih 60 detik"; replaces the
+# 19-shot structure entirely). 12 shots, 1800 frames, 60.00 s, 30 fps, 1080x1920.
+# Every shot has a MOVING camera (wowo: "not a slideshow"). Audio, script, VO
+# and subtitle timings are UNCHANGED; the label "JAWA - 1939" shows only in B01
+# (first 4 s). No S19 end card: the 1939 facts live in B10's photo card, and
+# the comment question + INFOIN AJA mark fade in at f1740 over B12.
+# B01 f0-119 establishing habitat, slow push-in (sunrise marsh, mountain).
+# B02 f120-239 perkenalan, slow push-in (bird walking, full body).
+# B03 f240-359 ciri khas (wattle), dolly-in face close-up.
+# B04 f360-479 walking in the wetland, side tracking.
+# B05 f480-599 feeding, close low angle (bird pecking, water ripples).
+# B06 f600-749 flying across the marsh, tracking follow (wings spread).
+# B07 f750-899 life in the habitat, slow pan (multiple birds, wide wetland).
+# B08 f900-1049 habitat damage, pan reveal (EXCAVATOR on cleared land).
+# B09 f1050-1199 shrinking wetland, dolly-out (dry cracked land, distant huts).
+# B10 f1200-1349 last record (1939), slow push-in on the photo card (framed
+# sepia Naturalis specimen photo RMNH.AVES.87518, CC BY-SA 3.0, "1939" tag,
+# credit "Naturalis Biodiversity Center" on the card).
+# B11 f1350-1499 now extinct, near-hold + slight wind (bird SILHOUETTE against
+# the orange sunset, reeds swaying).
+# B12 f1500-1799 message: protect the wetlands, slow pull-out (wide sunset
+# over reflective water, sun path).
+# BIRD (wowo 2026-12-07 12:42: "burung masih terlihat kaku", look direction
+# approved): anti-kaku fluidity is now a requirement. Walk cycle (B02/B04:
+# legs alternate, body bobs, head bobs, tail tips), peck as a smooth neck arc
+# (B05), flap arc up/down/glide with trailing legs (B06), idle breathing +
+# tail flick + head turns that ease in and out (B07/B11). Poses vary per shot
+# and match the board; no two bird shots share the identical pose. Face and
+# front views redrawn from the plate + specimen references: elongated head
+# with visible neck (not a circle), longer beak, bigger eye with dark pupil
+# + glint, small pale almond wattle, no bloom. Design itself unchanged.
+# BATCH 5 FIXES (2026-12-07, all projection-verified, proj_trulekjawa.py PASS):
+# The batch 4 fixes STAY (shadeLift in shade.ts is CONFIRMED, do not regress;
+# white bands are GONE; fg-reed hides stay; wattle stays; B10 stays PASS).
+# MUD DOMINANCE (the single biggest board-look gap): the main mud disc
+# (r 9.5) covered the whole near field, hiding the water plane and the
+# sky-reflection plane. Fix: the disc is scaled 0.55 (r ~5.2) for B01,
+# B05, B06, B07, B12, so those shots read as reflective water with
+# reeds; scale 1 for B02, B03, B04, B08, B09, B11. Channel colour
+# #5a8a6a -> #3f6b55, waterMat #4a7a62 -> #42705a.
+# TREELINE: the bands were drawn as filled silhouettes from the top
+# edge down, so each band showed only a ~0.75 unit strip. Fix: far
+# band base +2.2 -> +3.0 ampY, mid band base +0.45 -> +1.4 ampY, near
+# band amp ampY -> ampY*1.2, haze and emergent crowns moved up,
+# canopy alpha 0.12/0.08 -> 0.18/0.12. Mountain: blur 8 -> 2, amp
+# 1.8 -> 2.4, jagged true (new jagged option in treeBand).
+# WATER: skyReflectTex now fades to transparent on ALL FOUR sides and
+# keeps a floor alpha ~0.18 at the near end (was 0), so the foreground
+# water shows a reflection and the 80x60 plane edge no longer reads as
+# a pale slab boundary.
+# BIRD FACE (B03, was 6.5): the eye was STILL closed at f300 because
+# the RANDOM BLINK SCHEDULE (lidAt(t,1)) lands a blink at f298-301,
+# not because the expr snap failed. Fix: blink seed 1 -> 2. Crest
+# spikes ol 6 -> 0 and longer (tips hy-95 to -114); head rx 95 -> 108,
+# ry 78 -> 66 (aspect 1.64); pupil ratio 0.68 -> 0.8; neck tapered;
+# shoulders BIRD_WING_DARK #6E604E ol 8.
+# B05 PECK (was 6.5): peckPhase gave ph 0 (head UP) at f540; the arc
+# bottom is at ph 0.5. Fix: phase shifted +30 frames so f540 is ph
+# 0.5, k 1, head at the water. Peck geometry deepened (head [415,760],
+# beakTip [550,860], neck arcing down). Ripple ring replaced with a
+# soft radial-gradient ring texture (softRingTex), no more flat white
+# ellipse.
+# B06 FLY (was 7.0): the far wing was drawn at wingAngle - 0.15 scale
+# 0.85, nearly coincident with the near wing, so only one wing read.
+# Fix: far wing now at wingAngle + PI (one wing up, one down at full
+# spread); the white underwing panel REMOVED.
+# B08 EXCAVATOR (was 6.5): the pan fix alone was NOT enough. The
+# machine is 5.9 m long (teeth at local x 4.575) and its arm points
+# across the narrow portrait frame, so the boom tip projected to
+# x 104.7% and the bucket to x 124% at f975 even with the body
+# centred. Fix: the arm is FOLDED into a parked pose (boom 0.6 to
+# 1.0 rad, stick (3.1,2.1) to (2.47,2.0) rot -0.9 to -1.4, bucket
+# (3.9,0.35) to (2.75,0.85), teeth (4.4,0.15) to (3.25,0.65)) so
+# the machine is ~4.8 m long, AND the end camera pulls back
+# (9.5,2.5,3) fov 54 to (7,2.5,6) fov 56. f975: centre x 57.6%,
+# boom tip 84.9%, bucket 89.7%, teeth edge 97.6%, counterweight
+# 41.8%, height 21.6% at f1049. Also added id 8 to fgThin.
+# B09 HUTS (was 7.0): the huts were in frame by angle but OCCLUDED
+# by the left fg reed wall. Fix: fgSide 9 "L" -> "R" (wall moves to
+# the camera's right, clear of the huts); added 9 to fgThin.
+# B07 FLOCK (was 7.0): left ground bird half cut off at the left
+# edge. Fix: (-4,0,-2) -> (-3,0,-2), fully in frame at f825.
+# B12 SUNSET (was 7.0): the sun-path plane (3x25 at (0,0.02,-12))
+# spanned z -24.5..0.5 but the mud disc covered z -10.5..8.5, so
+# its near half was hidden UNDER the mud. Fix: id 12 sun path
+# (0,0.03,-16) scale (3,18,1), spans z -25..-7, fully on water
+# past the shrunk disc edge (z -6.2); id 11 restores (0,0.02,-12)
+# scale (3,25,1) every frame. Added 12 to fgThin.
+# RETENTION (Studio data 7 Des 2026; record RETENTION_STUDIO_20261207.md):
+# B01 now has the lapwing IN the first frame (NEW birdB01 at (0.8,0,4),
+# ~20% tall at f0 growing to ~26% at f60; camera comes down to marsh
+# level, start (0,2.6,12) to end (0,2.0,9); fgSide 1 "R" -> "L" so the
+# fg clump does not hide the bird). f450 micro-loop: the B04 bird's
+# quick head-turn snap (lookT cosine bump f440-460). End question at
+# f1740 switched from yellow #FFD60A 52px to WHITE 64px (yellow on the
+# orange B12 sunset is weak; white has the bigger luminance gap).
+# DO NOT TOUCH B02, B04, B10, B11 (all PASS, re-render as controls).
+# DO NOT TOUCH B10 (photo card, passed 8.0). Audio, script, VO, subtitles
+# UNCHANGED. Frame table unchanged (12 shots, 1800 frames, 60.00 s).
+# SCORE these stills with the 100-point weighted QA (MASTER v1.0):
+# anatomy 20, environment 20, composition 20, lighting 15, integration
+# 15, story 10; pass 80 target, 75 minimum; critical override fails
+# regardless. Bar stays 8, min 7.5 on the old 10-point scale.
+# SCORE these stills against the board-look checks + pose-variety + Ricks
+# checks + the white-bands check: mean luminance over 90 except B11
+# (silhouette by design), black % under 15% except B11, no white diagonal
+# streaks on the mud/water, treeline top smooth, water blue-green with a
+# sky-reflection gradient, bird pose mid-motion and different in every bird
+# shot, camera framing per the board. Bar stays 8, min 7.5. Wowo judges the
+# new look BEFORE any full render.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the stills already show the real subtitle word.
+name: Render TrulekJawa Stills Batch 5 Board Fix (12 frames)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch5-board-fix.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 3 board: one mid-shot frame per new shot (B01..B12)
+          - frame: 60
+            shot: "01"
+            batch: "batch5-board-fix"
+          - frame: 180
+            shot: "02"
+            batch: "batch5-board-fix"
+          - frame: 300
+            shot: "03"
+            batch: "batch5-board-fix"
+          - frame: 420
+            shot: "04"
+            batch: "batch5-board-fix"
+          - frame: 540
+            shot: "05"
+            batch: "batch5-board-fix"
+          - frame: 675
+            shot: "06"
+            batch: "batch5-board-fix"
+          - frame: 825
+            shot: "07"
+            batch: "batch5-board-fix"
+          - frame: 975
+            shot: "08"
+            batch: "batch5-board-fix"
+          - frame: 1125
+            shot: "09"
+            batch: "batch5-board-fix"
+          - frame: 1275
+            shot: "10"
+            batch: "batch5-board-fix"
+          - frame: 1425
+            shot: "11"
+            batch: "batch5-board-fix"
+          - frame: 1650
+            shot: "12"
+            batch: "batch5-board-fix"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts TrulekJawaShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-${{ matrix.shot }}
+          path: trulekjawa/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
