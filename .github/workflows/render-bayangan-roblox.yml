@@ -1,3 +1,5 @@
+# Run #2: re-triggered after adding the missing lib/blocky/world.js (run #1 failed:
+# smoke test 404 on world.js) and raising the READY timeout to 300s in render.mjs.
 # Render "Bayangan Kabur" (Roblox Shorts, test video) in 20 parallel chunks, then assemble.
 # Trigger: push to this workflow file (it lives only on branch roblox-bayangan-kabur,
 # and GitHub only lists workflows from the default branch in the Actions tab, so
