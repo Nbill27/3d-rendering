@@ -1,0 +1,133 @@
+# Render TrulekJawaShort stills: batch 8, B03 + B12 changed-approach fixes
+# (wowo 2026-12-07 15:31, tapped option "Perbaiki keduanya: B03 geser
+# kamera, B12 isi depannya"). B03 scored 74 in batch 6 (head cropped at
+# the left edge, dark navy blob on the torso), B12 scored 73 (foreground
+# a flat empty olive wash, water a narrow band), B12b scored 74 (INFOIN
+# AJA mark overlapping the word "komentar."). Both were at revision
+# attempt 3; these are CHANGED-APPROACH fixes, not attempt 4 of the same
+# fix (MASTER v1.0: max 3 fix attempts per still, then a different
+# approach is mandatory).
+# B03 NEW APPROACH (camera reframe, no character redraw): the end camera
+# pulls back (z 3.0 to 3.5) and widens (fov 37 to 40), so the whole head
+# clears the left edge by 5% or more through the whole dolly-in (proj:
+# head left edge 7.7% / 6.4% / 5.1% at f240/300/359; head width 32.8%
+# at f300; neck 23.9%, clear of the subtitle word "di"). The breast blob
+# was the BIRD_BREAST free ellipse in drawBirdFace; it is now a BIB
+# flowing from the neck. Eye, crest and wattle untouched (passed batch
+# 5/6). KNOWN LIMIT: at f232-263 the word is "bagaimana" (22.7-77.3%
+# wide) and the neck sits under its first letters for ~1 s; flagged for
+# wowo, the camera reframe cannot fix it (see SCORES.md batch 8).
+# B12 NEW APPROACH (foreground fill, no ground-plane change): three tall
+# foreground reed clumps (A left, B right, C tall centre) + two
+# near-field channel discs as dark water strips across the lower frame,
+# all visible ONLY in B12. The near channels sit 5 mm above the flood
+# plane (y 0.065 vs 0.06) with renderOrder 2, so they draw OVER the
+# 92%-opaque flood. The camera pull-out framing, the sun clearing the
+# ridge, and the mud share are unchanged. The trees are NOT re-painted.
+# B12b: the INFOIN AJA mark moves to top 1830, below the 3-line closing
+# question (ends ~1790), so it never overlaps "komentar." again.
+# 3 jobs only: shot 03 frame 300 (face close-up, head margin + bib),
+# shot 12 frame 1650 (closing pull-out, foreground fill), shot 12b
+# frame 1750 (closing question + mark, legibility + no overlap). The
+# other 10 shots do NOT re-render (including B05v2, approved by wowo
+# 15:28). Do NOT touch shade.ts (white bands stay GONE), the B10 photo
+# card, audio, script, VO, or subtitles.
+# Trigger: pushing this file to branch remotion-trulekjawa. Each job
+# renders ONE still frame with `npx remotion still` and uploads it as
+# an artifact (trulek-still-shot-NN). No assemble job: stills are
+# downloaded and scored locally after the run. Repo is public, so
+# Actions minutes are free. 3 jobs < 20 concurrent-job limit. No audio
+# decode step: stills need no audio.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# 12-SHOT BOARD (wowo 2026-12-07 12:29, "ini bersih 60 detik"; replaces the
+# 19-shot structure entirely). 12 shots, 1800 frames, 60.00 s, 30 fps, 1080x1920.
+# Every shot has a MOVING camera (wowo: "not a slideshow"). Audio, script, VO
+# and subtitle timings are UNCHANGED; the label "JAWA - 1939" shows only in B01
+# (first 4 s). No S19 end card: the 1939 facts live in B10's photo card, and
+# the comment question + INFOIN AJA mark fade in at f1740 over B12.
+# B03 f240-359 ciri khas (wattle), dolly-in face close-up.
+# B12 f1500-1799 pesan jaga lahan basah, slow pull-out + closing question.
+# SCORE these stills with the 100-point weighted QA (MASTER v1.0):
+# anatomy 20, environment 20, composition 20, lighting 15, integration
+# 15, story 10; pass 80 target, 75 minimum; critical override fails
+# regardless. Bar stays 8, min 7.5 on the old 10-point scale.
+# B03 must read as a complete face close-up: the whole head inside the
+# frame with a visible left margin, the neck clear of the word "di", the
+# torso a bird body with a breast that flows from the neck, no dark
+# stain. B12 must read as a layered closing wide: reeds in the near
+# foreground left, right and centre, dark water strips across the lower
+# frame, the sunset water and ridge behind, mud still low. B12b: the
+# question fully legible and the INFOIN AJA mark clear below it.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the stills already show the real subtitle words.
+name: Render TrulekJawa Stills Batch 8 B03 B12 (3 frames)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch8-b03-b12.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 8: the two changed-approach fixes + the closing frame
+          - frame: 300
+            shot: "03"
+            batch: "batch8-b03-b12"
+          - frame: 1650
+            shot: "12"
+            batch: "batch8-b03-b12"
+          - frame: 1750
+            shot: "12b"
+            batch: "batch8-b03-b12"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts TrulekJawaShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-${{ matrix.shot }}
+          path: trulekjawa/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
