@@ -461,16 +461,22 @@ export class World {
     // opacity 0.09-0.15 and pale grey on a bright dusk sky read as nothing.
     // Bigger puffs, higher up into the sky, darker grey, opacity ~0.32, so
     // the smoke bank reads as distant burning at the treeline.
+    // Fix4 2026-12-07: fix2/fix3 put the bank at world y 9-11, which
+    // projects onto the bright pink dusk cloud (y 14-28% in frame); grey
+    // over bright pink at partial alpha only darkens the cloud ~15%
+    // (measured: puff windows stay R-B 59-69, never grey). The bank now
+    // hugs the treeline at world y 3.5-5.5, projecting to y 35-37%
+    // (cores y 26-45%), below the cloud, pale against the dark treeline.
     const smokeSpots: [number, number, number, number][] = [
-      [-18, 9, -38, 14], [-8, 11, -42, 16], [2, 10, -40, 13], [12, 9, -38, 12],
+      [-18, 4, -38, 15], [-8, 5, -42, 16], [2, 4.5, -40, 15], [12, 3.5, -38, 14],
     ];
     for (let i = 0; i < smokeSpots.length; i++) {
       const [mx, my, mz, sc] = smokeSpots[i];
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(0.55, 0.55, 0.55), transparent: true, opacity: 0.70, depthWrite: false, fog: false }));
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(0.75, 0.75, 0.75), transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
       sp.scale.setScalar(sc);
       sp.position.set(mx, my, mz);
       sp.layers.set(NOINK);
-      R.add(sp); this.smokePuffs.push(sp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op: 0.68 + (i % 3) * 0.04 });
+      R.add(sp); this.smokePuffs.push(sp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op: 0.85 + (i % 3) * 0.03 });
     }
 
     // ---- DUST MOTES (S08 only): soft pale motes drifting over the museum
