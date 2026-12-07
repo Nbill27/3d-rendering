@@ -1,0 +1,93 @@
+# Render RangkongShort stills: batch 1 (shots 1-6) - 6 parallel jobs.
+# Trigger: pushing this file to branch remotion-rangkong-test. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (rangkong-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 6 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio
+# (the mix + karaoke ASS are burned locally after the full render). Fonts travel
+# as base64 text (rangkong/public/fonts/*.ttf.b64) because the push path is
+# text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-rangkong-test.
+# FRAME TABLE LOCKED 2026-12-07 (1800 f / 60.00 s, Whisper Kira VO 56.51 s):
+# all frames below are mid-shot stills from the LOCKED table in story.ts.
+# Projection check (proj_rangkong.py) status: PASS (see PUSH_CHECKLIST.md).
+# TEST ONLY. Do NOT push this workflow to branch remotion-candisukuh or
+# remotion-ijen-test. Full render is a SEPARATE workflow (15 parallel chunks
+# + assemble); it must NOT be pushed until stills batch 1 + batch 2 pass QA.
+name: Render Rangkong Stills Batch 1 (6 frames)
+
+on:
+  push:
+    branches:
+      - remotion-rangkong-test
+    paths:
+      - ".github/workflows/render-rangkong-stills-batch1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 1 (shots 1-6, LOCKED-table mid-shot frames)
+          - frame: 85
+            shot: "01"
+            batch: "batch1"
+          - frame: 205
+            shot: "02"
+            batch: "batch1"
+          - frame: 362
+            shot: "03"
+            batch: "batch1"
+          - frame: 556
+            shot: "04"
+            batch: "batch1"
+          - frame: 701
+            shot: "05"
+            batch: "batch1"
+          - frame: 836
+            shot: "06"
+            batch: "batch1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-rangkong-test
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: rangkong
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (rangkong/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: rangkong
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: rangkong
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: rangkong
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts RangkongShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: rangkong-still-shot-${{ matrix.shot }}
+          path: rangkong/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
