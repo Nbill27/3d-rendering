@@ -24,7 +24,7 @@ import { ijenTune } from "./tune";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, FLY_BODY, stage } from "./cast";
-import { FPS, SHOTS, camAt, SEED, birdPos, peckPhase } from "./story";
+import { FPS, SHOTS, camAt, SEED, birdPos, foragePhase } from "./story";
 
 const quadUp = (x0: number, x1: number, z0: number, z1: number, u: number, v: number, dy = 0) => {
   const y = dy, g = new THREE.BufferGeometry();
@@ -130,7 +130,7 @@ export class World {
   private pondMat: THREE.MeshLambertMaterial;
   private channelMat: THREE.MeshLambertMaterial;
   private waterGlints: THREE.Mesh[] = [];
-  private rippleRing: THREE.Mesh; private boatRing: THREE.Mesh;
+  private rippleRing: THREE.Mesh; private boatRing: THREE.Mesh; private legRing: THREE.Mesh;
   private reedClumps: { g: THREE.Group; ph: number }[] = [];
   private reedMat: THREE.MeshLambertMaterial;
   private treelineNear: THREE.Mesh;
@@ -152,6 +152,14 @@ export class World {
   private hazeBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
   private fgL: THREE.Group; private fgR: THREE.Group;
   private s07R: THREE.Group; private s07L: THREE.Group;
+  // B05v2 reed clumps (wowo 2026-12-07 15:08): the bird forages
+  // half-hidden in the reeds. b05ReedsL frames the TAIL side at the
+  // bird's depth (blades cross the tail and the body's left edge, never
+  // the head/eye); b05ReedsBack adds a background layer behind the bird
+  // on the same side. The head side stays clear: the B05 camera's narrow
+  // horizontal half-fov (~14 degrees) leaves no room for right-side
+  // reeds without crossing the head (projection-verified, proj script).
+  private b05ReedsL: THREE.Group; private b05ReedsBack: THREE.Group;
   private boat: THREE.Group;
   private excavator: THREE.Group;
   private huts: THREE.Group;
@@ -316,6 +324,18 @@ export class World {
     this.rippleRing = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), ringMat);
     this.rippleRing.rotation.x = -Math.PI / 2; this.rippleRing.position.set(0, 0.055, 0.4); this.rippleRing.layers.set(NOINK);
     R.add(this.rippleRing);
+    // Second ripple ring (B05v2, wowo 2026-12-07 15:08): the bird WADES
+    // in the flood water, so its feet sit 6 cm under the flood surface
+    // and the legs read as cut off in mid-air without a waterline cue.
+    // This ring sits at the LEGS (bird anchor (0, 0, 0.5)) in B05 only,
+    // so the legs read as standing IN the water. Same soft radial ring
+    // texture, own material, renderOrder 2 so it draws OVER the flood
+    // plane (renderOrder 1); the batch 6 beak ring was invisible in the
+    // still because it drew UNDER the 92%-opaque flood.
+    const legRingMat = new THREE.MeshBasicMaterial({ map: softRingTex("softRingLegs"), color: "#d8f0e0", transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    this.legRing = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), legRingMat);
+    this.legRing.rotation.x = -Math.PI / 2; this.legRing.position.set(0, 0.065, 0.5); this.legRing.renderOrder = 2; this.legRing.layers.set(NOINK);
+    R.add(this.legRing);
     this.boatRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.7, 32),
       new THREE.MeshBasicMaterial({ color: "#d8f0e0", transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     this.boatRing.rotation.x = -Math.PI / 2; this.boatRing.position.set(12, 0.055, 6); this.boatRing.layers.set(NOINK);
@@ -513,6 +533,20 @@ export class World {
     // S03/S05 only; S01/S02/S04/S06/S07 keep them.
     this.s07R = addClump(1.5, 2.8, 9, 1.15, SEED + 220);
     this.s07L = addClump(-0.7, 2.2, 12, 1.4, SEED + 221);
+    // B05v2 reed clumps (wowo 2026-12-07 15:08, "half-hidden in the
+    // reeds"): the bird forages at (0, 0, 0.5) with the reeds framing it
+    // on the TAIL side. Projection-verified at f540 (proj_trulekjawa.py):
+    // b05ReedsL centre projects to screen (18%, 66%), top (17%, 33%),
+    // its blades span x -1%..38% and cross the tail (21%) and the body's
+    // left edge, never the head/eye (76-78%, 40+ points clear);
+    // b05ReedsBack centre (28%, 57%), top (27%, 25%), a background
+    // layer behind the bird on the same side. NO right-side clump: the
+    // head and beak occupy screen x 68-91%, and the narrow horizontal
+    // half-fov leaves no right-side spot that does not cross the head.
+    // Visible ONLY in B05 (gated in update()); every other shot keeps
+    // its exact reeds.
+    this.b05ReedsL = addClump(-0.7, 0.5, 10, 1.15, SEED + 600);
+    this.b05ReedsBack = addClump(-1.3, -0.8, 8, 1.4, SEED + 601);
     // S10 reed bed at (10, 0, 2): the searchers walk through it.
     addClump(9, 1, 12, 1.3, SEED + 230);
     addClump(11, 3, 12, 1.3, SEED + 231);
@@ -1380,7 +1414,7 @@ export class World {
     // the beat; the boat ring breathes slowly under the hull.
     // 12-shot rebuild 2026-12-07: the ring sits at the bird's ground
     // position (x and z, not just z) and shows only in the water shots
-    // (B02 walk, B04 track, B05 peck, B07 flock); the other shots have
+    // (B02 walk, B04 track, B05 forage, B07 flock); the other shots have
     // no bird in the water, so a ring at the origin would be a stray
     // pale circle on the mud.
     // Batch 6 fix 2026-12-07 (wowo 14:28, B05 "lah ini ngapain"): the
@@ -1393,15 +1427,30 @@ export class World {
     // flood plane at y 0.06), and it throbs on the PECK phase (k = 1 at
     // f540, the beak in the water), not on the music beat. The bird
     // pecks in the flood water, and the ripple is where the beak dips.
+    // B05v2 (wowo 2026-12-07 15:08): the beak ground moves to
+    // (0.68, 0.17) at the dip (beak tip canvas (650,945)) and
+    // (0.62, 0.20) at the search (canvas (620,780)); the ring lerps
+    // between them with the dip phase and fades in only as the beak
+    // reaches the water. It also gets renderOrder 2: the batch 6 ring
+    // drew UNDER the flood plane (renderOrder 1, 92% opaque) and was
+    // invisible in the still, which is why the scorer found no ring at
+    // the beak. The leg ring (legRing, B05 only) sits at the wading
+    // legs so the legs read as standing IN the water.
     const beat = beatPulse(t) * ijenTune.beatPulseK;
     const bp = birdPos(f);
     if (id === 5) {
-      const ph = peckPhase(f);
+      const ph = foragePhase(f);
       const k = (1 - Math.cos(ph * Math.PI * 2)) / 2;
-      this.rippleRing.position.set(0.49, 0.065, 0.27);
+      this.rippleRing.position.set(0.62 + 0.06 * k, 0.065, 0.20 - 0.03 * k);
       this.rippleRing.scale.setScalar(0.7 + 0.5 * k);
-      (this.rippleRing.material as THREE.MeshBasicMaterial).opacity = 0.14 + 0.12 * k;
+      (this.rippleRing.material as THREE.MeshBasicMaterial).opacity = 0.05 + 0.21 * k;
+      this.rippleRing.renderOrder = 2;
+      this.legRing.visible = true;
+      this.legRing.scale.setScalar(0.9 + 0.1 * Math.sin(t * 1.8));
+      (this.legRing.material as THREE.MeshBasicMaterial).opacity = 0.22 + 0.05 * Math.sin(t * 1.8);
     } else {
+      this.legRing.visible = false;
+      this.rippleRing.renderOrder = 0;
       this.rippleRing.position.set(bp[0], 0.055, bp[2]);
       const ringS = 1 + 0.15 * Math.sin(t * 1.8) + 0.2 * beat;
       this.rippleRing.scale.setScalar(ringS);
@@ -1476,6 +1525,10 @@ export class World {
     const s07Hide = id === 2 || id === 4 || id === 5 || id === 11;
     this.s07R.visible = !s07Hide;
     this.s07L.visible = !s07Hide;
+    // B05v2 reeds (wowo 2026-12-07 15:08): the two new clumps show ONLY
+    // in B05, so no other shot's reeds change.
+    this.b05ReedsL.visible = id === 5;
+    this.b05ReedsBack.visible = id === 5;
     // ---- dust motes: NO SHOT in the 12-shot board (they belonged to
     // the old S08 drawer). The motes code stays; motesOn is false so
     // B08 (new id 8, the excavator) never shows drawer dust. ----
@@ -1522,12 +1575,12 @@ export class World {
     this.excavator.visible = id === 8;
     this.huts.visible = id === 9;
     // Batch 5 fix 2026-12-07: the MAIN mud disc shrinks per shot. In the
-    // wide water shots (B01 establishing, B05 peck, B06 fly, B07 flock,
+    // wide water shots (B01 establishing, B05 forage, B06 fly, B07 flock,
     // B12 pull-out) it is 0.55 (r 5.2, far edge z -6.2), so the wetland
     // reads as reflective water with reeds instead of a mudflat: the
     // water plane and the sky-reflection gradient show in the foreground
     // where the orange disc used to be. Every bird placement still sits
-    // on the shrunk disc (B02/B04 walk max 3.35 m, B05 peck 1.5 m, B07
+    // on the shrunk disc (B02/B04 walk max 3.35 m, B05 forage 1.5 m, B07
     // birds max 4.12 m from (0,-1), all under 5.2 m), and the reed ring
     // (r 2.8-4.2) stays on it. Scale 1 everywhere else: B02/B04 walk on
     // it, B03 keeps its background, B08/B09/B11 keep their framing.
@@ -1560,7 +1613,7 @@ export class World {
     // 12-shot rebuild 2026-12-07: sides alternate per shot so no two
     // adjacent shots share the same corner; the thin treatment (further
     // out, smaller, so the bird stays clear) applies where the bird is
-    // close to the camera (B02 walk, B04 track, B05 peck, B07 flock)
+    // close to the camera (B02 walk, B04 track, B05 forage, B07 flock)
     // and, since batch 5, where the fg wall was a big dark mass
     // (B08, B09, B12).
     // Batch 4 fix: B02 is "R" (the bird walks left of centre, so reeds

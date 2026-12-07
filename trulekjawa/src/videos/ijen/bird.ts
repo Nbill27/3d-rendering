@@ -42,7 +42,7 @@ export const BIRD_EYE = "#141414";
 export const BIRD_IRIS = "#C08A2E";
 export const BIRD_BELLY_FRONT = "#D8D2C4";
 
-export type BirdPose = "stand" | "look" | "wade" | "peck" | "crouch" | "walkA" | "walkB";
+export type BirdPose = "stand" | "look" | "wade" | "forageSearch" | "forageDip" | "crouch" | "walkA" | "walkB";
 
 /** Ricks fix item 7: the bird finally has an expression system, two states
  *  so a mid-shot snap reads. "alert": head up, eye open. "down": the head
@@ -150,6 +150,18 @@ const CROUCH_LEGS: LegGeom = {
   near: [[304, 620], [338, 800], [326, 962]],
   nearToes: [[[326, 962], [362, 972]], [[326, 962], [338, 980]], [[326, 962], [314, 980]], [[326, 962], [302, 970]]],
 };
+/** forage legs (B05v2, wowo 2026-12-07 15:08): the body is lowered
+ *  150 units (bodyDy 150), so the hips sit at y 695 (inside the lowered
+ *  body, bottom y 716) and the knees bend, feet still planted at y 962.
+ *  The bird crouches in the shallows like a real foraging lapwing; the
+ *  legs are SHORTER (hip 695 -> ankle 962) because the body is low, not
+ *  because the bird is small. */
+const FORAGE_LEGS: LegGeom = {
+  far: [[262, 695], [236, 820], [244, 962]],
+  farToes: [[[244, 962], [278, 974]], [[244, 962], [256, 978]], [[244, 962], [234, 978]]],
+  near: [[304, 695], [340, 820], [326, 962]],
+  nearToes: [[[326, 962], [362, 972]], [[326, 962], [338, 980]], [[326, 962], [314, 980]], [[326, 962], [302, 970]]],
+};
 /** walkA: far (left) leg forward and planted straight, near (right) leg
  *  back and lifted, knee bent, foot tucked. Per walk-fukudaya.jpg: one
  *  leg planted, the other lifted with the knee bent, body leaning forward. */
@@ -190,17 +202,17 @@ const drawLegsGeom = (p: Pen, lg: LegGeom) => {
   claws(p, lg.nearToes);
 };
 
-const LEGS_BY_KIND: Record<"stand" | "wade" | "crouch" | "walkA" | "walkB", LegGeom> = {
-  stand: STAND_LEGS, wade: WADE_LEGS, crouch: CROUCH_LEGS, walkA: WALK_A_LEGS, walkB: WALK_B_LEGS,
+const LEGS_BY_KIND: Record<"stand" | "wade" | "crouch" | "forage" | "walkA" | "walkB", LegGeom> = {
+  stand: STAND_LEGS, wade: WADE_LEGS, crouch: CROUCH_LEGS, forage: FORAGE_LEGS, walkA: WALK_A_LEGS, walkB: WALK_B_LEGS,
 };
 
-const drawLegs = (p: Pen, kind: "stand" | "wade" | "crouch" | "walkA" | "walkB") => {
+const drawLegs = (p: Pen, kind: "stand" | "wade" | "crouch" | "forage" | "walkA" | "walkB") => {
   drawLegsGeom(p, LEGS_BY_KIND[kind]);
 };
 
 type SideGeom = {
   head: P2; beakTip: P2; eye: P2; wattle: P2[]; neck: P2[];
-  bodyDy: number; legs: "stand" | "wade" | "crouch" | "walkA" | "walkB";
+  bodyDy: number; legs: "stand" | "wade" | "crouch" | "forage" | "walkA" | "walkB";
 };
 
 /** lerp a whole side-view pose: head, beak, eye, wattle and neck all move
@@ -236,33 +248,34 @@ const SIDE_GEOM: Record<BirdPose, SideGeom> = {
     wattle: [[440, 180], [465, 198], [443, 218], [424, 200]],
     neck: [[348, 408], [372, 320], [386, 248]], bodyDy: 0, legs: "wade",
   },
-  // head down to the water, feeding (kept for the wade beat if a still needs it)
-  // Batch 5 fix 2026-12-07: the old peck was too shallow (head world y
-  // 1.39 m, beak tip 1.25 m at k = 1) and read as a standing bird. The new
-  // peck is DEEP: the head arcs down to canvas y 760 (world y ~0.46 m
-  // before the body tilt, ~0.40 m after it), the beak tip reaches canvas
-  // y 860 (world y ~0.25 m, near the water), and the neck arcs down
-  // [[348,408],[405,580],[415,700]] so the head is at the water, not
-  // floating above the body. Per the feeding reference (feed-pro-riet.jpg).
-  // Batch 6 fix 2026-12-07 (wowo 14:28, B05 "lah ini ngapain"): the
-  // batch 5 peck STILL did not read, because the bird pecked at DRY
-  // cracked mud with no water, no food, the ripple ring at its FEET, a
-  // tilted body like a floating disc, and a trailing lifted leg. Deepening
-  // the phase again is NOT the fix (attempt 2). The pose is rebuilt as a
-  // wading peck: the head goes all the way to the WATER (canvas y 830,
-  // world y ~0.31 m) and the beak tip TOUCHES it (canvas y 945, world y
-  // ~0.065 m, the flood plane surface), the neck arcs down
-  // [[348,408],[408,620],[420,780]], the body stays nearly LEVEL
-  // (drawBirdPeck: 5 degrees, not 12) with both legs PLANTED (no more
-  // trailing lifted leg), and the neck is drawn TAPERED and feathered
-  // (neckTaper), so the head visibly connects to the body. The bird
-  // stands in the flood water (world.ts) and the ripple ring sits at
-  // the BEAK, not the feet. Per feed-foxbirding.jpg (probing, reflection
-  // in calm water) + feed-pro-riet.jpg (head down, beak in the water).
-  peck: {
-    head: [420, 830], beakTip: [555, 945], eye: [435, 810],
-    wattle: [[480, 835], [505, 850], [490, 872], [470, 860]],
-    neck: [[348, 408], [408, 620], [420, 780]], bodyDy: 0, legs: "stand",
+  // B05v2 (wowo 2026-12-07 15:08, "masa nunduknya aneh"): the deep peck
+  // pose is RETIRED. It failed twice because the head had to drop 1.6 m
+  // from stand height to the water on a nearly VERTICAL neck, so the head
+  // hung below the body like a ball on a string and the beak never read
+  // as touching the water. The new scene is a bird HALF-HIDDEN in the
+  // reeds, foraging from a LOW crouched body (bodyDy 150, body top
+  // ~0.98 m, not 1.31 m): the neck arcs DIAGONALLY down-forward at ~45
+  // degrees, the head stays FORWARD of the body front (x 500-520, not
+  // 420), and the beak reaches the water at the END of a smooth arc.
+  // The two ends of the dip cycle: "search" (head up-forward, beak
+  // angled down at the water, head world y ~0.72 m) and "dip" (head
+  // down-forward, beak tip at the flood surface, canvas y 945, world y
+  // ~0.065 m, head world y ~0.42 m). drawBirdForage lerps between them,
+  // so the bird dips and lifts slowly instead of snapping. The body
+  // stays LEVEL and LOW the whole shot (bodyDy 150 in both, legs
+  // FORAGE_LEGS with bent knees, feet planted), so only the head and
+  // neck move, like a real foraging lapwing.
+  // forageSearch: head up-forward, beak angled down toward the water
+  forageSearch: {
+    head: [500, 640], beakTip: [620, 780], eye: [515, 620],
+    wattle: [[528, 662], [552, 674], [546, 696], [524, 686]],
+    neck: [[350, 555], [430, 600], [490, 620]], bodyDy: 150, legs: "forage",
+  },
+  // forageDip: head down-forward at the water, beak tip touching it
+  forageDip: {
+    head: [520, 780], beakTip: [650, 945], eye: [535, 760],
+    wattle: [[548, 808], [572, 818], [560, 842], [540, 830]],
+    neck: [[350, 555], [450, 660], [510, 740]], bodyDy: 150, legs: "forage",
   },
   // body lowered, head tucked, half hidden by the reeds (S07)
   crouch: {
@@ -432,32 +445,22 @@ export const drawBirdWalk = (p: Pen, phase: number, lookT = 0) => {
   });
 };
 
-/** Peck arc driver. k 0..1 lerps head, neck, beak, eye and wattle point by
- *  point between the stand pose and the peck pose, and lerps the near leg
- *  from planted to lifted trailing. The body leans forward k * 12 degrees
- *  about the feet pivot and the tail tips up k * 28 degrees as k rises, so
- *  at k = 1 the head is down in a deep smooth neck arc, the body is tilted
- *  forward, the tail is raised high and one leg trails lifted. cast.ts
- *  drives k from peckPhase(f). Batch 5 fix 2026-12-07: the lean was
- *  8 degrees and the tail lift 22 degrees; the deeper peck geometry needs
- *  a stronger lean (12) and lift (28) so the body follows the head down.
- *  Batch 6 fix 2026-12-07 (wowo 14:28, B05 "lah ini ngapain"): the batch
- *  5 peck STILL did not read, because the bird pecked at dry mud with a
- *  tilted body like a floating disc, a trailing lifted leg, and a neck
- *  like a black column. The approach changes: the body stays nearly
- *  LEVEL (5 degrees, not 12) so it reads as a horizontal bird body with
- *  a visible wing panel, the tail lifts only 12 degrees (not a flag),
- *  BOTH legs stay PLANTED (no trailing leg, so the legs visibly connect
- *  the body to the ground), and the neck is TAPERED and feathered
- *  (neckTaper). The head goes to the flood water (SIDE_GEOM.peck) and
- *  the ripple ring sits at the beak (world.ts), so the peck reads as
- *  "pecking for food in the water" in one second. */
-export const drawBirdPeck = (p: Pen, k: number) => {
+/** Forage dip driver (B05v2, wowo 2026-12-07 15:08, replaces the retired
+ *  drawBirdPeck). k 0..1 lerps head, neck, beak, eye and wattle point by
+ *  point between the forageSearch pose (head up-forward, beak angled
+ *  down at the water) and the forageDip pose (head down-forward, beak
+ *  tip touching the flood surface). The body stays LOW and LEVEL the
+ *  whole shot (bodyDy 150 in both poses, FORAGE_LEGS with bent knees,
+ *  feet planted), so only the head and neck move, like a real foraging
+ *  lapwing: no body tilt, no tail flag, no lifted leg. The neck is
+ *  TAPERED and feathered (neckTaper), so the head visibly connects to
+ *  the body along a diagonal arc, never a vertical column. cast.ts
+ *  drives k from foragePhase(f) (cosine ease, k = 1 at f540, the
+ *  mid-shot still, so the still catches the beak at the water). */
+export const drawBirdForage = (p: Pen, k: number) => {
   const t = clamp01(k);
-  const g = lerpGeom(SIDE_GEOM.stand, SIDE_GEOM.peck, t);
+  const g = lerpGeom(SIDE_GEOM.forageSearch, SIDE_GEOM.forageDip, t);
   drawBirdSideGeom(p, g, "alert", {
-    bodyRotDeg: t * 5,
-    tailLiftDeg: t * 12,
     neckTaper: true,
   });
 };

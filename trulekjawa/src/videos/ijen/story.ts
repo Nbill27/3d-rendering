@@ -72,9 +72,15 @@ export const SHOTS: ShotDef[] = [
   // ---- B04 berjalan di lahan basah (SEG03, f360-479, 4 s) ----
   { id: 4, a: 360, b: 480, light: "dawn", vo: "SEG03", beat: "Berjalan di lahan basah, tracking samping (bird walking, side tracking)",
     chars: "CHAR_TRULEK", moves: ["side tracking", "bird walks"] },
-  // ---- B05 mencari makan (SEG04, f480-599, 4 s) ----
-  { id: 5, a: 480, b: 600, light: "day", vo: "SEG04", beat: "Mencari makan, close low angle (bird pecking, water ripples)",
-    chars: "CHAR_TRULEK", moves: ["low push-in", "bird pecks", "water ripples"] },
+  // ---- B05 setengah tersembunyi di alang-alang (SEG04, f480-599, 4 s) ----
+  // B05v2 (wowo 2026-12-07 15:08, "masa nunduknya aneh"): the old peck
+  // pose is RETIRED (scored 68 in batch 6, failed twice). The scene
+  // concept changes: the bird forages HALF-HIDDEN in the reeds, side
+  // profile, low crouched body, head dipping to the water. The visual
+  // now MEANS the narration (sentence 4: "keberadaannya semakin sulit
+  // ditemukan"): the bird is hard to spot among the reeds.
+  { id: 5, a: 480, b: 600, light: "day", vo: "SEG04", beat: "Setengah tersembunyi di alang-alang, close low angle (bird foraging in the reeds, head dipping to the water)",
+    chars: "CHAR_TRULEK", moves: ["low push-in", "bird forages", "water ripples", "reeds sway"] },
   // ---- B06 terbang melintasi rawa (SEG05, f600-749, 5 s) ----
   { id: 6, a: 600, b: 750, light: "day", vo: "SEG05", beat: "Terbang melintasi rawa, tracking follow (bird FLYING, wings spread)",
     chars: "CHAR_TRULEK", moves: ["tracking follow", "bird flies", "wings flap"] },
@@ -103,7 +109,7 @@ export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? S
 // The bird billboard is Ricks-oversized (scale ~1.0 = ~2.16 m tall canvas, the bird
 // drawing fills ~86% of it, so the bird is ~1.86 m tall on screen, head y ~1.85,
 // feet y ~0.05). cast.ts places the hero bird at birdPos(f) with the pose from
-// birdPoseAt(f); the walk/peck/flap phases drive the leg, neck and wing cycles.
+// birdPoseAt(f); the walk/forage/flap phases drive the leg, neck and wing cycles.
 // Bird path lerps use the same glide(u) as the cameras, so a tracking camera and
 // its bird ease in and out together and hold a fixed relative framing.
 export const birdPos = (f: number): V3 => {
@@ -112,7 +118,7 @@ export const birdPos = (f: number): V3 => {
   switch (s.id) {
     case 2: return [-1.5 + 2.0 * u, 0, 0]; // walks x -1.5 -> +0.5 at z 0
     case 4: return [-3 + 4.0 * u, 0, -1]; // walks x -3 -> +1 at z -1
-    case 5: return [0, 0, 0.5]; // pecking at (0, 0, 0.5)
+    case 5: return [0, 0, 0.5]; // foraging in the reeds at (0, 0, 0.5)
     case 6: return [-8 + 16.0 * u, 3.5 + 1.0 * u, -6 - 4.0 * u]; // flies x -8 -> +8, y 3.5 -> 4.5, z -6 -> -10
     case 7: return [0, 0, -4]; // hero bird; the other two are fixed spots in cast.ts
     case 11: return [0, 0, -2]; // silhouette against the sunset
@@ -120,12 +126,12 @@ export const birdPos = (f: number): V3 => {
   }
 };
 
-export type BirdPose = "stand" | "walk" | "peck" | "fly" | "silhouette" | "idle";
+export type BirdPose = "stand" | "walk" | "forage" | "fly" | "silhouette" | "idle";
 export const birdPoseAt = (f: number): BirdPose => {
   switch (shotAt(f).id) {
     case 2: case 4: return "walk";
     case 3: return "stand"; // face close-up
-    case 5: return "peck";
+    case 5: return "forage";
     case 6: return "fly";
     case 11: return "silhouette";
     default: return "idle"; // B01/B07/B08/B09/B10/B12 (B07: birds idle-wade)
@@ -140,15 +146,16 @@ export const walkPhase = (f: number): number => {
   return 0;
 };
 
-/** 0..1 peck cycle phase. B05 only: one peck per 60 frames = 2 s.
- * Batch 5 fix 2026-12-07: the phase was shifted +30 frames. The peck
+/** 0..1 forage dip cycle phase. B05 only: one dip per 60 frames = 2 s.
+ * B05v2 (wowo 2026-12-07 15:08): the old peck pose is retired, but the
+ * dip TIMING stays (the still must catch the beak at the water). The dip
  * ease is k = (1 - cos(phase * 2pi)) / 2, whose BOTTOM (k = 1, head at
- * the water) is at phase 0.5. The old phase put phase 0 at f480, so at
- * the mid-shot frame f540 phase was 0 (k = 0, head UP) and the bird read
- * as standing upright with no peck. Now phase 0.5 lands at f540 (and
- * f510 is phase 0, f570 is phase 0), so the still catches the peck at
- * its deepest point. */
-export const peckPhase = (f: number): number => {
+ * the water) is at phase 0.5. The phase is shifted +30 frames, so phase
+ * 0.5 lands at f540 (and f510 is phase 0, f570 is phase 0), and the
+ * mid-shot still catches the dip at its deepest point. The body stays
+ * low and level through the whole cycle (bird.ts forageSearch/forageDip
+ * share bodyDy 150); only the head and neck move. */
+export const foragePhase = (f: number): number => {
   if (shotAt(f).id !== 5) return 0;
   return ((f - 480 + 30) / 60) % 1;
 };
@@ -171,7 +178,7 @@ export const flapPhase = (f: number): number => {
 // hold but is measurably moving. Framing changes ONLY via hard cut at shot
 // boundaries. Projection-verified (proj_trulekjawa.py): B02 bird 37% of frame
 // height at mid-shot, B03 head ~33% of frame WIDTH (15% of height), B04 bird
-// 30% (locked at 35% x), B05 peck extent ~30% with the head at the water and
+// 30% (locked at 35% x), B05 forage extent ~30% with the head at the water and
 // the feet above the subtitle line at f540 (batch 6: look y 0.55-0.65),
 // B06 wingspan ~30% at f675 (full spread, flap phase 0.5, fly scale 1.5),
 // B07 birds 10-12%
@@ -234,24 +241,18 @@ const CAMS: Record<number, Key[]> = {
   3: move(240, 360, { pos: [0.45, 1.0, 3.6], look: [0.3, 1.4, 0], fov: 38, roll: 0 }, { pos: [0.4, 1.1, 3.0], look: [0.35, 1.4, 0], fov: 37, roll: 0 }),
   // B04 side tracking, camera x follows the bird x at a constant offset (pos x = bird x, look x = bird x + 0.5, so the bird holds 35% x): start (-3,1.0,5.5) look (-2.5,0.8,-1) fov 50 -> end (1,1.0,5.5) look (1.5,0.8,-1) fov 50
   4: move(360, 480, { pos: [-3, 1.0, 5.5], look: [-2.5, 0.8, -1], fov: 50, roll: 0 }, { pos: [1, 1.0, 5.5], look: [1.5, 0.8, -1], fov: 50, roll: 0 }),
-  // B05 low push-in, bird pecking at (0,0,0.5). Batch 4 fix: the old
-  // camera looked at y 0.25-0.3 from y 0.35-0.5, so the head (up at ~1.85
-  // m at f540, peck phase 0) was ~32 degrees above the look direction,
-  // outside the 24 degree half-fov, CUT OFF at the top. The new camera
-  // is pulled back and up and looks at y 0.9-1.0, so the head is ~15-20
-  // percent from the top and the feet ~87-91 percent at f540. Batch 5
-  // fix: the peck phase is shifted +30 frames and the peck geometry is
-  // deepened, so at f540 the head is DOWN at the water (~0.4 m) instead
-  // of up at 1.85 m; the camera framing still holds (head in the lower
-  // frame, feet near the bottom, beak near the water line).
-  // Batch 6 fix 2026-12-07 (wowo 14:28, B05 "lah ini ngapain"): the
-  // feet sat at ~75% of frame height, ON the subtitle word
-  // "keberadaannya" (~72%), and the peck read as a bird on dry mud.
-  // The look point drops to y 0.55-0.65 (was 0.9-1.0), so the whole
-  // bird rides ~6% higher in frame: the feet clear the subtitle zone
-  // (feet ~69%, word at 72%), the head sits mid-frame, and the beak
-  // tip touches the flood water in the lower frame. The bird now wades
-  // in the flood plane (world.ts) and pecks at the water, not the mud.
+  // B05 low push-in, bird foraging in the reeds at (0,0,0.5). The camera
+  // is UNCHANGED from batch 6 (pulled back and up, look y 0.55-0.65, so
+  // the feet clear the subtitle line at ~67% and the head sits mid-frame).
+  // B05v2 (wowo 2026-12-07 15:08): only the SCENE changes, not the
+  // camera. The bird is now LOW and crouched (body top ~0.98 m, head
+  // 0.42 m at the dip), half-hidden by the new reed clumps (world.ts
+  // b05ReedsL at (-0.7,0.5) framing the tail side, b05ReedsBack at
+  // (-1.3,-0.8) for depth; the head side stays clear, no reeds cross
+  // the eye). The beak tip touches the flood water at the dip (canvas
+  // y 945, world y ~0.065 m, ground (0.68, 0.17)) with the ripple ring
+  // AT the beak; a second small ring sits at the legs so the wading
+  // legs read as standing IN the water, not cut off.
   5: move(480, 600, { pos: [1.8, 1.2, 4.0], look: [0, 0.55, 0.5], fov: 50, roll: 0 }, { pos: [1.2, 1.0, 3.2], look: [0, 0.65, 0.5], fov: 48, roll: 0 }),
   // B06 tracking follow, bird flies x -8 -> +8, y 3.5 -> 4.5, z -6 -> -10.
   // Batch 4 fix: fov 55 -> 39 (the bird was ~13 percent of frame height,
@@ -315,7 +316,7 @@ export const DOF: Dof[] = [
   { f: 120, cInf: 6, focus: (f) => { const p = birdPos(f); return [p[0], 1.0, p[2]]; } }, // B02 the walking bird
   { f: 240, cInf: 6, focus: () => [0, 1.4, 0] }, // B03 the bird face
   { f: 360, cInf: 5, focus: (f) => { const p = birdPos(f); return [p[0], 1.0, p[2]]; } }, // B04 the walking bird
-  { f: 480, cInf: 6, focus: () => [0, 0.3, 0.5] }, // B05 the pecking bird
+  { f: 480, cInf: 6, focus: () => [0, 0.3, 0.5] }, // B05 the foraging bird
   { f: 600, cInf: 5, focus: (f) => birdPos(f) }, // B06 the flying bird
   { f: 750, cInf: 5, focus: () => [0, 1, -4] }, // B07 the wetland birds
   { f: 900, cInf: 5, focus: () => [14, 1.5, -6] }, // B08 the excavator

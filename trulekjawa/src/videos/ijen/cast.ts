@@ -8,14 +8,17 @@
 // Anti-kaku (wowo 2026-12-07 12:42): the bird is a living animal, not a
 // rigid cutout. Walking uses a real walk cycle (drawBirdWalk, phase from
 // story.ts walkPhase, quantized to 8 pool-cached drawings per cycle),
-// pecking is a smooth neck arc (drawBirdPeck, peckPhase), flying is a real
+// foraging is a slow head dip (drawBirdForage, foragePhase), flying is a real
 // flap arc (drawBirdFly, flapPhase), idle birds breathe (a slow scale
 // pulse) and turn their heads (stand <-> look on a slow timer). Poses vary
-// per shot: walk, face, peck, fly, flock idle, silhouette.
+// per shot: walk, face, forage, fly, flock idle, silhouette.
+// B05v2 (wowo 2026-12-07 15:08): the peck is RETIRED. B05 is now a bird
+// half-hidden in the reeds, foraging from a low crouch (drawBirdForage,
+// foragePhase): a slow head dip to the water, body low and level.
 import * as THREE from "three";
 import { Pen, fxContact, fxShadow } from "./toon";
-import { FPS, SHOTS, clamp01, birdPos, shotAt, walkPhase, peckPhase, flapPhase } from "./story";
-import { drawBirdSide, drawBirdFront, drawBirdFace, drawBirdWalk, drawBirdPeck, drawBirdFly, drawBirdSilhouette, BirdPose, BirdExpr } from "./bird";
+import { FPS, SHOTS, clamp01, birdPos, shotAt, walkPhase, foragePhase, flapPhase } from "./story";
+import { drawBirdSide, drawBirdFront, drawBirdFace, drawBirdWalk, drawBirdForage, drawBirdFly, drawBirdSilhouette, BirdPose, BirdExpr } from "./bird";
 import { Phase } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -263,20 +266,23 @@ const birdFace = (f: number, out: Stage) => {
   out.places.push(birdPlace(x, 0, z, `BIRD|face|${blink}|${expr}`, (p) => drawBirdFace(p, blink, expr)));
 };
 
-// B05 (f480-599): the bird pecks at (0, 0, 0.5), a smooth neck arc driven
-// by peckPhase(f) (one peck per 60 frames). Batch 4 fix: the phase is a
-// SAWTOOTH (0 to 1, then it snaps to 0 at f540), so the head jumped from
-// fully down to fully up between two frames and the bird read as frozen
-// ("stiff", wowo 12:42). The phase is now smoothed with a cosine ease
-// k = (1 - cos(phase * 2pi)) / 2, so the neck arcs down to the water and
-// back up with no snap; quantized to 8 steps, so the pool caches 9
-// drawings per peck and the arc reads as smooth motion.
-const birdPeck = (f: number, out: Stage) => {
+// B05 (f480-599): the bird forages half-hidden in the reeds at
+// (0, 0, 0.5), a slow head dip driven by foragePhase(f) (one dip per 60
+// frames). B05v2 (wowo 2026-12-07 15:08, "masa nunduknya aneh"): the old
+// peck pose is RETIRED (scored 68 in batch 6, failed twice). The dip is
+// a smooth neck arc with a cosine ease k = (1 - cos(phase * 2pi)) / 2,
+// so the head arcs down to the water and back up with no snap;
+// quantized to 8 steps, so the pool caches 9 drawings per dip and the
+// arc reads as smooth motion. The body stays LOW and LEVEL through the
+// dip (bird.ts forageSearch/forageDip share bodyDy 150); only the head
+// and neck move. The reed clumps (world.ts b05ReedsL/b05ReedsBack) frame
+// the bird on the tail side; the head side stays clear.
+const birdForage = (f: number, out: Stage) => {
   const [x, , z] = birdPos(f);
-  const ph = peckPhase(f);
+  const ph = foragePhase(f);
   const k = (1 - Math.cos(ph * Math.PI * 2)) / 2;
   const step = Math.round(k * 8);
-  out.places.push(birdPlace(x, 0, z, `BIRD|peck|${step}`, (p) => drawBirdPeck(p, step / 8)));
+  out.places.push(birdPlace(x, 0, z, `BIRD|forage|${step}`, (p) => drawBirdForage(p, step / 8)));
   blob(out, x, 0, z);
 };
 
@@ -354,7 +360,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   if (id === 1) birdB01(f, out);
   if (id === 2 || id === 4) birdWalk(f, out);
   if (id === 3) birdFace(f, out);
-  if (id === 5) birdPeck(f, out);
+  if (id === 5) birdForage(f, out);
   if (id === 6) birdFly(f, out, 1.5);
   if (id === 7) birdFlock(f, out);
   if (id === 11) birdSilhouette(f, out);
