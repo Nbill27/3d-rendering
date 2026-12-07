@@ -360,7 +360,7 @@ export const keyEnd = (id: number, f: number) => {
  *  world, so cInf 0. */
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 5, focus: () => [0, 0.5, -8] }, // B01 the sunrise marsh
+  { f: 0, cInf: 5, focus: () => [0.8, 1.0, 4] }, // B01 the bird at (0.8, 0, 4): was [0, 0.5, -8], the background marsh, so the bird sat ~12 m in front of the focus plane and blurred as the camera pushed in (wowo 17:51, "ko burungnya blur"); the bird is fixed in B01, so a fixed focus point on it is correct, like B03/B05
   { f: 120, cInf: 6, focus: (f) => { const p = birdPos(f); return [p[0], 1.0, p[2]]; } }, // B02 the walking bird
   { f: 240, cInf: 6, focus: () => [0, 1.4, 0] }, // B03 the bird face
   { f: 360, cInf: 5, focus: (f) => { const p = birdPos(f); return [p[0], 1.0, p[2]]; } }, // B04 the walking bird
