@@ -173,12 +173,15 @@ export const drawBirdFront = (p: Pen) => {
     p.ell(374, 500, 34, 68, BIRD_WING_DARK, 0);
   });
   p.poly(body, null, 12);
-  // neck, head, beak pointing down at the viewer, two eyes, yellow wattle
+  // neck, head, beak pointing down at the viewer, two eyes, yellow wattle.
+  // Fix2 2026-12-07: the wattle was two separate bars that read as buck
+  // teeth and the beak was a tiny black-on-black triangle (batch 1 QA S04
+  // 7.0). Now one wide wattle band wraps the beak base and the beak is a
+  // bigger triangle drawn on top of it, so the face reads at a glance.
   p.line([[300, 425], [300, 330]], BIRD_HEAD_BLACK, 46);
   p.ell(300, 220, 88, 86, BIRD_HEAD_BLACK, 12);
-  p.poly([[300, 302], [282, 262], [318, 262]], BIRD_BEAK, 8);
-  p.poly([[272, 258], [292, 252], [292, 284], [274, 284]], BIRD_WATTLE, 0);
-  p.poly([[328, 258], [308, 252], [308, 284], [326, 284]], BIRD_WATTLE, 0);
+  p.poly([[250, 246], [350, 246], [352, 282], [318, 296], [300, 300], [282, 296], [248, 282]], BIRD_WATTLE, 0);
+  p.poly([[300, 332], [266, 256], [334, 256]], BIRD_BEAK, 8);
   birdEye(p, [266, 208], 13);
   birdEye(p, [334, 208], 13);
 };

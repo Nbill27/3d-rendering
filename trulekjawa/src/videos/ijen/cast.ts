@@ -296,19 +296,24 @@ const hunterDusk = (cam: CamInfo, f: number, out: Stage) => {
 };
 
 // S17 f1421-1548: the lone feather falling over the cracked earth, swaying
-// side to side (featherX / featherY from story.ts, z -2 to match S18).
+// side to side (featherX / featherY from story.ts, z -1). Fix2 2026-12-07:
+// at 0.35 m and ~10 m from the camera the feather was a 1% white speck
+// (batch 1 QA S17 6.5). Now 0.75 m, so it reads as a feather mid-fall (~8%
+// of frame height).
 const featherFall = (f: number, out: Stage) => {
   const u = (f - 1421) / 128;
   out.fx.push({ key: "feather", cw: 300, ch: 300, draw: (p) => drawFeather(p),
-    x: featherX(f), y: featherY(f), z: -2, w: 0.35, h: 0.35, rot: 0.4 * Math.sin(u * Math.PI * 2) });
+    x: featherX(f), y: featherY(f), z: -1, w: 0.75, h: 0.75, rot: 0.4 * Math.sin(u * Math.PI * 2) });
 };
 
 // S18 f1549-1641: the feather resting on the water at (0, 0.05, -2), laid
-// flat on the surface, drifting slowly (rotation fixed per shot).
+// flat on the surface, drifting slowly (rotation fixed per shot). Fix2:
+// at 0.35 m and a grazing camera angle it was a speck (batch 1 QA S18 6.5);
+// now 0.6 m, and the S18 camera looks down at it (story.ts featherSky).
 const featherRest = (f: number, out: Stage) => {
   void f;
   out.fx.push({ key: "feather", cw: 300, ch: 300, draw: (p) => drawFeather(p),
-    x: 0, y: 0.05, z: -2, w: 0.35, h: 0.35, flat: true, rot: 0.6 });
+    x: 0, y: 0.05, z: -2, w: 0.6, h: 0.6, flat: true, rot: 0.6 });
 };
 
 /** everything with a face in shot `id` at frame f (19 shots; the shots
@@ -327,8 +332,21 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   if (id === 5) birdWade(f, out);
   if (id === 6) birdStand(f, out, "stand");
   if (id === 7) birdStand(f, out, "crouch");
+  // Fix2 2026-12-07: the drawer feather plane read as a glowing white bar
+  // (batch 1 QA S08 6.5). A proper feather, flat on the pull box next to
+  // the tag (pull top y 0.25, so the feather sits at y 0.27).
+  if (id === 8) {
+    out.fx.push({ key: "feather", cw: 300, ch: 300, draw: (p) => drawFeather(p),
+      x: -24.7, y: 0.27, z: 12.75, w: 0.4, h: 0.4, flat: true, rot: 0.5 });
+  }
   if (id === 9) researchersBoat(cam, f, out);
   if (id === 10) searchersReeds(cam, f, out);
+  // Fix2 2026-12-07: the nest feather plane read as a white bar (batch 1
+  // QA S11 7.0). A proper feather, flat on the mud beside the nest.
+  if (id === 11) {
+    out.fx.push({ key: "feather", cw: 300, ch: 300, draw: (p) => drawFeather(p),
+      x: -7.3, y: 0.08, z: -3.4, w: 0.45, h: 0.45, flat: true, rot: 0.6 });
+  }
   if (id === 15) hunterDusk(cam, f, out);
   if (id === 17) featherFall(f, out);
   if (id === 18) featherRest(f, out);

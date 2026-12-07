@@ -224,10 +224,14 @@ export class World {
       R.add(d);
     };
     mudDisc(0, -1, 9.5, SEED + 81);
-    mudDisc(-25, 12, 2.5, SEED + 82, 0.05);
     mudDisc(10, 2, 2.2, SEED + 83, 0.05);
     mudDisc(22, -18, 3, SEED + 84, 0.05);
     mudDisc(-14, 16, 2.5, SEED + 85, 0.05);
+    // Fix2 2026-12-07: S14 (farmland wide) had a near-black water gap at the
+    // bottom quarter of the frame between the (0,-1) mud disc and the farm
+    // slab (batch 1 QA S14 7.0). This disc bridges the gap so the foreground
+    // reads as cracked mud, not a black hole.
+    mudDisc(-12, -8, 7, SEED + 86);
     // tambak + farm mud slabs: raised land the ponds and rows sit on.
     const slabTex = crackedMudTex("crackedMudSlab");
     slabTex.wrapS = slabTex.wrapT = THREE.RepeatWrapping; slabTex.repeat.set(6, 4);
@@ -295,15 +299,18 @@ export class World {
       const rr = 2.8 + (i % 3) * 0.7;
       addClump(Math.cos(a) * rr, -1 + Math.sin(a) * rr, 8 + (i % 3) * 2, 1.1, SEED + 200 + i);
     }
-    // S07: tall reeds BETWEEN the camera (1.5, 1.2, 5) and the bird, so the
-    // bird is half-hidden. Two clumps flanking the sight line. Fix1
-    // 2026-12-07: the right clump was at (0.8, 2.6), dead on the S02 camera
+    // Fix2 2026-12-07: the right clump was at (0.8, 2.6), dead on the S02 camera
     // sight line, so its near blades blurred into a dark band over the right
     // quarter of S02 and hid the red list book. Moved to (1.1, 2.7): the S02
     // sight line (x ~0.06 at z 2.7) now clears it by ~0.59 m, while the S07
     // sight line (x ~0.85 at z 2.7) still runs through the clump, so S07 keeps
-    // the bird half-hidden.
-    addClump(1.1, 2.7, 14, 1.5, SEED + 220);
+    // the bird half-hidden. Fix2: (1.1, 2.7) hid ~90% of the bird in S07
+    // (batch 1 QA S07 6.0: only the yellow wattle tag peeked through, it read
+    // as a missing bird). Moved to (1.5, 2.8), thinned to 9 blades, height
+    // 1.5 -> 1.15: the head and most of the body now show, the tail stays
+    // behind the reeds, so the bird reads as hard to spot, not missing.
+    // S02/S01 sight lines clear it by even more than before.
+    addClump(1.5, 2.8, 9, 1.15, SEED + 220);
     addClump(-0.7, 2.2, 12, 1.4, SEED + 221);
     // S10 reed bed at (10, 0, 2): the searchers walk through it.
     addClump(9, 1, 12, 1.3, SEED + 230);
@@ -357,6 +364,13 @@ export class World {
     // toward the south camera, the 1939 specimen tag lying on it and a
     // small feather beside it. Always present; only framed in S08. ----
     {
+      // Fix2 2026-12-07: the drawer used to sit on cracked mud (batch 1 QA
+      // S08 6.5: no museum context). It now sits on a dark wood table that
+      // fills the top-down frame, so the shot reads as a museum drawer.
+      const table = new THREE.Mesh(new THREE.PlaneGeometry(6, 6),
+        lam("drawerTable", () => ({ color: "#4a3220" })));
+      table.rotation.x = -Math.PI / 2; table.position.set(-25, 0.02, 12);
+      table.receiveShadow = true; R.add(table);
       const drawer = new THREE.Group();
       const woodDark = lam("drawerWood", () => ({ color: "#5a3a22" }));
       const woodLight = lam("drawerWoodLight", () => ({ color: "#7a5230" }));
@@ -364,14 +378,16 @@ export class World {
       base.position.y = 0.11; base.castShadow = true; base.receiveShadow = true; drawer.add(base);
       const pull = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.16, 0.7), woodLight);
       pull.position.set(0, 0.12, 0.55); pull.castShadow = true; pull.receiveShadow = true; drawer.add(pull);
+      // Fix2 2026-12-07: the tag sat at local y 0.21 (world 0.26), just below
+      // the base top (world 0.27), so the base hid the top third of the tag
+      // including the big "1939" (batch 1 QA S08 6.5). Raised to local y 0.24
+      // (world 0.29) so the whole tag, "1939" included, reads.
       const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.68),
         new THREE.MeshLambertMaterial({ map: tag1939Tex("tag1939"), color: "#FFFFFF" }));
       tag.rotation.x = -Math.PI / 2; tag.rotation.z = 0.12;
-      tag.position.set(-0.1, 0.21, 0.55); tag.receiveShadow = true; drawer.add(tag);
-      const featherM = lam("featherWhite", () => ({ color: "#f0ead8" }));
-      const feather = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.07), featherM);
-      feather.rotation.x = -Math.PI / 2; feather.rotation.z = 0.5;
-      feather.position.set(0.45, 0.21, 0.75); drawer.add(feather);
+      tag.position.set(-0.1, 0.24, 0.55); tag.receiveShadow = true; drawer.add(tag);
+      // Fix2: the flat white feather plane read as a glowing bar. The feather
+      // is now a proper drawFeather Fx in cast.ts (id 8).
       drawer.position.set(-25, 0.05, 12);
       R.add(drawer);
     }
@@ -408,10 +424,9 @@ export class World {
       const cup = new THREE.Mesh(new THREE.CircleGeometry(0.32, 20),
         new THREE.MeshLambertMaterial({ color: "#2e1e0e" }));
       cup.rotation.x = -Math.PI / 2; cup.position.y = 0.06; nest.add(cup);
-      const featherM = lam("featherWhite", () => ({ color: "#f0ead8" }));
-      const feather = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.08), featherM);
-      feather.rotation.x = -Math.PI / 2; feather.rotation.z = 0.6;
-      feather.position.set(0.7, 0.07, 0.6); nest.add(feather);
+      // Fix2 2026-12-07: the flat white feather plane read as a white bar
+      // (batch 1 QA S11 7.0). The lone feather is now a proper drawFeather
+      // Fx in cast.ts (id 11).
       nest.position.set(-8, 0.06, -4);
       R.add(nest);
     }
@@ -433,16 +448,20 @@ export class World {
       gr.addColorStop(0, "rgba(150,150,150,0.55)"); gr.addColorStop(0.6, "rgba(130,130,130,0.22)"); gr.addColorStop(1, "rgba(120,120,120,0)");
       cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
     });
+    // Fix2 2026-12-07: the smoke was invisible in S12 (batch 1 QA 7.0):
+    // opacity 0.09-0.15 and pale grey on a bright dusk sky read as nothing.
+    // Bigger puffs, higher up into the sky, darker grey, opacity ~0.32, so
+    // the smoke bank reads as distant burning at the treeline.
     const smokeSpots: [number, number, number, number][] = [
-      [-18, 6, -38, 10], [-8, 8, -42, 12], [2, 7, -40, 9], [12, 6, -38, 8],
+      [-18, 9, -38, 14], [-8, 11, -42, 16], [2, 10, -40, 13], [12, 9, -38, 12],
     ];
     for (let i = 0; i < smokeSpots.length; i++) {
       const [mx, my, mz, sc] = smokeSpots[i];
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(0.9, 0.9, 0.9), transparent: true, opacity: 0.12, depthWrite: false, fog: false }));
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(0.55, 0.55, 0.55), transparent: true, opacity: 0.32, depthWrite: false, fog: false }));
       sp.scale.setScalar(sc);
       sp.position.set(mx, my, mz);
       sp.layers.set(NOINK);
-      R.add(sp); this.smokePuffs.push(sp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op: 0.09 + (i % 3) * 0.03 });
+      R.add(sp); this.smokePuffs.push(sp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op: 0.30 + (i % 3) * 0.04 });
     }
 
     // ---- DUST MOTES (S08 only): soft pale motes drifting over the museum
@@ -678,17 +697,28 @@ export class World {
     // bottom corner, top edge below ~85% frame height. Hidden in the
     // close-ups (S02 face, S08 drawer, S11 nest, S16 document) and S19.
     const fgSide: Record<number, "L" | "R"> = { 1: "R", 3: "L", 4: "R", 5: "L", 6: "R", 7: "L", 9: "R", 10: "L", 12: "R", 13: "L", 14: "R", 15: "L", 17: "R", 18: "L" };
-    const fgDist = THREE.MathUtils.clamp(2.2 * cam.position.y, 3.0, 6.0);
+    // Fix2 2026-12-07: the foreground reeds sat 3 m from the camera with
+    // 1.6-2.4 m blades, so in S03/S04/S05/S07 they covered 29-46% of the
+    // bird (batch 1 QA: S03 7.0, S04 7.0, S05 5.0, S07 6.0). For those four
+    // shots only, the clump moves further out (4.5 m), further to the
+    // corner (0.30) and is scaled down (spread 0.55 -> 0.35, height
+    // 2.4 -> 1.56 max), so the bird is clear (projection-verified 0%
+    // overlap, /tmp/fix2_diag.py). All other shots keep the old framing,
+    // so their scored stills stay valid.
+    const fgThin = id === 3 || id === 4 || id === 5 || id === 7;
+    const fgDist = THREE.MathUtils.clamp((fgThin ? 3.0 : 2.2) * cam.position.y, fgThin ? 4.5 : 3.0, fgThin ? 7.0 : 6.0);
+    const fgLat = fgThin ? 0.30 : 0.22;
     const fgFwd = V(0, 0, -1).applyQuaternion(cam.quaternion); fgFwd.y = 0; fgFwd.normalize();
     const fgRgt = V(1, 0, 0).applyQuaternion(cam.quaternion); fgRgt.y = 0; fgRgt.normalize();
     const fgSideSel = fgSide[id] ?? "R";
-    const fgPos = cam.position.clone().addScaledVector(fgFwd, fgDist).addScaledVector(fgRgt, fgSideSel === "R" ? fgDist * 0.22 : -fgDist * 0.22);
+    const fgPos = cam.position.clone().addScaledVector(fgFwd, fgDist).addScaledVector(fgRgt, fgSideSel === "R" ? fgDist * fgLat : -fgDist * fgLat);
     fgPos.y = 0;
     const fgMesh = fgSideSel === "R" ? this.fgR : this.fgL;
     const fgHide = fgSideSel === "R" ? this.fgL : this.fgR;
     const fgOff = id === 2 || id === 8 || id === 11 || id === 16 || id === 19;
     fgMesh.visible = !fgOff; fgHide.visible = false;
     fgMesh.position.copy(fgPos);
+    fgMesh.scale.set(fgThin ? 0.64 : 1, fgThin ? 0.65 : 1, fgThin ? 0.64 : 1);
     fgMesh.rotation.z = Math.sin(t * 0.9 + id) * 0.02;
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);

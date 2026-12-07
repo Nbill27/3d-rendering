@@ -105,7 +105,7 @@ export const SHOTS: ShotDef[] = [
   { id: 17, a: 1421, b: 1549, light: "grey", vo: "SEG12", beat: "Cracked earth, lone feather falling, grey sky; VO: Kisah ini menjadi pengingat bahwa ketika habitat terus dihancurkan",
     chars: "none", moves: ["frozen frame", "feather falls slowly", "grey sky"], text: "PENGINGAT" },
   // ---- SCENE 18 never again (SEG13: 51.63-54.70 s, f1549-1641) ----
-  { id: 18, a: 1549, b: 1642, light: "grey", vo: "SEG13", beat: "Feather on the water, empty sky, last light; VO: ada kehidupan yang mungkin tidak akan pernah kita lihat lagi",
+  { id: 18, a: 1549, b: 1642, light: "grey", vo: "SEG13", beat: "Feather on the water seen from above, open water, last light; VO: ada kehidupan yang mungkin tidak akan pernah kita lihat lagi",
     chars: "none", moves: ["frozen frame", "feather drifts on water"], text: "TIDAK AKAN PERNAH LAGI" },
   // ---- SCENE 19 end card (SEG14: 54.73-60.00 s, f1642-1799) ----
   { id: 19, a: 1642, b: 1800, light: "dawn", vo: "SEG14", beat: "END CARD (Sukuh v3 pattern, no 3D world): framed real illustration, title TRULEK JAWA, caption Vanellus macropterus - Punah 2026; CTA spoken over it; comment question fades in at f1740 after the last word; VO: Mari jaga alam, sebelum semuanya terlambat",
@@ -208,9 +208,13 @@ const docB = (f: number, f0: number) => dolly([1.2, 0.8, -0.5], [2, 0.05, -3], p
 // S17 cracked earth + falling feather.
 const crackA = (f: number, f0: number) => dolly([-2, 2.0, 8], [0, 0.5, -4], pushK(f, f0, 0), { fov: 54 });
 const crackB = (f: number, f0: number) => dolly([-2, 2.0, 8], [0, 0.5, -4], pushK(f, f0, 0), { fov: 54 });
-// S18 feather on water, empty sky.
-const featherSkyA = (f: number, f0: number) => dolly([0, 1.5, 6], [0, 1.2, -10], pushK(f, f0, 0), { fov: 56 });
-const featherSkyB = (f: number, f0: number) => dolly([0, 1.5, 6], [0, 1.2, -10], pushK(f, f0, 0), { fov: 56 });
+// S18 feather on water, empty sky. Fix2 2026-12-07: the old camera
+// (0, 1.5, 6) looked almost level at the water, so the flat feather at
+// (0, 0.05, -2) was foreshortened to a speck (batch 1 QA S18 6.5). The new
+// camera looks down ~19 deg at the feather, so the vane reads on the water;
+// a sliver of sky/treeline still shows at the top of the frame.
+const featherSkyA = (f: number, f0: number) => dolly([0, 2.6, 4], [0, 0.2, -3], pushK(f, f0, 0), { fov: 56 });
+const featherSkyB = (f: number, f0: number) => dolly([0, 2.6, 4], [0, 0.2, -3], pushK(f, f0, 0), { fov: 56 });
 // S19 end card: no 3D camera (HTML overlay only, Sukuh v3 pattern).
 // A dummy framing is kept so camAt never crashes if called.
 const endCardA = (f: number, f0: number) => dolly([0, 2.2, 14], [0, 0.8, 0], pushK(f, f0, 0), { fov: 58 });
