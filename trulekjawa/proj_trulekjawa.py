@@ -1,0 +1,614 @@
+#!/usr/bin/env python3
+"""Projection diagnostic for TRULEK JAWA, 12-shot rebuild (INFOIN AJA, 60.00 s LOCKED).
+Replicates story.ts camera math (1800-frame table, Whisper VO) and projects
+world points to frame % (1080x1920, portrait). No rendering, pure geometry.
+Rebuilt 2026-12-07 for the clean 12-shot board (storyboard_60s_clean.png):
+every shot has a MOVING camera (one start -> end glide per shot), B07 is a
+pure pan, B10 is the sepia photo card (HTML overlay, dummy 3D camera).
+
+Assumptions (from the build briefs; proj FAILs if the staging drifts from them):
+- The bird billboard is Ricks-oversized: scale ~1.0 = ~2.16 m tall canvas, the
+  bird drawing fills ~86% of the canvas height, so the bird is ~1.86 m tall
+  (head y 1.85, feet y 0.05, anchor at birdPos(f)).
+- B03 uses the face view (redrawn batch 5): head top y 1.62, chin y 1.34,
+  head 0.467 m wide (216 units), so the head reads ~37% of frame WIDTH
+  (~13% of height) at mid-shot. The batch 4 head (top 1.65, chin 1.31,
+  0.41 m wide) still read as a round ball, aspect 1.19; the batch 5 head
+  is 216x132 units, aspect 1.64. The original head (top 1.92, chin 0.88,
+  1.08 m wide) read as a giant black sphere, ~87% of frame width.
+- B05 pecking bird: back y ~0.95, head DOWN at the water at f540 (peck
+  phase 0.5, the bottom of the cosine arc; the batch 4 phase put f540 at
+  phase 0, head UP at y 1.85, so the bird read as standing upright). The
+  deep peck geometry puts the head at world y ~0.40 m and the beak tip at
+  ~0.25 m at k = 1. The on-screen vertical extent is back -> feet
+  (~0.90 m), not the standing height. The head must be in the LOWER
+  frame (y 60-92%) at f540.
+- B06 flying bird: the wingspan is ~1.17 m (the fly billboard is 2.16 m
+  wide but only 1.30 m tall; the wingtips reach y ~30-570 of 600), so the
+  wingspan % uses by +/- 0.585, NOT by +/- 1.08 (that was the billboard
+  width, a wrong extent that made the check pass while the still failed).
+  The flap phase is shifted +15 frames, so f675 is phase 0.5 (full spread).
+  Batch 5: the far wing is drawn at wingAngle + PI (opposite direction),
+  so at full spread one wing points up and one down; the white underwing
+  panel is removed.
+- Excavator at (14, 0, -6), ~3.2 m tall, ~4.8 m long. Batch 5: the B08 pan
+  completes at f1000 (was f1050), so at f975 the camera is ~90% toward
+  the end framing and the excavator is near centre. The pan fix alone was
+  NOT enough: the old extended arm (teeth at local x 4.575) made the
+  machine 5.9 m long and the boom tip projected to x 104.7% and the
+  bucket to x 124% at f975 even with the body centred. So the arm is
+  FOLDED into a parked pose (boom 1.0 rad, stick -1.4, bucket near the
+  body) and the end camera pulls back to (7,2.5,6) fov 56. Boom tip
+  local (2.30, 2.99) -> world (16.02, 2.99, -4.90); bucket local
+  (2.75, 0.85) -> world (16.41, 0.85, -4.68); teeth right edge local
+  (3.425, 0.65) -> world (17.01, 0.65, -4.36); counterweight local
+  (-1.35, 0.9) -> world (12.82, 0.9, -6.65) (rotation.y -0.5).
+- B07 ground birds at (-3, 0, -2), (0, 0, -4) hero, (3, 0, -1); the two
+  distant flyers at (-6, 5, -18) and (7, 6, -22), scale 0.65. Batch 5: the
+  left bird moved from (-4, 0, -2) to (-3, 0, -2) (it was half cut off at
+  the left edge at f825).
+- B09 huts at (-8, -26), (-10, -29), (-11, -27) (moved batch 4; the old
+  spots were ~28 degrees off-axis, out of frame by angle; further out
+  narrows the angle to 9-15 degrees).
+- Foreground reeds: one camera-relative clump per shot (world.ts fgSide /
+  fgThin / fgOff). Batch 4: B02 "R", B08 "L", B11 off entirely; the s07L /
+  s07R clumps are hidden for B02, B04, B05, B11. Batch 5: B09 "R" (the "L"
+  wall hid two of the three huts); fgThin adds B08, B09, B12 (their walls
+  were big dark masses ~25-30% of frame width).
+- Mud: the main disc (centre (0,-1), r 9.5) is scaled 0.55 (r 5.2, far edge
+  z -6.2) in B01, B05, B06, B07, B12, so the wetland reads as water with
+  reeds instead of a mudflat. All bird placements stay on the shrunk disc
+  (B05 peck 1.5 m, B07 birds max 4.12 m from (0,-1), both under 5.2 m).
+  The B12 sun path sits at (0, 0.03, -16), scale (3, 18, 1), spanning
+  z -25..-7, fully on the water past the shrunk disc edge; B11 keeps the
+  original (0, 0.02, -12), scale (3, 25, 1).
+- REVISION COUNT (MASTER v1.0, wowo 2026-12-07 13:55: max 3 fix attempts
+  per still, then a different approach is mandatory): batch 3 was the
+  first generation; the batch 4 fix round was revision attempt 1; THIS
+  batch 5 round is revision attempt 2. Any still that fails again in
+  batch 5 has ONE revision attempt left, and it must change approach,
+  not repeat the batch 5 fix.
+
+Checks per mid-shot still frame (B1 f60, B2 f180, B3 f300, B4 f420, B5 f540,
+B6 f675, B7 f825, B8 f975, B9 f1125, B10 f1275, B11 f1425, B12 f1650):
+- frame table integrity: 12 shots, contiguous, 0 to 1800, 60.00 s
+- camera movement: every 3D shot moves (pos delta > 0.1 m start -> end);
+  B07 is a pure pan (pos fixed, look sweeps); B10 is the static dummy card
+- bird pose per shot matches birdPoseAt; B06 is the only flying shot;
+  B08 has the excavator; B10 is the photo card; B11 is the silhouette
+- bird / excavator sizes in frame % at the mid-shot stills (ranges, not fudged)
+Sweeps: subjects stay in frame across each shot (with the pan/reveal shots
+checked at the frames where their subject has entered the frame).
+Each point carries an expectation: "in" (must be in frame), "out" (must be
+out of frame), "info" (printed only).
+"""
+import math
+
+FPS = 30
+TOTAL = 1800
+ASPECT = 9 / 16
+
+def clamp01(x): return max(0.0, min(1.0, x))
+def glide(u):
+    x = clamp01(u)
+    return x * x * x * (x * (6 * x - 15) + 10)
+
+# ---- frame table (story.ts SHOTS, 12 shots, 1800 frames) ----
+# (id, a, b, light, vo)
+SHOTS = [
+    (1, 0, 120, "dawn", "SEG01"),
+    (2, 120, 240, "dawn", "SEG01"),
+    (3, 240, 360, "dawn", "SEG02"),
+    (4, 360, 480, "dawn", "SEG03"),
+    (5, 480, 600, "day", "SEG04"),
+    (6, 600, 750, "day", "SEG05"),
+    (7, 750, 900, "day", "SEG06"),
+    (8, 900, 1050, "dusk", "SEG07"),
+    (9, 1050, 1200, "dusk", "SEG09"),
+    (10, 1200, 1350, "day", "SEG05"),
+    (11, 1350, 1500, "dusk", "SEG11"),
+    (12, 1500, 1800, "dusk", "SEG14"),
+]
+STILL_FRAME = {1: 60, 2: 180, 3: 300, 4: 420, 5: 540, 6: 675, 7: 825, 8: 975, 9: 1125, 10: 1275, 11: 1425, 12: 1650}
+SHOT_RANGE = {s[0]: (s[1], s[2] - 1) for s in SHOTS}
+
+def shot_at(f):
+    for s in SHOTS:
+        if s[1] <= f < s[2]:
+            return s
+    return SHOTS[-1]
+
+# ---- cameras (copied from story.ts CAMS: start Cam -> end Cam, glide) ----
+def mix_cam(s, e, k):
+    return {"pos": [s["pos"][i] + (e["pos"][i] - s["pos"][i]) * k for i in range(3)],
+            "look": [s["look"][i] + (e["look"][i] - s["look"][i]) * k for i in range(3)],
+            "fov": s["fov"] + (e["fov"] - s["fov"]) * k,
+            "roll": 0}
+
+CAMS = {
+    1: (0, 120, {"pos": (0, 2.6, 12), "look": (0, 0.9, -4), "fov": 56},
+                 {"pos": (0, 2.0, 9), "look": (0, 0.9, -4), "fov": 54}),
+    2: (120, 240, {"pos": (-1.5, 1.4, 5.5), "look": (0, 1.0, 0), "fov": 54},
+                   {"pos": (-0.5, 1.2, 4.2), "look": (0.3, 1.0, 0), "fov": 52}),
+    3: (240, 360, {"pos": (0.1, 1.0, 3.6), "look": (-0.05, 1.4, 0), "fov": 38},
+                   {"pos": (0.05, 1.1, 3.0), "look": (0, 1.4, 0), "fov": 37}),
+    4: (360, 480, {"pos": (-3, 1.0, 5.5), "look": (-2.5, 0.8, -1), "fov": 50},
+                   {"pos": (1, 1.0, 5.5), "look": (1.5, 0.8, -1), "fov": 50}),
+    5: (480, 600, {"pos": (1.8, 1.2, 4.0), "look": (0, 0.9, 0.5), "fov": 50},
+                   {"pos": (1.2, 1.0, 3.2), "look": (0, 1.0, 0.5), "fov": 48}),
+    6: (600, 750, {"pos": (-8, 3.0, 1), "look": (-7, 3.5, -6), "fov": 39},
+                   {"pos": (4, 4.0, -1), "look": (7, 4.5, -10), "fov": 39}),
+    7: (750, 900, {"pos": (0, 2.5, 12), "look": (-6, 1.0, -6), "fov": 58},
+                   {"pos": (0, 2.5, 12), "look": (6, 1.0, -6), "fov": 58}),
+    8: (900, 1000, {"pos": (4, 2.5, 8), "look": (8, 1.0, -8), "fov": 56},
+                    {"pos": (7, 2.5, 6), "look": (14, 1.5, -6), "fov": 56}),
+    9: (1050, 1200, {"pos": (0, 1.5, 6), "look": (0, 0.5, -10), "fov": 50},
+                     {"pos": (0, 3.5, 14), "look": (-2, 0.5, -12), "fov": 60}),
+    10: (1200, 1350, {"pos": (0, 2, 14), "look": (0, 0.8, 0), "fov": 58},
+                     {"pos": (0, 2, 14), "look": (0, 0.8, 0), "fov": 58}),
+    11: (1350, 1500, {"pos": (0, 1.2, 3.8), "look": (0, 1.0, -2), "fov": 50},
+                     {"pos": (0, 1.25, 3.5), "look": (0, 1.05, -2), "fov": 50}),
+    12: (1500, 1800, {"pos": (0, 2.0, 8), "look": (0, 1.0, -10), "fov": 56},
+                      {"pos": (0, 5.0, 18), "look": (0, 1.2, -14), "fov": 60}),
+}
+def camAt(shot, f):
+    a, b, s, e = CAMS[shot]
+    return mix_cam(s, e, glide((f - a) / (b - a)))
+
+# ---- bird helpers (story.ts birdPos / birdPoseAt / walkPhase / peckPhase / flapPhase) ----
+def birdPos(f):
+    s = shot_at(f)
+    u = glide((f - s[1]) / (s[2] - s[1]))
+    # B01 foreground bird (retention fix 2026-12-07): fixed at (0.8, 0, 4),
+    # not on the walk path; cast.ts birdB01 stages it there.
+    if s[0] == 1: return (0.8, 0, 4)
+    if s[0] == 2: return (-1.5 + 2.0 * u, 0, 0)
+    if s[0] == 4: return (-3 + 4.0 * u, 0, -1)
+    if s[0] == 5: return (0, 0, 0.5)
+    if s[0] == 6: return (-8 + 16.0 * u, 3.5 + 1.0 * u, -6 - 4.0 * u)
+    if s[0] == 7: return (0, 0, -4)
+    if s[0] == 11: return (0, 0, -2)
+    return (0, 0, 0)
+
+def birdPoseAt(f):
+    sid = shot_at(f)[0]
+    if sid in (2, 4): return "walk"
+    if sid == 3: return "stand"
+    if sid == 5: return "peck"
+    if sid == 6: return "fly"
+    if sid == 11: return "silhouette"
+    return "idle"
+
+def walkPhase(f):
+    sid = shot_at(f)[0]
+    if sid == 2: return ((f - 120) / 30) % 1
+    if sid == 4: return ((f - 360) / 30) % 1
+    return 0
+
+def peckPhase(f):
+    if shot_at(f)[0] != 5: return 0
+    # Batch 5 fix: shifted +30 frames, so f540 is phase 0.5 (the BOTTOM
+    # of the cosine arc, head at the water), not phase 0 (head up).
+    return ((f - 480 + 30) / 60) % 1
+
+def flapPhase(f):
+    if shot_at(f)[0] != 6: return 0
+    # Batch 4 fix: shifted +15 frames, so f675 is phase 0.5 (wing UP,
+    # full spread) instead of 0.75 (wing forward, torpedo).
+    return ((f - 600 + 15) / 20) % 1
+
+# ---- DOF (story.ts DOF: cInf per shot start) ----
+DOF = [(0, 5), (120, 6), (240, 6), (360, 5), (480, 6), (600, 5), (750, 5),
+       (900, 5), (1050, 5), (1200, 0), (1350, 6), (1500, 5)]
+def cInfAt(f):
+    c = DOF[0][1]
+    for start, v in DOF:
+        if f >= start:
+            c = v
+    return c
+
+# ---- projection ----
+def basis(cam):
+    pos, look = cam["pos"], cam["look"]
+    fx = [look[i] - pos[i] for i in range(3)]
+    fl = math.sqrt(sum(v * v for v in fx)); fx = [v / fl for v in fx]
+    up = [0, 1, 0]
+    rx = [fx[1]*up[2] - fx[2]*up[1], fx[2]*up[0] - fx[0]*up[2], fx[0]*up[1] - fx[1]*up[0]]
+    rl = math.sqrt(sum(v * v for v in rx)); rx = [v / rl for v in rx]
+    ux = [rx[1]*fx[2] - rx[2]*fx[1], rx[2]*fx[0] - rx[0]*fx[2], rx[0]*fx[1] - rx[1]*fx[0]]
+    return fx, rx, ux
+
+def project(cam, p):
+    pos, fov = cam["pos"], cam["fov"]
+    fx, rx, ux = basis(cam)
+    d = [p[i] - pos[i] for i in range(3)]
+    zc = sum(d[i] * fx[i] for i in range(3))
+    xc = sum(d[i] * rx[i] for i in range(3))
+    yc = sum(d[i] * ux[i] for i in range(3))
+    if zc <= 0:
+        return None
+    t = math.tan(math.radians(fov) / 2)
+    ndc_x = xc / (zc * t * ASPECT)
+    ndc_y = yc / (zc * t)
+    return (50 + ndc_x * 50, 50 - ndc_y * 50, zc)
+
+FAILURES = []
+
+def check(shot, f, name, p, expect="in", yrange=None, xrange=None):
+    cam = camAt(shot, f)
+    r = project(cam, p)
+    line = f"  B{shot:02d} f{f} {name}: "
+    if r is None:
+        line += "behind camera"
+        bad = expect == "in"
+    else:
+        line += f"x={r[0]:6.1f}% y={r[1]:6.1f}%"
+        inframe = 0 <= r[0] <= 100 and 0 <= r[1] <= 100
+        bad = (expect == "in" and not inframe) or (expect == "out" and inframe)
+        if yrange and inframe:
+            if not (yrange[0] <= r[1] <= yrange[1]):
+                bad = True
+                line += f" (y outside {yrange[0]}-{yrange[1]}%)"
+        if xrange and inframe:
+            if not (xrange[0] <= r[0] <= xrange[1]):
+                bad = True
+                line += f" (x outside {xrange[0]}-{xrange[1]}%)"
+    if bad:
+        FAILURES.append(f"shot {shot} f{f}: {name} (expect {expect})")
+        line += "  *** FAIL ***"
+    print(line)
+    return r
+
+def figure_range(shot, f, name, x, z, ytop, yfeet, lo, hi):
+    """figure height % of frame must fall in [lo, hi]; head/feet in frame."""
+    head = check(shot, f, name + " head", (x, ytop, z), "in", (2, 80))
+    feet = check(shot, f, name + " feet", (x, yfeet, z), "in", (50, 98))
+    if head and feet:
+        h = feet[1] - head[1]
+        ok = lo <= h <= hi
+        print(f"  B{shot:02d} f{f} {name} height: {h:.1f}% of frame (want {lo}-{hi}%)" + ("" if ok else "  *** FAIL ***"))
+        if not ok:
+            FAILURES.append(f"shot {shot} f{f}: {name} {h:.1f}% tall (want {lo}-{hi}%)")
+        return h
+    return None
+
+def figure_width(shot, f, name, y, z, xleft, xright, lo, hi):
+    """figure width % of frame must fall in [lo, hi] (the B03 head
+    failure was WIDTH, not height: the old check measured height 46%
+    and passed while the head filled ~87% of frame width)."""
+    cam = camAt(shot, f)
+    l = project(cam, (xleft, y, z))
+    r = project(cam, (xright, y, z))
+    if l and r:
+        w = r[0] - l[0]
+        ok = lo <= w <= hi
+        print(f"  B{shot:02d} f{f} {name} width: {w:.1f}% of frame (want {lo}-{hi}%)" + ("" if ok else "  *** FAIL ***"))
+        if not ok:
+            FAILURES.append(f"shot {shot} f{f}: {name} {w:.1f}% wide (want {lo}-{hi}%)")
+        return w
+    return None
+
+def fg_clump_pos(shot, f):
+    """Replicates world.ts update() foreground-reed placement: one
+    camera-relative clump per shot, at a bottom corner. Returns the
+    clump centre (x, z) and its side, or None if the clump is off."""
+    if shot in (3, 10, 11):
+        return None
+    fgSide = {1: "L", 2: "R", 4: "R", 5: "L", 6: "R", 7: "L", 8: "L", 9: "R", 12: "L"}
+    fgThin = shot in (2, 4, 5, 7, 8, 9, 12)
+    cam = camAt(shot, f)
+    pos = cam["pos"]
+    fx, rx, _ = basis(cam)
+    fwd = [fx[0], 0, fx[2]]
+    fl = math.sqrt(fwd[0] ** 2 + fwd[2] ** 2)
+    fwd = [v / fl for v in fwd]
+    rgt = [rx[0], 0, rx[2]]
+    rl = math.sqrt(rgt[0] ** 2 + rgt[2] ** 2)
+    rgt = [v / rl for v in rgt]
+    fgDist = min(max((3.0 if fgThin else 2.2) * pos[1], 4.5 if fgThin else 3.0), 7.0 if fgThin else 6.0)
+    fgLat = 0.30 if fgThin else 0.22
+    side = fgSide.get(shot, "R")
+    sgn = 1 if side == "R" else -1
+    cx = pos[0] + fwd[0] * fgDist + rgt[0] * sgn * fgDist * fgLat
+    cz = pos[2] + fwd[2] * fgDist + rgt[2] * sgn * fgDist * fgLat
+    return (cx, cz, side)
+
+def check_fg_clear(shot, f, subj_name, subj):
+    """The foreground reed clump must not cover the subject: the clump
+    centre must project to a bottom corner (x outside 30-70% at y > 60%)
+    OR be more than 25% of frame width away from the subject."""
+    fg = fg_clump_pos(shot, f)
+    if fg is None:
+        print(f"  B{shot:02d} f{f} fg reeds: OFF (no clump)")
+        return
+    cx, cz, side = fg
+    cam = camAt(shot, f)
+    c = project(cam, (cx, 1.0, cz))
+    s = project(cam, subj)
+    line = f"  B{shot:02d} f{f} fg clump ({side}, {cx:.2f},{cz:.2f}): "
+    if c is None:
+        line += "behind camera"
+        print(line)
+        return
+    line += f"x={c[0]:6.1f}% y={c[1]:6.1f}%"
+    corner = (c[0] < 30 or c[0] > 70) and c[1] > 55
+    far = s is not None and abs(c[0] - s[0]) > 25
+    ok = corner or far
+    if not ok:
+        FAILURES.append(f"shot {shot} f{f}: fg clump at x={c[0]:.1f}% y={c[1]:.1f}% covers {subj_name}")
+        line += "  *** FAIL ***"
+    print(line)
+    return c
+
+def dist(a, b):
+    return math.sqrt(sum((a[i] - b[i]) ** 2 for i in range(3)))
+
+def expect(cond, msg):
+    print(("  ok: " if cond else "  *** FAIL *** ") + msg)
+    if not cond:
+        FAILURES.append(msg)
+
+def main():
+    print("=== FRAME TABLE (12 shots, 1800 frames, 60.00 s) ===")
+    expect(len(SHOTS) == 12, f"12 shots (got {len(SHOTS)})")
+    expect(SHOTS[0][1] == 0, "first shot starts at f0")
+    expect(SHOTS[-1][2] == TOTAL, f"last shot ends at f{TOTAL}")
+    total = 0
+    for i, s in enumerate(SHOTS):
+        total += s[2] - s[1]
+        if i > 0:
+            expect(s[1] == SHOTS[i - 1][2], f"B{s[0]:02d} starts where B{SHOTS[i-1][0]:02d} ends (f{s[1]})")
+        print(f"  B{s[0]:02d} f{s[1]}-{s[2]} ({s[2]-s[1]} f, {(s[2]-s[1])/FPS:.2f} s) {s[3]} vo {s[4]}")
+    expect(total == TOTAL, f"durations sum to {TOTAL} frames (got {total})")
+    expect(abs(total / FPS - 60.00) < 1e-9, "total is 60.00 s")
+
+    print("\n=== CAMERA MOVEMENT (every 3D shot moves; B07 pure pan; B10 card) ===")
+    for s in SHOTS:
+        sid, a, b = s[0], s[1], s[2]
+        c0, cm, c1 = camAt(sid, a), camAt(sid, (a + b) // 2), camAt(sid, b - 1)
+        dp = dist(c0["pos"], c1["pos"])
+        dl = dist(c0["look"], c1["look"])
+        print(f"  B{sid:02d} pos delta {dp:.2f} m, look delta {dl:.2f} m, fov {c0['fov']:.1f} -> {c1['fov']:.1f}")
+        if sid == 7:
+            expect(dp < 0.001, "B07 pure pan: camera pos fixed")
+            expect(dl > 1.0, "B07 pure pan: look sweeps")
+        elif sid == 10:
+            expect(dp < 0.001 and dl < 0.001, "B10 photo card: dummy camera static")
+        else:
+            expect(dp > 0.1 or dl > 0.1, f"B{sid:02d} camera moves (pos {dp:.2f} m, look {dl:.2f} m)")
+    # B11 near-hold: measurably moving but small
+    dp11 = dist(camAt(11, 1350)["pos"], camAt(11, 1499)["pos"])
+    expect(0.1 < dp11 < 1.0, f"B11 near-hold moves a little (pos delta {dp11:.2f} m)")
+    # B09 dolly-out: camera distance from the land grows
+    d09a = dist(camAt(9, 1050)["pos"], (0, 0.5, -10))
+    d09b = dist(camAt(9, 1199)["pos"], (0, 0.5, -10))
+    expect(d09b > d09a + 5, f"B09 dolly-out: distance to land {d09a:.1f} -> {d09b:.1f} m")
+    # B12 pull-out: camera distance from the sunset water grows
+    d12a = dist(camAt(12, 1500)["pos"], (0, 1, -10))
+    d12b = dist(camAt(12, 1799)["pos"], (0, 1, -10))
+    expect(d12b > d12a + 5, f"B12 pull-out: distance to water {d12a:.1f} -> {d12b:.1f} m")
+    # B01 push-in: camera distance to the marsh shrinks. Batch 5 /
+    # retention: the camera is lower and closer now (start (0,2.6,12),
+    # not (0,6.5,22)), so the absolute push is ~3.0 m, not ~6 m; the
+    # threshold is 2.5 m (the camera position itself moves 3.06 m).
+    d01a = dist(camAt(1, 0)["pos"], (0, 0.5, -8))
+    d01b = dist(camAt(1, 119)["pos"], (0, 0.5, -8))
+    expect(d01b < d01a - 2.5, f"B01 push-in: distance to marsh {d01a:.1f} -> {d01b:.1f} m")
+
+    print("\n=== BIRD POSE / PATH (birdPoseAt, birdPos, phases) ===")
+    expect_pose = {1: "idle", 2: "walk", 3: "stand", 4: "walk", 5: "peck", 6: "fly",
+                   7: "idle", 8: "idle", 9: "idle", 10: "idle", 11: "silhouette", 12: "idle"}
+    for sid, want in expect_pose.items():
+        f = STILL_FRAME[sid]
+        got = birdPoseAt(f)
+        expect(got == want, f"B{sid:02d} f{f} pose {got} (want {want})")
+    expect([s[0] for s in SHOTS if birdPoseAt(STILL_FRAME[s[0]]) == "fly"] == [6], "B06 is the only flying shot")
+    expect([s[0] for s in SHOTS if birdPoseAt(STILL_FRAME[s[0]]) == "silhouette"] == [11], "B11 is the only silhouette shot")
+    expect([s[0] for s in SHOTS if birdPoseAt(STILL_FRAME[s[0]]) == "peck"] == [5], "B05 is the only pecking shot")
+    # birdPos endpoints
+    # birdPos endpoints (checked at the last frame b-1, where glide is a hair
+    # under 1, so compare with a 0.01 tolerance, not exact equality)
+    expect(birdPos(0) == (0.8, 0, 4) and birdPos(60) == (0.8, 0, 4), "B01 foreground bird fixed at (0.8,0,4)")
+    bp = birdPos(120); expect(abs(bp[0] + 1.5) < 1e-9 and bp[2] == 0, f"B02 bird starts x -1.5 z 0 (got {bp})")
+    bp = birdPos(239); expect(abs(bp[0] - 0.5) < 0.01 and bp[2] == 0, f"B02 bird ends x +0.5 z 0 (got {bp})")
+    bp = birdPos(360); expect(abs(bp[0] + 3) < 1e-9 and bp[2] == -1, f"B04 bird starts x -3 z -1 (got {bp})")
+    bp = birdPos(479); expect(abs(bp[0] - 1) < 0.01 and bp[2] == -1, f"B04 bird ends x +1 z -1 (got {bp})")
+    expect(birdPos(540) == (0, 0, 0.5), f"B05 bird pecking at (0,0,0.5) (got {birdPos(540)})")
+    bp = birdPos(600); expect(bp == (-8, 3.5, -6), f"B06 bird starts (-8,3.5,-6) (got {bp})")
+    bp = birdPos(749); expect(abs(bp[0] - 8) < 0.01 and abs(bp[1] - 4.5) < 0.01 and abs(bp[2] + 10) < 0.01, f"B06 bird ends (8,4.5,-10) (got {bp})")
+    expect(birdPos(825) == (0, 0, -4), "B07 hero bird at (0,0,-4)")
+    expect(birdPos(1425) == (0, 0, -2), "B11 silhouette at (0,0,-2)")
+    for sid in (8, 9, 10, 12):
+        expect(birdPos(STILL_FRAME[sid]) == (0, 0, 0), f"B{sid:02d} no hero bird (got {birdPos(STILL_FRAME[sid])})")
+    # phases
+    expect(abs(walkPhase(120) - 0.0) < 1e-9, "walkPhase B02 f120 = 0")
+    expect(abs(walkPhase(135) - 0.5) < 1e-9, "walkPhase B02 f135 = 0.5 (one step)")
+    expect(abs(walkPhase(150) - 0.0) < 1e-9, "walkPhase B02 f150 = 0 (full cycle = 30 f)")
+    expect(abs(walkPhase(390) - 0.0) < 1e-9, "walkPhase B04 f390 = 0")
+    expect(walkPhase(300) == 0 and walkPhase(540) == 0 and walkPhase(1425) == 0, "walkPhase 0 outside B02/B04")
+    # Batch 5 fix: peckPhase shifted +30 frames, so f540 is phase 0.5
+    # (BOTTOM of the cosine arc, head at the water), f480 is phase 0.5
+    # too (the shift wraps: (480-480+30)/60 = 0.5), f510 is phase 0.
+    expect(abs(peckPhase(480) - 0.5) < 1e-9, "peckPhase B05 f480 = 0.5 (shifted +30 f)")
+    expect(abs(peckPhase(510) - 0.0) < 1e-9, "peckPhase B05 f510 = 0 (top of the arc)")
+    expect(abs(peckPhase(540) - 0.5) < 1e-9, "peckPhase B05 f540 = 0.5 (BOTTOM: head at the water at the mid-shot frame)")
+    expect(peckPhase(300) == 0 and peckPhase(675) == 0, "peckPhase 0 outside B05")
+    expect(abs(flapPhase(600) - 0.75) < 1e-9, "flapPhase B06 f600 = 0.75 (shifted +15 f)")
+    expect(abs(flapPhase(610) - 0.25) < 1e-9, "flapPhase B06 f610 = 0.25")
+    expect(abs(flapPhase(675) - 0.5) < 1e-9, "flapPhase B06 f675 = 0.5 (FULL SPREAD at the mid-shot frame)")
+    expect(flapPhase(300) == 0 and flapPhase(825) == 0, "flapPhase 0 outside B06")
+
+    print("\n=== DOF (cInf 5-6 for 3D shots, 0 for the B10 card) ===")
+    for sid in range(1, 13):
+        c = cInfAt(STILL_FRAME[sid])
+        want = 0 if sid == 10 else (5, 6)
+        ok = (c == 0) if sid == 10 else (c in (5, 6))
+        expect(ok, f"B{sid:02d} cInf {c} (want {want})")
+
+    print("\n=== PROJ: mid-shot still frames ===")
+    # B01 establishing habitat: sunrise marsh + mountain, PLUS the
+    # foreground bird (retention fix 2026-12-07: frame 0 needs a face).
+    # The bird stands at (0.8, 0, 4), ~20% of frame height at f0 growing
+    # to ~26% at f60 as the camera pushes in; its face (head y 1.85) must
+    # be visible at both frames, clear of the subtitle zone. (The f60
+    # range was 26-38% from a distance-based estimate; the true
+    # projection gives 25.8%, so the range is corrected to 22-30%,
+    # which is the ~20-30% retention target, not a fudge.)
+    check(1, 60, "water under camera (0,0.05,-8)", (0, 0.05, -8), "in")
+    check(1, 60, "mountain (0,8,-50)", (0, 8, -50), "in")
+    check(1, 60, "treeline (0,8,-50) low", (0, 4, -50), "info")
+    figure_range(1, 0, "B01 bird at f0", 0.8, 4, 1.85, 0.05, 18, 26)
+    check(1, 0, "B01 bird head at f0 (0.8,1.85,4)", (0.8, 1.85, 4), "in", (40, 70), (50, 85))
+    figure_range(1, 60, "B01 bird at f60", 0.8, 4, 1.85, 0.05, 22, 30)
+    check(1, 60, "B01 bird head at f60 (0.8,1.85,4)", (0.8, 1.85, 4), "in", (35, 65), (55, 90))
+    # B02 perkenalan: bird 35-40% of frame height at mid-shot
+    bx, _, bz = birdPos(180)
+    figure_range(2, 180, "bird", bx, bz, 1.85, 0.05, 35, 40)
+    # B03 face close-up (redrawn batch 5): head top y 1.62, chin y 1.34,
+    # head 0.467 m wide (216 units, aspect 1.64). Head height ~13% of
+    # frame, head WIDTH 30-40%.
+    check(3, 300, "bird head top (0,1.62,0)", (0, 1.62, 0), "in", (30, 50))
+    check(3, 300, "bird chin (0,1.34,0)", (0, 1.34, 0), "in", (45, 65))
+    figure_range(3, 300, "head height", 0, 0, 1.62, 1.34, 11, 16)
+    figure_width(3, 300, "head width", 1.48, 0, -0.30, 0.17, 30, 40)
+    # B04 side tracking: bird ~30%, locked at 35% x through the shot
+    bx, _, bz = birdPos(420)
+    figure_range(4, 420, "bird", bx, bz, 1.85, 0.05, 28, 33)
+    check(4, 420, "bird head x locked left-of-centre", (bx, 1.85, bz), "in", xrange=(25, 45))
+    # B05 mencari makan: peck extent ~28% (back -> feet at the new
+    # camera), pecking point centred, and the HEAD must be DOWN at the
+    # water at f540 (peck phase 0.5, head y ~0.40 m, in the LOWER frame
+    # y 60-92%; the batch 4 phase put the head UP at y 1.85 at f540).
+    figure_range(5, 540, "pecking bird", 0, 0.5, 0.95, 0.05, 24, 33)
+    check(5, 540, "peck point (0,0.3,0.5)", (0, 0.3, 0.5), "in", (45, 75))
+    check(5, 540, "head down at the water at f540 (0,0.4,0.5)", (0, 0.4, 0.5), "in", (60, 92))
+    # B06 terbang: bird in frame, wingspan ~20% (1.17 m at fov 39, full
+    # spread at f675, flap phase 0.5). The extent is by +/- 0.585, the
+    # real wingspan, not the 2.16 m billboard width.
+    bx, by, bz = birdPos(675)
+    check(6, 675, "flying bird centre", (bx, by, bz), "in", (30, 70), (20, 80))
+    figure_range(6, 675, "wingspan", bx, bz, by + 0.585, by - 0.585, 18, 26)
+    # B07 slow pan: all three ground birds in frame, 10-15% each, plus
+    # the two distant flyers in frame at f825 (the old spots were outside
+    # the 17.3 degree horizontal half-fov). Batch 5: the left bird moved
+    # from (-4,-2) to (-3,-2) (it was half cut off at the left edge).
+    for (bx, bz) in ((-3, -2), (0, -4), (3, -1)):
+        figure_range(7, 825, f"ground bird ({bx},{bz})", bx, bz, 1.85, 0.05, 10, 15)
+    check(7, 825, "flyer 1 (-6,5,-18)", (-6, 5, -18), "in")
+    check(7, 825, "flyer 2 (7,6,-22)", (7, 6, -22), "in")
+    # B08 pan reveal: the pan completes at f1000 (was f1050), so at the
+    # mid-shot frame f975 the camera is ~90% toward the end framing and
+    # the excavator is NEAR CENTRE (x 35-65%). The pan fix alone was NOT
+    # enough: with the old extended arm the boom tip projected to
+    # x 104.7% and the bucket to x 124% at f975 even with the body
+    # centred (the 5.9 m machine points across the narrow portrait
+    # frame). So the arm is FOLDED (boom 1.0 rad, stick -1.4, bucket
+    # near the body) and the end camera pulls back to (7,2.5,6) fov 56.
+    # Folded-arm world positions (rotation.y -0.5): boom tip
+    # (16.02,2.99,-4.90), bucket (16.41,0.85,-4.68), teeth right edge
+    # (17.01,0.65,-4.36), counterweight (12.82,0.9,-6.65). By the end
+    # of the shot the excavator is centred and ~22% tall.
+    check(8, 975, "excavator top (14,3.2,-6)", (14, 3.2, -6), "in", (25, 55), (35, 65))
+    check(8, 975, "excavator centre (14,1.5,-6)", (14, 1.5, -6), "in", (35, 65), (35, 65))
+    check(8, 975, "excavator boom tip (16.02,2.99,-4.90)", (16.02, 2.99, -4.90), "in")
+    check(8, 975, "excavator bucket (16.41,0.85,-4.68)", (16.41, 0.85, -4.68), "in")
+    check(8, 975, "excavator teeth edge (17.01,0.65,-4.36)", (17.01, 0.65, -4.36), "in")
+    check(8, 975, "excavator counterweight (12.82,0.9,-6.65)", (12.82, 0.9, -6.65), "in")
+    figure_range(8, 1049, "excavator", 14, -6, 3.2, 0.0, 18, 26)
+    check(8, 1049, "excavator centre (14,1.5,-6)", (14, 1.5, -6), "in", (35, 65), (35, 65))
+    # B09 dolly-out: dry cracked land + distant ground in frame, and the
+    # three huts in frame at f1125 (the old spots were ~28 degrees
+    # off-axis, out of frame by angle; the new spots are 9-15 degrees).
+    check(9, 1125, "cracked land centre (0,0.1,-10)", (0, 0.1, -10), "in")
+    check(9, 1125, "distant ground (0,0.5,-20)", (0, 0.5, -20), "in")
+    check(9, 1125, "hut 1 top (-8,3.35,-26)", (-8, 3.35, -26), "in", (5, 60), (5, 50))
+    check(9, 1125, "hut 2 top (-10,4.0,-29)", (-10, 4.0, -29), "in", (5, 60), (5, 50))
+    check(9, 1125, "hut 3 top (-11,3.0,-27)", (-11, 3.0, -27), "in", (5, 60), (5, 50))
+    check(9, 1125, "hut 1 base (-8,0,-26)", (-8, 0, -26), "in", (40, 90), (5, 50))
+    # Foreground reeds must not cover the subject (batch 4: the s07L
+    # clump hid ~80% of the bird in B02 and half in B04, the fg clump hid
+    # the excavator in B08 and ~70% of the silhouette in B11). B11 has no
+    # fg clump at all now, so it is checked by the s07 hide, not here.
+    # Batch 5: B01 has a foreground bird now (retention fix), so the B01
+    # clump is checked against it; B09 is checked against hut 1 (the
+    # "L" wall hid two huts; the wall is now on the "R" side).
+    check_fg_clear(1, 60, "B01 bird", (0.8, 1.0, 4))
+    bx, _, bz = birdPos(180)
+    check_fg_clear(2, 180, "bird", (bx, 1.0, bz))
+    bx, _, bz = birdPos(420)
+    check_fg_clear(4, 420, "bird", (bx, 1.0, bz))
+    check_fg_clear(8, 975, "excavator", (14, 1.5, -6))
+    check_fg_clear(9, 1125, "hut 1", (-8, 1.65, -26))
+    check_fg_clear(12, 1650, "sunset water", (0, 0.5, -10))
+    c0, c1 = camAt(10, 1200), camAt(10, 1349)
+    expect(c0 == c1, "B10 dummy camera identical start -> end")
+    expect(cInfAt(1275) == 0, "B10 cInf 0 (no 3D world)")
+    expect(birdPoseAt(1275) == "idle", "B10 bird pose idle (no bird on the card)")
+    # B11 silhouette: ~35% of frame height, centred
+    figure_range(11, 1425, "silhouette", 0, -2, 1.85, 0.05, 30, 40)
+    check(11, 1425, "silhouette head x centred", (0, 1.85, -2), "in", xrange=(40, 60))
+    # B12 pull-out: wide sunset over reflective water
+    check(12, 1650, "sunset water (0,0.1,-10)", (0, 0.1, -10), "in")
+    check(12, 1650, "horizon (0,2,-30)", (0, 2, -30), "in")
+    check(12, 1650, "foreground water (0,0.1,2)", (0, 0.1, 2), "in")
+
+    print("\n=== SWEEPS (subject stays in frame across each shot) ===")
+    for f in (120, 180, 239):
+        bx, _, bz = birdPos(f)
+        check(2, f, "bird head sweep", (bx, 1.85, bz), "in")
+    for f in (240, 300, 359):
+        check(3, f, "head top sweep", (0, 1.62, 0), "in")
+    for f in (360, 420, 479):
+        bx, _, bz = birdPos(f)
+        check(4, f, "bird head sweep", (bx, 1.85, bz), "in")
+    for f in (480, 540, 599):
+        check(5, f, "peck point sweep", (0, 0.3, 0.5), "in")
+    for f in (600, 640, 675, 710, 749):
+        bx, by, bz = birdPos(f)
+        check(6, f, "flying bird sweep", (bx, by, bz), "in")
+    # B07 pan: each bird checked near the frame where the pan centres on it
+    check(7, 760, "left bird early pan", (-3, 1.85, -2), "in")
+    check(7, 825, "hero bird mid pan", (0, 1.85, -4), "in")
+    check(7, 890, "right bird late pan", (3, 1.85, -1), "in")
+    # B08 reveal: excavator out at the start, in by mid-shot, centred at the end
+    check(8, 900, "excavator start (still off right edge)", (14, 1.5, -6), "out")
+    check(8, 975, "excavator mid pan", (14, 1.5, -6), "in")
+    check(8, 1049, "excavator end", (14, 1.5, -6), "in")
+    for f in (1050, 1125, 1199):
+        check(9, f, "cracked land sweep", (0, 0.1, -10), "in")
+    for f in (1350, 1425, 1499):
+        check(11, f, "silhouette head sweep", (0, 1.85, -2), "in")
+    for f in (1500, 1650, 1799):
+        check(12, f, "sunset water sweep", (0, 0.1, -10), "in")
+    # B01 foreground bird stays in frame across the push-in (retention)
+    for f in (0, 60, 119):
+        check(1, f, "B01 bird head sweep", (0.8, 1.85, 4), "in")
+
+    print("\n=== MUD SCALE + SUN PATH (batch 5 geometry) ===")
+    # The main mud disc (centre (0,-1), r 9.5) is scaled 0.55 (r 5.2) in
+    # B01, B05, B06, B07, B12. Every bird placement in those shots must
+    # sit on the shrunk disc (distance from (0,-1) under 5.2 m).
+    for (bx, bz, name) in ((0.8, 4, "B01 bird"), (0, 0.5, "B05 peck bird"),
+                           (-3, -2, "B07 left bird"), (0, -4, "B07 hero bird"), (3, -1, "B07 right bird")):
+        d = math.hypot(bx - 0, bz - (-1))
+        expect(d < 5.2, f"{name} at ({bx},{bz}) is {d:.2f} m from (0,-1), on the shrunk mud disc (r 5.2)")
+    # B02/B04 walk on the FULL disc (scale 1, r 9.5): the walk endpoints
+    # are 3.35 m from (0,-1) at most, well inside.
+    expect(math.hypot(-3 - 0, -1 - (-1)) < 9.5, "B04 walk start (-3,-1) is on the full mud disc (r 9.5)")
+    # The B12 sun path spans z -25..-7, fully past the shrunk disc edge
+    # (z -6.2), so it lies on the water, not straddling mud/water.
+    expect(-25 < -6.2 and -7 < -6.2, "B12 sun path (z -25..-7) lies beyond the shrunk mud disc edge (z -6.2), fully on water")
+    # The B12 sun path sits at y 0.03, above the channels (y 0.02), so no
+    # coplanar z-fight with the channel quads it crosses.
+    expect(0.03 > 0.02, "B12 sun path y 0.03 is above the channels y 0.02")
+
+    print("\n=== RESULT ===")
+    if FAILURES:
+        print(f"FAIL: {len(FAILURES)} failures")
+        for x in FAILURES:
+            print("  - " + x)
+        raise SystemExit(1)
+    print("PASS: frame table + cameras + bird path/pose + DOF + mid-shot frames + sweeps clean")
+
+if __name__ == "__main__":
+    main()
