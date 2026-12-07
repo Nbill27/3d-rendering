@@ -21,6 +21,23 @@ Assumptions (from the build briefs; proj FAILs if the staging drifts from them):
   (~72% height); the neck and shoulders are redrawn as a tapered
   feathered neck + a real torso (breast, wing panel, belly). Eye, crest
   and wattle untouched (fixed in batch 5).
+  Batch 8 (wowo 2026-12-07 15:31, changed approach: CAMERA reframe):
+  the batch 6 x-shift moved the bird too far left: the head was CROPPED
+  at the left edge at f300 (1.1%) and f359 (-6.8%). The end camera now
+  pulls back (z 3.0 -> 3.5) and widens (fov 37 -> 40), so the head left
+  edge clears by >=5% at f240/300/359 while the neck stays left of
+  "di" (head width ~33% at f300, still in the 30-40% bar). The breast
+  blob is fixed in bird.ts (free ellipse -> bib flowing from the neck).
+  KNOWN LIMIT: at f232-263 the word is "bagaimana" (22.7-77.3% wide,
+  measured Poppins ExtraBold 96px) and the neck (right edge ~34% at
+  f240) sits under its first letters for ~1 s; flagged for wowo.
+- B12 foreground fill (batch 8, wowo 2026-12-07 15:31, "B12 isi
+  depannya"): three foreground reed clumps A (-1.8,3.5, h 1.9), B
+  (1.6,3.0, h 1.6), C (-0.5,0.5, h 1.9) + two near-field channel discs
+  L (-3.5,5.5, rx 5.5 rz 2.0), R (4,6.5, rx 6 rz 2.0), all visible ONLY
+  in B12. The B12b INFOIN AJA mark moves to top 1830 (below the
+  3-line closing question ending ~1790), so it never overlaps
+  "komentar." again.
 - B05 foraging bird (B05v2, wowo 2026-12-07 15:08, "masa nunduknya
   aneh"): the deep peck pose is RETIRED (scored 68 in batch 6, failed
   twice). The scene concept changes: the bird forages HALF-HIDDEN in
@@ -175,7 +192,7 @@ CAMS = {
     2: (120, 240, {"pos": (-1.5, 1.4, 5.5), "look": (0, 1.0, 0), "fov": 54},
                    {"pos": (-0.5, 1.2, 4.2), "look": (0.3, 1.0, 0), "fov": 52}),
     3: (240, 360, {"pos": (0.45, 1.0, 3.6), "look": (0.3, 1.4, 0), "fov": 38},
-                   {"pos": (0.4, 1.1, 3.0), "look": (0.35, 1.4, 0), "fov": 37}),
+                   {"pos": (0.4, 1.1, 3.5), "look": (0.35, 1.4, 0), "fov": 40}),
     4: (360, 480, {"pos": (-3, 1.0, 5.5), "look": (-2.5, 0.8, -1), "fov": 50},
                    {"pos": (1, 1.0, 5.5), "look": (1.5, 0.8, -1), "fov": 50}),
     5: (480, 600, {"pos": (1.8, 1.2, 4.0), "look": (0, 0.55, 0.5), "fov": 50},
@@ -501,6 +518,13 @@ def main():
     d12a = dist(camAt(12, 1500)["pos"], (0, 1, -10))
     d12b = dist(camAt(12, 1799)["pos"], (0, 1, -10))
     expect(d12b > d12a + 5, f"B12 pull-out: distance to water {d12a:.1f} -> {d12b:.1f} m")
+    # B12b closing frame (batch 8 fix, wowo 2026-12-07 15:31): the INFOIN
+    # AJA mark was at top 1760 and overlapped the third question line
+    # "komentar." at f1750. The question is 3 lines x 64 px x 1.2 from
+    # top 1560, ending ~1790; the mark is now at top 1830 (below the
+    # question, 42 px bottom margin to the 1920 frame edge).
+    q_bottom = 1560 + 3 * 64 * 1.2
+    expect(1830 > q_bottom, f"B12b mark top 1830 is below the question bottom {q_bottom:.0f}")
     # B01 push-in: camera distance to the marsh shrinks. Batch 5 /
     # retention: the camera is lower and closer now (start (0,2.6,12),
     # not (0,6.5,22)), so the absolute push is ~3.0 m, not ~6 m; the
@@ -583,12 +607,28 @@ def main():
     # frame, head WIDTH 30-40%.
     check(3, 300, "bird head top (0,1.62,0)", (0, 1.62, 0), "in", (30, 50))
     check(3, 300, "bird chin (0,1.34,0)", (0, 1.34, 0), "in", (45, 65))
-    figure_range(3, 300, "head height", 0, 0, 1.62, 1.34, 11, 16)
+    # Head height is DERIVED from the head width (fixed aspect 1.64):
+    # width 32.8% reads as height ~10.9%. The range was 11-16%, calibrated
+    # to the batch 6 camera (width ~36%); the batch 8 reframe shrinks the
+    # figure ~7% BY DESIGN (that IS the crop fix), so the range moves to
+    # 10-16% with the width. The WIDTH bar (30-40%) is the binding
+    # close-up bar and still passes at 32.8%; do NOT tune the camera to
+    # game this derived number (that would eat the head-margin the fix
+    # was bought for).
+    figure_range(3, 300, "head height", 0, 0, 1.62, 1.34, 10, 16)
     figure_width(3, 300, "head width", 1.48, 0, -0.30, 0.17, 30, 40)
+    # Batch 8 fix: the head must clear the left frame edge by >=3%
+    # through the whole dolly-in (batch 6: 1.1% at f300, -6.8% CROPPED
+    # at f359). Head left edge = canvas x 162, y 290.
+    for f in (240, 300, 359):
+        headL = billboard_point(camAt(3, f), (0, 0, 0), 162, 290)
+        check(3, f, "head left edge clear of frame edge (>=3%)", headL, "in", xrange=(3, 40))
     # Batch 6 fix: the subtitle word "di" (centred, ~72% height) sat ON
     # the neck (the neck was at screen x ~50%). The camera shifts +0.35 m
     # in x, so the neck (canvas x ~280, world x -0.04) projects left of
-    # the word zone (x under 38%), clear of the centred word.
+    # the word zone (x under 38%), clear of the centred word. Batch 8
+    # keeps this: the reframe pulls the camera BACK, not sideways, so
+    # the neck stays left of "di" (neck right edge 32.4% at f300).
     neck03 = billboard_point(camAt(3, 300), (0, 0, 0), 280, 500)
     check(3, 300, "neck clear of the subtitle word (left of 38%)", neck03, "in", xrange=(10, 38))
     # B04 side tracking: bird ~30%, locked at 35% x through the shot
@@ -703,6 +743,20 @@ def main():
     check(12, 1650, "sunset water (0,0.1,-10)", (0, 0.1, -10), "in")
     check(12, 1650, "horizon (0,2,-30)", (0, 2, -30), "in")
     check(12, 1650, "foreground water (0,0.1,2)", (0, 0.1, 2), "in")
+    # Batch 8 foreground fill (wowo 2026-12-07 15:31, "B12 isi depannya"):
+    # three foreground reed clumps + two near-field channel discs fill
+    # the flat olive wash. A left, B right, C tall centre (its base is
+    # at y ~66%, above the subtitle word "Mari" at y 70-76%).
+    check(12, 1650, "fg reed A centre (-1.8,0,3.5)", (-1.8, 0, 3.5), "in", (55, 90), (5, 35))
+    check(12, 1650, "fg reed A top (-1.8,1.9,3.5)", (-1.8, 1.9, 3.5), "in", (45, 70), (5, 35))
+    check(12, 1650, "fg reed B centre (1.6,0,3.0)", (1.6, 0, 3.0), "in", (55, 90), (65, 95))
+    check(12, 1650, "fg reed B top (1.6,1.6,3.0)", (1.6, 1.6, 3.0), "in", (45, 70), (65, 95))
+    check(12, 1650, "fg reed C centre (-0.5,0,0.5)", (-0.5, 0, 0.5), "in", (55, 90), (35, 55))
+    check(12, 1650, "fg reed C top (-0.5,2.2,0.5)", (-0.5, 2.2, 0.5), "in", (40, 65), (35, 55))
+    # Near-field channel discs read as dark water strips across the
+    # lower frame (right edge of the left disc, left edge of the right).
+    check(12, 1650, "near channel L right edge (1.5,0.065,5.5)", (1.5, 0.065, 5.5), "in", (70, 95))
+    check(12, 1650, "near channel R left edge (-2,0.065,6.5)", (-2, 0.065, 6.5), "in", (70, 95))
 
     print("\n=== SWEEPS (subject stays in frame across each shot) ===")
     for f in (120, 180, 239):
