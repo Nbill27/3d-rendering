@@ -28,6 +28,7 @@
 # NOTE: the manual Run workflow button does NOT appear for a workflow that is
 # absent from the default branch (Majapahit lesson). A re-run needs a
 # comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# Re-run 3 (2026-12-07 18:06): B01 DOF focus onto the bird + B06 far wing same direction; re-render all 4 clips with both fixes.
 # Re-run pasca-fix 2026-12-07: edit komentar saja, kode fix  reeds world-locked + B06 flap.
 # 12-SHOT BOARD (wowo 2026-12-07 12:29, "ini bersih 60 detik"; replaces the
 # 19-shot structure entirely). 12 shots, 1800 frames, 60.00 s, 30 fps, 1080x1920.
