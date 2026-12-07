@@ -1,0 +1,117 @@
+# Render TrulekJawaShort motion clips: camera proof, "not a slideshow"
+# (wowo 2026-12-07 15:53, tapped option "Ya, lanjut motion clips").
+# All 12 stills pass on scores (board 12/12) and wowo approved B05v2
+# (15:28) + the batch 8 stills. These clips prove the cameras MOVE
+# within shots before any full render. No code changes to the
+# composition: this workflow only renders, nothing else.
+# 4 clips, video only, muted (audio is already verified separately and
+# must not block the render). One job per clip, 1080x1920, 30fps.
+# FRAME RANGES: the ranges below are Remotion's INCLUSIVE --frames
+# values. The shot boundaries are end-exclusive (B01 is frames 0-119,
+# B12 ends at frame 1799), so each range ends one frame before the
+# next shot starts. This is not a guess: the installed Remotion 4.0.548
+# renderer (get-frame-to-render.js) validates both ends against
+# 0..durationInFrames-1 and throws for frame 1800, and the composition
+# duration is 1800 frames (src/Root.tsx), so --frames=1500-1800 would
+# fail. Each clip is exactly its shot length: B01 120 frames = 4.00 s,
+# B04 120 frames = 4.00 s, B06 150 frames = 5.00 s, B12 300 frames = 10.00 s.
+# Render command (Remotion 4.0.548, flags confirmed in the installed
+# CLI help): npx remotion render src/index.ts TrulekJawaShort <out>.mp4
+# --frames=<start>-<end> --muted --timeout=600000
+# --muted is the documented flag for a video without an audio track.
+# Trigger: pushing this file to branch remotion-trulekjawa. Each job
+# renders ONE clip and uploads it as an artifact (trulek-clip-NN).
+# Repo is public, so Actions minutes are free. 4 jobs < 20
+# concurrent-job limit. No audio decode step: muted clips need no audio.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# 12-SHOT BOARD (wowo 2026-12-07 12:29, "ini bersih 60 detik"; replaces the
+# 19-shot structure entirely). 12 shots, 1800 frames, 60.00 s, 30 fps, 1080x1920.
+# Every shot has a MOVING camera (wowo: "not a slideshow"). Audio, script, VO
+# and subtitle timings are UNCHANGED; the label "JAWA - 1939" shows only in B01
+# (first 4 s). No S19 end card: the 1939 facts live in B10's photo card, and
+# the comment question + INFOIN AJA mark fade in at f1740 over B12.
+# B01 f0-119 establishing habitat, slow push-in (full shot).
+# B04 f360-479 walking in the wetland, side tracking (full shot).
+# B06 f600-749 flying across the marsh, tracking follow (full shot).
+# B12 f1500-1799 closing message, slow pull-out (full shot).
+# JUDGE each clip on camera motion only: the camera must visibly move
+# through the whole clip (push-in / tracking / follow / pull-out), the
+# bird and background must keep moving from the first second, and the
+# clip must not read as a still image. Scores are stills scores; the
+# clips get a pass/fail on motion, reported to wowo with the clips.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the clips already show the real subtitle words.
+name: Render TrulekJawa Motion Clips (4 clips)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-motion-clips.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clip:
+    name: clip ${{ matrix.clip }} (frames ${{ matrix.frames }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # motion clips: camera proof before any full render
+          - clip: "b01"
+            frames: "0-119"
+            batch: "motion-clips"
+          - clip: "b04"
+            frames: "360-479"
+            batch: "motion-clips"
+          - clip: "b06"
+            frames: "600-749"
+            batch: "motion-clips"
+          - clip: "b12"
+            frames: "1500-1799"
+            batch: "motion-clips"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render clip
+        working-directory: trulekjawa
+        run: |
+          mkdir -p clips/${{ matrix.batch }}
+          npx remotion render src/index.ts TrulekJawaShort clips/${{ matrix.batch }}/clip-${{ matrix.clip }}.mp4 --frames=${{ matrix.frames }} --muted --timeout=600000
+          ls -l clips/${{ matrix.batch }}/
+      - name: Upload clip
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-clip-${{ matrix.clip }}
+          path: trulekjawa/clips/${{ matrix.batch }}/clip-${{ matrix.clip }}.mp4
+          retention-days: 30
