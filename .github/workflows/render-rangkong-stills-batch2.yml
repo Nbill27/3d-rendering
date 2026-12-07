@@ -94,3 +94,4 @@ jobs:
 # PERCHFIX 2026-12-07 - re-render after perched-shot fix (tail behind branch, gripping feet, warm mossy branch, S02 true close-up, S08 feet on dead branch, S09 reframe).
 # BIRDV3 2026-12-07 - re-render batch 2 after character-sheet rebuild (bird.ts only: flame casque, golden cheek, no pouch, grey legs).
 # S08FIX 2026-12-07 - re-render after bird depth fix (world.ts only: character sprites depthWrite + alphaTest 0.1 so the InkPass guard suppresses trunk silhouette lines over the bird; wowo: "coba kamu lihat shot 8 masih ada bug visual").
+# S08BRANCH 2026-12-07 - re-render after floating-branch fix (world.ts only: S08 dead branch split into 2 segments with a bend + twig stubs so it exits the right frame edge, main perch branch extended along the same line so its cut end is off-frame in all perched shots; wowo: "skrng batang tempat burung diam malah terbang batangnya").
