@@ -46,6 +46,7 @@ import { Video46GithubRepos } from "./videos/v46-github-repos/Video46GithubRepos
 import { Video47LaravelRust } from "./videos/v47-laravel-rust/Video47LaravelRust";
 import { Video48Forma } from "./videos/v48-forma/Video48Forma";
 import { Video49Vbulletin } from "./videos/v49-vbulletin/Video49Vbulletin";
+import { Video50TeamCity } from "./videos/v50-teamcity/Video50TeamCity";
 import { VideoLyricStudio } from "./videos/v-lyric-studio/VideoLyricStudio";
 import { Video29 } from "./videos/v29/Video29";
 import { Video32 } from "./videos/v32/Video32";
@@ -417,6 +418,14 @@ export const MyComposition = () => {
         id="DiBalikLayarVbulletin"
         component={Video49Vbulletin}
         durationInFrames={2077}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="DiBalikLayarTeamCity"
+        component={Video50TeamCity}
+        durationInFrames={1923}
         fps={30}
         width={1080}
         height={1920}
