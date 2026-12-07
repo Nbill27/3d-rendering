@@ -477,9 +477,9 @@ export const drawBirdForage = (p: Pen, k: number) => {
  *  look different instead of mirror images. The wings are drawn pointing
  *  up from the shoulder and rotated about the shoulder with Pen.rot
  *  through the flap arc, so the flap is a real rotation, not a pose
- *  swap. At full spread the wingtips reach y ~30 and y ~570, about 90
- *  percent of the 600 height, and the body plus tail spans about 70
- *  percent of the 1000 width. The body bob + pitch live in cast.ts
+ *  swap. At full spread (flap 0) both wingtips point up, y ~30 and
+ *  y ~78, and the body plus tail spans about 70 percent of the 1000
+ *  width. The body bob + pitch live in cast.ts
  *  (flapModel bob/pitch on the Place), not in this drawing. */
 export const drawBirdFly = (p: Pen, flap: number) => {
   const m = flapModel(flap);
@@ -487,7 +487,8 @@ export const drawBirdFly = (p: Pen, flap: number) => {
   const shoulder: P2 = [480, 295];
   // broad fan wing, drawn pointing up from the shoulder: wide base, long
   // primary fingers at the tip. Rotating it about the shoulder swings the
-  // tip from up (flap 0.5) down past horizontal (flap 0 and 1).
+  // tip from up (flap 0 and 1, wingAngle 0) down past horizontal (flap
+  // 0.5, wingAngle PI).
   const wingPts: P2[] = [
     [452, 302], [428, 200], [404, 108], [424, 48], [462, 30], [496, 96],
     [534, 44], [560, 108], [548, 206], [522, 300],
@@ -511,16 +512,22 @@ export const drawBirdFly = (p: Pen, flap: number) => {
     }
     p.rot = null;
   };
-  // far wing first, behind the body, slightly smaller and lagging the
-  // flap. Batch 5 fix 2026-12-07: the far wing is drawn at wingAngle + PI
-  // (OPPOSITE direction), not wingAngle - 0.15. The old far wing was
-  // nearly coincident with the near wing (0.15 rad apart, 0.85 scale), so
-  // it hid behind it and the batch 4 still showed only ONE wing (a tall
-  // triangle). Now at full spread (wingAngle 0) one wing points up and
-  // the other points down, so the flight reads as a full spread.
+  // far wing first, behind the body, slightly smaller and trailing the
+  // near wing by 0.35 rad in the SAME direction. Batch 10 fix 2026-12-07
+  // (wowo 17:53, "masih kayaa berenang"): the batch 5 far wing was drawn
+  // at wingAngle + PI (OPPOSITE direction), so at every flap phase one
+  // wing pointed up while the other pointed down, a rotating cross, the
+  // exact freestyle-swimming stroke wowo kept seeing. A real bird flaps
+  // BOTH wings together. The old 0.15 rad offset hid behind the near wing
+  // (batch 4 showed only ONE wing), so the offset is 0.35 rad instead:
+  // the far tip stays 69-94 canvas units clear of the near tip at every
+  // one of the 8 quantized flap steps (measured), so it always peeks out
+  // as a second, darker wing. A phase lag was rejected: it converges to
+  // ~4 deg at the flap extremes, hiding the far wing again exactly at
+  // the f675 hero pose. No lag, no camera change, no body-bob change.
   // Batch 9: both wings fold with m.fold on the upstroke (primaries
   // tuck), so the upstroke reads as a recovery, not a second downstroke.
-  drawWing(0.85 * m.fold, wingAngle + Math.PI - 0.15, BIRD_WING_DARK);
+  drawWing(0.85 * m.fold, wingAngle + 0.35, BIRD_WING_DARK);
   // tail fanned: white, pointing left, broad black band, white tip beyond
   p.poly([[372, 282], [238, 258], [208, 288], [224, 318], [250, 326], [372, 322]], BIRD_TAIL_WHITE, 8);
   p.poly([[306, 268], [262, 262], [248, 296], [258, 318], [296, 314]], BIRD_TAIL, 0);
