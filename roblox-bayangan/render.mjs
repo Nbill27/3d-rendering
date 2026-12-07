@@ -91,7 +91,7 @@ if (cmd === 'preview') {
     catch (e) { if (tries >= 4) { console.error(`FAIL: the renderer could not open its local page (${e.message}). Allow Node.js through the firewall/antivirus (it only talks to this computer: 127.0.0.1), then run the same command again.`); throw e }
       console.log(`page load failed (${e.message.split('\n')[0]}), retrying ${tries}/3...`); await new Promise((r) => setTimeout(r, 1500 * tries)) }
   }
-  await page.waitForFunction(() => window.READY || window.FAILED, { timeout: 120000 })
+  await page.waitForFunction(() => window.READY || window.FAILED, { timeout: 300000 }) // READY waits on a full draw(0) frame on SwiftShader CPU: ~150-200s on the 1.5-CPU VM, so 120s timed out; 300s is the safe margin on GitHub runners too
   const failed = await page.evaluate(() => window.FAILED)
   if (failed) { console.error(failed); await browser.close(); server.close(); process.exit(1) }
 
