@@ -88,3 +88,4 @@ jobs:
           path: rangkong/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
           retention-days: 30
 # RETRIGGER 2026-12-07 - re-run after adding missing world.ts (not in first push).
+# BIRDFIX 2026-12-07 - re-render batch 2 after bird rebuild (bird.ts + world.ts S11 bow).
