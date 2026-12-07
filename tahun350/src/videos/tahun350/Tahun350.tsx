@@ -156,16 +156,16 @@ const ClosingOverlay: React.FC = () => {
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <div style={{
-        position: "absolute", top: 1560, left: 0, right: 0, textAlign: "center",
+        position: "absolute", top: 1500, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-        fontSize: 64, lineHeight: 1.2, padding: "0 60px", opacity: qOpacity,
+        fontSize: 56, lineHeight: 1.2, padding: "0 60px", opacity: qOpacity,
         WebkitTextStroke: "3px #0B0B0B", paintOrder: "stroke fill",
         textShadow: "4px 4px 0 #0B0B0B",
       }}>
         Menurutmu, fakta sejarah Indonesia apa lagi yang perlu kita ketahui? Tulis di komentar.
       </div>
       <div style={{
-        position: "absolute", top: 1830, left: 0, right: 0, textAlign: "center",
+        position: "absolute", top: 1870, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
         fontSize: 40, letterSpacing: 6, opacity: qOpacity,
       }}>

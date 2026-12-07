@@ -166,10 +166,10 @@ const book = (p: Pen, cx: number, cy: number) => {
 
 /** a keris (wavy dagger) in the hand. */
 const keris = (p: Pen, x: number, y: number, angle: number) => {
-  const tip: P2 = [x + 90 * Math.cos(angle), y + 90 * Math.sin(angle)];
+  const tip: P2 = [x + 110 * Math.cos(angle), y + 110 * Math.sin(angle)];
   const base: P2 = [x, y];
-  p.line([base, [(base[0] + tip[0]) / 2 + 12, (base[1] + tip[1]) / 2 - 8], tip], "#C9C2B2", 12);
-  p.dot(x, y, 12, GOLD_DARK);
+  p.line([base, [(base[0] + tip[0]) / 2 + 14, (base[1] + tip[1]) / 2 - 10], tip], "#C9C2B2", 14);
+  p.dot(x, y, 14, GOLD_DARK);
 };
 
 /** a quill in the hand, angled down to the right. */
@@ -187,10 +187,12 @@ const sack = (p: Pen, x: number, y: number) => {
   p.dot(x - 6, y + 92, 6, "#6E4A1E");
 };
 
-/** a big "?" beside the head (shot 3 question beat), drawn from shapes. */
+/** a big "?" beside the head (shot 3 question beat), drawn from shapes.
+ *  Batch 1 fix: the glyph was ~15% of its canvas and read as a tiny dot at
+ *  the frame edge; it now fills ~30% of the canvas so it reads at 1 m. */
 const questionMark = (p: Pen, cx: number, cy: number, s: number) => {
-  p.arc(cx, cy - 30 * s, 46 * s, 30 * s, -110, 250, 16 * s);
-  p.dot(cx + 8 * s, cy + 46 * s, 14 * s, INK);
+  p.arc(cx, cy - 60 * s, 88 * s, 30 * s, -110, 250, 30 * s);
+  p.dot(cx + 16 * s, cy + 92 * s, 26 * s, INK);
 };
 
 /** one person: role + pose + walk phase. Design space 600 x 1000, feet y 975.

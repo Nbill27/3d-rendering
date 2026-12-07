@@ -15,7 +15,7 @@
 // map wall z -4, timeline wall z -4, fort (0, 0, -6), hill (0, 0, -4).
 import * as THREE from "three";
 import { V, lam, addVeg, Batch } from "./build";
-import { ctex, cloudHD, rng, cobble, planks, planksHD, stoneHD, water, waterMarks, brick, facade, grassHD } from "./paint";
+import { ctex, cloudHD, rng, cobble, planks, planksHD, stoneHD, water, brick, facade, grassHD, rep } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { beatPulse } from "./beats";
 import { TONE, CHAR, untone } from "./shade";
@@ -41,16 +41,20 @@ const plane = (w: number, h: number, mat: THREE.Material) => {
 // ---------------- canvas textures (all drawn from code, no images) ----------------
 // The textbook page: cream paper, ruled lines, the giant "350" in dark red.
 // This is the hook: the number fills the frame from f0.
+// Batch 1 fix: the "350" was 300 px in a mid red and read pale and small
+// under the bloom; it is now 340 px in a near-black red with a dark outline.
 const bookPageTex = () => ctex("bookPage350", 1024, 768, (g) => {
   g.fillStyle = "#F5F0DC"; g.fillRect(0, 0, 1024, 768);
   g.strokeStyle = "#C9C2A8"; g.lineWidth = 3;
   for (let y = 120; y < 768; y += 56) { g.beginPath(); g.moveTo(70, y); g.lineTo(954, y); g.stroke(); }
-  g.fillStyle = "#8A2A20";
-  g.font = "800 300px Poppins, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = "#6E1A10";
+  g.font = "800 340px Poppins, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.strokeStyle = "#3A0E08"; g.lineWidth = 10;
+  g.strokeText("350", 512, 330);
   g.fillText("350", 512, 330);
   g.fillStyle = "#3A2E26";
-  g.font = "800 56px Poppins, sans-serif";
-  g.fillText("TAHUN DIJAJAH", 512, 580);
+  g.font = "800 64px Poppins, sans-serif";
+  g.fillText("TAHUN DIJAJAH", 512, 590);
   g.font = "400 34px Poppins, sans-serif"; g.fillStyle = "#6E6250";
   g.fillText("Indonesia dijajah Belanda selama", 512, 90);
 });
@@ -67,42 +71,75 @@ const bookCoverTex = () => ctex("bookCover350", 1024, 768, (g) => {
   g.fillStyle = "#C9A227"; g.font = "400 40px Poppins, sans-serif";
   g.fillText("BUKU PELAJARAN", 512, 560);
 });
-// The rubber stamp text, red ink, slightly rotated, transparent background.
+// The rubber stamp text, bright red-orange ink, slightly rotated, transparent background.
+// Batch 1 fix: the old #A03028 ink on the dark red cover (#6E1F18) was red on
+// red and invisible in the still; the ink is now a bright orange-red that
+// contrasts with the cover, larger, with a dark outline.
 const stampTextTex = () => ctex("stampBUKAN", 1024, 384, (g) => {
   g.clearRect(0, 0, 1024, 384);
-  g.fillStyle = "#A03028";
-  g.font = "800 120px Poppins, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = "#FF5A30";
+  g.font = "800 140px Poppins, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
   g.save(); g.translate(512, 192); g.rotate(-0.06);
-  g.fillText("BUKAN", 0, -70); g.fillText("350 TAHUN", 0, 70); g.restore();
-  g.strokeStyle = "#A03028"; g.lineWidth = 8; g.strokeRect(30, 30, 964, 324);
+  g.strokeStyle = "#5A1408"; g.lineWidth = 10;
+  g.strokeText("BUKAN", 0, -78); g.strokeText("350 TAHUN", 0, 78);
+  g.fillText("BUKAN", 0, -78); g.fillText("350 TAHUN", 0, 78); g.restore();
+  g.strokeStyle = "#FF5A30"; g.lineWidth = 8; g.strokeRect(30, 30, 964, 324);
 });
 // The Nusantara map: parchment, islands as painted blobs, compass rose,
-// year labels. The islands are stylised shapes, not a surveyed map.
+// year labels. Batch 1 fix: the islands were smooth ellipses that read as
+// abstract green blobs, all one colour, with year labels sitting on top of
+// them (so the S17/S18 glow bleached the labels). They are now wobbly
+// coastal polygons, one distinct colour per island, and the year labels sit
+// in the sea gaps beside their islands, not on them. Same island centres
+// and extents as before, so the flag/shade/glow/crown spots still align.
 // Portrait layout (1280x1600, aspect 0.8) to match the 5.2 x 6.5 m wall
 // plane: a landscape map would never fit a portrait frame (proj check).
-const mapTex = () => ctex("mapNusantara", 1280, 1600, (g) => {
+const mapTex = () => ctex("mapNusantara", 1280, 1600, (g, r) => {
   g.fillStyle = "#E8D9B0"; g.fillRect(0, 0, 1280, 1600);
   g.strokeStyle = "#8A7A5A"; g.lineWidth = 6; g.strokeRect(20, 20, 1240, 1560);
+  // A wobbly coastal polygon around (cx, cy) with radii (rx, ry) and
+  // rotation: 14 points, each jittered radially so the coast reads as a
+  // real island, not a smooth ellipse. Points are generated once and used
+  // for both the fill and the outline so they match.
   const island = (cx: number, cy: number, rx: number, ry: number, rot: number, col: string) => {
+    const pts: [number, number][] = [];
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const k = 1 + (r() - 0.5) * 0.5;
+      pts.push([Math.cos(a) * rx * k, Math.sin(a) * ry * k]);
+    }
+    const trace = () => {
+      g.beginPath();
+      pts.forEach(([x, y], i) => { if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); });
+      g.closePath();
+    };
     g.save(); g.translate(cx, cy); g.rotate(rot); g.fillStyle = col;
-    g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    trace(); g.fill();
+    g.strokeStyle = "rgba(58,46,38,0.55)"; g.lineWidth = 4;
+    trace(); g.stroke(); g.restore();
   };
   // Sumatra (long, diagonal, upper left), Kalimantan (round, upper right),
   // Java (long, thin, middle), Sulawesi (star-like, lower middle),
-  // Papua (big, bottom right).
+  // Papua (big, bottom right). One distinct colour per island so the S10
+  // kingdoms split reads as many regions, not one green mass.
   island(280, 420, 260, 80, -0.5, "#7A9A5A");
-  island(935, 520, 190, 170, 0, "#6E8A4E");
-  island(443, 810, 360, 55, -0.05, "#7A9A5A");
-  island(984, 960, 100, 140, 0.3, "#7A9A5A");
-  island(1033, 1255, 170, 120, 0, "#6E8A4E");
+  island(935, 520, 190, 170, 0, "#4E8A7A");
+  island(443, 810, 360, 55, -0.05, "#A08A4E");
+  // Sulawesi: two crossed ellipses for its K shape.
+  island(984, 960, 100, 140, 0.3, "#8A6A7A");
+  island(984, 960, 140, 60, -0.9, "#8A6A7A");
+  island(1033, 1255, 170, 120, 0, "#8A6E4E");
   g.fillStyle = "#3A2E26"; g.font = "800 64px Poppins, sans-serif"; g.textAlign = "center";
   g.fillText("NUSANTARA", 640, 110);
   g.font = "800 52px Poppins, sans-serif";
-  g.fillText("1596", 280, 320);
-  g.fillText("1602", 443, 700);
-  g.fillText("1945", 1033, 1120);
+  // Year labels sit in the sea gaps, clear of the islands and the flags,
+  // so the S17/S18 region glow never washes them out. "1596" sits above
+  // the Sumatra crown (S10), not under it.
+  g.fillText("1596", 280, 200);
+  g.fillText("1602", 443, 950);
+  g.fillText("1945", 1033, 1470);
   g.fillStyle = "#8A2A20"; g.font = "800 44px Poppins, sans-serif";
-  g.fillText("BANTEN", 197, 780);
+  g.fillText("BANTEN", 200, 610);
   // compass rose, top right.
   g.strokeStyle = "#3A2E26"; g.lineWidth = 8;
   g.beginPath(); g.moveTo(1120, 180); g.lineTo(1120, 300); g.moveTo(1060, 240); g.lineTo(1180, 240); g.stroke();
@@ -110,23 +147,28 @@ const mapTex = () => ctex("mapNusantara", 1280, 1600, (g) => {
 });
 // The timeline wall: 1596 to 1945, a horizontal line with ticks, the big
 // "349" in the middle, small labels under each tick.
+// Batch 1 fix: the caption "TAHUN, BUKAN SATU KUASA" was one long line
+// spanning 68% of the 10 m wall, so a portrait frame cut it mid-word at
+// both edges. It is now two short centred lines ABOVE the tick line
+// (world y ~2.0/1.6, ~41%/48% from the top of the S15 frame), clear of
+// the subtitle band at ~72%. The old sub-line sat at 72% and collided
+// with the subtitle, so it is dropped; the ticks already show the years.
 const timelineTex = () => ctex("timeline1596_1945", 2048, 1024, (g) => {
   g.fillStyle = "#EFE8D2"; g.fillRect(0, 0, 2048, 1024);
+  g.fillStyle = "#8A2A20"; g.font = "800 220px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("349", 1024, 300);
+  g.fillStyle = "#3A2E26"; g.font = "800 52px Poppins, sans-serif";
+  g.fillText("TAHUN, BUKAN", 1024, 430);
+  g.fillText("SATU KUASA", 1024, 510);
   g.strokeStyle = "#3A2E26"; g.lineWidth = 10;
-  g.beginPath(); g.moveTo(140, 512); g.lineTo(1908, 512); g.stroke();
+  g.beginPath(); g.moveTo(140, 620); g.lineTo(1908, 620); g.stroke();
   const ticks: [number, string][] = [[1596, "1596"], [1602, "1602"], [1800, "1800"], [1904, "1904"], [1912, "1912"], [1945, "1945"]];
   g.fillStyle = "#3A2E26"; g.font = "800 56px Poppins, sans-serif"; g.textAlign = "center";
   for (const [year, label] of ticks) {
     const x = 140 + ((year - 1596) / (1945 - 1596)) * 1768;
-    g.beginPath(); g.moveTo(x, 470); g.lineTo(x, 554); g.stroke();
-    g.fillText(label, x, 640);
+    g.beginPath(); g.moveTo(x, 590); g.lineTo(x, 650); g.stroke();
+    g.fillText(label, x, 700);
   }
-  g.fillStyle = "#8A2A20"; g.font = "800 220px Poppins, sans-serif";
-  g.fillText("349", 1024, 300);
-  g.fillStyle = "#3A2E26"; g.font = "800 52px Poppins, sans-serif";
-  g.fillText("TAHUN, BUKAN SATU KUASA", 1024, 760);
-  g.font = "400 40px Poppins, sans-serif"; g.fillStyle = "#6E6250";
-  g.fillText("dari kedatangan pertama sampai kemerdekaan", 1024, 840);
 });
 // The VOC charter document: cream paper, ruled lines, a big "VOC" seal.
 const charterTex = () => ctex("charterVOC", 1024, 768, (g) => {
@@ -140,18 +182,35 @@ const charterTex = () => ctex("charterVOC", 1024, 768, (g) => {
   g.fillStyle = "#8A2A20"; g.font = "800 150px Poppins, sans-serif";
   g.fillText("VOC", 512, 420);
 });
-// The crowd mural behind S22: many small figures facing a rising sun.
-const muralTex = () => ctex("muralCrowd", 2048, 1024, (g) => {
+// The crowd mural behind S22: a painted Nusantara map over a sunrise,
+// per the storyboard ("the map of Nusantara behind them as a mural").
+// Batch 1 fix: it was a row of black pin silhouettes that read as bowling
+// pins; it is now the map itself, landscape, with a rising sun.
+const muralTex = () => ctex("muralCrowd", 2048, 1024, (g, r) => {
   const grad = g.createLinearGradient(0, 0, 0, 1024);
   grad.addColorStop(0, "#2E3A5A"); grad.addColorStop(0.55, "#C96A3A"); grad.addColorStop(1, "#E8C878");
   g.fillStyle = grad; g.fillRect(0, 0, 2048, 1024);
   g.fillStyle = "#F5D878"; g.beginPath(); g.arc(1024, 620, 180, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#241726";
-  for (let i = 0; i < 24; i++) {
-    const x = 80 + i * 82, h = 220 + ((i * 37) % 3) * 40;
-    g.beginPath(); g.arc(x, 900 - h, 34, 0, Math.PI * 2); g.fill();
-    g.fillRect(x - 26, 900 - h + 30, 52, h - 30);
-  }
+  // a simplified landscape Nusantara: parchment sea, island polygons.
+  g.fillStyle = "rgba(232,217,176,0.92)"; g.fillRect(120, 90, 1808, 700);
+  g.strokeStyle = "#8A7A5A"; g.lineWidth = 5; g.strokeRect(120, 90, 1808, 700);
+  const isl = (cx: number, cy: number, rx: number, ry: number, rot: number, col: string) => {
+    const pts: [number, number][] = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2, k = 1 + (r() - 0.5) * 0.45;
+      pts.push([Math.cos(a) * rx * k, Math.sin(a) * ry * k]);
+    }
+    g.save(); g.translate(cx, cy); g.rotate(rot); g.fillStyle = col;
+    g.beginPath(); pts.forEach(([x, y], i) => { if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); });
+    g.closePath(); g.fill(); g.restore();
+  };
+  isl(420, 300, 300, 80, -0.35, "#7A9A5A");
+  isl(1050, 330, 200, 150, 0, "#4E8A7A");
+  isl(700, 560, 380, 55, -0.05, "#A08A4E");
+  isl(1400, 560, 110, 130, 0.3, "#8A6A7A");
+  isl(1650, 660, 180, 110, 0, "#8A6E4E");
+  g.fillStyle = "#3A2E26"; g.font = "800 72px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("NUSANTARA", 1024, 880);
 });
 // The blackboard: dark green board, chalk text.
 const blackboardTex = () => ctex("blackboard350", 1024, 512, (g) => {
@@ -161,13 +220,16 @@ const blackboardTex = () => ctex("blackboard350", 1024, 512, (g) => {
   g.font = "400 52px Poppins, sans-serif"; g.fillStyle = "#E8D9B0";
   g.fillText("benarkah begitu?", 512, 330);
 });
-// Sail cloth: cream with a red VOC mark.
+// Sail cloth: cream with seam lines, no text.
+// Batch 1 fix: the old sail had a red "VOC" on every sail, so the ship
+// read as a floating billboard; the VOC now lives only on the charter
+// document and the mast flag, as it should.
 const sailTex = () => ctex("sailVOC", 512, 512, (g) => {
   g.fillStyle = "#EFE8D2"; g.fillRect(0, 0, 512, 512);
   g.strokeStyle = "#C9C2A8"; g.lineWidth = 4;
   for (let y = 0; y < 512; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
-  g.fillStyle = "#8A2A20"; g.font = "800 140px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("VOC", 256, 290);
+  g.strokeStyle = "rgba(138,42,32,0.35)"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(256, 0); g.lineTo(256, 512); g.stroke();
 });
 // Dutch tricolor flag (orange-white-blue, 1596 era orange).
 const dutchFlagTex = () => ctex("flagDutch", 256, 160, (g) => {
@@ -205,12 +267,17 @@ export class World {
   // animated props (kept as refs so update() can pose them per frame)
   private shipSails: THREE.Mesh[] = [];
   private mapFlags: THREE.Mesh[] = [];
+  private mapPoles: THREE.Mesh[] = [];
   private mapShades: THREE.Mesh[] = [];
-  private mapCrowns: THREE.Mesh[] = [];
+  private mapCrowns: THREE.Object3D[] = [];
   private mapGlow: THREE.Mesh[] = [];
   private banners: THREE.Mesh[] = [];
   private fortFlag: THREE.Mesh;
   private hillFlag: THREE.Mesh;
+  private hillMound: THREE.Mesh;
+  private hillSun: THREE.Sprite;
+  private crowdRow: THREE.Group;
+  private timelineVignettes: THREE.Mesh[] = [];
   private stamp: THREE.Group; private stampText: THREE.Mesh;
   private bookPages: THREE.Mesh; private bookCover: THREE.Mesh;
   private timelineGlow: THREE.Mesh;
@@ -289,9 +356,15 @@ export class World {
     const wallPlaster = mat("wall350", () => ({ map: facade("wall350", 4, 3, { wall: "#E8DCC0", shutter: "#5A4630" }), color: "#E8DCC0" }));
     const stoneWall = mat("stone350", () => ({ map: stoneHD(), color: "#B8A888" }));
     const brickWall = mat("brick350", () => ({ map: brick(), color: "#8A5A42" }));
-    const cobbleGround = mat("cobble350", () => ({ map: cobble(), color: "#9A8A6E" }));
-    const grassGround = mat("grass350", () => ({ map: grassHD(), color: "#6E8A4E" }));
-    const seaMat = mat("sea350", () => ({ map: water(), color: "#2E5A6E" }));
+    // Batch 1 fix: the cobble and grass textures were stretched over 30-40 m
+    // planes, so each cobble read as a ~1 m disc and the grass tufts as giant
+    // V shapes. Repeat them so one tile is ~5 m (cobble) / ~6 m (grass).
+    const cobbleGround = mat("cobble350", () => ({ map: rep(cobble(), 6, 6), color: "#9A8A6E" }));
+    const grassGround = mat("grass350", () => ({ map: rep(grassHD(), 6, 6), color: "#6E8A4E" }));
+    // Batch 1 fix: the sea texture was stretched over a 700 m plane, so its
+    // wave strokes were ~100 m long and the sea read as flat dark blue.
+    // Repeat it so one tile is ~70 m and the waves read at shot scale.
+    const seaMat = mat("sea350", () => ({ map: rep(water(), 10, 10), color: "#2E5A6E" }));
     const sailMat = mat("sail350", () => ({ map: sailTex(), color: "#EFE8D2" }));
     const hullMat = mat("hull350", () => ({ color: "#3A2A1E" }));
     const mastMat = mat("mast350", () => ({ color: "#5A4630" }));
@@ -314,18 +387,23 @@ export class World {
     const shaft = plane(3.2, 6, new THREE.MeshBasicMaterial({ color: "#FFF2C8", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }));
     shaft.rotation.set(0.5, 0.3, 0.2); shaft.position.set(-3.2, 3, -3); shaft.layers.set(NOINK); classroom.add(shaft);
     // blackboard on the back wall, right.
-    const board = plane(5.2, 2.6, new THREE.MeshLambertMaterial({ map: blackboardTex() })); board.position.set(3.5, 4.6, -5.97); classroom.add(board);
+    // Batch 1 fix: it was at x 3.5, so its text sat past the right frame
+    // edge in every classroom shot ("350 TAH" cut off); now centred at
+    // x 1.2 so the whole board and its chalk text fit in frame.
+    const board = plane(5.2, 2.6, new THREE.MeshLambertMaterial({ map: blackboardTex() })); board.position.set(1.2, 4.6, -5.97); classroom.add(board);
     // desk: top at y 0.85, the textbook sits on it at (0, 0.9, 0).
     const deskTop = box(2.2, 0.12, 1.4, wood); deskTop.position.set(0, 0.82, 0.2); classroom.add(deskTop);
     const deskLegL = box(0.12, 0.8, 1.2, woodDark); deskLegL.position.set(-0.95, 0.4, 0.2); classroom.add(deskLegL);
     const deskLegR = box(0.12, 0.8, 1.2, woodDark); deskLegR.position.set(0.95, 0.4, 0.2); classroom.add(deskLegR);
     // the textbook: a box with the page texture on top (open pages) and the
     // cover as a separate plane that scales up from the spine as it closes.
-    const bookBase = box(1.5, 0.1, 1.05, new THREE.MeshLambertMaterial({ color: "#6E1F18" })); bookBase.position.set(0, 0.94, 0.2); classroom.add(bookBase);
-    const pages = plane(1.44, 0.99, new THREE.MeshLambertMaterial({ map: bookPageTex() }));
+    // Batch 1 fix: the book was 1.44 m wide and read small on the desk;
+    // it is now 1.64 m so the "350" page fills the S01 close-up.
+    const bookBase = box(1.7, 0.1, 1.2, new THREE.MeshLambertMaterial({ color: "#6E1F18" })); bookBase.position.set(0, 0.94, 0.2); classroom.add(bookBase);
+    const pages = plane(1.64, 1.14, new THREE.MeshLambertMaterial({ map: bookPageTex() }));
     pages.rotation.x = -Math.PI / 2; pages.position.set(0, 1.0, 0.2); classroom.add(pages);
     this.bookPages = pages;
-    const cover = plane(1.44, 0.99, new THREE.MeshLambertMaterial({ map: bookCoverTex() }));
+    const cover = plane(1.64, 1.14, new THREE.MeshLambertMaterial({ map: bookCoverTex() }));
     cover.rotation.x = -Math.PI / 2; cover.position.set(0, 1.01, 0.2); cover.scale.set(0.01, 1, 1); classroom.add(cover);
     this.bookCover = cover;
     // the rubber stamp: a wooden handle + a red base, hovering over the book.
@@ -336,7 +414,10 @@ export class World {
     stampHandle.position.y = 0.26; stampHandle.castShadow = true; stamp.add(stampHandle);
     stamp.position.set(0, 1.7, 0.2); classroom.add(stamp);
     // the stamped text on the cover, fading in with the slam.
-    const stampText = this.stampText = plane(1.3, 0.5, new THREE.MeshBasicMaterial({ map: stampTextTex(), transparent: true, opacity: 0, depthWrite: false }));
+    // Batch 1 fix: the plane was 1.3 x 0.5 and the stamp base sat on top of
+    // it; it is now 1.4 x 0.6 and the stamp lifts away after the slam
+    // (update()) so the full text is revealed in the S20 still.
+    const stampText = this.stampText = plane(1.4, 0.6, new THREE.MeshBasicMaterial({ map: stampTextTex(), transparent: true, opacity: 0, depthWrite: false }));
     stampText.rotation.x = -Math.PI / 2; stampText.position.set(0, 1.03, 0.2); stampText.layers.set(NOINK); classroom.add(stampText);
     // a few school chairs at the back, so the room is not empty.
     for (let i = -1; i <= 1; i++) {
@@ -347,8 +428,27 @@ export class World {
     // ================= SEA (S04) + SHIP (S04, S05) =================
     const sea = this.sea = new THREE.Group();
     const seaPlane = plane(700, 700, seaMat); seaPlane.rotation.x = -Math.PI / 2; seaPlane.position.y = 0; sea.add(seaPlane);
-    const seaGlint = plane(700, 700, new THREE.MeshBasicMaterial({ map: waterMarks("far", 220, 30), transparent: true, opacity: 0.25, depthWrite: false }));
-    seaGlint.rotation.x = -Math.PI / 2; seaGlint.position.y = 0.02; seaGlint.layers.set(NOINK); sea.add(seaGlint);
+    // Batch 1 fix: the old seaGlint plane used the channel-packed
+    // waterMarks texture as a colour map, so its red crests and green
+    // troughs rendered as a pink/green line at the horizon and its black
+    // background darkened the whole sea at 25% opacity. It is deleted;
+    // the water() texture carries the waves. A warm sun path and gulls
+    // give the dawn sea its depth instead.
+    const sunPathTex = ctex("sunPath350", 256, 512, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, 512);
+      gr.addColorStop(0, "rgba(255,220,150,0.85)"); gr.addColorStop(0.5, "rgba(255,190,110,0.35)"); gr.addColorStop(1, "rgba(255,180,100,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 256, 512);
+    });
+    const sunPath = plane(6, 60, new THREE.MeshBasicMaterial({ map: sunPathTex, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+    sunPath.rotation.x = -Math.PI / 2; sunPath.position.set(-2, 0.03, -30); sunPath.layers.set(NOINK); sea.add(sunPath);
+    // gulls: small white V shapes in the dawn sky.
+    const gullMat = new THREE.MeshBasicMaterial({ color: "#F5F2EA", side: THREE.DoubleSide });
+    [[-4, 8, -14], [2, 9.5, -18], [5, 7, -10]].forEach(([x, y, z]) => {
+      const gull = new THREE.Group();
+      const w1 = box(0.5, 0.04, 0.08, gullMat); w1.position.set(-0.22, 0, 0); w1.rotation.z = 0.5; gull.add(w1);
+      const w2 = box(0.5, 0.04, 0.08, gullMat); w2.position.set(0.22, 0, 0); w2.rotation.z = -0.5; gull.add(w2);
+      gull.position.set(x, y, z); gull.layers.set(NOINK); sea.add(gull);
+    });
     R.add(sea);
     // the VOC ship: hull, stern castle, three masts, square sails, Dutch flag.
     const ship = this.ship = new THREE.Group();
@@ -356,12 +456,31 @@ export class World {
     const bow = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.6, 4), hullMat); bow.rotation.z = -Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.position.set(2.8, 0.55, 0); bow.castShadow = true; ship.add(bow);
     const stern = box(1.2, 1.4, 1.5, hullMat); stern.position.set(-2.2, 1.4, 0); ship.add(stern);
     const rail = box(4.2, 0.25, 1.5, mastMat); rail.position.y = 1.2; ship.add(rail);
+    // bowsprit: a spar angled forward from the bow (batch 1 fix: the hull
+    // read as a plain box; the bowsprit + rigging give it a ship silhouette).
+    const bowsprit = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.8, 6), mastMat);
+    bowsprit.rotation.z = Math.PI / 2 - 0.5; bowsprit.position.set(3.6, 1.3, 0); ship.add(bowsprit);
     const mastXs = [-1.4, 0.2, 1.6], mastHs = [4.6, 5.6, 4.2];
     mastXs.forEach((x, i) => {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, mastHs[i], 8), mastMat);
       m.position.set(x, 1.1 + mastHs[i] / 2, 0); m.castShadow = true; ship.add(m);
       const sail = plane(1.9, 1.6, sailMat); sail.position.set(x, 1.1 + mastHs[i] - 1.1, 0.12); ship.add(sail);
       this.shipSails.push(sail);
+      // rigging: thin stays from the mast top to bow and stern.
+      const stay = (tx: number, ty: number) => {
+        const dx = tx - x, dy = ty - (1.1 + mastHs[i]), len = Math.hypot(dx, dy);
+        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, len, 4), mastMat);
+        s.position.set((x + tx) / 2, (1.1 + mastHs[i] + ty) / 2, 0.12);
+        s.rotation.z = Math.atan2(dy, dx) + Math.PI / 2; ship.add(s);
+      };
+      stay(3.4, 1.2); stay(-2.6, 1.6);
+    });
+    // crew silhouettes on deck (batch 1 fix: the deck was empty).
+    [[-0.8, 1.2], [0.9, 1.2]].forEach(([x, y]) => {
+      const crew = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.7, 6), new THREE.MeshLambertMaterial({ color: "#2E2A33" }));
+      crew.position.set(x, y + 0.35, 0); ship.add(crew);
+      const chead = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshLambertMaterial({ color: "#C98A5A" }));
+      chead.position.set(x, y + 0.85, 0); ship.add(chead);
     });
     const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.2, 6), mastMat); flagPole.position.set(0.2, 7.2, 0); ship.add(flagPole);
     const flag = plane(0.9, 0.55, new THREE.MeshLambertMaterial({ map: dutchFlagTex(), side: THREE.DoubleSide }));
@@ -383,6 +502,29 @@ export class World {
     });
     // a rope coil and a mooring post.
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.3, 8), woodDark); post.position.set(1.8, 0.65, -4.5); harbor.add(post);
+    // Batch 1 fix: the harbor was an empty cobble field with crates; the
+    // storyboard needs a palisade, houses behind, and a rowboat. A timber
+    // palisade along the back, two simple houses, and a rowboat at the
+    // water edge give de Houtman a place to step ashore from.
+    for (let i = 0; i < 14; i++) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.2, 6), woodDark);
+      p.position.set(-7 + i * 1.05, 1.1, -5.5); p.castShadow = true; harbor.add(p);
+    }
+    const palisadeTop = box(14.5, 0.12, 0.12, woodDark); palisadeTop.position.set(0, 2.1, -5.5); harbor.add(palisadeTop);
+    const house = (x: number, z: number, w: number, h: number) => {
+      const walls = box(w, h, w * 0.7, wallPlaster); walls.position.set(x, h / 2, z); harbor.add(walls);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.75, h * 0.7, 4), new THREE.MeshLambertMaterial({ color: "#6E4A30" }));
+      roof.position.set(x, h + h * 0.35, z); roof.rotation.y = Math.PI / 4; harbor.add(roof);
+      const door = box(0.7, 1.3, 0.1, woodDark); door.position.set(x, 0.65, z + w * 0.36); harbor.add(door);
+    };
+    house(-5.5, -7.5, 3.2, 2.4); house(5.5, -7.5, 2.8, 2.2);
+    // rowboat at the water edge, bow toward the quay.
+    const rowboat = new THREE.Group();
+    const rbHull = box(2.2, 0.5, 0.9, woodDark); rbHull.position.y = 0.25; rowboat.add(rbHull);
+    const rbBow = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.8, 4), woodDark);
+    rbBow.rotation.z = -Math.PI / 2; rbBow.rotation.y = Math.PI / 4; rbBow.position.set(1.4, 0.25, 0); rowboat.add(rbBow);
+    const rbBench = box(0.9, 0.08, 0.7, wood); rbBench.position.y = 0.5; rowboat.add(rbBench);
+    rowboat.position.set(-2.5, 0.05, -8.5); rowboat.rotation.y = 0.4; harbor.add(rowboat);
     R.add(harbor);
 
     // ================= MARKET (S06) =================
@@ -409,15 +551,21 @@ export class World {
     };
     stall(-2.6, -2.5, 0.3); stall(2.8, -2.8, -0.25);
     // the scales: a table, a post, a beam, two pans, a spice pile.
-    const scaleTable = box(1.4, 0.1, 0.9, wood); scaleTable.position.set(0, 0.8, 0.4); market.add(scaleTable);
-    const scalePost = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6), inkMat); scalePost.position.set(0, 1.35, 0.4); market.add(scalePost);
-    const beam = box(1.2, 0.05, 0.05, inkMat); beam.position.set(0, 1.85, 0.4); market.add(beam);
-    [-0.55, 0.55].forEach((dx) => {
+    // Batch 1 fix: the scales sat at x 0, so the left pan hung directly in
+    // front of the trader's face and the merchant was half out of frame;
+    // the whole assembly moves +0.4 in x so the pans sit between the two
+    // men, and the spice piles are bigger and visible.
+    const scaleTable = box(1.4, 0.1, 0.9, wood); scaleTable.position.set(0.4, 0.8, 0.4); market.add(scaleTable);
+    const scalePost = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6), inkMat); scalePost.position.set(0.4, 1.35, 0.4); market.add(scalePost);
+    const beam = box(1.2, 0.05, 0.05, inkMat); beam.position.set(0.4, 1.85, 0.4); market.add(beam);
+    [-0.15, 0.95].forEach((px) => {
       const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.2, 0.08, 12), goldMat);
-      pan.position.set(dx, 1.65, 0.4); market.add(pan);
+      pan.position.set(px, 1.65, 0.4); market.add(pan);
     });
-    const spice = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.22, 10), new THREE.MeshLambertMaterial({ color: "#6E4A1E" }));
-    spice.position.set(-0.55, 1.78, 0.4); market.add(spice);
+    const spice = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.35, 10), new THREE.MeshLambertMaterial({ color: "#8A5A1E" }));
+    spice.position.set(-0.15, 1.82, 0.4); market.add(spice);
+    const spice2 = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.28, 10), new THREE.MeshLambertMaterial({ color: "#A06A2A" }));
+    spice2.position.set(0.95, 1.78, 0.4); market.add(spice2);
     R.add(market);
 
     // ================= CHARTER DESK (S07) =================
@@ -457,51 +605,103 @@ export class World {
       this.mapFlags.push(f);
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 6), woodDark);
       pole.position.set(x - 0.26, y - 0.1, -3.93); mapWall.add(pole);
+      this.mapPoles.push(pole);
     });
     // Blue shading over the coastal spots the Dutch held first (S12).
-    const shadeSpots: [number, number, number][] = [[-1.5, 4.2, 1.0], [-0.8, 3.2, 1.1], [1.2, 4.4, 0.9]];
+    // Batch 1 fix: the circles were r 0.9-1.1 and read as big grey soap
+    // bubbles covering whole islands; now r 0.6-0.7, a coastal tint.
+    const shadeSpots: [number, number, number][] = [[-1.5, 4.2, 0.6], [-0.8, 3.2, 0.6], [1.2, 4.4, 0.7]];
     shadeSpots.forEach(([x, y, r]) => {
       const s = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({ color: "#2E4A7A", transparent: true, opacity: 0, depthWrite: false }));
       s.position.set(x, y, -3.9); mapWall.add(s);
       this.mapShades.push(s);
     });
-    // Gold crowns over the kingdoms (S10): small cones on the map.
+    // Gold crowns over the kingdoms (S10).
+    // Batch 1 fix: the old crowns were 4-sided cones (gold pyramids) and
+    // the Sumatra one sat on top of the "1596" label. A crown is now a
+    // gold band with three points, sitting above its flag and clear of
+    // the year labels ("1596" moved up in the texture).
     const crownSpots: [number, number][] = [[-1.5, 5.4], [1.2, 5.0], [1.4, 3.2], [1.6, 2.0]];
     crownSpots.forEach(([x, y]) => {
-      const c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 4), goldMat);
-      c.position.set(x, y, -3.9); c.rotation.x = 0; c.visible = false; mapWall.add(c);
-      this.mapCrowns.push(c);
+      const crown = new THREE.Group();
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 12), goldMat);
+      band.rotation.x = Math.PI / 2; crown.add(band);
+      [-0.12, 0, 0.12].forEach((dx) => {
+        const point = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 6), goldMat);
+        point.position.set(dx, 0.14, 0); crown.add(point);
+      });
+      crown.position.set(x, y, -3.9); crown.visible = false; mapWall.add(crown);
+      this.mapCrowns.push(crown);
     });
     // Warm glow planes that light the regions up one by one (S17/S18).
-    const glowSpots: [number, number, number][] = [[-1.5, 4.2, 1.1], [-0.8, 3.2, 1.2], [1.2, 4.4, 1.0], [1.4, 2.6, 0.9], [1.6, 1.4, 1.0]];
+    // Batch 1 fix: the glow was Additive at 0.4, placed IN FRONT of the
+    // flags (z -3.88), and bleached the flags and labels to pale yellow.
+    // It is now Normal blending at 0.25, BEHIND the flags (z -3.95), so
+    // it tints the islands instead of washing out the map.
+    const glowSpots: [number, number, number][] = [[-1.5, 4.2, 0.7], [-0.8, 3.2, 0.7], [1.2, 4.4, 0.8], [1.4, 2.6, 0.7], [1.6, 1.4, 0.8]];
     glowSpots.forEach(([x, y, r]) => {
-      const gl = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({ color: "#FFD878", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-      gl.position.set(x, y, -3.88); mapWall.add(gl);
+      const gl = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({ color: "#FFD878", transparent: true, opacity: 0, depthWrite: false, blending: THREE.NormalBlending }));
+      gl.position.set(x, y, -3.95); mapWall.add(gl);
       this.mapGlow.push(gl);
     });
     R.add(mapWall);
 
     // ================= PALACES (S11) =================
-    // Three Javanese pendopo palaces at x -3, 0, 3, z -3.5, in front of the
-    // map wall position: tiered roofs, gold spires, red banners that wave.
-    // S11 was missing an environment (every group was gated off); the
-    // sultan would have floated in empty sky.
+    // Three DIFFERENT palace types, one per region, in front of the map
+    // wall position: a Javanese pendopo (x -3), an Acehnese house on
+    // stilts with a saddle roof (x 0), a Balinese split temple gate (x 3).
+    // Batch 1 fix: all three were the same pendopo, so the shot read as
+    // one building copied three times, not "many kingdoms".
     const palaces = this.palaces = new THREE.Group();
     const pGround = plane(20, 20, grassGround); pGround.rotation.x = -Math.PI / 2; palaces.add(pGround);
     const bannerMat = new THREE.MeshLambertMaterial({ color: "#A03028", side: THREE.DoubleSide });
-    [-3, 0, 3].forEach((x) => {
-      const platform = box(2.2, 0.3, 2.2, stoneWall); platform.position.set(x, 0.15, -3.5); palaces.add(platform);
+    // --- Javanese pendopo (x -3): tiered roofs, gold spire, red banner.
+    {
+      const x = -3, z = -3.5;
+      const platform = box(2.2, 0.3, 2.2, stoneWall); platform.position.set(x, 0.15, z); palaces.add(platform);
       [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]].forEach(([dx, dz]) => {
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.6, 8), woodDark);
-        post.position.set(x + dx, 1.1, -3.5 + dz); palaces.add(post);
+        post.position.set(x + dx, 1.1, z + dz); palaces.add(post);
       });
-      const roof1 = box(2.6, 0.25, 2.6, new THREE.MeshLambertMaterial({ color: "#5A4630" })); roof1.position.set(x, 1.95, -3.5); palaces.add(roof1);
-      const roof2 = box(1.8, 0.25, 1.8, new THREE.MeshLambertMaterial({ color: "#5A4630" })); roof2.position.set(x, 2.25, -3.5); palaces.add(roof2);
-      const spire = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.7, 8), goldMat); spire.position.set(x, 2.7, -3.5); palaces.add(spire);
+      const roof1 = box(2.6, 0.25, 2.6, new THREE.MeshLambertMaterial({ color: "#5A4630" })); roof1.position.set(x, 1.95, z); palaces.add(roof1);
+      const roof2 = box(1.8, 0.25, 1.8, new THREE.MeshLambertMaterial({ color: "#5A4630" })); roof2.position.set(x, 2.25, z); palaces.add(roof2);
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.7, 8), goldMat); spire.position.set(x, 2.7, z); palaces.add(spire);
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), woodDark);
       pole.position.set(x + 1.4, 0.8, -3.0); palaces.add(pole);
       const banner = plane(0.5, 0.8, bannerMat); banner.position.set(x + 1.65, 1.4, -3.0); palaces.add(banner);
       this.banners.push(banner);
+    }
+    // --- Acehnese house on stilts (x 0): raised floor, saddle roof.
+    {
+      const x = 0, z = -3.5;
+      [[-1.0, -0.8], [1.0, -0.8], [-1.0, 0.8], [1.0, 0.8]].forEach(([dx, dz]) => {
+        const stilt = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.2, 8), woodDark);
+        stilt.position.set(x + dx, 0.6, z + dz); palaces.add(stilt);
+      });
+      const floor = box(2.6, 0.15, 2.0, wood); floor.position.set(x, 1.25, z); palaces.add(floor);
+      const walls = box(2.2, 1.1, 1.7, wallPlaster); walls.position.set(x, 1.85, z); palaces.add(walls);
+      // saddle roof: a triangular prism (3-sided cylinder) lying along X,
+      // apex up. rotation.z lays it flat; scale.x squashes the triangle
+      // height (local X becomes vertical after the rotation).
+      const saddle = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 2.6, 3, 1), new THREE.MeshLambertMaterial({ color: "#5A4630" }));
+      saddle.rotation.z = Math.PI / 2; saddle.scale.set(0.55, 1, 1);
+      saddle.position.set(x, 2.75, z); palaces.add(saddle);
+      const finial = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.5, 6), goldMat); finial.position.set(x, 3.7, z); palaces.add(finial);
+    }
+    // --- Balinese split temple gate (x 3): two tall stone halves.
+    {
+      const x = 3, z = -3.5;
+      [-0.7, 0.7].forEach((dx) => {
+        const half = box(0.9, 3.2, 1.2, stoneWall); half.position.set(x + dx, 1.6, z); palaces.add(half);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.9, 4), new THREE.MeshLambertMaterial({ color: "#5A4630" }));
+        cap.rotation.y = Math.PI / 4; cap.position.set(x + dx, 3.6, z); palaces.add(cap);
+      });
+      const lintel = box(0.6, 0.4, 1.0, goldMat); lintel.position.set(x, 3.1, z); palaces.add(lintel);
+    }
+    // bushes between the palaces so the grass is not a flat green field.
+    [[-1.5, -2.5], [1.5, -2.5], [-4.5, -2.0], [4.5, -2.0]].forEach(([x, z]) => {
+      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), new THREE.MeshLambertMaterial({ color: "#4E7A3A" }));
+      bush.scale.y = 0.7; bush.position.set(x, 0.3, z); palaces.add(bush);
     });
     R.add(palaces);
 
@@ -510,18 +710,37 @@ export class World {
     const aFloor = plane(20, 20, floorWood); aFloor.rotation.x = -Math.PI / 2; archive.add(aFloor);
     const aWall = plane(20, 8, wallPlaster); aWall.position.set(0, 4, -4); archive.add(aWall);
     // shelves full of books and scrolls.
+    // Batch 1 fix: the books were thin boxes 1.0 m apart, so the shelves
+    // read as abstract vertical bars. They are now wider and denser, a
+    // real bookshelf row.
     const shelfMat = woodDark;
     for (let row = 0; row < 3; row++) {
       const shelf = box(9, 0.1, 0.5, shelfMat); shelf.position.set(0, 1.6 + row * 1.5, -3.7); archive.add(shelf);
-      for (let i = 0; i < 9; i++) {
-        const book = box(0.32, 1.1 + ((i * 13) % 3) * 0.15, 0.3, new THREE.MeshLambertMaterial({ color: ["#6E1F18", "#2E4A7A", "#5A4630", "#8A6E3A"][(i + row) % 4] }));
-        book.position.set(-4 + i * 1.0, 2.2 + row * 1.5, -3.7); archive.add(book);
+      for (let i = 0; i < 16; i++) {
+        const book = box(0.5, 0.9 + ((i * 13) % 3) * 0.15, 0.3, new THREE.MeshLambertMaterial({ color: ["#6E1F18", "#2E4A7A", "#5A4630", "#8A6E3A"][(i + row) % 4] }));
+        book.position.set(-4.1 + i * 0.55, 2.1 + row * 1.5, -3.7); archive.add(book);
       }
     }
-    // a scroll on the desk and a hanging lamp.
-    const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.0, 10), paperMat);
-    scroll.rotation.z = Math.PI / 2; scroll.position.set(0, 0.95, 0.4); archive.add(scroll);
+    // Batch 1 fix: the charter scroll was a fat white cylinder lying on
+    // the desk and read as a glowing white slab. The desk now holds a flat
+    // document plane with a lined-paper texture, a red wax seal, and two
+    // small book boxes, plus a hanging lamp.
     const aDesk = box(1.8, 0.12, 1.0, wood); aDesk.position.set(0, 0.85, 0.4); archive.add(aDesk);
+    const archDocTex = ctex("archiveDoc350", 1024, 640, (g) => {
+      g.fillStyle = "#EFE6C8"; g.fillRect(0, 0, 1024, 640);
+      g.strokeStyle = "#C9C2A8"; g.lineWidth = 3;
+      for (let y = 110; y < 640; y += 48) { g.beginPath(); g.moveTo(80, y); g.lineTo(944, y); g.stroke(); }
+      g.fillStyle = "#3A2E26"; g.font = "800 64px Poppins, sans-serif"; g.textAlign = "center";
+      g.fillText("ARSIP 1596", 512, 90);
+    });
+    const archDoc = plane(1.2, 0.75, new THREE.MeshLambertMaterial({ map: archDocTex }));
+    archDoc.rotation.x = -Math.PI / 2; archDoc.position.set(0, 0.93, 0.4); archive.add(archDoc);
+    const archSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 14), new THREE.MeshLambertMaterial({ color: "#8A2A20" }));
+    archSeal.position.set(-0.4, 0.96, 0.6); archive.add(archSeal);
+    [[0.6, 0.1], [0.62, -0.25]].forEach(([x, z]) => {
+      const bk = box(0.3, 0.16, 0.42, new THREE.MeshLambertMaterial({ color: "#4A3A2A" }));
+      bk.position.set(x, 1.0, z); bk.rotation.y = 0.15; archive.add(bk);
+    });
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8), new THREE.MeshBasicMaterial({ color: "#FFD878" }));
     lamp.position.set(0, 5.5, -1); lamp.layers.set(NOINK); archive.add(lamp);
     const dust = plane(2.5, 5, new THREE.MeshBasicMaterial({ color: "#FFF2C8", transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide }));
@@ -539,6 +758,17 @@ export class World {
       cap.position.set(x, 4.8, -6); fort.add(cap);
     });
     const gate = box(2.0, 2.4, 0.3, woodDark); gate.position.set(0, 1.2, -5.35); fort.add(gate);
+    // a cannon by the gate (batch 1 fix: the fort had no cannon and no
+    // visible sign of a fight; the barrel points out toward the camera).
+    const cannon = new THREE.Group();
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 1.7, 10), new THREE.MeshLambertMaterial({ color: "#2E2A26" }));
+    barrel.rotation.x = Math.PI / 2 - 0.15; barrel.position.set(0, 0.75, 0); cannon.add(barrel);
+    [-0.45, 0.45].forEach((dx) => {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.12, 12), woodDark);
+      wheel.rotation.z = Math.PI / 2; wheel.position.set(dx, 0.45, 0); cannon.add(wheel);
+    });
+    const carriage = box(0.7, 0.25, 1.1, woodDark); carriage.position.set(0, 0.55, -0.1); cannon.add(carriage);
+    cannon.position.set(2.2, 0, -4.2); cannon.rotation.y = -0.3; fort.add(cannon);
     // the flag pole and the Dutch flag that lowers through the shot.
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 5.5, 8), woodDark);
     pole.position.set(0, 2.75, -6); pole.castShadow = true; fort.add(pole);
@@ -546,15 +776,18 @@ export class World {
     fFlag.position.set(0.8, 5.0, -6); fort.add(fFlag);
     this.fortFlag = fFlag;
     // smoke puffs drifting over the wall (sprites, animated in update()).
+    // Batch 1 fix: the smoke was pale grey-white at opacity 0.4 and scale
+    // 1.6, too faint and small to read as battle smoke. It is now dark
+    // grey-brown, opacity 0.6, scale 2.2.
     const smokeTex = ctex("smoke350", 128, 128, (g) => {
-      const gr = g.createRadialGradient(64, 64, 8, 64, 64, 64); gr.addColorStop(0, "rgba(200,200,200,0.7)"); gr.addColorStop(1, "rgba(200,200,200,0)");
+      const gr = g.createRadialGradient(64, 64, 8, 64, 64, 64); gr.addColorStop(0, "rgba(110,100,90,0.75)"); gr.addColorStop(1, "rgba(110,100,90,0)");
       g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
     });
     for (let i = 0; i < 6; i++) {
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, opacity: 0.4, depthWrite: false }));
-      sp.position.set(-3 + i * 1.2, 4.5 + (i % 3) * 0.6, -6); sp.scale.set(1.6, 1.6, 1); sp.layers.set(NOINK);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, opacity: 0.6, depthWrite: false }));
+      sp.position.set(-3 + i * 1.2, 4.5 + (i % 3) * 0.6, -6); sp.scale.set(2.2, 2.2, 1); sp.layers.set(NOINK);
       fort.add(sp); this.smokePuffs.push(sp);
-      this.smokeBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: i * 1.3, sc: 1.6, op: 0.4 });
+      this.smokeBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: i * 1.3, sc: 2.2, op: 0.6 });
     }
     R.add(fort);
 
@@ -571,18 +804,43 @@ export class World {
       const kind = i % 3 === 0 ? "palm" : i % 3 === 1 ? "tall" : "bamboo";
       addVeg(vegBatch, kind, x, 0, z, 3.5 + rj() * 2.5, 100 + i, 0);
     }
+    // Batch 1 fix: the trees stood 6-14 m away, so the shot read as a
+    // sparse field, not a jungle. A second ring at 4-7 m closes the
+    // clearing edge (the centre stays clear for the fighters' path).
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + rj() * 0.4 + 0.3, d = 4 + rj() * 3;
+      const x = Math.cos(a) * d, z = -1 + Math.sin(a) * d;
+      if (Math.abs(x) < 3 && Math.abs(z) < 2) continue;
+      const kind = i % 3 === 0 ? "palm" : i % 3 === 1 ? "tall" : "bamboo";
+      addVeg(vegBatch, kind, x, 0, z, 3.0 + rj() * 2.0, 200 + i, 0);
+    }
+    // bushes at the clearing edge.
+    [[-3.2, 1.2], [3.2, 0.8], [-1.0, -3.2], [2.0, -3.0]].forEach(([x, z]) => {
+      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), new THREE.MeshLambertMaterial({ color: "#3E6A2E" }));
+      bush.scale.y = 0.65; bush.position.set(x, 0.3, z); jungle.add(bush);
+    });
     vegBatch.build(jungle);
     // torches: posts with a flame sprite.
+    // Batch 1 fix: the flames were 0.7 x 1.0 and stood far behind the
+    // fighters, so no torch read in the still. They are now 1.2 x 1.8
+    // and stand beside the fighters' path.
     const flameTex = ctex("flame350", 128, 128, (g) => {
       const gr = g.createRadialGradient(64, 80, 6, 64, 64, 60); gr.addColorStop(0, "rgba(255,220,120,1)"); gr.addColorStop(0.5, "rgba(255,140,40,0.8)"); gr.addColorStop(1, "rgba(255,80,20,0)");
       g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
     });
-    [[-3.5, -1], [3.5, -1.5], [0, -3]].forEach(([x, z]) => {
+    [[-2.5, 0.8], [2.5, 0.5], [0, -2.5]].forEach(([x, z]) => {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.6, 6), woodDark);
       post.position.set(x, 0.8, z); jungle.add(post);
       const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-      fl.position.set(x, 1.9, z); fl.scale.set(0.7, 1.0, 1); fl.layers.set(NOINK); jungle.add(fl);
+      fl.position.set(x, 1.9, z); fl.scale.set(1.2, 1.8, 1); fl.layers.set(NOINK); jungle.add(fl);
       this.torchFlames.push(fl);
+    });
+    // war drums beside the fighters' path (batch 1 fix: no drums read).
+    [[-1.5, 1.5], [1.5, 1.2]].forEach(([x, z]) => {
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.6, 12), new THREE.MeshLambertMaterial({ color: "#6E3A20" }));
+      drum.position.set(x, 0.3, z); jungle.add(drum);
+      const skin = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.04, 12), new THREE.MeshLambertMaterial({ color: "#E8D9B0" }));
+      skin.position.set(x, 0.62, z); jungle.add(skin);
     });
     R.add(jungle);
 
@@ -592,21 +850,63 @@ export class World {
     tlPlane.position.set(0, 1.6, -4); timeline.add(tlPlane);
     const tlFrame = box(10.4, 5.4, 0.12, woodDark); tlFrame.position.set(0, 1.6, -4.08); timeline.add(tlFrame);
     // a warm glow over the "349" that lights up in S15.
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), new THREE.MeshBasicMaterial({ color: "#FFD878", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    // Batch 1 fix: the glow was Additive at 0.45 and washed the dark-red
+    // "349" to pale yellow; now Normal blending at 0.2, a gentle warm tint.
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), new THREE.MeshBasicMaterial({ color: "#FFD878", transparent: true, opacity: 0, depthWrite: false, blending: THREE.NormalBlending }));
     glow.position.set(0, 2.4, -3.9); timeline.add(glow);
     this.timelineGlow = glow;
+    // Batch 1 fix: S16 had no scene vignettes along the timeline, only
+    // the bare line. Four small thumbnails sit on the tick line and come
+    // into view as the S16 camera pans; they are hidden in S15.
+    const vigTexes = [sailTex(), charterTex(), brick(), grassHD()];
+    [-3.75, -1.25, 1.25, 3.75].forEach((x, i) => {
+      const vig = plane(0.9, 0.9, new THREE.MeshLambertMaterial({ map: vigTexes[i] }));
+      vig.position.set(x, 1.07, -3.95); vig.visible = false; timeline.add(vig);
+      const vigFrame = box(1.0, 1.0, 0.05, woodDark); vigFrame.position.set(x, 1.07, -3.98); vigFrame.visible = false; timeline.add(vigFrame);
+      this.timelineVignettes.push(vig, vigFrame);
+    });
     R.add(timeline);
 
     // ================= HILL + FLAG (S21) =================
     const hill = this.hill = new THREE.Group();
     const hillGround = plane(40, 40, grassGround); hillGround.rotation.x = -Math.PI / 2; hill.add(hillGround);
-    const mound = new THREE.Mesh(new THREE.ConeGeometry(6, 2.2, 24), grassGround);
-    mound.position.set(0, 1.1, -4); mound.receiveShadow = true; hill.add(mound);
+    // Batch 1 fix: the mound was a cone (a flat green triangle from the
+    // camera) and the fighters at its foot were buried in its slope. It
+    // is now a dome (a spherical cap: radius 6, height 2.2), so the slope
+    // is gentle and the fighters at y 2.05, z -2.2 stand on its surface.
+    // The mound is hidden in S22 so it never occludes the crowd's legs
+    // or the mural behind them.
+    const moundGeo = new THREE.SphereGeometry(9.28, 24, 12, 0, Math.PI * 2, 0, Math.acos((9.28 - 2.2) / 9.28));
+    const mound = new THREE.Mesh(moundGeo, grassGround);
+    mound.scale.set(1, 1, 1); mound.position.set(0, -7.08, -4); mound.receiveShadow = true; hill.add(mound);
+    this.hillMound = mound;
     const hPole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 4.5, 8), woodDark);
     hPole.position.set(0, 2.25, -4); hPole.castShadow = true; hill.add(hPole);
     const hFlag = plane(1.6, 1.0, new THREE.MeshLambertMaterial({ map: indoFlagTex(), side: THREE.DoubleSide }));
     hFlag.position.set(0.85, 4.2, -4); hill.add(hFlag);
     this.hillFlag = hFlag;
+    // a low sun disc behind the flag (batch 1 fix: no sun read in S21).
+    const sunTex = ctex("hillSun350", 128, 128, (g) => {
+      const gr = g.createRadialGradient(64, 64, 6, 64, 64, 64); gr.addColorStop(0, "rgba(255,220,140,1)"); gr.addColorStop(0.6, "rgba(255,170,80,0.7)"); gr.addColorStop(1, "rgba(255,140,60,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    });
+    const hillSun = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTex, transparent: true, depthWrite: false }));
+    hillSun.position.set(0, 4.5, -14); hillSun.scale.set(5, 5, 1); hillSun.layers.set(NOINK); hillSun.visible = false; hill.add(hillSun);
+    this.hillSun = hillSun;
+    // a crowd row at the hill base, visible in S21 only (batch 1 fix:
+    // S21 had no crowd below the flag, only two small fighters). Five
+    // figures at x -1..1, z 2.5, on flat ground clear of the mound (its
+    // base edge is at z 2.0) and inside the S21 frame's narrow width.
+    const crowdRow = new THREE.Group();
+    for (let i = 0; i < 5; i++) {
+      const cx = -1.0 + i * 0.5;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.8, 6), new THREE.MeshLambertMaterial({ color: ["#6E1F18", "#2E4A7A", "#8A6E3A", "#4E7A3A", "#6E1F18"][i] }));
+      body.position.set(cx, 0.4, 0); crowdRow.add(body);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshLambertMaterial({ color: "#C98A5A" }));
+      head.position.set(cx, 0.95, 0); crowdRow.add(head);
+    }
+    crowdRow.position.set(0, 0, 2.5); crowdRow.visible = false; hill.add(crowdRow);
+    this.crowdRow = crowdRow;
     R.add(hill);
 
     // ================= CROWD GROUND + MURAL (S22) =================
@@ -721,14 +1021,24 @@ export class World {
       this.ship.rotation.z = 0.02 * Math.sin(t * 0.9);
       this.shipSails.forEach((sl, i) => { sl.rotation.y = 0.05 * Math.sin(t * 0.8 + i * 1.7); });
     }
-    // S05: the ship rides at anchor behind the harbor, z -10.
+    // S05: the ship rides at anchor behind the harbor, z -8.
+    // Batch 1 fix: it was at (-6, -10), too far to read in the frame;
+    // now at (-3, -8), visible behind the palisade.
     if (id === 5) {
-      this.ship.position.set(-6, 0.1 * Math.sin(t * 1.1), -10);
+      this.ship.position.set(-3, 0.1 * Math.sin(t * 1.1), -8);
       this.ship.rotation.z = 0.015 * Math.sin(t * 0.7);
     }
     // S08: the VOC flags pop in one by one (scale 0 -> 1, staggered).
-    if (id === 8) this.mapFlags.forEach((fl, i) => { const k = clamp01(u * 6 - i); fl.scale.set(Math.max(0.01, k), Math.max(0.01, k), 1); });
-    else this.mapFlags.forEach((fl) => fl.scale.set(1, 1, 1));
+    // Batch 1 fix: the poles were never gated, so bare poles floated on
+    // the map in S10/S12 before the flags popped; they now appear with
+    // their flag.
+    if (id === 8) {
+      this.mapFlags.forEach((fl, i) => { const k = clamp01(u * 6 - i); fl.scale.set(Math.max(0.01, k), Math.max(0.01, k), 1); });
+      this.mapPoles.forEach((p, i) => { p.visible = clamp01(u * 6 - i) > 0; });
+    } else {
+      this.mapFlags.forEach((fl) => fl.scale.set(1, 1, 1));
+      this.mapPoles.forEach((p) => { p.visible = true; });
+    }
     // S10: the kingdom crowns appear on the map.
     this.mapCrowns.forEach((cr) => { cr.visible = id === 10; });
     // S12: only the coastal spots shade Dutch blue.
@@ -748,38 +1058,60 @@ export class World {
     // S14 torch flames flicker.
     this.torchFlames.forEach((fl, i) => {
       const k = 1 + 0.15 * Math.sin(t * 9 + i * 2.4) + 0.08 * pulse;
-      fl.scale.set(0.7 * k, 1.0 * k, 1);
+      fl.scale.set(1.2 * k, 1.8 * k, 1);
     });
     // S15: the "349" glow lights up.
-    (this.timelineGlow.material as THREE.MeshBasicMaterial).opacity = id === 15 ? 0.45 * smooth(u * 2) : 0;
+    (this.timelineGlow.material as THREE.MeshBasicMaterial).opacity = id === 15 ? 0.2 * smooth(u * 2) : 0;
+    // S16: the scene vignettes along the timeline appear.
+    this.timelineVignettes.forEach((v) => { v.visible = id === 16; });
     // S17/S18: the regions light up one by one, then the whole map is lit.
-    if (id === 17) this.mapGlow.forEach((gl, i) => { (gl.material as THREE.MeshBasicMaterial).opacity = 0.4 * clamp01(u * 5 - i); });
-    else if (id === 18) this.mapGlow.forEach((gl) => { (gl.material as THREE.MeshBasicMaterial).opacity = 0.4; });
+    if (id === 17) this.mapGlow.forEach((gl, i) => { (gl.material as THREE.MeshBasicMaterial).opacity = 0.25 * clamp01(u * 5 - i); });
+    else if (id === 18) this.mapGlow.forEach((gl) => { (gl.material as THREE.MeshBasicMaterial).opacity = 0.25; });
     else this.mapGlow.forEach((gl) => { (gl.material as THREE.MeshBasicMaterial).opacity = 0; });
     // S19: the book closes: the open pages fade out, the cover scales up
     // from the spine (scale.x 0.01 -> 1, hinged at the left edge).
+    // Batch 1 fix: S23/S24 must keep the stamped closed book (the
+    // storyboard requires it after the S20 stamp); the old code reset the
+    // book to open for every shot except S19/S20, breaking continuity.
     if (id === 19) {
       (this.bookPages.material as THREE.MeshLambertMaterial).transparent = true;
       (this.bookPages.material as THREE.MeshLambertMaterial).opacity = 1 - smooth(u);
       this.bookCover.scale.set(Math.max(0.01, smooth(u)), 1, 1);
-    } else if (id === 20) {
+    } else if (id === 20 || id === 23 || id === 24) {
       (this.bookPages.material as THREE.MeshLambertMaterial).opacity = 0;
       this.bookCover.scale.set(1, 1, 1);
     } else {
       (this.bookPages.material as THREE.MeshLambertMaterial).opacity = 1;
       this.bookCover.scale.set(0.01, 1, 1);
     }
-    // S20: the stamp slams down f1700-1720 and the red text appears.
+    // The rubber stamp is visible ONLY in S20, when it slams the book.
+    // Batch 1 fix: it hovered at y 1.7 in every classroom shot and read
+    // as a desk lamp occluding the presenter's face (S01/S02/S03/S19/
+    // S23/S24). The stamped text stays on the cover for S23/S24.
+    this.stamp.visible = id === 20;
+    // S20: the stamp slams down f1700-1720, then lifts away so the stamped
+    // text is fully revealed in the still (f1734). The text stays on the
+    // cover for S23/S24.
     if (id === 20) {
       const k = stampPhase(f);
-      this.stamp.position.y = 1.7 - 0.65 * k;
+      const lift = smooth((f - 1718) / 16);
+      this.stamp.position.y = 1.7 - 0.65 * k + 0.5 * lift;
       (this.stampText.material as THREE.MeshBasicMaterial).opacity = k;
+    } else if (id === 23 || id === 24) {
+      this.stamp.position.y = 1.7;
+      (this.stampText.material as THREE.MeshBasicMaterial).opacity = 1;
     } else {
       this.stamp.position.y = 1.7;
       (this.stampText.material as THREE.MeshBasicMaterial).opacity = 0;
     }
     // S21: the red-and-white flag rises up the pole.
     if (id === 21) this.hillFlag.position.y = 1.2 + 3.0 * flagPhase(f);
+    // S21 hill set: the mound, the sun disc and the crowd row exist only
+    // in S21; in S22 the mound would occlude the crowd's legs and the
+    // map mural, so it is hidden there (the flag pole stays up).
+    this.hillMound.visible = id === 21;
+    this.hillSun.visible = id === 21;
+    this.crowdRow.visible = id === 21;
     // ---- cast: people + effects, frustum-culled, pool-flushed ----
     const st = stage(id, f, { pos: cam.position, right: new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion) });
     this.m4.copy(cam.projectionMatrix).multiply(cam.matrixWorldInverse);

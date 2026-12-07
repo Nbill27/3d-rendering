@@ -193,10 +193,12 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   });
   // S03 (f134-201): the big "?" pops beside the presenter's head, scaling
   // up f140-160 and holding. It is an Fx billboard on the NOINK layer.
+  // Batch 1 fix: was at (1.35, 1.9, 0) sized 0.7, half cut off at the right
+  // frame edge and tiny; now centred in the frame beside the head, 1.0 m.
   if (id === 3) {
     const k = clamp01((f - 140) / 20);
     const qStep = Math.round(k * 8);
-    out.fx.push({ key: `Q|${qStep}`, cw: 600, ch: 600, draw: (p) => drawQuestion(p, 0.2 + 0.8 * (qStep / 8)), x: 1.35, y: 1.9, z: 0, w: 0.7, h: 0.7 });
+    out.fx.push({ key: `Q|${qStep}`, cw: 600, ch: 600, draw: (p) => drawQuestion(p, 0.2 + 0.8 * (qStep / 8)), x: 1.0, y: 2.0, z: 0, w: 1.0, h: 1.0 });
   }
   return out;
 };

@@ -148,34 +148,34 @@ export const charSlots = (f: number): CharSlot[] => {
     case 3: return [{ role: "presenter", pose: "point", x: 0.4, y: 0, z: 0, scale: 1 }];
     case 5: return [
       { role: "dehoutman", pose: "walk", x: -2.5 + 3.5 * u, y: 0, z: 0, scale: 1 },
-      { role: "trader", pose: "stand", x: 2.2, y: 0, z: -0.5, scale: 0.95 },
-      { role: "trader", pose: "stand", x: 3.0, y: 0, z: 0.5, scale: 0.9, mirror: true },
+      { role: "trader", pose: "stand", x: 0.3, y: 0, z: -0.5, scale: 0.95 },
+      { role: "trader", pose: "stand", x: 0.9, y: 0, z: 0.5, scale: 0.9, mirror: true },
     ];
     case 6: return [
-      { role: "trader", pose: "pour", x: -0.6, y: 0, z: 0, scale: 1 },
-      { role: "merchant", pose: "stand", x: 1.4, y: 0, z: -0.5, scale: 1 },
+      { role: "trader", pose: "pour", x: -0.9, y: 0, z: 0, scale: 1 },
+      { role: "merchant", pose: "stand", x: 1.0, y: 0, z: -0.5, scale: 1 },
     ];
-    case 7: return [{ role: "merchant", pose: "sign", x: 0, y: 0, z: 0, scale: 1.1 }];
+    case 7: return [];
     case 9: return [{ role: "presenter", pose: "point", x: 0.4, y: 0, z: 0, scale: 1 }];
-    case 11: return [{ role: "sultan", pose: "stand", x: 1.2, y: 0, z: -0.5, scale: 1.05 }];
-    case 13: return [{ role: "official", pose: "stand", x: 1.5, y: 0, z: 0, scale: 1 }];
+    case 11: return [{ role: "sultan", pose: "stand", x: 0.8, y: 0, z: -1.5, scale: 1.05 }];
+    case 13: return [{ role: "official", pose: "stand", x: 0.6, y: 0, z: -2.0, scale: 1 }];
     case 14: return [
       { role: "fighter", pose: "advance", x: -2.5 + 3.0 * u, y: 0, z: 0.5, scale: 1 },
       { role: "fighter", pose: "advance", x: -3.5 + 3.0 * u, y: 0, z: -0.8, scale: 0.95 },
       { role: "fighter", pose: "advance", x: -1.5 + 3.0 * u, y: 0, z: -1.5, scale: 0.9 },
     ];
     case 19: return [{ role: "presenter", pose: "close", x: 0.4, y: 0, z: 0, scale: 1 }];
-    case 20: return [{ role: "presenter", pose: "close", x: 0.4, y: 0, z: 0, scale: 1 }];
+    case 20: return [];
     case 21: return [
-      { role: "fighter", pose: "raise", x: -0.8, y: 0, z: 0, scale: 1 },
-      { role: "fighter", pose: "raise", x: 0.8, y: 0, z: -0.5, scale: 0.95 },
+      { role: "fighter", pose: "raise", x: -0.9, y: 2.05, z: -2.2, scale: 1 },
+      { role: "fighter", pose: "raise", x: 0.9, y: 2.05, z: -2.2, scale: 0.95 },
     ];
     case 22: return [
-      { role: "trader", pose: "stand", x: -2.5, y: 0, z: 0, scale: 1 },
-      { role: "fighter", pose: "stand", x: -1.2, y: 0, z: -0.5, scale: 1 },
-      { role: "sultan", pose: "stand", x: 0.2, y: 0, z: 0, scale: 1 },
-      { role: "presenter", pose: "stand", x: 1.5, y: 0, z: -0.5, scale: 1 },
-      { role: "merchant", pose: "stand", x: 2.6, y: 0, z: 0, scale: 0.95, mirror: true },
+      { role: "trader", pose: "stand", x: -1.8, y: 0, z: 2.0, scale: 1 },
+      { role: "fighter", pose: "stand", x: -0.9, y: 0, z: 2.0, scale: 1 },
+      { role: "sultan", pose: "stand", x: 0, y: 0, z: 2.0, scale: 1 },
+      { role: "presenter", pose: "stand", x: 0.9, y: 0, z: 2.0, scale: 1 },
+      { role: "merchant", pose: "stand", x: 1.8, y: 0, z: 2.0, scale: 0.95, mirror: true },
     ];
     case 23: return [{ role: "presenter", pose: "ask", x: 0.4, y: 0, z: 0, scale: 1 }];
     default: return [];
@@ -263,8 +263,10 @@ const move = (a: number, b: number, start: Cam, end: Cam): Key[] => [
 // is its own group at the origin, gated visible per shot in world.ts update();
 // the cameras below are framed per environment, not per world position.
 const CAMS: Record<number, Key[]> = {
-  // S01 textbook close-up: the book on the desk at (0, 0.9, 0), "350" on the page.
-  1: move(0, 66, { pos: [0, 1.6, 3.2], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [0, 1.4, 2.4], look: [0, 0.9, 0], fov: 48, roll: 0 }),
+  // S01 textbook close-up: the book on the desk at (0, 0.9, 0.2), "350" on the page.
+  // Steep top-down push-in (batch 1 fix: the old shallow camera foreshortened
+  // the horizontal page to a thin band and the "350" read small and faint).
+  1: move(0, 66, { pos: [0, 2.6, 2.0], look: [0, 0.95, 0.2], fov: 50, roll: 0 }, { pos: [0, 2.4, 1.3], look: [0, 0.95, 0.2], fov: 48, roll: 0 }),
   // S02 pull back to the presenter at (0.4, 0, 0), book on the desk.
   2: move(66, 134, { pos: [0, 1.4, 2.4], look: [0, 0.9, 0], fov: 48, roll: 0 }, { pos: [-0.5, 1.6, 5.0], look: [0.4, 1.0, 0], fov: 52, roll: 0 }),
   // S03 near-hold on the presenter face, tiny push-in.
@@ -275,8 +277,11 @@ const CAMS: Record<number, Key[]> = {
   5: move(310, 431, { pos: [-3.5, 1.4, 5.5], look: [-2, 1.0, 0], fov: 52, roll: 0 }, { pos: [0.5, 1.4, 5.5], look: [1.5, 1.0, 0], fov: 52, roll: 0 }),
   // S06 market dolly-in to the scales at (0, 0.8, 0).
   6: move(431, 522, { pos: [-1.5, 1.5, 5.0], look: [0, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.8, 1.3, 3.6], look: [0, 0.8, 0], fov: 50, roll: 0 }),
-  // S07 charter desk close-up, seal at (0, 0.9, 0).
-  7: move(522, 601, { pos: [0, 1.6, 3.0], look: [0, 0.9, 0], fov: 48, roll: 0 }, { pos: [0, 1.3, 2.2], look: [0, 0.9, 0], fov: 46, roll: 0 }),
+  // S07 charter desk close-up, seal at (-0.45, 0.9, 0.55), VOC on the doc.
+  // Steep top-down push-in (batch 1 fix: the old shallow camera foreshortened
+  // the document and the merchant billboard blocked the desk; the merchant is
+  // removed from S07, hands only per the storyboard).
+  7: move(522, 601, { pos: [0, 2.4, 2.0], look: [-0.15, 0.9, 0.35], fov: 55, roll: 0 }, { pos: [0, 2.1, 1.5], look: [-0.15, 0.9, 0.35], fov: 52, roll: 0 }),
   // S08 map wall at z -4 (portrait, 5.2 x 6.5, centre y 3.25), pull-out from close to wide.
   8: move(601, 731, { pos: [0, 1.8, 2.0], look: [0, 2.8, -4], fov: 50, roll: 0 }, { pos: [0, 2.2, 5.5], look: [0, 2.8, -4], fov: 56, roll: 0 }),
   // S09 archive near-hold on the presenter at (0.4, 0, 0).
@@ -328,13 +333,13 @@ export const keyEnd = (id: number, f: number) => {
  *  S14/S21/S22 the fighters/crowd. */
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 5, focus: () => [0, 0.9, 0] }, // S01 the textbook
+  { f: 0, cInf: 5, focus: () => [0, 0.95, 0.2] }, // S01 the textbook
   { f: 66, cInf: 5, focus: () => [0.4, 1.0, 0] }, // S02 the presenter
   { f: 134, cInf: 6, focus: () => [0.4, 1.1, 0] }, // S03 the presenter face
   { f: 202, cInf: 5, focus: (f) => { const u = glide((f - 202) / 108); return [-8 + 10 * u, 1.5, -6]; } }, // S04 the ship
   { f: 310, cInf: 5, focus: (f) => { const u = glide((f - 310) / 121); return [-2.5 + 3.5 * u, 1.0, 0]; } }, // S05 de Houtman
   { f: 431, cInf: 5, focus: () => [0, 0.8, 0] }, // S06 the scales
-  { f: 522, cInf: 6, focus: () => [0, 0.9, 0] }, // S07 the charter seal
+  { f: 522, cInf: 6, focus: () => [-0.15, 0.9, 0.35] }, // S07 the charter seal
   { f: 601, cInf: 5, focus: () => [0, 2.8, -4] }, // S08 the map
   { f: 731, cInf: 5, focus: () => [0.4, 1.1, 0] }, // S09 the presenter
   { f: 809, cInf: 5, focus: () => [0, 2.8, -4] }, // S10 the kingdoms map
