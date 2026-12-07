@@ -1,0 +1,91 @@
+# Render TrulekJawaShort stills: batch 1 fix7 (1 frame that failed QA again).
+# Trigger: pushing this file to branch remotion-trulekjawa. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 1 job < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# Fix7 (2026-12-07, wowo on fix6: "ini okeee tapi terlalu kecil,
+# kebakaran hutan kan besar"): the fix6 fire plume read as fire smoke
+# (wowo approved the look, fix6 scored 8.0) but was too small, one
+# campfire. Fix7 scales it to a FOREST FIRE: a broad burning front
+# of 4 fires along the treeline (screen x ~21/40/60/78%, all at the
+# horizon y ~43%) + 3 smoke columns rising from them, merging into
+# one wide billowing top mass dominating the upper sky (Bighorns
+# colours: orange-lit base fading to dark purple-grey top; Chinon
+# composition: plume billowing above the treeline). At f1059 the
+# smoke spans screen x ~5-100%, y ~-11% (bleeding off the top) to
+# ~47%; nothing reaches the subtitle (y ~72%) or the foreground
+# reeds. Plume sprites use renderOrder 10 so they draw after the
+# treeline panorama (which paints over farther transparent sprites).
+# Reference photos in ~/workspace/trulekjawa-smoke-refs/ (NatGeo dusk,
+# Bighorns dusk, Chinon ridge; wowo picked 2+3 combined). Code already
+# pushed (world.ts) before this workflow; push this file LAST so it
+# triggers on the fixed code.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the stills already show the real subtitle word.
+name: Render TrulekJawa Stills Batch 1 Fix7 (1 frame)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch1-fix7.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 1 fix7: only the 1 frame that failed QA again (bar 8, min 7.5)
+          - frame: 1059
+            shot: "12"
+            batch: "batch1-fix7"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts TrulekJawaShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-${{ matrix.shot }}
+          path: trulekjawa/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
