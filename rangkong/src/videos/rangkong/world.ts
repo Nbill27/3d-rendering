@@ -1,0 +1,631 @@
+// The Rangkong rainforest as one three.js scene: a tropical morning forest
+// (layered painted canopy panoramas, a big fig tree with red fruits, damp
+// leaf-litter floor, seedlings, morning mist + sun shafts + golden motes),
+// a damaged clearing for shot 8 (dead trees, stumps, brown earth, smoke),
+// and a dark cloth + carved casque set for shot 5. All from code
+// (canvas-painted textures, cylinders, spheres). NO GLB props anywhere,
+// NO pasted photo, NO AI image. update(id, f, camera) poses everything for
+// shot `id` at frame f (pure function of id + f). Deterministic seeded
+// layout (seed 20261207). The bird is a 2D canvas card (bird.ts) on a
+// camera-facing sprite: perched on the fig branch (S1, S2, S4, S6, S9),
+// flying (S3, S7, S10, S11), carved (S5 second half).
+// Fixed landmarks (STORYBOARD.md): fig tree trunk (-1.5, 0, -8.5), perch
+// branch y 2.9 with the bird body centre at (0, 3.57, -6.2), head centre
+// (0, 4.17, -6.2), dead branch (0.5, 2.4, -13), carving set (0, 1.6, -3.2).
+import * as THREE from "three";
+import { ctex, rng, cloudHD, canopyPanorama, groundForestTex, groundRuinTex, barkTex, leafTex, deadWoodTex, mistTex, shaftTex, clothTex } from "./paint";
+import { LIGHTS, LOOK, LightPreset } from "./lights";
+import { TONE, CHAR, untone } from "./shade";
+import { QuarksMotes } from "./quarks";
+import { NOINK } from "./ink";
+import { birdTexture, birdSize, flapPhase, blinkAt, BirdPose } from "./bird";
+import { FPS, SHOTS, camAt, SEED, fly3, fly7, fly10, fly11, fade11, clamp01, Phase } from "./story";
+
+const PERCH_BODY: [number, number, number] = [0, 3.57, -6.2];
+const PERCH_HEAD: [number, number, number] = [0, 4.17, -6.2];
+const RUIN_BIRD: [number, number, number] = [0.5, 3.09, -13];
+const CARVE_POS: [number, number, number] = [0, 1.6, -3.2];
+
+const cylBetween = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, mat: THREE.Material) => {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 10), mat);
+  mesh.position.copy(a).addScaledVector(dir, 0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+};
+
+export class World {
+  root = new THREE.Group();
+  private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight; private fill: THREE.DirectionalLight;
+  private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
+  private fog = new THREE.Fog("#d8e4c8", 28, 220);
+  private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
+  private clouds: THREE.Mesh[] = [];
+  private cloudBase: { x: number; y: number; z: number; w: number; h: number; op: number }[] = [];
+  private mistSprites: THREE.Sprite[] = [];
+  private mistBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
+  private smokeSprites: THREE.Sprite[] = [];
+  private shafts: THREE.Mesh[] = [];
+  private birdSprite: THREE.Sprite;
+  private birdMat: THREE.SpriteMaterial;
+  private carveSprite: THREE.Sprite;
+  private carveMat: THREE.SpriteMaterial;
+  private headSprite: THREE.Sprite;
+  private headMat: THREE.SpriteMaterial;
+  private figFall: THREE.Mesh;
+  private seeds: THREE.Mesh[] = [];
+  private motes: QuarksMotes | null = null;
+  private cloth: THREE.Mesh;
+  private tradeBox: THREE.Mesh;
+  private ruinGroup: THREE.Group;
+  private perchBranch: THREE.Mesh;
+  private perchFigGroup: THREE.Group;
+  private perchDressing: THREE.Group;
+  private floorDetail: THREE.Group;
+  private rosettes: THREE.Mesh[] = [];
+  private lastPhase: Phase | "" = "";
+
+  constructor() {
+    const R = this.root;
+    // ---- sky + light ----
+    this.skyMat = new THREE.ShaderMaterial({
+      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
+        c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() } },
+      vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
+        void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
+          vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el));
+          c = mix(c, c2, smoothstep(e.x, e.y, el));
+          c = mix(c, c3, smoothstep(e.y, e.z, el));
+          c = mix(c, c4, smoothstep(e.z, e.w, el));
+          gl_FragColor = vec4(c, 1.0); }`,
+      side: THREE.BackSide, depthWrite: false, fog: false,
+    });
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), this.skyMat);
+    this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(NOINK);
+    R.add(this.sky);
+    const discTex = () => ctex("sunDiscRangkong", 128, 128, (g) => {
+      const gr = g.createRadialGradient(64, 64, 58, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    });
+    const haloTex = () => ctex("sunHaloRangkong", 256, 256, (g) => {
+      const im = g.createImageData(256, 256);
+      for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+        const u = Math.hypot(x - 127.5, y - 127.5) / 128;
+        const a = (0.55 * Math.exp(-((u / 0.25) ** 2)) + 0.35 * Math.exp(-((u / 0.6) ** 2))) * (1 - Math.min(1, Math.max(0, (u - 0.8) / 0.2)));
+        const i = (y * 256 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(255 * Math.min(1, a));
+      }
+      g.putImageData(im, 0, 0);
+    });
+    this.sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(2.4, 2.1, 1.4), fog: false, depthWrite: false }));
+    this.sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: new THREE.Color(1, 0.9, 0.7), fog: false, depthWrite: false, depthTest: true,
+      transparent: true, blending: THREE.AdditiveBlending }));
+    this.sunDisc.renderOrder = -0.5; this.sunHalo.renderOrder = 5;
+    for (const m of [this.sunDisc, this.sunHalo]) { m.frustumCulled = false; m.layers.set(NOINK); R.add(m); }
+    this.hemi = new THREE.HemisphereLight("#a8c8e0", "#5a6a44", 1.0);
+    this.sun = new THREE.DirectionalLight("#ffe6a8", 2.4);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.camera.left = -25; this.sun.shadow.camera.right = 25;
+    this.sun.shadow.camera.top = 25; this.sun.shadow.camera.bottom = -25;
+    this.sun.shadow.camera.near = 1; this.sun.shadow.camera.far = 80;
+    this.sun.shadow.bias = -0.0003; this.sun.shadow.normalBias = 0.02;
+    this.fill = new THREE.DirectionalLight("#7a94b8", 0.35);
+    R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target);
+
+    // ---- clouds ----
+    const cloudPal = LOOK.morning.cloud;
+    for (let i = 0; i < 12; i++) {
+      const ring = i % 2, a = (i / 12) * Math.PI * 2 + 0.4 + ring * 0.2, d = ring === 0 ? 260 + (i % 4) * 30 : 380 + (i % 4) * 40;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: cloudHD(i, cloudPal), color: new THREE.Color(1, 1, 1), transparent: true, depthWrite: false, fog: false, opacity: 0.5 + (i % 5) * 0.07 }));
+      const w = 90 + ((i * 37) % 4) * 30 + (i % 3) * 10;
+      const h = w * (0.3 + (i % 4) * 0.06);
+      m.position.set(Math.cos(a) * d, 70 + (i % 5) * 22 + (i % 3) * 8, Math.sin(a) * d);
+      m.scale.set(w, h, 1);
+      m.rotation.z = ((i * 13) % 7 - 3) * 0.015;
+      m.layers.set(NOINK);
+      this.clouds.push(m); this.cloudBase.push({ x: m.position.x, y: m.position.y, z: m.position.z, w, h, op: 0.5 + (i % 5) * 0.07 }); R.add(m);
+    }
+
+    // ---- canopy panoramas (painted, transparent above the crest) ----
+    const pano = (key: string, r: number, h: number, far: boolean, dim: number) => {
+      const tex = canopyPanorama(key, far, dim);
+      const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(r, r, h, 64, 1, true),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.BackSide, depthWrite: false, fog: false }),
+      );
+      mesh.position.y = h / 2;
+      mesh.layers.set(NOINK);
+      mesh.renderOrder = -0.5;
+      R.add(mesh);
+      return mesh;
+    };
+    pano("canopyNear", 30, 26, false, 0);
+    pano("canopyFar", 70, 40, true, 0);
+
+    // ---- ground ----
+    const groundMat = new THREE.MeshLambertMaterial({ map: groundForestTex() });
+    groundMat.map!.repeat.set(4, 4);
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 48), groundMat);
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+    R.add(ground);
+    const ruinMat = new THREE.MeshLambertMaterial({ map: groundRuinTex() });
+    ruinMat.map!.repeat.set(3, 3);
+    const ruinGround = new THREE.Mesh(new THREE.CircleGeometry(17, 32), ruinMat);
+    ruinGround.rotation.x = -Math.PI / 2; ruinGround.position.set(0, 0.02, -14); ruinGround.receiveShadow = true;
+    R.add(ruinGround);
+
+    // ---- hero fig tree + background trees ----
+    const barkMat = new THREE.MeshLambertMaterial({ map: barkTex(), emissive: "#241a10", emissiveIntensity: 0.5 });
+    const leafMat = new THREE.MeshLambertMaterial({ map: leafTex(), emissive: "#24361c", emissiveIntensity: 0.7 });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 7.5, 12), barkMat);
+    trunk.position.set(-1.5, 3.75, -8.5); trunk.castShadow = true; trunk.receiveShadow = true;
+    R.add(trunk);
+    // Perch branch: from the trunk to the bird's feet (y 2.88 at the bird,
+    // x 0). FIX 4: in wide flight shots (S3, S7, S10, S11) this branch read
+    // as a grey stick floating in mid-air, so it is hidden there and only
+    // shown in the perched shots (S1, S2, S4, S6, S9).
+    this.perchBranch = cylBetween(new THREE.Vector3(-1.5, 2.95, -8.5), new THREE.Vector3(1.0, 2.82, -5.6), 0.14, 0.09, barkMat);
+    R.add(this.perchBranch);
+    // FIX 4 (S1/S9 grey band): a low fig branch with red fruit in the
+    // mid-ground, visible only in the perched medium shots (S1, S4, S6, S9).
+    // FIX 4b: the two leaf blobs added with it rendered as giant flat
+    // grey-green slabs that filled the lower right of S1/S9, worse than
+    // the grey band they were meant to fix, so the blobs are deleted; the
+    // branch is lowered to y ~1.8 so it sits below the subtitle line.
+    this.perchDressing = new THREE.Group();
+    this.perchDressing.add(cylBetween(new THREE.Vector3(-1.5, 1.85, -8.5), new THREE.Vector3(2.4, 1.7, -6.9), 0.09, 0.06, barkMat));
+    const dressFig = new THREE.MeshBasicMaterial({ color: "#D84830" });
+    const dressFigGeo = new THREE.SphereGeometry(1, 10, 8);
+    const dressFigs = new THREE.InstancedMesh(dressFigGeo, dressFig, 6);
+    const dm = new THREE.Matrix4();
+    const dressPos: [number, number, number][] = [[-0.5, 1.71, -8.1], [0.45, 1.65, -7.7], [1.4, 1.59, -7.3], [-0.5, 1.87, -8.1], [0.45, 1.81, -7.7], [2.1, 1.85, -7.1]];
+    dressPos.forEach((p, i) => { dm.makeScale(0.05, 0.05, 0.05); dm.setPosition(p[0], p[1], p[2]); dressFigs.setMatrixAt(i, dm); });
+    this.perchDressing.add(dressFigs);
+    R.add(this.perchDressing);
+    // FIX 4 (S9 lower half + S1 band): bigger leaf litter clusters, fallen
+    // twigs and ground figs on the mid-ground floor (z -6.5..-10.5), so the
+    // lower frame has texture instead of flat grey ground. Behind the S5
+    // cloth (hidden there), below the S8 frame, out of the S2 frame.
+    this.floorDetail = new THREE.Group();
+    const fd = rng(SEED + 71);
+    for (let i = 0; i < 10; i++) {
+      const x = -4 + fd() * 8, z = -6.5 - fd() * 4;
+      for (let j = 0; j < 3; j++) {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.32 + fd() * 0.18, 10, 8), leafMat);
+        leaf.position.set(x + (fd() - 0.5) * 0.5, 0.1 + fd() * 0.08, z + (fd() - 0.5) * 0.5);
+        leaf.scale.y = 0.32;
+        this.floorDetail.add(leaf);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = -3.5 + fd() * 7, z = -7 - fd() * 3;
+      this.floorDetail.add(cylBetween(new THREE.Vector3(x, 0.06, z), new THREE.Vector3(x + 0.8 + fd() * 0.6, 0.06, z + (fd() - 0.5) * 0.6), 0.035, 0.025, barkMat));
+    }
+    const groundFigGeo = new THREE.SphereGeometry(1, 10, 8);
+    const groundFigs = new THREE.InstancedMesh(groundFigGeo, dressFig, 5);
+    for (let i = 0; i < 5; i++) {
+      dm.makeScale(0.04, 0.04, 0.04);
+      dm.setPosition(-3.5 + fd() * 7, 0.05, -7 - fd() * 3);
+      groundFigs.setMatrixAt(i, dm);
+    }
+    this.floorDetail.add(groundFigs);
+    R.add(this.floorDetail);
+    // Canopy blobs over the hero tree.
+    const blob = (x: number, y: number, z: number, sx: number, sy: number, sz: number) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), leafMat);
+      m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; m.receiveShadow = true;
+      R.add(m);
+      return m;
+    };
+    // FIX 3: the big blob used to fill the top 40% of wide shots as a flat
+    // dark ceiling; smaller and higher now. FIX 4: shrunk ~20% more and
+    // raised, because S3/S11 still showed a dark blob ceiling over the
+    // top third; the painted panorama behind now carries the canopy.
+    blob(-1.2, 9.3, -8.5, 3.0, 1.5, 2.8); blob(-4.2, 7.7, -7.5, 2.7, 1.5, 2.6); blob(2.2, 8.1, -9.0, 2.8, 1.6, 2.7);
+    blob(-0.8, 10.2, -9.5, 2.0, 1.1, 1.9); blob(-2.6, 6.9, -7.0, 2.0, 1.2, 1.9);
+    // Background trees (seeded ring, r 12-28).
+    const tr = rng(SEED + 11);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + tr() * 0.4, d = 12 + tr() * 16;
+      const x = Math.cos(a) * d, z = Math.sin(a) * d - 6;
+      if (Math.abs(x) < 4 && z > -12) continue; // keep the hero clearing open
+      const h = 7 + tr() * 6;
+      const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.5, h, 10), barkMat);
+      t2.position.set(x, h / 2, z); t2.castShadow = true; t2.receiveShadow = true;
+      R.add(t2);
+      blob(x, h + 0.8, z, 2.6 + tr() * 1.6, 1.5 + tr() * 0.8, 2.6 + tr() * 1.4);
+    }
+    // Red fig fruits: clusters on the hero branches + a few on the canopy.
+    // FIX 4b: Lambert + fog shaded these 2-3 cm fruits to near-black dots
+    // that read as flies/dirt on the frame; Basic red + bigger radius so
+    // they read as red fruit at a glance.
+    // FIX 4c: the branch figs (cluster 0) used to float in mid-air at
+    // y 3.0-3.5, so in S1/S9 they read as red balls floating beside the
+    // bird and in S7 they sat on the bird's head. Now they sit ON the perch
+    // branch (interpolated along it) and hide with the branch in flight
+    // shots; the canopy figs stay visible in every shot.
+    const figMat = new THREE.MeshBasicMaterial({ color: "#D84830" });
+    const fr = rng(SEED + 23);
+    const figGeo = new THREE.SphereGeometry(1, 10, 8);
+    const perchFigs = new THREE.InstancedMesh(figGeo, figMat, 16);
+    const canopyFigs = new THREE.InstancedMesh(figGeo, figMat, 30);
+    const m4 = new THREE.Matrix4();
+    let pi = 0, ci = 0;
+    for (let i = 0; i < 46; i++) {
+      const cluster = i % 3;
+      const s = 0.045 + fr() * 0.015; // visible red fruit dots, not specks
+      m4.makeScale(s, s, s);
+      if (cluster === 0) {
+        // On the perch branch (-1.5, 2.95, -8.5) -> (1.0, 2.82, -5.6).
+        const t = fr();
+        m4.setPosition(-1.5 + 2.5 * t, 2.95 - 0.13 * t + 0.06, -8.5 + 2.9 * t);
+        perchFigs.setMatrixAt(pi++, m4);
+      } else {
+        const cx = cluster === 1 ? -1.6 + fr() * 1.2 : 1.6 + fr() * 1.2;
+        const cy = 6.2 + fr() * 1.6;
+        const cz = -7.6 + fr() * 1.6;
+        m4.setPosition(cx, cy, cz);
+        canopyFigs.setMatrixAt(ci++, m4);
+      }
+    }
+    perchFigs.castShadow = true;
+    canopyFigs.castShadow = true;
+    this.perchFigGroup = new THREE.Group();
+    this.perchFigGroup.add(perchFigs);
+    R.add(this.perchFigGroup);
+    R.add(canopyFigs);
+    // Ground-cover leaf rosettes on the forest floor (S7). FIX 3: these were
+    // thin stems with a green ball on top and read as lollipops scattered
+    // across every wide shot; now low flat leaf clusters, no stem.
+    const sr = rng(SEED + 31);
+    for (let i = 0; i < 22; i++) {
+      const x = -7 + sr() * 14, z = -7.5 + sr() * 5.5;
+      for (let j = 0; j < 3; j++) {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.2 + sr() * 0.12, 10, 8), leafMat);
+        leaf.position.set(x + (sr() - 0.5) * 0.3, 0.08 + sr() * 0.08, z + (sr() - 0.5) * 0.3);
+        leaf.scale.y = 0.32;
+        this.rosettes.push(leaf);
+        R.add(leaf);
+      }
+    }
+
+    // ---- damaged clearing (S8): dead trees, stumps, fallen log ----
+    this.ruinGroup = new THREE.Group();
+    const deadMat = new THREE.MeshLambertMaterial({ map: deadWoodTex() });
+    const dr = rng(SEED + 47);
+    for (let i = 0; i < 5; i++) {
+      const x = -6 + dr() * 12, z = -11 - dr() * 7;
+      // FIX 3b: a dead tree near the camera axis stood 3 m from the S8 camera
+      // and filled the right third as a dark wall, occluding the bird's bill;
+      // push near-centre trees deeper so the bird stays clear.
+      const zz = (Math.abs(x - 0.5) < 2.5 && z > -14) ? z - 5 : z;
+      const h = 5 + dr() * 4;
+      const t3 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, h, 9), deadMat);
+      t3.position.set(x, h / 2, zz); t3.rotation.z = (dr() - 0.5) * 0.12; t3.castShadow = true;
+      this.ruinGroup.add(t3);
+      if (i < 3) this.ruinGroup.add(cylBetween(new THREE.Vector3(x, h * 0.6, zz), new THREE.Vector3(x + 1.4, h * 0.75, zz + 0.4), 0.07, 0.04, deadMat));
+    }
+    for (let i = 0; i < 4; i++) {
+      const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.6, 12), deadMat);
+      stump.position.set(-5 + dr() * 10, 0.3, -11.5 - dr() * 5); stump.castShadow = true;
+      this.ruinGroup.add(stump);
+    }
+    const log = cylBetween(new THREE.Vector3(-3.5, 0.35, -12.5), new THREE.Vector3(1.5, 0.3, -15.5), 0.3, 0.24, deadMat);
+    this.ruinGroup.add(log);
+    // Dead perch branch for the small lonely bird.
+    this.ruinGroup.add(cylBetween(new THREE.Vector3(1.6, 3.4, -13.6), new THREE.Vector3(-0.9, 2.4, -12.6), 0.1, 0.06, deadMat));
+    R.add(this.ruinGroup);
+
+    // ---- mist sprites (morning) ----
+    const mistT = mistTex();
+    const mr = rng(SEED + 59);
+    for (let i = 0; i < 10; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistT, transparent: true, depthWrite: false, opacity: 0.3, fog: false }));
+      const sc = 7 + mr() * 9;
+      sp.scale.set(sc, sc * 0.42, 1);
+      sp.position.set(-9 + mr() * 18, 1.2 + mr() * 3.2, -4 - mr() * 10);
+      sp.layers.set(NOINK);
+      this.mistSprites.push(sp);
+      this.mistBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: mr() * 6.28, sc, op: 0.2 + mr() * 0.18 });
+      R.add(sp);
+    }
+    // ---- smoke sprites (S8, grey, rising) ----
+    for (let i = 0; i < 3; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistT, color: new THREE.Color(0.55, 0.55, 0.52), transparent: true, depthWrite: false, opacity: 0.32, fog: false }));
+      sp.scale.set(4 + i, 2.4 + i * 0.6, 1);
+      sp.position.set(-3 + i * 3, 1.5, -13 - i);
+      sp.layers.set(NOINK);
+      this.smokeSprites.push(sp);
+      R.add(sp);
+    }
+    // ---- sun shafts (additive planes from the canopy) ----
+    const shaftT = shaftTex();
+    for (let i = 0; i < 4; i++) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.6 + i * 0.5, 9), new THREE.MeshBasicMaterial({ map: shaftT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.22, fog: false, side: THREE.DoubleSide }));
+      p.position.set(-2.5 + i * 1.7, 4.5, -6.5 - (i % 2) * 1.2);
+      p.rotation.z = 0.32; p.rotation.y = 0.3 * (i % 2 ? 1 : -1);
+      p.layers.set(NOINK);
+      this.shafts.push(p);
+      R.add(p);
+    }
+    // ---- foreground leaves (frame edges, blurred by DOF on close-ups) ----
+    const leafM = new THREE.MeshBasicMaterial({ map: leafTex(), transparent: true, opacity: 0.95, side: THREE.DoubleSide });
+    const fg1 = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 3), leafM);
+    fg1.position.set(-4.6, 2.2, -0.6); fg1.rotation.set(0.2, 0.7, 0.4); fg1.layers.set(NOINK);
+    const fg2 = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.6), leafM);
+    fg2.position.set(4.8, 5.2, -1.2); fg2.rotation.set(-0.2, -0.6, -0.5); fg2.layers.set(NOINK);
+    R.add(fg1, fg2);
+
+    // ---- carving set (S5 only) ----
+    // FIX 3b: the cloth was a Lambert plane whose front face points away from
+    // the carve sun, so the two-tone shade branch rendered it as a black
+    // void (85% of the frame). A backdrop cloth must read as cloth: unlit
+    // MeshBasicMaterial shows the maroon weave as painted.
+    // FIX 4: the cloth was 7.5 x 4.6 and left a green canopy strip at the
+    // top and bare floor + a stray rosette at the bottom. Now 8.5 x 5.4,
+    // tilted so the bottom drapes toward the camera: the maroon cloth fills
+    // the whole S5 frame and the carving sits on it.
+    this.cloth = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 5.4), new THREE.MeshBasicMaterial({ map: clothTex() }));
+    this.cloth.position.set(0, 1.75, -3.9);
+    this.cloth.rotation.x = -0.15;
+    this.cloth.receiveShadow = true;
+    R.add(this.cloth);
+    // FIX 4: the old trade box was 1.1 m wide and Lambert-shaded to near
+    // black, so it read as a black void box in the corner. Now a small
+    // warm wooden crate (Basic material, never black), bottom-right corner.
+    this.tradeBox = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.45), new THREE.MeshBasicMaterial({ color: "#8a6238" }));
+    this.tradeBox.position.set(1.05, 0.18, -3.3); this.tradeBox.rotation.y = 0.4; this.tradeBox.castShadow = true;
+    R.add(this.tradeBox);
+    this.carveMat = new THREE.SpriteMaterial({ map: birdTexture("carve"), transparent: true, depthWrite: false });
+    this.carveSprite = new THREE.Sprite(this.carveMat);
+    // FIX 4: was 2.2 x 1.86; the drawn carving only filled ~58% of the frame
+    // width. Now 2.75 x 2.32 so the carving reads ~70% wide on the cloth.
+    this.carveSprite.scale.set(2.75, 2.32, 1);
+    this.carveSprite.position.set(...CARVE_POS);
+    this.carveSprite.renderOrder = 2;
+    this.carveSprite.layers.set(NOINK);
+    R.add(this.carveSprite);
+    // ---- bird sprite (perch / fly / head share one sprite) ----
+    this.birdMat = new THREE.SpriteMaterial({ map: birdTexture("perch"), transparent: true, depthWrite: false });
+    this.birdSprite = new THREE.Sprite(this.birdMat);
+    this.birdSprite.scale.set(...birdSize("perch"), 1);
+    this.birdSprite.position.set(...PERCH_BODY);
+    this.birdSprite.renderOrder = 2;
+    this.birdSprite.layers.set(NOINK);
+    R.add(this.birdSprite);
+    // ---- head sprite (S2 close-up + S5 first half, scaled up) ----
+    this.headMat = new THREE.SpriteMaterial({ map: birdTexture("head"), transparent: true, depthWrite: false });
+    this.headSprite = new THREE.Sprite(this.headMat);
+    this.headSprite.scale.set(...birdSize("head"), 1);
+    this.headSprite.position.set(...PERCH_HEAD);
+    this.headSprite.renderOrder = 2;
+    this.headSprite.layers.set(NOINK);
+    R.add(this.headSprite);
+    // ---- falling fig (S6, deterministic scripted fall, no physics engine) ----
+    this.figFall = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshLambertMaterial({ color: "#C83A2A" }));
+    this.figFall.castShadow = true;
+    R.add(this.figFall);
+    // ---- falling seeds (S7, deterministic scripted falls) ----
+    const seedMat = new THREE.MeshLambertMaterial({ color: "#E8DCC0" });
+    for (let i = 0; i < 5; i++) {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), seedMat);
+      R.add(s);
+      this.seeds.push(s);
+    }
+  }
+
+  private applyLight(p: LightPreset, phase: Phase) {
+    // Sky stops (untone = pre-invert the Neutral tone map, like Ijen).
+    const look = LOOK[phase];
+    const stops = look.sky.c.map((c) => untone(c));
+    this.skyMat.uniforms.c0.value.copy(stops[0]);
+    this.skyMat.uniforms.c1.value.copy(stops[1]);
+    this.skyMat.uniforms.c2.value.copy(stops[2]);
+    this.skyMat.uniforms.c3.value.copy(stops[3]);
+    this.skyMat.uniforms.c4.value.copy(stops[4]);
+    this.skyMat.uniforms.e.value.set(
+      THREE.MathUtils.degToRad(look.sky.e[1]), THREE.MathUtils.degToRad(look.sky.e[2]),
+      THREE.MathUtils.degToRad(look.sky.e[3]), THREE.MathUtils.degToRad(look.sky.e[4]),
+    );
+    // Fog + lights (fog colour pre-inverted for the Neutral tone map, like Ijen).
+    untone(p.fog, this.fog.color); this.fog.near = p.fogNear; this.fog.far = p.fogFar;
+    this.hemi.color.set(p.sky); this.hemi.groundColor.set(p.ground); this.hemi.intensity = p.hemiI;
+    this.sun.color.set(p.sunCol); this.sun.intensity = p.sunI;
+    this.fill.intensity = 0.35;
+    // Two-tone uniforms (shade.ts).
+    TONE.uLitCol.value.set(p.lit[0], p.lit[1], p.lit[2]);
+    TONE.uShadeCol.value.set(p.shade[0], p.shade[1], p.shade[2]);
+    TONE.uShadeLift.value.set(p.lift[0], p.lift[1], p.lift[2]);
+    TONE.uLambert.value = p.lambert; TONE.uSideK.value = p.sideK; TONE.uTerm.value = p.term;
+    TONE.uBounce.value.set(look.bounce[0], look.bounce[1], look.bounce[2]);
+    TONE.uSat.value = look.sat;
+    CHAR.uCharTint.value.set(p.charTint[0], p.charTint[1], p.charTint[2]);
+    CHAR.uCharShade.value = p.charShade; CHAR.uGrad.value = p.charGrad;
+    CHAR.uBodyGrad.value = p.bodyGrad;
+    CHAR.uSideTint.value.set(p.sideTint[0], p.sideTint[1], p.sideTint[2]);
+  }
+
+  update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene): THREE.Vector3 {
+    const t = f / FPS;
+    const shot = SHOTS[id - 1];
+    const phase = shot.light;
+    const preset = LIGHTS[phase];
+    if (this.lastPhase !== phase) {
+      this.applyLight(preset, phase);
+      this.lastPhase = phase;
+      scene.fog = this.fog;
+    }
+    // ---- camera (story.ts): position + look + fov + roll every frame ----
+    const c = camAt(id, f);
+    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
+    cam.fov = c.fov; cam.near = 0.2; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.layers.enable(NOINK);
+    this.sky.position.copy(cam.position);
+    // Camera-relative sun: az degrees from the camera forward axis, el elevation.
+    const fwd = new THREE.Vector3(c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]).normalize();
+    const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+    const az = (preset.az * Math.PI) / 180, el = (preset.el * Math.PI) / 180;
+    const sunDir = new THREE.Vector3()
+      .addScaledVector(fwd, Math.cos(el) * Math.cos(az))
+      .addScaledVector(right, Math.cos(el) * Math.sin(az))
+      .add(new THREE.Vector3(0, Math.sin(el), 0)).normalize();
+    this.sun.position.copy(new THREE.Vector3(...c.look)).addScaledVector(sunDir, 40);
+    this.sun.target.position.set(...c.look);
+    this.fill.position.set(c.pos[0] + 6, c.pos[1] + 4, c.pos[2] + 8);
+    this.fill.target.position.set(...c.look);
+    // Sun disc + halo sit in the sun direction, far away, camera-relative
+    // (angular sizes like Ijen: disc 1.7 deg, halo 24 deg).
+    const sunPos = new THREE.Vector3(...c.pos).addScaledVector(sunDir, 900);
+    this.sunDisc.position.copy(sunPos); this.sunDisc.scale.setScalar(2 * 900 * Math.tan(THREE.MathUtils.degToRad(1.7)));
+    this.sunHalo.position.copy(sunPos); this.sunHalo.scale.setScalar(2 * 900 * Math.tan(THREE.MathUtils.degToRad(24)));
+    const discVisible = phase !== "carve";
+    this.sunDisc.visible = discVisible; this.sunHalo.visible = discVisible;
+    // Clouds drift slowly.
+    for (let i = 0; i < this.clouds.length; i++) {
+      const b = this.cloudBase[i];
+      this.clouds[i].position.x = b.x + Math.sin(t * 0.02 + i) * 6;
+      (this.clouds[i].material as THREE.MeshBasicMaterial).opacity = b.op * (phase === "carve" ? 0.35 : 1);
+    }
+    // Mist drifts; smoke rises in the ruin shot.
+    const mistOn = phase !== "carve";
+    for (let i = 0; i < this.mistSprites.length; i++) {
+      const b = this.mistBase[i];
+      const sp = this.mistSprites[i];
+      sp.position.x = b.x + Math.sin(t * 0.08 + b.ph) * 1.6;
+      (sp.material as THREE.SpriteMaterial).opacity = b.op * (mistOn ? 1 : 0) * (0.85 + 0.15 * Math.sin(t * 0.5 + b.ph));
+      sp.visible = mistOn;
+    }
+    for (let i = 0; i < this.smokeSprites.length; i++) {
+      const sp = this.smokeSprites[i];
+      sp.visible = id === 8;
+      if (id === 8) {
+        const cyc = ((t * 0.25 + i * 0.33) % 1);
+        sp.position.y = 1.2 + cyc * 3.5;
+        (sp.material as THREE.SpriteMaterial).opacity = 0.34 * (1 - cyc * 0.6);
+      }
+    }
+    // Sun shafts breathe gently (morning shots only).
+    const shaftOn = phase === "morning";
+    for (let i = 0; i < this.shafts.length; i++) {
+      this.shafts[i].visible = shaftOn;
+      if (shaftOn) (this.shafts[i].material as THREE.MeshBasicMaterial).opacity = 0.18 + 0.07 * Math.sin(t * 0.6 + i * 1.3);
+    }
+    // Golden motes (three.quarks, deterministic): morning forest shots only.
+    const motesOn = phase === "morning" || phase === "dark";
+    if (motesOn) {
+      if (!this.motes) this.motes = new QuarksMotes(this.root);
+      this.motes.update(f, shot.a, 0, 3.5, -6);
+      this.motes.setVisible(true);
+    } else if (this.motes) {
+      this.motes.setVisible(false);
+    }
+    // Carving set visible only in shot 5; the ruin set only in shot 8.
+    // FIX 3: the ruin set used to be visible in EVERY shot, so dead branches
+    // and stumps left stray grey sticks in S6/S7/S10/S11.
+    this.cloth.visible = id === 5;
+    this.ruinGroup.visible = id === 8;
+    this.tradeBox.visible = id === 5;
+    // FIX 4: perch branch only in perched shots (it floated grey in flight
+    // wides); low fig branch dressing only in perched medium shots; ground
+    // rosettes hidden in S5 (one peeked out at the cloth edge).
+    this.perchBranch.visible = [1, 2, 4, 6, 9].includes(id);
+    this.perchFigGroup.visible = [1, 2, 4, 6, 9].includes(id);
+    this.perchDressing.visible = [1, 4, 6, 9].includes(id);
+    for (const m of this.rosettes) m.visible = id !== 5;
+    // ---- the bird, per shot ----
+    const bird = this.birdSprite, head = this.headSprite, carve = this.carveSprite;
+    bird.visible = false; head.visible = false; carve.visible = false;
+    this.figFall.visible = false;
+    for (const s of this.seeds) s.visible = false;
+    let target: THREE.Vector3 = new THREE.Vector3(...c.look);
+    const setBird = (pose: BirdPose, pos: [number, number, number], rot = 0, sc = 1) => {
+      bird.visible = true;
+      bird.material.map = birdTexture(pose);
+      const [w, h] = birdSize(pose);
+      bird.scale.set(w * sc, h * sc, 1);
+      bird.position.set(pos[0], pos[1], pos[2]);
+      (bird.material as THREE.SpriteMaterial).rotation = rot;
+      bird.material.needsUpdate = true;
+    };
+    if (id === 1) {
+      setBird(blinkAt(f, 1) ? "perchBlink" : "perch", PERCH_BODY, 0.03 * Math.sin(t * 0.5));
+      target = new THREE.Vector3(...PERCH_BODY);
+    } else if (id === 2) {
+      head.visible = true;
+      head.material.map = birdTexture(blinkAt(f, 2) ? "headBlink" : "head");
+      head.scale.set(...birdSize("head"), 1);
+      head.position.set(...PERCH_HEAD);
+      head.material.needsUpdate = true;
+      target = new THREE.Vector3(...PERCH_HEAD);
+    } else if (id === 3) {
+      const p = fly3(f);
+      // FIX 4: 1.2x scale so the hero flight shot reads big in frame.
+      setBird(("fly" + flapPhase(f)) as BirdPose, p, 0, 1.2);
+      target = new THREE.Vector3(p[0], p[1], p[2]);
+    } else if (id === 4) {
+      setBird("perchAlert", PERCH_BODY, 0.02 * Math.sin(t * 2.2));
+      target = new THREE.Vector3(...PERCH_HEAD);
+    } else if (id === 5) {
+      if (f < 695) {
+        // First half: the real casque close-up (head card scaled up).
+        head.visible = true;
+        head.material.map = birdTexture("head");
+        head.scale.set(3.0, 3.0, 1);
+        head.position.set(...CARVE_POS);
+        head.material.needsUpdate = true;
+        target = new THREE.Vector3(...CARVE_POS);
+      } else {
+        carve.visible = true;
+        target = new THREE.Vector3(...CARVE_POS);
+      }
+    } else if (id === 6) {
+      setBird("perchFig", PERCH_BODY);
+      target = new THREE.Vector3(...PERCH_BODY);
+      // One fig falls from the branch (deterministic scripted fall).
+      const fallT = clamp01((f - 800) / 42);
+      if (fallT > 0 && fallT < 1) {
+        this.figFall.visible = true;
+        this.figFall.position.set(0.3 + fallT * 0.4, 3.2 - 3.1 * fallT * fallT, -6.0);
+      }
+    } else if (id === 7) {
+      const p = fly7(f);
+      setBird(("fly" + flapPhase(f)) as BirdPose, p);
+      target = new THREE.Vector3(p[0], p[1], p[2]);
+      // Seeds drop from the bill and fall to the forest floor.
+      for (let i = 0; i < this.seeds.length; i++) {
+        const lt = clamp01((f - (896 + i * 22)) / 34);
+        if (lt > 0 && lt < 1) {
+          const s = this.seeds[i];
+          s.visible = true;
+          s.position.set(p[0] + 1.1 - lt * 0.4, p[1] - 0.4 - 2.2 * lt * lt, p[2] + 0.3);
+        }
+      }
+    } else if (id === 8) {
+      setBird("perchBow", RUIN_BIRD);
+      target = new THREE.Vector3(...RUIN_BIRD);
+    } else if (id === 9) {
+      setBird(blinkAt(f, 9) ? "perchBlink" : "perch", PERCH_BODY);
+      target = new THREE.Vector3(...PERCH_HEAD);
+    } else if (id === 10) {
+      const p = fly10(f);
+      setBird(("fly" + flapPhase(f)) as BirdPose, p);
+      target = new THREE.Vector3(p[0], p[1], p[2]);
+    } else if (id === 11) {
+      const p = fly11(f);
+      // FIX 4: 2.55x scale. The eased path keeps the bird ~13 m away at the
+      // mid still; at that distance the unscaled sprite is ~10% of frame
+      // height, the scaled one ~25%. Perspective still shrinks it away
+      // (it fades out f1720-1760), so the closing beat survives.
+      setBird(("fly" + flapPhase(f)) as BirdPose, p, 0, 2.55);
+      (bird.material as THREE.SpriteMaterial).opacity = fade11(f);
+      bird.visible = fade11(f) > 0.02;
+      target = new THREE.Vector3(p[0], p[1], p[2]);
+    }
+    // Restore full opacity for the next shot (S11 fades the shared material).
+    if (id !== 11) (bird.material as THREE.SpriteMaterial).opacity = 1;
+    return target;
+  }
+}
