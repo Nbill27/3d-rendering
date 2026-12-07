@@ -710,3 +710,296 @@ What it did NOT achieve (systemic, not one-shot): (A) the bird rebuild fails in 
 - Frames: B01 f60, B02 f180, B03 f300, B04 f420, B05 f540, B06 f675, B07 f825, B08 f975, B09 f1125, B10 f1275, B11 f1425, B12 f1650.
 - Scoring checks for batch 3: board-look (bright daylight blue-green wetland, reflective water, lush green reeds, mountain backdrop, warm sun; dusk only in the B08-B12 arc), pose-variety (no two bird shots share the identical pose; walk/peck/fly read as mid-motion, not frozen), Ricks checks (mean lum over 90 except B11 silhouette, black % under 15% except B11, object scale over 15% of frame height, foreground visibly soft, expression change start-vs-mid, within-shot motion over 5%), white-bands check (no white diagonal streaks on mud/water). Bar stays 8, min 7.5. Wowo judges the new look BEFORE any full render.
 
+
+## Batch 3 re-score (2026-12-07, 12 stills, board rebuild)
+
+Verdict: 1 PASS / 11 FAIL. Average 6.4. The rebuild fixed the structure (12 shots,
+moving cameras, the B10 card works) but NOT the environment: orange mud still
+dominates every daylight shot, the treeline is still a flat band (purple in dawn,
+dark green in day), the water is a flat slab with no reflection, and the white
+bands persist. The bird face/front is still the single biggest blocker for the
+board's B03 close-up. Subtitle words: 11 of 11 verified correct against words.ts;
+B11 correctly shows no word (VO gap at f1425). B12 shows "Mari" (the comma in
+"Mari," is too small to read at this size; not a fail). All stills 1080x1920.
+
+| Still | Score | Verdict | Measured numbers |
+|---|---|---|---|
+| B01 f60 | 7.0 | FAIL | lum 115.9, black 1.5%, word "punah" correct, label "JAWA - 1939" present |
+| B02 f180 | 6.5 | FAIL | lum 123.2, black 1.9%, word "Birdlife" correct |
+| B03 f300 | 5.0 | FAIL (worst) | lum 106.3, black 26.5% (head itself; sky black 0.0%), word "di" correct |
+| B04 f420 | 6.5 | FAIL | lum 129.2, black 2.4%, word "dulunya" correct |
+| B05 f540 | 5.5 | FAIL | lum 125.2, black 5.1%, word "keberadaannya" correct |
+| B06 f675 | 6.5 | FAIL | lum 144.5, black 1.0%, word "berasal" correct |
+| B07 f825 | 7.0 | FAIL | lum 134.8, black 2.5%, word "ekspedisi" correct |
+| B08 f975 | 5.5 | FAIL | lum 142.3, black 0.3%, word "satu" correct |
+| B09 f1125 | 6.0 | FAIL | lum 130.7, black 1.7%, word "pesisir" correct |
+| B10 f1275 | 8.0 | PASS | lum 67.3 (card, exempt), black 0.4%, word "gangguan" correct |
+| B11 f1425 | 5.5 | FAIL | lum 117.1 (exempt), black 2.6%, no word (correct, VO gap) |
+| B12 f1650 | 6.5 | FAIL | lum 139.7, black 1.4%, word "Mari" correct |
+
+### Per-still notes
+
+- B01 f60 (establishing): bright enough, label correct, but the frame is orange
+  cracked mud (lower half) + green water + a flat purple treeline band, not the
+  board's blue-green reflective wetland with a mountain. White diagonal streaks
+  persist across the mud. A small white object (prop?) sits half out of frame at
+  the right edge. No mountain reads.
+- B02 f180 (intro walk): the bird is about 80% hidden behind the foreground reed
+  clump: only a head sliver, a wing edge and one yellow foot are visible. Same
+  occlusion failure as batch-1 S06. White bands bold on the mud; purple treeline.
+  The walk cycle cannot be judged because the bird is hidden.
+- B03 f300 (wattle close-up, THE critical shot): the head is STILL a giant black
+  ellipse filling about 60% of frame width, not the elongated head with a visible
+  neck in the reference. The wattle is a GLOWING pale-yellow hexagon (bloom worse
+  than batch 2), not a small flat pale almond. The eye reads as two purple dashes
+  (the f300 expr snap draws it closed), no dark pupil, no glint. The crest spikes
+  are dark red triangles nearly invisible on the black head. The beak is a thin
+  dark spike. The neck reads as a black pedestal on a flat tan trapezoid. This is
+  not a bird face; it is a black balloon on a stand.
+- B04 f420 (walking tracking): the side-view bird reads well (black head, tan
+  wing, yellow legs, matches the reference) but it is half hidden behind the
+  central foreground reed wall. White bands are VERY bold across the mud here.
+  Purple treeline band; mud fills the bottom 45%.
+- B05 f540 (pecking): the bird's head is CUT OFF at the top of the frame, so no
+  peck is visible at all. The body is a floating tan oval with two long yellow
+  stick legs; the white belly is blown out. The ripple ring reads as a flat white
+  ellipse on orange mud. Framing is broken, not a pose problem.
+- B06 f675 (flying): the bird reads as a small flat torpedo, not a flying
+  lapwing: wings are NOT spread (folded or invisible at this flap phase), the
+  head is not distinguishable, one yellow leg trails. The water below is a flat
+  green slab with no reflection; the frame is mostly empty sky. Compare
+  fly-birdguides.webp: wings fully spread, tail banded, legs trailing.
+- B07 f825 (flock): the 3 ground birds read; the two side birds are good, the
+  front-facing bird is still a round black head with two tiny dots and a small
+  white beak nub, no visible wattle, no dark pupils with glints. The 2 distant
+  flyers are NOT visible. White streaks persist near the reeds; about 45% of the
+  frame is empty orange mud; water flat green, treeline flat dark green.
+- B08 f975 (excavator): the excavator does NOT read: only a pale white box
+  fragment shows at the right edge, behind the giant dark reed wall that fills
+  the right half of the frame. The cleared-earth disc is a blown-out pale-yellow
+  blob; the stumps read as white cups. The dusk sky is good (pink/orange, sun
+  visible). The threat shot has no readable threat.
+- B09 f1125 (shrinking wetland): white bands are WORST here: three thick bright
+  diagonal streaks across the mud plus a big white area at bottom right. The huts
+  are NOT visible anywhere (dolly-out should show them). Foreground reeds are a
+  dark brown wall on the left. Dusk sky good.
+- B10 f1275 (1939 card): PASS. The real sepia Naturalis specimen photo reads
+  clearly inside the tilted aged-paper card; "1939" tag legible; caption
+  "Catatan terakhir (1939)" and credit "Foto: Naturalis Biodiversity Center
+  (CC BY-SA 3.0)" legible; not a glowing card in a void (the old S08 failure is
+  fixed). Minor: the card is small against a large empty dark-brown surround.
+- B11 f1425 (silhouette): the bird silhouette is about 70% hidden behind the
+  central foreground reed: only the head circle with crest spikes and a black
+  wedge of body peek out. It reads as a black blob, not a bird against the sun.
+  The sun is only a sliver at the right edge. White bands bold on the mud.
+- B12 f1650 (sunset pull-out): the sunset sky is good, but the lower 60% is
+  orange mud with bold white bands, and the sun path reads as a giant white
+  diagonal streak across the MUD, not on the water. The water is a flat
+  grey-blue strip with no reflection. Foreground reeds are a dark wall on the
+  left. Not the board's wide sunset over reflective water.
+
+### White bands: the diagnosis is disproven again
+
+White diagonal streaks persist in 8 of 12 stills (B01, B02, B03 bottom, B04,
+B07, B09, B11, B12), boldest in B04/B09/B11/B12. The rebuild replaced the 60
+marshWaterTex streaks with 12 soft wide low-alpha gradient bands and deleted
+the pondStreak meshes; the streaks are still there, so marshWaterTex was not
+the source (round 2's crackedMudTex removal also failed). The streaks are
+dimmer in absolute terms (lower-half row means max 132-182 vs batch 2's
+220-222) but still read clearly because they are long, straight, diagonal and
+pale against the orange mud. Bright-pixel share in the lower half: B01 1.34%,
+B02 1.89%, B04 1.58%, B07 1.84%, B09 13.78%, B11 17.29%, B12 13.85%
+(B08 28.02% is the blown-out cleared-earth disc; B10 18.43% is the card paper).
+Note B05 and B06 show NO bands on their mud: the bands appear where the camera
+looks across the mud disc at a normal height, not at B05's very low angle.
+Next fix must reproduce the mud disc + water quads top-down with the exact
+seeded RNG and find which texture emits the streaks (crackedMudB / mud-disc
+texture never ruled out); do not replace more strokes blindly.
+
+### Systemic findings
+
+- Foreground reeds hide the subject in 4 shots (B02, B04, B08, B11). The
+  fgSide/fgThin maps place reed clumps on the subject's sight line; every shot
+  needs a projection check that the subject is fully visible at mid-shot.
+- The treeline never reads as trees: flat purple band in dawn (B01/B02/B04),
+  flat dark green band in day (B05/B06/B07), flat dark band in dusk
+  (B08/B09/B11/B12). The canopy-circle fix did not change the read.
+- The water never reads as blue-green reflective water: flat green slab
+  (B06/B07), flat blue-grey band (B05), greenish with a pale oval (B01). No
+  sky reflection anywhere except B12's misplaced sun path.
+- Bird side views work (B04, B07 side birds match the reference: black head,
+  grey-brown wing, white tail band, yellow legs). Bird face (B03) and front
+  (B07 right bird) still fail. The B03 close-up is the single biggest blocker
+  for the board.
+- Poses vary per shot (walk, face, peck, fly, flock, silhouette) so the
+  anti-kaku variety requirement is met on paper, but B02/B04 hide the walk,
+  B05 cuts the peck's head off, and B06 folds the wings, so the motion does not
+  read in the stills. Motion clips will be the real test; stills cannot pass
+  on motion alone.
+
+### Exact fix per failing still (file + one-line change, NOT implemented)
+
+- B01: world.ts/paint.ts, find the real white-streak source (top-down
+  reproduction test of the mud disc + water quads, exact seeded RNG) and remove
+  it; world.ts, shrink the orange mud disc / raise the water so the establishing
+  shot reads as reflective water with reeds; paint the treeline as soft green
+  masses, not a flat purple band.
+- B02: world.ts, move the fg reed clump off the bird's path in B02 (or shift
+  birdPos x) and verify by projection that the bird is fully visible at f180.
+- B03: bird.ts, redraw the face close-up from trulek_jawa_reference.jpg: head
+  about 1/3 of frame width with a visible neck, long black beak, eye drawn OPEN
+  at f300 as a dark pupil with white glint (move the closed-eye snap off the
+  mid-shot frame), wattle as a small flat pale almond with NO bloom, crest
+  spikes in a visible pale colour.
+- B04: world.ts, thin/shift the central fg reed wall so the bird is fully
+  visible at f420; same white-band fix as B01.
+- B05: story.ts, pull the B05 camera back/up so the bird's head is inside the
+  frame at mid-peck (verify by projection: head y within 5-90% of frame height
+  at f540); the peck must show the neck arc down to the water with the head
+  visible.
+- B06: bird.ts/cast.ts, make the mid-shot frame catch the flap at full spread
+  (widen the spread phase of the flap arc or pick the still frame at the flap
+  peak); world.ts, give the water a sky reflection gradient.
+- B07: cast.ts, make the 2 distant flyers visible at f825 (raise scale or place
+  them inside the pan's mid-frame); bird.ts, give the front-facing bird a
+  visible wattle patch, dark pupils with glints and a readable beak; same
+  white-band fix as B01.
+- B08: world.ts, move/thin the fg reed wall off the excavator's reveal path so
+  the yellow excavator with boom + bucket reads at f975; repaint the stumps as
+  dark cut wood (not white cups); tone down the cleared-earth disc.
+- B09: world.ts, same white-band fix as B01; move the huts into the dolly-out
+  frame (verify by projection at f1125) or widen the camera.
+- B11: world.ts, remove the fg reed from the bird's sight line in B11 so the
+  full silhouette reads against the sun (per the board panel); same white-band
+  fix as B01.
+- B12: world.ts, keep the sun path plane ON the water (it currently reads as a
+  giant white streak across the mud); same white-band fix as B01; shrink the mud
+  area in the pull-out so the wide reads as sunset over reflective water.
+
+---
+
+## Batch 4 fix round (2026-12-07, after batch 3 scored 1 PASS / 11 FAIL, avg 6.4)
+
+Diagnosis first, then code. All 12 batch 3 stills viewed; textures reproduced
+top-down with the exact seeded RNG (node-canvas, /tmp/repro); reed culprits
+found by projection; bird-face geometry reconciled (proj measured head HEIGHT
+46%, scorer measured head WIDTH ~60%; both were right for different
+dimensions; the face billboard is 1.296 m wide, the old head 1.08 m wide, so
+at the B03 camera it filled ~87% of frame width).
+
+### WHITE BANDS: ROOT CAUSE FOUND (reproduction evidence)
+
+The bands are the REED CLUMPS' SHADOWS on the mud, rendered BRIGHTER than the
+lit mud by the twoTone shader's additive shadeLift. The texture hypothesis is
+now definitively dead (third disproof): crackedMud / crackedMudB /
+crackedMudSlab max lum 124-130, marshWaterTex max lum 128-142, ZERO pixels
+above 180 in any of them, so no ground texture can emit lum 200-220 bands.
+Numerical proof through the twoTone formula with the exact mud albedo
+(0.282,0.162,0.079): dawn LIT 119 vs SHADOW (old) 160 INVERTED; day LIT 152
+vs SHADOW 161 INVERTED; dusk LIT 134 vs SHADOW 187 INVERTED; grey LIT 139 vs
+SHADOW 212 INVERTED. Measured ribbons track the lift value (dusk lift 0.45
+-> ~215; dawn lift 0.28 -> ~190). Bands are physically attached to reed
+clumps (B07 white splashes fan out from clump bases; B11 ribbons run in the
+shadow direction), and the phase correlation is perfect (bands in dawn/dusk
+low-sun shots, none in day B05/B06). The sun path sits at y 0.02, BELOW the
+mud disc (y 0.045), so it is hidden under the mud and is NOT the source.
+FIX (shade.ts, one line): the lift is now scaled by albedo, so shadowed mud
+= alb*(shade+lift): dawn shadow 104, day 106, dusk 120, grey 137, all
+correctly darker than lit, none dead black. The B08 stumps (already dark
+wood #6A4A28; their white-cup read was the same lift bug) are NOT repainted.
+The B08 cleared-earth disc still needed darkening on its own: #C8B898
+computed dusk LIT 207 even after the shader fix, so it is now #8A6A4A
+(dusk LIT 128, shadow 114).
+
+### FOREGROUND REEDS (projection-verified)
+
+- s07L clump at (-0.7,2.2) sat on the B02 and B04 sight lines (B02 camera to
+  bird line passes x -0.73 at z 2.2, clump centre x -0.7; ~54% of frame
+  width at ~3 m). Hidden now for B02, B04, B05, B11 (was B05 only; the old
+  comment justifying keeping them was stale old-shot numbering).
+- B02 fg side L -> R (bird walks left of centre; reeds on the right clear
+  it). Proj: B02 fg clump at x 103.4% (off the right edge), bird clear.
+- B08 fg side R -> L (the R clump at (9.67,0,0.68) sat exactly on the
+  camera to excavator sight line, x 9.79 at z 0.68). Proj: B08 fg clump at
+  x 13.2% y 66.7% (bottom-left corner), excavator at x 90.7% at f975 and
+  x 50% at f1049.
+- B11 fg reeds OFF entirely (silhouette must read clean against the sun).
+
+### BIRD FACE (B03, was 5.0, worst)
+
+Head redrawn small and elongated: 190x160 units (was 500x390), centre
+(270,290), ~33% of frame width at the B03 camera (proj: 32.2%, want 28-38%;
+height 14.9%, want 13-18%). Head top world y 1.65 m, chin 1.31 m. Visible
+neck (black column, narrower than the head) + soft rounded grey-brown
+shoulders (was a flat trapezoid). Long slim beak, tip (520,305), half-width
+12. Eye OPEN at f300 (the closed-eye snap moved to f330 in cast.ts).
+Wattle a small flat almond (~36x22 units) in #C2B674 (linear lum ~0.48,
+below the bloom threshold 0.55, so NO bloom; the old #F5E6A8 rendered at
+~0.82 and bloomed into a glowing hexagon). Crest spikes in pale tan #C8B898 (linear lum ~0.49, no bloom; were invisible black on
+black). B07 front bird: wattle patch bigger (48x54), eyes r 20, beak nub
+longer/wider, crest pale.
+
+### BIRD FLUIDITY (wowo 12:42: "burung masih terlihat kaku")
+
+Peck sawtooth smoothed with a cosine ease k = (1-cos(phase*2pi))/2 in
+cast.ts (no snap at f540; the head arcs down to the water and back up).
+Flap phase shifted +15 frames in story.ts, so f675 is phase 0.5 (wing UP,
+full spread; proj: wingspan 20.0%, want 18-26%, with the corrected extent
+by +/- 0.585 m, the real 1.17 m wingspan, not the 2.16 m billboard width).
+B06 fov 55 -> 39 and look lead tightened to 1.0 m.
+
+### CAMERAS (story.ts)
+
+- B05 pulled back/up: start (1.8,1.2,4.0) look (0,0.9,0.5) fov 50, end
+  (1.2,1.0,3.2) look (0,1.0,0.5) fov 48. Proj: head at f540 y 21.1%
+  (was cut off), peck extent 28.3% (want 24-33%).
+- B06 fov 39, looks (-7,3.5,-6) -> (7,4.5,-10). Proj: bird sweeps x 14.2%
+  -> 74.3% across the shot, centred at f675.
+- B09 end look (-2,0.5,-12), fov 60; huts moved to (-8,-26), (-10,-29),
+  (-11,-27) (first to z -19..-22, hut 3 still off the left edge; further
+  out narrows the angle). Proj: hut tops x 20.3%, 14.5%, 7.5% at f1125.
+- B12 end raised/pulled out: (0,5,18), look (0,1.2,-14), fov 60.
+- B07 flyers moved to (-6,5,-18) and (7,6,-22), scale 0.65. Proj: flyers
+  at x 17.6% and 83.4% at f825 (were 20-21 degrees off-axis, outside the
+  17.3 degree half-fov).
+
+### ENVIRONMENT
+
+- Mud #C8B098 -> #B8A080, slab #B8A888 -> #9a8a70 (dusk lit ~118, dawn
+  lit ~95, still warm but no longer blown orange).
+- Sky-reflection gradient plane over the water (world.ts + paint.ts
+  skyReflectTex): 80x60 m at y 0.008 (below the mud discs, channels and
+  ponds), pale sky colour at the far end fading to transparent at the near
+  end, coloured per phase from the sky horizon colour.
+- Treeline repaint (paint.ts): shape decay 1/k^3 -> 1/k^1.5 (gentle crown
+  bumps, no longer a flat band), canopy circles alpha 0.06/0.03 -> 0.12/0.08,
+  dawn far band greener (#5a6a5e, was purple-grey #6a5a6e), a soft
+  blue-green mountain ridge above the far band, emergent crowns poking
+  above the top edge.
+- B10 NOT touched (photo card, passed 8.0; re-renders as a control).
+  Audio, script, VO, subtitles UNCHANGED. Frame table unchanged (12 shots,
+  1800 frames, 60.00 s).
+
+### GATES (all green, 2026-12-07)
+
+- tsc --noEmit: 0 errors. eslint src/videos/ijen/: 0 errors, 0 warnings.
+- proj_trulekjawa.py: PASS (frame table + cameras + bird path/pose + DOF
+  + mid-shot frames + sweeps clean; 0 failures). The proj tool was updated
+  honestly: B03 head top/chin 1.65/1.31 m + a new width check (32.2%),
+  B05 head check at f540 (y 21.1%), B06 wingspan extent corrected to
+  by +/- 0.585 m (20.0%), B07 flyer checks, B09 hut checks, fg-clump
+  screen-position checks (B02/B04/B08/B09/B12), updated CAMS (B05/B06/B09/
+  B12) and flapPhase (+15 frames).
+- Zero em/en dash in src/ (Python code-point check).
+- Staging src in sync (diff -r -x audio CLEAN after sync).
+- Batch 4 workflow staged: .github/workflows/render-trulekjawa-stills-batch4-board-fix.yml,
+  batch name batch4-board-fix, same 12 mid-shot frames (B01 f60, B02 f180,
+  B03 f300, B04 f420, B05 f540, B06 f675, B07 f825, B08 f975, B09 f1125,
+  B10 f1275, B11 f1425, B12 f1650). NOT pushed (no browser access); parent
+  pushes. B10 is the control (must stay PASS).
+
+### BATCH 4 STILLS (to be scored after the push)
+
+Not yet rendered. Bar stays 8, min 7.5. Score against the board-look
+checks + pose-variety + Ricks checks + the white-bands check. Wowo judges
+the new look BEFORE any full render; then motion clips, then the render.
