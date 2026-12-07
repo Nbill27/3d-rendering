@@ -19,6 +19,7 @@
 # absent from the default branch (Majapahit lesson). A re-run needs a
 # comment-only edit to this file, pushed to branch remotion-rangkong-test.
 # FRAME TABLE LOCKED 2026-12-07 (1800 f / 60.00 s, Whisper VO Kira 56.51 s).
+# FULL RENDER 2026-12-07 - world fix approved by wowo (GitHub #12 PASS 11/11 avg 90.5), trigger full render.
 # Karaoke dibakar lokal setelah render dari remotion/karaoke.ass.
 # TEST ONLY. Do NOT push this workflow to branch remotion-candisukuh or
 # remotion-ijen-test.
