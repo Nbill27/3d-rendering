@@ -1979,6 +1979,434 @@ for the B12 closing-question legibility check. The 5 passing stills
 No render until the stills pass + wowo verdict, then motion clips,
 then a full render.
 
+### Batch 6 scores (run 47775571723, scored 2026-12-07, MASTER v1.0 100-point)
+
+Result: 9 PASS / 3 FAIL on the 12 main stills (B12b check frame
+fails separately, see below). Average of the 12 main stills 75.8
+(909/12); including B12b 75.6. Batch 5 was 6/12, average 74.2.
+All 5 controls stayed PASS. The 3 failing stills (B03, B05, B12)
+are on revision attempt 3, the LAST one: escalate to wowo, do not
+fix again with the same approach.
+
+Measurements behind the scores (PIL, this scoring session):
+white bands STILL GONE, lum>240 share 0.00-2.74% in every still
+(B06 2.74% is the blown sky cloud, B10 1.07% is the white photo
+card; no band streaks in any mud or water). MudLower (orange-mud
+share of the lower half): B01 0.1% (was 12.0%), B05 2.5% (was
+71.6%), B07 3.6% (was 18.4%), B12 11.7% (was 80.3%). But the mud
+is replaced by a flat pale flood wash, not by texture: lower-third
+row-mean std B01 5.8 (mean lum 160), B05 8.1 (mean 178), B07 8.0
+(mean 160), B12 6.0 (mean 133). Subtitle words 12/12 match the
+Whisper word timings (129 words; B11 correctly shows no word, VO
+gap after "punah."; B12 "Mari" vs Whisper "Mari," is punctuation
+only). B05 yellow-leg pixels end at 66% frame height with no feet
+below; a 2x crop of the beak shows the beak tip hanging above the
+water with NO ripple ring at it.
+
+#### B01
+
+- STILL ID: B01 (f60)
+- SCENE ID: Establishing habitat, first frame
+- SHOT TYPE: Slow push-in, wide
+- QA SCORE: 75 (anatomy 16, environment 13, composition 15,
+  lighting 11, integration 12, storytelling 8)
+- STATUS: PASS (minimum)
+- CHARACTER: Bird in frame 1 at right, face visible, eye and
+  wattle read; small (~25% tall).
+- ENVIRONMENT: Left fg reed wall GONE. Mountain blob replaced by
+  a geometry ridge, but it reads as a pale washed-out triangle,
+  barely a mountain. The 40 new trees read as faceted low-poly
+  polyhedra (stacked diamonds) more than trees. Lower half is a
+  flat pale green-grey flood wash, empty (mud 0.1% but no
+  texture, no reeds, two rocks only).
+- COMPOSITION: Bird right third, "JAWA • 1939" label clear at
+  top, word "punah" correct and legible; bottom half empty.
+- LIGHTING: Flat daylight, no shadows on the water.
+- 2D x 3D INTEGRATION: Bird stands in the shallows; contact blob
+  hidden under the flood plane (as accepted), waterline grounds
+  the bird well enough.
+- STORYTELLING: First frame meets the retention rule: face +
+  "1939" + "punah" all in frame 1.
+- DETECTED DEFECTS: Ridge pale and washed-out; trees read as
+  geometric rocks; lower half empty flat wash.
+- CORRECTION MADE: Attempt 3: reed wall merged into fgThin,
+  ridge replaces blob, flood plane pulls water up.
+- REVISION COUNT: 3
+- FINAL APPROVAL: PASS (minimum). Improved from 73.
+
+#### B02 (control)
+
+- STILL ID: B02 (f180)
+- SCENE ID: Perkenalan Trulek Jawa
+- SHOT TYPE: Slow push-in
+- QA SCORE: 77 (anatomy 16, environment 15, composition 16,
+  lighting 11, integration 11, storytelling 8)
+- STATUS: PASS (control held)
+- CHARACTER: Bird walks mid-stride, legs crossed, toes and foot
+  visible, contact ring under the standing foot; head, eye,
+  wattle, tan body, white belly all read.
+- ENVIRONMENT: New trees in the background do not hurt; mud
+  covers the lower ~40% (orange cracked tiles) but this is a
+  ground shot, acceptable; water strip mid-frame.
+- COMPOSITION: Bird left third, clear of the subtitle word
+  "Birdlife" (correct VO word at f180).
+- LIGHTING: Flat daylight, adequate.
+- 2D x 3D INTEGRATION: Bird grounded, contact ring reads.
+- STORYTELLING: Introduction beat reads.
+- DETECTED DEFECTS: Head slightly spherical; mud heavy in the
+  lower frame.
+- CORRECTION MADE: None (control).
+- REVISION COUNT: 0 (control, re-rendered)
+- FINAL APPROVAL: PASS. Control stayed PASS (batch 5: 76).
+
+#### B03
+
+- STILL ID: B03 (f300)
+- SCENE ID: Ciri khas, gelambir di paruh (face close-up)
+- SHOT TYPE: Dolly-in face close-up
+- QA SCORE: 74 (anatomy 15, environment 14, composition 13,
+  lighting 12, integration 12, storytelling 8)
+- STATUS: FAIL
+- CHARACTER: Eye OPEN (amber iris ring, dark pupil, white
+  glint), crest pale spikes, wattle small flat pale diamond,
+  beak long and slim, head elongated. Eye/crest/wattle
+  untouched and still good. BUT the head is CROPPED at the left
+  frame edge (the head ellipse runs out of frame left); the neck
+  is now a tapered black shape with a rim-light stripe, better
+  than the column, but still very straight-sided and wide at the
+  base; the torso at the bottom is a big tan oval with an
+  unexplained dark navy blob plus a wing panel with 3 lines.
+- ENVIRONMENT: Reeds, trees, water bands read; mountain pale.
+- COMPOSITION: Word "di" is now clear of the neck (neck ~20% x,
+  word ~48% x), the named batch 5 defect is fixed; but the face
+  close-up crops the face itself, and the right half of the
+  frame is empty.
+- LIGHTING: Rim light on the neck reads; head well lit.
+- 2D x 3D INTEGRATION: Bird sits in the habitat, reeds behind.
+- STORYTELLING: Wattle beat reads (wattle visible).
+- DETECTED DEFECTS: Head cropped at the left frame edge; torso
+  dark navy blob unexplained; neck still slab-like.
+- CORRECTION MADE: Attempt 3: neck + torso redrawn as a real
+  body, camera shifted +0.35 m in x. The neck fix partly
+  landed; the framing regressed (head cropped).
+- REVISION COUNT: 3 (LAST)
+- FINAL APPROVAL: FAIL. Escalate to wowo. Improved from 72 but
+  still below the 75 minimum.
+
+#### B04 (control)
+
+- STILL ID: B04 (f420)
+- SCENE ID: Berjalan di lahan basah
+- SHOT TYPE: Side tracking
+- QA SCORE: 77 (anatomy 16, environment 15, composition 16,
+  lighting 11, integration 11, storytelling 8)
+- STATUS: PASS (control held)
+- CHARACTER: Bird walks mid-stride, legs crossed, foot with
+  toes, contact ring; reads well.
+- ENVIRONMENT: New trees in the background; mud lower ~45%
+  (ground shot, acceptable); water strip mid-frame.
+- COMPOSITION: Bird at ~35% x, word "dulunya" correct and
+  clear.
+- LIGHTING: Flat daylight, adequate.
+- 2D x 3D INTEGRATION: Bird grounded on the mud.
+- STORYTELLING: Walking beat reads.
+- DETECTED DEFECTS: Mud heavy in the lower frame; trees faceted.
+- CORRECTION MADE: None (control).
+- REVISION COUNT: 0 (control, re-rendered)
+- FINAL APPROVAL: PASS. Control stayed PASS (batch 5: 76).
+
+#### B05
+
+- STILL ID: B05 (f540)
+- SCENE ID: Mencari makan (pecking)
+- SHOT TYPE: Close low angle
+- QA SCORE: 68 (anatomy 13, environment 13, composition 14,
+  lighting 10, integration 11, storytelling 7)
+- STATUS: FAIL
+- CHARACTER: Head down at the water, eye with glint, crest
+  spikes, pale wattle all read. BUT the body still reads as a
+  big floating tan disc with a blown-out white belly patch; the
+  two yellow legs hang straight down and END in mid-air at 66%
+  frame height with NO feet visible (pixel-measured); the neck
+  is a long black band on the right side of the body, so the
+  head still looks detached and hanging.
+- ENVIRONMENT: Bird is now over water, not mud (mud 2.5%), but
+  the water is a flat pale blue wash (lower-third mean lum 178,
+  std 8.1), empty; background is flat colour bands.
+- COMPOSITION: Bird centred and large; word "keberadaannya"
+  correct and now clear of the legs (legs end 66%, word ~72%).
+- LIGHTING: White belly patch blows out; flat light.
+- 2D x 3D INTEGRATION: Bird NOT grounded: legs vanish with no
+  feet, no contact, no waterline cue at the legs.
+- STORYTELLING: FRESH-EYES CHECK FAILED. A stranger does NOT
+  say "the bird is pecking for food in the water" in one
+  second: a 2x crop of the beak shows the beak tip hanging
+  above the water with a visible gap and NO ripple ring at the
+  beak (the claimed ring is not in the render). It still reads
+  as a bird hanging upside down.
+- DETECTED DEFECTS: Beak does not touch the water; no ripple
+  ring at the beak; legs end in mid-air, no feet; body still a
+  floating disc; white belly blows out.
+- CORRECTION MADE: Attempt 3: peck rebuilt (not a deeper
+  phase), pool under the beak, ripple ring at the beak, feet
+  above the subtitle line. The subtitle clearance landed; the
+  peck itself did NOT land in the render.
+- REVISION COUNT: 3 (LAST)
+- FINAL APPROVAL: FAIL. Escalate to wowo. Batch 5 PASS (75)
+  stays VOIDED by wowo's verdict ("lah ini ngapain"); the
+  rebuild did not fix the read.
+
+#### B06
+
+- STILL ID: B06 (f675)
+- SCENE ID: Terbang melintasi rawa
+- SHOT TYPE: Tracking follow, flight
+- QA SCORE: 76 (anatomy 15, environment 14, composition 16,
+  lighting 11, integration 12, storytelling 8)
+- STATUS: PASS
+- CHARACTER: Both wings visible now (one up, one down), bird
+  reads ~30% wide, head black with eye and wattle, tail white
+  with black band, legs trail. Wings are flat stiff rectangles,
+  but they read as wings.
+- ENVIRONMENT: Water below is green with soft lighter patches,
+  no longer flat pale slabs; reads more as a green field than
+  water, but has variation (lower-third std 22.1). Trees
+  faceted. Sky cloud is a blown white blob (2.74% lum>240).
+  Flood strip is NOT in the flying frame (as warned); the fix
+  here is skyReflect removal + channel ellipses only.
+- COMPOSITION: Bird centred upper-middle, good scale; word
+  "berasal" correct.
+- LIGHTING: Cloud blown; bird well lit.
+- 2D x 3D INTEGRATION: Bird flies over the marsh; no shadow or
+  reflection cue.
+- STORYTELLING: Flight beat reads.
+- DETECTED DEFECTS: Wings flat rectangles; trailing leg reads
+  as a stick; cloud blown white; water reads as a green field.
+- CORRECTION MADE: Attempt 3: skyReflect off, channel
+  ellipses, bird scale 1.5.
+- REVISION COUNT: 3
+- FINAL APPROVAL: PASS. Improved from 70.
+
+#### B07
+
+- STILL ID: B07 (f825)
+- SCENE ID: Kehidupan di habitat aslinya
+- SHOT TYPE: Slow pan
+- QA SCORE: 77 (anatomy 16, environment 14, composition 15,
+  lighting 12, integration 12, storytelling 8)
+- STATUS: PASS
+- CHARACTER: Three ground birds + 2 distant flyers all visible.
+  Front bird's eyes are now amber iris + dark pupil + glint
+  (no longer white dots), though the two big round front-facing
+  eyes read slightly owl-like; beak in front view is a small
+  dark nub (inherent to front view). Middle bird reads well in
+  profile. Left bird partly behind reeds.
+- ENVIRONMENT: Mud is now an island strip (3.6%, was 18.4%),
+  but the lower half is still a flat pale teal wash (std 8.0,
+  mean 160), empty. Trees faceted, mountain pale ridge.
+- COMPOSITION: Three birds spread across the frame, flyers in
+  the sky; word "ekspedisi" correct; lower half empty.
+- LIGHTING: Even daylight.
+- 2D x 3D INTEGRATION: Birds grounded on the mud strip; front
+  bird's feet hidden by reeds.
+- STORYTELLING: Habitat-life beat reads.
+- DETECTED DEFECTS: Front bird slightly owl-like; lower half
+  flat empty teal wash.
+- CORRECTION MADE: Attempt 3: eyes amber iris + pupil + glint,
+  longer/narrower beak, dimmer belly, flood plane.
+- REVISION COUNT: 3
+- FINAL APPROVAL: PASS. Improved from 73.
+
+#### B08 (control)
+
+- STILL ID: B08 (f975)
+- SCENE ID: Perubahan dan kerusakan habitat (excavator)
+- SHOT TYPE: Pan reveal
+- QA SCORE: 77 (anatomy 16, environment 15, composition 16,
+  lighting 11, integration 11, storytelling 8)
+- STATUS: PASS (control held)
+- CHARACTER: Excavator reads: yellow body, black cab with pale
+  blue glass, raised boom, grey bucket visible. Boom exits the
+  top-right frame edge.
+- ENVIRONMENT: Dusk sky pink/purple, mountain pale ridge, brown
+  faceted trees, orange cracked mud lower half, dark foreground
+  reeds.
+- COMPOSITION: Excavator centred, word "satu" correct and
+  clear.
+- LIGHTING: Dusk, warm, reads.
+- 2D x 3D INTEGRATION: Excavator sits on the lit ground.
+- STORYTELLING: Habitat-damage reveal reads.
+- DETECTED DEFECTS: Boom cut at the top-right edge; ground
+  very yellow-flat.
+- CORRECTION MADE: None (control).
+- REVISION COUNT: 0 (control, re-rendered)
+- FINAL APPROVAL: PASS. Control stayed PASS (batch 5: 76).
+
+#### B09
+
+- STILL ID: B09 (f1125)
+- SCENE ID: Lahan basah yang menyusut
+- SHOT TYPE: Dolly-out
+- QA SCORE: 78 (anatomy 15, environment 15, composition 15,
+  lighting 12, integration 13, storytelling 8)
+- STATUS: PASS
+- CHARACTER: (No bird.) Two stilt huts read clearly: cream
+  walls (not blown out), brown roofs, stilts visible; full hut
+  with roof + stilts ~19% tall, walls ~7% tall; moved toward
+  centre, no longer at the left edge. Walls read near-white
+  cream, not the warm tan #C8B090 claimed, but they are shaded
+  and legible.
+- ENVIRONMENT: Huts overlap the tree behind (brown canopy
+  merges with the roofs). Foreground is orange cracked mud for
+  the lower ~55% (mudLower 70.3%), empty and flat in the bottom
+  40%; it is the story (dry land) but it is a lot of empty mud.
+  Dark blue water band at right mid-frame. Dusk sky with sun
+  glow visible at right.
+- COMPOSITION: Huts left-centre, sun right, word "pesisir"
+  correct and clear.
+- LIGHTING: Dusk, warm.
+- 2D x 3D INTEGRATION: Huts sit on the mud, stilts grounded.
+- STORYTELLING: Shrinking wetland + settlement reads.
+- DETECTED DEFECTS: Huts merge with the tree behind; foreground
+  mud empty for the bottom 40%; walls cream, not warm tan.
+- CORRECTION MADE: Attempt 3: huts moved to centre and enlarged
+  ~40%, walls warm tan.
+- REVISION COUNT: 3
+- FINAL APPROVAL: PASS. Improved from 71.
+
+#### B10 (control)
+
+- STILL ID: B10 (f1275)
+- SCENE ID: Catatan terakhir (1939), photo card
+- SHOT TYPE: Slow push-in on the photo
+- QA SCORE: 81 (anatomy 16, environment 16, composition 16,
+  lighting 13, integration 12, storytelling 8)
+- STATUS: PASS (control held)
+- CHARACTER: Sepia Naturalis specimen photo, "Catatan terakhir
+  (1939)", credit "Foto: Naturalis Biodiversity Center
+  (CC BY-SA 3.0)", "1939" tag; card slightly tilted on a dark
+  brown ground.
+- ENVIRONMENT: Dark ground, card stands out.
+- COMPOSITION: Card centred, word "gangguan" correct and clear
+  below the card.
+- LIGHTING: Sepia tone consistent.
+- 2D x 3D INTEGRATION: Photo card is the intended flat element.
+- STORYTELLING: Last-record beat reads.
+- DETECTED DEFECTS: None material; the small green leaf at the
+  top left of the board panel is still omitted (flag if wowo
+  wants it).
+- CORRECTION MADE: None (control).
+- REVISION COUNT: 0 (control, re-rendered)
+- FINAL APPROVAL: PASS. Control stayed PASS (batch 5: 81).
+
+#### B11 (control)
+
+- STILL ID: B11 (f1425)
+- SCENE ID: Kini punah (silhouette, sunset)
+- SHOT TYPE: Near-hold
+- QA SCORE: 76 (anatomy 16, environment 14, composition 16,
+  lighting 11, integration 11, storytelling 8)
+- STATUS: PASS (control held)
+- CHARACTER: Black silhouette reads as a bird: head, neck,
+  body, tail, thin legs; no word at this frame (VO gap after
+  "punah."), correct.
+- ENVIRONMENT: Dusk sky pink/purple, sun glow visible at
+  right, pale ridge, brown faceted trees; foreground is a huge
+  empty orange cracked mud expanse (mudLower 77.7%).
+- COMPOSITION: Bird centred, silhouette against the sky band.
+- LIGHTING: Sunset, silhouette clean.
+- 2D x 3D INTEGRATION: Bird stands on the mud; legs end at the
+  surface with no visible feet.
+- STORYTELLING: Extinction beat reads.
+- DETECTED DEFECTS: Lower ~45% empty orange mud.
+- CORRECTION MADE: None (control).
+- REVISION COUNT: 0 (control, re-rendered)
+- FINAL APPROVAL: PASS. Control stayed PASS (batch 5: 76).
+
+#### B12
+
+- STILL ID: B12 (f1650)
+- SCENE ID: Pesan jaga lahan basah (pull-out)
+- SHOT TYPE: Slow pull-out, wide
+- QA SCORE: 73 (anatomy 14, environment 13, composition 14,
+  lighting 12, integration 12, storytelling 8)
+- STATUS: FAIL
+- CHARACTER: (No bird in the pull-out; correct.) Reeds, trees,
+  rocks read.
+- ENVIRONMENT: Mud island strip is small now (mudLower 11.7%,
+  was 80.3%) and the dusk sun IS visible at right, the ridge
+  valley clears it. BUT the foreground is still a huge flat
+  olive-yellow wash (lower-third std 6.0, mean lum 133), ~35%
+  of the frame, reading as flat empty land, not water; the
+  water reads only as a narrow dark blue-grey band mid-frame.
+  The flood plane did not make the foreground read as water.
+- COMPOSITION: All content sits in the upper 60%; foreground
+  empty; word "Mari" correct.
+- LIGHTING: Dusk, sun glow reads.
+- 2D x 3D INTEGRATION: Mud island, reeds and water band sit
+  together; the foreground wash has no grounding detail.
+- STORYTELLING: Closing message beat reads (word "Mari" starts
+  sentence 11).
+- DETECTED DEFECTS: Foreground still a flat empty olive wash;
+  water does not read as pulled up.
+- CORRECTION MADE: Attempt 3: flood plane pulls the water up,
+  camera unchanged.
+- REVISION COUNT: 3 (LAST)
+- FINAL APPROVAL: FAIL. Escalate to wowo. Improved from 71 but
+  still below the 75 minimum.
+
+#### B12b (f1750 closing-question check)
+
+- STILL ID: B12b (f1750)
+- SCENE ID: Closing question + INFOIN AJA mark
+- SHOT TYPE: Pull-out, f1750
+- QA SCORE: 74 (anatomy 15, environment 13, composition 14,
+  lighting 12, integration 12, storytelling 8)
+- STATUS: FAIL
+- CHARACTER: (No bird.) The closing question IS legible:
+  "Pernah dengar Trulek Jawa sebelumnya? Tulis di komentar."
+  in white 64px with black outline, 3 lines, readable against
+  the olive foreground.
+- ENVIRONMENT: Same pull-out as B12; sun visible at right.
+- COMPOSITION: The "INFOIN AJA" mark fades in at the SAME
+  vertical band as the question's third line and OVERLAPS the
+  word "komentar." (the mark's letters cut through the last
+  line). The question is still readable, but the overlap reads
+  as a mistake on screen.
+- LIGHTING: Dusk, text contrast good.
+- 2D x 3D INTEGRATION: Text sits over the scene cleanly except
+  for the overlap.
+- STORYTELLING: The closing comment question (the retention
+  hook) is legible, which was the point of this frame.
+- DETECTED DEFECTS: INFOIN AJA mark overlaps "komentar.".
+- CORRECTION MADE: Attempt 3: question switched to white 64px
+  (batch 5) + f1750 frame added for this check.
+- REVISION COUNT: 3 (LAST)
+- FINAL APPROVAL: FAIL (check frame). The question legibility
+  itself PASSES; the mark overlap fails the frame. Escalate to
+  wowo.
+
+### Batch 6 fixes: what landed and what did not
+
+Landed: white bands STILL GONE (lum>240 0.00-2.74% everywhere);
+mud dominance fixed where the camera looks down or across at the
+flood (B01 0.1%, B05 2.5%, B07 3.6%, B12 11.7% vs 80.3%); B03
+eye still open and the neck no longer a column, word "di" clear
+of the neck; B06 both wings read, bird ~30% wide, water no longer
+pale slabs; B07 front bird eyes now amber iris + pupil + glint;
+B09 huts read, centred, walls not blown out; B12 sun clears the
+ridge; subtitles 12/12 correct; closing question legible.
+Did NOT land: B05 peck (beak never touches the water, no ripple
+ring at the beak in the render, legs end in mid-air with no feet,
+body still a floating disc); B03 head cropped at the left frame
+edge, torso dark blob unexplained; B12 foreground still a flat
+empty olive wash, water does not read as pulled up; B12b INFOIN
+AJA mark overlaps "komentar."; the new trees read as faceted
+polyhedra (stacked diamonds) rather than trees in every shot;
+the flood plane reads as a flat empty pale wash in the lower
+frame of B01, B05, B07 and B12 (the mud is gone, the flatness
+is not).
+
 ### Revision counts (MASTER v1.0)
 
 This is revision attempt 3, the LAST one. The 7 fix items (B01,
@@ -1986,3 +2414,102 @@ B03, B05, B06, B07, B09, B12) are on attempt 3. Any still that
 fails again in batch 6 must be escalated to wowo, not fixed again
 with the same approach. B05's batch 5 PASS (75) is voided by wowo's
 verdict; its status is Failed (wowo's verdict), revision count 3.
+
+## Batch 7 -- B05v2 new scene (2026-12-07, revision attempt 1 of the NEW scene)
+
+Wowo's decision 2026-12-07 15:08 (tapped option "Ganti adegannya: burung
+setengah sembunyi di alang-alang"): the old peck pose is RETIRED. It
+scored 68 in batch 6, wowo said "masa nunduknya aneh", and it failed
+twice. This is a changed approach, not a patch: the scene concept itself
+changes. B05v2 is revision attempt 1 of the NEW scene, NOT attempt 4 of
+the peck (MASTER v1.0: max 3 fix attempts per still, then a different
+approach is mandatory; the approach changed, so the count restarts for
+the new scene). Batch 5/6 history is NOT rewritten: the batch 5 PASS
+(75) stays voided by wowo's 14:28 verdict, the batch 6 FAIL (68) stays
+as the old scene's score.
+
+NEW SCENE (B05v2): the bird is HALF-HIDDEN in the reeds while foraging,
+side profile, low crouched body (body top ~0.98 m), neck arcing
+diagonally down-forward, head down at the dip (canvas [520,780]), beak
+tip TOUCHING the flood surface at f540 (canvas [650,945], ground
+(0.68, 0.17)). Two ripple rings: the beak ring lerps between the search
+beak ground (0.62, 0.20) and the dip beak ground (0.68, 0.17) with the
+dip phase and fades in only as the beak reaches the water; a second ring
+sits at the LEGS (0, 0.065, 0.5) so the wading legs read as standing IN
+the water. Both rings renderOrder 2 (the batch 6 beak ring drew UNDER
+the 92%-opaque flood plane, renderOrder 1, and was invisible in the
+still). Two new reed clumps frame the bird on the TAIL side only
+(b05ReedsL (-0.7, 0.5), 10 blades, h 1.15; b05ReedsBack (-1.3, -0.8),
+8 blades, h 1.4), visible ONLY in B05; their rightmost blades reach
+screen x ~38% / ~42%, clear of the eye (78%). NO right-side reeds: the
+head and beak occupy screen x 68-91%, and the narrow horizontal
+half-fov leaves no right-side spot that does not cross the head. The
+B05 camera is UNCHANGED (close low angle, slow push-in, look y
+0.55-0.65, so the feet at ~67% clear the subtitle line at ~72%). The
+narration at this point is sentence 4 ("Namun, keberadaannya semakin
+sulit ditemukan."): the visual now MEANS the narration, the bird is
+hard to spot among the reeds.
+
+### Batch 7 fixes: what changed in code
+
+- bird.ts: peck geometry REPLACED by forageSearch/forageDip (head
+  [500,640]/[520,780], beakTip [620,780]/[650,945], eye [515,620]/
+  [535,760], bodyDy 150 both poses, FORAGE_LEGS with bent knees, feet
+  planted at y 962). drawBirdPeck replaced by drawBirdForage (lerp
+  forageSearch to forageDip with neckTaper, body low and level, no body
+  tilt, no tail flag, no lifted leg). The old peck failed because the
+  head had to drop ~1.6 m from stand height to the water on a nearly
+  VERTICAL neck, so it hung below the body like a ball on a string; the
+  new pose lowers the whole body and arcs the neck DIAGONALLY ~45
+  degrees forward, head forward of the body front.
+- story.ts: shot 5 beat/moves text updated; BirdPose "peck" becomes
+  "forage"; peckPhase becomes foragePhase (dip timing UNCHANGED, k = 1
+  at f540, the mid-shot still).
+- cast.ts: birdPeck becomes birdForage (drawBirdForage, cosine-eased
+  dip, 8 steps).
+- world.ts: two new reed clumps (b05ReedsL, b05ReedsBack), visible ONLY
+  in B05; the beak ripple ring lerps between the search and dip beak
+  grounds with the dip phase and gets renderOrder 2 in B05 (0
+  elsewhere); a second ripple ring (legRing) sits at the wading legs.
+- proj_trulekjawa.py: B05 checks rewritten for the new geometry
+  (head/beak at the water, beak ring + leg ring positions, feet above
+  the subtitle line, reed clump centres/tops, rightmost blades clear of
+  the eye). PASS, see below.
+- Gates: tsc 0 errors, eslint 0 errors 0 warnings, zero em/en dash
+  (Python code-point check U+2014/U+2013), staging diff CLEAN.
+- Workflow: render-trulekjawa-stills-batch7-b05.yml (1 job only: shot
+  05, frame 540). Staged in ~/workspace/trulekjawa-stills-staging/;
+  parent to push (code first, workflow LAST).
+- NOT touched in batch 7: B03 (74, head cropped) and B12 (73, flat
+  foreground) + B12b, their fixes still undecided by wowo; the other 9
+  passing stills (no re-render); shade.ts (white bands stay GONE); the
+  B10 photo card; audio, script, VO, subtitles.
+
+### Batch 7 proj numbers (f540, proj_trulekjawa.py PASS)
+
+- Bird vertical extent 28.8% of frame (want 24-36%).
+- Head at the dip (76.4%, 55.5%); eye (78.3%, 54.2%); beak tip
+  (91.5%, 66.3%) at the flood surface; beak ripple ring (91.4%, 66.3%)
+  AT the beak; leg ripple ring (50.0%, 66.3%) at the feet.
+- Feet (50.0%, 66.8%) above the subtitle line (~72%).
+- Reed clump L centre (18.2%, 65.6%), top (16.8%, 32.6%); rightmost
+  blade (37.7%, 43.4%), clear of the eye (78.3%).
+- Reed clump back centre (27.7%, 57.1%), top (26.8%, 27.5%); rightmost
+  blade (42.2%, 36.3%), clear of the eye.
+- Sweep f480/f540/f599 all in frame (x 50%, y 56.6%/59.2%/62.9%).
+- Search pose (k = 0): head (74.3%, 46.1%), beak tip (88.5%, 55.5%):
+  a visible dip motion across the shot.
+
+### Batch 7 scores (not yet scored: run pending)
+
+B05v2 still (shot 05, frame 540) not yet rendered. Score with the
+100-point weighted QA (MASTER v1.0): anatomy 20, environment 20,
+composition 20, lighting 15, integration 15, story 10; pass 80 target,
+75 minimum; critical override fails regardless. Fresh-eyes check: a
+stranger must say in one second "a bird half-hidden in the reeds,
+foraging". Wowo judges the new scene BEFORE any full render.
+
+### Revision counts (MASTER v1.0)
+
+B05v2 is revision attempt 1 of the NEW scene. B03 and B12 stay at
+revision attempt 3 (their batch 6 fails), escalated to wowo, undecided.
