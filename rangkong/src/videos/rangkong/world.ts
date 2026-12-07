@@ -52,10 +52,8 @@ export class World {
   private birdMat: THREE.SpriteMaterial;
   private tailSprite: THREE.Sprite;
   private tailMat: THREE.SpriteMaterial;
-  private legsSprite: THREE.Sprite;
-  private legsMat: THREE.SpriteMaterial;
-  private toesSprite: THREE.Sprite;
-  private toesMat: THREE.SpriteMaterial;
+  private feetSprite: THREE.Sprite;
+  private feetMat: THREE.SpriteMaterial;
   private mossGroup: THREE.Group;
   private ruinLeaves: THREE.Group;
   private carveSprite: THREE.Sprite;
@@ -477,22 +475,23 @@ export class World {
     this.tailSprite.renderOrder = 2;
     this.tailSprite.layers.set(NOINK);
     R.add(this.tailSprite);
-    // ---- legs sprite (perched legs, BEHIND the branch; see bird.ts) ----
-    this.legsMat = new THREE.SpriteMaterial({ map: birdTexture("perchLegs"), transparent: true, depthWrite: false });
-    this.legsSprite = new THREE.Sprite(this.legsMat);
-    this.legsSprite.scale.set(...birdSize("perch"), 1);
-    this.legsSprite.position.set(...PERCH_BODY);
-    this.legsSprite.renderOrder = 2;
-    this.legsSprite.layers.set(NOINK);
-    R.add(this.legsSprite);
-    // ---- toes sprite (perched toes, IN FRONT of the branch; see bird.ts) ----
-    this.toesMat = new THREE.SpriteMaterial({ map: birdTexture("perchToes"), transparent: true, depthWrite: false });
-    this.toesSprite = new THREE.Sprite(this.toesMat);
-    this.toesSprite.scale.set(...birdSize("perch"), 1);
-    this.toesSprite.position.set(...PERCH_BODY);
-    this.toesSprite.renderOrder = 2;
-    this.toesSprite.layers.set(NOINK);
-    R.add(this.toesSprite);
+    // ---- feet sprite (perched feet, ON TOP of the branch; see bird.ts) ----
+    // FEETFIX V2: the round-1 split (legs sprite BEHIND the branch + toes
+    // sprite in front, toes hanging down the branch face) is deleted: it
+    // read as piercing the wood. One feet sprite now carries the whole
+    // foot (leg stub + toes splayed along the top edge + contact shadow)
+    // at the body position/scale/rotation, in front of the branch.
+    // renderOrder 1.5, below the body sprite (2): the feet render first
+    // and the body covers any foot part overlapping the body silhouette
+    // (leg tops, toe roots), so the feet emerge from under the body and
+    // sit on the branch top edge instead of painting over the belly.
+    this.feetMat = new THREE.SpriteMaterial({ map: birdTexture("perchFeet"), transparent: true, depthWrite: false });
+    this.feetSprite = new THREE.Sprite(this.feetMat);
+    this.feetSprite.scale.set(...birdSize("perch"), 1);
+    this.feetSprite.position.set(...PERCH_BODY);
+    this.feetSprite.renderOrder = 1.5;
+    this.feetSprite.layers.set(NOINK);
+    R.add(this.feetSprite);
     // ---- head sprite (S2 close-up + S5 first half, scaled up) ----
     this.headMat = new THREE.SpriteMaterial({ map: birdTexture("head"), transparent: true, depthWrite: false });
     this.headSprite = new THREE.Sprite(this.headMat);
@@ -635,8 +634,8 @@ export class World {
     this.perchDressing.visible = [1, 4, 6, 9].includes(id);
     for (const m of this.rosettes) m.visible = id !== 5;
     // ---- the bird, per shot ----
-    const bird = this.birdSprite, head = this.headSprite, carve = this.carveSprite, tail = this.tailSprite, legs = this.legsSprite, toes = this.toesSprite;
-    bird.visible = false; head.visible = false; carve.visible = false; tail.visible = false; legs.visible = false; toes.visible = false;
+    const bird = this.birdSprite, head = this.headSprite, carve = this.carveSprite, tail = this.tailSprite, feet = this.feetSprite;
+    bird.visible = false; head.visible = false; carve.visible = false; tail.visible = false; feet.visible = false;
     this.figFall.visible = false;
     for (const s of this.seeds) s.visible = false;
     let target: THREE.Vector3 = new THREE.Vector3(...c.look);
@@ -668,41 +667,24 @@ export class World {
       (tail.material as THREE.SpriteMaterial).rotation = rot;
       tail.material.needsUpdate = true;
     };
-    // FEETFIX: the legs live on their own sprite behind the branch (same
-    // placement as the tail sprite: on the camera-to-body ray, `behind`
-    // metres back, scale corrected by dLegs/dBody), and the toes on their
-    // own sprite in front of the branch (same position and scale as the
-    // body sprite), so the feet read as gripping the branch instead of
-    // piercing it. The toes pose carries the per-shot toe lengths (see
-    // bird.ts TOE_ENDS); the legs are one shared pose. See bird.ts.
-    const setPerchLegs = (pos: [number, number, number], rot = 0, sc = 1, behind = 1.4) => {
-      const body = new THREE.Vector3(pos[0], pos[1], pos[2]);
-      const dir = body.clone().sub(cam.position).normalize();
-      const dBody = body.distanceTo(cam.position);
-      const dLegs = dBody + behind;
-      legs.visible = true;
-      legs.material.map = birdTexture("perchLegs");
-      const [w, h] = birdSize("perch");
-      const k = (dLegs / dBody) * sc;
-      legs.scale.set(w * k, h * k, 1);
-      legs.position.copy(body).addScaledVector(dir, behind);
-      (legs.material as THREE.SpriteMaterial).rotation = rot;
-      legs.material.needsUpdate = true;
-    };
-    const setPerchToes = (pose: BirdPose, pos: [number, number, number], rot = 0, sc = 1) => {
-      toes.visible = true;
-      toes.material.map = birdTexture(pose);
+    // FEETFIX V2: the whole foot lives on ONE sprite in front of the
+    // branch, at the body position/scale/rotation (see bird.ts). The
+    // round-1 setPerchLegs (legs on their own sprite behind the branch)
+    // is deleted with the split layering. The feet pose carries the
+    // per-shot ankle heights (branch top edge at each foot).
+    const setPerchFeet = (pose: BirdPose, pos: [number, number, number], rot = 0, sc = 1) => {
+      feet.visible = true;
+      feet.material.map = birdTexture(pose);
       const [w, h] = birdSize(pose);
-      toes.scale.set(w * sc, h * sc, 1);
-      toes.position.set(pos[0], pos[1], pos[2]);
-      (toes.material as THREE.SpriteMaterial).rotation = rot;
-      toes.material.needsUpdate = true;
+      feet.scale.set(w * sc, h * sc, 1);
+      feet.position.set(pos[0], pos[1], pos[2]);
+      (feet.material as THREE.SpriteMaterial).rotation = rot;
+      feet.material.needsUpdate = true;
     };
     if (id === 1) {
       setBird(blinkAt(f, 1) ? "perchBlink" : "perch", PERCH_BODY, 0.03 * Math.sin(t * 0.5));
       setPerchTail(PERCH_BODY, 0.03 * Math.sin(t * 0.5), 1, 1.4);
-      setPerchLegs(PERCH_BODY, 0.03 * Math.sin(t * 0.5), 1, 1.4);
-      setPerchToes("perchToes", PERCH_BODY, 0.03 * Math.sin(t * 0.5));
+      setPerchFeet("perchFeet", PERCH_BODY, 0.03 * Math.sin(t * 0.5));
       target = new THREE.Vector3(...PERCH_BODY);
     } else if (id === 2) {
       head.visible = true;
@@ -720,8 +702,7 @@ export class World {
     } else if (id === 4) {
       setBird("perchAlert", PERCH_BODY, 0.02 * Math.sin(t * 2.2));
       setPerchTail(PERCH_BODY, 0.02 * Math.sin(t * 2.2), 1, 1.4);
-      setPerchLegs(PERCH_BODY, 0.02 * Math.sin(t * 2.2), 1, 1.4);
-      setPerchToes("perchAlertToes", PERCH_BODY, 0.02 * Math.sin(t * 2.2));
+      setPerchFeet("perchAlertFeet", PERCH_BODY, 0.02 * Math.sin(t * 2.2));
       target = new THREE.Vector3(...PERCH_HEAD);
     } else if (id === 5) {
       if (f < 695) {
@@ -739,8 +720,7 @@ export class World {
     } else if (id === 6) {
       setBird("perchFig", PERCH_BODY);
       setPerchTail(PERCH_BODY, 0, 1, 1.4);
-      setPerchLegs(PERCH_BODY, 0, 1, 1.4);
-      setPerchToes("perchFigToes", PERCH_BODY, 0);
+      setPerchFeet("perchFigFeet", PERCH_BODY, 0);
       target = new THREE.Vector3(...PERCH_BODY);
       // One fig falls from the branch (deterministic scripted fall).
       const fallT = clamp01((f - 800) / 42);
@@ -766,15 +746,13 @@ export class World {
       // PERCHFIX: tail only 0.5 m behind here (dead branch is only ~0.16 m
       // behind the bird, so 0.5 m is enough for the branch to occlude it).
       setPerchTail(RUIN_BIRD, 0, 1, 0.5);
-      setPerchLegs(RUIN_BIRD, 0, 1, 0.5);
-      setPerchToes("perchBowToes", RUIN_BIRD, 0);
+      setPerchFeet("perchBowFeet", RUIN_BIRD, 0);
       target = new THREE.Vector3(...RUIN_BIRD);
     } else if (id === 9) {
       // PERCHFIX reframe: bird 0.9x for S09 only.
       setBird(blinkAt(f, 9) ? "perchBlink" : "perch", PERCH_BODY, 0, 0.9);
       setPerchTail(PERCH_BODY, 0, 0.9, 1.4);
-      setPerchLegs(PERCH_BODY, 0, 0.9, 1.4);
-      setPerchToes("perchToes9", PERCH_BODY, 0, 0.9);
+      setPerchFeet("perchFeet9", PERCH_BODY, 0, 0.9);
       target = new THREE.Vector3(...PERCH_HEAD);
     } else if (id === 10) {
       const p = fly10(f);
