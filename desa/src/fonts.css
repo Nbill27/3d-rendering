@@ -1,0 +1,10 @@
+/* Poppins ExtraBold (OFL, Poppins Project) for the Full Ricks subtitles:
+   one word at a time, white with thick black outline. Bundled locally in
+   public/fonts/ so renders work offline. Weight 800. */
+@font-face {
+  font-family: "Poppins";
+  src: url("../public/fonts/Poppins-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
