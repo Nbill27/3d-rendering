@@ -67,16 +67,16 @@ const Inner: React.FC = () => {
     grade: new GradeEffect(GRADES.morning, GRADE_STRENGTH.morning),
     grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }),
   }), [camera, scene]);
-  useEffect(() => () => fx.ink.dispose(), [fx]);
+  useEffect(() => () => { fx.ink.dispose?.(); }, [fx]);
   const post = useMemo(() => (
     <EffectComposer multisampling={4}>
-      {on.ink ? <primitive object={fx.ink} dispose={null} /> : <></>}
-      {on.lens && on.pre ? <primitive object={fx.lens.pre} dispose={null} /> : <></>}
-      {on.lens ? <primitive object={fx.lens.main} dispose={null} /> : <></>}
-      {on.bloom ? <primitive object={fx.bloom} dispose={null} /> : <></>}
-      <primitive object={fx.tone} dispose={null} />
-      {on.grade ? <primitive object={fx.grade} dispose={null} /> : <></>}
-      {on.grain ? <primitive object={fx.grain} dispose={null} /> : <></>}
+      {on.ink ? <primitive object={fx.ink} /> : <></>}
+      {on.lens && on.pre ? <primitive object={fx.lens.pre} /> : <></>}
+      {on.lens ? <primitive object={fx.lens.main} /> : <></>}
+      {on.bloom ? <primitive object={fx.bloom} /> : <></>}
+      <primitive object={fx.tone} />
+      {on.grade ? <primitive object={fx.grade} /> : <></>}
+      {on.grain ? <primitive object={fx.grain} /> : <></>}
     </EffectComposer>
   ), [fx, on]);
   const cam = camera as THREE.PerspectiveCamera;
@@ -94,7 +94,7 @@ const Inner: React.FC = () => {
   fx.ink.debug = dbg;
   return (
     <>
-      <primitive object={world.root} dispose={null} />
+      <primitive object={world.root} />
       {post}
     </>
   );
