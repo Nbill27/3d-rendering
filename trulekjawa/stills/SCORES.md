@@ -2665,3 +2665,42 @@ Judge each clip on camera motion only: the camera must visibly move
 through the whole clip, the bird and background must keep moving from
 the first second, and the clip must not read as a still image. No full
 render until the clips pass + wowo's verdict.
+
+## Motion clips result (2026-12-07 16:43, run 47785187579, 4/4 SUCCESS)
+
+ffprobe verified on disk: all h264 1080x1920 30fps, muted, frame counts exact (b01 120f 4.00s, b04 120f 4.00s, b06 150f 5.00s, b12 300f 10.00s). First-vs-last frame mean abs diff: b01 25.86, b04 26.89, b06 67.51, b12 41.03 (a still image would be ~0). First/last frames inspected side by side by the parent.
+
+- B01 push-in: PASS. Bird grows from small/distant to ~30% wide; foreground reeds grow with the push. Label "JAWA • 1939" stays.
+- B04 tracking: PASS. Bird walks with legs changing pose; background trees shift across the frame while the bird stays centred. Movement is modest but real.
+- B06 flying: PASS. Bird enters clipped at the left edge and flies to centre-right fully visible; background changes completely (mud to water). Strongest motion of the four.
+- B12 pull-out: PASS. Starts close on reeds with the sun half behind the ridge; ends wide with the whole marsh, sun fully visible, question + INFOIN AJA mark. Clear pull-out.
+
+VERDICT: 4/4 PASS. Cameras move in every clip; the video is not a slideshow. Next: full render in GitHub Actions, pending wowo's verdict on the clips.
+
+## Wowo's verdict on the motion clips (2026-12-07 16:47-16:48)
+
+Camera movement proven (4/4 clips move), BUT wowo found 2 defects, so the full render is ON HOLD:
+
+1. FG reeds FOLLOW the camera — B01 push-in ("waktu zoomin ada rumput yg ngikut"), B04 tracking ("waktu kamera gerak ngikutin burung juga ada rumput yg ikut gerak"), B12 pull-out ("waktu zoomout ada rumput yg ngikutin juga"). Root cause: fgL/fgR position is recomputed every frame from the live camera in world.ts update(), so the clump travels with the camera. Fix: world-lock the fg reeds, frozen per shot at the mid-frame camera (stills stay pixel-identical).
+2. B06 flying reads as SWIMMING, not flapping ("kok malah kaya berenang ga ngepakin sayap"). Wings rotate but the beat is slow and smooth and the body stays level. Fix: faster flap, wings folding on the upstroke, body bob + pitch synced to the flap. B06 still (f675) will change and needs re-scoring.
+
+## Fix round: fg reeds world-locked + B06 powered flap (batch 9, wowo 16:47-48)
+
+Wowo watched all 4 motion clips and found 2 defects; full render ON HOLD until the clips re-render. Nothing pushed, nothing rendered on the VM.
+
+DEFECT 1 — fg reeds FOLLOW the camera (B01 "waktu zoomin ada rumput yg ngikut", B04 "waktu kamera gerak ngikutin burung juga ada rumput yg ikut gerak", B12 "waktu zoomout ada rumput yg ngikutin juga"). Root cause confirmed in code: world.ts update() recomputed fgPos EVERY frame from the live camera (fgPos = cam.position + fgFwd*fgDist + fgRgt*...), so the clump travelled with the camera. The B01 clip proved it: the left clump stayed glued to the same screen spot while growing through the push-in.
+FIX (world.ts, changed approach, not a tweak): the reeds are WORLD-LOCKED. The position is computed ONCE per shot from the shot's MID-frame camera (camAt(id, (a+b)/2)) and frozen in fgFrozenPos (recomputed only when the shot id changes). Per-shot side (fgSide map), thin scale, fgOff shots (3, 10, 11) and the sway (rotation.z) are unchanged; only the POSITION freezes.
+PROOF the scored stills are unchanged (proj_trulekjawa.py, FG FREEZE PROOF section): frozen vs live-camera clump position at every fg still frame: drift 0.0000 m, screen dx 0.000% for all 9 shots (B01 f60, B02 f180, B04 f420, B05 f540, B06 f675, B07 f825, B08 f975, B09 f1125, B12 f1650). At the still frame the live camera EQUALS the mid camera, so the stills are pixel-identical by construction.
+EDGE CHECK (proj, FG EDGES section): the frozen clump sweeps through the frame as the camera moves past it; the blade x-extent stays >3% clear of the subject HEAD at every shot's start and end frames. Worst cases: B04 f479 blades 6.0-37.1% vs head 49.3% (gap 12.2%); B07 f750 blades 47.6-62.2% vs left bird head 73.1% (gap 10.9%); all other shots clear by more. KNOWN edge behaviour (measured, not hidden): B04 thin blades brush the bird's REAR BODY (not the head) in the last ~20 frames as the camera tracks past; B07 blades cross the left bird's LEGS at the pan start (f750-800), head always clear; B12 blades drift to x 18.4-27.5% by f1750, standing behind the first 2-3 letters of the closing question's lines 1-2 (overlap 8.1% / 7.4% of the line widths, measured on the batch 8 B12b still). The question text is an HTML overlay ON TOP of the 3D scene, white with a thick black outline, so it stays legible over the dark reeds; line 3 ("komentar.", x 36.0-55.6%) and the INFOIN AJA mark stay clear (hard gate in proj). The f1750 frame changes, so it re-renders for re-scoring (batch9-b12b below).
+
+DEFECT 2 — B06 flying reads as SWIMMING, not flapping ("kok malah kaya berenang ga ngepakin sayap"). Diagnosis: the wings DID rotate (drawBirdFly flap 0..1, one flap per 20 frames, quantized to 8 steps), but the beat was a symmetric cosine (as long up as down, same spread both ways) and the body stayed perfectly level at constant speed, so it read as a breaststroke glide. The clip's mid frame showed the wings vertical in a cross while the body stayed flat.
+FIX (story.ts flapModel + bird.ts drawBirdFly + cast.ts birdFly, changed approach, not a number tweak): a real powered flap. One flap per 12 frames (2.5 Hz); FAST downstroke (phase 0-0.4, wings fully spread) + SLOW recovery upstroke (0.4-1, wings FOLDED to 0.72 mid-upstroke, primaries tuck); body bob +/-0.12 m (rises on the downstroke, dips on the upstroke) + pitch +/-5 deg (nose up on the downstroke), both synced to the same quantized step as the wings. The flight PATH (birdPos) is unchanged; the bob/pitch live on the Place (not the pool key). The phase is shifted +9 frames so f675 still lands at phase 0 (wings fully UP, full spread), the same hero pose as the scored B06 still; only the bob (-0.11 m) and pitch (-1.5 deg) move the bird slightly at that frame, so the still re-renders for re-scoring (batch9-b06 below). The B07 distant flyers use the same flap model (slow 40 f phase, scale 0.65). The bird design, flight path and camera are unchanged.
+PROOF (proj): flapModel(0) wings up, spread, bob -0.114 m, pitch -1.5 deg; flapModel(0.5) wings near bottom, folded 0.86, bob +0.114 m (highest), pitch +1.5 deg; flapModel(0.75) mid-upstroke, folded 0.73, bob falling. B06 bird starts (-8, 3.46, -6) and ends (8, 4.45, -10) (bob inside the +/-0.13 tolerance). Wing angles across the beat (quantized steps): 0 / 40 / 124 / 178 / 168 / 124 / 67 / 19 deg, so the wings visibly move every 1-2 frames at 30 fps.
+
+STAGED (parent pushes; motion-clips workflow already on the branch, re-run after the push, no second motion workflow):
+- render-trulekjawa-stills-batch9-b06.yml: 1 job, shot 06 f675 (B06 flap re-score).
+- render-trulekjawa-stills-batch9-b12b.yml: 1 job, shot 12b f1750 (B12b closing frame re-score; the f1650 still is pixel-identical and does NOT re-render).
+- Code: story.ts (flapPhase + flapModel), bird.ts (drawBirdFly), cast.ts (birdFly bob/pitch, birdFlyPlace roll, distant flyers), world.ts (fg freeze), proj_trulekjawa.py (flap replica + fg freeze + proof + edge checks).
+GATES: proj PASS, tsc 0 errors, eslint src/videos/ijen/ 0 errors 0 warnings, zero em/en dash (src + workflows, Python code-point check), staging diff CLEAN except the intended files, shade.ts untouched.
+REVISION COUNT: fg reeds are a changed approach (world-lock, not another camera-relative tweak); B06 flap is a changed approach (powered-flap model, not a faster cosine). No still is on attempt 4 of the same fix.
+FINAL APPROVAL: pending wowo's verdict on the re-rendered clips + the B06/B12b stills. Full render still ON HOLD.
