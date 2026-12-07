@@ -24,7 +24,7 @@ import { World } from "./world";
 import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
-import { TOTAL, SHOTS, shotAt, dofAt, LABEL_FRAMES, LABEL_TEXT, KRITIS_START } from "./story";
+import { TOTAL, SHOTS, shotAt, dofAt, LABEL_FRAMES, LABEL_START, LABEL_TEXT, KRITIS_START, ENDCARD_START, ENDCARD_TEXT } from "./story";
 import { WORDS } from "./words";
 
 export const RANGKONG_FRAMES = TOTAL;
@@ -133,11 +133,12 @@ const WordSub: React.FC = () => {
 
 /** Top place label: "SUMATRA • KALIMANTAN", 44px Poppins ExtraBold, white on
  *  a transparent black pill, top centre. WOWO RULE 2026-12-03 22:21: the
- *  label shows ONLY in the first 4-5 s, then never again. STORYBOARD.md locks
- *  it to f0-119 (4 s). No em dash. */
+ *  label shows ONLY in the first 4-5 s, then never again. RETENSI 7 Des 2026:
+ *  STORYBOARD.md moves it to f51-171 (4 s, after 1.7 s of pure close-up, so
+ *  the grab frame is never covered by the label). No em dash. */
 const Overlays: React.FC = () => {
   const f = useCurrentFrame();
-  if (f >= LABEL_FRAMES) return null;
+  if (f < LABEL_START || f >= LABEL_START + LABEL_FRAMES) return null;
   return (
     <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 36, pointerEvents: "none" }}>
       <div style={{
@@ -182,6 +183,33 @@ const KritisText: React.FC = () => {
   );
 };
 
+/** Shot 11 end card (STORYBOARD.md, RETENSI 7 Des 2026, wowo picked 14:08):
+ *  the comment question as on-screen text during the final hold f1740-1799
+ *  (60 f = 2.0 s), fade-in over 10 frames, white with thick black outline,
+ *  centred lower-middle (paddingTop 1450: ~75.5-82.7% of the frame). NOT
+ *  narration: the script, frame table, words.ts and VO are untouched. The
+ *  bird has already vanished behind the canopy by then (fade11 ends f1760),
+ *  so the text never covers it; no subtitle is active in the window (the
+ *  last word ended f1684). Same pattern as KritisText. No em dash. */
+const EndCardText: React.FC = () => {
+  const f = useCurrentFrame();
+  if (f < ENDCARD_START || f >= TOTAL) return null;
+  const fade = Math.min(1, (f - ENDCARD_START) / 10);
+  return (
+    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1450, pointerEvents: "none" }}>
+      <div style={{
+        color: "#FFFFFF", textAlign: "center", maxWidth: 980, padding: "0 16px", opacity: fade,
+        fontFamily: '"Poppins", sans-serif', fontWeight: 800, fontSize: 60, lineHeight: 1.15, letterSpacing: 0.5,
+        WebkitTextStroke: "4px #0B0B0B",
+        paintOrder: "stroke fill",
+        textShadow: "6px 6px 0 #0B0B0B",
+      }}>
+        {ENDCARD_TEXT}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const RangkongShort: React.FC = () => {
   // Don't render until the bundled Poppins font is actually loaded,
   // otherwise the first frames fall back to Arial and the stills lie.
@@ -203,6 +231,7 @@ export const RangkongShort: React.FC = () => {
       <WordSub />
       <Overlays />
       <KritisText />
+      <EndCardText />
     </AbsoluteFill>
   );
 };

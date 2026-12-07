@@ -61,8 +61,10 @@ export type BirdPose =
   | "perch" | "perchBlink" | "perchFig" | "perchBow" | "perchAlert"
   | "perchTail"
   | "perchFeet" | "perchFeet9" | "perchAlertFeet" | "perchFigFeet" | "perchBowFeet"
+  | "perch34" | "perch34Blink"
   | "head" | "headBlink"
   | "fly0" | "fly1" | "fly2" | "fly3"
+  | "fly34_0" | "fly34_1" | "fly34_2" | "fly34_3"
   | "carve";
 
 /** canvas size + world size (metres) per pose family. */
@@ -273,6 +275,136 @@ const drawHead = (g: G, hx: number, hy: number, s: number, o: { blink?: boolean;
   g.restore();
 };
 
+// ---------------- three-quarter head (RETENSI fix round 2) ----------------
+// A TRUE three-quarter head: the bird turns its face toward the camera.
+// Built from character sheet v2's "3/4 Depan" view (the same locked design:
+// flame casque red-orange + pale yellow front tip, cream-yellow bill, big
+// dark eye with highlight, golden-yellow neck NO pouch, spiky black crest
+// + orange tips, thick black outline, flat colour + cel shading). NOT a
+// redesign: same palette, same shapes, only the VIEW changes.
+// Differences from the profile drawHead: the head ellipse is wider (we see
+// the front of the face), the casque is a broad frontal helmet, the bill is
+// foreshortened (tip +178 instead of +252, angled down-right), the eye sits
+// more central and looks at the camera, the cheek is broader and flows into
+// the golden neck. `turn` is ignored (the head IS turned); `bow` pitches
+// the whole head like drawHead. Used by the S01 f0 extreme close-up
+// (perch34) and the S07 f900 head-turn beat (fly34_*).
+const drawHead34 = (g: G, hx: number, hy: number, s: number, o: { blink?: boolean; alert?: boolean; bow?: number; fig?: boolean; turn?: number } = {}) => {
+  g.save();
+  g.translate(hx, hy);
+  if (o.bow) g.rotate(o.bow);
+  g.scale(s, s);
+  g.translate(-hx, -hy);
+  g.lineJoin = "round"; g.lineCap = "round";
+  // Crest: same spiky black bristles fanning back from behind the casque,
+  // orange-brown tips on the outer spikes (as in drawHead).
+  g.fillStyle = BLACK; g.strokeStyle = INK; g.lineWidth = 9;
+  poly(g, [[hx - 95, hy - 42], [hx - 168, hy - 148], [hx - 118, hy - 96], [hx - 155, hy - 180], [hx - 102, hy - 102], [hx - 120, hy - 178], [hx - 72, hy - 96], [hx - 78, hy - 150], [hx - 45, hy - 85]]);
+  g.strokeStyle = CROWN; g.lineWidth = 5;
+  for (const [x0, y0, x1, y1] of [[-168, -148, -150, -128], [-155, -180, -140, -158], [-120, -178, -106, -156]] as [number, number, number, number][]) {
+    g.beginPath(); g.moveTo(hx + x0, hy + y0); g.lineTo(hx + x1, hy + y1); g.stroke();
+  }
+  // Crown: a tuft of brown-orange feathers behind the casque rear.
+  g.fillStyle = CROWN; g.strokeStyle = INK; g.lineWidth = 5;
+  ell(g, hx - 62, hy - 118, 30, 16, -0.6);
+  g.strokeStyle = CROWN; g.lineWidth = 5;
+  for (const [x0, y0, x1, y1] of [[-58, -108, -92, -132], [-52, -116, -82, -142], [-66, -104, -98, -118], [-46, -112, -72, -138]] as [number, number, number, number][]) {
+    g.beginPath(); g.moveTo(hx + x0, hy + y0); g.lineTo(hx + x1, hy + y1); g.stroke();
+  }
+  // Head: black rounded shape, WIDER than the profile head (we see the
+  // front of the face, not just its side).
+  g.fillStyle = BLACK; g.lineWidth = 10;
+  ell(g, hx, hy, 104, 88, 0.05);
+  // Bill in TWO mandibles, FORESHORTENED: the head turned toward the
+  // camera, so the bill points at the viewer and reads shorter on screen
+  // (tip +178 instead of +252), angled down-right. Same colours and order
+  // as drawHead: dark mouth first, upper mandible pale yellow, lower
+  // mandible orange, thin gap between them.
+  g.fillStyle = MOUTH; g.strokeStyle = MOUTH; g.lineWidth = 10;
+  curve(g, [[hx + 5, hy - 38], [hx + 90, hy - 30], [hx + 160, hy - 2], [hx + 178, hy + 8], [hx + 170, hy + 22], [hx + 95, hy + 30], [hx + 8, hy + 22]]);
+  const bilU = g.createLinearGradient(hx, hy - 40, hx + 180, hy + 8);
+  bilU.addColorStop(0, BILL_UP); bilU.addColorStop(1, BILL_UP_TIP);
+  g.fillStyle = bilU; g.strokeStyle = INK; g.lineWidth = 10;
+  curve(g, [[hx + 5, hy - 42], [hx + 95, hy - 34], [hx + 160, hy - 8], [hx + 180, hy + 2], [hx + 174, hy + 12], [hx + 100, hy + 14], [hx + 8, hy + 10]]);
+  const bilL = g.createLinearGradient(hx, hy + 16, hx + 170, hy + 30);
+  bilL.addColorStop(0, BILL_LO); bilL.addColorStop(1, BILL_LO_TIP);
+  g.fillStyle = bilL; g.strokeStyle = INK; g.lineWidth = 10;
+  curve(g, [[hx + 8, hy + 14], [hx + 90, hy + 20], [hx + 155, hy + 24], [hx + 168, hy + 24], [hx + 162, hy + 32], [hx + 95, hy + 32], [hx + 12, hy + 28]]);
+  // Brownish-red base near the face (character sheet), same as drawHead.
+  g.fillStyle = BILL_BASE; g.strokeStyle = BILL_BASE; g.lineWidth = 10;
+  poly(g, [[hx + 2, hy - 6], [hx + 52, hy + 0], [hx + 48, hy + 20], [hx + 4, hy + 16]]);
+  // Casque: the big helmet as a BROAD FRONTAL panel (sheet "3/4 Depan"):
+  // wide across the head, tall, the front face (right) showing the pale
+  // yellow tip, the top edge sweeping back to the red rear near the eye.
+  // Same gradient stops as drawHead (yellow front ~25%, orange middle,
+  // red-orange to red at the back).
+  const cas = g.createLinearGradient(hx + 110, hy - 110, hx - 75, hy - 110);
+  cas.addColorStop(0, CASQUE_YEL); cas.addColorStop(0.25, CASQUE_ORG); cas.addColorStop(0.55, CASQUE_REDORG); cas.addColorStop(1, CASQUE);
+  g.fillStyle = cas; g.strokeStyle = INK; g.lineWidth = 10;
+  curve(g, [[hx - 72, hy - 30], [hx - 78, hy - 150], [hx - 40, hy - 172], [hx + 30, hy - 176], [hx + 85, hy - 155], [hx + 108, hy - 118], [hx + 112, hy - 70], [hx + 100, hy - 48], [hx + 40, hy - 40]]);
+  // Worn front: a soft-edged paler zone on the front fifth of the block.
+  // NO ink stroke on its inner edge: a straight vertical line there read
+  // as a crack splitting the casque in the S02 close-up. The boundary is
+  // a smooth curve, fill only.
+  g.fillStyle = CASQUE_WORN;
+  g.beginPath();
+  g.moveTo(hx + 82, hy - 148);
+  g.quadraticCurveTo(hx + 100, hy - 138, hx + 108, hy - 118);
+  g.quadraticCurveTo(hx + 112, hy - 92, hx + 110, hy - 64);
+  g.quadraticCurveTo(hx + 100, hy - 52, hx + 88, hy - 50);
+  g.quadraticCurveTo(hx + 82, hy - 96, hx + 82, hy - 148);
+  g.fill();
+  // Casque texture: two short diagonal streaks, never vertical, low alpha.
+  g.strokeStyle = "rgba(90,10,20,0.45)"; g.lineWidth = 5;
+  for (const [x0, y0, x1, y1] of [[-50, -140, 0, -122], [-5, -155, 45, -135]] as [number, number, number, number][]) {
+    g.beginPath(); g.moveTo(hx + x0, hy + y0); g.lineTo(hx + x1, hy + y1); g.stroke();
+  }
+  // Bare facial skin around the eye (the real bird has bare reddish skin
+  // there), so the dark eye reads instead of vanishing on the black head.
+  g.fillStyle = SKIN; g.strokeStyle = INK; g.lineWidth = 4;
+  curve(g, [[hx - 38, hy - 28], [hx + 2, hy - 38], [hx + 24, hy - 28], [hx + 20, hy + 0], [hx - 8, hy + 8], [hx - 36, hy - 4], [hx - 38, hy - 28]]);
+  // Cheek + throat: GOLDEN-YELLOW, BROADER than the profile cheek (the
+  // turned face shows more of the golden throat, flowing down into the
+  // neck). Same dark throat stripes, fill only, outer edge inside the
+  // head ellipse so a thin black crescent reads as the head outline.
+  g.fillStyle = GOLD; g.strokeStyle = GOLD; g.lineWidth = 6;
+  curve(g, [[hx + 70, hy + 6], [hx + 55, hy + 45], [hx + 25, hy + 68], [hx - 10, hy + 80], [hx - 42, hy + 58], [hx - 50, hy + 30], [hx - 25, hy + 26], [hx + 20, hy + 28], [hx + 70, hy + 6]]);
+  g.strokeStyle = "rgba(70,35,10,0.75)"; g.lineWidth = 5;
+  for (const [x0, y0, x1, y1] of [[-20, 55, 12, 60], [-12, 64, 18, 68]] as [number, number, number, number][]) {
+    g.beginPath(); g.moveTo(hx + x0, hy + y0); g.lineTo(hx + x1, hy + y1); g.stroke();
+  }
+  // Eye: BIG and expressive (character sheet), more central on the turned
+  // face, LOOKING AT THE CAMERA (highlight centred, not shifted to the
+  // side). Same ring, dark and highlight as drawHead; blink = a line at
+  // the same spot.
+  const ex = hx - 8, ey = hy - 20;
+  if (o.blink) {
+    g.strokeStyle = INK; g.lineWidth = 7;
+    g.beginPath(); g.moveTo(ex - 14, ey); g.lineTo(ex + 14, ey); g.stroke();
+  } else {
+    g.strokeStyle = EYE_RING; g.lineWidth = 4;
+    g.beginPath(); g.arc(ex, ey, 22, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "#1A1210"; g.strokeStyle = INK; g.lineWidth = 5;
+    g.beginPath(); g.arc(ex, ey, o.alert ? 21 : 19, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = "#FFFFFF";
+    g.beginPath(); g.arc(ex + 6, ey - 6, 6, 0, Math.PI * 2); g.fill();
+  }
+  // Fig in the bill (S6, same pose as drawHead, at the foreshortened tip).
+  if (o.fig) {
+    g.strokeStyle = "#3a5a2c"; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(hx + 196, hy - 10); g.lineTo(hx + 206, hy - 26); g.stroke();
+    g.beginPath(); g.moveTo(hx + 206, hy - 26); g.lineTo(hx + 220, hy - 32); g.stroke();
+    g.fillStyle = "#4a7a3a"; g.strokeStyle = INK; g.lineWidth = 4;
+    ell(g, hx + 214, hy - 32, 14, 6, -0.5);
+    ell(g, hx + 226, hy - 22, 12, 5, 0.4);
+    g.fillStyle = "#C83A2A"; g.strokeStyle = INK; g.lineWidth = 7;
+    g.beginPath(); g.ellipse(hx + 196, hy + 12, 20, 24, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.4)";
+    g.beginPath(); g.arc(hx + 189, hy + 3, 5, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+};
+
 // ---------------- perched tail (separate sprite, BEHIND the branch) ----------------
 // The tail is drawn on its own transparent 1000x1200 canvas with the SAME
 // coordinate mapping as drawPerched, so a tail sprite placed on the
@@ -419,7 +551,7 @@ const drawPerchFeet = (g: G, ankles: { left: number; right: number }) => {
 };
 
 // ---------------- perched ----------------
-const drawPerched = (g: G, o: { blink?: boolean; alert?: boolean; bow?: boolean; fig?: boolean; turn?: number }) => {
+const drawPerched = (g: G, o: { blink?: boolean; alert?: boolean; bow?: boolean; fig?: boolean; turn?: number; head34?: boolean }) => {
   g.clearRect(0, 0, 1000, 1200);
   g.lineJoin = "round"; g.lineCap = "round";
   // NOTE: the tail is NOT drawn here any more; it lives on the separate
@@ -484,7 +616,10 @@ const drawPerched = (g: G, o: { blink?: boolean; alert?: boolean; bow?: boolean;
   // this curve (strokeStyle was never reset to INK here).
   g.fillStyle = GOLD; g.strokeStyle = INK; g.lineWidth = 10;
   curve(g, [[500, 505], [590, 430], [645, 365], [665, 295], [595, 268], [535, 380], [472, 492]]);
-  drawHead(g, 650, 290, 1, { blink: o.blink, alert: o.alert, bow: o.bow ? 0.38 : 0, fig: o.fig, turn: o.turn ?? 0 });
+  // RETENSI fix round 2: the three-quarter head (drawHead34) when the bird
+  // faces the camera (S01 f0 close-up); otherwise the profile head.
+  if (o.head34) drawHead34(g, 650, 290, 1, { blink: o.blink, alert: o.alert, bow: o.bow ? 0.38 : 0, fig: o.fig });
+  else drawHead(g, 650, 290, 1, { blink: o.blink, alert: o.alert, bow: o.bow ? 0.38 : 0, fig: o.fig, turn: o.turn ?? 0 });
 };
 
 // ---------------- flying ----------------
@@ -571,7 +706,7 @@ const wingBlade = (g: G, sx: number, sy: number, tx: number, ty: number, bx: num
     }
   }
 };
-const drawFlying = (g: G, phase: number) => {
+const drawFlying = (g: G, phase: number, head34 = false) => {
   g.clearRect(0, 0, 1500, 900);
   g.lineJoin = "round"; g.lineCap = "round";
   // Tail: very long, white with a black band near the tip, trailing
@@ -602,7 +737,10 @@ const drawFlying = (g: G, phase: number) => {
   wingBlade(g, 680, 430, ntx, nty, 730, 510, BLACK, true);
   // Legs are tucked and hidden in flight (the old yellow stroke read as a
   // stray stick under the belly).
-  drawHead(g, 920, 395, 0.9, {});
+  // RETENSI fix round 2: the three-quarter head when the bird turns toward
+  // the camera (S07 f900 beat); otherwise the profile head.
+  if (head34) drawHead34(g, 920, 395, 0.9, {});
+  else drawHead(g, 920, 395, 0.9, {});
 };
 
 // ---------------- head close-up ----------------
@@ -679,16 +817,20 @@ export const birdTexture = (pose: BirdPose): THREE.CanvasTexture => {
     drawPerchFeet(g, FEET[pose]);
   } else if (fam === "perch") {
     drawPerched(g, {
-      blink: pose === "perchBlink",
+      blink: pose === "perchBlink" || pose === "perch34Blink",
       alert: pose === "perchAlert",
       bow: pose === "perchBow",
       fig: pose === "perchFig",
       turn: pose === "perchAlert" ? -1 : 0,
+      head34: pose === "perch34" || pose === "perch34Blink",
     });
   } else if (fam === "head") {
     drawHeadClose(g, pose === "headBlink");
   } else if (fam === "fly") {
-    drawFlying(g, Number(pose.slice(3)));
+    // RETENSI fix round 2: fly34_* poses carry the three-quarter head
+    // (S07 f900 beat); the phase is the suffix after "fly34_".
+    const is34 = pose.startsWith("fly34_");
+    drawFlying(g, is34 ? Number(pose.slice(6)) : Number(pose.slice(3)), is34);
   } else {
     drawCarved(g);
   }

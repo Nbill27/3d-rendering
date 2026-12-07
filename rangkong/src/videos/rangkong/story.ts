@@ -20,9 +20,12 @@ export const FPS = 30;
 export const TOTAL = 1800;
 // Top place label (wowo 2026-12-03 22:21): the label shows ONLY in the
 // first 4-5 s of the video, then never again. This label ("SUMATRA • KALIMANTAN",
-// 21 chars) is long text, so 5 s would apply, but the storyboard locks it to
-// f0-119 (4 s); keep LABEL_FRAMES = 120 to match STORYBOARD.md.
+// 21 chars) is long text, so 5 s would apply. RETENSI 7 Des 2026: the label
+// moved from f0-119 to f51-171 (still 120 frames = 4.0 s, still inside the
+// first 5.73 s shot, but AFTER 1.7 s of pure close-up, so the grab frame
+// is never covered by the label); keep LABEL_FRAMES = 120, LABEL_START = 51.
 export const LABEL_FRAMES = 120;
+export const LABEL_START = 51;
 export const LABEL_TEXT = "SUMATRA • KALIMANTAN";
 export const SEED = 20261207;
 export const D0 = 0; // ground plane y
@@ -57,13 +60,16 @@ export type ShotDef = {
 };
 export const SHOTS: ShotDef[] = [
   // ---- SCENE 1 hook (SEG01: 0-5.73 s, f0-171) ----
-  { id: 1, a: 0, b: 172, light: "morning", vo: "SEG01", beat: "Hook: big hornbill perched on a fig branch in morning mist, casque close-up by the end; VO: Di hutan Indonesia, ada seekor burung unik yang justru diburu karena bagian tubuhnya sendiri",
-    chars: "CHAR_RANGKONG_JANTAN", moves: ["Ken Burns slow zoom-in (static frame)", "mist drifts", "bird turns its head slightly", "tail sways"], text: "SUMATRA • KALIMANTAN" },
+  // RETENSI 7 Des 2026: opening INVERTED. f0 is an extreme head close-up
+  // (casque filling the upper frame, eye on camera), then a slow Ken Burns
+  // pull-back to the perched medium-wide by f171. Label f51-171.
+  { id: 1, a: 0, b: 172, light: "morning", vo: "SEG01", beat: "Hook (RETENSI 7 Des 2026): extreme head close-up at f0, three-quarter head facing the camera (perch34), casque filling the upper frame, eye on camera, then slow Ken Burns pull-back to the perched medium-wide by f171; VO: Di hutan Indonesia, ada seekor burung unik yang justru diburu karena bagian tubuhnya sendiri",
+    chars: "CHAR_RANGKONG_JANTAN", moves: ["Ken Burns slow pull-back f0-171 (static frame)", "mist drifts", "bird turns its head slightly", "tail sways"], text: "SUMATRA • KALIMANTAN" },
   // ---- SCENE 2 the name (SEG02: 5.72-7.97 s, f172-238) ----
   { id: 2, a: 172, b: 239, light: "morning", vo: "SEG02", beat: "Head close-up: solid red casque fills a third of the frame width; VO: Namanya Rangkong Gading",
     chars: "CHAR_RANGKONG_JANTAN", moves: ["Ken Burns very slow zoom-in (static frame)", "one blink", "throat pouch breathes", "one leaf falls in foreground blur"], text: "RANGKONG GADING" },
   // ---- SCENE 3 meet the bird (SEG03: 7.98-16.23 s, f239-486) ----
-  { id: 3, a: 239, b: 487, light: "morning", vo: "SEG03", beat: "Hornbill flies across the canopy, wings fully spread, white-tipped flight feathers, very long tail; approaches the camera in the second half; VO: Burung besar yang hidup di hutan Sumatra dan Kalimantan ini memiliki ciri khas berupa balung padat berwarna merah dan oranye di atas paruhnya",
+  { id: 3, a: 239, b: 487, light: "morning", vo: "SEG03", beat: "Hornbill flies across the canopy, wings fully spread, white-tipped flight feathers, very long tail; approaches the camera in the second half; MICRO-LOOP f450 (RETENSI 7 Des 2026): the casque catches a sunbeam flash for a beat, callback to the f0 close-up (B-camera azimuth-tracks the bird so it is centred at the beat); VO: Burung besar yang hidup di hutan Sumatra dan Kalimantan ini memiliki ciri khas berupa balung padat berwarna merah dan oranye di atas paruhnya",
     chars: "CHAR_RANGKONG_JANTAN", moves: ["slow pan following the flight", "wings beat slow and rhythmic", "long tail sways", "push-in as the bird nears"], text: "BALUNG PADAT MERAH DAN ORANYE" },
   // ---- SCENE 4 the threat (SEG04: 16.22-20.87 s, f487-625) ----
   { id: 4, a: 487, b: 626, light: "tense", vo: "SEG04", beat: "Perched again, tighter framing, light dimming; alert head turns left and right; VO: Namun, keunikan itulah yang menjadi ancaman terbesar bagi kehidupannya",
@@ -75,7 +81,7 @@ export const SHOTS: ShotDef[] = [
   { id: 6, a: 778, b: 896, light: "morning", vo: "SEG06", beat: "Back in bright forest, perched on a fig branch, a red fig in its yellow-orange bill; VO: Padahal, Rangkong Gading punya peran penting bagi hutan",
     chars: "CHAR_RANGKONG_JANTAN", moves: ["Ken Burns slow zoom-in to the fig in the bill", "bird swallows a fig", "throat pouch moves", "a fig falls from the branch"], text: "PENJAGA HUTAN" },
   // ---- SCENE 7 spreading seeds (SEG07: 29.86-35.80 s, f896-1073) ----
-  { id: 7, a: 896, b: 1074, light: "morning", vo: "SEG07", beat: "Low flight over the forest floor, seeds dropping from the bill, seedlings and young trees below; VO: Dengan memakan buah dan menyebarkan bijinya, burung ini membantu regenerasi pepohonan di hutan tropis",
+  { id: 7, a: 896, b: 1074, light: "morning", vo: "SEG07", beat: "Low flight over the forest floor, seeds dropping from the bill, seedlings and young trees below; MICRO-LOOP f900 (RETENSI 7 Des 2026): the bird turns its head toward the camera briefly in the f0 three-quarter pose (TRUE head turn, fly34_* pose, f892-908, plus a ~7 deg bank) while seeds fall, then continues flying; VO: Dengan memakan buah dan menyebarkan bijinya, burung ini membantu regenerasi pepohonan di hutan tropis",
     chars: "CHAR_RANGKONG_JANTAN", moves: ["slow pan following the flight left to right", "seeds fall in sequence", "seedlings sway", "morning light sweeps the floor"], text: "MENYEBAR BIJI" },
   // ---- SCENE 8 damaged habitat (SEG08: 35.80-40.83 s, f1074-1224) ----
   { id: 8, a: 1074, b: 1225, light: "ruin", vo: "SEG08", beat: "The same forest damaged: fallen trees, stumps, brown open land, thin smoke; the bird small and alone on a dead branch; VO: Sayangnya, perburuan dan kerusakan habitat membuat populasinya terus terancam",
@@ -87,7 +93,7 @@ export const SHOTS: ShotDef[] = [
   { id: 10, a: 1387, b: 1547, light: "morning", vo: "SEG10", beat: "The bird flies up from the branch toward the bright morning sky, wings fully spread, long tail trailing; VO: Seekor penjaga hutan yang seharusnya terbang bebas, justru harus berjuang agar tidak menghilang selamanya",
     chars: "CHAR_RANGKONG_JANTAN", moves: ["slow tilt-up following the bird rising", "wings beat strongly", "long tail sways", "morning clouds drift"], text: "TERBANG BEBAS" },
   // ---- SCENE 11 the loop (SEG11: 51.58-60.00 s, f1547-1799) ----
-  { id: 11, a: 1547, b: 1800, light: "morning", vo: "SEG11", beat: "Wide calm morning forest; the bird flies away, shrinking to a small silhouette, then gone behind the canopy; last frame: empty green morning forest; VO: Karena ketika hutan kehilangan penjaganya, kita semua ikut kehilangan",
+  { id: 11, a: 1547, b: 1800, light: "morning", vo: "SEG11", beat: "Wide calm morning forest; the bird flies away, shrinking to a small silhouette, then gone behind the canopy; last frame: empty green morning forest; END CARD f1740-1799 (RETENSI 7 Des 2026, wowo picked 14:08): on-screen question 'Pernah lihat Rangkong Gading langsung?', fade-in, lower-middle; VO: Karena ketika hutan kehilangan penjaganya, kita semua ikut kehilangan",
     chars: "CHAR_RANGKONG_JANTAN", moves: ["slow pull-back as the bird recedes", "bird fades out f1720-1760", "leaves sway gently", "morning mist drifts"], text: "KEHILANGAN" },
 ];
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
@@ -161,12 +167,28 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
   ({ pos: [look[0] + (pos[0] - look[0]) * k, look[1] + (pos[1] - look[1]) * k, look[2] + (pos[2] - look[2]) * k], look, ...rest });
 
 // ---- shared framings (f, f0) -> Shot; f0 is the key's start frame ----
-// shot 1: perched hornbill, medium. Bird at (0, 3.4, -6.2), 2.3 m tall.
-// Camera 5 m away, fov 46 -> visible height 4.24 m, bird ~54% of frame
-// height. FIX 4: was fov 50/47; the wider frame left a flat grey fog
+// shot 1: perched hornbill, medium-wide (the pull-back END framing).
+// Bird at (0, 3.4, -6.2), 2.3 m tall. Camera 5 m away, fov 43 -> visible
+// height 3.94 m, bird ~54% of frame height (sprite height; drawn bird
+// ~44%). FIX 4: was fov 50/47; the wider frame left a flat grey fog
 // band across the middle and the bird under 50%.
-const perchMedA = (f: number, f0: number) => dolly([0.2, 3.5, -1.2], [0, 3.5, -6.2], pushK(f, f0, 0.0006), { fov: 46 });
 const perchMedB = (f: number, f0: number) => dolly([0.2, 3.5, -1.2], [0, 3.5, -6.2], pushK(f, f0, 0.0006), { fov: 43 });
+// shot 1 RETENSI 7 Des 2026: the opening is INVERTED. f0 is an extreme
+// head close-up, then ONE slow Ken Burns pull-back glide (CAMS key f1,
+// dur 170) to perchMedB across f0-171. The close-up uses the perched bird
+// sprite (world.ts id 1), so there is no sprite swap mid-shot: the camera
+// sits 1.2 m in front of the DRAWN head centre (canvas (650,290) on the
+// 1000x1200 perch canvas -> world (0.29, 4.16, -6.2)), fov 38. Projected
+// (proj_rangkong.py): casque top y 8.9% (fills the upper frame), eye at
+// (52%, 43%) on camera, casque front just at the right edge; the bill tip
+// and crest spikes crop by design in an extreme close-up. The `turn`
+// head-pose option cannot give a true three-quarter here: in bird.ts it
+// only shifts the eye by 6 canvas px, and no turn=+1 perch pose exists
+// (bird.ts NOT edited), so f0 keeps the standard perch pose and the eye
+// still reads on camera. The glide target keeps pushK f0 65, so the f171
+// end framing is bit-identical to the old one; the mid still f85 lands at
+// 73% drawn bird height with feet in frame.
+const headExtremeA = (f: number, f0: number) => dolly([0.29, 4.16, -5.0], [0.29, 4.16, -6.2], pushK(f, f0, 0), { fov: 38 });
 // shot 2: head close-up. PERCHFIX: the head card is now drawn bigger in
 // its canvas (scale 1.9) and the sprite is 2.2 m, so the camera must fit a
 // 1.95 m wide head: pulled back to z -1.9 and fov 50/48 (visible width
@@ -178,11 +200,26 @@ const perchMedB = (f: number, f0: number) => dolly([0.2, 3.5, -1.2], [0, 3.5, -6
 // enlarged head, so the pull-back is deliberate, not a mistake.
 const headCloseA = (f: number, f0: number) => dolly([0.3, 3.95, -1.9], [0.05, 3.95, -6.2], pushK(f, f0, 0.0004), { fov: 50 });
 const headCloseB = (f: number, f0: number) => dolly([0.3, 3.95, -1.9], [0.05, 3.95, -6.2], pushK(f, f0, 0.0004), { fov: 48 });
-// shot 3: flight across the canopy, camera tracks the bird's x at 0.9 rate
-// (FIX 3: was 0.75, the tail left the frame at mid-shot once the bird flew
-// closer to the camera).
+// shot 3: flight across the canopy, camera tracks the bird (FIX 3: was
+// 0.75, the tail left the frame at mid-shot once the bird flew closer to
+// the camera). flyWideA (f239-342) tracks the bird's x at 0.9 rate for the
+// entrance sweep; flyWideB (f342-486) tracks the bird's AZIMUTH (RETENSI
+// fix round 2, see below), so the close pass stays centred.
 const flyWideA = (f: number, f0: number) => { const b = fly3(f); return dolly([0, 4.0, 1.5], [b[0] * 0.9, 4.1, -8], pushK(f, f0, 0), { fov: 58 }); };
-const flyWideB = (f: number, f0: number) => { const b = fly3(f); return dolly([0, 4.0, 1.5], [b[0] * 0.9, 4.1, -8], pushK(f, f0, 0), { fov: 56 }); };
+// RETENSI fix round 2: flyWideB tracks the bird's AZIMUTH, not its x * 0.9.
+// The 0.9 rate under-tracks once the bird flies closer than the look plane
+// (z -4.5 vs -8): measured, the bird drifts to screen x 86% at f450 with
+// the bill tip OFF frame (104.8%), so the f450 flash could not land on a
+// readable casque. Re-timing the flash alone was measured and is not
+// enough (best frame in f420-460 is f420: centre 78%, bill 98.6%), and a
+// flight-path warp would have to send the bird BACKWARDS (it is already at
+// x 2.17 by f380 and must be near x 0 to centre at f450). The look point is
+// put on the camera-to-bird ray at the look plane z -8 (t = 9.5 / (1.5 -
+// bird_z)), so the bird pins at screen centre 50% for the whole close pass
+// (f362-486: head ~57-60%, bill ~65-74%, tail ~5-15%, all in frame) while
+// the world slides behind it. The flash stays at f450 (15.0 s) and the
+// flight path is untouched.
+const flyWideB = (f: number, f0: number) => { const b = fly3(f); const t = 9.5 / (1.5 - b[2]); return dolly([0, 4.0, 1.5], [t * b[0], 4 + t * (b[1] - 4), -8], pushK(f, f0, 0), { fov: 56 }); };
 // shot 4: perched, tighter and tenser. Camera 3.8 m away, fov 44.
 const perchTenseA = (f: number, f0: number) => dolly([0.3, 3.9, -2.4], [0.05, 4.0, -6.2], pushK(f, f0, 0.0008), { fov: 44 });
 const perchTenseB = (f: number, f0: number) => dolly([0.3, 3.9, -2.4], [0.05, 4.0, -6.2], pushK(f, f0, 0.0008), { fov: 41 });
@@ -226,9 +263,12 @@ const flyAwayB = (f: number, f0: number) => dolly([0, 4.5, 4], [0, 4, -12], push
 
 const CAMS: Record<number, Key[]> = {
   // A glide key starts 20 f BEFORE the mid-shot still frame (dur 20), so the
-  // still shows the intended second framing. Frame table LOCKED 2026-12-07 (1800 f, Whisper VO).
+  // still shows the intended second framing. EXCEPTION: shot 1 (RETENSI
+  // 7 Des 2026) is one long pull-back glide, key f1 dur 170, from the f0
+  // extreme head close-up to the medium-wide end framing.
+  // Frame table LOCKED 2026-12-07 (1800 f, Whisper VO).
   // Mid-shot still frames: S1 f85, S2 f205, S3 f362, S4 f556, S5 f701, S6 f836, S7 f984, S8 f1149, S9 f1305, S10 f1466, S11 f1673.
-  1: [{ f: 0, s: (f) => perchMedA(f, 0) }, { f: 65, dur: 20, s: (f) => perchMedB(f, 65) }],
+  1: [{ f: 0, s: (f) => headExtremeA(f, 0) }, { f: 1, dur: 170, s: (f) => perchMedB(f, 65) }],
   2: [{ f: 172, s: (f) => headCloseA(f, 172) }, { f: 185, dur: 20, s: (f) => headCloseB(f, 185) }],
   3: [{ f: 239, s: (f) => flyWideA(f, 239) }, { f: 342, dur: 20, s: (f) => flyWideB(f, 342) }],
   4: [{ f: 487, s: (f) => perchTenseA(f, 487) }, { f: 536, dur: 20, s: (f) => perchTenseB(f, 536) }],
@@ -280,4 +320,10 @@ export const focusAt = (id: number, f: number): V3 => {
 // "Kritis" is spoken 42.92-43.64 s (words.ts), so the KRITIS screen text
 // appears at f1288 (42.92 s) and stays until the end of shot 9 (f1386).
 export const KRITIS_START = 1288;
+// End card (RETENSI 7 Des 2026, wowo picked 14:08): the comment question
+// appears as on-screen text during the final hold f1740-1799 (60 f = 2.0 s),
+// fade-in, white with thick black outline, lower-middle. NOT narration;
+// the script, frame table, words.ts and VO are untouched.
+export const ENDCARD_START = 1740;
+export const ENDCARD_TEXT = "Pernah lihat Rangkong Gading langsung?";
 export { T };

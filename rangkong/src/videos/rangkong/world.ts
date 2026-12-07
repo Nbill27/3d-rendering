@@ -26,6 +26,9 @@ const PERCH_HEAD: [number, number, number] = [0, 4.17, -6.2];
 const RUIN_BIRD: [number, number, number] = [0.5, 3.64, -13]; // PERCHFIX: was 3.09, feet then sat at ~2.41, ~0.55 m BELOW the dead branch (y ~2.96 at bird x); centre 3.64 puts feet (centre - 0.68) on the branch
 const CARVE_POS: [number, number, number] = [0, 1.6, -3.2];
 
+/** Gaussian bump: 1 at f = c, ~0.37 at c +/- s, ~0 at c +/- 3s. Micro-loop beats (RETENSI 7 Des 2026). */
+const gauss = (f: number, c: number, s: number) => Math.exp(-(((f - c) / s) ** 2));
+
 const cylBetween = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, mat: THREE.Material) => {
   const dir = new THREE.Vector3().subVectors(b, a);
   const len = dir.length();
@@ -48,6 +51,9 @@ export class World {
   private mistBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
   private smokeSprites: THREE.Sprite[] = [];
   private shafts: THREE.Mesh[] = [];
+  private flashShaft: THREE.Mesh;
+  private flashGlint: THREE.Sprite;
+  private fgLeaves: THREE.Mesh[] = [];
   private birdSprite: THREE.Sprite;
   private birdMat: THREE.SpriteMaterial;
   private tailSprite: THREE.Sprite;
@@ -446,12 +452,50 @@ export class World {
       this.shafts.push(p);
       R.add(p);
     }
+    // RETENSI 7 Des 2026, S03 micro-loop (f450): a sunbeam flash the bird
+    // flies through, callback to the f0 close-up. A dedicated shaft at the
+    // bird's f450 position (fly3(450) = (4.56, 4.08, -4.86); shaft centre
+    // (4.56, 4.5, -5.6), just behind the bird's path so the bird flies in
+    // front of it) + a warm radial glint sprite that rides the bird's head
+    // (head canvas (920,395) on the 1500x900 fly canvas, sprite 3.4x2.04
+    // scaled 1.2x -> head offset +0.46 m along camera-right, +0.15 m up).
+    // Both additive, one beat only (update: Gaussian envelope centred
+    // f450, sigma 8 f, roughly f440-465), never a permanent lighting
+    // change. The glint has depthTest false so it composites over the
+    // casque like a flare instead of z-fighting the bird sprite's
+    // written depth. S03 camera (flyWideA/B) untouched.
+    // FIX ROUND 1: the first flash (shaft 2.2 m, glint 1.1 m) did not read:
+    // at f450 the bird's head is at screen x ~96% (the close pass puts
+    // it at the right frame edge, pre-existing camera/path), so a small
+    // flare bled off-frame. Now wider/brighter (shaft 3.2 m, glint 2.2 m)
+    // so the flare spills visibly into the frame from the edge.
+    this.flashShaft = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 9), new THREE.MeshBasicMaterial({ map: shaftT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, fog: false, side: THREE.DoubleSide }));
+    this.flashShaft.position.set(4.56, 4.5, -5.6);
+    this.flashShaft.rotation.z = 0.32; this.flashShaft.rotation.y = -0.3;
+    this.flashShaft.layers.set(NOINK);
+    this.flashShaft.visible = false;
+    R.add(this.flashShaft);
+    const glintT = ctex("casqueGlintRangkong", 128, 128, (g) => {
+      const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gr.addColorStop(0, "rgba(255,255,255,1)");
+      gr.addColorStop(0.4, "rgba(255,240,200,0.55)");
+      gr.addColorStop(1, "rgba(255,240,200,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    });
+    this.flashGlint = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintT, color: new THREE.Color(1.0, 0.85, 0.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false, opacity: 0 }));
+    this.flashGlint.scale.set(2.2, 2.2, 1);
+    this.flashGlint.renderOrder = 3;
+    this.flashGlint.layers.set(NOINK);
+    this.flashGlint.frustumCulled = false;
+    this.flashGlint.visible = false;
+    R.add(this.flashGlint);
     // ---- foreground leaves (frame edges, blurred by DOF on close-ups) ----
     const leafM = new THREE.MeshBasicMaterial({ map: leafTex(), transparent: true, opacity: 0.95, side: THREE.DoubleSide });
     const fg1 = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 3), leafM);
     fg1.position.set(-4.6, 2.2, -0.6); fg1.rotation.set(0.2, 0.7, 0.4); fg1.layers.set(NOINK);
     const fg2 = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.6), leafM);
     fg2.position.set(4.8, 5.2, -1.2); fg2.rotation.set(-0.2, -0.6, -0.5); fg2.layers.set(NOINK);
+    this.fgLeaves.push(fg1, fg2);
     R.add(fg1, fg2);
 
     // ---- carving set (S5 only) ----
@@ -675,9 +719,22 @@ export class World {
     this.perchFigGroup.visible = [1, 2, 4, 6, 9].includes(id);
     this.perchDressing.visible = [1, 4, 6, 9].includes(id);
     for (const m of this.rosettes) m.visible = id !== 5;
+    // RETENSI 7 Des 2026, S07 micro-loop (f900) FIX ROUND 1: the foreground
+    // leaf plane fg1 covers the left ~75% of the S07 view at the shot start
+    // and the bird (screen ~43%, 49% at f900) flies BEHIND it, so the f900
+    // head-turn beat is invisible and the bird is hidden for the first
+    // ~1.5 s of the shot (pre-existing: camera and bird path untouched).
+    // Hide both foreground leaves for S07 f896-949, while the bird is
+    // behind fg1 (it clears the plane around f950; at f950 fg1 projects
+    // fully off-frame left, so its return is invisible, no pop). Other
+    // shots untouched; S07 mid f984 is unaffected (the leaves are
+    // off-frame there already).
+    const fgOn = !(id === 7 && f < 950);
+    for (const m of this.fgLeaves) m.visible = fgOn;
     // ---- the bird, per shot ----
     const bird = this.birdSprite, head = this.headSprite, carve = this.carveSprite, tail = this.tailSprite, feet = this.feetSprite;
     bird.visible = false; head.visible = false; carve.visible = false; tail.visible = false; feet.visible = false;
+    this.flashShaft.visible = false; this.flashGlint.visible = false;
     this.figFall.visible = false;
     for (const s of this.seeds) s.visible = false;
     let target: THREE.Vector3 = new THREE.Vector3(...c.look);
@@ -724,7 +781,16 @@ export class World {
       feet.material.needsUpdate = true;
     };
     if (id === 1) {
-      setBird(blinkAt(f, 1) ? "perchBlink" : "perch", PERCH_BODY, 0.03 * Math.sin(t * 0.5));
+      // RETENSI fix round 2: the f0 extreme close-up uses the TRUE
+      // three-quarter head (perch34, bird turned toward the camera, eye at
+      // the camera). The approved medium-wide end framing keeps the profile
+      // perch pose at f171 (bit-identical to the old one), so the pose swaps
+      // at f171, one frame before the S02 hard cut: a single frame of
+      // profile head right before the cut, imperceptible in motion at
+      // 30 fps. Blink frames f130-133 use perch34Blink.
+      const blink1 = blinkAt(f, 1);
+      const pose1 = f < 171 ? (blink1 ? "perch34Blink" : "perch34") : (blink1 ? "perchBlink" : "perch");
+      setBird(pose1, PERCH_BODY, 0.03 * Math.sin(t * 0.5));
       setPerchTail(PERCH_BODY, 0.03 * Math.sin(t * 0.5), 1, 1.4);
       setPerchFeet("perchFeet", PERCH_BODY, 0.03 * Math.sin(t * 0.5));
       target = new THREE.Vector3(...PERCH_BODY);
@@ -740,6 +806,17 @@ export class World {
       const p = fly3(f);
       // FIX 4: 1.2x scale so the hero flight shot reads big in frame.
       setBird(("fly" + flapPhase(f)) as BirdPose, p, 0, 1.2);
+      // RETENSI 7 Des 2026, micro-loop f450: sunbeam flash on the casque,
+      // callback to the f0 close-up. Gaussian envelope centred f450
+      // (sigma 8 f): visible roughly f440-465, peak at f450, one beat only.
+      const flash = gauss(f, 450, 8);
+      if (flash > 0.02) {
+        this.flashShaft.visible = true;
+        (this.flashShaft.material as THREE.MeshBasicMaterial).opacity = 0.7 * flash;
+        this.flashGlint.visible = true;
+        this.flashGlint.position.set(p[0], p[1], p[2]).addScaledVector(right, 0.46).add(new THREE.Vector3(0, 0.15, 0));
+        (this.flashGlint.material as THREE.SpriteMaterial).opacity = 0.75 * flash;
+      }
       target = new THREE.Vector3(p[0], p[1], p[2]);
     } else if (id === 4) {
       setBird("perchAlert", PERCH_BODY, 0.02 * Math.sin(t * 2.2));
@@ -772,7 +849,17 @@ export class World {
       }
     } else if (id === 7) {
       const p = fly7(f);
-      setBird(("fly" + flapPhase(f)) as BirdPose, p);
+      // RETENSI fix round 2: TRUE head turn (not just the bank). During the
+      // beat window the flight sprite uses the three-quarter head (fly34_*,
+      // same flap phase), so the head turns toward the camera while the body
+      // banks ~7 deg, then the profile head returns and the bird continues
+      // flying. Window = bank envelope live (gauss > 0.15, f892-908): a
+      // quantised pose swap like the project's 4-frame blinks, so the turn
+      // reads as a quick glance at the camera. Camera (flyLowA/B) untouched.
+      const bank = 0.12 * gauss(f, 900, 6);
+      const turnOn = gauss(f, 900, 6) > 0.15;
+      const phase7 = flapPhase(f);
+      setBird((turnOn ? "fly34_" + phase7 : "fly" + phase7) as BirdPose, p, bank);
       target = new THREE.Vector3(p[0], p[1], p[2]);
       // Seeds drop from the bill and fall to the forest floor.
       for (let i = 0; i < this.seeds.length; i++) {
