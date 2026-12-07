@@ -181,7 +181,16 @@ export class World {
     // x 0). FIX 4: in wide flight shots (S3, S7, S10, S11) this branch read
     // as a grey stick floating in mid-air, so it is hidden there and only
     // shown in the perched shots (S1, S2, S4, S6, S9).
-    this.perchBranch = cylBetween(new THREE.Vector3(-1.5, 2.95, -8.5), new THREE.Vector3(1.0, 2.82, -5.6), 0.14, 0.09, perchBarkMat);
+    // S08BRANCH: end extended along the SAME line (direction (2.5, -0.13,
+    // 2.9) from the trunk) from (1.0, 2.82, -5.6) to (2.0, 2.77, -4.44):
+    // the old end was a visible rounded cut end hanging mid-air in S06
+    // (px ~1039, 1258) and S09 (px ~767, 1553); the new end projects
+    // off-frame right in ALL perched shots (S01 px 1944, S04 px 3103,
+    // S06 px 1860, S09 px 1610, S02 px 2195), so no cut end shows. The
+    // branch line through the bird is unchanged (collinear), so the perch
+    // point, feet and tail are untouched; moss stays interpolated along
+    // the original portion below.
+    this.perchBranch = cylBetween(new THREE.Vector3(-1.5, 2.95, -8.5), new THREE.Vector3(2.0, 2.77, -4.44), 0.14, 0.09, perchBarkMat);
     R.add(this.perchBranch);
     // PERCHFIX moss: yellow-green moss patches on TOP of the perch branch
     // (sheet Bertengger: warm brown branch with moss), flattened blobs
@@ -359,7 +368,22 @@ export class World {
     const log = cylBetween(new THREE.Vector3(-3.5, 0.35, -12.5), new THREE.Vector3(1.5, 0.3, -15.5), 0.3, 0.24, deadMat);
     this.ruinGroup.add(log);
     // Dead perch branch for the small lonely bird.
-    this.ruinGroup.add(cylBetween(new THREE.Vector3(1.6, 3.4, -13.6), new THREE.Vector3(-0.9, 2.4, -12.6), 0.1, 0.06, deadMat));
+    // S08BRANCH: was ONE straight bar (1.6, 3.4, -13.6) to (-0.9, 2.4,
+    // -12.6) whose right end hung mid-air at px ~865, 825 with a visible
+    // rounded cut end, attached to nothing: it read as a flying stick.
+    // Now two segments with a gentle bend. Segment 1 stays EXACTLY on
+    // the original line (joint (0.9, 3.12, -13.32) is on it, taper matched
+    // to the original 0.06 to 0.089) so the perch point is unchanged:
+    // branch y ~2.96 at bird x 0.5, feet stay on top. Segment 2 rises
+    // slightly steeper (dy/dx 0.43 vs 0.40) and runs off the right frame
+    // edge: the new end (3.0, 4.02, -14.16) projects to px ~1219, 653 at
+    // f1149, past the right-edge dead trunk, so NO cut end is visible
+    // anywhere in S08. Two tiny broken twig stubs sprout from segment 2
+    // so it reads as a real branch, not a bar.
+    this.ruinGroup.add(cylBetween(new THREE.Vector3(-0.9, 2.4, -12.6), new THREE.Vector3(0.9, 3.12, -13.32), 0.06, 0.089, deadMat));
+    this.ruinGroup.add(cylBetween(new THREE.Vector3(0.9, 3.12, -13.32), new THREE.Vector3(3.0, 4.02, -14.16), 0.089, 0.05, deadMat));
+    this.ruinGroup.add(cylBetween(new THREE.Vector3(1.5, 3.38, -13.56), new THREE.Vector3(1.62, 3.72, -13.62), 0.03, 0.012, deadMat));
+    this.ruinGroup.add(cylBetween(new THREE.Vector3(1.9, 3.55, -13.72), new THREE.Vector3(1.78, 3.28, -13.78), 0.025, 0.01, deadMat));
     R.add(this.ruinGroup);
     // PERCHFIX S08 foreground LEAVES: a leafy twig cluster at the
     // bottom-left frame edge, near the S08 camera (z ~-10.5, between camera
