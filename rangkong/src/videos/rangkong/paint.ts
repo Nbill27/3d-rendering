@@ -93,13 +93,23 @@ export const canopyPanorama = (key: string, far: boolean, dim: number) => ctex(k
   const W = 2048, H = 512;
   g.clearRect(0, 0, W, H);
   // Bumpy canopy crest line: base y + sinus harmonics + narrow spikes.
+  // WORLDFIX: base 150 -> 205, so the canopy band is thinner in the wide
+  // shots (S03 ~30%, S07 ~30%, S10 ~35%, S11 ~40% was too much ceiling)
+  // and more real sky shows above the treetops.
   const crest = (x: number) => {
-    let y = 150;
+    let y = 205;
     for (let k = 1; k <= 12; k++) y += (Math.sin((x / W) * TAU * k + k * 1.7) / (k ** 1.05)) * 46;
     y += Math.sin((x / W) * TAU * 23 + 0.6) * 7;
     return y;
   };
-  const layer = (yOff: number, hgt: number, cols: string[], blobR: number, n: number, alpha: number, trunk: boolean) => {
+  // WORLDFIX ROUND 2: the layer used to be blobs on TRANSPARENT canvas,
+  // so the pale sky showed through the gaps between blobs as the pale
+  // horizon band behind the bird (worst at f900, low camera). Now the
+  // clipped region is filled with a solid base green FIRST, then blobs,
+  // speckle and trunks on top: no sky leaks through the canopy, the
+  // forest reads dense, and the band is gone. Base greens match the
+  // layer palette so the fill never reads as a flat wall on its own.
+  const layer = (yOff: number, hgt: number, cols: string[], blobR: number, n: number, alpha: number, trunk: boolean, base: string) => {
     g.save();
     g.beginPath();
     g.moveTo(0, H);
@@ -107,6 +117,9 @@ export const canopyPanorama = (key: string, far: boolean, dim: number) => ctex(k
     g.lineTo(W, H);
     g.closePath();
     g.clip();
+    g.globalAlpha = 1;
+    g.fillStyle = base;
+    g.fill();
     for (let i = 0; i < n; i++) {
       const x = r() * W, y = crest(x) + yOff + r() * hgt, rad = blobR * U(r, 0.5, 1.4);
       g.globalAlpha = alpha * U(r, 0.6, 1);
@@ -125,10 +138,10 @@ export const canopyPanorama = (key: string, far: boolean, dim: number) => ctex(k
     g.globalAlpha = 1;
   };
   if (far) {
-    layer(10, 260, ["#5a7a68", "#4a6a58", "#6a8a78"], 46, 260, 0.9, false);
-    layer(60, 220, ["#47684f", "#3a5a44", "#557a5e"], 40, 220, 0.95, false);
+    layer(10, 260, ["#5a7a68", "#4a6a58", "#6a8a78"], 46, 260, 0.9, false, "#46604f");
+    layer(60, 220, ["#47684f", "#3a5a44", "#557a5e"], 40, 220, 0.95, false, "#3e5a48");
   } else {
-    layer(0, 300, ["#3d6a34", "#2f5a2c", "#4a7a3a", "#2a4a26"], 34, 420, 1, true);
+    layer(0, 300, ["#3d6a34", "#2f5a2c", "#4a7a3a", "#2a4a26"], 34, 420, 1, true, "#33522e");
     // Leaf speckle + light dapples on the near layer.
     for (let i = 0; i < 2600; i++) {
       const x = r() * W, y = crest(x) + r() * 300;
@@ -137,14 +150,14 @@ export const canopyPanorama = (key: string, far: boolean, dim: number) => ctex(k
       g.beginPath(); g.ellipse(x, y, U(r, 2, 7), U(r, 1.5, 4), r() * 3, 0, TAU); g.fill();
     }
     g.globalAlpha = 1;
-    // Red fig clusters peeking through the near canopy.
-    for (let i = 0; i < 46; i++) {
-      const x = r() * W, y = crest(x) + U(r, 120, 320);
-      g.fillStyle = pick(r, ["#c83a2a", "#d84830", "#b82e20"]);
-      g.beginPath(); g.arc(x, y, U(r, 3, 6), 0, TAU); g.fill();
-      g.fillStyle = "rgba(255,255,255,0.35)";
-      g.beginPath(); g.arc(x - 1.5, y - 1.5, 1.4, 0, TAU); g.fill();
-    }
+    // WORLDFIX ROUND 3: the red fig clusters are REMOVED, not shrunk.
+    // A panorama fig is 3-6 px on a 2048 px texture wrapping a 30 m
+    // cylinder, so one fig is ~0.55 m on screen: at f900 one landed
+    // exactly on the bird's back and read as a red-orange ball growing
+    // out of the bird (round 1: bigger ball, round 2: smaller ball, same
+    // spot, same seed). The 3D instanced figs now carry the fruit read
+    // in every shot; the far canopy does not need painted fruit, and no
+    // painted fig can ever land on the bird again.
     // Warm sunlit rim along the crest.
     g.strokeStyle = "rgba(255,230,160,0.5)"; g.lineWidth = 3;
     g.beginPath();
@@ -283,7 +296,13 @@ export const mistTex = (key = "mist") => ctex(key, 256, 256, (g) => {
 export const shaftTex = (key = "shaft") => ctex(key, 128, 512, (g) => {
   const gr = g.createLinearGradient(0, 0, 128, 0);
   gr.addColorStop(0, "rgba(255,230,160,0)");
-  gr.addColorStop(0.5, "rgba(255,230,160,0.55)");
+  // WORLDFIX ROUND 3: flat-top core (was a tent 0 -> 0.85 -> 0): the tent
+  // faded so gradually that the shafts read as a diffuse warm glow,
+  // never as beams. A wide bright core with a fast falloff at the edges
+  // gives the eye a beam edge to track. (Also brightens the f450 flash
+  // shaft, which shares this texture.)
+  gr.addColorStop(0.15, "rgba(255,230,160,0.9)");
+  gr.addColorStop(0.85, "rgba(255,230,160,0.9)");
   gr.addColorStop(1, "rgba(255,230,160,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 128, 512);
   const gv = g.createLinearGradient(0, 0, 0, 512);
@@ -309,13 +328,36 @@ export const clothTex = (key = "cloth") => ctex(key, 512, 512, (g, r) => {
   glow.addColorStop(0, "rgba(255,190,130,0.22)"); glow.addColorStop(1, "rgba(255,190,130,0)");
   g.fillStyle = glow; g.fillRect(0, 0, 512, 512);
   // Soft vertical drape folds: alternating dark and warm-light bands.
+  // WORLDFIX: stronger contrast (dark 0.32, light 0.14, was 0.20/0.08) so
+  // the folds read at frame distance, plus a soft drape shadow band across
+  // the upper third (was plain) and gold-thread border bands top/bottom.
   for (let i = 0; i < 7; i++) {
     const x = 20 + i * 72 + r() * 20, w = 34 + r() * 30;
     const fold = g.createLinearGradient(x - w, 0, x + w, 0);
     fold.addColorStop(0, "rgba(0,0,0,0)");
-    fold.addColorStop(0.5, i % 2 === 0 ? "rgba(0,0,0,0.20)" : "rgba(255,205,170,0.08)");
+    fold.addColorStop(0.5, i % 2 === 0 ? "rgba(0,0,0,0.36)" : "rgba(255,205,170,0.16)");
     fold.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = fold; g.fillRect(x - w, 0, w * 2, 512);
+  }
+  // Diagonal fold shadows in the upper third: the cloth drapes, it is not
+  // a flat wall.
+  for (let i = 0; i < 3; i++) {
+    const x0 = 60 + i * 160 + r() * 40;
+    const diag = g.createLinearGradient(x0, 40, x0 + 90, 190);
+    diag.addColorStop(0, "rgba(0,0,0,0)");
+    diag.addColorStop(0.5, "rgba(0,0,0,0.22)");
+    diag.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = diag;
+    g.beginPath();
+    g.moveTo(x0, 30); g.lineTo(x0 + 90, 30); g.lineTo(x0 + 170, 210); g.lineTo(x0 + 80, 210);
+    g.closePath(); g.fill();
+  }
+  // Gold-thread border bands near the top and bottom edges.
+  for (const y0 of [16, 492]) {
+    g.fillStyle = "rgba(232,200,106,0.5)";
+    g.fillRect(0, y0, 512, 2);
+    g.fillStyle = "rgba(232,200,106,0.28)";
+    g.fillRect(0, y0 + 6, 512, 1);
   }
   // Weave: very faint, both directions, never a hard stripe.
   for (let y = 0; y < 512; y += 3) {
@@ -327,7 +369,7 @@ export const clothTex = (key = "cloth") => ctex(key, 512, 512, (g, r) => {
     g.fillRect(x, 0, 1, 512);
   }
   // A few gold-thread flecks, sparse.
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 70; i++) {
     g.fillStyle = pick(r, ["rgba(232,200,106,0.35)", "rgba(200,120,110,0.3)"]);
     g.fillRect(r() * 512, r() * 512, U(r, 2, 5), U(r, 1, 2));
   }

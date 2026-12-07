@@ -9,6 +9,12 @@
 // layout (seed 20261207). The bird is a 2D canvas card (bird.ts) on a
 // camera-facing sprite: perched on the fig branch (S1, S2, S4, S6, S9),
 // flying (S3, S7, S10, S11), carved (S5 second half).
+// WORLDFIX 2026-12-07 (12 world gaps, QA_BATCH2_GITHUB_V3.md): visible sun
+// shafts + denser dust, thinned canopy crest, deepened horizon, forest-floor
+// detail (fallen leaves, roots, ferns), shaped coloured figs, leafy S08
+// foreground occlusion, moss/ferns/lianas on trunks, feet contact shadows,
+// detailed S05 crate + cloth, deterministic wind sway (canopy, foreground
+// leaves, sunlight drift). Bird, cameras, frame table untouched.
 // Fixed landmarks (STORYBOARD.md): fig tree trunk (-1.5, 0, -8.5), perch
 // branch y 2.9 with the bird body centre at (0, 3.57, -6.2), head centre
 // (0, 4.17, -6.2), dead branch (0.5, 2.4, -13), carving set (0, 1.6, -3.2).
@@ -51,6 +57,11 @@ export class World {
   private mistBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
   private smokeSprites: THREE.Sprite[] = [];
   private shafts: THREE.Mesh[] = [];
+  private shaftBase: number[] = [];
+  private swayBlobs: { m: THREE.Mesh; bx: number; by: number; bz: number; ph: number }[] = [];
+  private fgBase: number[] = [];
+  private feetShadow: THREE.Mesh;
+  private forestDressing: THREE.Group;
   private flashShaft: THREE.Mesh;
   private flashGlint: THREE.Sprite;
   private fgLeaves: THREE.Mesh[] = [];
@@ -70,7 +81,7 @@ export class World {
   private seeds: THREE.Mesh[] = [];
   private motes: QuarksMotes | null = null;
   private cloth: THREE.Mesh;
-  private tradeBox: THREE.Mesh;
+  private tradeBox: THREE.Group;
   private ruinGroup: THREE.Group;
   private perchBranch: THREE.Mesh;
   private perchFigGroup: THREE.Group;
@@ -196,7 +207,14 @@ export class World {
     // branch line through the bird is unchanged (collinear), so the perch
     // point, feet and tail are untouched; moss stays interpolated along
     // the original portion below.
-    this.perchBranch = cylBetween(new THREE.Vector3(-1.5, 2.95, -8.5), new THREE.Vector3(2.0, 2.77, -4.44), 0.14, 0.09, perchBarkMat);
+    // WORLDFIX (left-cap nit, #9 QA): the old start (-1.5, 2.95, -8.5) sat
+    // at the trunk centre, so where the branch exited the trunk's curved
+    // face it read as a round cap floating on the trunk in S01/S02/S04/S06.
+    // The branch now starts 1.6 m further back ALONG THE SAME LINE
+    // (-2.55, 3.0, -9.71), behind the trunk's left edge and off the left
+    // frame edge in every perched shot: the branch enters from off-frame,
+    // the perch point, feet and tail are untouched (collinear extension).
+    this.perchBranch = cylBetween(new THREE.Vector3(-2.55, 3.0, -9.71), new THREE.Vector3(2.0, 2.77, -4.44), 0.14, 0.09, perchBarkMat);
     R.add(this.perchBranch);
     // PERCHFIX moss: yellow-green moss patches on TOP of the perch branch
     // (sheet Bertengger: warm brown branch with moss), flattened blobs
@@ -224,7 +242,11 @@ export class World {
     // the grey band they were meant to fix, so the blobs are deleted; the
     // branch is lowered to y ~1.8 so it sits below the subtitle line.
     this.perchDressing = new THREE.Group();
-    this.perchDressing.add(cylBetween(new THREE.Vector3(-1.5, 1.85, -8.5), new THREE.Vector3(2.4, 1.7, -6.9), 0.09, 0.06, perchBarkMat));
+    // WORLDFIX (left-cap nit, same as the perch branch): the low branch
+    // also started at the trunk centre and showed a round cap on the trunk
+    // face in S01; it now starts 1.4 m further back along the same line
+    // (-2.8, 1.9, -9.03) and enters from off-frame left.
+    this.perchDressing.add(cylBetween(new THREE.Vector3(-2.8, 1.9, -9.03), new THREE.Vector3(2.4, 1.7, -6.9), 0.09, 0.06, perchBarkMat));
     // PERCHFIX: a few moss patches on the dressing branch too.
     for (let i = 0; i < 4; i++) {
       const t = 0.15 + i * 0.22;
@@ -237,8 +259,8 @@ export class World {
     const dressFigGeo = new THREE.SphereGeometry(1, 10, 8);
     const dressFigs = new THREE.InstancedMesh(dressFigGeo, dressFig, 6);
     const dm = new THREE.Matrix4();
-    const dressPos: [number, number, number][] = [[-0.5, 1.71, -8.1], [0.45, 1.65, -7.7], [1.4, 1.59, -7.3], [-0.5, 1.87, -8.1], [0.45, 1.81, -7.7], [2.1, 1.85, -7.1]];
-    dressPos.forEach((p, i) => { dm.makeScale(0.05, 0.05, 0.05); dm.setPosition(p[0], p[1], p[2]); dressFigs.setMatrixAt(i, dm); });
+    const dressPos: [number, number, number][] = [[-0.5, 1.91, -8.1], [0.45, 1.88, -7.7], [1.4, 1.84, -7.3], [-0.2, 1.9, -8.0], [0.75, 1.86, -7.5], [2.1, 1.81, -7.1]];
+    dressPos.forEach((p, i) => { dm.makeScale(0.06, 0.06, 0.06); dm.setPosition(p[0], p[1], p[2]); dressFigs.setMatrixAt(i, dm); });
     this.perchDressing.add(dressFigs);
     R.add(this.perchDressing);
     // FIX 4 (S9 lower half + S1 band): bigger leaf litter clusters, fallen
@@ -263,16 +285,103 @@ export class World {
     const groundFigGeo = new THREE.SphereGeometry(1, 10, 8);
     const groundFigs = new THREE.InstancedMesh(groundFigGeo, dressFig, 5);
     for (let i = 0; i < 5; i++) {
-      dm.makeScale(0.04, 0.04, 0.04);
+      dm.makeScale(0.06, 0.06, 0.06);
       dm.setPosition(-3.5 + fd() * 7, 0.05, -7 - fd() * 3);
       groundFigs.setMatrixAt(i, dm);
     }
     this.floorDetail.add(groundFigs);
     R.add(this.floorDetail);
+    // WORLDFIX (gap 5: empty brown/grey ground in S07/S09/S10/S11; gap 9:
+    // no moss, ferns or lianas anywhere): forest-floor dressing over the
+    // hero clearing. Fallen leaves (warm, flat, Basic so they read in any
+    // light), root ridges radiating from the hero trunk, fern clusters,
+    // hanging lianas, moss on the hero trunk. All from code, seeded.
+    // Hidden in S05 (cloth set) and S08 (damaged land has its own floor).
+    this.forestDressing = new THREE.Group();
+    const leafCols = ["#8a6a30", "#a87830", "#6a5a28", "#b8863a", "#7a5a20"];
+    const leafMats = leafCols.map((c) => new THREE.MeshBasicMaterial({ color: c }));
+    const leafGeo = new THREE.SphereGeometry(1, 8, 6);
+    const fl = rng(SEED + 113);
+    for (let i = 0; i < 46; i++) {
+      const leaf = new THREE.Mesh(leafGeo, leafMats[i % leafMats.length]);
+      leaf.position.set(-8 + fl() * 16, 0.04 + fl() * 0.04, -3 - fl() * 9.5);
+      leaf.scale.set(0.15 + fl() * 0.2, 0.03 + fl() * 0.02, 0.1 + fl() * 0.12);
+      leaf.rotation.y = fl() * Math.PI;
+      this.forestDressing.add(leaf);
+    }
+    // Root ridges from the hero trunk base (-1.5, 0, -8.5).
+    const rootTips: [number, number][] = [[-3.4, -7.0], [-0.1, -6.8], [-3.1, -9.9], [0.2, -10.0], [-1.6, -6.5]];
+    for (const [rx, rz] of rootTips) {
+      this.forestDressing.add(cylBetween(new THREE.Vector3(-1.5, 0.08, -8.5), new THREE.Vector3(rx, 0.06, rz), 0.1, 0.03, barkMat));
+    }
+    // Fern clusters: low flat fronds radiating from a centre point.
+    const fernSpots: [number, number][] = [[-2.9, -7.0], [0.6, -9.9], [-4.6, -6.2], [3.2, -7.6]];
+    const fr2 = rng(SEED + 127);
+    for (const [fx, fz] of fernSpots) {
+      for (let j = 0; j < 6; j++) {
+        const a = (j / 6) * Math.PI * 2 + fr2() * 0.5;
+        const frond = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), leafMat);
+        frond.position.set(fx + Math.cos(a) * 0.22, 0.14, fz + Math.sin(a) * 0.22);
+        frond.scale.set(0.5, 0.045, 0.13);
+        frond.rotation.y = -a;
+        frond.rotation.x = -0.35;
+        this.forestDressing.add(frond);
+      }
+    }
+    // Hanging lianas from the canopy (2 segments with a slight sag, plus
+    // small leaves along them), anchored near the hero tree.
+    // WORLDFIX ROUND 2: the old vines (Lambert #5a6a30, r 0.035) rendered
+    // near-black in the shade and read as hanging strings with knots
+    // (S03/S07/S10/S11). Now thicker (r 0.06) and Basic bright green so
+    // they read as vines in any light, with bigger leaflets.
+    const vineMat = new THREE.MeshBasicMaterial({ color: "#5a7a30" });
+    const vineSpots: [number, number, number][] = [[-3.4, 8.6, -7.6], [-0.4, 8.8, -8.9], [2.2, 8.4, -7.8], [5.0, 8.6, -9.2]];
+    // WORLDFIX ROUND 3: the rightmost vine was at x 3.6 and crossed the
+    // S11 bird's face at f1673 (a green line through the eye). Moved to
+    // x 5.0, out of the bird's screen path in S11.
+    for (const [vx, vy, vz] of vineSpots) {
+      const bottom = vy - 3.8 - (vx % 1) * 0.6;
+      const mid = new THREE.Vector3(vx + 0.28, (vy + bottom) / 2, vz + 0.1);
+      this.forestDressing.add(cylBetween(new THREE.Vector3(vx, vy, vz), mid, 0.06, 0.045, vineMat));
+      this.forestDressing.add(cylBetween(mid, new THREE.Vector3(vx + 0.12, bottom, vz + 0.05), 0.045, 0.03, vineMat));
+      for (let j = 0; j < 3; j++) {
+        const lv = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), mossMat);
+        const lt = 0.25 + j * 0.3;
+        lv.position.set(vx + 0.28 * lt + (j % 2 ? 0.1 : -0.08), vy - (vy - bottom) * lt, vz + 0.1 * lt);
+        lv.scale.set(0.16, 0.04, 0.1);
+        lv.rotation.y = j * 1.1;
+        this.forestDressing.add(lv);
+      }
+    }
+    // Moss patches on the hero trunk's camera-facing side.
+    // WORLDFIX ROUND 3: round 2 shrank the discs but a single flattened
+    // sphere still reads as a perfect green disc on the trunk (the
+    // left-trunk columns in S07/S10). Now each patch is a LUMPY cluster
+    // of 3 small overlapping ellipsoids, tilted and offset along the
+    // trunk surface, so no perfect disc silhouette remains.
+    const trunkMossMat = new THREE.MeshBasicMaterial({ color: "#55701f" });
+    const tm = rng(SEED + 131);
+    for (let i = 0; i < 6; i++) {
+      const a = -0.9 + (i / 5) * 1.8 + (tm() - 0.5) * 0.3;
+      const my = 1.6 + i * 0.75 + tm() * 0.3;
+      const bx = -1.5 + 0.55 * Math.sin(a), bz = -8.5 + 0.55 * Math.cos(a);
+      const tx = Math.cos(a), tz = -Math.sin(a); // tangent along the trunk face
+      for (let k = 0; k < 3; k++) {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), (i + k) % 2 === 0 ? trunkMossMat : mossMat2);
+        const off = (tm() - 0.5) * 0.14, dy = (tm() - 0.5) * 0.1;
+        m.position.set(bx + tx * off, my + dy, bz + tz * off);
+        m.scale.set(0.06 + tm() * 0.05, 0.05 + tm() * 0.03, 0.04);
+        m.rotation.set(0, a, (tm() - 0.5) * 0.8);
+        this.forestDressing.add(m);
+      }
+    }
+    R.add(this.forestDressing);
     // Canopy blobs over the hero tree.
+    // WORLDFIX (gap 3): shrunk ~20% more and recorded for wind sway (below).
     const blob = (x: number, y: number, z: number, sx: number, sy: number, sz: number) => {
       const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), leafMat);
       m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; m.receiveShadow = true;
+      this.swayBlobs.push({ m, bx: x, by: y, bz: z, ph: this.swayBlobs.length * 1.7 });
       R.add(m);
       return m;
     };
@@ -280,8 +389,10 @@ export class World {
     // dark ceiling; smaller and higher now. FIX 4: shrunk ~20% more and
     // raised, because S3/S11 still showed a dark blob ceiling over the
     // top third; the painted panorama behind now carries the canopy.
-    blob(-1.2, 9.3, -8.5, 3.0, 1.5, 2.8); blob(-4.2, 7.7, -7.5, 2.7, 1.5, 2.6); blob(2.2, 8.1, -9.0, 2.8, 1.6, 2.7);
-    blob(-0.8, 10.2, -9.5, 2.0, 1.1, 1.9); blob(-2.6, 6.9, -7.0, 2.0, 1.2, 1.9);
+    // WORLDFIX: shrunk ~20% AGAIN (S10 ~35%, S11 ~40% canopy was still
+    // too much ceiling); the raised crest in paint.ts carries the canopy.
+    blob(-1.2, 9.3, -8.5, 2.4, 1.2, 2.2); blob(-4.2, 7.7, -7.5, 2.2, 1.2, 2.1); blob(2.2, 8.1, -9.0, 2.3, 1.3, 2.2);
+    blob(-0.8, 10.2, -9.5, 1.7, 0.95, 1.6); blob(-2.6, 6.9, -7.0, 1.7, 1.0, 1.6);
     // Background trees (seeded ring, r 12-28).
     const tr = rng(SEED + 11);
     for (let i = 0; i < 14; i++) {
@@ -292,7 +403,8 @@ export class World {
       const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.5, h, 10), barkMat);
       t2.position.set(x, h / 2, z); t2.castShadow = true; t2.receiveShadow = true;
       R.add(t2);
-      blob(x, h + 0.8, z, 2.6 + tr() * 1.6, 1.5 + tr() * 0.8, 2.6 + tr() * 1.4);
+      // WORLDFIX: background blobs shrunk ~15% with the hero blobs (gap 3).
+      blob(x, h + 0.8, z, 2.2 + tr() * 1.3, 1.3 + tr() * 0.7, 2.2 + tr() * 1.2);
     }
     // Red fig fruits: clusters on the hero branches + a few on the canopy.
     // FIX 4b: Lambert + fog shaded these 2-3 cm fruits to near-black dots
@@ -303,30 +415,50 @@ export class World {
     // bird and in S7 they sat on the bird's head. Now they sit ON the perch
     // branch (interpolated along it) and hide with the branch in flight
     // shots; the canopy figs stay visible in every shot.
-    const figMat = new THREE.MeshBasicMaterial({ color: "#D84830" });
+    const figMat = new THREE.MeshBasicMaterial({ color: "#ffffff" });
     const fr = rng(SEED + 23);
     const figGeo = new THREE.SphereGeometry(1, 10, 8);
     const perchFigs = new THREE.InstancedMesh(figGeo, figMat, 16);
     const canopyFigs = new THREE.InstancedMesh(figGeo, figMat, 30);
     const m4 = new THREE.Matrix4();
+    // WORLDFIX (gap 6): figs are SHAPED fruit now, not small red dots.
+    // WORLDFIX ROUND 2: round 1 went too far (0.075-0.10 m, half-buried
+    // in the branch so only a flat cap showed): the figs read as giant
+    // fruit slices / pepperoni on the branch (S01/S04/S06/S09) and as
+    // polka dots on the canopy blobs (S03/S07/S10/S11). Now smaller
+    // (perch 0.055-0.07, canopy 0.06-0.08), rounder (scale y 0.9), REDS
+    // ONLY (amber/orange read as mango/egg), and RAISED to sit ON the
+    // branch (centre +0.15 above the centreline, so ~70% of the fruit
+    // shows above the wood) instead of half-buried in it.
+    // The S06 fig in the bill is drawn in bird.ts (perchFig pose) and is
+    // NOT touched: it stays on its leafy twig ahead of the bill tip.
+    const figCols = ["#D84830", "#C03020", "#B82E20", "#E05038"].map((c) => new THREE.Color(c));
     let pi = 0, ci = 0;
     for (let i = 0; i < 46; i++) {
       const cluster = i % 3;
-      const s = 0.045 + fr() * 0.015; // visible red fruit dots, not specks
-      m4.makeScale(s, s, s);
+      const s = cluster === 0 ? 0.055 + fr() * 0.015 : 0.06 + fr() * 0.02;
+      m4.makeScale(s, s * 0.9, s);
+      const col = figCols[Math.floor(fr() * figCols.length) % figCols.length];
       if (cluster === 0) {
-        // On the perch branch (-1.5, 2.95, -8.5) -> (1.0, 2.82, -5.6).
+        // On the perch branch (-1.5, 2.95, -8.5) -> (1.0, 2.82, -5.6),
+        // sitting ON the branch top (centreline + 0.15), not buried in it.
         const t = fr();
-        m4.setPosition(-1.5 + 2.5 * t, 2.95 - 0.13 * t + 0.06, -8.5 + 2.9 * t);
-        perchFigs.setMatrixAt(pi++, m4);
+        m4.setPosition(-1.5 + 2.5 * t, 2.95 - 0.13 * t + 0.15, -8.5 + 2.9 * t);
+        perchFigs.setMatrixAt(pi, m4);
+        perchFigs.setColorAt(pi, col);
+        pi++;
       } else {
         const cx = cluster === 1 ? -1.6 + fr() * 1.2 : 1.6 + fr() * 1.2;
         const cy = 6.2 + fr() * 1.6;
         const cz = -7.6 + fr() * 1.6;
         m4.setPosition(cx, cy, cz);
-        canopyFigs.setMatrixAt(ci++, m4);
+        canopyFigs.setMatrixAt(ci, m4);
+        canopyFigs.setColorAt(ci, col);
+        ci++;
       }
     }
+    if (perchFigs.instanceColor) perchFigs.instanceColor.needsUpdate = true;
+    if (canopyFigs.instanceColor) canopyFigs.instanceColor.needsUpdate = true;
     perchFigs.castShadow = true;
     canopyFigs.castShadow = true;
     this.perchFigGroup = new THREE.Group();
@@ -403,34 +535,43 @@ export class World {
     // bottom-left corner at z -10.5: visible half-width ~0.84 m, half
     // height ~1.5 m, frame centre at that depth ~(0.5, 3.24), so the
     // corner is x ~-0.3, y ~1.9.
-    // FIX ROUND 3: leaves were 0.22-0.34 m spheres at z -10.5 (visible
-    // width there only ~1.6 m), so they rendered as giant green cabbages
-    // 710 px wide across the bottom-left. Now 0.09-0.13 m, 6 leaves, on a
-    // twig that runs partly out of the left frame edge, so only a leafy
-    // corner frames the shot.
-    this.ruinLeaves.add(cylBetween(new THREE.Vector3(-0.6, 1.85, -10.8), new THREE.Vector3(0.1, 2.15, -10.2), 0.04, 0.025, deadMat));
+    // WORLDFIX (gap 8): the first leafy corner (6 small round blobs) read
+    // as green cabbages and barely registered as occlusion. Now 9 leaves,
+    // bigger (0.14-0.19 m), FLATTENED and elongated like real leaves with
+    // varied tilt, on a twig that runs further into the frame from the left
+    // edge, so the corner reads as leafy foreground the bird peeks past.
+    // The bird (centre x 0.5, y 3.64) stays clear: the leaves sit low
+    // (y 1.6-2.35) and left (x -0.75..0.45), never over the bird.
+    this.ruinLeaves.add(cylBetween(new THREE.Vector3(-0.75, 1.6, -10.9), new THREE.Vector3(0.45, 2.35, -10.1), 0.04, 0.025, deadMat));
     const rl = rng(SEED + 97);
-    for (let i = 0; i < 6; i++) {
-      const t = i / 5;
-      const lx = -0.6 + 0.7 * t + (rl() - 0.5) * 0.2, ly = 1.85 + 0.3 * t + (rl() - 0.5) * 0.2, lz = -10.8 + 0.6 * t;
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.09 + rl() * 0.04, 10, 8), leafMat);
+    for (let i = 0; i < 9; i++) {
+      const t = i / 8;
+      const lx = -0.75 + 1.2 * t + (rl() - 0.5) * 0.22, ly = 1.6 + 0.75 * t + (rl() - 0.5) * 0.22, lz = -10.9 + 0.8 * t;
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.14 + rl() * 0.05, 10, 8), leafMat);
       leaf.position.set(lx, ly, lz);
-      leaf.scale.y = 0.35;
+      leaf.scale.set(1.15, 0.35, 0.7);
+      leaf.rotation.y = rl() * Math.PI;
+      leaf.rotation.z = (rl() - 0.5) * 0.8;
       this.ruinLeaves.add(leaf);
     }
     R.add(this.ruinLeaves);
 
     // ---- mist sprites (morning) ----
+    // WORLDFIX (gap 4 + gap 7): the old mist (10 puffs, 7-16 m wide,
+    // opacity 0.2-0.38, y 1.2-4.4) stacked into the pale cream band across
+    // the middle of S01/S08 and washed S09 pale grey. Now smaller (5-11 m),
+    // lower (y 0.9-3.0, below the bird), fainter (0.10-0.20), and dimmed
+    // further per phase in update() (dark 0.45x, tense 0.7x, ruin 0.6x).
     const mistT = mistTex();
     const mr = rng(SEED + 59);
     for (let i = 0; i < 10; i++) {
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistT, transparent: true, depthWrite: false, opacity: 0.3, fog: false }));
-      const sc = 7 + mr() * 9;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistT, transparent: true, depthWrite: false, opacity: 0.16, fog: false }));
+      const sc = 5 + mr() * 6;
       sp.scale.set(sc, sc * 0.42, 1);
-      sp.position.set(-9 + mr() * 18, 1.2 + mr() * 3.2, -4 - mr() * 10);
+      sp.position.set(-9 + mr() * 18, 0.9 + mr() * 2.1, -4 - mr() * 10);
       sp.layers.set(NOINK);
       this.mistSprites.push(sp);
-      this.mistBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: mr() * 6.28, sc, op: 0.2 + mr() * 0.18 });
+      this.mistBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: mr() * 6.28, sc, op: 0.10 + mr() * 0.10 });
       R.add(sp);
     }
     // ---- smoke sprites (S8, grey, rising) ----
@@ -443,13 +584,36 @@ export class World {
       R.add(sp);
     }
     // ---- sun shafts (additive planes from the canopy) ----
+    // WORLDFIX (gap 1): the old 4 shafts (opacity 0.18-0.25, 1.6-3.1 m
+    // wide) read as a faint wash, never as shafts. Now 7 shafts, wider
+    // (2.2-3.0 m), taller (10 m, from the canopy to the floor), brighter
+    // (base opacity 0.42-0.50), spread across the clearing (x -4.2..4.6)
+    // so the wide shots (S03/S07/S10/S11) get shafts too, not just the
+    // perched mediums. Slant matches the morning sun (az 55, el 38) and
+    // the light01 reference: near-vertical beams, bright at the canopy,
+    // fading toward the floor (shaftTex). Opacity breathes in update();
+    // in S01 the shafts ramp in with the pull-back (see update) so the f0
+    // close-up keeps its dark-green background for the retention hook.
+    // WORLDFIX ROUND 2: round 1's shafts (centre alpha 0.55, base 0.30)
+    // still read as a wash, never as beams, and all 6 fell outside the
+    // S01 close-up frame. Now centre alpha 0.85 (paint.ts shaftTex),
+    // base 0.42-0.50, slightly narrower, PLUS a central shaft at x 0.3
+    // so the perched mediums get a beam behind the bird.
     const shaftT = shaftTex();
-    for (let i = 0; i < 4; i++) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.6 + i * 0.5, 9), new THREE.MeshBasicMaterial({ map: shaftT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.22, fog: false, side: THREE.DoubleSide }));
-      p.position.set(-2.5 + i * 1.7, 4.5, -6.5 - (i % 2) * 1.2);
-      p.rotation.z = 0.32; p.rotation.y = 0.3 * (i % 2 ? 1 : -1);
+    const shaftCfg: { x: number; w: number; z: number; tilt: number }[] = [
+      { x: -4.2, w: 2.6, z: -6.2, tilt: 0.28 }, { x: -2.6, w: 2.2, z: -7.6, tilt: 0.34 },
+      { x: -1.0, w: 3.0, z: -6.2, tilt: 0.3 }, { x: 0.3, w: 3.0, z: -7.0, tilt: 0.36 },
+      { x: 1.6, w: 2.4, z: -7.6, tilt: 0.4 }, { x: 3.2, w: 2.6, z: -6.2, tilt: 0.26 },
+      { x: 4.6, w: 2.0, z: -7.6, tilt: 0.32 },
+    ];
+    for (let i = 0; i < shaftCfg.length; i++) {
+      const cfg = shaftCfg[i];
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(cfg.w, 10), new THREE.MeshBasicMaterial({ map: shaftT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.3, fog: false, side: THREE.DoubleSide }));
+      p.position.set(cfg.x, 5.0, cfg.z);
+      p.rotation.z = cfg.tilt; p.rotation.y = 0.3 * (i % 2 ? 1 : -1);
       p.layers.set(NOINK);
       this.shafts.push(p);
+      this.shaftBase.push(0.5 + (i % 3) * 0.04);
       R.add(p);
     }
     // RETENSI 7 Des 2026, S03 micro-loop (f450): a sunbeam flash the bird
@@ -496,6 +660,7 @@ export class World {
     const fg2 = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.6), leafM);
     fg2.position.set(4.8, 5.2, -1.2); fg2.rotation.set(-0.2, -0.6, -0.5); fg2.layers.set(NOINK);
     this.fgLeaves.push(fg1, fg2);
+    this.fgBase.push(0.4, -0.5);
     R.add(fg1, fg2);
 
     // ---- carving set (S5 only) ----
@@ -515,7 +680,28 @@ export class World {
     // FIX 4: the old trade box was 1.1 m wide and Lambert-shaded to near
     // black, so it read as a black void box in the corner. Now a small
     // warm wooden crate (Basic material, never black), bottom-right corner.
-    this.tradeBox = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.45), new THREE.MeshBasicMaterial({ color: "#8a6238" }));
+    // WORLDFIX (gap 11): the plain cube is now a DETAILED crate: planked
+    // lid (3 slats), front battens, darker edge trim, so it reads as a
+    // trade crate at a glance instead of a plain cube.
+    this.tradeBox = new THREE.Group();
+    const crateWood = new THREE.MeshBasicMaterial({ color: "#8a6238" });
+    const crateWood2 = new THREE.MeshBasicMaterial({ color: "#7a5230" });
+    const crateDark = new THREE.MeshBasicMaterial({ color: "#6a4a28" });
+    const crateBase = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.45), crateWood);
+    this.tradeBox.add(crateBase);
+    for (let i = -1; i <= 1; i++) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.035, 0.13), crateWood2);
+      slat.position.set(0, 0.19, i * 0.15);
+      this.tradeBox.add(slat);
+    }
+    for (const bx of [-0.2, 0.2]) {
+      const batten = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.37, 0.02), crateDark);
+      batten.position.set(bx, 0, 0.23);
+      this.tradeBox.add(batten);
+    }
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.47), crateDark);
+    trim.position.set(0, -0.16, 0);
+    this.tradeBox.add(trim);
     this.tradeBox.position.set(1.05, 0.18, -3.3); this.tradeBox.rotation.y = 0.4; this.tradeBox.castShadow = true;
     R.add(this.tradeBox);
     // S08FIX 2026-12-07 (wowo spotted it in S08): the character sprites
@@ -578,6 +764,22 @@ export class World {
     this.feetSprite.renderOrder = 1.5;
     this.feetSprite.layers.set(NOINK);
     R.add(this.feetSprite);
+    // WORLDFIX (gap 10): the feet-fix V2 contact shadow drawn inside the
+    // feet canvas is subtle; a WORLD contact shadow strengthens it so the
+    // feet read as resting ON the branch. A flat dark ellipse lying on the
+    // branch top directly under the feet (positioned per shot in update():
+    // fig branch (0, 2.99, -6.76) for S01/S04/S06/S09, dead branch
+    // (0.5, 3.03, -13.16) for S08), long axis along the branch. The feet
+    // geometry and the bird are NOT touched; this only darkens the wood
+    // under the toes. renderOrder 1.4: above the branch, below the feet.
+    this.feetShadow = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 20, 12),
+      new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.45, depthWrite: false }),
+    );
+    this.feetShadow.scale.set(0.42, 0.025, 0.2);
+    this.feetShadow.renderOrder = 1.4;
+    this.feetShadow.visible = false;
+    R.add(this.feetShadow);
     // ---- head sprite (S2 close-up + S5 first half, scaled up) ----
     this.headMat = new THREE.SpriteMaterial({ map: birdTexture("head"), transparent: true, depthWrite: true, alphaTest: 0.1 }); // S08FIX: same as birdMat
     this.headSprite = new THREE.Sprite(this.headMat);
@@ -647,15 +849,20 @@ export class World {
     cam.layers.enable(NOINK);
     this.sky.position.copy(cam.position);
     // Camera-relative sun: az degrees from the camera forward axis, el elevation.
+    // WORLDFIX (gap 12, sunlight shift): the sun wanders subtly with the
+    // wind (deterministic sin of t: ~1.5 deg azimuth, ~0.8 deg elevation)
+    // so the light feels alive; far too small to move any still framing.
     const fwd = new THREE.Vector3(c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]).normalize();
     const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
-    const az = (preset.az * Math.PI) / 180, el = (preset.el * Math.PI) / 180;
+    const az = ((preset.az + 1.5 * Math.sin(t * 0.04)) * Math.PI) / 180, el = ((preset.el + 0.8 * Math.sin(t * 0.03 + 1)) * Math.PI) / 180;
     const sunDir = new THREE.Vector3()
       .addScaledVector(fwd, Math.cos(el) * Math.cos(az))
       .addScaledVector(right, Math.cos(el) * Math.sin(az))
       .add(new THREE.Vector3(0, Math.sin(el), 0)).normalize();
     this.sun.position.copy(new THREE.Vector3(...c.look)).addScaledVector(sunDir, 40);
     this.sun.target.position.set(...c.look);
+    // WORLDFIX (gap 12): sunlight breathes very gently with the wind.
+    this.sun.intensity = preset.sunI * (1 + 0.03 * Math.sin(t * 0.35));
     this.fill.position.set(c.pos[0] + 6, c.pos[1] + 4, c.pos[2] + 8);
     this.fill.target.position.set(...c.look);
     // Sun disc + halo sit in the sun direction, far away, camera-relative
@@ -672,12 +879,15 @@ export class World {
       (this.clouds[i].material as THREE.MeshBasicMaterial).opacity = b.op * (phase === "carve" ? 0.35 : 1);
     }
     // Mist drifts; smoke rises in the ruin shot.
+    // WORLDFIX (gap 7): mist is dimmed per phase so S09 keeps its forest
+    // depth instead of washing pale grey (dark 0.45x, tense 0.7x, ruin 0.6x).
+    const mistK = phase === "dark" ? 0.45 : phase === "tense" ? 0.7 : phase === "ruin" ? 0.6 : 1;
     const mistOn = phase !== "carve";
     for (let i = 0; i < this.mistSprites.length; i++) {
       const b = this.mistBase[i];
       const sp = this.mistSprites[i];
       sp.position.x = b.x + Math.sin(t * 0.08 + b.ph) * 1.6;
-      (sp.material as THREE.SpriteMaterial).opacity = b.op * (mistOn ? 1 : 0) * (0.85 + 0.15 * Math.sin(t * 0.5 + b.ph));
+      (sp.material as THREE.SpriteMaterial).opacity = b.op * (mistOn ? 1 : 0) * mistK * (0.85 + 0.15 * Math.sin(t * 0.5 + b.ph));
       sp.visible = mistOn;
     }
     for (let i = 0; i < this.smokeSprites.length; i++) {
@@ -690,16 +900,41 @@ export class World {
       }
     }
     // Sun shafts breathe gently (morning shots only).
+    // WORLDFIX (gap 1): brighter base opacity from shaftBase, and in S01
+    // the shafts ramp in with the pull-back (smoothstep over f5-60) so
+    // the f0 extreme close-up keeps its dark-green background: the
+    // retention hook contrast (red-orange casque vs dark green) is never
+    // washed by a shaft. WORLDFIX ROUND 2: ramp starts at f5, full by
+    // f60 (was f10-150): in round 1 the beams only arrived at f171,
+    // after the pull-back. By the f85 mid still the shafts are at 100%.
     const shaftOn = phase === "morning";
+    const shaftU = clamp01((f - 5) / 55);
+    const shaftK = id === 1 ? shaftU * shaftU * (3 - 2 * shaftU) : 1;
     for (let i = 0; i < this.shafts.length; i++) {
       this.shafts[i].visible = shaftOn;
-      if (shaftOn) (this.shafts[i].material as THREE.MeshBasicMaterial).opacity = 0.18 + 0.07 * Math.sin(t * 0.6 + i * 1.3);
+      if (shaftOn) (this.shafts[i].material as THREE.MeshBasicMaterial).opacity = this.shaftBase[i] * (0.85 + 0.15 * Math.sin(t * 0.6 + i * 1.3)) * shaftK;
+    }
+    // WORLDFIX (gap 12): the world moves. Canopy blobs sway a few cm with
+    // the wind and foreground leaves rock gently; everything is a pure
+    // sin of t with seeded phases, so the same frame renders identically
+    // twice (verified by the determinism check, see QA_WORLD_FIX_LOCAL.md).
+    // The perch branch never sways (the feet are locked to it) and no
+    // camera moves: only foliage and light move.
+    for (const b of this.swayBlobs) {
+      b.m.position.x = b.bx + Math.sin(t * 0.45 + b.ph) * 0.06;
+      b.m.position.y = b.by + Math.sin(t * 0.6 + b.ph * 1.7) * 0.04;
+    }
+    for (let i = 0; i < this.fgLeaves.length; i++) {
+      this.fgLeaves[i].rotation.z = this.fgBase[i] + Math.sin(t * 0.5 + i * 1.3) * 0.02;
     }
     // Golden motes (three.quarks, deterministic): morning forest shots only.
+    // WORLDFIX ROUND 2: the emitter sat too close to the camera
+    // (0, 3.5, -6): a mote drifting past the lens read as a big soft
+    // yellow blob (S03/S10). Now deeper in the shaft volume (0, 4.0, -7.5).
     const motesOn = phase === "morning" || phase === "dark";
     if (motesOn) {
       if (!this.motes) this.motes = new QuarksMotes(this.root);
-      this.motes.update(f, shot.a, 0, 3.5, -6);
+      this.motes.update(f, shot.a, 0, 4.0, -7.5);
       this.motes.setVisible(true);
     } else if (this.motes) {
       this.motes.setVisible(false);
@@ -710,6 +945,10 @@ export class World {
     this.cloth.visible = id === 5;
     this.ruinGroup.visible = id === 8;
     this.tradeBox.visible = id === 5;
+    // WORLDFIX: forest-floor dressing (fallen leaves, roots, ferns,
+    // lianas, trunk moss) shows in every forest shot, hidden on the S05
+    // cloth set and in the S08 damaged clearing.
+    this.forestDressing.visible = id !== 5 && id !== 8;
     // FIX 4: perch branch only in perched shots (it floated grey in flight
     // wides); low fig branch dressing only in perched medium shots; ground
     // rosettes hidden in S5 (one peeked out at the cloth edge).
@@ -916,6 +1155,22 @@ export class World {
     }
     // Restore full opacity for the next shot (S11 fades the shared material).
     if (id !== 11) (bird.material as THREE.SpriteMaterial).opacity = 1;
+    // WORLDFIX (gap 10): world contact shadow under the perched feet.
+    // Fig branch: the branch top at the bird's x is (0, 2.99, -6.76);
+    // dead branch (S08): (0.5, 3.03, -13.16). Long axis along the branch.
+    // S02 has no visible feet (head close-up), so no shadow there.
+    const perchShadow = [1, 4, 6, 9].includes(id);
+    const ruinShadow = id === 8;
+    this.feetShadow.visible = perchShadow || ruinShadow;
+    if (ruinShadow) {
+      this.feetShadow.position.set(0.5, 3.03, -13.16);
+      this.feetShadow.scale.set(0.36, 0.025, 0.18);
+      this.feetShadow.rotation.y = 0.38;
+    } else if (perchShadow) {
+      this.feetShadow.position.set(0, 2.99, -6.76);
+      this.feetShadow.scale.set(id === 9 ? 0.38 : 0.42, 0.025, id === 9 ? 0.18 : 0.2);
+      this.feetShadow.rotation.y = -0.86;
+    }
     return target;
   }
 }

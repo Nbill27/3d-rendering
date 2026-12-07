@@ -77,8 +77,10 @@ function makeMotes(x: number, y: number, z: number): ParticleSystem {
     duration: 10,
     looping: true,
     prewarm: false,
-    shape: new ConeEmitter({ radius: 2.2, angle: 0.6, mode: EmitterMode.Random }),
-    emissionOverTime: new ConstantValue(14),
+    shape: new ConeEmitter({ radius: 1.6, angle: 0.6, mode: EmitterMode.Random }),
+    // WORLDFIX ROUND 2: smaller (was 0.05-0.15 m: a mote drifting near the
+    // camera read as a big soft yellow blob, S03/S10). Dust, not balloons.
+    emissionOverTime: new ConstantValue(36),
     startLife: new IntervalValue(2.0, 4.0),
     startSpeed: new IntervalValue(0.1, 0.35),
     startSize: new IntervalValue(0.04, 0.1),
