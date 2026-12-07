@@ -1,0 +1,162 @@
+# Render TrulekJawaShort stills: batch 3, the clean 60s 12-shot board (12 frames).
+# Trigger: pushing this file to branch remotion-trulekjawa. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-NN). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 12 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# 12-SHOT BOARD (wowo 2026-12-07 12:29, "ini bersih 60 detik"; replaces the
+# 19-shot structure entirely). 12 shots, 1800 frames, 60.00 s, 30 fps, 1080x1920.
+# Every shot has a MOVING camera (wowo: "not a slideshow"). Audio, script, VO
+# and subtitle timings are UNCHANGED; the label "JAWA - 1939" shows only in B01
+# (first 4 s). No S19 end card: the 1939 facts live in B10's photo card, and
+# the comment question + INFOIN AJA mark fade in at f1740 over B12.
+# B01 f0-119 establishing habitat, slow push-in (sunrise marsh, mountain).
+# B02 f120-239 perkenalan, slow push-in (bird walking, full body).
+# B03 f240-359 ciri khas (wattle), dolly-in face close-up.
+# B04 f360-479 walking in the wetland, side tracking.
+# B05 f480-599 feeding, close low angle (bird pecking, water ripples).
+# B06 f600-749 flying across the marsh, tracking follow (wings spread).
+# B07 f750-899 life in the habitat, slow pan (multiple birds, wide wetland).
+# B08 f900-1049 habitat damage, pan reveal (EXCAVATOR on cleared land).
+# B09 f1050-1199 shrinking wetland, dolly-out (dry cracked land, distant huts).
+# B10 f1200-1349 last record (1939), slow push-in on the photo card (framed
+# sepia Naturalis specimen photo RMNH.AVES.87518, CC BY-SA 3.0, "1939" tag,
+# credit "Naturalis Biodiversity Center" on the card).
+# B11 f1350-1499 now extinct, near-hold + slight wind (bird SILHOUETTE against
+# the orange sunset, reeds swaying).
+# B12 f1500-1799 message: protect the wetlands, slow pull-out (wide sunset
+# over reflective water, sun path).
+# BIRD (wowo 2026-12-07 12:42: "burung masih terlihat kaku", look direction
+# approved): anti-kaku fluidity is now a requirement. Walk cycle (B02/B04:
+# legs alternate, body bobs, head bobs, tail tips), peck as a smooth neck arc
+# (B05), flap arc up/down/glide with trailing legs (B06), idle breathing +
+# tail flick + head turns that ease in and out (B07/B11). Poses vary per shot
+# and match the board; no two bird shots share the identical pose. Face and
+# front views redrawn from the plate + specimen references: elongated head
+# with visible neck (not a circle), longer beak, bigger eye with dark pupil
+# + glint, small pale almond wattle, no bloom. Design itself unchanged.
+# WHITE BANDS (fresh diagnosis 2026-12-07): the mud texture is exonerated
+# (reproduced clean, zero pixels above 180); the culprit is the 60 long pale
+# sky-reflection streaks in marshWaterTex, pushed over the visible threshold
+# by round 2's brightness lift. Fix: streaks replaced with 12 soft wide
+# low-alpha (0.05) gradient bands; the coplanar (-12,-8) mud disc raised
+# 0.045 -> 0.055 to end the z-fight; the additive pondStreak meshes deleted.
+# SYSTEMIC: treeline repainted (sines k=1..4 with 1/k^3 decay, canopy circles
+# fully inside the silhouette so no triangular crowns); grey/dusk grades
+# lifted (GOLDEN2/SMOKE/DAY2 ky mids up); dusk sun azimuth 100 -> 15 so the
+# sun disc and sun path are visible in the B08-B12 arc; LOOK dusk water
+# recolored blue-green-grey (orange now lives in the sun path + sky).
+# NEW BUILDS (all from code, no AI images, no GLB): flying bird with spread
+# wings (landscape billboard, B06/B07), yellow CAT-style excavator + cleared
+# earth + felled stumps (B08), 3 Kampung Naga stilt huts (B09), sun path
+# (B11/B12). Fire style is locked from S12 (wowo approved); no fire shot on
+# this board. The PUNAH document and the museum drawer are deleted (the paper
+# sat where the B02/B05 bird walks and pecks).
+# SCORE these stills against the board-look checks + pose-variety + Ricks
+# checks + the white-bands check: mean luminance over 90 except B11
+# (silhouette by design), black % under 15% except B11, no white diagonal
+# streaks on the mud/water, treeline top smooth, water blue-green with a
+# sky-reflection gradient, bird pose mid-motion and different in every bird
+# shot, camera framing per the board. Bar stays 8, min 7.5. Wowo judges the
+# new look BEFORE any full render.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the stills already show the real subtitle word.
+name: Render TrulekJawa Stills Batch 3 Board (12 frames)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch3-board.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 3 board: one mid-shot frame per new shot (B01..B12)
+          - frame: 60
+            shot: "01"
+            batch: "batch3-board"
+          - frame: 180
+            shot: "02"
+            batch: "batch3-board"
+          - frame: 300
+            shot: "03"
+            batch: "batch3-board"
+          - frame: 420
+            shot: "04"
+            batch: "batch3-board"
+          - frame: 540
+            shot: "05"
+            batch: "batch3-board"
+          - frame: 675
+            shot: "06"
+            batch: "batch3-board"
+          - frame: 825
+            shot: "07"
+            batch: "batch3-board"
+          - frame: 975
+            shot: "08"
+            batch: "batch3-board"
+          - frame: 1125
+            shot: "09"
+            batch: "batch3-board"
+          - frame: 1275
+            shot: "10"
+            batch: "batch3-board"
+          - frame: 1425
+            shot: "11"
+            batch: "batch3-board"
+          - frame: 1650
+            shot: "12"
+            batch: "batch3-board"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts TrulekJawaShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-${{ matrix.shot }}
+          path: trulekjawa/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
