@@ -1,0 +1,162 @@
+# Render TrulekJawaShort stills: batch 2 Ricks fix round 2 (18 frames).
+# Trigger: pushing this file to branch remotion-trulekjawa. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 18 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# RICKS FIX ROUND 2 (batch 1 re-score 2026-12-07 ~11:40: 5 PASS / 8 FAIL):
+# the 8 failed shots (S06, S09, S10, S12, S13, S15, S17, S18) plus the
+# unverified shots (S03, S05, S07 horizon variation, S08, S11, S14), plus
+# S01/S02/S04 for the bird rebuild below, plus S16 to verify the stone move.
+# BIRD REBUILD (wowo 2026-12-07 11:48, definitive reference
+# 1000521274_1_lvlx.png, two panels, close-up + wide): the bird is rebuilt
+# from code to match the reference, never pasted in. Faces RIGHT now (was
+# left): long black beak, pale cream almond wattle in front of the eye at
+# the beak base, dark eye with a white glint (no yellow ring), crest tuft
+# at the back of the crown, black breast, grey-brown wing with two rows of
+# scalloped arcs, white tail with a broad black band and white tip, long
+# bright golden-yellow legs with three toes and black claws. Rim arcs
+# thinned (side 7->5, face 10->6).
+# FIX ROUND 2 per failing still: S06/S01/S15/S17 foreground reeds thinned
+# (fgThin extended to 1/6/15/17, the fix2 pattern); S09 boatC pulled back
+# 1.5 m and widened (fov 46->50, faces at 25%/70%, point hand at 83% in
+# frame) and researcher 2's point is undefined before the snap so the arm
+# hangs then raises; S10 day grade + water brightened; S12 flame tongues
+# redrawn as defined shapes with a darker edge, fire light 120->220 cd
+# plus additive orange spill patches on the mud, shaft narrowed (5->3)
+# and brightened; S13 ponds get pale sky-reflection streaks and brighter
+# dusk water; S15 treeline canopy repainted (smoother top, larger/softer
+# crowns, fewer trunks) and the hunter moved right of centre (look 22->
+# 20.8) so his legs clear the subtitle; S17 crackC kept (the feather IS
+# in the frustum; the thin reeds clear the sight line); S18 grey grade
+# lifted; S16 stone moved off the document (1.2,-3.8 -> 4.0,-4.6).
+# SYSTEMIC: dusk sun 3.3->4.6, grey sun 1.7->3.0, hemi/fill/lift up,
+# GOLDEN2/SMOKE/DAY2 grade mids lifted; crackedMudTex pale plate-edge
+# strokes REMOVED and tonal patches dimmed; water glints now truly round,
+# small and dim (0.6-1.2, opacity 0.05-0.10) in the far water only.
+# Frame table UNCHANGED: 19 shots, 1800 frames, 60.00 s; audio, script, VO,
+# subtitles and the Etel Vilaro credit are untouched. Score these stills
+# against the Ricks checks too, not just the old bar: black % under 15% per
+# shot, mean luminance over 90 except S19, object scale over 15% of frame
+# height, foreground visibly soft, expression change start-vs-mid, within-shot
+# motion over 5%. Bar stays 8, min 7.5. Wowo judges the fixed look BEFORE any
+# full render.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the stills already show the real subtitle word.
+name: Render TrulekJawa Stills Batch 2 Ricks Fix (18 frames)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch2-ricks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 2 Ricks fix round 2: 8 failed + 6 unverified + bird rebuild + S16 stone
+          - frame: 50
+            shot: "01"
+            batch: "batch2-ricks"
+          - frame: 156
+            shot: "02"
+            batch: "batch2-ricks"
+          - frame: 250
+            shot: "03"
+            batch: "batch2-ricks"
+          - frame: 325
+            shot: "04"
+            batch: "batch2-ricks"
+          - frame: 402
+            shot: "05"
+            batch: "batch2-ricks"
+          - frame: 482
+            shot: "06"
+            batch: "batch2-ricks"
+          - frame: 566
+            shot: "07"
+            batch: "batch2-ricks"
+          - frame: 665
+            shot: "08"
+            batch: "batch2-ricks"
+          - frame: 785
+            shot: "09"
+            batch: "batch2-ricks"
+          - frame: 890
+            shot: "10"
+            batch: "batch2-ricks"
+          - frame: 966
+            shot: "11"
+            batch: "batch2-ricks"
+          - frame: 1059
+            shot: "12"
+            batch: "batch2-ricks"
+          - frame: 1154
+            shot: "13"
+            batch: "batch2-ricks"
+          - frame: 1226
+            shot: "14"
+            batch: "batch2-ricks"
+          - frame: 1303
+            shot: "15"
+            batch: "batch2-ricks"
+          - frame: 1384
+            shot: "16"
+            batch: "batch2-ricks"
+          - frame: 1484
+            shot: "17"
+            batch: "batch2-ricks"
+          - frame: 1595
+            shot: "18"
+            batch: "batch2-ricks"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts TrulekJawaShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-${{ matrix.shot }}
+          path: trulekjawa/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
