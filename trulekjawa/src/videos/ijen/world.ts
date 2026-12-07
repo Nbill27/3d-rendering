@@ -1,0 +1,730 @@
+// The Trulek Jawa coastal marsh as one three.js scene: shallow green-brown
+// water, mud flats, reed beds, delta channels, a treeline panorama,
+// tambak pond grids, farmland rows, a museum drawer, a boat, an empty nest
+// and a stamped document. All from code (boxGeometry, cones, cylinders,
+// canvas-painted textures). NO GLB props anywhere. update(id, f, camera)
+// poses everything for shot `id` at frame f (pure function of id + f).
+// Deterministic seeded layout (seed 20261207 from story.ts). Reeds sway
+// gently, water ripples drift, the boat bobs. The bird character and the
+// human characters are staged by cast.ts (stage()), never built here.
+// Fixed landmarks (story.ts): bird anchor (0, 0, 0), reed bed (10, 0, 2),
+// museum drawer (-25, 0, 12), boat (12, 0, 6), nest (-8, 0, -4),
+// document (2, 0, -3), tambak (18..45, 0, -8..15), farmland (-20, 0, -20),
+// hunter spot (22, 0, -18), delta channels z -10..-25.
+import * as THREE from "three";
+import { V, lam } from "./build";
+import { ctex, cloudHD, rng, marshWaterTex, crackedMudTex, reedTex, treelinePanorama, TreelinePal, tag1939Tex, punahDocTex, nestTex } from "./paint";
+import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
+import { beatPulse } from "./beats";
+import { ijenTune } from "./tune";
+import { TONE, CHAR, untone } from "./shade";
+import { NOINK } from "./ink";
+import { Pool, Actor, Fx, stage } from "./cast";
+import { FPS, SHOTS, camAt, SEED, birdZ } from "./story";
+
+const quadUp = (x0: number, x1: number, z0: number, z1: number, u: number, v: number, dy = 0) => {
+  const y = dy, g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute([x0, y, z1, x1, y, z1, x1, y, z0, x0, y, z1, x1, y, z0, x0, y, z0], 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, u, 0, u, v, 0, 0, u, v, 0, v], 2));
+  return g;
+};
+
+/** jittered disc: a circle whose rim wobbles, so no shoreline is a perfect circle */
+const jitterDisc = (geo: THREE.CircleGeometry, amp: number, seed: number) => {
+  const pos = geo.attributes.position as THREE.BufferAttribute, jr = rng(seed);
+  const ph1 = jr() * 6.28, ph2 = jr() * 6.28;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), rr = Math.hypot(x, y);
+    if (rr < 0.5) continue;
+    const th = Math.atan2(y, x);
+    const k = 1 + amp * (0.6 * Math.sin(3 * th + ph1) + 0.4 * Math.sin(7 * th + ph2));
+    pos.setX(i, x * k); pos.setY(i, y * k);
+  }
+  geo.computeVertexNormals();
+  return geo;
+};
+
+// One shared reed blade: a 5-sided tapered stalk, base at local y 0,
+// unit height (mesh.scale.y sets the real height). The reedTex wraps
+// around it, so the stalk reads as painted reeds, never as a plain cone.
+const BLADE_GEO = (() => {
+  const g = new THREE.CylinderGeometry(0.015, 0.055, 1, 5);
+  g.translate(0, 0.5, 0);
+  return g;
+})();
+
+/** one reed clump: n blades in a seeded disc, heights around hBase,
+ *  each leaning its own way. Returns the group; world.ts sways it. */
+const mkReedClump = (x: number, z: number, n: number, hBase: number, seed: number, mat: THREE.Material) => {
+  const g = new THREE.Group();
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const a = r() * 6.28, rad = r() * 0.45;
+    const h = hBase * (0.7 + r() * 0.6);
+    const blade = new THREE.Mesh(BLADE_GEO, mat);
+    blade.position.set(Math.cos(a) * rad, 0, Math.sin(a) * rad);
+    blade.scale.set(1 + r() * 0.6, h, 1 + r() * 0.6);
+    blade.rotation.set((r() - 0.5) * 0.22, r() * 6.28, (r() - 0.5) * 0.22);
+    blade.castShadow = true;
+    g.add(blade);
+  }
+  g.position.set(x, 0, z);
+  return g;
+};
+
+type Mats = Record<string, THREE.Material>;
+
+export class World {
+  root = new THREE.Group();
+  private pool = new Pool();
+  private actors: Actor[] = [];
+  private fxs: Fx[] = [];
+  private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight; private fill: THREE.DirectionalLight;
+  private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
+  private fog = new THREE.Fog("#c8b8a8", 35, 450);
+  private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
+  private sunCache = new Map<number, THREE.Vector3>();
+  private cloudMaps: Record<Phase, THREE.Texture[]>;
+  private clouds: THREE.Mesh[] = [];
+  private cloudBase: { x: number; y: number; z: number; w: number; h: number; op: number }[] = [];
+  private waterMat: THREE.MeshLambertMaterial;
+  private waterTex: THREE.Texture;
+  private pondMat: THREE.MeshLambertMaterial;
+  private channelMat: THREE.MeshLambertMaterial;
+  private waterGlints: THREE.Mesh[] = [];
+  private rippleRing: THREE.Mesh; private boatRing: THREE.Mesh;
+  private reedClumps: { g: THREE.Group; ph: number }[] = [];
+  private reedMat: THREE.MeshLambertMaterial;
+  private treelineNear: THREE.Mesh;
+  private treelineFar: THREE.Mesh;
+  private treelineMaps: Record<Phase, { near: THREE.Texture; far: THREE.Texture }>;
+  private smokePuffs: THREE.Sprite[] = [];
+  private smokeBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
+  private motes: THREE.Sprite[] = [];
+  private motesBase: { x: number; y: number; z: number; ph: number }[] = [];
+  private vapourDiscs: THREE.Mesh[] = [];
+  private vapourBase: { x: number; y: number; z: number; ph: number }[] = [];
+  private hazeSprites: THREE.Sprite[] = [];
+  private hazeBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
+  private fgL: THREE.Group; private fgR: THREE.Group;
+  private boat: THREE.Group;
+  private frustum = new THREE.Frustum();
+  private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
+
+  constructor() {
+    const R = this.root, M: Mats = {};
+    // ---- sky + light ----
+    this.skyMat = new THREE.ShaderMaterial({
+      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
+        c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() } },
+      vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
+        void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
+          vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el));
+          c = mix(c, c2, smoothstep(e.x, e.y, el));
+          c = mix(c, c3, smoothstep(e.y, e.z, el));
+          c = mix(c, c4, smoothstep(e.z, e.w, el));
+          gl_FragColor = vec4(c, 1.0); }`,
+      side: THREE.BackSide, depthWrite: false, fog: false,
+    });
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 48, 24), this.skyMat);
+    this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(NOINK);
+    R.add(this.sky);
+    const discTex = () => ctex("sunDiscMarsh", 128, 128, (g) => {
+      const gr = g.createRadialGradient(64, 64, 58, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    });
+    const haloTex = () => ctex("sunHaloMarsh", 256, 256, (g) => {
+      const im = g.createImageData(256, 256);
+      for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+        const u = Math.hypot(x - 127.5, y - 127.5) / 128;
+        const a = (0.55 * Math.exp(-((u / 0.25) ** 2)) + 0.35 * Math.exp(-((u / 0.6) ** 2))) * (1 - Math.min(1, Math.max(0, (u - 0.8) / 0.2)));
+        const i = (y * 256 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(255 * Math.min(1, a));
+      }
+      g.putImageData(im, 0, 0);
+    });
+    this.sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(6.0, 4.8, 3.0), fog: false, depthWrite: false }));
+    this.sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: new THREE.Color(1, 1, 1), fog: false, depthWrite: false, depthTest: true,
+      transparent: true, blending: THREE.AdditiveBlending }));
+    this.sunDisc.renderOrder = -0.5; this.sunHalo.renderOrder = 5;
+    for (const m of [this.sunDisc, this.sunHalo]) { m.frustumCulled = false; m.layers.set(NOINK); R.add(m); }
+    this.hemi = new THREE.HemisphereLight("#b8c0d0", "#5a5044", 0.8);
+    this.sun = new THREE.DirectionalLight("#ffe0a8", 2.6);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.fill = new THREE.DirectionalLight("#3a4a7a", 0.2);
+    R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target);
+    this.cloudMaps = {
+      dawn: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dawn.cloud)),
+      day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)),
+      dusk: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dusk.cloud)),
+      grey: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.grey.cloud)),
+    };
+    // Clouds: 16 ragged planes, each a different width/height/opacity/roll,
+    // so the sky reads as ragged cloud, not a row of matching blobs.
+    for (let i = 0; i < 16; i++) {
+      const ring = i % 2, a = (i / 16) * Math.PI * 2 + 0.3 + ring * 0.13, d = ring === 0 ? 350 + (i % 4) * 25 : 500 + (i % 4) * 40;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.dawn[i % 4], color: new THREE.Color(0.5, 0.55, 0.7), transparent: true, depthWrite: false, fog: false, opacity: 0.4 + (i % 5) * 0.08 }));
+      const w = 120 + ((i * 37) % 4) * 35 + (i % 3) * 12;
+      const h = w * (0.28 + (i % 4) * 0.07);
+      m.position.set(Math.cos(a) * d, 90 + (i % 5) * 28 + (i % 3) * 9, Math.sin(a) * d); m.scale.set(w, h, 1);
+      m.rotation.z = ((i * 13) % 7 - 3) * 0.02;
+      m.layers.set(NOINK);
+      this.clouds.push(m); this.cloudBase.push({ x: m.position.x, y: m.position.y, z: m.position.z, w, h, op: 0.4 + (i % 5) * 0.08 }); R.add(m);
+    }
+
+    // ---- THE WATER: one big shallow plane (y 0) over the whole marsh,
+    // painted green-brown with ripples and sky streaks. The mud flats,
+    // tambak slab and farm slab rise just above it (y 0.03-0.06). ----
+    this.waterTex = marshWaterTex("marshWaterBig");
+    this.waterTex.wrapS = this.waterTex.wrapT = THREE.RepeatWrapping; this.waterTex.repeat.set(8, 8);
+    this.waterMat = new THREE.MeshLambertMaterial({ map: this.waterTex, color: "#4a7a62" });
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), this.waterMat);
+    water.rotation.x = -Math.PI / 2; water.position.y = 0; water.receiveShadow = true;
+    R.add(water);
+    // water glints: small scattered elliptical patches, drifting slowly,
+    // so the sky reflection on the water MOVES instead of sitting still.
+    for (let i = 0; i < 12; i++) {
+      const gr = rng(SEED + 90 + i);
+      const streak = i >= 8;
+      const gl = new THREE.Mesh(new THREE.CircleGeometry(1, 16),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.0, 0.8), transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false }));
+      gl.rotation.x = -Math.PI / 2; gl.rotation.z = gr() * 6.28;
+      gl.scale.set(streak ? 2.5 + gr() * 1.5 : 2.2 + gr() * 2.4, streak ? 0.35 + gr() * 0.15 : 0.5 + gr() * 0.5, 1);
+      const gx = -20 + gr() * 40, gz = -24 + gr() * 36;
+      gl.position.set(gx, 0.02 + i * 0.002, gz);
+      gl.layers.set(NOINK);
+      gl.userData = { base: streak ? 0.08 + gr() * 0.04 : 0.10 + gr() * 0.12, bx: gx, bz: gz, ph: gr() * 6.28 };
+      this.waterGlints.push(gl); R.add(gl);
+    }
+    // ripple ring around the bird's legs: follows birdZ(f) in update, so
+    // the wade in S05 has live water around the legs. A second slow ring
+    // sits under the boat.
+    const ringMat = new THREE.MeshBasicMaterial({ color: "#d8f0e0", transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    this.rippleRing = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.42, 32), ringMat);
+    this.rippleRing.rotation.x = -Math.PI / 2; this.rippleRing.position.set(0, 0.055, 0.4); this.rippleRing.layers.set(NOINK);
+    R.add(this.rippleRing);
+    this.boatRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.7, 32),
+      new THREE.MeshBasicMaterial({ color: "#d8f0e0", transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    this.boatRing.rotation.x = -Math.PI / 2; this.boatRing.position.set(12, 0.055, 6); this.boatRing.layers.set(NOINK);
+    R.add(this.boatRing);
+
+    // ---- MUD: one big cracked-earth flat under the bird anchor, the nest
+    // and the S12/S17 cracked ground (centre (0, -1), r 9.5), plus small
+    // discs at the drawer, the S10 reed bed and the hunter spot. All at
+    // y 0.045-0.06, just above the water, so they read as dry mud islands.
+    // The tambak and farm sit on their own raised mud slabs below. ----
+    const mudTex = crackedMudTex("crackedMud");
+    mudTex.wrapS = mudTex.wrapT = THREE.RepeatWrapping; mudTex.repeat.set(3, 3);
+    M.mud = lam("mudFlat", () => ({ map: mudTex, color: "#C8B098" }));
+    const mudDisc = (x: number, z: number, r: number, seed: number, y = 0.045) => {
+      const d = new THREE.Mesh(jitterDisc(new THREE.CircleGeometry(r, 48), 0.12, seed), M.mud);
+      d.rotation.x = -Math.PI / 2; d.position.set(x, y, z); d.receiveShadow = true;
+      R.add(d);
+    };
+    mudDisc(0, -1, 9.5, SEED + 81);
+    mudDisc(-25, 12, 2.5, SEED + 82, 0.05);
+    mudDisc(10, 2, 2.2, SEED + 83, 0.05);
+    mudDisc(22, -18, 3, SEED + 84, 0.05);
+    mudDisc(-14, 16, 2.5, SEED + 85, 0.05);
+    // tambak + farm mud slabs: raised land the ponds and rows sit on.
+    const slabTex = crackedMudTex("crackedMudSlab");
+    slabTex.wrapS = slabTex.wrapT = THREE.RepeatWrapping; slabTex.repeat.set(6, 4);
+    M.slab = lam("mudSlab", () => ({ map: slabTex, color: "#B8A888" }));
+    const slabTambak = new THREE.Mesh(quadUp(14, 48, -12, 18, 1, 1, 0.03), M.slab);
+    slabTambak.receiveShadow = true; R.add(slabTambak);
+    const slabFarm = new THREE.Mesh(quadUp(-32, -8, -32, -8, 1, 1, 0.03), M.slab);
+    slabFarm.receiveShadow = true; R.add(slabFarm);
+
+    // ---- DELTA CHANNELS: three darker water strips running north
+    // (z -10..-25), the river delta behind the bird in S06. ----
+    this.channelMat = new THREE.MeshLambertMaterial({ map: marshWaterTex("marshWaterChannel"), color: "#5a8a6a" });
+    for (const [x0, x1, z0, z1] of [[-14, 2, -18, -12], [4, 20, -22, -16], [-6, 8, -27, -22]] as const) {
+      const ch = new THREE.Mesh(quadUp(x0, x1, z0, z1, 1, 1, 0.02), this.channelMat);
+      ch.receiveShadow = true; R.add(ch);
+    }
+
+    // ---- TAMBAK GRIDS (S13/S14): 3x2 rectangular ponds (flat water quads)
+    // separated by thin berm boxes. Ponds sit on the tambak mud slab. ----
+    this.pondMat = new THREE.MeshLambertMaterial({ map: marshWaterTex("marshWaterPond"), color: "#4a7a62" });
+    for (const px of [21.5, 30, 38.5]) for (const pz of [-3, 8]) {
+      const pond = new THREE.Mesh(quadUp(px - 3.75, px + 3.75, pz - 4.5, pz + 4.5, 1, 1, 0.05), this.pondMat);
+      pond.receiveShadow = true; R.add(pond);
+    }
+    {
+      const bermM = lam("bermMud", () => ({ color: "#7a5a38" }));
+      const berms: THREE.Mesh[] = [];
+      for (const bx of [17.5, 26, 34.5, 43]) {
+        const berm = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, 27), bermM);
+        berm.position.set(bx, 0.15, 3); berm.castShadow = true; berm.receiveShadow = true; berms.push(berm);
+      }
+      for (const bz of [-9, 2.5, 14.5]) {
+        const berm = new THREE.Mesh(new THREE.BoxGeometry(27, 0.3, 1.2), bermM);
+        berm.position.set(30, 0.15, bz); berm.castShadow = true; berm.receiveShadow = true; berms.push(berm);
+      }
+      for (const berm of berms) R.add(berm);
+    }
+
+    // ---- FARMLAND ROWS (S14): alternating crop-green and soil-brown
+    // thin rows on the farm mud slab at (-20, 0, -20). ----
+    {
+      const cropM = lam("cropGreen", () => ({ color: "#5a7a3a" }));
+      const soilM = lam("soilBrown", () => ({ color: "#6a4a30" }));
+      for (let i = 0; i < 8; i++) {
+        const row = new THREE.Mesh(new THREE.BoxGeometry(22, 0.18, 1.6), i % 2 ? soilM : cropM);
+        row.position.set(-20, 0.09, -30 + i * 2.4);
+        row.castShadow = true; row.receiveShadow = true;
+        R.add(row);
+      }
+    }
+
+    // ---- REEDS: the shared material for every clump. ----
+    this.reedMat = new THREE.MeshLambertMaterial({ map: reedTex("reedTex"), color: "#CFC8B8" });
+    const addClump = (x: number, z: number, n: number, h: number, seed: number) => {
+      const g = mkReedClump(x, z, n, h, seed, this.reedMat);
+      R.add(g);
+      this.reedClumps.push({ g, ph: seed * 0.37 });
+      return g;
+    };
+    // ring around the bird anchor: dense enough to frame the bird, with a
+    // gap toward the south camera (+z) so S01/S03/S05 keep the bird clear.
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.2;
+      if (a > 1.0 && a < 2.1) continue; // the south gap, toward the S01 camera
+      const rr = 2.8 + (i % 3) * 0.7;
+      addClump(Math.cos(a) * rr, -1 + Math.sin(a) * rr, 8 + (i % 3) * 2, 1.1, SEED + 200 + i);
+    }
+    // S07: tall reeds BETWEEN the camera (1.5, 1.2, 5) and the bird, so the
+    // bird is half-hidden. Two clumps flanking the sight line.
+    addClump(0.8, 2.6, 14, 1.5, SEED + 220);
+    addClump(-0.7, 2.2, 12, 1.4, SEED + 221);
+    // S10 reed bed at (10, 0, 2): the searchers walk through it.
+    addClump(9, 1, 12, 1.3, SEED + 230);
+    addClump(11, 3, 12, 1.3, SEED + 231);
+    addClump(10, -0.5, 10, 1.2, SEED + 232);
+    // S06: reeds behind the bird, in front of the delta channels.
+    addClump(2, -6, 10, 1.2, SEED + 240);
+    addClump(-4, -8, 10, 1.2, SEED + 241);
+    addClump(6, -10, 9, 1.1, SEED + 242);
+    // channel banks + far edges, so the wides never end in empty water.
+    addClump(-8, -14, 9, 1.1, SEED + 250);
+    addClump(2, -18, 9, 1.1, SEED + 251);
+    addClump(10, -20, 9, 1.1, SEED + 252);
+    addClump(-2, -24, 8, 1.0, SEED + 253);
+    addClump(-18, 8, 10, 1.2, SEED + 254);
+    addClump(16, -6, 10, 1.2, SEED + 255);
+    addClump(-14, -14, 9, 1.1, SEED + 256);
+    addClump(20, 14, 9, 1.1, SEED + 257);
+    addClump(-24, -8, 9, 1.1, SEED + 258);
+    addClump(30, -14, 9, 1.1, SEED + 259);
+
+    // ---- TREELINE PANORAMAS: painted 360 deg tree bands (near r 55,
+    // far r 120), transparent above the canopy so the real sky shows
+    // through. One palette per phase; update() swaps the maps. ----
+    const pals: Record<Phase, TreelinePal> = {
+      dawn: { far: ["#6a5a6e", "#4a3e52"], mid: ["#4a4438", "#332e28"], near: ["#2e3a24", "#1e2818"], haze: "rgba(232,184,144,0.18)", rim: "rgba(255,190,140,0.3)" },
+      day: { far: ["#5a6a7a", "#46545e"], mid: ["#3e4a3a", "#2c3628"], near: ["#24301e", "#16200f"], haze: "rgba(200,216,232,0.20)", rim: "rgba(255,255,255,0.25)" },
+      dusk: { far: ["#7a4a52", "#52303c"], mid: ["#4a3226", "#332216"], near: ["#2c2214", "#1c160c"], haze: "rgba(240,144,72,0.20)", rim: "rgba(255,150,80,0.35)" },
+      grey: { far: ["#5a6068", "#42484e"], mid: ["#3c4248", "#2c3034"], near: ["#22262a", "#16181a"], haze: "rgba(154,164,180,0.22)", rim: null },
+    };
+    this.treelineMaps = {
+      dawn: { near: treelinePanorama("treeNearDawn", pals.dawn, 40, -5, 6, 3), far: treelinePanorama("treeFarDawn", pals.dawn, 50, -5, 10, 4) },
+      day: { near: treelinePanorama("treeNearDay", pals.day, 40, -5, 6, 3), far: treelinePanorama("treeFarDay", pals.day, 50, -5, 10, 4) },
+      dusk: { near: treelinePanorama("treeNearDusk", pals.dusk, 40, -5, 6, 3), far: treelinePanorama("treeFarDusk", pals.dusk, 50, -5, 10, 4) },
+      grey: { near: treelinePanorama("treeNearGrey", pals.grey, 40, -5, 6, 3), far: treelinePanorama("treeFarGrey", pals.grey, 50, -5, 10, 4) },
+    };
+    this.treelineNear = new THREE.Mesh(
+      new THREE.CylinderGeometry(55, 55, 45, 96, 1, true),
+      new THREE.MeshBasicMaterial({ map: this.treelineMaps.dawn.near, side: THREE.BackSide, transparent: true, depthWrite: false, fog: false }));
+    this.treelineNear.position.y = 17.5;
+    this.treelineNear.layers.set(NOINK);
+    R.add(this.treelineNear);
+    this.treelineFar = new THREE.Mesh(
+      new THREE.CylinderGeometry(120, 120, 55, 96, 1, true),
+      new THREE.MeshBasicMaterial({ map: this.treelineMaps.dawn.far, side: THREE.BackSide, transparent: true, depthWrite: false, fog: false }));
+    this.treelineFar.position.y = 22.5;
+    this.treelineFar.layers.set(NOINK);
+    R.add(this.treelineFar);
+
+    // ---- MUSEUM DRAWER (S08): a wooden box with the drawer pulled out
+    // toward the south camera, the 1939 specimen tag lying on it and a
+    // small feather beside it. Always present; only framed in S08. ----
+    {
+      const drawer = new THREE.Group();
+      const woodDark = lam("drawerWood", () => ({ color: "#5a3a22" }));
+      const woodLight = lam("drawerWoodLight", () => ({ color: "#7a5230" }));
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.22, 1.0), woodDark);
+      base.position.y = 0.11; base.castShadow = true; base.receiveShadow = true; drawer.add(base);
+      const pull = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.16, 0.7), woodLight);
+      pull.position.set(0, 0.12, 0.55); pull.castShadow = true; pull.receiveShadow = true; drawer.add(pull);
+      const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.68),
+        new THREE.MeshLambertMaterial({ map: tag1939Tex("tag1939"), color: "#FFFFFF" }));
+      tag.rotation.x = -Math.PI / 2; tag.rotation.z = 0.12;
+      tag.position.set(-0.1, 0.21, 0.55); tag.receiveShadow = true; drawer.add(tag);
+      const featherM = lam("featherWhite", () => ({ color: "#f0ead8" }));
+      const feather = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.07), featherM);
+      feather.rotation.x = -Math.PI / 2; feather.rotation.z = 0.5;
+      feather.position.set(0.45, 0.21, 0.75); drawer.add(feather);
+      drawer.position.set(-25, 0.05, 12);
+      R.add(drawer);
+    }
+
+    // ---- BOAT (S09): a simple wooden hull with two benches, floating on
+    // the water at (12, 0, 6). Bobs gently in update(). ----
+    {
+      const boat = new THREE.Group();
+      const hullM = lam("boatWood", () => ({ color: "#6a4a28" }));
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.45, 1.0), hullM);
+      hull.position.y = 0.18; hull.castShadow = true; hull.receiveShadow = true; boat.add(hull);
+      for (const bx of [-0.6, 0.6]) {
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.06, 0.9), hullM);
+        bench.position.set(bx, 0.38, 0); boat.add(bench);
+      }
+      for (const bz of [-0.48, 0.48]) {
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.06), hullM);
+        rim.position.set(0, 0.42, bz); boat.add(rim);
+      }
+      boat.position.set(12, 0, 6);
+      boat.rotation.y = 0.5;
+      R.add(boat);
+      this.boat = boat;
+    }
+
+    // ---- EMPTY NEST (S11): a flattened twig torus with a dark cup and a
+    // lone feather beside it, at (-8, 0, -4). ----
+    {
+      const nest = new THREE.Group();
+      const nestM = new THREE.MeshLambertMaterial({ map: nestTex("nestTex"), color: "#D8C8B0" });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.14, 8, 20), nestM);
+      ring.rotation.x = Math.PI / 2; ring.scale.set(1, 1, 0.55); ring.castShadow = true; ring.receiveShadow = true;
+      ring.position.y = 0.08; nest.add(ring);
+      const cup = new THREE.Mesh(new THREE.CircleGeometry(0.32, 20),
+        new THREE.MeshLambertMaterial({ color: "#2e1e0e" }));
+      cup.rotation.x = -Math.PI / 2; cup.position.y = 0.06; nest.add(cup);
+      const featherM = lam("featherWhite", () => ({ color: "#f0ead8" }));
+      const feather = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.08), featherM);
+      feather.rotation.x = -Math.PI / 2; feather.rotation.z = 0.6;
+      feather.position.set(0.7, 0.07, 0.6); nest.add(feather);
+      nest.position.set(-8, 0.06, -4);
+      R.add(nest);
+    }
+
+    // ---- THE PUNAH DOCUMENT (S16): the stamped paper lying on the mud
+    // at (2, 0, -3), low close camera. ----
+    {
+      const doc = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.78),
+        new THREE.MeshLambertMaterial({ map: punahDocTex("punahDoc"), color: "#FFFFFF" }));
+      doc.rotation.x = -Math.PI / 2; doc.rotation.z = 0.4;
+      doc.position.set(2, 0.075, -3); doc.receiveShadow = true;
+      R.add(doc);
+    }
+
+    // ---- DISTANT SMOKE (S12 only): thin grey puffs drifting at the
+    // treeline, the habitat burning far away. Soft radial sprites, no edges. ----
+    const smokeTex = ctex("smokePuffMarsh", 128, 128, (cg) => {
+      const gr = cg.createRadialGradient(64, 64, 4, 64, 64, 64);
+      gr.addColorStop(0, "rgba(150,150,150,0.55)"); gr.addColorStop(0.6, "rgba(130,130,130,0.22)"); gr.addColorStop(1, "rgba(120,120,120,0)");
+      cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
+    });
+    const smokeSpots: [number, number, number, number][] = [
+      [-18, 6, -38, 10], [-8, 8, -42, 12], [2, 7, -40, 9], [12, 6, -38, 8],
+    ];
+    for (let i = 0; i < smokeSpots.length; i++) {
+      const [mx, my, mz, sc] = smokeSpots[i];
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(0.9, 0.9, 0.9), transparent: true, opacity: 0.12, depthWrite: false, fog: false }));
+      sp.scale.setScalar(sc);
+      sp.position.set(mx, my, mz);
+      sp.layers.set(NOINK);
+      R.add(sp); this.smokePuffs.push(sp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op: 0.09 + (i % 3) * 0.03 });
+    }
+
+    // ---- DUST MOTES (S08 only): soft pale motes drifting over the museum
+    // drawer, so the tag shot has air in it. Same soft-sprite pattern as
+    // the smoke puffs: no edges, ever. ----
+    const moteTex = ctex("moteSoftMarsh", 64, 64, (cg) => {
+      const gr = cg.createRadialGradient(32, 32, 1, 32, 32, 32);
+      gr.addColorStop(0, "rgba(240,230,200,0.9)"); gr.addColorStop(0.5, "rgba(240,230,200,0.35)"); gr.addColorStop(1, "rgba(240,230,200,0)");
+      cg.fillStyle = gr; cg.fillRect(0, 0, 64, 64);
+    });
+    const mr = rng(SEED + 99);
+    for (let i = 0; i < 24; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      sp.scale.setScalar(0.06);
+      sp.frustumCulled = false; sp.layers.set(NOINK);
+      R.add(sp); this.motes.push(sp);
+      this.motesBase.push({ x: -25.6 + mr() * 1.2, y: 0.2 + mr() * 1.0, z: 11.4 + mr() * 1.2, ph: mr() * 6.28 });
+    }
+
+    // ---- MORNING MIST (dawn shots only): flat discs lying just above the
+    // water near the bird, so the dawn marsh breathes. ----
+    for (let i = 0; i < 4; i++) {
+      const vr = rng(SEED + 110 + i);
+      const mp = new THREE.Mesh(new THREE.CircleGeometry(1, 24),
+        new THREE.MeshBasicMaterial({ color: "#D8E0D8", transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide }));
+      mp.rotation.x = -Math.PI / 2;
+      mp.scale.set(4 + vr() * 2, 3 + vr() * 1.5, 1);
+      mp.position.set(-6 + vr() * 12, 0.12 + i * 0.05, -8 + vr() * 10);
+      mp.layers.set(NOINK);
+      R.add(mp); this.vapourDiscs.push(mp); this.vapourBase.push({ x: mp.position.x, y: mp.position.y, z: mp.position.z, ph: i * 2.1 });
+    }
+
+    // ---- ATMOSPHERIC HAZE: big soft sprites lying in the flat zones, so
+    // no zone stays a dead flat. Coloured per phase in update(). ----
+    const hazeTex = ctex("hazeMarsh", 128, 128, (cg) => {
+      const gr = cg.createRadialGradient(64, 64, 4, 64, 64, 64);
+      gr.addColorStop(0, "rgba(255,255,255,0.5)"); gr.addColorStop(0.6, "rgba(255,255,255,0.18)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
+    });
+    const hazeSpots: [number, number, number, number, number][] = [
+      [0, 3, 22, 30, 0.14], [-14, 4, -6, 26, 0.12], [12, 4, -8, 26, 0.12],
+      [0, 5, -30, 30, 0.13], [-7, 7, 10, 24, 0.10], [16, 3, 18, 22, 0.11], [-18, 3, 14, 22, 0.11],
+    ];
+    for (let i = 0; i < hazeSpots.length; i++) {
+      const [hx, hy, hz, sc, op] = hazeSpots[i];
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: hazeTex, color: new THREE.Color(0.55, 0.42, 0.48), transparent: true, opacity: op, depthWrite: false, fog: false }));
+      sp.scale.setScalar(sc);
+      sp.position.set(hx, hy, hz);
+      sp.layers.set(NOINK);
+      R.add(sp); this.hazeSprites.push(sp); this.hazeBase.push({ x: hx, y: hy, z: hz, ph: i * 1.9, sc, op });
+    }
+
+    // ---- FOREGROUND REEDS: one camera-relative clump per shot, at a
+    // bottom corner, so every wide shot has a foreground layer framing
+    // the scene. Two groups (left + right); update() shows the side that
+    // fits the shot and hides the other, so the reeds never cover the
+    // character or the subtitle word (subtitle sits at ~72% height; the
+    // reed tops stay below ~85%). ----
+    const mkFgReeds = (seed: number) => {
+      const g = new THREE.Group();
+      const fr = rng(seed);
+      for (let i = 0; i < 9; i++) {
+        const h = 1.6 + fr() * 0.8;
+        const blade = new THREE.Mesh(BLADE_GEO, this.reedMat);
+        blade.position.set((fr() - 0.5) * 1.1, 0, (fr() - 0.5) * 0.5);
+        blade.scale.set(1.4 + fr() * 0.8, h, 1.4 + fr() * 0.8);
+        blade.rotation.set((fr() - 0.5) * 0.2, fr() * 6.28, (fr() - 0.5) * 0.2);
+        blade.castShadow = true;
+        g.add(blade);
+      }
+      g.visible = false;
+      g.layers.set(NOINK);
+      R.add(g);
+      return g;
+    };
+    this.fgL = mkFgReeds(SEED + 400);
+    this.fgR = mkFgReeds(SEED + 401);
+  }
+
+  /** camera-relative sun, frozen per shot: the shot's mean view direction turned by az toward screen right, lifted by el */
+  private shotSun(id: number, s: { a: number; b: number }, L: LightPreset) {
+    let v = this.sunCache.get(id);
+    if (v) return v;
+    let fx = 0, fz = 0;
+    for (let f = s.a; f < s.b; f += 3) {
+      const c = camAt(id, f), x = c.look[0] - c.pos[0], z = c.look[2] - c.pos[2], n = Math.hypot(x, z) || 1;
+      fx += x / n; fz += z / n;
+    }
+    const n = Math.hypot(fx, fz) || 1; fx /= n; fz /= n;
+    const az = THREE.MathUtils.degToRad(L.az), el = THREE.MathUtils.degToRad(L.el);
+    const hx = fx * Math.cos(az) - fz * Math.sin(az), hz = fz * Math.cos(az) + fx * Math.sin(az);
+    v = new THREE.Vector3(hx * Math.cos(el), Math.sin(el), hz * Math.cos(el)).normalize();
+    this.sunCache.set(id, v);
+    return v;
+  }
+
+  private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
+  private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
+
+  update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+    const t = f / FPS, s = SHOTS[id - 1], phase = s.light, L = LIGHTS[phase];
+    // ---- camera ----
+    const c = camAt(id, f);
+    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
+    cam.fov = c.fov; cam.near = 0.2; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const focus = V(...c.look), dist = cam.position.distanceTo(focus);
+    cam.layers.enable(NOINK);
+    // ---- light rig: camera-relative sun frozen per shot, two-tone uniforms, shadow fit ----
+    const K = LOOK[phase], sunDir = this.shotSun(id, s, L);
+    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
+    this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
+    const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 12, 95);
+    this.sun.position.copy(focus).addScaledVector(sunDir, 220); this.sun.target.position.copy(focus);
+    const sc = this.sun.shadow.camera;
+    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 480; sc.updateProjectionMatrix();
+    this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
+    this.fill.intensity = 0;
+    TONE.uLitCol.value.set(...L.lit);
+    TONE.uShadeCol.value.set(...L.shade);
+    TONE.uShadeLift.value.set(...L.lift);
+    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...LOOK[phase].bounce); TONE.uSat.value = LOOK[phase].sat;
+    CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
+    CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
+    // ---- sky, fog, sun disc / halo, clouds, treeline ----
+    const su = this.skyMat.uniforms;
+    K.sky.c.forEach((h, i) => untone(h, su["c" + i].value));
+    const e = K.sky.e.map((deg) => THREE.MathUtils.degToRad(deg));
+    su.e.value.set(e[1], e[2], e[3], e[4]);
+    this.sky.position.copy(cam.position);
+    untone(L.fog, this.fog.color); this.fog.near = L.fogNear; this.fog.far = L.fogFar;
+    scene.fog = this.fog; scene.background = null;
+    this.sunDisc.visible = this.sunHalo.visible = true;
+    const discCol: Record<Phase, [number, number, number]> = {
+      dawn: [6.0, 4.8, 3.0], day: [6.5, 6.2, 5.0], dusk: [7.0, 4.2, 1.8], grey: [1.2, 1.25, 1.35],
+    };
+    (this.sunDisc.material as THREE.SpriteMaterial).color.setRGB(...discCol[phase]);
+    this.sunDisc.position.copy(cam.position).addScaledVector(sunDir, 900);
+    const discDeg = phase === "dusk" ? 2.2 : phase === "grey" ? 1.2 : phase === "day" ? 1.5 : 1.7;
+    this.sunDisc.scale.setScalar(2 * 900 * Math.tan(THREE.MathUtils.degToRad(discDeg)));
+    this.sunHalo.position.copy(this.sunDisc.position);
+    const haloDeg = phase === "dusk" ? 30 : phase === "grey" ? 8 : phase === "day" ? 18 : 24;
+    this.sunHalo.scale.setScalar(2 * 900 * Math.tan(THREE.MathUtils.degToRad(haloDeg)));
+    const haloK = phase === "dusk" ? 1.5 : phase === "grey" ? 0.5 : phase === "day" ? 1.0 : 1.3;
+    (this.sunHalo.material as THREE.SpriteMaterial).color.set(L.sunDisc).multiplyScalar(haloK);
+    const cloudScalar: Record<Phase, number> = { dawn: 0.95, day: 1.0, dusk: 0.9, grey: 0.7 };
+    for (let i = 0; i < this.clouds.length; i++) {
+      const m = this.clouds[i], mat = m.material as THREE.MeshBasicMaterial;
+      const base = this.cloudBase[i];
+      m.position.set(base.x + t * 1.5, base.y, base.z);
+      if (m.position.x > 750) m.position.x -= 1500;
+      m.lookAt(cam.position.x, m.position.y, cam.position.z);
+      mat.map = this.cloudMaps[phase][i % 4];
+      mat.color.setScalar(cloudScalar[phase]);
+      mat.opacity = base.op;
+    }
+    // Painted treeline swaps palette per phase (same geometry).
+    const tm = this.treelineMaps[phase];
+    (this.treelineNear.material as THREE.MeshBasicMaterial).map = tm.near;
+    (this.treelineFar.material as THREE.MeshBasicMaterial).map = tm.far;
+    // ---- water: colour per phase, ripple offset drifts, glints move ----
+    untone(K.water.mid, this.waterMat.color);
+    untone(K.water.far, this.pondMat.color);
+    untone(K.water.near, this.channelMat.color);
+    this.waterTex.offset.set(t * 0.003, t * 0.002);
+    for (const gl of this.waterGlints) {
+      const base = (gl.userData.base as number) ?? 0.15;
+      const ph = (gl.userData.ph as number) ?? 0;
+      const bx = (gl.userData.bx as number) ?? gl.position.x;
+      const bz = (gl.userData.bz as number) ?? gl.position.z;
+      gl.position.x = bx + Math.sin(t * 0.10 + ph) * 0.8;
+      gl.position.z = bz + Math.cos(t * 0.08 + ph) * 0.6;
+      (gl.material as THREE.MeshBasicMaterial).opacity = base * (0.75 + 0.25 * Math.sin(t * 0.6 + ph));
+      (gl.material as THREE.MeshBasicMaterial).color.set(K.water.glint);
+    }
+    // ripple ring follows the bird's wade (story.ts birdZ) and throbs on
+    // the beat; the boat ring breathes slowly under the hull.
+    const beat = beatPulse(t) * ijenTune.beatPulseK;
+    const bz = birdZ(f);
+    this.rippleRing.position.set(0, 0.055, bz);
+    const ringS = 1 + 0.15 * Math.sin(t * 1.8) + 0.2 * beat;
+    this.rippleRing.scale.setScalar(ringS);
+    (this.rippleRing.material as THREE.MeshBasicMaterial).opacity = 0.16 + 0.08 * beat;
+    this.boatRing.scale.setScalar(1 + 0.06 * Math.sin(t * 0.5));
+    // ---- reeds sway gently, never frozen ----
+    for (const rc of this.reedClumps) {
+      rc.g.rotation.z = Math.sin(t * 0.9 + rc.ph) * 0.02;
+      rc.g.rotation.x = Math.cos(t * 0.7 + rc.ph) * 0.015;
+    }
+    // ---- boat bobs on the water ----
+    this.boat.position.y = 0.02 + Math.sin(t * 0.5) * 0.02;
+    this.boat.rotation.z = Math.sin(t * 0.4) * 0.01;
+    this.boat.rotation.x = Math.sin(t * 0.33 + 1) * 0.008;
+    // ---- distant smoke (S12 only): puffs sway and bob, never drift ----
+    const smokeOn = id === 12;
+    for (let i = 0; i < this.smokePuffs.length; i++) {
+      const sp = this.smokePuffs[i], base = this.smokeBase[i];
+      sp.visible = smokeOn;
+      const x = base.x + Math.sin(t * 0.15 + base.ph) * 2.5;
+      sp.position.set(x, base.y + Math.sin(t * 0.4 + base.ph) * 0.35, base.z);
+      (sp.material as THREE.SpriteMaterial).opacity = base.op + 0.03 * Math.sin(t * 0.5 + base.ph);
+    }
+    // ---- dust motes over the drawer (S08 only): slow fall + sway ----
+    const fallH = 1.2;
+    const motesOn = id === 8;
+    for (let i = 0; i < this.motesBase.length; i++) {
+      const sp = this.motes[i], a = this.motesBase[i];
+      sp.visible = motesOn;
+      const y = fallH - ((t * 0.5 + a.ph) % fallH);
+      const x = a.x + Math.sin(t * 0.5 + a.ph) * 0.4;
+      sp.position.set(x, Math.max(0.15, y), a.z);
+      (sp.material as THREE.SpriteMaterial).opacity = 0.18 + 0.07 * Math.sin(t * 1.3 + a.ph * 2.1);
+    }
+    // ---- morning mist on the water (dawn shots only) ----
+    const vapOn = phase === "dawn";
+    for (let i = 0; i < this.vapourDiscs.length; i++) {
+      const mp = this.vapourDiscs[i], base = this.vapourBase[i];
+      mp.visible = vapOn;
+      const x = base.x + Math.sin(t * 0.12 + base.ph) * 3;
+      mp.position.set(x, base.y + Math.sin(t * 0.3 + base.ph) * 0.08, base.z);
+      (mp.material as THREE.MeshBasicMaterial).opacity = 0.09 + 0.03 * Math.sin(t * 0.4 + base.ph);
+    }
+    // ---- atmospheric haze: coloured per phase, opacity x tune.hazeK ----
+    const hazeCol: Record<Phase, [number, number, number]> = {
+      dawn: [0.55, 0.42, 0.48], day: [0.7, 0.75, 0.85], dusk: [0.7, 0.45, 0.3], grey: [0.5, 0.55, 0.62],
+    };
+    for (let i = 0; i < this.hazeSprites.length; i++) {
+      const sp = this.hazeSprites[i], base = this.hazeBase[i];
+      (sp.material as THREE.SpriteMaterial).color.setRGB(...hazeCol[phase]);
+      (sp.material as THREE.SpriteMaterial).opacity = base.op * ijenTune.hazeK * (0.9 + 0.1 * Math.sin(t * 0.2 + base.ph));
+      sp.position.set(base.x + Math.sin(t * 0.05 + base.ph) * 1.5, base.y, base.z);
+    }
+    // ---- foreground reeds: one camera-relative clump per shot, at a
+    // bottom corner, top edge below ~85% frame height. Hidden in the
+    // close-ups (S02 face, S08 drawer, S11 nest, S16 document) and S19.
+    const fgSide: Record<number, "L" | "R"> = { 1: "R", 3: "L", 4: "R", 5: "L", 6: "R", 7: "L", 9: "R", 10: "L", 12: "R", 13: "L", 14: "R", 15: "L", 17: "R", 18: "L" };
+    const fgDist = THREE.MathUtils.clamp(2.2 * cam.position.y, 3.0, 6.0);
+    const fgFwd = V(0, 0, -1).applyQuaternion(cam.quaternion); fgFwd.y = 0; fgFwd.normalize();
+    const fgRgt = V(1, 0, 0).applyQuaternion(cam.quaternion); fgRgt.y = 0; fgRgt.normalize();
+    const fgSideSel = fgSide[id] ?? "R";
+    const fgPos = cam.position.clone().addScaledVector(fgFwd, fgDist).addScaledVector(fgRgt, fgSideSel === "R" ? fgDist * 0.22 : -fgDist * 0.22);
+    fgPos.y = 0;
+    const fgMesh = fgSideSel === "R" ? this.fgR : this.fgL;
+    const fgHide = fgSideSel === "R" ? this.fgL : this.fgR;
+    const fgOff = id === 2 || id === 8 || id === 11 || id === 16 || id === 19;
+    fgMesh.visible = !fgOff; fgHide.visible = false;
+    fgMesh.position.copy(fgPos);
+    fgMesh.rotation.z = Math.sin(t * 0.9 + id) * 0.02;
+    // ---- cast + effects ----
+    const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
+    const st = stage(id, f, { pos: cam.position, right });
+    this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    const tintMap: Record<Phase, string> = { dawn: "#ffcf9e", day: "#fff0d8", dusk: "#ffb070", grey: "#c8d0d8" };
+    const tint = tintMap[phase];
+    let ai = 0;
+    const used: Actor[] = [];
+    for (const p of st.places) {
+      const sc2 = p.scale ?? 1;
+      if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y + 1.1 * sc2, p.z), 3.5))) continue;
+      const a = this.actor(ai++);
+      const [w, h, k] = p.size ?? [300, 500, 0.5];
+      a.r = this.pool.req(p.key, w, h, k, p.draw);
+      a.mesh.visible = true;
+      a.mesh.position.set(p.x, p.y, p.z);
+      a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
+      a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
+      if (a.mat.emissiveMap) a.mat.emissive.set(tint);
+      a.mesh.castShadow = L.actorShadow;
+      used.push(a);
+    }
+    for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
+    let fi = 0;
+    const fused: Fx[] = [];
+    for (const p of st.fx) {
+      if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y, p.z), Math.max(p.w, p.h)))) continue;
+      const e = this.fx(fi++);
+      e.r = this.pool.req(p.key, p.cw, p.ch, 1, p.draw);
+      e.use(!!p.soft);
+      e.mesh.visible = true;
+      e.mesh.position.set(p.x, p.y, p.z);
+      if (p.flat) e.mesh.rotation.set(-Math.PI / 2, 0, p.rot ?? 0);
+      else { e.mesh.quaternion.copy(cam.quaternion); e.mesh.rotateZ(p.rot ?? 0); }
+      e.mesh.scale.set(p.w, p.h, 1);
+      fused.push(e);
+    }
+    for (let i = fi; i < this.fxs.length; i++) this.fxs[i].mesh.visible = false;
+    this.pool.flush();
+    for (const a of used) a.bind();
+    for (const e of fused) e.bind();
+    return focus;
+  }
+}
