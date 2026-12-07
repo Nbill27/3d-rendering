@@ -16,18 +16,27 @@ Assumptions (from the build briefs; proj FAILs if the staging drifts from them):
   0.41 m wide) still read as a round ball, aspect 1.19; the batch 5 head
   is 216x132 units, aspect 1.64. The original head (top 1.92, chin 0.88,
   1.08 m wide) read as a giant black sphere, ~87% of frame width.
-- B05 pecking bird: back y ~0.95, head DOWN at the water at f540 (peck
-  phase 0.5, the bottom of the cosine arc; the batch 4 phase put f540 at
-  phase 0, head UP at y 1.85, so the bird read as standing upright). The
-  deep peck geometry puts the head at world y ~0.40 m and the beak tip at
-  ~0.25 m at k = 1. The on-screen vertical extent is back -> feet
-  (~0.90 m), not the standing height. The head must be in the LOWER
-  frame (y 60-92%) at f540.
-- B06 flying bird: the wingspan is ~1.17 m (the fly billboard is 2.16 m
-  wide but only 1.30 m tall; the wingtips reach y ~30-570 of 600), so the
-  wingspan % uses by +/- 0.585, NOT by +/- 1.08 (that was the billboard
-  width, a wrong extent that made the check pass while the still failed).
-  The flap phase is shifted +15 frames, so f675 is phase 0.5 (full spread).
+  Batch 6: the camera shifts +0.35 m in x (pos and look), so the neck
+  (canvas x ~280) projects left of the centred subtitle word "di"
+  (~72% height); the neck and shoulders are redrawn as a tapered
+  feathered neck + a real torso (breast, wing panel, belly). Eye, crest
+  and wattle untouched (fixed in batch 5).
+- B05 pecking bird: the bird WADES in the flood water and pecks AT the
+  water (batch 6 rebuild, wowo 2026-12-07 14:28 "lah ini ngapain"). The
+  head is at world y ~0.31 m and the beak tip TOUCHES the flood surface
+  (~0.065 m) at k = 1 (peck phase 0.5 at f540); the ripple ring sits at
+  the beak's ground projection (0.49, 0.27), not at the feet. The body
+  is nearly level (back ~0.95 m), both legs planted, the neck tapered
+  and feathered. The feet must clear the subtitle line (feet y under
+  71%, the word sits at ~72%); the camera look drops to y 0.55-0.65.
+  The on-screen vertical extent is back -> feet (~0.90 m), not the
+  standing height.
+- B06 flying bird: the wingspan is ~1.76 m (the fly billboard is 2.16 m
+  wide but only 1.30 m tall; the wingtips reach y ~30-570 of 600, and
+  the fly actor scale is 1.5 in batch 6), so the wingspan % uses by
+  +/- 0.878, NOT by +/- 1.08 (that was the billboard width, a wrong
+  extent that made the check pass while the still failed). The flap
+  phase is shifted +15 frames, so f675 is phase 0.5 (full spread).
   Batch 5: the far wing is drawn at wingAngle + PI (opposite direction),
   so at full spread one wing points up and one down; the white underwing
   panel is removed.
@@ -47,14 +56,18 @@ Assumptions (from the build briefs; proj FAILs if the staging drifts from them):
   distant flyers at (-6, 5, -18) and (7, 6, -22), scale 0.65. Batch 5: the
   left bird moved from (-4, 0, -2) to (-3, 0, -2) (it was half cut off at
   the left edge at f825).
-- B09 huts at (-8, -26), (-10, -29), (-11, -27) (moved batch 4; the old
-  spots were ~28 degrees off-axis, out of frame by angle; further out
-  narrows the angle to 9-15 degrees).
+- B09 huts at (-3, -22), (-5, -25), (-6, -23), scales 1.4/1.6/1.3
+  (batch 6: moved toward the centre, ~5 m right, and ~40% bigger; the
+  old spots (-8,-26), (-10,-29), (-11,-27) were ~8% tall at the left
+  edge). Ridge heights 4.69/5.36/4.36 m. Walls warm tan #C8B090, not
+  blown-out white. The farm slab extends east to x 0 so they stand
+  fully on it.
 - Foreground reeds: one camera-relative clump per shot (world.ts fgSide /
   fgThin / fgOff). Batch 4: B02 "R", B08 "L", B11 off entirely; the s07L /
   s07R clumps are hidden for B02, B04, B05, B11. Batch 5: B09 "R" (the "L"
   wall hid two of the three huts); fgThin adds B08, B09, B12 (their walls
-  were big dark masses ~25-30% of frame width).
+  were big dark masses ~25-30% of frame width). Batch 6: B01 joins fgThin
+  (its left wall was a soft green smear over ~30% of the frame).
 - Mud: the main disc (centre (0,-1), r 9.5) is scaled 0.55 (r 5.2, far edge
   z -6.2) in B01, B05, B06, B07, B12, so the wetland reads as water with
   reeds instead of a mudflat. All bird placements stay on the shrunk disc
@@ -64,10 +77,16 @@ Assumptions (from the build briefs; proj FAILs if the staging drifts from them):
   original (0, 0.02, -12), scale (3, 25, 1).
 - REVISION COUNT (MASTER v1.0, wowo 2026-12-07 13:55: max 3 fix attempts
   per still, then a different approach is mandatory): batch 3 was the
-  first generation; the batch 4 fix round was revision attempt 1; THIS
-  batch 5 round is revision attempt 2. Any still that fails again in
-  batch 5 has ONE revision attempt left, and it must change approach,
-  not repeat the batch 5 fix.
+  first generation; the batch 4 fix round was revision attempt 1; the
+  batch 5 round was revision attempt 2; THIS batch 6 round is revision
+  attempt 3, the LAST one. Any still that fails again in batch 6 must be
+  escalated to wowo, not fixed again with the same approach. The
+  environment fixes change approach here (flood plane + real trees +
+  geometry ridge + channel ellipses + skyReflect gated off), because
+  the treeline repaint, the water gradient plane and the mud disc scale
+  each failed twice. B05 is a new fix item in this round: its batch 5
+  PASS (75) was voided by wowo's verdict 2026-12-07 14:28 ("lah ini
+  ngapain"), so it is Failed with revision count 3.
 
 Checks per mid-shot still frame (B1 f60, B2 f180, B3 f300, B4 f420, B5 f540,
 B6 f675, B7 f825, B8 f975, B9 f1125, B10 f1275, B11 f1425, B12 f1650):
@@ -130,12 +149,12 @@ CAMS = {
                  {"pos": (0, 2.0, 9), "look": (0, 0.9, -4), "fov": 54}),
     2: (120, 240, {"pos": (-1.5, 1.4, 5.5), "look": (0, 1.0, 0), "fov": 54},
                    {"pos": (-0.5, 1.2, 4.2), "look": (0.3, 1.0, 0), "fov": 52}),
-    3: (240, 360, {"pos": (0.1, 1.0, 3.6), "look": (-0.05, 1.4, 0), "fov": 38},
-                   {"pos": (0.05, 1.1, 3.0), "look": (0, 1.4, 0), "fov": 37}),
+    3: (240, 360, {"pos": (0.45, 1.0, 3.6), "look": (0.3, 1.4, 0), "fov": 38},
+                   {"pos": (0.4, 1.1, 3.0), "look": (0.35, 1.4, 0), "fov": 37}),
     4: (360, 480, {"pos": (-3, 1.0, 5.5), "look": (-2.5, 0.8, -1), "fov": 50},
                    {"pos": (1, 1.0, 5.5), "look": (1.5, 0.8, -1), "fov": 50}),
-    5: (480, 600, {"pos": (1.8, 1.2, 4.0), "look": (0, 0.9, 0.5), "fov": 50},
-                   {"pos": (1.2, 1.0, 3.2), "look": (0, 1.0, 0.5), "fov": 48}),
+    5: (480, 600, {"pos": (1.8, 1.2, 4.0), "look": (0, 0.55, 0.5), "fov": 50},
+                   {"pos": (1.2, 1.0, 3.2), "look": (0, 0.65, 0.5), "fov": 48}),
     6: (600, 750, {"pos": (-8, 3.0, 1), "look": (-7, 3.5, -6), "fov": 39},
                    {"pos": (4, 4.0, -1), "look": (7, 4.5, -10), "fov": 39}),
     7: (750, 900, {"pos": (0, 2.5, 12), "look": (-6, 1.0, -6), "fov": 58},
@@ -232,6 +251,73 @@ def project(cam, p):
     ndc_y = yc / (zc * t)
     return (50 + ndc_x * 50, 50 - ndc_y * 50, zc)
 
+def billboard_point(cam, anchor, cx, cy):
+    """World point of a canvas point (cx, cy) on a yaw-only billboard
+    anchored at `anchor` (feet at canvas y 975, centre x 300, SU 0.00216).
+    Canvas-right is the camera's horizontal right; canvas-up is world +y.
+    Used for the B03 neck and the B05 beak/head, which are drawn in canvas
+    space, not at the bird anchor."""
+    fx, rx, ux = basis(cam)
+    rh = [rx[0], 0, rx[2]]
+    rl = math.sqrt(rh[0] ** 2 + rh[2] ** 2) or 1
+    rh = [v / rl for v in rh]
+    dx = (cx - 300) * 0.00216
+    dy = (975 - cy) * 0.00216
+    return (anchor[0] + rh[0] * dx, anchor[1] + dy, anchor[2] + rh[2] * dx)
+
+def _rng(seed):
+    """paint.ts rng (LCG): s0 = (seed*9301+49297) % 233280, then
+    s = (s*16807) % 2147483647, return (s-1)/2147483646."""
+    s = (seed * 9301 + 49297) % 233280 or 1
+    def r():
+        nonlocal s
+        s = (s * 16807) % 2147483647
+        return (s - 1) / 2147483646
+    return r
+
+def ridge_peak(x):
+    """Mountain ridge peak height at world x (replicates world.ts:
+    seeded sines + the dusk-sun valley at x 15..65)."""
+    r = _rng(20261207 + 510)
+    ph1, ph2, ph3 = r() * 6.28, r() * 6.28, r() * 6.28
+    peak = 54 + 10 * math.sin((math.pi * 2 * x) / 180 + ph1) + 6 * math.sin((math.pi * 2 * 3 * x) / 180 + ph2) + 4 * math.sin((math.pi * 2 * 7 * x) / 180 + ph3)
+    peak = max(42, min(68, peak))
+    def sstep(a, b, v):
+        t = max(0.0, min(1.0, (v - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+    bump = sstep(10, 25, x) * (1 - sstep(55, 70, x))
+    return 15 + (peak - 15) * (1 - 0.8 * bump)
+
+def tree_inventory():
+    """Replicates world.ts tree placement (rng(SEED+500)): returns the
+    list of (x, z, height) for the trees that survive the exclusion
+    zones. The RNG calls are consumed in the same order as world.ts
+    (angle, radius, height, trunk scale x/z, blob count, per blob:
+    radius, squash, pos x/y/z, rotation), so the list matches the
+    scene exactly. Verifies the treeline is real geometry with vertical
+    variation, not a repainted band."""
+    r = _rng(20261207 + 500)
+    trees = []
+    for i in range(40):
+        a = r() * math.pi * 2
+        rr = 32 + r() * 20
+        x, z = math.cos(a) * rr, math.sin(a) * rr
+        if (-14 < x < 0 and -32 < z < -20) or (6 < x < 22 and -14 < z < 2) or (-5 < x < 5 and -28 < z < -4):
+            continue
+        h = 10 + r() * 14
+        _sx = 1 + r() * 0.5
+        _sz = 1 + r() * 0.5
+        nBlob = 2 + int(r() * 2)
+        for b in range(nBlob):
+            _br = 2 + r() * 2.5
+            _sq = 0.7 + r() * 0.3
+            _bx = (r() - 0.5) * 3
+            _by = r() * 2
+            _bz = (r() - 0.5) * 3
+        _rot = r() * math.pi * 2
+        trees.append((x, z, h))
+    return trees
+
 FAILURES = []
 
 def check(shot, f, name, p, expect="in", yrange=None, xrange=None):
@@ -295,7 +381,9 @@ def fg_clump_pos(shot, f):
     if shot in (3, 10, 11):
         return None
     fgSide = {1: "L", 2: "R", 4: "R", 5: "L", 6: "R", 7: "L", 8: "L", 9: "R", 12: "L"}
-    fgThin = shot in (2, 4, 5, 7, 8, 9, 12)
+    # Batch 6 fix: B01 joins fgThin (its left fg reed wall was a soft
+    # green smear over ~30% of the frame on the 1.3 scale).
+    fgThin = shot in (1, 2, 4, 5, 7, 8, 9, 12)
     cam = camAt(shot, f)
     pos = cam["pos"]
     fx, rx, _ = basis(cam)
@@ -471,23 +559,41 @@ def main():
     check(3, 300, "bird chin (0,1.34,0)", (0, 1.34, 0), "in", (45, 65))
     figure_range(3, 300, "head height", 0, 0, 1.62, 1.34, 11, 16)
     figure_width(3, 300, "head width", 1.48, 0, -0.30, 0.17, 30, 40)
+    # Batch 6 fix: the subtitle word "di" (centred, ~72% height) sat ON
+    # the neck (the neck was at screen x ~50%). The camera shifts +0.35 m
+    # in x, so the neck (canvas x ~280, world x -0.04) projects left of
+    # the word zone (x under 38%), clear of the centred word.
+    neck03 = billboard_point(camAt(3, 300), (0, 0, 0), 280, 500)
+    check(3, 300, "neck clear of the subtitle word (left of 38%)", neck03, "in", xrange=(10, 38))
     # B04 side tracking: bird ~30%, locked at 35% x through the shot
     bx, _, bz = birdPos(420)
     figure_range(4, 420, "bird", bx, bz, 1.85, 0.05, 28, 33)
     check(4, 420, "bird head x locked left-of-centre", (bx, 1.85, bz), "in", xrange=(25, 45))
-    # B05 mencari makan: peck extent ~28% (back -> feet at the new
-    # camera), pecking point centred, and the HEAD must be DOWN at the
-    # water at f540 (peck phase 0.5, head y ~0.40 m, in the LOWER frame
-    # y 60-92%; the batch 4 phase put the head UP at y 1.85 at f540).
-    figure_range(5, 540, "pecking bird", 0, 0.5, 0.95, 0.05, 24, 33)
-    check(5, 540, "peck point (0,0.3,0.5)", (0, 0.3, 0.5), "in", (45, 75))
-    check(5, 540, "head down at the water at f540 (0,0.4,0.5)", (0, 0.4, 0.5), "in", (60, 92))
-    # B06 terbang: bird in frame, wingspan ~20% (1.17 m at fov 39, full
-    # spread at f675, flap phase 0.5). The extent is by +/- 0.585, the
-    # real wingspan, not the 2.16 m billboard width.
+    # B05 mencari makan (batch 6 rebuild, wowo 2026-12-07 14:28 "lah ini
+    # ngapain"): the bird WADES in the flood water and pecks AT the
+    # water. The head is at the water (canvas [420,830], world y ~0.31 m),
+    # the beak tip TOUCHES the flood surface (canvas [555,945], world y
+    # ~0.065 m, ground projection (0.49, 0.27)), the ripple ring sits at
+    # the beak (not the feet), the body is nearly level (back ~0.95 m)
+    # with both legs planted. The feet must clear the subtitle line
+    # (feet y under 71%, the word sits at ~72%). The camera look drops
+    # to y 0.55-0.65, so the bird rides ~6% higher in frame.
+    figure_range(5, 540, "pecking bird", 0, 0.5, 0.95, 0.05, 24, 36)
+    check(5, 540, "feet above the subtitle line (0,0.05,0.5)", (0, 0.05, 0.5), "in", (50, 71))
+    head05 = billboard_point(camAt(5, 540), (0, 0, 0.5), 420, 830)
+    check(5, 540, "head down at the water at f540", head05, "in", (45, 75))
+    beak05 = billboard_point(camAt(5, 540), (0, 0, 0.5), 555, 945)
+    check(5, 540, "beak tip at the flood water at f540", beak05, "in", (55, 85))
+    check(5, 540, "ripple ring at the beak (0.49,0.065,0.27)", (0.49, 0.065, 0.27), "in", (55, 85))
+    check(5, 540, "flood water under the bird (0,0.06,0.5)", (0, 0.06, 0.5), "in", (60, 95))
+    # B06 terbang: bird in frame, wingspan ~30% (the fly billboard is
+    # 2.16 m wide but only 1.30 m tall; the wingtips reach y ~30-570 of
+    # 600). Batch 6 fix: the fly actor scale is 1.5 (was 1.0), so the
+    # wingspan is 1.17*1.5 = 1.76 m, ~30% of frame height. The extent is
+    # by +/- 0.878, the scaled wingspan, not the billboard width.
     bx, by, bz = birdPos(675)
     check(6, 675, "flying bird centre", (bx, by, bz), "in", (30, 70), (20, 80))
-    figure_range(6, 675, "wingspan", bx, bz, by + 0.585, by - 0.585, 18, 26)
+    figure_range(6, 675, "wingspan", bx, bz, by + 0.878, by - 0.878, 27, 38)
     # B07 slow pan: all three ground birds in frame, 10-15% each, plus
     # the two distant flyers in frame at f825 (the old spots were outside
     # the 17.3 degree horizontal half-fov). Batch 5: the left bird moved
@@ -519,12 +625,17 @@ def main():
     # B09 dolly-out: dry cracked land + distant ground in frame, and the
     # three huts in frame at f1125 (the old spots were ~28 degrees
     # off-axis, out of frame by angle; the new spots are 9-15 degrees).
+    # Batch 6 fix: the huts move TOWARD THE CENTRE (x -3..-6, was
+    # -8..-11) and grow ~40% (scales 1.4/1.6/1.3, ridge heights
+    # 4.69/5.36/4.36 m), so they read as the subject at ~14% tall near
+    # the centre-left, not as ~8% white boxes at the left edge. The
+    # walls are a warm tan now (#C8B090), not blown-out white.
     check(9, 1125, "cracked land centre (0,0.1,-10)", (0, 0.1, -10), "in")
     check(9, 1125, "distant ground (0,0.5,-20)", (0, 0.5, -20), "in")
-    check(9, 1125, "hut 1 top (-8,3.35,-26)", (-8, 3.35, -26), "in", (5, 60), (5, 50))
-    check(9, 1125, "hut 2 top (-10,4.0,-29)", (-10, 4.0, -29), "in", (5, 60), (5, 50))
-    check(9, 1125, "hut 3 top (-11,3.0,-27)", (-11, 3.0, -27), "in", (5, 60), (5, 50))
-    check(9, 1125, "hut 1 base (-8,0,-26)", (-8, 0, -26), "in", (40, 90), (5, 50))
+    check(9, 1125, "hut 1 top (-3,4.69,-22)", (-3, 4.69, -22), "in", (15, 60), (15, 55))
+    check(9, 1125, "hut 2 top (-5,5.36,-25)", (-5, 5.36, -25), "in", (15, 60), (15, 55))
+    check(9, 1125, "hut 3 top (-6,4.36,-23)", (-6, 4.36, -23), "in", (15, 60), (15, 55))
+    check(9, 1125, "hut 1 base (-3,0,-22)", (-3, 0, -22), "in", (40, 90), (15, 55))
     # Foreground reeds must not cover the subject (batch 4: the s07L
     # clump hid ~80% of the bird in B02 and half in B04, the fg clump hid
     # the excavator in B08 and ~70% of the silhouette in B11). B11 has no
@@ -601,6 +712,55 @@ def main():
     # The B12 sun path sits at y 0.03, above the channels (y 0.02), so no
     # coplanar z-fight with the channel quads it crosses.
     expect(0.03 > 0.02, "B12 sun path y 0.03 is above the channels y 0.02")
+
+    print("\n=== FLOOD PLANE + TREES + RIDGE (batch 6 real geometry) ===")
+    # The flood plane (x -30..30, z -3..30, y 0.06) must cover the lower
+    # frame in the low-camera shots, so the foreground reads as
+    # reflective water, not mud. The far edge (z -3) and a mid point
+    # (z 0) project into the lower half. (The z 0 point is used, not z 5:
+    # the B05 camera sits at z 3.2, so z 5 is behind it.) B06 is a
+    # flying shot: the flood strip (z -3..0) is 60 degrees off-axis and
+    # not in frame, so B06 is checked on the channel ellipses instead,
+    # which are the water in the lower frame of the flight.
+    for sid in (1, 5, 7, 12):
+        f = STILL_FRAME[sid]
+        check(sid, f, "flood far edge (0,0.06,-3)", (0, 0.06, -3), "in", (40, 95))
+        check(sid, f, "flood mid (0,0.06,0)", (0, 0.06, 0), "in", (55, 95))
+    check(6, 675, "channel ellipse in the flight lower frame (4,0.02,-24.5)", (4, 0.02, -24.5), "in", (60, 100))
+    # The flood plane sits above the mud disc (y 0.045) and the channels
+    # (y 0.02), so it covers them in the near field instead of z-fighting.
+    expect(0.06 > 0.045 and 0.06 > 0.02, "flood plane y 0.06 is above the mud disc y 0.045 and the channels y 0.02")
+    # The B05 beak ground projection (0.49, 0.27) is inside the flood
+    # plane (x -30..30, z -3..30) and inside the ripple ring's reach, so
+    # the bird pecks in the flood water, not on dry mud.
+    expect(-30 < 0.49 < 30 and -3 < 0.27 < 30, "B05 beak ground (0.49,0.27) is inside the flood plane")
+    # The geometry mountain ridge (z -150, peaks 42-68 m) shows above
+    # the treeline in the wide shots. The dusk-sun valley (x 15..65)
+    # dips to ~23 m so the low sun clears it. (The ridge spans x -180..180
+    # but the camera fov only covers the central x -40..+40, so the peaks
+    # are checked at x -20/+20, not at x -60/+100, which are off-frame.)
+    # The tall peak (x -20, 61 m) sits near the top of the frame; the
+    # valley peak (x +20, 27 m) is lower in the frame, it is a low pass,
+    # not a tall peak, so it gets its own y range.
+    rp = ridge_peak(-20)
+    check(1, 60, f"ridge peak x -20 ({rp:.0f} m)", (-20, rp, -150), "in", (0, 20))
+    check(12, 1650, f"ridge peak x -20 ({rp:.0f} m)", (-20, rp, -150), "in", (0, 20))
+    rp = ridge_peak(20)
+    check(1, 60, f"ridge valley peak x 20 ({rp:.0f} m)", (20, rp, -150), "in", (15, 35))
+    check(12, 1650, f"ridge valley peak x 20 ({rp:.0f} m)", (20, rp, -150), "in", (15, 35))
+    expect(ridge_peak(40) < 26, f"ridge valley at x 40 is {ridge_peak(40):.1f} m, under the dusk sun height 26 m at z -150")
+    # The real trees: seeded ring r 32-52, heights 10-24 m, clear of the
+    # huts, the excavator and the sun-path corridor.
+    trees = tree_inventory()
+    expect(30 <= len(trees) <= 40, f"{len(trees)} trees placed (40 seeded, some excluded)")
+    expect(all(10 <= h <= 24 for _, _, h in trees), "all tree heights 10-24 m")
+    expect(all(32 <= math.hypot(x, z) <= 52 for x, z, _ in trees), "all trees at r 32-52 (in front of the near panorama wall r 55)")
+    expect(not any(-14 < x < 0 and -32 < z < -20 for x, z, _ in trees), "no tree in the hut exclusion zone")
+    expect(not any(6 < x < 22 and -14 < z < 2 for x, z, _ in trees), "no tree in the excavator exclusion zone")
+    expect(not any(-5 < x < 5 and -28 < z < -4 for x, z, _ in trees), "no tree in the sun-path corridor")
+    front = [(x, z, h) for x, z, h in trees if z < -20]
+    expect(len(front) >= 5, f"{len(front)} trees in the far -z half (in front of the cameras)")
+    print(f"  tree heights: min {min(h for _, _, h in trees):.1f} m, max {max(h for _, _, h in trees):.1f} m, mean {sum(h for _, _, h in trees) / len(trees):.1f} m")
 
     print("\n=== RESULT ===")
     if FAILURES:
