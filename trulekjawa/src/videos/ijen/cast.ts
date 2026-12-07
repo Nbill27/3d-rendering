@@ -14,7 +14,7 @@
 // per shot: walk, face, peck, fly, flock idle, silhouette.
 import * as THREE from "three";
 import { Pen, fxContact, fxShadow } from "./toon";
-import { FPS, SHOTS, clamp01, birdPos, walkPhase, peckPhase, flapPhase } from "./story";
+import { FPS, SHOTS, clamp01, birdPos, shotAt, walkPhase, peckPhase, flapPhase } from "./story";
 import { drawBirdSide, drawBirdFront, drawBirdFace, drawBirdWalk, drawBirdPeck, drawBirdFly, drawBirdSilhouette, BirdPose, BirdExpr } from "./bird";
 import { Phase } from "./lights";
 import { NOINK } from "./ink";
@@ -208,24 +208,56 @@ const idlePose = (f: number, seed: number): BirdPose => (((f + seed * 37) % 150)
 // B02 (f120-239) and B04 (f360-479): the bird walks along birdPos(f), a
 // real walk cycle driven by walkPhase(f) (one full cycle per 30 frames).
 // The phase is quantized to 8 steps, so the pool caches 8 drawings per
-// cycle and the walk reads as smooth motion, not a snap.
+// cycle and the walk reads as smooth motion, not a snap. Retention
+// micro-loop (2026-12-07 14:00): at second 15 (f450, inside B04) the
+// bird does ONE quick head-turn snap (look back over the shoulder and
+// return), so the 15 s mark has a visible beat. lookT is a cosine bump
+// over f440-460 (0 at f440, 1 at f450, 0 at f460), quantized to 8 steps
+// and carried in the pool key, so the turn is cached like the walk
+// steps. B02 has no beat (lookT 0).
 const birdWalk = (f: number, out: Stage) => {
   const [x, , z] = birdPos(f);
   const step = Math.round(walkPhase(f) * 8) % 8;
-  out.places.push(birdPlace(x, 0, z, `BIRD|walk|${step}`, (p) => drawBirdWalk(p, step / 8)));
+  let lookT = 0;
+  if (shotAt(f).id === 4 && f >= 440 && f <= 460) lookT = (1 - Math.cos(((f - 440) / 20) * Math.PI * 2)) / 2;
+  const lookStep = Math.round(lookT * 8);
+  out.places.push(birdPlace(x, 0, z, `BIRD|walk|${step}|${lookStep}`, (p) => drawBirdWalk(p, step / 8, lookStep / 8)));
   blob(out, x, 0, z);
+};
+
+// B01 (f0-119): establishing habitat WITH the bird in the foreground
+// (retention fix 2026-12-07 14:00, Studio data 7 Des 2026: frame 0 needs
+// a face, or viewers do not stay). A single lapwing stands idle at
+// (0.8, 0, 4) in the foreground, breathing and turning its head on the
+// idle timer, ~20% of frame height at f0 growing to ~31% as the camera
+// pushes in toward it. The bird stands on the shrunk mud disc (5.06 m
+// from (0,-1), under the 5.2 m radius). This is a deliberate deviation
+// from the board panel (which shows a pure landscape); the retention
+// rule takes precedence for frame 0.
+const birdB01 = (f: number, out: Stage) => {
+  const sc = breathe(f, 0);
+  const pose = idlePose(f, 1);
+  out.places.push(birdPlace(0.8, 0, 4, `BIRD|b01|${pose}`, (p) => drawBirdSide(p, pose, "alert"), sc));
+  blob(out, 0.8, 0, 4);
 };
 
 // B03 (f240-359): face close-up at the anchor, head ~48 percent of canvas
 // height. Blinks via lidAt. The head lowers mid-shot (f330) from "alert"
 // to "down", the expression snap, so the start-vs-mid pair shows a visible
-// change instead of one frozen drawing. Batch 4 fix: the snap was at
-// f300, exactly the mid-shot frame, so the B03 still caught the eye
-// CLOSED; it is now at f330, OFF the mid-shot frame, so the still shows
-// the eye OPEN.
+// change instead of one frozen drawing. Batch 5 fix 2026-12-07: the eye
+// was STILL closed at f300 in the batch 4 still, even though the snap had
+// been moved to f330. The snap was never the cause: the eye was closed by
+// the RANDOM BLINK SCHEDULE. lidAt(t, 1) gives blink = 1 at f300 (a blink
+// lands on frames 298-301 for seed 1), so drawBirdFace drew the eye as a
+// horizontal stroke at exactly the mid-shot frame. The blink seed is now
+// 2, verified numerically with the exact lidAt/hh code: blink = 0 at
+// f300, with blinks still landing at f249-252, 315-318, 351-354 inside
+// B03, so the blink motion is kept and the still frame shows an open eye.
+// (INK = #241726, dark plum/maroon, is why the closed-eye stroke read as
+// a "dark-red dash" in the still.)
 const birdFace = (f: number, out: Stage) => {
   const t = f / FPS;
-  const blink = lidAt(t, 1);
+  const blink = lidAt(t, 2);
   const expr: BirdExpr = f < 330 ? "alert" : "down";
   const [x, , z] = birdPos(f);
   out.places.push(birdPlace(x, 0, z, `BIRD|face|${blink}|${expr}`, (p) => drawBirdFace(p, blink, expr)));
@@ -264,7 +296,11 @@ const birdFly = (f: number, out: Stage, scale = 1, slow = false) => {
 // they never move in sync), plus two small birds flying in the distance
 // (scale 0.5, slow flap). The hero bird is at birdPos(f) = (0, 0, -4).
 const birdFlock = (f: number, out: Stage) => {
-  const spots: [number, number, number][] = [[-4, 0, -2], [0, 0, -4], [3, 0, -1]];
+  // Batch 5 fix 2026-12-07: the left ground bird was at (-4, 0, -2) and
+  // its 1.296 m billboard extended off the left edge at f825 (half cut
+  // off in the batch 4 still). It is now at (-3, 0, -2), about 11 percent
+  // of frame width further right, fully in frame.
+  const spots: [number, number, number][] = [[-3, 0, -2], [0, 0, -4], [3, 0, -1]];
   spots.forEach(([x, , z], i) => {
     const sc = breathe(f, i * 2.1);
     // The third bird faces the camera (redrawn front view: one wattle
@@ -300,15 +336,18 @@ const birdSilhouette = (f: number, out: Stage) => {
 };
 
 /** everything with a face in shot `id` at frame f (12 shots; the shots
- *  without the bird have none: B01 establishing, B08 excavator, B09 dry
- *  land, B10 photo card, B12 sunset pull-out). The bird's ground/air
- *  position is story.ts birdPos(f); B07 places two extra ground birds and
- *  two distant flyers itself. */
+ *  without the bird have none: B08 excavator, B09 dry land, B10 photo
+ *  card, B12 sunset pull-out). B01 has the foreground bird (retention
+ *  fix 2026-12-07: frame 0 needs a face). The bird's ground/air
+ *  position is story.ts birdPos(f); B01 places its bird itself at
+ *  (0.8, 0, 4); B07 places two extra ground birds and two distant
+ *  flyers itself. */
 export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1];
   LNAME = s.light;
   findSun(cam, SUN);
+  if (id === 1) birdB01(f, out);
   if (id === 2 || id === 4) birdWalk(f, out);
   if (id === 3) birdFace(f, out);
   if (id === 5) birdPeck(f, out);

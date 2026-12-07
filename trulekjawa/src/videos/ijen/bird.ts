@@ -83,21 +83,29 @@ const birdEye = (p: Pen, e: P2, r = 15) => {
 
 /** close-up eye per the plate and specimen: a thin amber iris ring around
  *  a large dark pupil, with a white glint. The dark pupil is clearly
- *  bigger than the glint, so the eye reads as dark at distance. */
+ *  bigger than the glint, so the eye reads as dark at distance. Batch 5
+ *  fix 2026-12-07: pupil ratio 0.68 -> 0.8, so the face-view eye reads as
+ *  a dark pupil disc with a white glint dot, not a thin amber ring. */
 const birdEyeAmber = (p: Pen, e: P2, r = 36) => {
   p.dot(e[0], e[1], r, BIRD_IRIS);
-  p.dot(e[0], e[1], Math.round(r * 0.68), BIRD_EYE);
+  p.dot(e[0], e[1], Math.round(r * 0.8), BIRD_EYE);
   p.dot(e[0] - r * 0.3, e[1] - r * 0.3, Math.round(r * 0.24), "#FFFFFF");
 };
 
 /** crest tuft: 3 small spiky triangles at the back-top of the crown
  *  (back = up-left when the bird faces right), like the reference tuft.
- *  Offsets are relative to the head centre, so every pose gets its tuft. */
+ *  Offsets are relative to the head centre, so every pose gets its tuft.
+ *  Batch 5 fix 2026-12-07: the spikes are drawn with NO outline (ol 0)
+ *  and LONGER (tips to hy-95..-114, clearly above the crown). The batch 4
+ *  code claimed pale tan spikes but used ol 6 in INK (#241726), and the
+ *  thick dark-plum outline swallowed the pale fill on the small
+ *  (18-28 unit) triangles, so the render showed dark-red spikes. With
+ *  ol 0 the pale #C8B898 fill is what renders. */
 const crest = (p: Pen, head: P2, col: string = BIRD_CREST) => {
   const [hx, hy] = head;
-  p.poly([[hx - 67, hy - 50], [hx - 85, hy - 78], [hx - 57, hy - 56]], col, 6);
-  p.poly([[hx - 51, hy - 58], [hx - 63, hy - 88], [hx - 43, hy - 62]], col, 6);
-  p.poly([[hx - 35, hy - 62], [hx - 41, hy - 90], [hx - 27, hy - 66]], col, 6);
+  p.poly([[hx - 67, hy - 50], [hx - 88, hy - 95], [hx - 57, hy - 56]], col, 0);
+  p.poly([[hx - 51, hy - 58], [hx - 66, hy - 108], [hx - 43, hy - 62]], col, 0);
+  p.poly([[hx - 35, hy - 62], [hx - 44, hy - 114], [hx - 27, hy - 66]], col, 0);
 };
 
 // ---------------- side view ----------------
@@ -237,10 +245,17 @@ const SIDE_GEOM: Record<BirdPose, SideGeom> = {
     neck: [[348, 408], [372, 320], [386, 248]], bodyDy: 0, legs: "wade",
   },
   // head down to the water, feeding (kept for the wade beat if a still needs it)
+  // Batch 5 fix 2026-12-07: the old peck was too shallow (head world y
+  // 1.39 m, beak tip 1.25 m at k = 1) and read as a standing bird. The new
+  // peck is DEEP: the head arcs down to canvas y 760 (world y ~0.46 m
+  // before the body tilt, ~0.40 m after it), the beak tip reaches canvas
+  // y 860 (world y ~0.25 m, near the water), and the neck arcs down
+  // [[348,408],[405,580],[415,700]] so the head is at the water, not
+  // floating above the body. Per the feeding reference (feed-pro-riet.jpg).
   peck: {
-    head: [358, 332], beakTip: [475, 397], eye: [384, 314],
-    wattle: [[408, 344], [432, 358], [416, 380], [398, 364]],
-    neck: [[348, 408], [332, 392], [356, 388]], bodyDy: 0, legs: "stand",
+    head: [415, 760], beakTip: [550, 860], eye: [430, 740],
+    wattle: [[475, 765], [500, 780], [485, 802], [465, 790]],
+    neck: [[348, 408], [405, 580], [415, 700]], bodyDy: 0, legs: "stand",
   },
   // body lowered, head tucked, half hidden by the reeds (S07)
   crouch: {
@@ -349,19 +364,25 @@ export const drawBirdSide = (p: Pen, pose: BirdPose, expr: BirdExpr = "alert") =
  *  point by point, so the stride is a smooth arc, not a snap. Body bob is
  *  sin(phase * 2PI) * 6 units vertical; the head bobs forward with the
  *  stride and the tail tip follows the bob. cast.ts drives phase from
- *  walkPhase(f). */
-export const drawBirdWalk = (p: Pen, phase: number) => {
+ *  walkPhase(f). lookT 0..1 (retention micro-loop, 2026-12-07 14:00)
+ *  blends ONLY the head, beak, eye, wattle and neck toward the "look"
+ *  pose (head turned back over the shoulder), so the bird does a quick
+ *  head-turn snap while the body and legs keep walking. The body and
+ *  legs are never touched by lookT, so the stride never pops. */
+export const drawBirdWalk = (p: Pen, phase: number, lookT = 0) => {
   const t = clamp01(phase);
   const bob = Math.sin(phase * Math.PI * 2) * 6;
   const headBob = Math.sin(phase * Math.PI * 2) * 12;
   const g = lerpGeom(SIDE_GEOM.walkA, SIDE_GEOM.walkB, t);
+  const lt = clamp01(lookT);
+  const look = SIDE_GEOM.look;
   const shifted: SideGeom = {
     ...g,
-    head: [g.head[0] + headBob, g.head[1]],
-    beakTip: [g.beakTip[0] + headBob, g.beakTip[1]],
-    eye: [g.eye[0] + headBob, g.eye[1]],
-    wattle: g.wattle.map(([x, y]) => [x + headBob, y] as P2),
-    neck: g.neck.map(([x, y]) => [x + headBob * 0.6, y] as P2),
+    head: lerp2([g.head[0] + headBob, g.head[1]], look.head, lt),
+    beakTip: lerp2([g.beakTip[0] + headBob, g.beakTip[1]], look.beakTip, lt),
+    eye: lerp2([g.eye[0] + headBob, g.eye[1]], look.eye, lt),
+    wattle: g.wattle.map(([x, y], i) => lerp2([x + headBob, y], look.wattle[i], lt) as P2),
+    neck: g.neck.map(([x, y], i) => lerp2([x + headBob * 0.6, y], look.neck[i], lt) as P2),
   };
   drawBirdSideGeom(p, shifted, "alert", {
     bodyDyExtra: bob,
@@ -373,17 +394,19 @@ export const drawBirdWalk = (p: Pen, phase: number) => {
 
 /** Peck arc driver. k 0..1 lerps head, neck, beak, eye and wattle point by
  *  point between the stand pose and the peck pose, and lerps the near leg
- *  from planted to lifted trailing. The body leans forward k * 8 degrees
- *  about the feet pivot and the tail tips up k * 22 degrees as k rises, so
+ *  from planted to lifted trailing. The body leans forward k * 12 degrees
+ *  about the feet pivot and the tail tips up k * 28 degrees as k rises, so
  *  at k = 1 the head is down in a deep smooth neck arc, the body is tilted
  *  forward, the tail is raised high and one leg trails lifted. cast.ts
- *  drives k from peckPhase(f). */
+ *  drives k from peckPhase(f). Batch 5 fix 2026-12-07: the lean was
+ *  8 degrees and the tail lift 22 degrees; the deeper peck geometry needs
+ *  a stronger lean (12) and lift (28) so the body follows the head down. */
 export const drawBirdPeck = (p: Pen, k: number) => {
   const t = clamp01(k);
   const g = lerpGeom(SIDE_GEOM.stand, SIDE_GEOM.peck, t);
   drawBirdSideGeom(p, g, "alert", {
-    bodyRotDeg: t * 8,
-    tailLiftDeg: t * 22,
+    bodyRotDeg: t * 12,
+    tailLiftDeg: t * 28,
     legsOverride: lerpLegs(STAND_LEGS, PECK_TRAIL_LEGS, t),
   });
 };
@@ -410,12 +433,14 @@ export const drawBirdFly = (p: Pen, flap: number) => {
     [452, 302], [428, 200], [404, 108], [424, 48], [462, 30], [496, 96],
     [534, 44], [560, 108], [548, 206], [522, 300],
   ];
-  const drawWing = (scale: number, angle: number, upper: string, under: string) => {
+  const drawWing = (scale: number, angle: number, upper: string) => {
     const s = (q: P2): P2 => [shoulder[0] + (q[0] - shoulder[0]) * scale, shoulder[1] + (q[1] - shoulder[1]) * scale];
     p.rot = [angle, shoulder[0], shoulder[1]];
     p.poly(wingPts.map(s), upper, 10);
-    // white underwing panel along the inner half of the wing
-    p.poly(([[462, 296], [452, 210], [468, 130], [500, 130], [512, 210], [500, 296]] as P2[]).map(s), under, 0);
+    // Batch 5 fix 2026-12-07: the white underwing panel is REMOVED. It
+    // was a flat white rectangle on the up wing that read as a pasted
+    // card in the batch 4 still (B06). The wing is now one flat
+    // grey-brown shape with black primary fingers and scallop arcs.
     // black primary fingers at the tip
     p.poly(([[424, 48], [462, 30], [470, 84], [440, 92]] as P2[]).map(s), BIRD_TAIL, 0);
     p.poly(([[496, 96], [534, 44], [542, 96], [514, 108]] as P2[]).map(s), BIRD_TAIL, 0);
@@ -427,8 +452,14 @@ export const drawBirdFly = (p: Pen, flap: number) => {
     }
     p.rot = null;
   };
-  // far wing first, behind the body, slightly smaller and lagging the flap
-  drawWing(0.85, wingAngle - 0.15, BIRD_WING_DARK, "#EDE8DC");
+  // far wing first, behind the body, slightly smaller and lagging the
+  // flap. Batch 5 fix 2026-12-07: the far wing is drawn at wingAngle + PI
+  // (OPPOSITE direction), not wingAngle - 0.15. The old far wing was
+  // nearly coincident with the near wing (0.15 rad apart, 0.85 scale), so
+  // it hid behind it and the batch 4 still showed only ONE wing (a tall
+  // triangle). Now at full spread (wingAngle 0) one wing points up and
+  // the other points down, so the flight reads as a full spread.
+  drawWing(0.85, wingAngle + Math.PI - 0.15, BIRD_WING_DARK);
   // tail fanned: white, pointing left, broad black band, white tip beyond
   p.poly([[372, 282], [238, 258], [208, 288], [224, 318], [250, 326], [372, 322]], BIRD_TAIL_WHITE, 8);
   p.poly([[306, 268], [262, 262], [248, 296], [258, 318], [296, 314]], BIRD_TAIL, 0);
@@ -454,14 +485,14 @@ export const drawBirdFly = (p: Pen, flap: number) => {
   // small pale wattle, dark eye with glint
   const flyHead: P2 = [668, 268];
   p.ell(flyHead[0], flyHead[1], 52, 46, BIRD_HEAD_BLACK, 10);
-  p.poly([[628, 232], [614, 210], [634, 226]], BIRD_CREST, 5);
-  p.poly([[642, 224], [634, 200], [652, 220]], BIRD_CREST, 5);
+  p.poly([[628, 232], [614, 210], [634, 226]], BIRD_CREST, 0);
+  p.poly([[642, 224], [634, 200], [652, 220]], BIRD_CREST, 0);
   p.arc(flyHead[0], flyHead[1], 55, 49, -75, 55, 4, BIRD_RIM);
   beak(p, flyHead, [752, 280]);
   p.poly([[700, 262], [716, 268], [712, 284], [696, 282]], BIRD_WATTLE, 0);
   birdEye(p, [682, 252], 11);
   // near wing last, in front of the body, full size, on the flap arc
-  drawWing(1, wingAngle, BIRD_WING, "#F5F2EA");
+  drawWing(1, wingAngle, BIRD_WING);
 };
 
 /** Silhouette for the B11 sunset shot: the side-view stand bird as a PURE
@@ -534,9 +565,11 @@ export const drawBirdFront = (p: Pen) => {
   p.line([[300, 425], [300, 330]], BIRD_HEAD_BLACK, 46);
   p.ell(300, 220, 88, 86, BIRD_HEAD_BLACK, 12);
   // crest tuft at the top of the crown (small, centred, front view), pale
-  // so it reads on the black head (black spikes were invisible).
-  p.poly([[288, 142], [282, 118], [296, 140]], BIRD_CREST, 6);
-  p.poly([[312, 142], [318, 118], [304, 140]], BIRD_CREST, 6);
+  // so it reads on the black head (black spikes were invisible). Batch 5
+  // fix 2026-12-07: ol 6 -> 0, same as the side/face crest: the thick INK
+  // outline swallowed the pale fill on these small triangles.
+  p.poly([[288, 142], [282, 118], [296, 140]], BIRD_CREST, 0);
+  p.poly([[312, 142], [318, 118], [304, 140]], BIRD_CREST, 0);
   p.arc(300, 220, 92, 90, -80, 50, 6, BIRD_RIM);
   // ONE wattle patch, centred above the beak, between and below the eyes
   p.poly([[300, 232], [324, 248], [320, 274], [300, 286], [280, 274], [276, 248]], BIRD_WATTLE, 0);
@@ -548,14 +581,20 @@ export const drawBirdFront = (p: Pen) => {
   p.stroke([[276, 288], [300, 362]], 3, BIRD_RIM);
   p.stroke([[324, 288], [300, 362]], 3, BIRD_RIM);
   // eyes: DARK pupils with small white glints, large enough to read as
-  // dark eyes at distance (r 20 dark, glint r 6, pupil clearly bigger)
-  birdEye(p, [264, 218], 20);
-  birdEye(p, [336, 218], 20);
+  // dark eyes at distance (r 22 dark, glint r 4, pupil clearly bigger).
+  // Batch 5 fix 2026-12-07: the batch 4 eyes (birdEye r 20, glint r 7)
+  // read as WHITE dots in the B07 still, because the glint was a third
+  // of the pupil. Now the dark pupil is drawn r 22 with a small r 4
+  // glint, so the eye reads dark with a glint, not white.
+  p.dot(264, 218, 22, BIRD_EYE);
+  p.dot(258, 212, 4, "#FFFFFF");
+  p.dot(336, 218, 22, BIRD_EYE);
+  p.dot(330, 212, 4, "#FFFFFF");
 };
 
 // ---------------- face close-up (S02: dedicated canvas) ----------------
-// The head alone fills the frame: elongated, head top y ~212 (21 percent),
-// chin y ~368 (37 percent), 190 wide and 160 tall, so the head is about
+// The head alone fills the frame: elongated, head top y ~224 (22 percent),
+// chin y ~356 (36 percent), 216 wide and 132 tall, so the head is about
 // a third of the frame width at the B03 camera, with a visible neck and
 // soft rounded shoulders below, like the plate and the specimen. Black
 // head, pale wattle in front of the eye at the beak base, long black beak
@@ -563,29 +602,30 @@ export const drawBirdFront = (p: Pen) => {
 // ring and a white glint. Neck and shoulders fade out at the bottom of
 // the canvas.
 export const drawBirdFace = (p: Pen, blink = 0, expr: BirdExpr = "alert") => {
-  // Batch 4 fix 2026-12-07 (third failed attempt, so the approach changed:
-  // the old head was a 500x390 black ellipse, ~87 percent of frame width
-  // at the B03 camera, reading as a giant black sphere with a glowing
-  // wattle and a closed eye at f300). The new head is ELONGATED and
-  // small: 190 wide, 160 tall, centre (270, 290), so at the B03 camera
-  // (fov 37, 3.3 m away) it is ~33 percent of frame width, with a visible
-  // neck and soft rounded shoulders below. Head top canvas y 212 -> world
-  // y 1.63 m; chin canvas y 368 -> world y 1.29 m; beak tip canvas x 520
-  // -> world x +0.475 m, ~82 percent of frame width (inside).
-  // shoulders: a soft rounded grey-brown mass at the bottom, NOT a flat
-  // trapezoid; neck: a black column, narrower than the head, tapering
-  // into the shoulders.
-  p.ell(300, 710, 170, 85, BIRD_WING, 0);
-  p.poly([[240, 360], [320, 360], [335, 640], [225, 640]], BIRD_HEAD_BLACK, 0);
-  // head: elongated (190 wide, 160 tall), centre (270, 290).
+  // Batch 5 fix 2026-12-07 (the batch 4 head was 190x160, aspect 1.19,
+  // still reading as a round ball in the batch 4 still, and the neck was
+  // a straight black pedestal column with a flat tan oval for shoulders).
+  // The new head is ELONGATED: 216 wide, 132 tall, aspect 1.64, centre
+  // (270, 290), so it reads as a long bird head, not a ball. Head top
+  // canvas y 224 -> world y 1.62 m; chin canvas y 356 -> world y 1.34 m;
+  // beak tip canvas x 520 -> world x +0.475 m, ~82 percent of frame
+  // width (inside). The neck TAPERS (top 252-308, bottom 228-332) and
+  // flares into the shoulders, and the shoulders are a dark grey-brown
+  // body mass (BIRD_WING_DARK) with a defined ink edge (ol 8), not a
+  // flat tan oval.
+  p.ell(300, 710, 170, 85, BIRD_WING_DARK, 8);
+  p.poly([[252, 360], [308, 360], [332, 640], [228, 640]], BIRD_HEAD_BLACK, 0);
+  // head: elongated (216 wide, 132 tall), centre (270, 290).
   const head: P2 = [270, 290];
-  p.ell(head[0], head[1], 95, 78, BIRD_HEAD_BLACK, 14);
+  p.ell(head[0], head[1], 108, 66, BIRD_HEAD_BLACK, 14);
   // crest tuft in a visible pale colour (default BIRD_CREST) at the
   // back-top of the crown; the old black spikes were invisible on black.
+  // Batch 5: crest() now draws with ol 0 and longer spikes (see above),
+  // so the pale tuft actually renders instead of dark-red dashes.
   crest(p, head);
   // pale rim arc on the sun side, scaled to the new head, so the black
   // head separates from the dark background behind it.
-  p.arc(head[0], head[1], 99, 82, -80, 50, 5, BIRD_RIM);
+  p.arc(head[0], head[1], 112, 70, -80, 50, 5, BIRD_RIM);
   // beak: LONG and slim, pointing right, tip (520, 305); base centre
   // ~105 units from the head centre along the tip direction, half width
   // 12, so the bill reads as a long pointed beak, not a spike.
@@ -599,8 +639,14 @@ export const drawBirdFace = (p: Pen, blink = 0, expr: BirdExpr = "alert") => {
   // below the bloom threshold 0.55), thin dark outline, NO bloom.
   p.poly([[368, 288], [392, 292], [402, 304], [392, 314], [370, 312], [362, 300]], BIRD_WATTLE, 4);
   // eye: dark pupil with a thin amber iris ring and a white glint, OPEN
-  // at the mid-shot frame (the closed-eye snap now lands at f330, see
-  // cast.ts birdFace). Eye at (315, 255), r 26, inside the head.
+  // at the mid-shot frame. Batch 5 fix 2026-12-07: the batch 4 "closed-eye
+  // snap moved to f330" did NOT fix the eye, because the closed eye at
+  // f300 was never the snap: it was the RANDOM BLINK SCHEDULE. cast.ts
+  // birdFace uses lidAt(t, 1), and at f300 blink = 1 (closed) for seed 1.
+  // The blink seed is now 2 (cast.ts), verified: blink = 0 at f300, with
+  // blinks still landing at f249-252, 315-318, 351-354 inside B03. The
+  // eye is drawn unconditionally open whenever blink < 1; the blink
+  // schedule, not the expr snap, is what closes it.
   const eye: P2 = [315, 255];
   const eyeY = expr === "down" ? eye[1] + 12 : eye[1];
   if (blink >= 1) p.stroke([[eye[0] - 26, eyeY], [eye[0] + 26, eyeY]], 8);

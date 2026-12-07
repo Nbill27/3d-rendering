@@ -1664,14 +1664,17 @@ export const treelinePanorama = (
   ctex(key, W, H, (g) => {
     const y2px = (y: number) => ((topY - y) / (topY - botY)) * H;
     const ppm = H / (topY - botY);
-    // haze band just above the far canopy, so the trees dissolve into sky
-    const hazeTop = y2px(baseY + ampY * 2.6 + 6), hazeBot = y2px(baseY + ampY * 2.2);
+    // haze band just above the far canopy, so the trees dissolve into sky.
+    // Batch 5 fix 2026-12-07: the far band moved up (base + 3.0 ampY),
+    // so the haze moves up with it (was 2.2-2.6 ampY, below the new far
+    // top edge and invisible). Now it sits just above the far top edge.
+    const hazeTop = y2px(baseY + ampY * 3.4 + 6), hazeBot = y2px(baseY + ampY * 3.0);
     const haze = g.createLinearGradient(0, hazeTop, 0, hazeBot);
     haze.addColorStop(0, "rgba(255,255,255,0)");
     haze.addColorStop(1, pal.haze);
     g.fillStyle = haze;
     g.fillRect(0, hazeTop, W, hazeBot - hazeTop);
-    const treeBand = (o: { base: number; amp: number; top: string; bot: string; blur: number; seed: number; rim: string | null; trunk: boolean }) => {
+    const treeBand = (o: { base: number; amp: number; top: string; bot: string; blur: number; seed: number; rim: string | null; trunk: boolean; jagged?: boolean }) => {
       const lr = rng(o.seed);
       const ph: number[] = [];
       for (let k = 0; k <= 6; k++) ph.push(lr() * TAU);
@@ -1681,10 +1684,17 @@ export const treelinePanorama = (
       // higher harmonics add gentle crown bumps and the treeline reads as
       // soft green masses. The circles are clipped inside the silhouette
       // (below), so the bumps stay smooth, not triangular.
+      // Batch 5 fix 2026-12-07: a `jagged` mode for the mountain ridge:
+      // k=1..6 with 1/k^1.0 decay, so the high harmonics stay strong and
+      // the ridge reads as a defined jagged mountain line, not a soft
+      // blob (the batch 4 mountain, blur 8 with 1/k^1.5, was a soft
+      // green/grey blob in every still).
       const shape = (x: number) => {
         let s = 0, norm = 0;
-        for (let k = 1; k <= 4; k++) {
-          const a = 1 / Math.pow(k, 1.5);
+        const kMax = o.jagged ? 6 : 4;
+        const decay = o.jagged ? 1.0 : 1.5;
+        for (let k = 1; k <= kMax; k++) {
+          const a = 1 / Math.pow(k, decay);
           s += a * Math.sin((TAU * k * x) / W + ph[k]);
           norm += a;
         }
@@ -1732,8 +1742,10 @@ export const treelinePanorama = (
         const y = ys[idx] + rad + 8 * ppm;
         // Batch 4 fix: the circles were too faint (alpha 0.06/0.03) to
         // read as tree masses. Now 0.12/0.08, so the crowns read as soft
-        // green masses below the top edge.
-        g.fillStyle = lr() > 0.5 ? "rgba(0,0,0,0.12)" : "rgba(200,220,180,0.08)";
+        // green masses below the top edge. Batch 5 fix 2026-12-07:
+        // 0.18/0.12, so the tree masses read clearly against the band
+        // fill instead of dissolving into it.
+        g.fillStyle = lr() > 0.5 ? "rgba(0,0,0,0.18)" : "rgba(200,220,180,0.12)";
         g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
       }
       if (o.trunk) {
@@ -1765,15 +1777,21 @@ export const treelinePanorama = (
     // mountain ridge (far panoramas only, mountain=true): a soft hazy
     // ridge painted BEFORE the tree bands, so the far band overlaps its
     // base and only the peaks show above the treeline, like the board's
-    // B01 panel. Broad amplitude, heavy blur, pale top fading into the
-    // far-tree colour at the bottom, so it reads as a distant mountain,
-    // not a hill.
+    // B01 panel. Batch 5 fix 2026-12-07: the batch 4 mountain (blur 8,
+    // amp 1.8, 1/k^1.5) read as a soft green/grey blob in every still,
+    // never as a mountain. Now it is a REAL ridge: blur 2 (a defined
+    // edge), amp 2.4 (taller peaks), jagged harmonics (k=1..6, 1/k^1.0
+    // decay, so the ridge line has sharp peaks and valleys), so the
+    // blue-grey silhouette reads as a mountain above the far treeline.
     if (mountain) {
-      treeBand({ base: baseY + ampY * 4.7, amp: ampY * 1.8, top: pal.mountain[0], bot: pal.mountain[1], blur: 8, seed: 53, rim: null, trunk: false });
+      treeBand({ base: baseY + ampY * 4.7, amp: ampY * 2.4, top: pal.mountain[0], bot: pal.mountain[1], blur: 2, seed: 53, rim: null, trunk: false, jagged: true });
       // a few taller emergent crowns poking above the top edge, so the
       // treeline does not end in one clean line. Drawn before the far
       // band, so the band covers their lower part and only the crowns
-      // show above the top edge (2-7 m in world height).
+      // show above the top edge (2-7 m in world height). Batch 5 fix:
+      // the crowns move up with the far band (centre at base + 3.0 ampY
+      // + 0.35 ampY, was 2.2 + 0.35), so they still poke above the new
+      // far top edge instead of hiding behind it.
       g.save();
       const lr2 = rng(71);
       for (let i = 0; i < 14; i++) {
@@ -1781,15 +1799,22 @@ export const treelinePanorama = (
         const r = (4 + lr2() * 6) * ppm;
         g.fillStyle = pal.far[0];
         g.globalAlpha = 0.85;
-        g.beginPath(); g.arc(x, y2px(baseY + ampY * 2.2 + ampY * 0.35) - r * 0.3, r, 0, TAU); g.fill();
+        g.beginPath(); g.arc(x, y2px(baseY + ampY * 3.0 + ampY * 0.35) - r * 0.3, r, 0, TAU); g.fill();
       }
       g.restore();
     }
     // far band: soft, hazy, tallest; mid band: clearer; near band:
-    // darkest, most detailed, with trunks.
-    treeBand({ base: baseY + ampY * 2.2, amp: ampY * 0.35, top: pal.far[0], bot: pal.far[1], blur: 6, seed: 11, rim: null, trunk: false });
-    treeBand({ base: baseY + ampY * 0.45, amp: ampY * 0.8, top: pal.mid[0], bot: pal.mid[1], blur: 2, seed: 23, rim: pal.rim, trunk: false });
-    treeBand({ base: baseY, amp: ampY, top: pal.near[0], bot: pal.near[1], blur: 0, seed: 37, rim: pal.rim, trunk: true });
+    // darkest, most detailed, with trunks. Batch 5 fix 2026-12-07: the
+    // bands were stacked too close (far base +2.2 ampY, mid base +0.45
+    // ampY), so each band was visible only in a ~0.75 unit strip and the
+    // treeline read as ONE flat band. Now far base +3.0 ampY and mid
+    // base +1.4 ampY, so each band gets a real visible strip (far
+    // ~0.5-2.7 units, mid ~0-3.4 units) and the treeline reads as three
+    // distinct soft tree masses with vertical variation. The near band
+    // gets amp 1.2 ampY for more crown variation.
+    treeBand({ base: baseY + ampY * 3.0, amp: ampY * 0.35, top: pal.far[0], bot: pal.far[1], blur: 6, seed: 11, rim: null, trunk: false });
+    treeBand({ base: baseY + ampY * 1.4, amp: ampY * 0.8, top: pal.mid[0], bot: pal.mid[1], blur: 2, seed: 23, rim: pal.rim, trunk: false });
+    treeBand({ base: baseY, amp: ampY * 1.2, top: pal.near[0], bot: pal.near[1], blur: 0, seed: 37, rim: pal.rim, trunk: true });
   });
 
 /** Sky-reflection gradient for the water (batch 4 fix 2026-12-07): a
@@ -1798,11 +1823,54 @@ export const treelinePanorama = (
  *  world.ts plane colours it per phase from the sky horizon colour, so
  *  the far water reflects the sky and the foreground water stays dark.
  *  Canvas top (y 0) maps to the far end of the plane (z -40) after the
- *  plane's rotation.x = -PI/2. */
+ *  plane's rotation.x = -PI/2. Batch 5 fix 2026-12-07: the gradient
+ *  plane had HARD rectangular edges (the 80x60 plane edge read as a pale
+ *  slab boundary on the water in B06) and faded to exactly 0 at the near
+ *  end, so the foreground water showed no reflection at all. Now the
+ *  texture fades to transparent on ALL FOUR sides (destination-out
+ *  horizontal + top edge fades) and the near end keeps a floor alpha of
+ *  ~0.18, so the plane has no visible edge and the water reads as
+ *  reflective all the way to the foreground. */
 export const skyReflectTex = (key = "skyReflect") => ctex(key, 256, 256, (g) => {
   const gr = g.createLinearGradient(0, 0, 0, 256);
   gr.addColorStop(0, "rgba(255,255,255,0.5)");
-  gr.addColorStop(0.7, "rgba(255,255,255,0.15)");
+  gr.addColorStop(0.7, "rgba(255,255,255,0.22)");
+  gr.addColorStop(1, "rgba(255,255,255,0.18)");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 256, 256);
+  // fade the left/right edges to transparent (no hard slab boundary)
+  g.globalCompositeOperation = "destination-out";
+  const side = g.createLinearGradient(0, 0, 256, 0);
+  side.addColorStop(0, "rgba(0,0,0,1)");
+  side.addColorStop(0.18, "rgba(0,0,0,0)");
+  side.addColorStop(0.82, "rgba(0,0,0,0)");
+  side.addColorStop(1, "rgba(0,0,0,1)");
+  g.fillStyle = side;
+  g.fillRect(0, 0, 256, 256);
+  // fade the far (top) edge to transparent, so the reflection dissolves
+  // into the haze at the horizon instead of ending in a straight line
+  const top = g.createLinearGradient(0, 0, 0, 256);
+  top.addColorStop(0, "rgba(0,0,0,1)");
+  top.addColorStop(0.12, "rgba(0,0,0,0)");
+  top.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = top;
+  g.fillRect(0, 0, 256, 256);
+  g.globalCompositeOperation = "source-over";
+});
+
+/** Soft ripple ring for the water around the bird's legs (batch 5 fix
+ *  2026-12-07, world.ts rippleRing): a white radial-gradient ring on a
+ *  256x256 canvas, alpha 0 at the centre and at the outer edge, peaking
+ *  mid-band (r ~0.72 of the half-width, the old RingGeometry 0.28-0.42
+ *  band). The ring fades softly into the water on both sides, so it
+ *  never reads as a hard white ellipse. Used as the map of a 0.84x0.84
+ *  plane; the material colour tints it pale green. */
+export const softRingTex = (key = "softRing") => ctex(key, 256, 256, (g) => {
+  const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, "rgba(255,255,255,0)");
+  gr.addColorStop(0.58, "rgba(255,255,255,0)");
+  gr.addColorStop(0.72, "rgba(255,255,255,1)");
+  gr.addColorStop(0.9, "rgba(255,255,255,0.25)");
   gr.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = gr;
   g.fillRect(0, 0, 256, 256);

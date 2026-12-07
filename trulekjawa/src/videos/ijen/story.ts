@@ -140,10 +140,17 @@ export const walkPhase = (f: number): number => {
   return 0;
 };
 
-/** 0..1 peck cycle phase. B05 only: one peck per 60 frames = 2 s. */
+/** 0..1 peck cycle phase. B05 only: one peck per 60 frames = 2 s.
+ * Batch 5 fix 2026-12-07: the phase was shifted +30 frames. The peck
+ * ease is k = (1 - cos(phase * 2pi)) / 2, whose BOTTOM (k = 1, head at
+ * the water) is at phase 0.5. The old phase put phase 0 at f480, so at
+ * the mid-shot frame f540 phase was 0 (k = 0, head UP) and the bird read
+ * as standing upright with no peck. Now phase 0.5 lands at f540 (and
+ * f510 is phase 0, f570 is phase 0), so the still catches the peck at
+ * its deepest point. */
 export const peckPhase = (f: number): number => {
   if (shotAt(f).id !== 5) return 0;
-  return ((f - 480) / 60) % 1;
+  return ((f - 480 + 30) / 60) % 1;
 };
 
 /** 0..1 wing flap phase. B06 only: one flap per 20 frames. Batch 4 fix:
@@ -200,7 +207,19 @@ const move = (a: number, b: number, start: Cam, end: Cam): Key[] => [
 
 const CAMS: Record<number, Key[]> = {
   // B01 push-in, no bird (pure landscape): start (0,6.5,22) look (0,0.5,-8) fov 58 -> end (0,4.5,16) look (0,0.8,-6) fov 56
-  1: move(0, 120, { pos: [0, 6.5, 22], look: [0, 0.5, -8], fov: 58, roll: 0 }, { pos: [0, 4.5, 16], look: [0, 0.8, -6], fov: 56, roll: 0 }),
+  // Retention fix 2026-12-07 14:00 (Studio data 7 Des 2026): frame 0
+  // needs a FACE, or viewers do not stay (stayed 56.1%, target >65%).
+  // The old high camera (y 6.5, z 22) made every ground bird ~12% tall
+  // at f0, and a bird close enough to read 20% at f0 would be behind
+  // the f60 camera, so the camera comes DOWN to marsh level: start
+  // (0,2.6,12) look (0,0.9,-4) fov 56 -> end (0,2.0,9) look (0,0.9,-4)
+  // fov 54. Still a slow push-in (board camera type unchanged), still
+  // establishing the habitat (sunrise sky, treeline, mountain above the
+  // water), but now pushing in TOWARD the foreground lapwing at
+  // (0.8, 0, 4) (cast.ts birdB01), ~20% of frame height at f0 growing
+  // to ~31% at f60, face visible at both. The bird stands on the shrunk
+  // mud disc (5.06 m from (0,-1), under the 5.2 m radius).
+  1: move(0, 120, { pos: [0, 2.6, 12], look: [0, 0.9, -4], fov: 56, roll: 0 }, { pos: [0, 2.0, 9], look: [0, 0.9, -4], fov: 54, roll: 0 }),
   // B02 push-in + slight track, bird walks x -1.5 -> +0.5 at z 0: start (-1.5,1.4,5.5) look (0,1.0,0) fov 54 -> end (-0.5,1.2,4.2) look (0.3,1.0,0) fov 52
   2: move(120, 240, { pos: [-1.5, 1.4, 5.5], look: [0, 1.0, 0], fov: 54, roll: 0 }, { pos: [-0.5, 1.2, 4.2], look: [0.3, 1.0, 0], fov: 52, roll: 0 }),
   // B03 dolly-in face close-up: start (0.1,1.0,3.6) look (-0.05,1.4,0) fov 38 -> end (0.05,1.1,3.0) look (0,1.4,0) fov 37
@@ -212,7 +231,11 @@ const CAMS: Record<number, Key[]> = {
   // m at f540, peck phase 0) was ~32 degrees above the look direction,
   // outside the 24 degree half-fov, CUT OFF at the top. The new camera
   // is pulled back and up and looks at y 0.9-1.0, so the head is ~15-20
-  // percent from the top and the feet ~87-91 percent at f540.
+  // percent from the top and the feet ~87-91 percent at f540. Batch 5
+  // fix: the peck phase is shifted +30 frames and the peck geometry is
+  // deepened, so at f540 the head is DOWN at the water (~0.4 m) instead
+  // of up at 1.85 m; the camera framing still holds (head in the lower
+  // frame, feet near the bottom, beak near the water line).
   5: move(480, 600, { pos: [1.8, 1.2, 4.0], look: [0, 0.9, 0.5], fov: 50, roll: 0 }, { pos: [1.2, 1.0, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // B06 tracking follow, bird flies x -8 -> +8, y 3.5 -> 4.5, z -6 -> -10.
   // Batch 4 fix: fov 55 -> 39 (the bird was ~13 percent of frame height,
@@ -222,8 +245,24 @@ const CAMS: Record<number, Key[]> = {
   6: move(600, 750, { pos: [-8, 3.0, 1], look: [-7, 3.5, -6], fov: 39, roll: 0 }, { pos: [4, 4.0, -1], look: [7, 4.5, -10], fov: 39, roll: 0 }),
   // B07 slow pan, camera FIXED pos (0,2.5,12) fov 58, look sweeps (-6,1.0,-6) -> (6,1.0,-6)
   7: move(750, 900, { pos: [0, 2.5, 12], look: [-6, 1.0, -6], fov: 58, roll: 0 }, { pos: [0, 2.5, 12], look: [6, 1.0, -6], fov: 58, roll: 0 }),
-  // B08 pan reveal, excavator at (14,0,-6): start (4,2.5,8) look (8,1.0,-8) fov 56 -> end (9.5,2.5,3) look (14,1.5,-6) fov 54
-  8: move(900, 1050, { pos: [4, 2.5, 8], look: [8, 1.0, -8], fov: 56, roll: 0 }, { pos: [9.5, 2.5, 3], look: [14, 1.5, -6], fov: 54, roll: 0 }),
+  // B08 pan reveal, excavator at (14,0,-6): start (4,2.5,8) look (8,1.0,-8) fov 56 -> end (7,2.5,6) look (14,1.5,-6) fov 56.
+  // Batch 5 fix 2026-12-07: the pan ran f900-1050, so at the mid-shot
+  // frame f975 the camera was only 50 percent through (glide 0.5) and the
+  // excavator sat at x ~91 percent, mostly off-frame, with no boom or
+  // bucket visible. The pan now completes at f1000 and HOLDS to f1049:
+  // at f975 glide(0.75) = 0.896, the camera is ~90 percent toward the
+  // end framing and the excavator is near centre. But the pan fix alone
+  // was NOT enough: the excavator arm is 5.9 m long (teeth at local x
+  // 4.575) and points across the narrow portrait frame, so the boom tip
+  // projected to x 104.7 percent and the bucket to x 124 percent even
+  // with the body centred. Two changes together fix it: (a) the arm is
+  // FOLDED into a parked pose (boom up to 1.0 rad, stick tucked, bucket
+  // near the body, teeth at local x 3.425) so the machine is ~4.8 m
+  // long; (b) the end camera pulls back to (7,2.5,6) fov 56 so the
+  // whole machine fits (teeth edge x ~97.6 percent, counterweight
+  // x ~41.8 percent, height ~21.6 percent at f1049). Verified by
+  // projection in proj_trulekjawa.py before the code was changed.
+  8: move(900, 1000, { pos: [4, 2.5, 8], look: [8, 1.0, -8], fov: 56, roll: 0 }, { pos: [7, 2.5, 6], look: [14, 1.5, -6], fov: 56, roll: 0 }),
   // B09 dolly-out. Batch 4 fix: the huts were ~28 degrees off-axis, out
   // of frame by angle; the huts moved to x -8..-12 (world.ts) and the end
   // camera now looks left (-2,0.5,-12) with fov 60, so the huts are

@@ -17,7 +17,7 @@
 // farmland (-20, 0, -20), delta channels z -10..-25.
 import * as THREE from "three";
 import { V, lam } from "./build";
-import { ctex, cloudHD, rng, marshWaterTex, crackedMudTex, reedTex, treelinePanorama, TreelinePal, nestTex, skyReflectTex } from "./paint";
+import { ctex, cloudHD, rng, marshWaterTex, crackedMudTex, reedTex, treelinePanorama, TreelinePal, nestTex, skyReflectTex, softRingTex } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { beatPulse } from "./beats";
 import { ijenTune } from "./tune";
@@ -107,6 +107,13 @@ export class World {
   private waterMat: THREE.MeshLambertMaterial;
   private waterTex: THREE.Texture;
   private skyReflect: THREE.Mesh;
+  // Batch 5 fix 2026-12-07: the MAIN mud disc (centre (0,-1), r 9.5),
+  // stored so update() can scale it per shot: 0.55 in the wide water
+  // shots (B01, B05, B06, B07, B12) so the wetland reads as water with
+  // reeds, 1.0 everywhere else (B02/B04 walk on it, B03/B08/B09/B11 keep
+  // their framing). The disc is the single biggest board-look gap: it
+  // covered the lower 40-60 percent of nearly every shot as orange mud.
+  private mudMain: THREE.Mesh;
   private pondMat: THREE.MeshLambertMaterial;
   private channelMat: THREE.MeshLambertMaterial;
   private waterGlints: THREE.Mesh[] = [];
@@ -215,7 +222,10 @@ export class World {
     // tambak slab and farm slab rise just above it (y 0.03-0.06). ----
     this.waterTex = marshWaterTex("marshWaterBig");
     this.waterTex.wrapS = this.waterTex.wrapT = THREE.RepeatWrapping; this.waterTex.repeat.set(8, 8);
-    this.waterMat = new THREE.MeshLambertMaterial({ map: this.waterTex, color: "#4a7a62" });
+    // Batch 5 fix 2026-12-07: water #4a7a62 -> #42705a (deeper, less
+    // pale), so the open water reads as a blue-green wetland, not a
+    // flat pale slab. The channel colour is deepened the same way below.
+    this.waterMat = new THREE.MeshLambertMaterial({ map: this.waterTex, color: "#42705a" });
     const water = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), this.waterMat);
     water.rotation.x = -Math.PI / 2; water.position.y = 0; water.receiveShadow = true;
     R.add(water);
@@ -260,9 +270,15 @@ export class World {
     }
     // ripple ring around the bird's legs: follows birdZ(f) in update, so
     // the wade in S05 has live water around the legs. A second slow ring
-    // sits under the boat.
-    const ringMat = new THREE.MeshBasicMaterial({ color: "#d8f0e0", transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-    this.rippleRing = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.42, 32), ringMat);
+    // sits under the boat. Batch 5 fix 2026-12-07: the ring was a hard-
+    // edged RingGeometry (0.28-0.42, opacity 0.16+0.08*beat, additive)
+    // that read as a FLAT WHITE ELLIPSE on the mud in the batch 4 still
+    // (B05, 6.25 percent bright share). It is now a PlaneGeometry with
+    // the softRingTex radial-gradient ring texture (alpha 0 at the inner
+    // and outer edges, peaking mid-band), so the ring fades softly into
+    // the water instead of drawing a hard white edge.
+    const ringMat = new THREE.MeshBasicMaterial({ map: softRingTex("softRing"), color: "#d8f0e0", transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    this.rippleRing = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), ringMat);
     this.rippleRing.rotation.x = -Math.PI / 2; this.rippleRing.position.set(0, 0.055, 0.4); this.rippleRing.layers.set(NOINK);
     R.add(this.rippleRing);
     this.boatRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.7, 32),
@@ -292,8 +308,13 @@ export class World {
       const d = new THREE.Mesh(jitterDisc(new THREE.CircleGeometry(r, 48), 0.12, seed), mat);
       d.rotation.x = -Math.PI / 2; d.position.set(x, y, z); d.receiveShadow = true;
       R.add(d);
+      return d;
     };
-    mudDisc(0, -1, 9.5, SEED + 81);
+    // Batch 5 fix 2026-12-07: the MAIN disc is stored as this.mudMain so
+    // update() can shrink it per shot (see the mud-scale block there).
+    // The other discs are unchanged: the small islands, and the (-12,-8)
+    // bridge disc that fills the gap to the farm slab.
+    this.mudMain = mudDisc(0, -1, 9.5, SEED + 81);
     mudDisc(10, 2, 2.2, SEED + 83, 0.05, M.mudB);
     mudDisc(22, -18, 3, SEED + 84, 0.05, M.mudB);
     mudDisc(-14, 16, 2.5, SEED + 85, 0.05, M.mudB);
@@ -317,7 +338,10 @@ export class World {
 
     // ---- DELTA CHANNELS: three darker water strips running north
     // (z -10..-25), the river delta behind the bird in S06. ----
-    this.channelMat = new THREE.MeshLambertMaterial({ map: marshWaterTex("marshWaterChannel"), color: "#5a8a6a" });
+    // Batch 5 fix 2026-12-07: channel colour #5a8a6a -> #3f6b55
+    // (deeper, less pale), so the delta channels read as water, not
+    // flat pale slabs with hard rectangular edges.
+    this.channelMat = new THREE.MeshLambertMaterial({ map: marshWaterTex("marshWaterChannel"), color: "#3f6b55" });
     for (const [x0, x1, z0, z1] of [[-14, 2, -18, -12], [4, 20, -22, -16], [-6, 8, -27, -22]] as const) {
       const ch = new THREE.Mesh(quadUp(x0, x1, z0, z1, 1, 1, 0.02), this.channelMat);
       ch.receiveShadow = true; R.add(ch);
@@ -590,18 +614,31 @@ export class World {
       cab.position.set(0.3, 1.55, 0.35); cab.castShadow = true; ex.add(cab);
       const win = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.05), glass);
       win.position.set(0.3, 1.6, 0.72); ex.add(win);
-      // boom: long yellow box angled up from the body front
+      // boom: long yellow box angled up from the body front. Batch 5
+      // fix 2026-12-07: the arm is FOLDED into a parked pose (boom up
+      // to 1.0 rad, stick tucked down from the boom tip, bucket near
+      // the body) so the whole machine fits the narrow portrait frame.
+      // The old extended arm (boom 0.6 rad, stick -0.9, bucket at
+      // local x 3.9, teeth at 4.575) made the machine 5.9 m long and
+      // the boom tip projected to x 104.7 percent and the bucket to
+      // x 124 percent at f975 even with the body centred. Folded, the
+      // machine is ~4.8 m long: boom tip local (2.30,2.99), bucket
+      // local (2.75,0.85), teeth right edge local x 3.425. Matches
+      // the excavator-mats.jpg ref (raised boom, bucket down).
       const boom = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 0.4), yellow);
-      boom.position.set(1.6, 1.9, 0); boom.rotation.z = 0.6; boom.castShadow = true; ex.add(boom);
-      // stick: second yellow box angled down from the boom end
+      boom.position.set(1.6, 1.9, 0); boom.rotation.z = 1.0; boom.castShadow = true; ex.add(boom);
+      // stick: second yellow box tucked down from the boom tip (2.30,2.99).
+      // Centre (2.47,2.0) rot -1.4 puts the top end at the boom tip and
+      // the bottom end at (2.64,1.02), just above the bucket.
       const stick = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.28, 0.32), yellow);
-      stick.position.set(3.1, 2.1, 0); stick.rotation.z = -0.9; stick.castShadow = true; ex.add(stick);
-      // bucket: dark steel scoop resting on the ground, teeth forward
+      stick.position.set(2.47, 2.0, 0); stick.rotation.z = -1.4; stick.castShadow = true; ex.add(stick);
+      // bucket: dark steel scoop tucked near the body, teeth forward.
+      // Centre (2.75,0.85), right edge x 3.2, teeth at x 3.25 (edge 3.425).
       const bucket = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.8), steel);
-      bucket.position.set(3.9, 0.35, 0); bucket.rotation.z = 0.3; bucket.castShadow = true; ex.add(bucket);
+      bucket.position.set(2.75, 0.85, 0); bucket.rotation.z = 0.3; bucket.castShadow = true; ex.add(bucket);
       for (const bz of [-0.3, 0, 0.3]) {
         const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 0.12), dark);
-        tooth.position.set(4.4, 0.15, bz); ex.add(tooth);
+        tooth.position.set(3.25, 0.65, bz); ex.add(tooth);
       }
       ex.position.set(14, 0, -6);
       ex.rotation.y = -0.5;
@@ -1288,9 +1325,37 @@ export class World {
     // shimmers gently (opacity breathes with the beat).
     this.excavator.visible = id === 8;
     this.huts.visible = id === 9;
+    // Batch 5 fix 2026-12-07: the MAIN mud disc shrinks per shot. In the
+    // wide water shots (B01 establishing, B05 peck, B06 fly, B07 flock,
+    // B12 pull-out) it is 0.55 (r 5.2, far edge z -6.2), so the wetland
+    // reads as reflective water with reeds instead of a mudflat: the
+    // water plane and the sky-reflection gradient show in the foreground
+    // where the orange disc used to be. Every bird placement still sits
+    // on the shrunk disc (B02/B04 walk max 3.35 m, B05 peck 1.5 m, B07
+    // birds max 4.12 m from (0,-1), all under 5.2 m), and the reed ring
+    // (r 2.8-4.2) stays on it. Scale 1 everywhere else: B02/B04 walk on
+    // it, B03 keeps its background, B08/B09/B11 keep their framing.
+    // The disc is a CircleGeometry rotated flat, so a uniform scale
+    // shrinks its radius without touching its y (0.045).
+    this.mudMain.scale.setScalar(id === 1 || id === 5 || id === 6 || id === 7 || id === 12 ? 0.55 : 1);
     this.sunPath.visible = id === 11 || id === 12;
     if (this.sunPath.visible) {
       (this.sunPath.material as THREE.MeshBasicMaterial).opacity = 0.5 + 0.08 * Math.sin(t * 0.8) + 0.05 * beat;
+      // Batch 5 fix 2026-12-07: the sun path is repositioned per shot.
+      // For B12 it sits at (0, 0.03, -16) with scale (3, 18, 1), so it
+      // spans z -25..-7, fully on the water past the shrunk disc edge
+      // (z -6.2) and above the channels (y 0.02, no coplanar z-fight).
+      // The old path spanned z -24.5..0.5, and the disc (y 0.045) hid
+      // its near half, so it straddled the mud/water boundary as a pale
+      // wedge. For B11 the original position/scale are restored every
+      // frame, so the passing silhouette shot is untouched.
+      if (id === 12) {
+        this.sunPath.position.set(0, 0.03, -16);
+        this.sunPath.scale.set(3, 18, 1);
+      } else {
+        this.sunPath.position.set(0, 0.02, -12);
+        this.sunPath.scale.set(3, 25, 1);
+      }
     }
     // ---- foreground reeds: one camera-relative clump per shot, at a
     // bottom corner, top edge below ~85% frame height. Hidden in the
@@ -1299,14 +1364,26 @@ export class World {
     // 12-shot rebuild 2026-12-07: sides alternate per shot so no two
     // adjacent shots share the same corner; the thin treatment (further
     // out, smaller, so the bird stays clear) applies where the bird is
-    // close to the camera (B02 walk, B04 track, B05 peck, B07 flock).
+    // close to the camera (B02 walk, B04 track, B05 peck, B07 flock)
+    // and, since batch 5, where the fg wall was a big dark mass
+    // (B08, B09, B12).
     // Batch 4 fix: B02 is "R" (the bird walks left of centre, so reeds
     // on the right clear it; "L" put the clump on the bird's sight line)
     // and B08 is "L" (the "R" clump sat exactly on the camera to
     // excavator sight line, x 9.67 vs the line's 9.79 at z 0.68, hiding
     // the machine; the left clump is well clear of the line).
-    const fgSide: Record<number, "L" | "R"> = { 1: "R", 2: "R", 4: "R", 5: "L", 6: "R", 7: "L", 8: "L", 9: "L", 11: "R", 12: "L" };
-    const fgThin = id === 2 || id === 4 || id === 5 || id === 7;
+    // Batch 5 fix 2026-12-07: B09 is "R" (the "L" wall hid two of the
+    // three huts at f1125: only one hut peeked out at the left edge,
+    // the other two behind the wall; the right wall is clear of the
+    // huts' sight line). The thin treatment (further out, smaller)
+    // now also applies to B08, B09 and B12, whose fg walls were big
+    // dark masses ~25-30 percent of frame width in the batch 4 stills.
+    // Retention fix 2026-12-07 14:00: B01 is "L" (the "R" clump would
+    // land on the new foreground bird: at the low B01 camera the clump
+    // sits at ~(0.97, 0, 4.6), only 0.6 m from the bird at (0.8, 0, 4),
+    // and would hide it; the left clump is clear of the bird).
+    const fgSide: Record<number, "L" | "R"> = { 1: "L", 2: "R", 4: "R", 5: "L", 6: "R", 7: "L", 8: "L", 9: "R", 11: "R", 12: "L" };
+    const fgThin = id === 2 || id === 4 || id === 5 || id === 7 || id === 8 || id === 9 || id === 12;
     const fgDist = THREE.MathUtils.clamp((fgThin ? 3.0 : 2.2) * cam.position.y, fgThin ? 4.5 : 3.0, fgThin ? 7.0 : 6.0);
     const fgLat = fgThin ? 0.30 : 0.22;
     const fgFwd = V(0, 0, -1).applyQuaternion(cam.quaternion); fgFwd.y = 0; fgFwd.normalize();

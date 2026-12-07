@@ -175,7 +175,12 @@ const Overlays: React.FC = () => {
  * pull-out (not on a separate end card; the board has none). Layout
  * (1080x1920): the question sits at ~1560, clear of the subtitle word
  * zone at 1340-1440 (the CTA words still run in B12); the channel mark
- * sits at ~1760. No em dash. */
+ * sits at ~1760. Retention fix 2026-12-07 14:00: the question is WHITE
+ * (was yellow #FFD60A) at 64px (was 52px). Yellow on the orange B12
+ * sunset is weak (adjacent hues, similar brightness); white has the
+ * bigger luminance gap and matches the subtitle words (white + black
+ * outline), which already read on this sunset. Same black stroke and
+ * shadow, same position. No em dash. */
 const ClosingOverlay: React.FC = () => {
   const f = useCurrentFrame();
   if (f < 1740) return null;
@@ -184,8 +189,8 @@ const ClosingOverlay: React.FC = () => {
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <div style={{
         position: "absolute", top: 1560, left: 0, right: 0, textAlign: "center",
-        color: "#FFD60A", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-        fontSize: 52, lineHeight: 1.2, padding: "0 60px", opacity: qOpacity,
+        color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
+        fontSize: 64, lineHeight: 1.2, padding: "0 60px", opacity: qOpacity,
         WebkitTextStroke: "3px #0B0B0B", paintOrder: "stroke fill",
         textShadow: "4px 4px 0 #0B0B0B",
       }}>
