@@ -450,7 +450,22 @@ export class World {
     this.tradeBox = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.45), new THREE.MeshBasicMaterial({ color: "#8a6238" }));
     this.tradeBox.position.set(1.05, 0.18, -3.3); this.tradeBox.rotation.y = 0.4; this.tradeBox.castShadow = true;
     R.add(this.tradeBox);
-    this.carveMat = new THREE.SpriteMaterial({ map: birdTexture("carve"), transparent: true, depthWrite: false });
+    // S08FIX 2026-12-07 (wowo spotted it in S08): the character sprites
+    // MUST write depth. The InkPass composites world silhouette lines as a
+    // 2D overlay and suppresses them only where the MAIN depth buffer has
+    // something nearer than the world (mask shader: zm < zc * 0.985 - 0.03).
+    // With depthWrite: false the bird never lands in the main depth buffer,
+    // so the guard cannot see it and trunk silhouette lines behind the bird
+    // paint straight OVER the bird (S08 worst: two dead-trunk edges slice
+    // the head and body; S01/S02/S03/S04/S06/S07/S09/S10/S11 the same, one
+    // fig-trunk edge each). alphaTest 0.1: only the opaque pixels write
+    // depth, the transparent sprite corners do not (a plain depthWrite
+    // would erase legitimate ink around the bird and occlude mist behind
+    // its transparent parts). 0.1, not 0.5, so the S11 opacity fade still
+    // fades instead of popping out at 50%. The sprites stay on NOINK, so
+    // they never generate ink lines themselves; noInkFallback keeps them
+    // there (isSprite) even with depthWrite on. ink.ts is NOT touched.
+    this.carveMat = new THREE.SpriteMaterial({ map: birdTexture("carve"), transparent: true, depthWrite: true, alphaTest: 0.1 });
     this.carveSprite = new THREE.Sprite(this.carveMat);
     // FIX 4: was 2.2 x 1.86; the drawn carving only filled ~58% of the frame
     // width. Now 2.75 x 2.32 so the carving reads ~70% wide on the cloth.
@@ -460,7 +475,10 @@ export class World {
     this.carveSprite.layers.set(NOINK);
     R.add(this.carveSprite);
     // ---- bird sprite (perch / fly / head share one sprite) ----
-    this.birdMat = new THREE.SpriteMaterial({ map: birdTexture("perch"), transparent: true, depthWrite: false });
+    // S08FIX: depthWrite + alphaTest so the bird lands in the main depth
+    // buffer and the InkPass guard suppresses trunk lines over it (see the
+    // carveMat note above).
+    this.birdMat = new THREE.SpriteMaterial({ map: birdTexture("perch"), transparent: true, depthWrite: true, alphaTest: 0.1 });
     this.birdSprite = new THREE.Sprite(this.birdMat);
     this.birdSprite.scale.set(...birdSize("perch"), 1);
     this.birdSprite.position.set(...PERCH_BODY);
@@ -468,7 +486,7 @@ export class World {
     this.birdSprite.layers.set(NOINK);
     R.add(this.birdSprite);
     // ---- tail sprite (perched tail, BEHIND the branch; see bird.ts) ----
-    this.tailMat = new THREE.SpriteMaterial({ map: birdTexture("perchTail"), transparent: true, depthWrite: false });
+    this.tailMat = new THREE.SpriteMaterial({ map: birdTexture("perchTail"), transparent: true, depthWrite: true, alphaTest: 0.1 }); // S08FIX: same as birdMat
     this.tailSprite = new THREE.Sprite(this.tailMat);
     this.tailSprite.scale.set(...birdSize("perch"), 1);
     this.tailSprite.position.set(...PERCH_BODY);
@@ -485,7 +503,7 @@ export class World {
     // and the body covers any foot part overlapping the body silhouette
     // (leg tops, toe roots), so the feet emerge from under the body and
     // sit on the branch top edge instead of painting over the belly.
-    this.feetMat = new THREE.SpriteMaterial({ map: birdTexture("perchFeet"), transparent: true, depthWrite: false });
+    this.feetMat = new THREE.SpriteMaterial({ map: birdTexture("perchFeet"), transparent: true, depthWrite: true, alphaTest: 0.1 }); // S08FIX: same as birdMat
     this.feetSprite = new THREE.Sprite(this.feetMat);
     this.feetSprite.scale.set(...birdSize("perch"), 1);
     this.feetSprite.position.set(...PERCH_BODY);
@@ -493,7 +511,7 @@ export class World {
     this.feetSprite.layers.set(NOINK);
     R.add(this.feetSprite);
     // ---- head sprite (S2 close-up + S5 first half, scaled up) ----
-    this.headMat = new THREE.SpriteMaterial({ map: birdTexture("head"), transparent: true, depthWrite: false });
+    this.headMat = new THREE.SpriteMaterial({ map: birdTexture("head"), transparent: true, depthWrite: true, alphaTest: 0.1 }); // S08FIX: same as birdMat
     this.headSprite = new THREE.Sprite(this.headMat);
     this.headSprite.scale.set(...birdSize("head"), 1);
     this.headSprite.position.set(...PERCH_HEAD);
