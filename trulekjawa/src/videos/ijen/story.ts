@@ -160,13 +160,55 @@ export const foragePhase = (f: number): number => {
   return ((f - 480 + 30) / 60) % 1;
 };
 
-/** 0..1 wing flap phase. B06 only: one flap per 20 frames. Batch 4 fix:
- * the phase is shifted +15 frames, so the mid-shot frame f675 lands at
- * phase 0.5 (wing UP, full spread) instead of 0.75 (wing forward over
- * the body, reading as a small flat torpedo). */
+/** 0..1 wing flap phase. B06 only: one flap per 12 frames (2.5 Hz).
+ * Batch 9 fix 2026-12-07 (wowo 16:47: B06 reads as SWIMMING, not
+ * flapping): the old 20-frame symmetric cosine flap with a level body
+ * read as a breaststroke glide, so the flap model itself changes
+ * (flapModel below): a fast downstroke, a slow folded upstroke, body
+ * bob + pitch. The phase is shifted +9 frames, so the mid-shot frame
+ * f675 still lands at phase 0 (wings fully UP, full spread), the same
+ * hero pose as the scored B06 still; only the bob (-0.11 m) and pitch
+ * (-1.5 deg) move the bird slightly at that frame, so the still is
+ * re-rendered + re-scored (batch 9), not assumed identical. */
 export const flapPhase = (f: number): number => {
   if (shotAt(f).id !== 6) return 0;
-  return ((f - 600 + 15) / 20) % 1;
+  return ((f - 600 + 9) / 12) % 1;
+};
+
+/** Powered-flap model for the flying bird (batch 9, wowo 2026-12-07
+ * 16:47, "kaya berenang ga ngepakin sayap"). The old model was one
+ * symmetric cosine flap per 20 frames: the wings spent as long going
+ * up as coming down, at the same spread, and the body stayed perfectly
+ * level at constant speed, so the flight read as a breaststroke glide.
+ * The new model is a real powered flap, phase-based so it works for
+ * any flap rate (B06 uses flapPhase, the B07 distant flyers their own
+ * slow phase):
+ * - phase 0 = wings fully UP (top of the stroke); 0.4 = wings fully
+ *   DOWN (bottom). The DOWNSTROKE (0..0.4) is fast and powerful with
+ *   wings fully spread; the UPSTROKE (0.4..1) is slower and the wings
+ *   FOLD (primaries tuck, spread 1 -> 0.72 mid-upstroke), so the two
+ *   halves of the beat look different instead of mirror images.
+ * - wing: 1 = wings up, 0 = wings down. fold: 1 = full spread.
+ * - bob (metres, + = up): the body rises on the downstroke (lift) and
+ *   dips on the upstroke, peaking just after the wings hit bottom.
+ * - pitch (radians, + = nose up): nose up on the downstroke, nose
+ *   down on the upstroke. Small on purpose (5 deg): the flight path
+ *   itself (birdPos) is unchanged, only the flap animation moves. */
+export const flapModel = (ph: number) => {
+  const p = ((ph % 1) + 1) % 1;
+  let wing: number, fold: number;
+  if (p < 0.4) {
+    const u = p / 0.4;
+    wing = 0.5 * (1 + Math.cos(Math.PI * u));
+    fold = 1;
+  } else {
+    const u = (p - 0.4) / 0.6;
+    wing = 0.5 * (1 - Math.cos(Math.PI * u));
+    fold = 1 - 0.28 * Math.sin(Math.PI * u);
+  }
+  const bob = 0.12 * Math.cos(Math.PI * 2 * (p - 0.45));
+  const pitch = (5 * Math.PI / 180) * Math.sin(Math.PI * 2 * (p - 0.05));
+  return { wing, fold, bob, pitch };
 };
 
 // ---------------- camera ----------------
@@ -180,7 +222,7 @@ export const flapPhase = (f: number): number => {
 // height at mid-shot, B03 head ~33% of frame WIDTH (15% of height), B04 bird
 // 30% (locked at 35% x), B05 forage extent ~30% with the head at the water and
 // the feet above the subtitle line at f540 (batch 6: look y 0.55-0.65),
-// B06 wingspan ~30% at f675 (full spread, flap phase 0.5, fly scale 1.5),
+// B06 wingspan ~30% at f675 (full spread, flap phase 0, fly scale 1.5),
 // B07 birds 10-12%
 // each plus two flyers in frame, B08 excavator 29% at end (revealed from the
 // right edge), B09 huts in frame at f1125, B11 silhouette 34%.

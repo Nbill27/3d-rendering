@@ -151,6 +151,18 @@ export class World {
   private hazeSprites: THREE.Sprite[] = [];
   private hazeBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
   private fgL: THREE.Group; private fgR: THREE.Group;
+  // Batch 9 fix 2026-12-07 (wowo 16:47-48: the fg reeds FOLLOWED the
+  // camera in the B01/B04/B12 motion clips, because the clump position
+  // was recomputed every frame from the live camera; the left clump
+  // stayed glued to the same screen spot through the B01 push-in). The
+  // reeds are now WORLD-LOCKED: the position is computed ONCE per shot
+  // from the shot's MID-frame camera and frozen (fgFrozenPos) for the
+  // whole shot, so the camera moves past the reeds with real parallax.
+  // The mid frame is the frame every scored still is rendered at (still
+  // frame = shot mid), so the stills are pixel-identical; only the
+  // POSITION freezes, the per-shot side, scale and sway stay live.
+  private fgFrozenId = -1;
+  private fgFrozenPos = new THREE.Vector3();
   private s07R: THREE.Group; private s07L: THREE.Group;
   // B05v2 reed clumps (wowo 2026-12-07 15:08): the bird forages
   // half-hidden in the reeds. b05ReedsL frames the TAIL side at the
@@ -1693,18 +1705,37 @@ export class World {
     // and would hide it; the left clump is clear of the bird).
     const fgSide: Record<number, "L" | "R"> = { 1: "L", 2: "R", 4: "R", 5: "L", 6: "R", 7: "L", 8: "L", 9: "R", 11: "R", 12: "L" };
     const fgThin = id === 1 || id === 2 || id === 4 || id === 5 || id === 7 || id === 8 || id === 9 || id === 12;
-    const fgDist = THREE.MathUtils.clamp((fgThin ? 3.0 : 2.2) * cam.position.y, fgThin ? 4.5 : 3.0, fgThin ? 7.0 : 6.0);
     const fgLat = fgThin ? 0.30 : 0.22;
-    const fgFwd = V(0, 0, -1).applyQuaternion(cam.quaternion); fgFwd.y = 0; fgFwd.normalize();
-    const fgRgt = V(1, 0, 0).applyQuaternion(cam.quaternion); fgRgt.y = 0; fgRgt.normalize();
     const fgSideSel = fgSide[id] ?? "R";
-    const fgPos = cam.position.clone().addScaledVector(fgFwd, fgDist).addScaledVector(fgRgt, fgSideSel === "R" ? fgDist * fgLat : -fgDist * fgLat);
-    fgPos.y = 0;
+    // Batch 9 fix 2026-12-07 (wowo 16:47-48): the fg reeds are
+    // WORLD-LOCKED. The old code recomputed the clump position every
+    // frame from the LIVE camera, so the clump travelled with the camera:
+    // it stayed glued to the same screen spot through the B01 push-in
+    // and slid along with the B04 tracking and the B12 pull-out. The
+    // position is now computed ONCE per shot from the shot's MID-frame
+    // camera and frozen in fgFrozenPos (recomputed only when the shot id
+    // changes), so the camera moves past the reeds with real parallax.
+    // The mid frame is the frame every scored still is rendered at, so
+    // at the still frame the live camera EQUALS the mid camera and the
+    // clump sits in exactly the same place: the stills are
+    // pixel-identical (verified by projection before/after,
+    // proj_trulekjawa.py). Only the POSITION freezes: the per-shot side,
+    // the thin scale and the sway below stay live.
+    if (this.fgFrozenId !== id) {
+      const mid = camAt(id, (s.a + s.b) / 2);
+      const midFwd = V(mid.look[0] - mid.pos[0], 0, mid.look[2] - mid.pos[2]).normalize();
+      const midRgt = new THREE.Vector3().crossVectors(midFwd, V(0, 1, 0)).normalize();
+      const midDist = THREE.MathUtils.clamp((fgThin ? 3.0 : 2.2) * mid.pos[1], fgThin ? 4.5 : 3.0, fgThin ? 7.0 : 6.0);
+      this.fgFrozenPos.set(mid.pos[0], 0, mid.pos[2])
+        .addScaledVector(midFwd, midDist)
+        .addScaledVector(midRgt, fgSideSel === "R" ? midDist * fgLat : -midDist * fgLat);
+      this.fgFrozenId = id;
+    }
     const fgMesh = fgSideSel === "R" ? this.fgR : this.fgL;
     const fgHide = fgSideSel === "R" ? this.fgL : this.fgR;
     const fgOff = id === 3 || id === 10 || id === 11;
     fgMesh.visible = !fgOff; fgHide.visible = false;
-    fgMesh.position.copy(fgPos);
+    fgMesh.position.copy(this.fgFrozenPos);
     // Ricks fix item 4: the foreground layer is BIG now (scale 1.3, blades
     // 2.1-3.1 m), so the foreground reads as a large soft layer at the
     // bottom of every wide shot; the thin shots keep the fix2 scale.

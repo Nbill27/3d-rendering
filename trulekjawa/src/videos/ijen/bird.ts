@@ -13,6 +13,7 @@
 // height and the cast.ts BODY billboard (600 x 1000 units, SU 0.00216)
 // carries it at scale 1.
 import { Pen } from "./toon";
+import { flapModel } from "./story";
 
 type P2 = [number, number];
 
@@ -469,16 +470,20 @@ export const drawBirdForage = (p: Pen, k: number) => {
  *  RIGHT, body horizontal. Per fly-birdguides.webp: wings fully spread and
  *  broad, white underwing with black primaries, body horizontal, head
  *  forward, tail fanned with the black band, legs trailing straight back.
- *  flap 0..1 is one full flap cycle: 0 = wings fully down, 0.5 = wings
- *  fully up, 1 = wings fully down. The wings are drawn pointing up from
- *  the shoulder and rotated about the shoulder with Pen.rot through the
- *  flap arc, so the flap is a real rotation, not a pose swap. At full
- *  spread the wingtips reach y ~30 and y ~570, about 90 percent of the
- *  600 height, and the body plus tail spans about 70 percent of the
- *  1000 width. */
+ *  flap 0..1 is one full flap cycle, driven by story.ts flapModel (batch
+ *  9 fix 2026-12-07, wowo: B06 read as SWIMMING): a fast powerful
+ *  downstroke with wings fully spread, then a slow recovery upstroke
+ *  with the wings FOLDED (primaries tuck), so the two halves of the beat
+ *  look different instead of mirror images. The wings are drawn pointing
+ *  up from the shoulder and rotated about the shoulder with Pen.rot
+ *  through the flap arc, so the flap is a real rotation, not a pose
+ *  swap. At full spread the wingtips reach y ~30 and y ~570, about 90
+ *  percent of the 600 height, and the body plus tail spans about 70
+ *  percent of the 1000 width. The body bob + pitch live in cast.ts
+ *  (flapModel bob/pitch on the Place), not in this drawing. */
 export const drawBirdFly = (p: Pen, flap: number) => {
-  const u = (1 - Math.cos(clamp01(flap) * Math.PI * 2)) / 2;
-  const wingAngle = (1 - u) * Math.PI;
+  const m = flapModel(flap);
+  const wingAngle = (1 - m.wing) * Math.PI;
   const shoulder: P2 = [480, 295];
   // broad fan wing, drawn pointing up from the shoulder: wide base, long
   // primary fingers at the tip. Rotating it about the shoulder swings the
@@ -513,7 +518,9 @@ export const drawBirdFly = (p: Pen, flap: number) => {
   // it hid behind it and the batch 4 still showed only ONE wing (a tall
   // triangle). Now at full spread (wingAngle 0) one wing points up and
   // the other points down, so the flight reads as a full spread.
-  drawWing(0.85, wingAngle + Math.PI - 0.15, BIRD_WING_DARK);
+  // Batch 9: both wings fold with m.fold on the upstroke (primaries
+  // tuck), so the upstroke reads as a recovery, not a second downstroke.
+  drawWing(0.85 * m.fold, wingAngle + Math.PI - 0.15, BIRD_WING_DARK);
   // tail fanned: white, pointing left, broad black band, white tip beyond
   p.poly([[372, 282], [238, 258], [208, 288], [224, 318], [250, 326], [372, 322]], BIRD_TAIL_WHITE, 8);
   p.poly([[306, 268], [262, 262], [248, 296], [258, 318], [296, 314]], BIRD_TAIL, 0);
@@ -546,7 +553,8 @@ export const drawBirdFly = (p: Pen, flap: number) => {
   p.poly([[700, 262], [716, 268], [712, 284], [696, 282]], BIRD_WATTLE, 0);
   birdEye(p, [682, 252], 11);
   // near wing last, in front of the body, full size, on the flap arc
-  drawWing(1, wingAngle, BIRD_WING);
+  // (folded on the upstroke, batch 9)
+  drawWing(m.fold, wingAngle, BIRD_WING);
 };
 
 /** Silhouette for the B11 sunset shot: the side-view stand bird as a PURE

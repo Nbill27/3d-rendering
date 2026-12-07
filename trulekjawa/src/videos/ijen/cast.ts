@@ -17,7 +17,7 @@
 // foragePhase): a slow head dip to the water, body low and level.
 import * as THREE from "three";
 import { Pen, fxContact, fxShadow } from "./toon";
-import { FPS, SHOTS, clamp01, birdPos, shotAt, walkPhase, foragePhase, flapPhase } from "./story";
+import { FPS, SHOTS, clamp01, birdPos, shotAt, walkPhase, foragePhase, flapPhase, flapModel } from "./story";
 import { drawBirdSide, drawBirdFront, drawBirdFace, drawBirdWalk, drawBirdForage, drawBirdFly, drawBirdSilhouette, BirdPose, BirdExpr } from "./bird";
 import { Phase } from "./lights";
 import { NOINK } from "./ink";
@@ -194,8 +194,8 @@ const FLY_SIZE: [number, number, number] = [2000, 1200, 2];
 const birdPlace = (x: number, y: number, z: number, key: string, draw: (p: Pen) => void, scale = 1): Place => ({
   key, x, y, z, scale, draw, size: BIRD_SIZE,
 });
-const birdFlyPlace = (x: number, y: number, z: number, key: string, draw: (p: Pen) => void, scale = 1): Place => ({
-  key, x, y, z, scale, draw, size: FLY_SIZE, geo: "fly",
+const birdFlyPlace = (x: number, y: number, z: number, key: string, draw: (p: Pen) => void, scale = 1, roll = 0): Place => ({
+  key, x, y, z, scale, draw, size: FLY_SIZE, geo: "fly", roll,
 });
 
 // Idle breathing: a slow scale pulse (about one breath per 3 s, plus or
@@ -288,17 +288,24 @@ const birdForage = (f: number, out: Stage) => {
 
 // B06 (f600-749): the bird flies across the marsh along birdPos(f) (in
 // the air, y 3.5-4.5), a real flap arc driven by flapPhase(f) (one flap
-// per 20 frames). Landscape billboard, no contact blob (it is in the air).
+// per 12 frames, 2.5 Hz). Landscape billboard, no contact blob (it is in the air).
 // The phase is quantized to 8 steps per flap.
 // Batch 6 fix 2026-12-07: the flying bird was ~20% wide, too small to
 // read as the subject of the board's flying shot. The fly actor scale is
 // now 1.5 (wingspan ~1.76 m, ~30% of frame height), so the bird is the
 // clear subject. The B07 distant flyers keep scale 0.65 (they are far).
+// Batch 9 fix 2026-12-07 (wowo 16:47, "kaya berenang"): the body bobs
+// and pitches with the flap (flapModel bob/pitch, same quantized step
+// as the wings, so body and wings stay in sync). Bob/pitch live on the
+// Place (not the pool key), like breathe, so they never re-render the
+// canvas. The flight PATH (birdPos) is unchanged: the bob is a +/-0.12 m
+// oscillation around it, the pitch a +/-5 deg roll of the billboard.
 const birdFly = (f: number, out: Stage, scale = 1, slow = false) => {
   const [x, y, z] = birdPos(f);
   const ph = slow ? ((f - 750) / 40) % 1 : flapPhase(f);
   const step = Math.round(ph * 8) % 8;
-  out.places.push(birdFlyPlace(x, y, z, `BIRD|fly|${step}`, (p) => drawBirdFly(p, step / 8), scale));
+  const m = flapModel(step / 8);
+  out.places.push(birdFlyPlace(x, y + m.bob, z, `BIRD|fly|${step}`, (p) => drawBirdFly(p, step / 8), scale, m.pitch));
 };
 
 // B07 (f750-899): life in the habitat. Three birds on the ground, each
@@ -332,7 +339,11 @@ const birdFlock = (f: number, out: Stage) => {
   // so they read as two real birds, not specks.
   for (const [fx, fy, fz] of [[-6, 5, -18], [7, 6, -22]] as const) {
     const step = Math.round((((f - 750) / 40) % 1) * 8) % 8;
-    out.places.push(birdFlyPlace(fx, fy, fz, `BIRD|flyFar|${step}`, (p) => drawBirdFly(p, step / 8), 0.65));
+    // Batch 9: same flap model as the hero flyer (bob + pitch from the
+    // same quantized step), so the distant birds flap with the same
+    // powered beat, just slower (40 f per flap) and smaller (0.65).
+    const m = flapModel(step / 8);
+    out.places.push(birdFlyPlace(fx, fy + m.bob, fz, `BIRD|flyFar|${step}`, (p) => drawBirdFly(p, step / 8), 0.65, m.pitch));
   }
 };
 
