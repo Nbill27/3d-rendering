@@ -1,0 +1,128 @@
+# Render RangkongShort ("Rangkong Gading, Burung Penjaga Hutan yang Diburu Manusia")
+# - 15 parallel jobs, pola production spec seperti render Ijen (15 chunk, sekitar
+# 18 menit) dan render-candisukuh-remotion.yml.
+# SYARAT PUSH (semua harus terpenuhi dulu):
+#   1. Stills batch 1 + batch 2 LOLOS QA lokal (avg 8.0, 11/11 pass, bar min 7.5)
+#      dan QA GitHub (belum - workflow ini JANGAN di-push sebelum itu).
+#   2. VO Kira DITERIMA + frame table DIKUNCI dari timing kata terukur (Whisper):
+#      TOTAL 1800 frame, CHUNK 120 (1800/15, semua chunk 120 frame).
+#   3. final_mix.wav dibuat (60.000 detik, -16.01 LUFS) dan disimpan sebagai
+#      rangkong/audio/final_mix.wav.b64.part00..part10 di staging ini.
+#   4. rangkong/scripts/assemble.py disiapkan di staging ini sebelum push.
+# Trigger: pushing this file to branch remotion-rangkong-test, or manual Run workflow.
+# Each render job renders one chunk as a JPEG sequence and uploads it as an
+# artifact (15 chunks). The assemble job downloads all 15 chunks, renames
+# frames to a global sequence, encodes with ffmpeg and muxes the approved
+# final mix. Repo is public, so Actions minutes are free. 15 jobs < 20
+# concurrent-job limit.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-rangkong-test.
+# FRAME TABLE LOCKED 2026-12-07 (1800 f / 60.00 s, Whisper VO Kira 56.51 s).
+# Karaoke dibakar lokal setelah render dari remotion/karaoke.ass.
+# TEST ONLY. Do NOT push this workflow to branch remotion-candisukuh or
+# remotion-ijen-test.
+name: Render RangkongShort (15 parallel)
+
+on:
+  push:
+    branches:
+      - remotion-rangkong-test
+    paths:
+      - ".github/workflows/render-rangkong-remotion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-rangkong-test
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: rangkong
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (rangkong/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: rangkong
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: rangkong
+        run: npx remotion browser install
+      - name: Render chunk frames
+        working-directory: rangkong
+        run: |
+          # LOCKED 2026-12-07: TOTAL 1800 frame, CHUNK 120 (1800/15).
+          # Chunk 0-14: 120 frame each; chunk 14: frames 1680-1799.
+          START=$(( ${{ matrix.chunk }} * 120 ))
+          END=$(( START + 119 ))
+          if [ $END -gt 1799 ]; then END=1799; fi
+          EXPECTED=$(( END - START + 1 ))
+          echo "chunk ${{ matrix.chunk }}: frames $START-$END (expected $EXPECTED)"
+          mkdir -p frames
+          npx remotion render src/index.ts RangkongShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          echo "frames rendered: $(ls frames/*.jpeg | wc -l)"
+          test "$(ls frames/*.jpeg | wc -l)" = "$EXPECTED"
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: rangkong-frames-chunk-${{ matrix.chunk }}
+          path: rangkong/frames/
+          retention-days: 1
+
+  assemble:
+    name: assemble final video
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-rangkong-test
+      - name: Download all frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rangkong-frames-chunk-*
+          path: frames
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        # final_mix.wav HARUS ada sebagai rangkong/audio/final_mix.wav.b64.part*
+        # sebelum workflow ini di-push.
+        run: |
+          cat rangkong/audio/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - name: Assemble frames + encode + mux
+        run: |
+          python3 rangkong/scripts/assemble.py frames frames-seq
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_RANGKONG.mp4
+          ffprobe -hide_banner FINAL_RANGKONG.mp4
+          ls -lh FINAL_RANGKONG.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_RANGKONG
+          path: FINAL_RANGKONG.mp4
+          retention-days: 30
