@@ -1,0 +1,108 @@
+# Render TrulekJawaShort stills: batch 1 fix2 (10 frames that failed QA).
+# Trigger: pushing this file to branch remotion-trulekjawa. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 10 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# Fix2 (2026-12-07, batch 1 QA: 7 pass / 10 fail): fg reeds moved to the
+# corner for S03/S04/S05/S07, S07 right clump moved to (1.5,2.8) and thinned,
+# S04 front wattle merged + beak enlarged, S08 tag raised so "1939" reads +
+# drawer on a wood table + proper feather, S11/S17/S18 real feather props
+# (bigger), S12 smoke bigger/darker, S14 mud disc bridges the black gap,
+# S18 camera looks down at the feather. Code already pushed (4 files) before
+# this workflow; push this file LAST so it triggers on the fixed code.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the stills already show the real subtitle word.
+name: Render TrulekJawa Stills Batch 1 Fix2 (10 frames)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch1-fix2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 1 fix2: only the 10 frames that failed QA (bar 8, min 7.5)
+          - frame: 250
+            shot: "03"
+            batch: "batch1-fix2"
+          - frame: 325
+            shot: "04"
+            batch: "batch1-fix2"
+          - frame: 402
+            shot: "05"
+            batch: "batch1-fix2"
+          - frame: 566
+            shot: "07"
+            batch: "batch1-fix2"
+          - frame: 665
+            shot: "08"
+            batch: "batch1-fix2"
+          - frame: 966
+            shot: "11"
+            batch: "batch1-fix2"
+          - frame: 1059
+            shot: "12"
+            batch: "batch1-fix2"
+          - frame: 1226
+            shot: "14"
+            batch: "batch1-fix2"
+          - frame: 1484
+            shot: "17"
+            batch: "batch1-fix2"
+          - frame: 1595
+            shot: "18"
+            batch: "batch1-fix2"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts TrulekJawaShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-${{ matrix.shot }}
+          path: trulekjawa/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
