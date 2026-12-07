@@ -10,7 +10,7 @@ import {
   Outfit, FrontOpts, SideOpts, fxContact, fxShadow,
 } from "./toon";
 import { FPS, SHOTS, clamp01, birdZ, featherY, featherX } from "./story";
-import { drawBirdSide, drawBirdFront, drawBirdFace, drawFeather, drawBinoculars, drawRedListBook, BirdPose } from "./bird";
+import { drawBirdSide, drawBirdFront, drawBirdFace, drawFeather, drawBinoculars, drawRedListBook, BirdPose, BirdExpr } from "./bird";
 import { Phase } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -213,20 +213,26 @@ const birdPlace = (x: number, y: number, z: number, key: string, draw: (p: Pen) 
 });
 
 // S01 f0-100 hook wide: bird side view, stand, head up, at the marsh anchor
-// (0, 0, birdZ(f)). S03/S06/S07 use the same anchor.
-const birdStand = (f: number, out: Stage, pose: BirdPose) => {
+// (0, 0, birdZ(f)). S03/S06/S07 use the same anchor. Ricks fix item 7:
+// the bird snaps mid-shot from "alert" (head up, eye open) to "down"
+// (head dips, eye half-lids) at the shot's still frame, so the start-vs-mid
+// pair shows a visible expression change instead of one frozen drawing.
+const birdStand = (f: number, out: Stage, pose: BirdPose, expr: BirdExpr = "alert") => {
   const z = birdZ(f);
-  out.places.push(birdPlace(0, 0, z, `BIRD|side|${pose}`, (p) => drawBirdSide(p, pose)));
+  out.places.push(birdPlace(0, 0, z, `BIRD|side|${pose}|${expr}`, (p) => drawBirdSide(p, pose, expr)));
   blob(out, 0, 0, z);
 };
 
 // S02 f101-211 face close-up: dedicated face canvas, head top y ~60 and
 // chin y ~540 in design space (about 48 percent of canvas height, about
 // 55 percent of frame height through the S02 camera). Blinks via lidAt.
+// Ricks fix item 7: the face snaps mid-shot (f156) from "alert" to "down",
+// the head lowering onto the red list book.
 const birdFace = (f: number, out: Stage) => {
   const t = f / FPS, z = birdZ(f);
   const blink = lidAt(t, 1);
-  out.places.push(birdPlace(0, 0, z, `BIRD|face|${blink}`, (p) => drawBirdFace(p, blink)));
+  const expr: BirdExpr = f < 156 ? "alert" : "down";
+  out.places.push(birdPlace(0, 0, z, `BIRD|face|${blink}|${expr}`, (p) => drawBirdFace(p, blink, expr)));
   // S02 only: the RED LIST BOOK at the lower right, below the head and clear
   // of the subtitle word (story.ts beat: "red list book prop at frame edge").
   // Centre (0.48, 0.70, -0.2), w 0.26, h 0.37: through the S02 camera (pos
@@ -250,39 +256,48 @@ const birdFront = (f: number, out: Stage) => {
 
 // S05 f363-442 wading: side view, wade pose (one leg lifted); the anchor
 // already carries birdZ(f), which steps the bird 0.6 m forward over the shot.
+// Ricks fix item 7: the head dips mid-shot (f402) to look at the water.
 const birdWade = (f: number, out: Stage) => {
   const z = birdZ(f);
-  out.places.push(birdPlace(0, 0, z, "BIRD|side|wade", (p) => drawBirdSide(p, "wade")));
+  const expr: BirdExpr = f < 402 ? "alert" : "down";
+  out.places.push(birdPlace(0, 0, z, `BIRD|side|wade|${expr}`, (p) => drawBirdSide(p, "wade", expr)));
   blob(out, 0, 0, z);
 };
 
 // S09 f720-850 researchers in the boat at (12, 0, 6): one scans with
 // binoculars (two dark barrels overlaid on the front-view face), the other
-// points toward the marsh. Front view, both face the camera.
+// points toward the marsh. Front view, both face the camera. Ricks fix
+// item 7: a gesture snap at the mid-shot still frame f785: researcher 1
+// lowers the binoculars, researcher 2 raises his arm and points, looking up.
 const researchersBoat = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
+  const snap = f >= 785;
   const bino = person(cam, RES1_WHO, 11.4, 0, 6.3, { side: false, mirror: false },
     { mode: "stand", expr: "neutral", blink: lidAt(t, 6), facing: 0, tilt: 2, look: 0.3 }, { mode: "stand" });
   const origDraw = bino.draw;
-  bino.key = `BINO|${bino.key}`;
-  bino.draw = (p) => { origDraw(p); drawBinoculars(p); };
+  bino.key = `BINO|${snap ? "down" : "up"}|${bino.key}`;
+  bino.draw = (p) => { origDraw(p); if (!snap) drawBinoculars(p); };
   out.places.push(bino);
   blob(out, 11.4, 0, 6.3);
   out.places.push(person(cam, RES2_WHO, 12.6, 0, 5.7, { side: false, mirror: false },
-    { mode: "stand", expr: "neutral", blink: lidAt(t, 7), facing: 0, tilt: 2, point: 1 }, { mode: "stand" }));
+    { mode: "stand", expr: "neutral", blink: lidAt(t, 7), facing: 0, tilt: 2, point: snap ? 1 : 0, lookUp: snap ? 1 : 0 }, { mode: "stand" }));
   blob(out, 12.6, 0, 5.7);
 };
 
 // S10 f851-930 searchers walking through the reeds at (10, 0, 2): front
 // march, opposite step phases so the two walks are not in sync; the second
-// carries field notes (front prop "form").
+// carries field notes (front prop "form"). Ricks fix item 7: the march is
+// REAL now: phase advances with f (one full walk cycle per 80 frames),
+// instead of the old fixed constants 0 and 0.5 that left two static
+// billboards. The pool re-renders the figure each frame as phase moves.
 const searchersReeds = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
+  const ph = ((f - 851) / 80) % 1;
   out.places.push(person(cam, RES1_WHO, 9.3, 0, 2.1, { side: false, mirror: false },
-    { mode: "march", phase: 0, expr: "neutral", blink: lidAt(t, 6), facing: 0 }, { mode: "stand" }));
+    { mode: "march", phase: ph, expr: "neutral", blink: lidAt(t, 6), facing: 0 }, { mode: "stand" }));
   blob(out, 9.3, 0, 2.1);
   out.places.push(person(cam, RES2_WHO, 10.7, 0, 1.9, { side: false, mirror: false },
-    { mode: "march", phase: 0.5, expr: "neutral", blink: lidAt(t, 7), facing: 0, prop: "form" }, { mode: "stand" }));
+    { mode: "march", phase: (ph + 0.5) % 1, expr: "neutral", blink: lidAt(t, 7), facing: 0, prop: "form" }, { mode: "stand" }));
   blob(out, 10.7, 0, 1.9);
 };
 
@@ -299,21 +314,23 @@ const hunterDusk = (cam: CamInfo, f: number, out: Stage) => {
 // side to side (featherX / featherY from story.ts, z -1). Fix2 2026-12-07:
 // at 0.35 m and ~10 m from the camera the feather was a 1% white speck
 // (batch 1 QA S17 6.5). Now 0.75 m, so it reads as a feather mid-fall (~8%
-// of frame height).
+// of frame height). Ricks fix item 5: 1.2 m now (the feather is the
+// emotional payoff of the last two shots and must read at a glance).
 const featherFall = (f: number, out: Stage) => {
   const u = (f - 1421) / 128;
   out.fx.push({ key: "feather", cw: 300, ch: 300, draw: (p) => drawFeather(p),
-    x: featherX(f), y: featherY(f), z: -1, w: 0.75, h: 0.75, rot: 0.4 * Math.sin(u * Math.PI * 2) });
+    x: featherX(f), y: featherY(f), z: -1, w: 1.2, h: 1.2, rot: 0.4 * Math.sin(u * Math.PI * 2) });
 };
 
 // S18 f1549-1641: the feather resting on the water at (0, 0.05, -2), laid
 // flat on the surface, drifting slowly (rotation fixed per shot). Fix2:
 // at 0.35 m and a grazing camera angle it was a speck (batch 1 QA S18 6.5);
 // now 0.6 m, and the S18 camera looks down at it (story.ts featherSky).
+// Ricks fix item 5: 1.0 m now.
 const featherRest = (f: number, out: Stage) => {
   void f;
   out.fx.push({ key: "feather", cw: 300, ch: 300, draw: (p) => drawFeather(p),
-    x: 0, y: 0.05, z: -2, w: 0.6, h: 0.6, flat: true, rot: 0.6 });
+    x: 0, y: 0.05, z: -2, w: 1.0, h: 1.0, flat: true, rot: 0.6 });
 };
 
 /** everything with a face in shot `id` at frame f (19 shots; the shots
@@ -325,12 +342,15 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   const s = SHOTS[id - 1];
   LNAME = s.light;
   findSun(cam, SUN);
-  if (id === 1) birdStand(f, out, "stand");
+  // Ricks fix item 7: S01 head dips at f50, S03 head turns back to front
+  // at f250 (the old "look" pose was one static drawing for the whole
+  // shot), S06 head dips at f482.
+  if (id === 1) birdStand(f, out, "stand", f < 50 ? "alert" : "down");
   if (id === 2) birdFace(f, out);
-  if (id === 3) birdStand(f, out, "look");
+  if (id === 3) birdStand(f, out, f < 250 ? "look" : "stand");
   if (id === 4) birdFront(f, out);
   if (id === 5) birdWade(f, out);
-  if (id === 6) birdStand(f, out, "stand");
+  if (id === 6) birdStand(f, out, "stand", f < 482 ? "alert" : "down");
   if (id === 7) birdStand(f, out, "crouch");
   // Fix2 2026-12-07: the drawer feather plane read as a glowing white bar
   // (batch 1 QA S08 6.5). A proper feather, flat on the pull box next to

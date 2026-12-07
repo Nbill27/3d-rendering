@@ -81,6 +81,17 @@ export class World {
   private actors: Actor[] = [];
   private fxs: Fx[] = [];
   private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight; private fill: THREE.DirectionalLight;
+  // Ricks fix item 3: a rim/back light, so the black bird head and the reed
+  // edges separate from the dark treeline. Ricks fix item 6: a flickering
+  // orange point light at the hero fire, so the fire spills onto the mud.
+  private rim: THREE.DirectionalLight; private fireLight: THREE.PointLight;
+  // Ricks fix item 12: one volumetric light shaft over the fire (S12).
+  private shaft: THREE.Sprite;
+  // Ricks fix item 13: a big soft cloud shadow drifting across the marsh,
+  // so every wide shot has one clearly moving background element.
+  private cloudShadow: THREE.Mesh;
+  // Ricks fix item 15: a second, smaller boat near the delta.
+  private boat2: THREE.Group;
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
   private fog = new THREE.Fog("#c8b8a8", 35, 450);
   private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
@@ -160,7 +171,16 @@ export class World {
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.fill = new THREE.DirectionalLight("#3a4a7a", 0.2);
-    R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target);
+    // Ricks fix item 3: rim light from behind the subject (opposite the
+    // camera, above), catching the edges of the bird, the reeds and the
+    // mud ridges so they separate from the dark background. Intensity and
+    // colour are set per phase in update().
+    this.rim = new THREE.DirectionalLight("#ffd8b0", 0);
+    // Ricks fix item 6: the fire's point light (intensity is candela in
+    // three 0.169; 120 with decay 2 lights the mud 5-15 m out). Flickers
+    // in update(), S12 only.
+    this.fireLight = new THREE.PointLight("#ff8030", 0, 45, 2);
+    R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target, this.rim, this.rim.target, this.fireLight);
     this.cloudMaps = {
       dawn: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dawn.cloud)),
       day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)),
@@ -191,17 +211,20 @@ export class World {
     R.add(water);
     // water glints: small scattered elliptical patches, drifting slowly,
     // so the sky reflection on the water MOVES instead of sitting still.
-    for (let i = 0; i < 12; i++) {
+    // Ricks fix item 9: the four long "streak" glints (i >= 8) read as
+    // white diagonal bands across the mud in S12/S14/S16/S17/S18, so they
+    // are GONE; the remaining 8 are round, dimmer, and confined to the open
+    // delta water (z -30..-12), never over the mud flats.
+    for (let i = 0; i < 8; i++) {
       const gr = rng(SEED + 90 + i);
-      const streak = i >= 8;
       const gl = new THREE.Mesh(new THREE.CircleGeometry(1, 16),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.0, 0.8), transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false }));
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.0, 0.8), transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false }));
       gl.rotation.x = -Math.PI / 2; gl.rotation.z = gr() * 6.28;
-      gl.scale.set(streak ? 2.5 + gr() * 1.5 : 2.2 + gr() * 2.4, streak ? 0.35 + gr() * 0.15 : 0.5 + gr() * 0.5, 1);
-      const gx = -20 + gr() * 40, gz = -24 + gr() * 36;
+      gl.scale.set(2.0 + gr() * 2.0, 0.5 + gr() * 0.5, 1);
+      const gx = -24 + gr() * 48, gz = -30 + gr() * 18;
       gl.position.set(gx, 0.02 + i * 0.002, gz);
       gl.layers.set(NOINK);
-      gl.userData = { base: streak ? 0.08 + gr() * 0.04 : 0.10 + gr() * 0.12, bx: gx, bz: gz, ph: gr() * 6.28 };
+      gl.userData = { base: 0.08 + gr() * 0.08, bx: gx, bz: gz, ph: gr() * 6.28 };
       this.waterGlints.push(gl); R.add(gl);
     }
     // ripple ring around the bird's legs: follows birdZ(f) in update, so
@@ -224,20 +247,25 @@ export class World {
     const mudTex = crackedMudTex("crackedMud");
     mudTex.wrapS = mudTex.wrapT = THREE.RepeatWrapping; mudTex.repeat.set(3, 3);
     M.mud = lam("mudFlat", () => ({ map: mudTex, color: "#C8B098" }));
-    const mudDisc = (x: number, z: number, r: number, seed: number, y = 0.045) => {
-      const d = new THREE.Mesh(jitterDisc(new THREE.CircleGeometry(r, 48), 0.12, seed), M.mud);
+    // Ricks fix item 15: a second mud tile (different crack seed) so the
+    // far discs do not repeat the main disc's tile identically.
+    const mudTexB = crackedMudTex("crackedMudB");
+    mudTexB.wrapS = mudTexB.wrapT = THREE.RepeatWrapping; mudTexB.repeat.set(3, 3);
+    M.mudB = lam("mudFlatB", () => ({ map: mudTexB, color: "#C8B098" }));
+    const mudDisc = (x: number, z: number, r: number, seed: number, y = 0.045, mat: THREE.Material = M.mud) => {
+      const d = new THREE.Mesh(jitterDisc(new THREE.CircleGeometry(r, 48), 0.12, seed), mat);
       d.rotation.x = -Math.PI / 2; d.position.set(x, y, z); d.receiveShadow = true;
       R.add(d);
     };
     mudDisc(0, -1, 9.5, SEED + 81);
-    mudDisc(10, 2, 2.2, SEED + 83, 0.05);
-    mudDisc(22, -18, 3, SEED + 84, 0.05);
-    mudDisc(-14, 16, 2.5, SEED + 85, 0.05);
+    mudDisc(10, 2, 2.2, SEED + 83, 0.05, M.mudB);
+    mudDisc(22, -18, 3, SEED + 84, 0.05, M.mudB);
+    mudDisc(-14, 16, 2.5, SEED + 85, 0.05, M.mudB);
     // Fix2 2026-12-07: S14 (farmland wide) had a near-black water gap at the
     // bottom quarter of the frame between the (0,-1) mud disc and the farm
     // slab (batch 1 QA S14 7.0). This disc bridges the gap so the foreground
     // reads as cracked mud, not a black hole.
-    mudDisc(-12, -8, 7, SEED + 86);
+    mudDisc(-12, -8, 7, SEED + 86, 0.045, M.mudB);
     // tambak + farm mud slabs: raised land the ponds and rows sit on.
     const slabTex = crackedMudTex("crackedMudSlab");
     slabTex.wrapS = slabTex.wrapT = THREE.RepeatWrapping; slabTex.repeat.set(6, 4);
@@ -286,6 +314,42 @@ export class World {
         row.position.set(-20, 0.09, -30 + i * 2.4);
         row.castShadow = true; row.receiveShadow = true;
         R.add(row);
+      }
+    }
+
+    // ---- STONES + FENCE (S14/S15/S17, Ricks fix item 15): specific props
+    // so the mud is not one repeating tile. Stones scattered on the main
+    // mud disc and beside the nest and the document; a low wooden fence
+    // along the farmland edge at (-14, 0, -10). ----
+    {
+      const stoneM = lam("mudStone", () => ({ color: "#8a7a66" }));
+      const sr = rng(SEED + 300);
+      const stoneSpots: [number, number, number][] = [];
+      for (let i = 0; i < 8; i++) {
+        const a = sr() * 6.28, rr = 1.5 + sr() * 6.5;
+        stoneSpots.push([Math.cos(a) * rr, 0.08, -1 + Math.sin(a) * rr]);
+      }
+      stoneSpots.push([-7.2, 0.08, -3.2], [-8.8, 0.08, -4.6], [2.8, 0.08, -2.2], [1.2, 0.08, -3.8]);
+      for (const [sx, sy, sz] of stoneSpots) {
+        const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12 + sr() * 0.14, 0), stoneM);
+        st.position.set(sx, sy, sz);
+        st.scale.y = 0.6 + sr() * 0.3;
+        st.rotation.set(sr() * 3, sr() * 3, sr() * 3);
+        st.castShadow = true; st.receiveShadow = true;
+        R.add(st);
+      }
+      const fenceM = lam("fenceWood", () => ({ color: "#5a4028" }));
+      for (let i = 0; i < 5; i++) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 0.12), fenceM);
+        post.position.set(-18 + i * 2, 0.55, -10);
+        post.castShadow = true; post.receiveShadow = true;
+        R.add(post);
+      }
+      for (const ry of [0.45, 0.85]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.08, 0.06), fenceM);
+        rail.position.set(-14, ry, -10);
+        rail.castShadow = true; rail.receiveShadow = true;
+        R.add(rail);
       }
     }
 
@@ -342,6 +406,15 @@ export class World {
     addClump(20, 14, 9, 1.1, SEED + 257);
     addClump(-24, -8, 9, 1.1, SEED + 258);
     addClump(30, -14, 9, 1.1, SEED + 259);
+    // Ricks fix item 15: reeds of different heights, so the reed beds do
+    // not read as one repeated clump: tall (1.8 m) sentinels and short
+    // (0.6 m) young shoots at new spots.
+    addClump(-6, -4, 8, 1.8, SEED + 260);
+    addClump(14, -2, 8, 1.8, SEED + 261);
+    addClump(-16, 4, 8, 1.8, SEED + 262);
+    addClump(4, -3, 10, 0.6, SEED + 263);
+    addClump(-2, 6, 10, 0.6, SEED + 264);
+    addClump(18, 2, 10, 0.6, SEED + 265);
 
     // ---- TREELINE PANORAMAS: painted 360 deg tree bands (near r 55,
     // far r 120), transparent above the canopy so the real sky shows
@@ -422,6 +495,22 @@ export class World {
       boat.rotation.y = 0.5;
       R.add(boat);
       this.boat = boat;
+    }
+
+    // ---- SECOND BOAT (S06/S13, Ricks fix item 15): a smaller empty boat
+    // moored near the delta at (18, 0, -10), so the wide shots have a
+    // second specific object instead of empty water. Bobs in update(). ----
+    {
+      const boat2 = new THREE.Group();
+      const hullM = lam("boatWood", () => ({ color: "#6a4a28" }));
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.35, 0.8), hullM);
+      hull.position.y = 0.14; hull.castShadow = true; hull.receiveShadow = true; boat2.add(hull);
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.7), hullM);
+      bench.position.set(0, 0.3, 0); boat2.add(bench);
+      boat2.position.set(18, 0, -10);
+      boat2.rotation.y = 1.2;
+      R.add(boat2);
+      this.boat2 = boat2;
     }
 
     // ---- EMPTY NEST (S11): a flattened twig torus with a dark cup and a
@@ -521,13 +610,17 @@ export class World {
     // Fire front: [x, haloScale, coreScale, patchScaleX, patchScaleY].
     // Four fires along the treeline at z -35: screen x ~21/40/60/78%,
     // all at the horizon y ~43%. The hero fire (4.4, screen 60%) is
-    // the biggest; it keeps the fix6 position.
+    // the biggest; it keeps the fix6 position. Ricks fix item 6: the old
+    // glow sprites (halo 3.5-5.0, core 2.2-3.2) read as four glowing
+    // ORBS, not fire. The glows shrink to a tight hot core and the
+    // flame tongues below grow to do the reading; the flickering point
+    // light (update()) spills orange onto the mud and reeds.
     const FIRE_Z = -35;
     const FIRES: [number, number, number, number, number][] = [
-      [-6, 3.5, 2.2, 0.8, 0.6],
-      [-1, 4.2, 2.8, 1.0, 0.7],
-      [4.4, 5.0, 3.2, 1.2, 0.8],
-      [9.5, 3.5, 2.2, 0.8, 0.6],
+      [-6, 2.0, 1.2, 0.8, 0.6],
+      [-1, 2.4, 1.5, 1.0, 0.7],
+      [4.4, 2.6, 1.8, 1.2, 0.8],
+      [9.5, 2.0, 1.2, 0.8, 0.6],
     ];
     // Plume table: [x, y, z, scale, opacity, tintR, tintG, tintB, rp].
     // Three columns (hero 9 puffs + two side columns of 8), all spaced
@@ -587,8 +680,10 @@ export class World {
     // Flame tongues: 2-3 small bright sprites at each fire base,
     // flickering in update(). At this distance they read as licking
     // flames. [fireX, tongues, tongueScale], middle tongue tallest.
+    // Ricks fix item 6: the tongues grow (0.9-1.4 -> 1.6-2.4) so the
+    // flames, not the glow orbs, are what reads as fire.
     const flameSpots: [number, number, number, number][] = [];
-    const flameFires: [number, number, number][] = [[-6, 2, 0.9], [-1, 3, 1.1], [4.4, 3, 1.4], [9.5, 2, 0.9]];
+    const flameFires: [number, number, number][] = [[-6, 3, 1.6], [-1, 3, 1.9], [4.4, 4, 2.4], [9.5, 3, 1.6]];
     for (const [fx, count, fsc] of flameFires) {
       for (let j = 0; j < count; j++) {
         const off = (j - (count - 1) / 2) * 0.5;
@@ -617,6 +712,27 @@ export class World {
       R.add(patch);
       this.charPatches.push(patch);
     }
+    // Ricks fix item 12: ONE volumetric light shaft over the hero fire
+    // (S12 only): a tall narrow gradient sprite leaning with the low dusk
+    // sun, so the fire's light has a visible beam in the smoke. Ricks
+    // night shots always carry one warm shaft against the cold background.
+    const shaftTex = ctex("fireShaft", 64, 256, (cg) => {
+      const gr = cg.createLinearGradient(0, 0, 0, 256);
+      gr.addColorStop(0, "rgba(255,190,110,0.55)"); gr.addColorStop(0.55, "rgba(255,160,80,0.22)"); gr.addColorStop(1, "rgba(255,140,60,0)");
+      cg.fillStyle = gr; cg.fillRect(0, 0, 64, 256);
+      // soften the vertical edges so the beam has no hard sides
+      const side = cg.createLinearGradient(0, 0, 64, 0);
+      side.addColorStop(0, "rgba(0,0,0,1)"); side.addColorStop(0.25, "rgba(0,0,0,0)"); side.addColorStop(0.75, "rgba(0,0,0,0)"); side.addColorStop(1, "rgba(0,0,0,1)");
+      cg.globalCompositeOperation = "destination-out";
+      cg.fillStyle = side; cg.fillRect(0, 0, 64, 256);
+      cg.globalCompositeOperation = "source-over";
+    });
+    this.shaft = new THREE.Sprite(new THREE.SpriteMaterial({ map: shaftTex, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    this.shaft.scale.set(5, 22, 1);
+    this.shaft.position.set(4.4, 10, -34);
+    this.shaft.renderOrder = 9;
+    this.shaft.layers.set(NOINK);
+    R.add(this.shaft);
 
     // ---- DUST MOTES (S08 only): soft pale motes drifting over the museum
     // drawer, so the tag shot has air in it. Same soft-sprite pattern as
@@ -667,6 +783,23 @@ export class World {
       sp.layers.set(NOINK);
       R.add(sp); this.hazeSprites.push(sp); this.hazeBase.push({ x: hx, y: hy, z: hz, ph: i * 1.9, sc, op });
     }
+
+    // ---- CLOUD SHADOW (Ricks fix item 13): one big soft dark ellipse
+    // drifting across the marsh, so every wide shot has a clearly moving
+    // background element (a slow shadow sweeping the mud and water). It
+    // crosses the whole marsh in ~42 s and wraps. ----
+    const shadowTex = ctex("cloudShadow", 256, 256, (cg) => {
+      const gr = cg.createRadialGradient(128, 128, 8, 128, 128, 128);
+      gr.addColorStop(0, "rgba(0,0,0,0.32)"); gr.addColorStop(0.6, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      cg.fillStyle = gr; cg.fillRect(0, 0, 256, 256);
+    });
+    this.cloudShadow = new THREE.Mesh(new THREE.CircleGeometry(9, 32),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.55, depthWrite: false }));
+    this.cloudShadow.rotation.x = -Math.PI / 2;
+    this.cloudShadow.scale.set(1.4, 1, 1);
+    this.cloudShadow.position.set(-25, 0.08, -4);
+    this.cloudShadow.layers.set(NOINK);
+    R.add(this.cloudShadow);
 
     // ---- FOREGROUND REEDS: one camera-relative clump per shot, at a
     // bottom corner, so every wide shot has a foreground layer framing
@@ -732,7 +865,23 @@ export class World {
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 480; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
-    this.fill.intensity = 0;
+    // Ricks fix item 1: the fill light was OFF (intensity 0), leaving every
+    // shaded surface to fall to black. It now lifts from the camera side
+    // with a cool per-phase colour, so shadows stay coloured, never dead.
+    this.fill.intensity = L.fillI;
+    this.fill.color.set(L.fillCol);
+    this.fill.position.copy(cam.position);
+    this.fill.target.position.copy(focus);
+    // Ricks fix item 3: the rim light sits behind the subject (opposite
+    // the camera, lifted 40 m), catching the edges of the bird, the reeds
+    // and the mud ridges against the dark treeline.
+    const rimI: Record<Phase, number> = { dawn: 0.9, day: 0.7, dusk: 1.1, grey: 0.5 };
+    const rimCol: Record<Phase, string> = { dawn: "#ffd8b0", day: "#fff0d8", dusk: "#ff9040", grey: "#b8c0d0" };
+    this.rim.intensity = rimI[phase];
+    this.rim.color.set(rimCol[phase]);
+    const camFwd = V(0, 0, -1).applyQuaternion(cam.quaternion);
+    this.rim.position.copy(focus).addScaledVector(camFwd, -120).add(V(0, 40, 0));
+    this.rim.target.position.copy(focus);
     TONE.uLitCol.value.set(...L.lit);
     TONE.uShadeCol.value.set(...L.shade);
     TONE.uShadeLift.value.set(...L.lift);
@@ -764,12 +913,15 @@ export class World {
     for (let i = 0; i < this.clouds.length; i++) {
       const m = this.clouds[i], mat = m.material as THREE.MeshBasicMaterial;
       const base = this.cloudBase[i];
-      m.position.set(base.x + t * 1.5, base.y, base.z);
+      // Ricks fix items 13 and 15: clouds drift twice as fast, and each
+      // shot shifts the whole sky by id * 3 m, so no two shots share the
+      // identical cloud layout.
+      m.position.set(base.x + t * 3 + id * 3, base.y, base.z);
       if (m.position.x > 750) m.position.x -= 1500;
       m.lookAt(cam.position.x, m.position.y, cam.position.z);
       mat.map = this.cloudMaps[phase][i % 4];
       mat.color.setScalar(cloudScalar[phase]);
-      mat.opacity = base.op;
+      mat.opacity = base.op * (0.85 + 0.15 * Math.sin(id * 1.7 + i * 0.3));
     }
     // Painted treeline swaps palette per phase (same geometry).
     const tm = this.treelineMaps[phase];
@@ -779,7 +931,15 @@ export class World {
     untone(K.water.mid, this.waterMat.color);
     untone(K.water.far, this.pondMat.color);
     untone(K.water.near, this.channelMat.color);
-    this.waterTex.offset.set(t * 0.003, t * 0.002);
+    // Ricks fix item 1: an emissive floor on every water surface, so the
+    // ponds and channels keep a visible colour (sky reflection) and never
+    // fall to pure black rectangles, even at a low dusk sun.
+    this.waterMat.emissive.copy(this.waterMat.color).multiplyScalar(0.25);
+    this.pondMat.emissive.copy(this.pondMat.color).multiplyScalar(0.4);
+    this.channelMat.emissive.copy(this.channelMat.color).multiplyScalar(0.3);
+    // Ricks fix item 13: the water shimmer drifts faster, so the surface
+    // visibly moves within a shot.
+    this.waterTex.offset.set(t * 0.008, t * 0.005);
     for (const gl of this.waterGlints) {
       const base = (gl.userData.base as number) ?? 0.15;
       const ph = (gl.userData.ph as number) ?? 0;
@@ -799,15 +959,18 @@ export class World {
     this.rippleRing.scale.setScalar(ringS);
     (this.rippleRing.material as THREE.MeshBasicMaterial).opacity = 0.16 + 0.08 * beat;
     this.boatRing.scale.setScalar(1 + 0.06 * Math.sin(t * 0.5));
-    // ---- reeds sway gently, never frozen ----
+    // ---- reeds sway visibly, never frozen (Ricks fix item 13: sway
+    // doubled, so the reed beds read as moving within a shot) ----
     for (const rc of this.reedClumps) {
-      rc.g.rotation.z = Math.sin(t * 0.9 + rc.ph) * 0.02;
-      rc.g.rotation.x = Math.cos(t * 0.7 + rc.ph) * 0.015;
+      rc.g.rotation.z = Math.sin(t * 0.9 + rc.ph) * 0.05;
+      rc.g.rotation.x = Math.cos(t * 0.7 + rc.ph) * 0.035;
     }
-    // ---- boat bobs on the water ----
-    this.boat.position.y = 0.02 + Math.sin(t * 0.5) * 0.02;
-    this.boat.rotation.z = Math.sin(t * 0.4) * 0.01;
-    this.boat.rotation.x = Math.sin(t * 0.33 + 1) * 0.008;
+    // ---- boat bobs on the water (Ricks fix item 13: bigger, visible) ----
+    this.boat.position.y = 0.02 + Math.sin(t * 0.5) * 0.05;
+    this.boat.rotation.z = Math.sin(t * 0.4) * 0.025;
+    this.boat.rotation.x = Math.sin(t * 0.33 + 1) * 0.02;
+    this.boat2.position.y = 0.02 + Math.sin(t * 0.45 + 2) * 0.04;
+    this.boat2.rotation.z = Math.sin(t * 0.38 + 1) * 0.02;
     // ---- fire smoke plume (S12 only): puffs rise in a slow loop and
     // sway gently, so the columns billow upward without drifting apart;
     // the glow pulses and the flames flicker. Sway is small (±0.8) so
@@ -819,7 +982,9 @@ export class World {
     for (let i = 0; i < this.smokePuffs.length; i++) {
       const sp = this.smokePuffs[i], base = this.smokeBase[i];
       sp.visible = smokeOn;
-      const rise = (t * 0.3 + base.rp) % 2.0;
+      // Ricks fix item 13: the smoke rises faster (0.5 m/s), so the plume
+      // visibly billows within the shot.
+      const rise = (t * 0.5 + base.rp) % 2.0;
       const x = base.x + Math.sin(t * 0.15 + base.ph) * 0.8;
       sp.position.set(x, base.y + rise + Math.sin(t * 0.4 + base.ph) * 0.3, base.z);
       (sp.material as THREE.SpriteMaterial).opacity = base.op + 0.03 * Math.sin(t * 0.5 + base.ph);
@@ -837,6 +1002,18 @@ export class World {
       sp.scale.set(base.sc * 0.7, base.sc * (0.85 + 0.3 * fl), 1);
     }
     for (const cp of this.charPatches) cp.visible = smokeOn;
+    // Ricks fix items 6 and 12: the fire point light flickers over the hero
+    // fire (S12 only), spilling orange onto the mud and reeds; the light
+    // shaft stands over it.
+    this.fireLight.visible = smokeOn;
+    if (smokeOn) {
+      this.fireLight.position.set(4.4, 1.5, -33);
+      this.fireLight.intensity = 120 + 35 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1);
+    } else {
+      this.fireLight.intensity = 0;
+    }
+    this.shaft.visible = smokeOn;
+    if (smokeOn) (this.shaft.material as THREE.SpriteMaterial).opacity = 0.4 + 0.12 * Math.sin(t * 0.9);
     // Fix3 2026-12-07: hide the S07 clumps for S03/S05 only (see the
     // constructor note); their blades cross the bird in those two shots.
     const s07Hide = id === 3 || id === 5;
@@ -858,7 +1035,7 @@ export class World {
     for (let i = 0; i < this.vapourDiscs.length; i++) {
       const mp = this.vapourDiscs[i], base = this.vapourBase[i];
       mp.visible = vapOn;
-      const x = base.x + Math.sin(t * 0.12 + base.ph) * 3;
+      const x = base.x + Math.sin(t * 0.2 + base.ph) * 4.5;
       mp.position.set(x, base.y + Math.sin(t * 0.3 + base.ph) * 0.08, base.z);
       (mp.material as THREE.MeshBasicMaterial).opacity = 0.09 + 0.03 * Math.sin(t * 0.4 + base.ph);
     }
@@ -870,8 +1047,15 @@ export class World {
       const sp = this.hazeSprites[i], base = this.hazeBase[i];
       (sp.material as THREE.SpriteMaterial).color.setRGB(...hazeCol[phase]);
       (sp.material as THREE.SpriteMaterial).opacity = base.op * ijenTune.hazeK * (0.9 + 0.1 * Math.sin(t * 0.2 + base.ph));
-      sp.position.set(base.x + Math.sin(t * 0.05 + base.ph) * 1.5, base.y, base.z);
+      sp.position.set(base.x + Math.sin(t * 0.1 + base.ph) * 3, base.y, base.z);
     }
+    // ---- cloud shadow (Ricks fix item 13): drifts across the marsh on a
+    // slow 84 s sine, so it sweeps the mud and water and turns back without
+    // a visible wrap pop. Hidden in the drawer shot (S08, the table fills
+    // the frame) and the end card (S19, no 3D world).
+    this.cloudShadow.visible = id !== 8 && id !== 19;
+    this.cloudShadow.position.x = 25 * Math.sin((t * 2 * Math.PI) / 84);
+    this.cloudShadow.position.z = -4 + Math.sin(t * 0.05) * 6;
     // ---- foreground reeds: one camera-relative clump per shot, at a
     // bottom corner, top edge below ~85% frame height. Hidden in the
     // close-ups (S02 face, S08 drawer, S11 nest, S16 document) and S19.
@@ -897,7 +1081,10 @@ export class World {
     const fgOff = id === 2 || id === 8 || id === 11 || id === 16 || id === 19;
     fgMesh.visible = !fgOff; fgHide.visible = false;
     fgMesh.position.copy(fgPos);
-    fgMesh.scale.set(fgThin ? 0.64 : 1, fgThin ? 0.65 : 1, fgThin ? 0.64 : 1);
+    // Ricks fix item 4: the foreground layer is BIG now (scale 1.3, blades
+    // 2.1-3.1 m), so the foreground reads as a large soft layer at the
+    // bottom of every wide shot; the thin shots keep the fix2 scale.
+    fgMesh.scale.set(fgThin ? 0.64 : 1.3, fgThin ? 0.65 : 1.3, fgThin ? 0.64 : 1.3);
     fgMesh.rotation.z = Math.sin(t * 0.9 + id) * 0.02;
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);

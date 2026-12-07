@@ -78,7 +78,7 @@ export const SHOTS: ShotDef[] = [
   { id: 8, a: 611, b: 720, light: "day", vo: "SEG05", beat: "Museum drawer top-down: vintage specimen tag 1939 + feather; VO: Catatan terakhir spesimen burung ini berasal dari tahun 1939",
     chars: "none", moves: ["frozen frame", "tag still", "dust motes"], text: "1939" },
   // ---- SCENE 9 the search (SEG06: 24.00-28.33 s, f720-850) ----
-  { id: 9, a: 720, b: 851, light: "day", vo: "SEG06", beat: "Researchers in a boat with binoculars searching the marsh, slow pan; VO: Sejak saat itu, berbagai survei dan ekspedisi telah dilakukan",
+  { id: 9, a: 720, b: 851, light: "day", vo: "SEG06", beat: "Researchers in a boat with binoculars searching the marsh, slow pan; hard cut at f785 to a close two-shot as one lowers the binoculars and the other points; VO: Sejak saat itu, berbagai survei dan ekspedisi telah dilakukan",
     chars: "CHAR_PENELITI", moves: ["frozen frame", "boat drifts", "researcher scans with binoculars"], text: "SURVEI DAN EKSPEDISI" },
   // ---- SCENE 10 searching reeds (SEG07 part 1: 28.37-31.00 s, f851-930) ----
   { id: 10, a: 851, b: 931, light: "day", vo: "SEG07", beat: "Searchers walking through reeds, empty; VO: Bahkan pencarian selama puluhan tahun tidak",
@@ -102,7 +102,7 @@ export const SHOTS: ShotDef[] = [
   { id: 16, a: 1348, b: 1421, light: "dusk", vo: "SEG11", beat: "Twist: empty marsh at dusk, PUNAH 2026 document stamp prop on the mud; VO: Kini, Trulek Jawa dinyatakan punah",
     chars: "none", moves: ["frozen frame", "stamp document on mud", "dusk light"], text: "PUNAH 2026" },
   // ---- SCENE 17 the reminder (SEG12: 47.37-51.60 s, f1421-1548) ----
-  { id: 17, a: 1421, b: 1549, light: "grey", vo: "SEG12", beat: "Cracked earth, lone feather falling, grey sky; VO: Kisah ini menjadi pengingat bahwa ketika habitat terus dihancurkan",
+  { id: 17, a: 1421, b: 1549, light: "grey", vo: "SEG12", beat: "Cracked earth, lone feather falling, grey sky; hard cut at f1484 to a close-up of the falling feather; VO: Kisah ini menjadi pengingat bahwa ketika habitat terus dihancurkan",
     chars: "none", moves: ["frozen frame", "feather falls slowly", "grey sky"], text: "PENGINGAT" },
   // ---- SCENE 18 never again (SEG13: 51.63-54.70 s, f1549-1641) ----
   { id: 18, a: 1549, b: 1642, light: "grey", vo: "SEG13", beat: "Feather on the water seen from above, open water, last light; VO: ada kehidupan yang mungkin tidak akan pernah kita lihat lagi",
@@ -163,27 +163,38 @@ const hookWideB = (f: number, f0: number) => dolly([0, 1.6, 5.2], [0, 1.4, 0], p
 // S02 face close-up: head ~46% frame height. Camera 3.6 m from the head (head centre y ~1.4 on the oversized billboard), nearly on-axis (x 0.1) so the sight line threads the gap between the two S07 reed clumps (fix1 2026-12-07: the old camera at x 0.6 put the right S07 clump 0.3 m from the lens, blurring it into a dark band over the right quarter of the frame and hiding the book; the old camera also cut the beak off at the left edge, beak tip at x -7.6%).
 const faceCloseA = (f: number, f0: number) => dolly([0.1, 1.0, 3.6], [-0.05, 1.4, 0], pushK(f, f0, 0), { fov: 38 });
 const faceCloseB = (f: number, f0: number) => dolly([0.1, 1.0, 3.6], [-0.05, 1.4, 0], pushK(f, f0, 0), { fov: 38 });
-// S03 three-quarter: bird looking around.
-const lookAroundA = (f: number, f0: number) => dolly([-2.5, 1.2, 5.5], [0, 0.7, 0], pushK(f, f0, 0), { fov: 50 });
-const lookAroundB = (f: number, f0: number) => dolly([-2.5, 1.2, 5.5], [0, 0.7, 0], pushK(f, f0, 0), { fov: 50 });
+// S03 three-quarter: bird looking around. Ricks fix item 11: higher camera
+// (y 2.2) looking down, so the horizon sits lower than in S01/S05/S07.
+const lookAroundA = (f: number, f0: number) => dolly([-2.5, 2.2, 5.5], [0, 1.2, 0], pushK(f, f0, 0), { fov: 50 });
+const lookAroundB = (f: number, f0: number) => dolly([-2.5, 2.2, 5.5], [0, 1.2, 0], pushK(f, f0, 0), { fov: 50 });
 // S04 low angle: bird turns to camera, empty sky behind.
 const turnCamA = (f: number, f0: number) => dolly([0, 0.6, 4.5], [0, 0.7, 0], pushK(f, f0, 0), { fov: 50 });
 const turnCamB = (f: number, f0: number) => dolly([0, 0.6, 4.5], [0, 0.7, 0], pushK(f, f0, 0), { fov: 50 });
-// S05 wading: low camera near the water, legs visible.
-const wadeA = (f: number, f0: number) => dolly([2.0, 0.6, 5.0], [0, 1.0, 0], pushK(f, f0, 0), { fov: 52 });
-const wadeB = (f: number, f0: number) => dolly([2.0, 0.6, 5.0], [0, 1.0, 0], pushK(f, f0, 0), { fov: 52 });
-// S06 delta wide: reeds + channels behind the bird.
-const deltaWideA = (f: number, f0: number) => dolly([-6, 2.5, 12], [2, 0.5, -8], pushK(f, f0, 0), { fov: 60 });
-const deltaWideB = (f: number, f0: number) => dolly([-6, 2.5, 12], [2, 0.5, -8], pushK(f, f0, 0), { fov: 60 });
-// S07 half-hidden: reeds in the foreground between camera and bird.
-const hiddenA = (f: number, f0: number) => dolly([1.2, 1.0, 3.8], [0, 0.9, 0], pushK(f, f0, 0), { fov: 48 });
-const hiddenB = (f: number, f0: number) => dolly([1.2, 1.0, 3.8], [0, 0.9, 0], pushK(f, f0, 0), { fov: 48 });
+// S05 wading: low camera near the water, legs visible. Ricks fix item 11:
+// water-level low angle (y 0.35), so the horizon sits high, unlike S03.
+const wadeA = (f: number, f0: number) => dolly([2.0, 0.35, 5.0], [0, 0.6, 0], pushK(f, f0, 0), { fov: 52 });
+const wadeB = (f: number, f0: number) => dolly([2.0, 0.35, 5.0], [0, 0.6, 0], pushK(f, f0, 0), { fov: 52 });
+// S06 delta wide: reeds + channels behind the bird. Ricks fix items 5 and
+// 11: camera pulled in (12 m -> 9 m, fov 60 -> 54) so the bird reads at
+// ~15-18% of frame height instead of 10%, and a higher vantage (y 2.0)
+// so the horizon differs from S01/S03/S05/S07.
+const deltaWideA = (f: number, f0: number) => dolly([-4, 2.0, 9], [2, 0.5, -8], pushK(f, f0, 0), { fov: 54 });
+const deltaWideB = (f: number, f0: number) => dolly([-4, 2.0, 9], [2, 0.5, -8], pushK(f, f0, 0), { fov: 54 });
+// S07 half-hidden: reeds in the foreground between camera and bird. Ricks
+// fix item 11: higher camera (y 1.8) looking down slightly more.
+const hiddenA = (f: number, f0: number) => dolly([1.2, 1.8, 3.8], [0, 1.1, 0], pushK(f, f0, 0), { fov: 48 });
+const hiddenB = (f: number, f0: number) => dolly([1.2, 1.8, 3.8], [0, 1.1, 0], pushK(f, f0, 0), { fov: 48 });
 // S08 drawer top-down: museum drawer at (-25, 0, 12), steep down angle.
 const drawerA = (f: number, f0: number) => dolly([-25, 5.2, 14.2], [-25, 0, 12], pushK(f, f0, 0), { fov: 42 });
 const drawerB = (f: number, f0: number) => dolly([-25, 5.2, 14.2], [-25, 0, 12], pushK(f, f0, 0), { fov: 42 });
-// S09 boat: researchers at (12, 0, 6).
-const boatA = (f: number, f0: number) => dolly([9.5, 1.8, 11], [12, 1.3, 6], pushK(f, f0, 0), { fov: 55 });
-const boatB = (f: number, f0: number) => dolly([9.5, 1.8, 11], [12, 1.3, 6], pushK(f, f0, 0), { fov: 55 });
+// S09 boat: researchers at (12, 0, 6). Ricks fix item 5: camera pulled in
+// (5.8 m -> 3.8 m, fov 55 -> 48) so the researchers read at ~40-50% of
+// frame height instead of 25-30%. Ricks fix item 14: a hard cut at f785
+// (the mid-shot still frame) to a close two-shot as researcher 1 lowers
+// the binoculars and researcher 2 points (cast.ts gesture snap).
+const boatA = (f: number, f0: number) => dolly([10.5, 1.6, 9.5], [12, 1.3, 6], pushK(f, f0, 0), { fov: 48 });
+const boatB = (f: number, f0: number) => dolly([10.5, 1.6, 9.5], [12, 1.3, 6], pushK(f, f0, 0), { fov: 48 });
+const boatC = (f: number, f0: number) => dolly([11.2, 1.5, 8.5], [12, 1.4, 6], pushK(f, f0, 0), { fov: 46 });
 // S10 searchers in reeds: researchers walking at (10, 0, 2).
 const searchA = (f: number, f0: number) => dolly([7.5, 1.5, 7], [10, 0.7, 2], pushK(f, f0, 0), { fov: 50 });
 const searchB = (f: number, f0: number) => dolly([7.5, 1.5, 7], [10, 0.7, 2], pushK(f, f0, 0), { fov: 50 });
@@ -199,22 +210,32 @@ const tambakB = (f: number, f0: number) => dolly([14, 5.5, 16], [30, 0, -2], pus
 // S14 farmland wide: rows + ponds.
 const farmA = (f: number, f0: number) => dolly([-8, 5, 2], [-20, 0, -20], pushK(f, f0, 0), { fov: 62 });
 const farmB = (f: number, f0: number) => dolly([-8, 5, 2], [-20, 0, -20], pushK(f, f0, 0), { fov: 62 });
-// S15 hunter at dusk: hunter at (22, 0, -18).
-const hunterA = (f: number, f0: number) => dolly([16, 1.6, -8], [22, 1.8, -18], pushK(f, f0, 0), { fov: 50 });
-const hunterB = (f: number, f0: number) => dolly([16, 1.6, -8], [22, 1.8, -18], pushK(f, f0, 0), { fov: 50 });
-// S16 document on mud: paper at (2, 0, -3), low close camera.
-const docA = (f: number, f0: number) => dolly([1.2, 0.8, -0.5], [2, 0.05, -3], pushK(f, f0, 0), { fov: 44 });
-const docB = (f: number, f0: number) => dolly([1.2, 0.8, -0.5], [2, 0.05, -3], pushK(f, f0, 0), { fov: 44 });
-// S17 cracked earth + falling feather.
-const crackA = (f: number, f0: number) => dolly([-2, 2.0, 8], [0, 0.5, -4], pushK(f, f0, 0), { fov: 54 });
-const crackB = (f: number, f0: number) => dolly([-2, 2.0, 8], [0, 0.5, -4], pushK(f, f0, 0), { fov: 54 });
+// S15 hunter at dusk: hunter at (22, 0, -18). Ricks fix item 5: camera
+// pulled in (11.7 m -> 7.2 m, fov 50 -> 44) so the hunter reads at ~30% of
+// frame height instead of 15%.
+const hunterA = (f: number, f0: number) => dolly([18, 1.5, -12], [22, 1.8, -18], pushK(f, f0, 0), { fov: 44 });
+const hunterB = (f: number, f0: number) => dolly([18, 1.5, -12], [22, 1.8, -18], pushK(f, f0, 0), { fov: 44 });
+// S16 document on mud: paper at (2, 0, -3), low close camera. Ricks fix
+// item 5: camera pulled in (2.7 m -> 2.0 m, fov 44 -> 38) so the document
+// reads at ~15-20% of frame width instead of 8%.
+const docA = (f: number, f0: number) => dolly([1.5, 0.6, -1.2], [2, 0.05, -3], pushK(f, f0, 0), { fov: 38 });
+const docB = (f: number, f0: number) => dolly([1.5, 0.6, -1.2], [2, 0.05, -3], pushK(f, f0, 0), { fov: 38 });
+// S17 cracked earth + falling feather. Ricks fix item 5: camera pulled in
+// (8 m -> 6.5 m, fov 54 -> 48) and the feather is 1.2 m now (cast.ts), so
+// it reads at ~15-20% of frame height. Ricks fix item 14: a hard cut at
+// f1484 (the mid-shot still frame) to a close-up of the falling feather.
+const crackA = (f: number, f0: number) => dolly([-1.5, 1.6, 6.5], [0, 0.5, -4], pushK(f, f0, 0), { fov: 48 });
+const crackB = (f: number, f0: number) => dolly([-1.5, 1.6, 6.5], [0, 0.5, -4], pushK(f, f0, 0), { fov: 48 });
+const crackC = (f: number, f0: number) => dolly([-0.8, 1.0, 3.5], [0, 0.8, -1], pushK(f, f0, 0), { fov: 44 });
 // S18 feather on water, empty sky. Fix2 2026-12-07: the old camera
 // (0, 1.5, 6) looked almost level at the water, so the flat feather at
 // (0, 0.05, -2) was foreshortened to a speck (batch 1 QA S18 6.5). The new
 // camera looks down ~19 deg at the feather, so the vane reads on the water;
-// a sliver of sky/treeline still shows at the top of the frame.
-const featherSkyA = (f: number, f0: number) => dolly([0, 2.6, 4], [0, 0.2, -3], pushK(f, f0, 0), { fov: 56 });
-const featherSkyB = (f: number, f0: number) => dolly([0, 2.6, 4], [0, 0.2, -3], pushK(f, f0, 0), { fov: 56 });
+// a sliver of sky/treeline still shows at the top of the frame. Ricks fix
+// item 5: camera pulled in (7.4 m -> 5.4 m, fov 56 -> 48) and the feather
+// is 1.0 m now (cast.ts), so it reads at ~20% of frame height.
+const featherSkyA = (f: number, f0: number) => dolly([0, 2.0, 3.0], [0, 0.2, -3], pushK(f, f0, 0), { fov: 48 });
+const featherSkyB = (f: number, f0: number) => dolly([0, 2.0, 3.0], [0, 0.2, -3], pushK(f, f0, 0), { fov: 48 });
 // S19 end card: no 3D camera (HTML overlay only, Sukuh v3 pattern).
 // A dummy framing is kept so camAt never crashes if called.
 const endCardA = (f: number, f0: number) => dolly([0, 2.2, 14], [0, 0.8, 0], pushK(f, f0, 0), { fov: 58 });
@@ -233,7 +254,7 @@ const CAMS: Record<number, Key[]> = {
   6: [{ f: 443, s: (f) => deltaWideA(f, 443) }, { f: 462, dur: 20, s: (f) => deltaWideB(f, 462) }],
   7: [{ f: 523, s: (f) => hiddenA(f, 523) }, { f: 546, dur: 20, s: (f) => hiddenB(f, 546) }],
   8: [{ f: 611, s: (f) => drawerA(f, 611) }, { f: 645, dur: 20, s: (f) => drawerB(f, 645) }],
-  9: [{ f: 720, s: (f) => boatA(f, 720) }, { f: 765, dur: 20, s: (f) => boatB(f, 765) }],
+  9: [{ f: 720, s: (f) => boatA(f, 720) }, { f: 765, dur: 20, s: (f) => boatB(f, 765) }, { f: 785, cut: true, s: (f) => boatC(f, 785) }],
   10: [{ f: 851, s: (f) => searchA(f, 851) }, { f: 870, dur: 20, s: (f) => searchB(f, 870) }],
   11: [{ f: 931, s: (f) => nestA(f, 931) }, { f: 946, dur: 20, s: (f) => nestB(f, 946) }],
   12: [{ f: 1003, s: (f) => edgeA(f, 1003) }, { f: 1039, dur: 20, s: (f) => edgeB(f, 1039) }],
@@ -241,7 +262,7 @@ const CAMS: Record<number, Key[]> = {
   14: [{ f: 1194, s: (f) => farmA(f, 1194) }, { f: 1206, dur: 20, s: (f) => farmB(f, 1206) }],
   15: [{ f: 1259, s: (f) => hunterA(f, 1259) }, { f: 1283, dur: 20, s: (f) => hunterB(f, 1283) }],
   16: [{ f: 1348, s: (f) => docA(f, 1348) }, { f: 1364, dur: 20, s: (f) => docB(f, 1364) }],
-  17: [{ f: 1421, s: (f) => crackA(f, 1421) }, { f: 1464, dur: 20, s: (f) => crackB(f, 1464) }],
+  17: [{ f: 1421, s: (f) => crackA(f, 1421) }, { f: 1464, dur: 20, s: (f) => crackB(f, 1464) }, { f: 1484, cut: true, s: (f) => crackC(f, 1484) }],
   18: [{ f: 1549, s: (f) => featherSkyA(f, 1549) }, { f: 1575, dur: 20, s: (f) => featherSkyB(f, 1575) }],
   19: [{ f: 1642, s: (f) => endCardA(f, 1642) }, { f: 1680, dur: 20, s: (f) => endCardB(f, 1680) }],
 };
@@ -255,18 +276,31 @@ export const keyEnd = (id: number, f: number) => {
 
 // ---------------- lens: depth of field ----------------
 /** cInf = blur-disc radius in px at 1080x1920 for things at infinity; 0 = all sharp.
- *  DOF on close-ups only (shots 2, 8, 11, 16); wides stay sharp. */
+ *  Ricks fix item 4: DOF is on for ALL shots now (was close-ups only: 2, 8,
+ *  11, 16). Ricks uses shallow focus as a rule, and a large soft foreground
+ *  in wides: the big foreground reed layer blurs while the subject stays
+ *  sharp. Focus tracks the shot subject; S17 tracks the falling feather. */
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 0 },
-  { f: 101, cInf: 6, focus: () => [0, 1.4, 0] }, // the bird face
-  { f: 212, cInf: 0 },
-  { f: 611, cInf: 6, focus: () => [-25, 0, 12] }, // the specimen tag
-  { f: 720, cInf: 0 },
-  { f: 931, cInf: 6, focus: () => [-8, 0.15, -4] }, // the empty nest
-  { f: 1003, cInf: 0 },
-  { f: 1348, cInf: 6, focus: () => [2, 0.05, -3] }, // the PUNAH document
-  { f: 1421, cInf: 0 },
+  { f: 0, cInf: 6, focus: () => [0, 1.4, 0] }, // S01 hook wide: the bird
+  { f: 101, cInf: 6, focus: () => [0, 1.4, 0] }, // S02 the bird face
+  { f: 212, cInf: 6, focus: () => [0, 1.2, 0] }, // S03 the bird
+  { f: 288, cInf: 6, focus: () => [0, 0.7, 0] }, // S04 the bird
+  { f: 363, cInf: 6, focus: () => [0, 0.6, 0] }, // S05 the bird
+  { f: 443, cInf: 5, focus: () => [0, 1.0, 0] }, // S06 the bird in the delta wide
+  { f: 523, cInf: 6, focus: () => [0, 1.1, 0] }, // S07 the bird
+  { f: 611, cInf: 6, focus: () => [-25, 0, 12] }, // S08 the specimen tag
+  { f: 720, cInf: 6, focus: () => [12, 1.3, 6] }, // S09 the researchers
+  { f: 851, cInf: 6, focus: () => [10, 0.7, 2] }, // S10 the searchers
+  { f: 931, cInf: 6, focus: () => [-8, 0.15, -4] }, // S11 the empty nest
+  { f: 1003, cInf: 5, focus: () => [4.4, 0.9, -35] }, // S12 the fire front
+  { f: 1116, cInf: 5, focus: () => [30, 0, -2] }, // S13 the tambak ponds
+  { f: 1194, cInf: 5, focus: () => [-20, 0, -20] }, // S14 the farmland
+  { f: 1259, cInf: 6, focus: () => [22, 1.8, -18] }, // S15 the hunter
+  { f: 1348, cInf: 6, focus: () => [2, 0.05, -3] }, // S16 the PUNAH document
+  { f: 1421, cInf: 6, focus: (f) => [featherX(f), featherY(f), -1] }, // S17 the falling feather
+  { f: 1549, cInf: 6, focus: () => [0, 0.05, -2] }, // S18 the resting feather
+  { f: 1642, cInf: 0 }, // S19 end card: no 3D world
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;

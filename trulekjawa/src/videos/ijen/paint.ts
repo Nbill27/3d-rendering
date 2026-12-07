@@ -1592,12 +1592,15 @@ export const crackedMudTex = (key = "crackedMud") => ctex(key, 512, 512, (g, r) 
       g.stroke();
     }
   }
-  // pale dried plate edges: short light strokes along some cracks
-  for (let i = 0; i < 120; i++) {
+  // pale dried plate edges: short light strokes along some cracks.
+  // Ricks fix item 9: cut from 120 to 40 strokes, alpha 0.25 -> 0.12 and
+  // shorter, so the mud no longer shows white diagonal bands in
+  // S12/S14/S16/S17/S18.
+  for (let i = 0; i < 40; i++) {
     const x = r() * 512, y = r() * 512;
-    g.strokeStyle = "rgba(210,180,130,0.25)";
+    g.strokeStyle = "rgba(210,180,130,0.12)";
     g.lineWidth = 1 + r();
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 30, y + (r() - 0.5) * 12); g.stroke();
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 18, y + (r() - 0.5) * 8); g.stroke();
   }
   for (let i = 0; i < 500; i++) {
     g.fillStyle = pick(r, ["rgba(60,40,20,0.25)", "rgba(200,170,120,0.20)"]);
@@ -1663,12 +1666,15 @@ export const treelinePanorama = (
     const treeBand = (o: { base: number; amp: number; top: string; bot: string; blur: number; seed: number; rim: string | null; trunk: boolean }) => {
       const lr = rng(o.seed);
       const ph: number[] = [];
-      for (let k = 0; k <= 12; k++) ph.push(lr() * TAU);
-      // canopy top: sines k=1..12 (gentle rolling treetops) + canopy bumps
+      for (let k = 0; k <= 6; k++) ph.push(lr() * TAU);
+      // Ricks fix item 10: the old canopy top used sines k=1..12, whose
+      // higher harmonics drew sharp pointy peaks that read as overlapping
+      // triangles at grazing angles. Now k=1..6 with faster decay, a
+      // smooth rolling treetop line instead of a sawtooth.
       const shape = (x: number) => {
         let s = 0, norm = 0;
-        for (let k = 1; k <= 12; k++) {
-          const a = 1 / Math.pow(k, 1.2);
+        for (let k = 1; k <= 6; k++) {
+          const a = 1 / Math.pow(k, 1.5);
           s += a * Math.sin((TAU * k * x) / W + ph[k]);
           norm += a;
         }
@@ -1699,23 +1705,27 @@ export const treelinePanorama = (
       g.restore();
       // detail clipped inside the silhouette: canopy circles along the top
       // edge (individual tree crowns) + faint trunk strokes below.
+      // Ricks fix item 10: fewer, larger, softer circles (260 -> 180,
+      // radius 6-22 -> 10-28 ppm, alpha 0.18/0.08 -> 0.10/0.05) so the
+      // crowns merge into one continuous canopy mass instead of distinct
+      // translucent diamonds.
       g.save();
       trace();
       g.clip();
-      for (let i = 0; i < 260; i++) {
+      for (let i = 0; i < 180; i++) {
         const x = lr() * W;
         const idx = Math.min(N, Math.round((x / W) * N));
         const y = ys[idx] + lr() * 26 * ppm;
-        const rad = (6 + lr() * 16) * ppm;
-        g.fillStyle = lr() > 0.5 ? "rgba(0,0,0,0.18)" : "rgba(200,220,180,0.08)";
+        const rad = (10 + lr() * 18) * ppm;
+        g.fillStyle = lr() > 0.5 ? "rgba(0,0,0,0.10)" : "rgba(200,220,180,0.05)";
         g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
       }
       if (o.trunk) {
-        for (let i = 0; i < 160; i++) {
+        for (let i = 0; i < 120; i++) {
           const x = lr() * W;
           const idx = Math.min(N, Math.round((x / W) * N));
           const y = ys[idx] + 10 * ppm;
-          g.strokeStyle = "rgba(20,16,10,0.35)";
+          g.strokeStyle = "rgba(20,16,10,0.25)";
           g.lineWidth = 1.5 + lr() * 2;
           g.beginPath(); g.moveTo(x, y); g.lineTo(x + (lr() - 0.5) * 8, y + (14 + lr() * 22) * ppm); g.stroke();
         }

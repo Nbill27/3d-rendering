@@ -27,6 +27,14 @@ export const BIRD_EYE = "#141414";
 
 export type BirdPose = "stand" | "look" | "wade" | "peck" | "crouch";
 
+/** Ricks fix item 7: the bird finally has an expression system, two states
+ *  so a mid-shot snap reads. "alert": head up, eye open. "down": the head
+ *  dips (head, beak, eye, wattle all shift down) and the eye half-lids, so
+ *  the bird looks down at the water. cast.ts flips the state mid-shot. */
+export type BirdExpr = "alert" | "down";
+
+export const BIRD_RIM = "#E8D9B0";
+
 const sub = (a: P2, b: P2): P2 => [a[0] - b[0], a[1] - b[1]];
 const norm = (a: P2): P2 => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
 
@@ -126,8 +134,13 @@ const SIDE_GEOM: Record<BirdPose, SideGeom> = {
 
 /** side view facing left, like the reference. Head top y ~116, feet y ~980:
  *  the bird fills about 86 percent of the canvas height. */
-export const drawBirdSide = (p: Pen, pose: BirdPose) => {
+export const drawBirdSide = (p: Pen, pose: BirdPose, expr: BirdExpr = "alert") => {
   const g = SIDE_GEOM[pose];
+  const dy = expr === "down" ? 14 : 0;
+  const head: P2 = [g.head[0], g.head[1] + dy];
+  const eye: P2 = [g.eye[0], g.eye[1] + dy];
+  const beakTip: P2 = [g.beakTip[0], g.beakTip[1] + dy * 0.6];
+  const wattle: P2[] = g.wattle.map(([x, y]) => [x, y + dy] as P2);
   const body = shift(BODY_PTS, g.bodyDy);
   drawLegs(p, g.legs);
   // tail: dark, pointing right and slightly down, base tucked under the body
@@ -147,10 +160,15 @@ export const drawBirdSide = (p: Pen, pose: BirdPose) => {
   // neck: thick black line with an ink rim, from the body front up to the head
   p.line(g.neck, BIRD_HEAD_BLACK, 52);
   // head: big black round head, beak, yellow wattle, one small eye
-  p.ell(g.head[0], g.head[1], 80, 74, BIRD_HEAD_BLACK, 12);
-  beak(p, g.head, g.beakTip);
-  p.poly(g.wattle, BIRD_WATTLE, 0);
-  birdEye(p, g.eye);
+  p.ell(head[0], head[1], 80, 74, BIRD_HEAD_BLACK, 12);
+  // Ricks fix item 3: a pale rim arc on the sun side of the head (sun az
+  // 75-100 is screen right), so the black head separates from the dark
+  // treeline behind it instead of fading into it.
+  p.arc(head[0], head[1], 84, 78, -75, 55, 7, BIRD_RIM);
+  beak(p, head, beakTip);
+  p.poly(wattle, BIRD_WATTLE, 0);
+  birdEye(p, eye);
+  if (expr === "down") p.stroke([[eye[0] - 15, eye[1] - 8], [eye[0] + 15, eye[1] - 8]], 9);
 };
 
 // ---------------- front view (S04: the bird turns to camera) ----------------
@@ -174,16 +192,19 @@ export const drawBirdFront = (p: Pen) => {
   });
   p.poly(body, null, 12);
   // neck, head, beak pointing down at the viewer, two eyes, yellow wattle.
-  // Fix2 2026-12-07: the wattle was two separate bars that read as buck
-  // teeth and the beak was a tiny black-on-black triangle (batch 1 QA S04
-  // 7.0). Now one wide wattle band wraps the beak base and the beak is a
-  // bigger triangle drawn on top of it, so the face reads at a glance.
+  // Ricks fix item 8: the wide wattle band read as a cartoon grin at S04
+  // distance (two yellow-ringed eyes + one wide yellow arc = a smiley).
+  // The band is now TWO separate patches flanking the beak, with the black
+  // beak triangle overlapping between them, and the eyes sit lower, so the
+  // face reads as a bird, not a smiley.
   p.line([[300, 425], [300, 330]], BIRD_HEAD_BLACK, 46);
   p.ell(300, 220, 88, 86, BIRD_HEAD_BLACK, 12);
-  p.poly([[250, 246], [350, 246], [352, 282], [318, 296], [300, 300], [282, 296], [248, 282]], BIRD_WATTLE, 0);
+  p.arc(300, 220, 92, 90, -80, 50, 6, BIRD_RIM);
+  p.poly([[258, 250], [290, 248], [288, 282], [262, 280]], BIRD_WATTLE, 0);
+  p.poly([[310, 248], [342, 250], [338, 280], [312, 282]], BIRD_WATTLE, 0);
   p.poly([[300, 332], [266, 256], [334, 256]], BIRD_BEAK, 8);
-  birdEye(p, [266, 208], 13);
-  birdEye(p, [334, 208], 13);
+  birdEye(p, [266, 222], 13);
+  birdEye(p, [334, 222], 13);
 };
 
 // ---------------- face close-up (S02: dedicated canvas) ----------------
@@ -194,12 +215,15 @@ export const drawBirdFront = (p: Pen) => {
 // 54 percent, beak cut off at the left edge). Black head, big yellow wattle
 // wrapping under the eye, long black beak pointing left, one small eye with a
 // yellow ring. Neck and shoulders fade out at the bottom of the canvas.
-export const drawBirdFace = (p: Pen, blink = 0) => {
+export const drawBirdFace = (p: Pen, blink = 0, expr: BirdExpr = "alert") => {
   // shoulders (grey-brown) then neck (black), both tucked under the head
   p.poly([[170, 650], [430, 650], [470, 780], [130, 780]], BIRD_WING, 0);
   p.poly([[210, 515], [390, 515], [430, 700], [170, 700]], BIRD_HEAD_BLACK, 0);
   // head
   p.ell(300, 300, 212, 240, BIRD_HEAD_BLACK, 14);
+  // Ricks fix item 3: pale rim arc on the sun side, so the black head
+  // separates from the dark background behind it.
+  p.arc(300, 300, 216, 244, -80, 50, 10, BIRD_RIM);
   // beak: long, pointing left, base half width 26
   const head: P2 = [300, 300], tip: P2 = [52, 318];
   const d = norm(sub(tip, head));
@@ -212,9 +236,13 @@ export const drawBirdFace = (p: Pen, blink = 0) => {
   // shield; the eye ring grew 26 -> 30 so the eye reads at the new distance.
   p.poly([[172, 300], [232, 284], [260, 316], [252, 386], [202, 415], [166, 382], [156, 336]], BIRD_WATTLE, 0);
   p.poly([[150, 296], [205, 268], [212, 286], [158, 312]], BIRD_WATTLE, 0);
-  // eye: open (ring + pupil) or shut (a single lid dash) on a blink frame
-  if (blink >= 1) p.stroke([[196, 252], [248, 252]], 10);
-  else birdEye(p, [222, 252], 30);
+  // eye: open (ring + pupil) or shut (a single lid dash) on a blink frame.
+  // Ricks fix item 7: "down" drops the eye and half-lids it, the mid-shot
+  // expression snap in S02 (head lowers onto the book).
+  const eyeY = expr === "down" ? 264 : 252;
+  if (blink >= 1) p.stroke([[196, eyeY], [248, eyeY]], 10);
+  else birdEye(p, [222, eyeY], 30);
+  if (expr === "down") p.stroke([[196, eyeY - 14], [248, eyeY - 14]], 10);
 };
 
 // ---------------- feather (S17 falling, S18 resting on the water) ----------------

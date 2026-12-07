@@ -43,7 +43,12 @@ const toggles = (): PostToggles => ({ ink: true, lens: true, pre: true, bloom: t
 const inkDebug = (): number => ((getInputProps() as { inkDebug?: number }).inkDebug ?? 0);
 
 const makeBloom = () => {
-  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
+  // Ricks fix item 12: the threshold was 1.0, so nothing ever bloomed and
+  // no glow spilled onto nearby surfaces. At 0.55 the fire, the sun disc
+  // and the lamp-lit areas spill onto the mud and reeds (Ricks candle and
+  // torch shots always spill). Grain stays OFF (toggles grain: false);
+  // the fresh Ricks study shows no grain and no vignette.
+  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.85, luminanceThreshold: 0.55, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.8 });
   const mip = b.mipmapBlurPass;
   const setSize = mip.setSize.bind(mip);
   mip.setSize = (w: number, h: number) => setSize(Math.round((1920 * w) / Math.max(h, 1)), 1920);
@@ -168,9 +173,12 @@ const Overlays: React.FC = () => {
  * with the framed real illustration, title, caption, credit, and the comment
  * question. Layout (1080x1920, all measured so nothing overlaps the subtitle
  * word zone at 1340-1440): title top ~110; framed illustration ~250-945
- * (900 wide, 4:3, gold frame); caption ~985; credit ~1050; subtitle zone
- * 1340-1440 (CTA words, WordSub still runs in S19); comment question at
- * ~1560, fading in at f1740 after the last word ends (57.98 s = f1739).
+ * (900 wide, 4:3, gold frame); caption ~985; credit ~1050; facts strip
+ * ~1160-1215 (three chips: last record 1939, declared extinct 2026, coastal
+ * marsh habitat); subtitle zone 1340-1440 (CTA words, WordSub still runs in
+ * S19); comment question at ~1560, fading in at f1740 after the last word;
+ * channel mark at ~1760. Ricks fix item 14: the facts strip and the channel
+ * mark fill the empty bottom 40% of the old card.
  * The illustration is the Etel Vilaro plate (Handbook of the Birds of the
  * World, Lynx Edicions, via Birds of the World / Cornell Lab), shown at
  * wowo's explicit direction with credit; see ILLUSTRATION_NOTE.md. */
@@ -208,6 +216,19 @@ const EndCard: React.FC = () => {
         Ilustrasi: Etel Vilaro, Handbook of the Birds of the World (Lynx Edicions), via Birds of the World / Cornell Lab
       </div>
       <div style={{
+        marginTop: 30, display: "flex", flexDirection: "row", justifyContent: "center", gap: 16, width: 960,
+      }}>
+        {["Terakhir tercatat 1939", "Dinyatakan punah 2026", "Habitat: rawa pesisir Jawa"].map((t) => (
+          <div key={t} style={{
+            flex: 1, textAlign: "center", color: "#FFD60A", background: "rgba(255,214,10,0.08)",
+            border: "2px solid #8A6D3B", borderRadius: 10, padding: "12px 8px",
+            fontFamily: '"Poppins", sans-serif', fontWeight: 700, fontSize: 28, lineHeight: 1.15,
+          }}>
+            {t}
+          </div>
+        ))}
+      </div>
+      <div style={{
         position: "absolute", top: 1560, left: 0, right: 0, textAlign: "center",
         color: "#FFD60A", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
         fontSize: 52, lineHeight: 1.2, padding: "0 60px", opacity: qOpacity,
@@ -215,6 +236,13 @@ const EndCard: React.FC = () => {
         textShadow: "4px 4px 0 #0B0B0B",
       }}>
         Pernah dengar Trulek Jawa sebelumnya? Tulis di komentar.
+      </div>
+      <div style={{
+        position: "absolute", top: 1760, left: 0, right: 0, textAlign: "center",
+        color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
+        fontSize: 40, letterSpacing: 6,
+      }}>
+        INFOIN AJA
       </div>
     </AbsoluteFill>
   );
