@@ -1,0 +1,769 @@
+{
+ "_note": "FINAL (coordinator 2026-12-07) + QA BATCH 1 camera rework (2026-12-07): projection-checked against W0. S01/S14/S15 wide (-2,14,34) f60: window reads at ~84%, moon top-right clear of the tower, lamp-sw small at left. Bara at window centre z 2.5 (was north edge z 2); S14/S15 kitten at z 2.0. S02 look (7,2.0,2.5); S03 camera (11.5,2.6,3.2) look (8,1.4,2) f60 so the window shows house-west + plaza; S04 look (7,2.2,2.5); S05 look (6.8,1.9,2.5); S07 camera (2,1.5,8) look (1,4,-8) f60 (moon + tower + Bara all in frame); S09 kitten (5.0,0,5.9) at the hay NW corner, camera (2.6,1.1,8.8) f44; S11 camera (1.5,2,9.5) look (4.4,0.7,6.3) f50 (two-shot); S13 camera (11.5,2.2,1.2) look (9,1.0,2.0) f60 (bed + window; head right, storyboard 'head left + window top right' is geometrically impossible). Storyboard-aligned, Whisper-locked boundaries (S01 f0-165 ... S15 f1689-1799, total 1800 f). Camera moves: hold/drift/push/pull/orbit/pan/tilt/track/reveal, eased in/out, never inside a block. All coordinates are W0 block units, y-up, ground top y=0, north = -z, east = +x. QA BATCH 2 (2026-12-07): S05 camera reframed like S02 (wowo: Bara read as standing outside the house); S12 kitten (6.2,0,5.4) to (6.2,0,4.6) (head was inside the lamp-se brick column); haystack lowered to 1 tall in world.ts; lamp texture reworked (iron frame + grille). QA BATCH 2 round 2: S06 attempt 2 z=4 run (attempt 1 haystack-only failed, lamp column occludes z=5); lamp_block emissiveMap (texture fix alone washed out by uniform emissive); base loose hay shrunk to 0.35x0.06x0.25 (gold-bar read in S09). QA BATCH 2 round 2 (S05 r2, 2026-12-07): S05 reframed tight (fov 31, look (7,1.95,2.5), camera (4.0,2.5,2) to (4.2,2.5,2)) so the window sill sits below the frame bottom and no torso reads in front of the exterior wall; projection-checked (sill 101.7/103.1/104.6 at f501/f570/f640, chin 95.6 at f640, eyes clear of the 71-76 subtitle band). QA BATCH 2 round 3 (S05 r3, 2026-12-07): Bara moved fully inside the room (x 6.6 to 8.3) so his head sits BEHIND the glass block (x 7..8); x=7.5 attempt 1 failed (head embedded in the glass cube, ghost washout); look recentered (7,2.15,2.35) to keep the head centred; projection-checked (head 58-77%, eyes 67.4 clear of the 71-76 subtitle band, sill 114-118 below frame, bedside lamp hidden behind the head). Round 3 FAILED and REVERTED: x=7.5 embedded the head in the glass cube (ghost washout); x=8.3 still ghost-washed by the emissive glass_lit (35% opaque + emissive 0xffa63d at 1.4), so the move-inside approach cannot work with the camera outside; S05 reverted to r2 values (Bara 6.6, look (7,1.95,2.5)); recommended next: reframe at 6.6 for a smaller face with glass margin (see QA report round 3). QA BATCH 2 round 4 (S05 r4, 2026-12-07): reframe executed (camera (2.8,2.5,2) to (3.0,2.5,2), look y 2.25, fov 31; face 57% to 40% with glass margin, sill below frame, score 85 PASS); a pure pullback alone would have raised the sill into the frame, so the look was raised to compensate (projection-checked in proj_s05_r4b.py). QA BATCH 2 round 5 (S05 r5, 2026-12-07): RESTAGE INSIDE THE ROOM (wowo's explicit choice; rounds 1-4 all failed his read: in front of the glass always reads as sticking out, behind the glass ghost-washes the face). Camera inside bara-house (10.5,2.25,2.5) to (10.3,2.25,2.5), look (8.3,1.55,2.5), fov 45; Bara (8.3,0,2.5) yaw 90 (facing east, toward the camera), pose decision; head x 8.075..8.525 clear of the glass cube (x 7..8); window behind him shows the night plaza; no glass between camera and face. Projection-checked in proj_s05_r5.py (faceW ~48%, head+shoulders ~40%, eyes ~50 clear of the 71-76 subtitle band, window spans ~65% of frame width, bed out of frame, lamp BEHIND). QA BATCH 2 round 6 (S05 r6, 2026-12-07): WINDOW VERSION DELETED BY WOWO ORDER (every window framing read as outside to him, including round 5 inside-camera with the window behind Bara). Restage INSIDE the room AWAY from the window: Bara near the bed at (9.8,0,2.4) yaw 45 (facing SE toward the camera), pose decision; camera SE inside the room (11.3,1.9,4.3) to (11.1,1.9,4.1), look (9.8,1.4,2.4), fov 40, push. Projection-checked in proj_s05_r6.py (candidate H): faceW 49-56%, headH 25-28%, eyes ~39 clear of the 71-76 subtitle band, bed west end + pillow IN FRAME at the left (pillow ~12%, bed ~3%), rug just out of frame, window far out of frame left (all corners sx < 0). No window in the frame by design; bed + warm walls carry the inside read. | S05 ROUND 6 ATTEMPT 2 (2026-12-07): interior restage, Bara at the bed west end (7.7,0,1.5) yaw 0 facing S toward a due-N camera, bed west end in frame bottom-right, window out of frame (winBL sx -33%), face 2.75 blocks from the (10,2,3) point light so it reads like S13 (no blowout). | S05 ROUND 7 (2026-12-07): rug staging, parent-approved alternative after round 6 failed both attempts (r6 face blowout, r6b glass occlusion 32 FAIL). Bara (8.6,0,2.4) on the rug EAST of the glass column (x 7..8), yaw 0 facing S toward a due-N camera (8.6,1.9,4.5) to (8.6,1.9,4.3), look (8.6,1.25,2.4), fov 40, push. Projection-checked in proj_s05_r7.py incl. FULL glass-column box test: all 8 glass corners sx < 0 (window fully out of frame left, nearest corner -5.2 to -9.4), sightline hits glass = False at f501/f570/f640, faceW 58.2/61.4/65.0%, eyes 27-29 clear of the 71-76 subtitle band, bed west end + pillow in frame bottom-left, lamp out of frame right. Face light 6/d^2 = 2.63 vs S13 1.66 vs r6 blown 16.61 (verify by render). | S05 ROUND 7 ATTEMPT 2 (2026-12-07): yaw 0 to -30 (same camera). Attempt 1 (r7) FAILED on storytelling, not lighting: face warm and readable (skin 197,127,57, no blowout, eyes dark, no glass, no window, inside read works) BUT the headset is invisible from dead front (0 white/grey pixels in the head region; the skin has the band only on the overlay TOP face and the cups only on the overlay SIDE faces, nothing on the front) and the raised arm reads as a giant tan slab over the left cheek. Yaw -30 turns the face west toward the camera: right ear cup (west side) becomes visible at ~24% x, hand at the ear, faceW 48-54% in target, eyes ~35% clear of the 71-76 subtitle band, glass still out (max sx -5.2), sightline clear. Projection-checked in proj_s05_r7.py (yaw -30 run).",
+ "_w0_changes": "house-south shifted to centre (2,0,11), footprint z 9..13, so its north face (z=9) stays clear of the S06 tracking line at z=8. bara-house extended 1 block south (footprint x 7..12, z 0..5, 6 wide x 6 deep x 5 tall) so its south wall sits at z=5 and the S03 camera (11.5,2.5,4.5) and S13 camera (11,2,4) sit in open room air, not inside the wall. Door and dirt path move with it: door on south face z=5, path strip at z=6, x 6..10. bara-window lowered to y 1-3 (was y 2-3): with the sill at y=2 neither Bara's head (y~1.8) nor the 0.6-tall kitten could be seen through it from outside, so S01/S14's window silhouettes were impossible.",
+ "shots": [
+  {
+   "beat": "B01",
+   "camera": {
+    "fov": 60,
+    "from": {
+     "pos": [
+      -2,
+      14,
+      34
+     ],
+     "look": [
+      0,
+      3,
+      -8
+     ]
+    },
+    "move": "drift",
+    "to": {
+     "pos": [
+      -1.4,
+      14,
+      34
+     ],
+     "look": [
+      0,
+      3,
+      -8
+     ]
+    }
+   },
+   "end": 165,
+   "figures": {
+    "bara": {
+     "pos": [
+      6.6,
+      0,
+      2.5
+     ],
+     "yaw": -90,
+     "pose": "window"
+    },
+    "villagers": [
+     {
+      "pos": [
+       -2,
+       0,
+       2
+      ],
+      "pose": "walk",
+      "robe": "brown",
+      "yaw": -90,
+      "moveTo": [
+       -8,
+       0,
+       1
+      ]
+     },
+     {
+      "pos": [
+       3,
+       0,
+       -2
+      ],
+      "pose": "walk",
+      "robe": "green",
+      "yaw": 45,
+      "moveTo": [
+       2,
+       0,
+       8
+      ]
+     }
+    ]
+   },
+   "id": "S01",
+   "start": 0
+  },
+  {
+   "beat": "B02",
+   "camera": {
+    "fov": 45,
+    "from": {
+     "pos": [
+      3,
+      2.5,
+      2
+     ],
+     "look": [
+      7,
+      1.8,
+      2.5
+     ]
+    },
+    "move": "push",
+    "to": {
+     "pos": [
+      4.2,
+      2.5,
+      2
+     ],
+     "look": [
+      7,
+      1.8,
+      2.5
+     ]
+    }
+   },
+   "end": 271,
+   "figures": {
+    "bara": {
+     "pos": [
+      6.6,
+      0,
+      2.5
+     ],
+     "yaw": -90,
+     "pose": "window"
+    }
+   },
+   "id": "S02",
+   "start": 166
+  },
+  {
+   "beat": "B03a",
+   "camera": {
+    "fov": 60,
+    "from": {
+     "pos": [
+      11.5,
+      2.6,
+      3.2
+     ],
+     "look": [
+      8,
+      1.4,
+      2
+     ]
+    },
+    "move": "drift",
+    "to": {
+     "pos": [
+      11.5,
+      2.6,
+      3.0
+     ],
+     "look": [
+      8,
+      1.4,
+      2
+     ]
+    }
+   },
+   "end": 423,
+   "figures": {
+    "bara": {
+     "pos": [
+      8.4,
+      0,
+      2
+     ],
+     "pose": "listen",
+     "yaw": -90
+    }
+   },
+   "id": "S03",
+   "start": 272
+  },
+  {
+   "beat": "B03b",
+   "camera": {
+    "fov": 50,
+    "fovTo": 55,
+    "from": {
+     "look": [
+      5,
+      2.2,
+      2.5
+     ],
+     "pos": [
+      4,
+      3,
+      3
+     ]
+    },
+    "move": "reveal",
+    "to": {
+     "look": [
+      0,
+      2,
+      -8
+     ],
+     "pos": [
+      1,
+      6,
+      10
+     ]
+    }
+   },
+   "end": 500,
+   "figures": {
+    "bara": {
+     "pos": [
+      6.6,
+      0,
+      2.5
+     ],
+     "yaw": -90,
+     "pose": "window"
+    }
+   },
+   "id": "S04",
+   "start": 424
+  },
+  {
+   "beat": "B05",
+   "camera": {
+    "fov": 40,
+    "from": {
+     "pos": [
+      8.6,
+      1.9,
+      4.5
+     ],
+     "look": [
+      8.6,
+      1.25,
+      2.4
+     ]
+    },
+    "move": "push",
+    "to": {
+     "pos": [
+      8.6,
+      1.9,
+      4.3
+     ],
+     "look": [
+      8.6,
+      1.25,
+      2.4
+     ]
+    }
+   },
+   "end": 640,
+   "figures": {
+    "bara": {
+     "pos": [
+      8.6,
+      0,
+      2.4
+     ],
+     "yaw": -30,
+     "pose": "decision"
+    }
+   },
+   "id": "S05",
+   "start": 501
+  },
+  {
+   "beat": "B05",
+   "camera": {
+    "fov": 50,
+    "from": {
+     "pos": [
+      2.5,
+      2.5,
+      7.5
+     ],
+     "look": [
+      6.5,
+      1.2,
+      4
+     ]
+    },
+    "move": "track",
+    "to": {
+     "pos": [
+      2.5,
+      2.5,
+      7.5
+     ],
+     "look": [
+      1.5,
+      1.2,
+      4
+     ]
+    }
+   },
+   "end": 753,
+   "figures": {
+    "bara": {
+     "pos": [
+      6.5,
+      0,
+      4
+     ],
+     "yaw": -90,
+     "pose": "run",
+     "moveTo": [
+      1.5,
+      0,
+      4
+     ]
+    }
+   },
+   "id": "S06",
+   "start": 641
+  },
+  {
+   "beat": "B06",
+   "camera": {
+    "fov": 60,
+    "from": {
+     "pos": [
+      0,
+      1.5,
+      8
+     ],
+     "look": [
+      0,
+      4,
+      -8
+     ]
+    },
+    "move": "drift",
+    "to": {
+     "pos": [
+      0.4,
+      1.5,
+      8
+     ],
+     "look": [
+      0,
+      4,
+      -8
+     ]
+    }
+   },
+   "end": 903,
+   "figures": {
+    "bara": {
+     "pos": [
+      0.5,
+      0,
+      0.5
+     ],
+     "pose": "idle",
+     "yaw": 0
+    }
+   },
+   "id": "S07",
+   "start": 754
+  },
+  {
+   "beat": "B07",
+   "camera": {
+    "fov": 48,
+    "from": {
+     "look": [
+      0.5,
+      1.2,
+      0.5
+     ],
+     "pos": [
+      0,
+      2,
+      -2
+     ]
+    },
+    "move": "pan",
+    "to": {
+     "look": [
+      5.5,
+      1,
+      6.5
+     ],
+     "pos": [
+      0,
+      2,
+      -2
+     ]
+    }
+   },
+   "end": 1010,
+   "figures": {
+    "bara": {
+     "pos": [
+      0.5,
+      0,
+      0.5
+     ],
+     "pose": "listen",
+     "yaw": -135,
+     "moveTo": [
+      1.2,
+      0,
+      1.2
+     ]
+    }
+   },
+   "id": "S08",
+   "start": 904
+  },
+  {
+   "beat": "B08",
+   "camera": {
+    "fov": 44,
+    "from": {
+     "pos": [
+      2.2,
+      1.1,
+      8.8
+     ],
+     "look": [
+      4.8,
+      0.4,
+      6.1
+     ]
+    },
+    "move": "drift",
+    "to": {
+     "pos": [
+      2.4,
+      1.1,
+      8.8
+     ],
+     "look": [
+      4.8,
+      0.4,
+      6.1
+     ]
+    }
+   },
+   "end": 1140,
+   "figures": {
+    "bara": {
+     "pos": [
+      4.2,
+      0,
+      5.8
+     ],
+     "yaw": 45,
+     "pose": "kneel"
+    },
+    "cat": {
+     "pos": [
+      5.0,
+      0,
+      6.0
+     ],
+     "yaw": -45,
+     "pose": "tremble"
+    }
+   },
+   "id": "S09",
+   "start": 1011
+  },
+  {
+   "beat": "B09",
+   "camera": {
+    "fov": 55,
+    "from": {
+     "look": [
+      0,
+      4,
+      -7
+     ],
+     "pos": [
+      0,
+      1.5,
+      -2
+     ]
+    },
+    "move": "tilt",
+    "to": {
+     "look": [
+      0,
+      9,
+      -7
+     ],
+     "pos": [
+      0,
+      1.5,
+      -2
+     ]
+    }
+   },
+   "end": 1236,
+   "figures": {},
+   "id": "S10",
+   "start": 1141
+  },
+  {
+   "beat": "B10",
+   "camera": {
+    "fov": 50,
+    "from": {
+     "pos": [
+      1.2,
+      2,
+      8.2
+     ],
+     "look": [
+      4.4,
+      0.7,
+      6.3
+     ]
+    },
+    "move": "push",
+    "to": {
+     "pos": [
+      2.0,
+      2,
+      7.8
+     ],
+     "look": [
+      4.4,
+      0.7,
+      6.3
+     ]
+    }
+   },
+   "end": 1360,
+   "figures": {
+    "bara": {
+     "pos": [
+      4.2,
+      0,
+      5.8
+     ],
+     "yaw": 45,
+     "pose": "kneel"
+    },
+    "cat": {
+     "pos": [
+      4.7,
+      0,
+      6.5
+     ],
+     "yaw": -45,
+     "pose": "sit"
+    }
+   },
+   "id": "S11",
+   "start": 1237
+  },
+  {
+   "beat": "B11a",
+   "camera": {
+    "fov": 55,
+    "from": {
+     "pos": [
+      5.5,
+      1.8,
+      -2
+     ],
+     "look": [
+      5.4,
+      0.5,
+      5.0
+     ]
+    },
+    "move": "drift",
+    "to": {
+     "pos": [
+      5.5,
+      1.8,
+      -1.7
+     ],
+     "look": [
+      5.4,
+      0.5,
+      5.0
+     ]
+    }
+   },
+   "end": 1440,
+   "figures": {
+    "bara": {
+     "pos": [
+      4.6,
+      0,
+      4.6
+     ],
+     "yaw": 30,
+     "pose": "kneel"
+    },
+    "bowl": true,
+    "cat": {
+     "pos": [
+      6.2,
+      0,
+      4.6
+     ],
+     "yaw": -90,
+     "pose": "walk"
+    }
+   },
+   "id": "S12",
+   "start": 1361
+  },
+  {
+   "beat": "B11b",
+   "camera": {
+    "fov": 60,
+    "from": {
+     "pos": [
+      11.5,
+      2.2,
+      1.2
+     ],
+     "look": [
+      9,
+      1.0,
+      2.0
+     ]
+    },
+    "move": "drift",
+    "to": {
+     "pos": [
+      11.5,
+      2.2,
+      1.5
+     ],
+     "look": [
+      9,
+      1.0,
+      2.0
+     ]
+    }
+   },
+   "end": 1506,
+   "figures": {
+    "bara": {
+     "pos": [
+      10.0,
+      0.6,
+      1.5
+     ],
+     "yaw": 0,
+     "pose": "asleep"
+    },
+    "cat": {
+     "pos": [
+      9.7,
+      0.5,
+      1.7
+     ],
+     "yaw": 0,
+     "pose": "sleep"
+    }
+   },
+   "id": "S13",
+   "start": 1441
+  },
+  {
+   "beat": "B12",
+   "camera": {
+    "fov": 60,
+    "from": {
+     "pos": [
+      -2,
+      14,
+      34
+     ],
+     "look": [
+      0,
+      3,
+      -8
+     ]
+    },
+    "move": "drift",
+    "to": {
+     "pos": [
+      -1.4,
+      14,
+      34
+     ],
+     "look": [
+      0,
+      3,
+      -8
+     ]
+    }
+   },
+   "end": 1688,
+   "figures": {
+    "bara": {
+     "pos": [
+      6.6,
+      0,
+      2.5
+     ],
+     "yaw": -90,
+     "pose": "window"
+    },
+    "cat": {
+     "pos": [
+      6.7,
+      1,
+      2.0
+     ],
+     "yaw": -90,
+     "pose": "sit"
+    }
+   },
+   "id": "S14",
+   "start": 1507
+  },
+  {
+   "beat": "END",
+   "camera": {
+    "fov": 60,
+    "from": {
+     "pos": [
+      -2,
+      14,
+      34
+     ],
+     "look": [
+      0,
+      3,
+      -8
+     ]
+    },
+    "move": "hold",
+    "to": {
+     "pos": [
+      -2,
+      14,
+      34
+     ],
+     "look": [
+      0,
+      3,
+      -8
+     ]
+    }
+   },
+   "end": 1799,
+   "figures": {
+    "bara": {
+     "pos": [
+      6.6,
+      0,
+      2.5
+     ],
+     "yaw": -90,
+     "pose": "window"
+    },
+    "cat": {
+     "pos": [
+      6.7,
+      1,
+      2.0
+     ],
+     "yaw": -90,
+     "pose": "sit"
+    }
+   },
+   "id": "S15",
+   "start": 1689
+  }
+ ]
+}
