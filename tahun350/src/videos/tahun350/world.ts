@@ -47,33 +47,49 @@ const plane = (w: number, h: number, mat: THREE.Material) => {
 // in the S01 still) under the bright day sun plus the grade curve lifting
 // mids, so the inks go far darker and bolder: "350" near-black dark red at
 // 360 px, the subtitle near-black at 88 px, the top line darker and bolder.
+// The textbook page: ruled lines, the giant "350", the caption lines.
+// Batch 1d fix (attempt 3, new approach): attempts 1-2 only darkened the
+// inks (#6E1A10 to #2A0805) and the "350" STILL renders grey-taupe
+// (measured 191,172,140 in the S01 still) because the page is a Lambert
+// plane under the bright day sun plus the grade lift, and the top line
+// and "TAHUN DIJAJAH" were wider than the S01 frame so they clipped at
+// both edges. Two changes: the page text is now drawn to fit inside the
+// central 55% of the canvas (the part the S01 push-in actually frames),
+// and the pages plane itself uses an unlit material (see below), so the
+// ink renders as drawn instead of being lifted by the sun.
 const bookPageTex = () => ctex("bookPage350", 1024, 768, (g) => {
   g.fillStyle = "#F5F0DC"; g.fillRect(0, 0, 1024, 768);
   g.strokeStyle = "#B8AE90"; g.lineWidth = 3;
   for (let y = 120; y < 768; y += 56) { g.beginPath(); g.moveTo(70, y); g.lineTo(954, y); g.stroke(); }
   g.fillStyle = "#2A0805";
-  g.font = "800 360px Poppins, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = "800 320px Poppins, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
   g.strokeStyle = "#140302"; g.lineWidth = 14;
   g.strokeText("350", 512, 330);
   g.fillText("350", 512, 330);
   g.fillStyle = "#171009";
-  g.font = "800 88px Poppins, sans-serif";
+  g.font = "800 60px Poppins, sans-serif";
   g.fillText("TAHUN DIJAJAH", 512, 590);
-  g.font = "800 44px Poppins, sans-serif"; g.fillStyle = "#2E2620";
+  g.font = "800 28px Poppins, sans-serif"; g.fillStyle = "#2E2620";
   g.fillText("Indonesia dijajah Belanda selama", 512, 90);
 });
 // The textbook cover: dark red cloth, gold border, title. The "BUKAN 350
 // TAHUN" stamp is a separate plane (stampText) that fades in with the
 // stamp slam in S20, so the cover reads clean in S01/S02/S19.
+// Batch 1d fix (attempt 3, new approach): the two-line title sat in the
+// middle of the cover (canvas y 300/420), exactly where the stamp text
+// lands, so in S20/S23/S24 the stamp and the title collided into one
+// unreadable jumble. The title is now ONE line on the far strip of the
+// cover (y 120) and "BUKU PELAJARAN" on the near strip (y 700); the
+// middle band (canvas y ~180-590, where the stamp lands) stays empty
+// red, so the stamp reads cleanly on its own.
 const bookCoverTex = () => ctex("bookCover350", 1024, 768, (g) => {
   g.fillStyle = "#6E1F18"; g.fillRect(0, 0, 1024, 768);
   g.strokeStyle = "#C9A227"; g.lineWidth = 10; g.strokeRect(36, 36, 952, 696);
   g.strokeStyle = "#C9A227"; g.lineWidth = 4; g.strokeRect(58, 58, 908, 652);
-  g.fillStyle = "#F5F0DC"; g.font = "800 110px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("SEJARAH", 512, 300);
-  g.fillText("INDONESIA", 512, 420);
+  g.fillStyle = "#F5F0DC"; g.font = "800 84px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("SEJARAH INDONESIA", 512, 120);
   g.fillStyle = "#C9A227"; g.font = "800 48px Poppins, sans-serif";
-  g.fillText("BUKU PELAJARAN", 512, 560);
+  g.fillText("BUKU PELAJARAN", 512, 700);
 });
 // The rubber stamp text, bright red-orange ink, slightly rotated, transparent background.
 // Batch 1 fix: the old #A03028 ink on the dark red cover (#6E1F18) was red on
@@ -165,6 +181,16 @@ const mapTex = () => ctex("mapNusantara", 1280, 1600, (g, r) => {
 // with the subtitle, so it is dropped; the ticks already show the years.
 const timelineTex = () => ctex("timeline1596_1945", 2048, 1024, (g) => {
   g.fillStyle = "#EFE8D2"; g.fillRect(0, 0, 2048, 1024);
+  // Batch 1d fix (attempt 3, new approach): attempts 1-2 darkened the
+  // "349" ink and the caption, but the overlay glow plane (timelineGlow,
+  // Normal blending, in front of the text) still tinted them gold in the
+  // render (caption measured gold-olive 180,158,47 in the S15 still).
+  // The warm light is now BAKED INTO the panel as a radial glow drawn
+  // BEHIND the text, so the ink stays dark on a warm panel, and the
+  // overlay glow plane is zeroed in update() (kept, but opacity 0).
+  const glow = g.createRadialGradient(1024, 380, 60, 1024, 380, 560);
+  glow.addColorStop(0, "rgba(255,196,100,0.55)"); glow.addColorStop(1, "rgba(255,196,100,0)");
+  g.fillStyle = glow; g.fillRect(0, 0, 2048, 1024);
   // Batch 1c fix: the "349" was 220 px at y 300 and its tops touched the
   // panel edge in the S15 still; now 200 px at y 320, with breathing room.
   g.fillStyle = "#8A2A20"; g.font = "800 200px Poppins, sans-serif"; g.textAlign = "center";
@@ -195,8 +221,14 @@ const charterTex = () => ctex("charterVOC", 1024, 768, (g) => {
   for (let y = 140; y < 640; y += 52) { g.beginPath(); g.moveTo(80, y); g.lineTo(944, y); g.stroke(); }
   g.fillStyle = "#3A2E26"; g.font = "800 72px Poppins, sans-serif"; g.textAlign = "center";
   g.fillText("OCTROOI", 512, 100);
-  g.font = "400 30px Poppins, sans-serif"; g.fillStyle = "#3A2E26";
-  g.fillText("Vereenigde Oostindische Compagnie", 512, 650);
+  // Batch 1d fix (attempt 3, new approach): the single bottom line
+  // "Vereenigde Oostindische Compagnie" was wider than the S07 frame at
+  // the desk, so its tail clipped at the right edge; shrinking the font
+  // twice (attempts 1-2) never fixed a line that is wider than the frame.
+  // It is now TWO short lines, centred, both inside the framed band.
+  g.font = "400 28px Poppins, sans-serif"; g.fillStyle = "#3A2E26";
+  g.fillText("Vereenigde Oostindische", 512, 620);
+  g.fillText("Compagnie", 512, 655);
   g.fillStyle = "#8A2A20"; g.font = "800 150px Poppins, sans-serif";
   g.fillText("VOC", 512, 420);
 });
@@ -300,6 +332,7 @@ export class World {
   private mapFlags: THREE.Mesh[] = [];
   private mapPoles: THREE.Mesh[] = [];
   private mapShades: THREE.Mesh[] = [];
+  private mapShips: THREE.Mesh[] = [];
   private mapCrowns: THREE.Object3D[] = [];
   private mapGlow: THREE.Mesh[] = [];
   private banners: THREE.Mesh[] = [];
@@ -434,10 +467,10 @@ export class World {
     // Batch 1 fix: the book was 1.44 m wide and read small on the desk;
     // it is now 1.64 m so the "350" page fills the S01 close-up.
     const bookBase = box(1.7, 0.1, 1.2, new THREE.MeshLambertMaterial({ color: "#6E1F18" })); bookBase.position.set(0, 0.94, 0.2); classroom.add(bookBase);
-    const pages = plane(1.64, 1.14, new THREE.MeshLambertMaterial({ map: bookPageTex() }));
+    const pages = plane(1.64, 1.14, new THREE.MeshBasicMaterial({ map: bookPageTex(), transparent: true }));
     pages.rotation.x = -Math.PI / 2; pages.position.set(0, 1.0, 0.2); classroom.add(pages);
     this.bookPages = pages;
-    const cover = plane(1.64, 1.14, new THREE.MeshLambertMaterial({ map: bookCoverTex() }));
+    const cover = plane(1.64, 1.14, new THREE.MeshBasicMaterial({ map: bookCoverTex(), transparent: true }));
     cover.rotation.x = -Math.PI / 2; cover.position.set(0, 1.01, 0.2); cover.scale.set(0.01, 1, 1); classroom.add(cover);
     this.bookCover = cover;
     // the rubber stamp: a wooden handle + a red base, hovering over the book.
@@ -491,11 +524,17 @@ export class World {
     // (reaching toward the camera so it fills the empty foreground sea),
     // and brighter.
     const sunPathTex = ctex("sunPath350", 256, 512, (g) => {
+      // Batch 1d fix (attempt 3, new approach): the gradient was bright
+      // at the far end (canvas y 0, z -70, hidden behind the ship) and
+      // transparent at the near end (canvas y 512, z +10, the foreground
+      // the camera actually sees), so NO sun path was visible in S04.
+      // The streak is now visible along its whole length: bright at the
+      // horizon, still clearly present in the foreground. Widened to 12 m.
       const gr = g.createLinearGradient(0, 0, 0, 512);
-      gr.addColorStop(0, "rgba(255,220,150,0.95)"); gr.addColorStop(0.4, "rgba(255,190,110,0.55)"); gr.addColorStop(1, "rgba(255,180,100,0)");
+      gr.addColorStop(0, "rgba(255,220,150,0.95)"); gr.addColorStop(0.35, "rgba(255,200,120,0.7)"); gr.addColorStop(0.7, "rgba(255,190,110,0.45)"); gr.addColorStop(1, "rgba(255,180,100,0.3)");
       g.fillStyle = gr; g.fillRect(0, 0, 256, 512);
     });
-    const sunPath = plane(10, 80, new THREE.MeshBasicMaterial({ map: sunPathTex, transparent: true, opacity: 1.0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const sunPath = plane(12, 80, new THREE.MeshBasicMaterial({ map: sunPathTex, transparent: true, opacity: 1.0, depthWrite: false, blending: THREE.AdditiveBlending }));
     sunPath.rotation.x = -Math.PI / 2; sunPath.position.set(-2, 0.03, -30); sunPath.layers.set(NOINK); sea.add(sunPath);
     // gulls: small white V shapes in the dawn sky.
     const gullMat = new THREE.MeshBasicMaterial({ color: "#F5F2EA", side: THREE.DoubleSide });
@@ -622,20 +661,34 @@ export class World {
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6), woodDark);
       leg.position.set(lx, 0.375, lz); market.add(leg);
     });
-    const scalePost = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6), inkMat); scalePost.position.set(0.4, 1.35, 0.4); market.add(scalePost);
-    const beam = box(1.6, 0.05, 0.05, inkMat); beam.position.set(0.4, 1.85, 0.4); market.add(beam);
+    // Batch 1d fix (attempt 3, new approach): the tall post (y 0.8-1.9)
+    // plus the beam at 1.85 put the pans at head height, so the right pan
+    // covered the merchant's face and the post read as a lamp post.
+    // The balance is now a LOW tabletop scale: post 0.5 m tall, beam at
+    // 1.32, pans at waist height (1.12), well below both men's faces,
+    // with the spice mounds heaped wide and flat so they overflow the
+    // pans instead of reading as hats. Three distant rooftops at z -8
+    // fill the empty sky band above the stalls.
+    const scalePost = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 6), inkMat); scalePost.position.set(0.4, 1.05, 0.4); market.add(scalePost);
+    const beam = box(1.6, 0.05, 0.05, inkMat); beam.position.set(0.4, 1.32, 0.4); market.add(beam);
     [-0.35, 1.15].forEach((px) => {
-      const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.2, 0.08, 12), goldMat);
-      pan.position.set(px, 1.65, 0.4); market.add(pan);
+      const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.08, 12), goldMat);
+      pan.position.set(px, 1.12, 0.4); market.add(pan);
       [-0.2, 0.2].forEach((dx) => {
         const str = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 4), inkMat);
-        str.position.set(px + dx, 1.77, 0.4); market.add(str);
+        str.position.set(px + dx, 1.24, 0.4); market.add(str);
       });
     });
-    const spice = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), new THREE.MeshLambertMaterial({ color: "#6E3A1E" }));
-    spice.scale.y = 0.55; spice.position.set(-0.35, 1.74, 0.4); market.add(spice);
-    const spice2 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), new THREE.MeshLambertMaterial({ color: "#8A2A1E" }));
-    spice2.scale.y = 0.55; spice2.position.set(1.15, 1.74, 0.4); market.add(spice2);
+    const spice = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), new THREE.MeshLambertMaterial({ color: "#6E3A1E" }));
+    spice.scale.y = 0.4; spice.position.set(-0.35, 1.18, 0.4); market.add(spice);
+    const spice2 = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), new THREE.MeshLambertMaterial({ color: "#8A2A1E" }));
+    spice2.scale.y = 0.4; spice2.position.set(1.15, 1.18, 0.4); market.add(spice2);
+    // distant rooftops on the horizon, so the S06 sky band is not empty.
+    [[-6, -8], [0, -8.5], [6, -8]].forEach(([hx, hz]) => {
+      const walls = box(2.2, 1.6, 1.8, wood); walls.position.set(hx, 0.8, hz); market.add(walls);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(1.8, 1.0, 4), woodDark);
+      roof.rotation.y = Math.PI / 4; roof.position.set(hx, 2.1, hz); market.add(roof);
+    });
     R.add(market);
 
     // ================= CHARTER DESK (S07) =================
@@ -648,13 +701,16 @@ export class World {
     const doc = plane(1.5, 1.1, new THREE.MeshLambertMaterial({ map: charterTex() }));
     doc.rotation.x = -Math.PI / 2; doc.rotation.z = 0.06; doc.position.set(0, 0.9, 0.3); charter.add(doc);
     const quill = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.03, 0.5, 6), paperMat);
-    quill.rotation.set(0.4, 0, 1.1); quill.position.set(0.7, 0.95, 0.5); charter.add(quill);
+    // Batch 1d fix: the quill, inkwell and candle sat at the desk edges
+    // (x 0.7/0.85/-0.95) just outside the S07 frame, so none of them were
+    // visible; they now sit closer to the document, inside the frame.
+    quill.rotation.set(0.4, 0, 1.1); quill.position.set(0.58, 0.95, 0.52); charter.add(quill);
     const inkwell = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.12, 10), inkMat);
-    inkwell.position.set(0.85, 0.94, 0.1); charter.add(inkwell);
+    inkwell.position.set(0.62, 0.94, 0.12); charter.add(inkwell);
     const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 14), new THREE.MeshLambertMaterial({ color: "#8A2A20" }));
     seal.position.set(-0.45, 0.92, 0.55); charter.add(seal);
     const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.35, 8), paperMat);
-    candle.position.set(-0.95, 1.05, 0.1); charter.add(candle);
+    candle.position.set(-0.62, 1.05, 0.12); charter.add(candle);
     R.add(charter);
 
     // ================= MAP WALL (S08, S10, S12, S17, S18) =================
@@ -689,13 +745,36 @@ export class World {
     // they still read as bubbles. Now each shade is an ellipse stretched
     // along its island (Sumatra long diagonal, Java long thin,
     // Kalimantan round), placed clear of the year and city labels.
+    // Batch 1d fix (attempt 3, new approach): the shade ellipses were
+    // big, pale (#2E4A7A at 0.22) and sat ON the islands, so they still
+    // read as grey smears, and no Dutch ships were ever built. The shades
+    // are now smaller coastal strips in a saturated sea blue (#1E4A8A at
+    // 0.3), hugging the coastlines instead of covering the islands, and
+    // two tiny Dutch ship markers sail in the sea, visible in S12 only,
+    // so the shot reads as "the Dutch arrive by sea".
     const shadeSpots: [number, number, number, number, number][] = [
-      [-1.46, 4.79, 1.0, 0.3, -0.5], [-0.8, 3.21, 1.4, 0.25, -0.05], [1.2, 4.39, 0.75, 0.65, 0],
+      [-1.46, 4.79, 0.7, 0.2, -0.5], [-0.8, 3.21, 1.0, 0.18, -0.05], [1.2, 4.39, 0.55, 0.45, 0],
     ];
     shadeSpots.forEach(([x, y, sx, sy, rot]) => {
-      const s = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: "#2E4A7A", transparent: true, opacity: 0, depthWrite: false }));
+      const s = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: "#1E4A8A", transparent: true, opacity: 0, depthWrite: false }));
       s.position.set(x, y, -3.9); s.scale.set(sx, sy, 1); s.rotation.z = rot; mapWall.add(s);
       this.mapShades.push(s);
+    });
+    // two tiny Dutch ships in the sea (west of Sumatra, south of Java),
+    // visible in S12 only, so the Dutch arrival reads as ships, not just
+    // a shadow on the map.
+    const mapShipTex = ctex("mapShip350", 128, 128, (g) => {
+      g.clearRect(0, 0, 128, 128);
+      g.fillStyle = "#2E2A26";
+      g.fillRect(28, 88, 72, 14); // hull
+      g.fillStyle = "#3A2A1E"; g.fillRect(60, 20, 6, 70); // mast
+      g.fillStyle = "#F5F0DC"; g.fillRect(66, 28, 34, 52); // sail
+      g.fillStyle = "#A03028"; g.fillRect(66, 20, 22, 10); // flag
+    });
+    [[-2.28, 4.47], [-0.77, 2.44]].forEach(([x, y]) => {
+      const ship = plane(0.35, 0.35, new THREE.MeshBasicMaterial({ map: mapShipTex, transparent: true, depthWrite: false }));
+      ship.position.set(x, y, -3.93); ship.visible = false; mapWall.add(ship);
+      this.mapShips.push(ship);
     });
     // Gold crowns over the kingdoms (S10).
     // Batch 1 fix: the old crowns were 4-sided cones (gold pyramids) and
@@ -732,11 +811,25 @@ export class World {
     // so it never matched the island shapes and read as a bubble; now
     // each glow is an ellipse stretched along its island, clear of the
     // labels in the sea gaps.
+    // Batch 1d fix (attempt 3, new approach): the filled ellipse still
+    // washed the island colours to pale yellow in S17/S18, because the
+    // warm fill sat ON the island. The glow is now a RING texture:
+    // transparent in the centre (the island keeps its own saturated
+    // colour and flag), warm only around the rim, so the region reads as
+    // lit up without being bleached.
+    const glowRingTex = ctex("glowRing350", 256, 256, (g) => {
+      const gr = g.createRadialGradient(128, 128, 40, 128, 128, 128);
+      gr.addColorStop(0, "rgba(255,216,120,0)");
+      gr.addColorStop(0.45, "rgba(255,216,120,0)");
+      gr.addColorStop(0.8, "rgba(255,216,120,0.9)");
+      gr.addColorStop(1, "rgba(255,216,120,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    });
     const glowSpots: [number, number, number, number, number][] = [
       [-1.46, 4.79, 1.15, 0.38, -0.5], [-0.8, 3.21, 1.5, 0.28, -0.05], [1.2, 4.39, 0.8, 0.7, 0], [1.4, 2.6, 0.55, 0.55, 0], [1.6, 1.4, 0.75, 0.52, 0],
     ];
     glowSpots.forEach(([x, y, sx, sy, rot]) => {
-      const gl = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: "#FFD878", transparent: true, opacity: 0, depthWrite: false, blending: THREE.NormalBlending }));
+      const gl = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ map: glowRingTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.NormalBlending }));
       gl.position.set(x, y, -3.95); gl.scale.set(sx, sy, 1); gl.rotation.z = rot; mapWall.add(gl);
       this.mapGlow.push(gl);
     });
@@ -874,12 +967,14 @@ export class World {
       wheel.rotation.z = Math.PI / 2; wheel.position.set(dx, 0.45, 0); cannon.add(wheel);
     });
     const carriage = box(0.7, 0.25, 1.1, woodDark); carriage.position.set(0, 0.55, -0.1); cannon.add(carriage);
-    cannon.position.set(1.5, 0, -4.5); cannon.rotation.y = -0.3; fort.add(cannon);
+    cannon.position.set(-1.6, 0, -4.2); cannon.rotation.y = -0.3; fort.add(cannon);
     // a stack of cannonballs beside the cannon, so the gun reads as a
     // fighting position, not a lone prop (batch 1c).
+    // Batch 1d fix: the cannon and balls move with the cannon to the left
+    // of the gate, so they sit inside the S13 frame.
     for (let i = 0; i < 4; i++) {
       const ball = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshLambertMaterial({ color: "#2E2A26" }));
-      ball.position.set(2.6 + (i % 2) * 0.3, 0.14 + Math.floor(i / 2) * 0.24, -4.3); fort.add(ball);
+      ball.position.set(-0.5 + (i % 2) * 0.3, 0.14 + Math.floor(i / 2) * 0.24, -4.0); fort.add(ball);
     }
     // two bushes in the foreground corners, so the bottom of the frame is
     // not one flat green expanse (batch 1c: the S13 bottom third was
@@ -889,10 +984,17 @@ export class World {
       bush.scale.y = 0.7; bush.position.set(bx, 0.45, bz); fort.add(bush);
     });
     // the flag pole and the Dutch flag that lowers through the shot.
+    // Batch 1d fix (attempt 3, new approach): the pole and flag sat at
+    // z -6, INSIDE the wall box (the wall spans z -6.6 to -5.4), so the
+    // flag was hidden inside the wall and only its top sliver showed,
+    // washed beige by the smoke sprites at z -5.5 in front of it. The
+    // pole and flag now stand at z -5.0, IN FRONT of the wall face, so
+    // the lowering flag stays fully visible, and the flag uses an unlit
+    // material so the red-white-blue stays crisp instead of washing out.
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 5.5, 8), woodDark);
-    pole.position.set(0, 2.75, -6); pole.castShadow = true; fort.add(pole);
-    const fFlag = plane(1.5, 0.95, new THREE.MeshLambertMaterial({ map: dutchFlagTex(), side: THREE.DoubleSide }));
-    fFlag.position.set(0.8, 5.0, -6); fort.add(fFlag);
+    pole.position.set(0, 2.75, -5.0); pole.castShadow = true; fort.add(pole);
+    const fFlag = plane(1.5, 0.95, new THREE.MeshBasicMaterial({ map: dutchFlagTex(), side: THREE.DoubleSide }));
+    fFlag.position.set(0.8, 5.0, -5.0); fort.add(fFlag);
     this.fortFlag = fFlag;
     // smoke puffs drifting over the wall (sprites, animated in update()).
     // Batch 1 fix: the smoke was pale grey-white at opacity 0.4 and scale
@@ -1023,11 +1125,47 @@ export class World {
     // (y 1.07) so they covered the tick labels below it ("1800"
     // obscured). Now they cluster inside the mid-pan frame and sit
     // below the tick labels, as a thumbnail strip under the timeline.
-    const vigTexes = [sailTex(), charterTex(), brick(), grassHD()];
+    // Batch 1d fix (attempt 3, new approach): the vignettes were raw
+    // material textures (lined paper, brick, grass) and read as material
+    // swatches, not scenes. Each now carries a bold dark silhouette of
+    // its scene (ship, charter, fort, fighter), so the strip reads as
+    // four little scenes. They sit lower (y 0.15, was 0.25) so the
+    // subtitle band at ~72% clears them.
+    const vigShip = ctex("vigShip350", 256, 256, (g) => {
+      g.fillStyle = "#EFE8D2"; g.fillRect(0, 0, 256, 256);
+      g.fillStyle = "#3A2A1E";
+      g.fillRect(48, 170, 160, 26); g.fillRect(120, 60, 8, 115); g.fillRect(80, 90, 6, 85); g.fillRect(160, 90, 6, 85);
+      g.fillStyle = "#F5F0DC"; g.fillRect(88, 70, 28, 50); g.fillRect(132, 70, 28, 50);
+      g.fillStyle = "#A03028"; g.fillRect(128, 48, 34, 16);
+    });
+    const vigCharter = ctex("vigCharter350", 256, 256, (g) => {
+      g.fillStyle = "#F5F0DC"; g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = "#C9A227"; g.lineWidth = 8; g.strokeRect(12, 12, 232, 232);
+      g.fillStyle = "#8A2A20"; g.font = "800 72px Poppins, sans-serif"; g.textAlign = "center";
+      g.fillText("VOC", 128, 140);
+      g.fillStyle = "#A03028"; g.beginPath(); g.arc(190, 200, 22, 0, Math.PI * 2); g.fill();
+    });
+    const vigFort = ctex("vigFort350", 256, 256, (g) => {
+      g.fillStyle = "#8A4A3A"; g.fillRect(0, 0, 256, 256);
+      g.fillStyle = "#5A4630"; g.fillRect(30, 170, 196, 50);
+      g.fillStyle = "#3A2A1E"; g.fillRect(120, 50, 8, 125);
+      g.fillStyle = "#A03028"; g.fillRect(128, 50, 56, 30);
+      g.fillStyle = "#F5F0DC"; g.fillRect(128, 80, 56, 15);
+      g.fillStyle = "#2E4A7A"; g.fillRect(128, 95, 56, 15);
+    });
+    const vigFighter = ctex("vigFighter350", 256, 256, (g) => {
+      g.fillStyle = "#5A8A3A"; g.fillRect(0, 0, 256, 256);
+      g.fillStyle = "#2E2A26";
+      g.beginPath(); g.arc(128, 80, 26, 0, Math.PI * 2); g.fill();
+      g.fillRect(104, 110, 48, 90);
+      g.save(); g.translate(168, 150); g.rotate(0.6); g.fillRect(-6, -55, 12, 110); g.restore();
+      g.fillStyle = "#C9A227"; g.fillRect(102, 62, 52, 12);
+    });
+    const vigTexes = [vigShip, vigCharter, vigFort, vigFighter];
     [-1.2, -0.4, 0.4, 1.2].forEach((x, i) => {
       const vig = plane(0.7, 0.7, new THREE.MeshLambertMaterial({ map: vigTexes[i] }));
-      vig.position.set(x, 0.25, -3.95); vig.visible = false; timeline.add(vig);
-      const vigFrame = box(0.8, 0.8, 0.05, woodDark); vigFrame.position.set(x, 0.25, -3.98); vigFrame.visible = false; timeline.add(vigFrame);
+      vig.position.set(x, 0.15, -3.95); vig.visible = false; timeline.add(vig);
+      const vigFrame = box(0.8, 0.8, 0.05, woodDark); vigFrame.position.set(x, 0.15, -3.98); vigFrame.visible = false; timeline.add(vigFrame);
       this.timelineVignettes.push(vig, vigFrame);
     });
     R.add(timeline);
@@ -1222,8 +1360,13 @@ export class World {
     // S12: only the coastal spots shade Dutch blue.
     // Batch 1c fix: the shade was 0.35 and read as a grey-blue bubble
     // tinting the labels; now 0.22, a faint shadow over the islands.
-    if (id === 12) this.mapShades.forEach((sh) => { (sh.material as THREE.MeshBasicMaterial).opacity = 0.22 * smooth(u * 2); });
+    // Batch 1d fix: the shade is now a smaller coastal strip in a
+    // saturated sea blue (see the shadeSpots above), so it reads as a
+    // shadow on the sea at 0.3 instead of a smear on the islands.
+    if (id === 12) this.mapShades.forEach((sh) => { (sh.material as THREE.MeshBasicMaterial).opacity = 0.3 * smooth(u * 2); });
     else this.mapShades.forEach((sh) => { (sh.material as THREE.MeshBasicMaterial).opacity = 0; });
+    // S12: the Dutch ship markers sail in the sea (batch 1d).
+    this.mapShips.forEach((sh) => { sh.visible = id === 12; });
     // S11 palace banners wave gently.
     this.banners.forEach((b, i) => { b.rotation.y = 0.2 * Math.sin(t * 1.2 + i * 1.9); });
     // S13: the fort flag lowers from full height to half-mast.
@@ -1249,7 +1392,11 @@ export class World {
     // S15: the "349" glow lights up.
     // Batch 1c fix: the S16 still read as flat grey with no amber glow;
     // the timeline glow now stays on at 0.15 through S16 as well.
-    (this.timelineGlow.material as THREE.MeshBasicMaterial).opacity = id === 15 ? 0.2 * smooth(u * 2) : id === 16 ? 0.15 : 0;
+    // Batch 1d fix: the overlay glow plane is now ZEROED. The warm light
+    // is baked into the timeline texture itself (behind the text), and
+    // the overlay plane in front of the text was tinting the dark-red
+    // "349" and the dark caption gold (measured 180,158,47 in S15).
+    (this.timelineGlow.material as THREE.MeshBasicMaterial).opacity = 0;
     // S16: the scene vignettes along the timeline appear.
     this.timelineVignettes.forEach((v) => { v.visible = id === 16; });
     // S17/S18: the regions light up one by one, then the whole map is lit.
@@ -1264,14 +1411,14 @@ export class World {
     // storyboard requires it after the S20 stamp); the old code reset the
     // book to open for every shot except S19/S20, breaking continuity.
     if (id === 19) {
-      (this.bookPages.material as THREE.MeshLambertMaterial).transparent = true;
-      (this.bookPages.material as THREE.MeshLambertMaterial).opacity = 1 - smooth(u);
+      (this.bookPages.material as THREE.MeshBasicMaterial).transparent = true;
+      (this.bookPages.material as THREE.MeshBasicMaterial).opacity = 1 - smooth(u);
       this.bookCover.scale.set(Math.max(0.01, smooth(u)), 1, 1);
     } else if (id === 20 || id === 23 || id === 24) {
-      (this.bookPages.material as THREE.MeshLambertMaterial).opacity = 0;
+      (this.bookPages.material as THREE.MeshBasicMaterial).opacity = 0;
       this.bookCover.scale.set(1, 1, 1);
     } else {
-      (this.bookPages.material as THREE.MeshLambertMaterial).opacity = 1;
+      (this.bookPages.material as THREE.MeshBasicMaterial).opacity = 1;
       this.bookCover.scale.set(0.01, 1, 1);
     }
     // The rubber stamp is visible ONLY in S20, when it slams the book.

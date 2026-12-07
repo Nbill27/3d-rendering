@@ -292,7 +292,11 @@ const CAMS: Record<number, Key[]> = {
   // Steep top-down push-in (batch 1 fix: the old shallow camera foreshortened
   // the document and the merchant billboard blocked the desk; the merchant is
   // removed from S07, hands only per the storyboard).
-  7: move(522, 601, { pos: [0, 2.4, 2.0], look: [-0.15, 0.9, 0.35], fov: 55, roll: 0 }, { pos: [0, 2.1, 1.5], look: [-0.15, 0.9, 0.35], fov: 52, roll: 0 }),
+  // Batch 1d fix: the camera sat so close that the document (1.5 m wide)
+  // was wider than the frame and the quill/candle at the desk edges fell
+  // outside it; the camera pulls back (z 2.0-1.5 to 2.4-1.9) so the whole
+  // desk set reads, and the props moved inward (see world.ts).
+  7: move(522, 601, { pos: [0, 2.5, 2.4], look: [-0.15, 0.9, 0.35], fov: 55, roll: 0 }, { pos: [0, 2.2, 1.9], look: [-0.15, 0.9, 0.35], fov: 52, roll: 0 }),
   // S08 map wall at z -4 (portrait, 5.2 x 6.5, centre y 3.25), pull-out from close to wide.
   8: move(601, 731, { pos: [0, 1.8, 2.0], look: [0, 2.8, -4], fov: 50, roll: 0 }, { pos: [0, 2.2, 5.5], look: [0, 2.8, -4], fov: 56, roll: 0 }),
   // S09 archive near-hold on the presenter at (0.4, 0, 0).
@@ -300,7 +304,11 @@ const CAMS: Record<number, Key[]> = {
   // S10 kingdoms map, dolly-out.
   10: move(809, 936, { pos: [0, 1.8, 2.5], look: [0, 2.8, -4], fov: 50, roll: 0 }, { pos: [0, 2.2, 5.5], look: [0, 2.8, -4], fov: 56, roll: 0 }),
   // S11 palaces, slow pan left to right.
-  11: move(936, 1013, { pos: [0, 1.6, 5.0], look: [-3, 1.2, -4], fov: 54, roll: 0 }, { pos: [0, 1.6, 5.0], look: [3, 1.2, -4], fov: 54, roll: 0 }),
+  // Batch 1d fix: the pan camera at z 5.0 put the side palaces (x +-3) at
+  // the frame edges at mid-pan, so they read as fragments; the camera
+  // pulls back to z 6.5 and widens to fov 56, and looks higher (y 1.6),
+  // so all three palaces read whole and less foreground grass shows.
+  11: move(936, 1013, { pos: [0, 1.6, 6.5], look: [-3, 1.6, -4], fov: 56, roll: 0 }, { pos: [0, 1.6, 6.5], look: [3, 1.6, -4], fov: 56, roll: 0 }),
   // S12 partial-control map, pull-out.
   12: move(1013, 1091, { pos: [0, 1.8, 2.8], look: [0, 2.8, -4], fov: 50, roll: 0 }, { pos: [0, 2.2, 5.5], look: [0, 2.8, -4], fov: 56, roll: 0 }),
   // S13 fort at (0, 0, -6), flag at (0, 3, -6), slow push-in.
@@ -312,7 +320,10 @@ const CAMS: Record<number, Key[]> = {
   // S16 timeline pan left to right along the wall.
   16: move(1343, 1448, { pos: [0, 1.6, 2.5], look: [-3, 1.5, -4], fov: 50, roll: 0 }, { pos: [0, 1.6, 2.5], look: [3, 1.5, -4], fov: 50, roll: 0 }),
   // S17 map near-hold.
-  17: move(1448, 1521, { pos: [0, 2.0, 3.8], look: [0, 2.8, -4], fov: 52, roll: 0 }, { pos: [0, 2.0, 3.5], look: [0, 2.8, -4], fov: 52, roll: 0 }),
+  // Batch 1d fix: this camera sat closer (z 3.8-3.5) than the S08 end
+  // (z 5.5), so "BANTEN" at the map's left edge clipped; it pulls back
+  // to z 4.6-4.3 so the whole map, including the left edge, is in frame.
+  17: move(1448, 1521, { pos: [0, 2.0, 4.6], look: [0, 2.8, -4], fov: 52, roll: 0 }, { pos: [0, 2.0, 4.3], look: [0, 2.8, -4], fov: 52, roll: 0 }),
   // S18 map pull-out.
   18: move(1521, 1586, { pos: [0, 2.0, 3.5], look: [0, 2.8, -4], fov: 52, roll: 0 }, { pos: [0, 2.2, 5.5], look: [0, 2.8, -4], fov: 56, roll: 0 }),
   // S19 classroom push-in to the book on the desk.
@@ -323,7 +334,12 @@ const CAMS: Record<number, Key[]> = {
   // lower, so the stamp fills the frame. The look stays on the book
   // centre, so the proj gate (book centre near frame centre, stamp in
   // frame) still holds.
-  20: move(1691, 1777, { pos: [0, 1.4, 2.4], look: [0, 0.9, 0], fov: 48, roll: 0 }, { pos: [0, 1.4, 2.2], look: [0, 0.9, 0], fov: 48, roll: 0 }),
+  // Batch 1d fix: the camera sat BELOW the lifted stamp (y 1.4 vs the
+  // stamp at y 1.55), so the red stamp base was seen from underneath and
+  // read as a lampshade. The camera now sits ABOVE the stamp (y 2.1) and
+  // a little closer (z 2.0-1.8), so the stamp reads as a stamp from above.
+  // The proj CAMS[20] entry is updated to match.
+  20: move(1691, 1777, { pos: [0, 2.1, 2.0], look: [0, 0.9, 0], fov: 48, roll: 0 }, { pos: [0, 2.1, 1.8], look: [0, 0.9, 0], fov: 48, roll: 0 }),
   // S21 hill + flag at (0, 0, -4), push-in.
   21: move(1777, 1879, { pos: [-2, 2.0, 8], look: [0, 2.0, -4], fov: 54, roll: 0 }, { pos: [-1, 1.8, 6], look: [0, 2.5, -4], fov: 52, roll: 0 }),
   // S22 crowd pull-out.
