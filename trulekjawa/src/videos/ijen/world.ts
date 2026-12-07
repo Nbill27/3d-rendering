@@ -100,7 +100,12 @@ export class World {
   private treelineFar: THREE.Mesh;
   private treelineMaps: Record<Phase, { near: THREE.Texture; far: THREE.Texture }>;
   private smokePuffs: THREE.Sprite[] = [];
-  private smokeBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
+  private smokeBase: { x: number; y: number; z: number; ph: number; sc: number; op: number; rp: number }[] = [];
+  private fireGlow: THREE.Sprite[] = [];
+  private fireBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
+  private flames: THREE.Sprite[] = [];
+  private flameBase: { x: number; y: number; z: number; ph: number; sc: number }[] = [];
+  private charPatch: THREE.Mesh;
   private motes: THREE.Sprite[] = [];
   private motesBase: { x: number; y: number; z: number; ph: number }[] = [];
   private vapourDiscs: THREE.Mesh[] = [];
@@ -447,62 +452,144 @@ export class World {
       R.add(doc);
     }
 
-    // ---- DISTANT SMOKE (S12 only): thin grey puffs drifting at the
-    // treeline, the habitat burning far away. Soft radial sprites, no edges. ----
-    const smokeTex = ctex("smokePuffMarsh", 128, 128, (cg) => {
-      const gr = cg.createRadialGradient(64, 64, 4, 64, 64, 64);
-      // Fix5 2026-12-07: fix4 failed because the bank projected BELOW the
-      // treeline silhouette (screen y > 28%), where the opaque treeline
-      // texture paints over the farther smoke sprites (transparent objects
-      // render back to front; the treeline cylinders are centred at the
-      // origin, so they render after the smoke). Pale grey was also the
-      // wrong value: the upper sky is mid purple (lum ~100) and the cloud
-      // is bright pink (lum ~164), so pale grey reads as nothing on either.
-      // The smoke is now DARK neutral grey (rgb ~58) with a FLAT gradient
-      // (alpha stays ~0.9 out to r 0.5, so the window-averaged effective
-      // alpha is ~0.85, not ~0.21): over the cloud it lands at lum ~76
-      // (88 lum steps of contrast, R-B ~12, neutral grey), over the side
-      // sky at lum ~66 (33 steps). Dark smoke silhouetted on a bright
-      // dusk sky is the classic distant-burning read.
-      gr.addColorStop(0, "rgba(58,58,58,0.95)"); gr.addColorStop(0.5, "rgba(56,56,56,0.92)"); gr.addColorStop(0.75, "rgba(52,52,52,0.65)"); gr.addColorStop(1, "rgba(48,48,48,0)");
+    // ---- FIRE SMOKE PLUME (S12 only): a rising column from a visible
+    // fire at the marsh/treeline edge, NOT a horizontal bank. Reference
+    // photos (~/workspace/trulekjawa-smoke-refs/, wowo's picks): NatGeo
+    // dusk (narrow column + small orange glow at the base), Bighorns
+    // dusk (orange-red lit base fading to dark purple-grey at the top,
+    // closest to S12's dusk palette), Chinon ridge (brown-orange plume
+    // billowing above a treeline, closest composition to S12).
+    // Fix6 2026-12-07: wowo rejected fix5 ("gaa keliatan kaya asap
+    // kebakaran"): the dark rounded puffs read as dark clouds/fog, not
+    // fire smoke, because a flat horizontal bank with no origin has no
+    // fire read. The fix is a PLUME: a narrow vertical column (9 puffs
+    // stacked from the fire, leaning slightly with the wind, spreading
+    // at the top) + a glowing fire at its base (halo + core + flame
+    // tongues + scorched ground). The eye connects the column to the
+    // fire, so it reads as asap kebakaran. Colours follow Bighorns:
+    // orange-lit brown at the base, fading to dark purple-grey at the
+    // top; the texture is CLUMPY (overlapping blobs), not a smooth ball,
+    // so it billows like real smoke instead of reading as cloud puffs.
+    // Positions solved by projection (/tmp/fix6_diag3.py, projector
+    // validated against fix5: reproduces all four fix5 centres exactly).
+    // Fire at (4.4, 0.3, -35) -> screen (60%, 44%), at the horizon /
+    // treeline base, right of centre. Column rises to screen y ~11%,
+    // x drifting 61% -> 66% (wind lean). Top spread puffs at y ~13%.
+    // renderOrder 10 on every plume/fire sprite: the treeline panorama
+    // cylinders are transparent, depthWrite false, centred at the origin,
+    // so they sort as "near" and paint over farther transparent sprites
+    // (this is what hid fix4's bank). Drawing the plume AFTER the
+    // treeline is geometrically correct here: the fire burns at the
+    // marsh edge IN FRONT of the treeline wall (z -35 vs wall z -50),
+    // so its smoke rises in front of the trees. The plume never reaches
+    // the subtitle (y ~72%) or the foreground reeds (bottom corners).
+    // The pink dusk cloud is untouched (S13-S16 share it, passed).
+    const smokeTex = ctex("smokePlumeFire", 128, 128, (cg, rr) => {
+      // Clumpy billow texture: 6 overlapping radial blobs at seeded
+      // offsets, dark brown-grey (fire smoke, not neutral grey), alpha
+      // ~0.85 in the lumps, fading to 0 at the rim. The lumps make each
+      // sprite read as a cauliflower billow, not a smooth ball.
+      cg.clearRect(0, 0, 128, 128);
+      const blobs: [number, number, number, number][] = [];
+      for (let i = 0; i < 6; i++) blobs.push([64 + (rr() - 0.5) * 56, 64 + (rr() - 0.5) * 56, 22 + rr() * 18, 0.55 + rr() * 0.35]);
+      for (const [bx, by, br, ba] of blobs) {
+        const gr = cg.createRadialGradient(bx, by, 1, bx, by, br);
+        gr.addColorStop(0, `rgba(64,54,46,${ba.toFixed(2)})`);
+        gr.addColorStop(0.7, `rgba(60,50,43,${(ba * 0.6).toFixed(2)})`);
+        gr.addColorStop(1, "rgba(56,47,40,0)");
+        cg.fillStyle = gr;
+        cg.beginPath(); cg.arc(bx, by, br, 0, 6.2832); cg.fill();
+      }
+    });
+    // Fire glow texture: soft warm-orange radial halo.
+    const glowTex = ctex("fireGlow", 128, 128, (cg) => {
+      const gr = cg.createRadialGradient(64, 64, 2, 64, 64, 64);
+      gr.addColorStop(0, "rgba(255,190,90,0.95)"); gr.addColorStop(0.35, "rgba(255,140,40,0.55)"); gr.addColorStop(0.7, "rgba(255,90,20,0.18)"); gr.addColorStop(1, "rgba(255,80,20,0)");
       cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
     });
-    // Fix2 2026-12-07: the smoke was invisible in S12 (batch 1 QA 7.0):
-    // opacity 0.09-0.15 and pale grey on a bright dusk sky read as nothing.
-    // Bigger puffs, higher up into the sky, darker grey, opacity ~0.32, so
-    // the smoke bank reads as distant burning at the treeline.
-    // Fix4 2026-12-07: fix2/fix3 put the bank at world y 9-11, which
-    // projects onto the bright pink dusk cloud (y 14-28% in frame); grey
-    // over bright pink at partial alpha only darkens the cloud ~15%
-    // (measured: puff windows stay R-B 59-69, never grey). The bank now
-    // hugs the treeline at world y 3.5-5.5, projecting to y 35-37%
-    // (cores y 26-45%), below the cloud, pale against the dark treeline.
-    // Fix4 FAILED (fix4 re-score, pixel-measured): the bank at world y
-    // 3.5-5.5 projects to screen y 35-37%, entirely BELOW the treeline
-    // silhouette top (y ~24-28%), so the opaque treeline texture covers
-    // it; only a 1%-tall row at y 43% (the ground-horizon line) showed.
-    // Fix5 2026-12-07: the bank goes back UP to world y 12-13.1, but
-    // DARK (see the texture note above) and with all four centres solved
-    // by projection (/tmp/fix5_diag.py, reusing proj_trulekjawa.py camera
-    // math; projector validated against the fix4 still: ground line
-    // y 43.9-44.0% vs measured 43-44%, fix4 centres reproduced exactly).
-    // Projected centres: screen (15%, 21%), (38%, 20%), (62%, 21%),
-    // (85%, 21%); cores y 12-28%, i.e. the visible bank sits ABOVE the
-    // treeline silhouette (y ~24-28%) and ON the bright cloud mid-frame /
-    // purple sky at the sides, with its bottom edge cut by the silhouette
-    // so it reads as rising from behind the trees. The pink cloud itself
-    // is untouched (S13-S16 share it and already passed).
-    const smokeSpots: [number, number, number, number][] = [
-      [-7.9, 12, -40, 13], [-1.1, 13.1, -43, 15], [6, 12.2, -41, 14], [12.6, 12.3, -39, 12],
-    ];
-    for (let i = 0; i < smokeSpots.length; i++) {
-      const [mx, my, mz, sc] = smokeSpots[i];
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(1, 1, 1), transparent: true, opacity: 0.92, depthWrite: false, fog: false }));
+    // Flame tongue texture: bright yellow-white core at the bottom,
+    // orange mid, fading to transparent at the top and sides.
+    const flameTex = ctex("flameTongue", 64, 128, (cg) => {
+      const gr = cg.createRadialGradient(32, 104, 2, 32, 80, 58);
+      gr.addColorStop(0, "rgba(255,240,180,0.95)"); gr.addColorStop(0.35, "rgba(255,170,60,0.8)"); gr.addColorStop(0.7, "rgba(255,90,20,0.35)"); gr.addColorStop(1, "rgba(255,60,10,0)");
+      cg.fillStyle = gr; cg.fillRect(0, 0, 64, 128);
+    });
+    // Scorched ground texture: dark radial patch, opaque centre fading out.
+    const scorchTex = ctex("scorchPatch", 128, 128, (cg) => {
+      const gr = cg.createRadialGradient(64, 64, 2, 64, 64, 64);
+      gr.addColorStop(0, "rgba(22,14,9,0.92)"); gr.addColorStop(0.6, "rgba(30,20,12,0.6)"); gr.addColorStop(1, "rgba(35,24,14,0)");
+      cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
+    });
+    // Plume table: [x, y, z, scale, opacity, tintR, tintG, tintB].
+    // Column: 9 puffs, base y 0.8 + i*1.7, x leans +1.5 over the height,
+    // scale 3.2 -> 6.5, tint orange-lit at the base fading to
+    // purple-grey at the top. Spread: 2 puffs at the top, offset +-2.5.
+    const FIRE_X = 4.4, FIRE_Z = -35, LEAN = 1.5, TOPY = 15.5;
+    const plumeSpots: [number, number, number, number, number, number, number, number][] = [];
+    for (let i = 0; i < 9; i++) {
+      const by = 0.8 + i * 1.7;
+      const k = by / TOPY;
+      const bx = FIRE_X + LEAN * k;
+      const sc = 3.2 + k * 3.3;
+      const op = 0.95 - k * 0.2;
+      // tint: orange (1.0,0.62,0.38) at base -> brown (0.85,0.72,0.62)
+      // mid -> purple-grey (0.62,0.60,0.68) at top.
+      const tr = 1.0 - k * 0.38, tg = 0.62 - k * 0.02, tb = 0.38 + k * 0.3;
+      plumeSpots.push([bx, by, FIRE_Z, sc, op, tr, tg, tb]);
+    }
+    plumeSpots.push([FIRE_X + LEAN * (14.5 / TOPY) - 2.5, 14.5, FIRE_Z, 6.5, 0.6, 0.62, 0.60, 0.68]);
+    plumeSpots.push([FIRE_X + LEAN * (15.0 / TOPY) + 2.5, 15.0, FIRE_Z, 6.5, 0.6, 0.62, 0.60, 0.68]);
+    for (let i = 0; i < plumeSpots.length; i++) {
+      const [mx, my, mz, sc, op, tr, tg, tb] = plumeSpots[i];
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(tr, tg, tb), transparent: true, opacity: op, depthWrite: false, fog: false }));
       sp.scale.setScalar(sc);
       sp.position.set(mx, my, mz);
+      sp.renderOrder = 10;
       sp.layers.set(NOINK);
-      R.add(sp); this.smokePuffs.push(sp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op: 0.92 + (i % 3) * 0.02 });
+      R.add(sp); this.smokePuffs.push(sp);
+      this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op, rp: i * 0.6 });
     }
+    // Fire glow stack at the plume base (S12 only): amber halo + orange
+    // core, additive, drawn after the treeline like the plume.
+    const glowSpots: [number, number, number, number, number][] = [
+      [FIRE_X, 0.7, FIRE_Z, 3.5, 0.5],
+      [FIRE_X, 0.9, FIRE_Z, 2.2, 0.85],
+    ];
+    for (let i = 0; i < glowSpots.length; i++) {
+      const [gx, gy, gz, gsc, gop] = glowSpots[i];
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity: gop, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      sp.scale.setScalar(gsc);
+      sp.position.set(gx, gy, gz);
+      sp.renderOrder = 10;
+      sp.layers.set(NOINK);
+      R.add(sp); this.fireGlow.push(sp);
+      this.fireBase.push({ x: gx, y: gy, z: gz, ph: i * 2.3, sc: gsc, op: gop });
+    }
+    // Flame tongues: 3 small bright sprites at the very base, flickering
+    // in update(). At this distance they read as licking flames.
+    const flameSpots: [number, number, number, number][] = [
+      [FIRE_X - 0.4, 1.0, FIRE_Z, 0.9],
+      [FIRE_X + 0.1, 1.15, FIRE_Z, 1.3],
+      [FIRE_X + 0.5, 1.0, FIRE_Z, 0.9],
+    ];
+    for (let i = 0; i < flameSpots.length; i++) {
+      const [fx, fy, fz, fsc] = flameSpots[i];
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      sp.scale.set(fsc * 0.7, fsc, 1);
+      sp.position.set(fx, fy, fz);
+      sp.renderOrder = 10;
+      sp.layers.set(NOINK);
+      R.add(sp); this.flames.push(sp);
+      this.flameBase.push({ x: fx, y: fy, z: fz, ph: i * 2.1, sc: fsc });
+    }
+    // Scorched ground: dark patch lying on the mud at the fire base.
+    this.charPatch = new THREE.Mesh(new THREE.CircleGeometry(2.0, 24),
+      new THREE.MeshBasicMaterial({ map: scorchTex, transparent: true, opacity: 0.85, depthWrite: false }));
+    this.charPatch.rotation.x = -Math.PI / 2;
+    this.charPatch.scale.set(1.2, 0.8, 1);
+    this.charPatch.position.set(FIRE_X, 0.06, FIRE_Z);
+    this.charPatch.layers.set(NOINK);
+    R.add(this.charPatch);
 
     // ---- DUST MOTES (S08 only): soft pale motes drifting over the museum
     // drawer, so the tag shot has air in it. Same soft-sprite pattern as
@@ -694,15 +781,35 @@ export class World {
     this.boat.position.y = 0.02 + Math.sin(t * 0.5) * 0.02;
     this.boat.rotation.z = Math.sin(t * 0.4) * 0.01;
     this.boat.rotation.x = Math.sin(t * 0.33 + 1) * 0.008;
-    // ---- distant smoke (S12 only): puffs sway and bob, never drift ----
+    // ---- fire smoke plume (S12 only): puffs rise in a slow loop and
+    // sway gently, so the column billows upward without drifting apart;
+    // the glow pulses and the flames flicker. Sway is small (±0.8) so
+    // the column stays coherent. Rise loop: each puff climbs 2 m then
+    // wraps to its base height; with 9 puffs spaced 1.7 m apart the
+    // column stays filled at every frame (f1059 pose verified by
+    // projection in /tmp/fix6_diag3.py). ----
     const smokeOn = id === 12;
     for (let i = 0; i < this.smokePuffs.length; i++) {
       const sp = this.smokePuffs[i], base = this.smokeBase[i];
       sp.visible = smokeOn;
-      const x = base.x + Math.sin(t * 0.15 + base.ph) * 2.5;
-      sp.position.set(x, base.y + Math.sin(t * 0.4 + base.ph) * 0.35, base.z);
+      const rise = (t * 0.3 + base.rp) % 2.0;
+      const x = base.x + Math.sin(t * 0.15 + base.ph) * 0.8;
+      sp.position.set(x, base.y + rise + Math.sin(t * 0.4 + base.ph) * 0.3, base.z);
       (sp.material as THREE.SpriteMaterial).opacity = base.op + 0.03 * Math.sin(t * 0.5 + base.ph);
     }
+    for (let i = 0; i < this.fireGlow.length; i++) {
+      const sp = this.fireGlow[i], base = this.fireBase[i];
+      sp.visible = smokeOn;
+      (sp.material as THREE.SpriteMaterial).opacity = base.op + 0.1 * Math.sin(t * 1.3 + base.ph);
+    }
+    for (let i = 0; i < this.flames.length; i++) {
+      const sp = this.flames[i], base = this.flameBase[i];
+      sp.visible = smokeOn;
+      const fl = 0.75 + 0.25 * Math.sin(t * 7 + base.ph) * Math.sin(t * 3.1 + base.ph);
+      (sp.material as THREE.SpriteMaterial).opacity = 0.55 + 0.35 * fl;
+      sp.scale.set(base.sc * 0.7, base.sc * (0.85 + 0.3 * fl), 1);
+    }
+    this.charPatch.visible = smokeOn;
     // Fix3 2026-12-07: hide the S07 clumps for S03/S05 only (see the
     // constructor note); their blades cross the bird in those two shots.
     const s07Hide = id === 3 || id === 5;
