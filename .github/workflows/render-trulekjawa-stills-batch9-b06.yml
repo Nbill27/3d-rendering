@@ -1,0 +1,95 @@
+# Render TrulekJawaShort stills: batch 9, B06 flap fix re-score (1 frame)
+# (wowo 2026-12-07 16:47, "kok malah kaya berenang ga ngepakin sayap").
+# The B06 flap model changes (story.ts flapModel): one flap per 12 frames
+# (2.5 Hz, was 20), fast downstroke + slow folded upstroke, body bob
+# +/-0.12 m + pitch +/-5 deg. The phase is shifted +9 frames so f675
+# still lands at phase 0 (wings fully UP, full spread), the same hero
+# pose as the scored B06 still (76 PASS, batch 6); only the bob (-0.11 m)
+# and pitch (-1.5 deg) move the bird slightly at that frame, so the still
+# is re-rendered + re-scored here, not assumed identical. The flight path
+# (birdPos) is unchanged. ONE job only: shot 06, frame 675 (the mid-shot
+# frame). The other 11 passing stills do NOT re-render: the fg reeds are
+# world-locked at the mid-frame camera in this round (world.ts
+# fgFrozenPos), so every other still is pixel-identical by projection
+# (drift 0.0000 m at all 9 fg still frames, proj_trulekjawa.py).
+# Do NOT touch shade.ts (white bands stay GONE), the B10 photo card,
+# audio, script, VO, or subtitles.
+# Trigger: pushing this file to branch remotion-trulekjawa. The job renders
+# ONE still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-06). No assemble job: the still is downloaded and
+# scored locally after the run. Repo is public, so Actions minutes are free.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# 12-SHOT BOARD (wowo 2026-12-07 12:29, "ini bersih 60 detik"; replaces the
+# 19-shot structure entirely). 12 shots, 1800 frames, 60.00 s, 30 fps, 1080x1920.
+# Every shot has a MOVING camera (wowo: "not a slideshow"). Audio, script, VO
+# and subtitle timings are UNCHANGED; the label "JAWA - 1939" shows only in B01
+# (first 4 s). No S19 end card: the 1939 facts live in B10's photo card, and
+# the comment question + INFOIN AJA mark fade in at f1740 over B12.
+# B06 f600-749 terbang melintasi rawa, tracking follow (bird FLYING, wings
+# spread, subtitle word at f675 is in SEG05). The still must read as powered
+# flapping flight in one second: wings fully spread at the top of the beat,
+# body level-ish with a slight nose-up pitch, not a flat torpedo and not a
+# breaststroke glide.
+# SCORE this still with the 100-point weighted QA (MASTER v1.0):
+# anatomy 20, environment 20, composition 20, lighting 15, integration
+# 15, story 10; pass 80 target, 75 minimum; critical override fails
+# regardless. Bar stays 8, min 7.5 on the old 10-point scale.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the still already shows the real subtitle word.
+name: Render TrulekJawa Stills Batch 9 B06 (1 frame)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch9-b06.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot 06 (frame 675)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/batch9-b06
+          npx remotion still src/index.ts TrulekJawaShort stills/batch9-b06/shot-06.jpg --frame=675 --timeout=600000
+          ls -l stills/batch9-b06/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-06
+          path: trulekjawa/stills/batch9-b06/shot-06.jpg
+          retention-days: 30

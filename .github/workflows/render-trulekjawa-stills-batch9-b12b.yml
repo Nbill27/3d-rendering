@@ -1,0 +1,95 @@
+# Render TrulekJawaShort stills: batch 9, B12b closing frame re-score (1 frame)
+# (wowo 2026-12-07 16:48, fg reeds follow the camera in the B12 pull-out).
+# The fg reeds are world-locked in this round (world.ts fgFrozenPos: the
+# clump position is computed ONCE per shot from the shot's MID-frame
+# camera and frozen, so the camera moves past the reeds with real
+# parallax). The B12 still frame f1650 is the mid frame, so it is
+# pixel-identical (drift 0.0000 m, proj_trulekjawa.py) and does NOT
+# re-render. But the CLOSING check frame f1750 is NOT the mid frame: the
+# frozen clump drifts right as the camera pulls back, and by f1750 its
+# blades (x 18.4-27.5%) stand behind the first 2-3 letters of the closing
+# question's lines 1-2 (measured on the batch 8 B12b still: line 1
+# x 19.4-87.8%, line 2 x 20.1-81.3%). The text is an HTML overlay ON TOP
+# of the 3D scene, white with a thick black outline, so it stays legible
+# over the dark reeds; line 3 ("komentar.", x 36.0-55.6%) and the INFOIN
+# AJA mark stay clear. The frame is re-rendered + re-scored here, not
+# assumed fine. ONE job only: shot 12b, frame 1750.
+# Do NOT touch shade.ts (white bands stay GONE), the B10 photo card,
+# audio, script, VO, or subtitles.
+# Trigger: pushing this file to branch remotion-trulekjawa. The job renders
+# ONE still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-12b). No assemble job: the still is downloaded and
+# scored locally after the run. Repo is public, so Actions minutes are free.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# 12-SHOT BOARD (wowo 2026-12-07 12:29, "ini bersih 60 detik"; replaces the
+# 19-shot structure entirely). 12 shots, 1800 frames, 60.00 s, 30 fps, 1080x1920.
+# Every shot has a MOVING camera (wowo: "not a slideshow"). Audio, script, VO
+# and subtitle timings are UNCHANGED; the label "JAWA - 1939" shows only in B01
+# (first 4 s). No S19 end card: the 1939 facts live in B10's photo card, and
+# the comment question + INFOIN AJA mark fade in at f1740 over B12.
+# B12b f1750 closing question + channel mark: "Pernah dengar Trulek Jawa
+# sebelumnya? Tulis di komentar." in 3 lines + INFOIN AJA mark below it.
+# The question must stay fully legible and the mark clear of every word.
+# SCORE this frame with the 100-point weighted QA (MASTER v1.0):
+# anatomy 20, environment 20, composition 20, lighting 15, integration
+# 15, story 10; pass 80 target, 75 minimum; critical override fails
+# regardless. Bar stays 8, min 7.5 on the old 10-point scale.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the still already shows the real subtitle word.
+name: Render TrulekJawa Stills Batch 9 B12b (1 frame)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch9-b12b.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot 12b (frame 1750)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/batch9-b12b
+          npx remotion still src/index.ts TrulekJawaShort stills/batch9-b12b/shot-12b.jpg --frame=1750 --timeout=600000
+          ls -l stills/batch9-b12b/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-12b
+          path: trulekjawa/stills/batch9-b12b/shot-12b.jpg
+          retention-days: 30
