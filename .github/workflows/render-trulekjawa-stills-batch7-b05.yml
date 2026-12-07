@@ -1,0 +1,109 @@
+# Render TrulekJawaShort stills: batch 7, B05v2 new scene (revision attempt 1 of the NEW scene)
+# (wowo 2026-12-07 15:08, tapped option "Ganti adegannya: burung setengah sembunyi di alang-alang").
+# The old peck pose is RETIRED: it scored 68 in batch 6, wowo said "masa nunduknya aneh", and it failed
+# twice. This is a changed approach, not a patch: the scene concept itself changes. B05v2 is revision
+# attempt 1 of the NEW scene, NOT attempt 4 of the peck (MASTER v1.0: max 3 fix attempts per still, then
+# a different approach is mandatory; the approach changed, so the count restarts for the new scene).
+# NEW SCENE (B05v2): the bird is HALF-HIDDEN in the reeds while foraging, side profile, low crouched
+# body (body top ~0.98 m), neck arcing diagonally down-forward, head down at the dip (canvas [520,780]),
+# beak tip TOUCHING the flood surface at f540 (canvas [650,945], ground (0.68, 0.17)). Two ripple rings:
+# the beak ring lerps between the search beak ground (0.62, 0.20) and the dip beak ground (0.68, 0.17)
+# with the dip phase and fades in only as the beak reaches the water; a second ring sits at the LEGS
+# (0, 0.065, 0.5) so the wading legs read as standing IN the water. Both rings renderOrder 2 (the batch
+# 6 beak ring drew UNDER the 92%-opaque flood plane, renderOrder 1, and was invisible in the still).
+# Two new reed clumps frame the bird on the TAIL side only (b05ReedsL (-0.7, 0.5), 10 blades, h 1.15;
+# b05ReedsBack (-1.3, -0.8), 8 blades, h 1.4), visible ONLY in B05; their rightmost blades reach screen
+# x ~38% / ~42%, clear of the eye (78%). NO right-side reeds: the head and beak occupy screen x 68-91%,
+# and the narrow horizontal half-fov leaves no right-side spot that does not cross the head.
+# The B05 camera is UNCHANGED (close low angle, slow push-in, look y 0.55-0.65, so the feet at ~67%
+# clear the subtitle line at ~72%). The narration at this point is sentence 4 ("Namun, keberadaannya
+# semakin sulit ditemukan."): the visual now MEANS the narration, the bird is hard to spot among the reeds.
+# ONE job only: shot 05, frame 540 (the mid-shot frame, beak at the water, dip phase 0.5).
+# B03 (74, head cropped) and B12 (73, flat foreground) + B12b are NOT touched in batch 7: their fixes
+# are still undecided by wowo. The other 9 passing stills do NOT re-render (they are controls only when
+# their code changes; no B05 change touches them). Do NOT touch shade.ts (white bands stay GONE),
+# the B10 photo card, audio, script, VO, or subtitles.
+# Trigger: pushing this file to branch remotion-trulekjawa. The job renders ONE
+# still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-05). No assemble job: the still is downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# 12-SHOT BOARD (wowo 2026-12-07 12:29, "ini bersih 60 detik"; replaces the
+# 19-shot structure entirely). 12 shots, 1800 frames, 60.00 s, 30 fps, 1080x1920.
+# Every shot has a MOVING camera (wowo: "not a slideshow"). Audio, script, VO
+# and subtitle timings are UNCHANGED; the label "JAWA - 1939" shows only in B01
+# (first 4 s). No S19 end card: the 1939 facts live in B10's photo card, and
+# the comment question + INFOIN AJA mark fade in at f1740 over B12.
+# B05 f480-599 foraging half-hidden in the reeds, close low angle (side profile,
+# head dipping to the water, subtitle word "keberadaannya").
+# SCORE this still with the 100-point weighted QA (MASTER v1.0):
+# anatomy 20, environment 20, composition 20, lighting 15, integration
+# 15, story 10; pass 80 target, 75 minimum; critical override fails
+# regardless. Bar stays 8, min 7.5 on the old 10-point scale.
+# SCORE this still against the board-look checks + the white-bands check:
+# mean luminance over 90 except B11 (silhouette by design), black % under
+# 15% except B11, no white diagonal streaks on the mud/water. Bar stays 8,
+# min 7.5. Wowo judges the new scene BEFORE any full render. B05v2 must
+# read as "a bird half-hidden in the reeds, foraging" in one second, to a
+# stranger. The head + back + yellow legs must be readable through the reeds;
+# no reed may cross the face/eye; the beak must touch the water with a small
+# ripple ring AT the beak; the feet must clear the subtitle word.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the still already shows the real subtitle word.
+name: Render TrulekJawa Stills Batch 7 B05v2 (1 frame)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch7-b05.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot 05 (frame 540)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/batch7-b05v2
+          npx remotion still src/index.ts TrulekJawaShort stills/batch7-b05v2/shot-05.jpg --frame=540 --timeout=600000
+          ls -l stills/batch7-b05v2/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-05
+          path: trulekjawa/stills/batch7-b05v2/shot-05.jpg
+          retention-days: 30
