@@ -1,0 +1,82 @@
+# Render TrulekJawaShort stills: batch 1 fix4 (1 frame that failed QA again).
+# Trigger: pushing this file to branch remotion-trulekjawa. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 10 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# Fix4 (2026-12-07, batch 1 fix3 QA: S03 8.0 pass, S12 7.0 fail): the
+# smoke bank sat at world y 9-11, projecting onto the bright pink dusk
+# cloud, so grey over pink only darkened the cloud ~15% (measured R-B
+# 59-69, never grey). The bank now hugs the treeline at world y 3.5-5.5
+# (projects y 35-37%, cores y 26-45%), below the cloud, paler + denser
+# (colour 0.75, opacity 0.85) so it reads against the dark treeline.
+# Code already pushed (world.ts) before this workflow; push this file
+# LAST so it triggers on the fixed code.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the stills already show the real subtitle word.
+name: Render TrulekJawa Stills Batch 1 Fix4 (1 frame)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch1-fix4.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 1 fix4: only the 1 frame that failed QA again (bar 8, min 7.5)
+          - frame: 1059
+            shot: "12"
+            batch: "batch1-fix4"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts TrulekJawaShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-${{ matrix.shot }}
+          path: trulekjawa/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
