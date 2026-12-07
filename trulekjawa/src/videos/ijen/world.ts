@@ -451,10 +451,20 @@ export class World {
     // treeline, the habitat burning far away. Soft radial sprites, no edges. ----
     const smokeTex = ctex("smokePuffMarsh", 128, 128, (cg) => {
       const gr = cg.createRadialGradient(64, 64, 4, 64, 64, 64);
-      // Fix3 2026-12-07: the fix2 alpha (0.55 core x 0.32 material = 0.18
-      // effective) was invisible on the bright dusk sky (~2% sky change).
-      // Core alpha 0.90, mid 0.50, so the bank reads as grey smoke.
-      gr.addColorStop(0, "rgba(150,150,150,0.90)"); gr.addColorStop(0.6, "rgba(130,130,130,0.50)"); gr.addColorStop(1, "rgba(120,120,120,0)");
+      // Fix5 2026-12-07: fix4 failed because the bank projected BELOW the
+      // treeline silhouette (screen y > 28%), where the opaque treeline
+      // texture paints over the farther smoke sprites (transparent objects
+      // render back to front; the treeline cylinders are centred at the
+      // origin, so they render after the smoke). Pale grey was also the
+      // wrong value: the upper sky is mid purple (lum ~100) and the cloud
+      // is bright pink (lum ~164), so pale grey reads as nothing on either.
+      // The smoke is now DARK neutral grey (rgb ~58) with a FLAT gradient
+      // (alpha stays ~0.9 out to r 0.5, so the window-averaged effective
+      // alpha is ~0.85, not ~0.21): over the cloud it lands at lum ~76
+      // (88 lum steps of contrast, R-B ~12, neutral grey), over the side
+      // sky at lum ~66 (33 steps). Dark smoke silhouetted on a bright
+      // dusk sky is the classic distant-burning read.
+      gr.addColorStop(0, "rgba(58,58,58,0.95)"); gr.addColorStop(0.5, "rgba(56,56,56,0.92)"); gr.addColorStop(0.75, "rgba(52,52,52,0.65)"); gr.addColorStop(1, "rgba(48,48,48,0)");
       cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
     });
     // Fix2 2026-12-07: the smoke was invisible in S12 (batch 1 QA 7.0):
@@ -467,16 +477,31 @@ export class World {
     // (measured: puff windows stay R-B 59-69, never grey). The bank now
     // hugs the treeline at world y 3.5-5.5, projecting to y 35-37%
     // (cores y 26-45%), below the cloud, pale against the dark treeline.
+    // Fix4 FAILED (fix4 re-score, pixel-measured): the bank at world y
+    // 3.5-5.5 projects to screen y 35-37%, entirely BELOW the treeline
+    // silhouette top (y ~24-28%), so the opaque treeline texture covers
+    // it; only a 1%-tall row at y 43% (the ground-horizon line) showed.
+    // Fix5 2026-12-07: the bank goes back UP to world y 12-13.1, but
+    // DARK (see the texture note above) and with all four centres solved
+    // by projection (/tmp/fix5_diag.py, reusing proj_trulekjawa.py camera
+    // math; projector validated against the fix4 still: ground line
+    // y 43.9-44.0% vs measured 43-44%, fix4 centres reproduced exactly).
+    // Projected centres: screen (15%, 21%), (38%, 20%), (62%, 21%),
+    // (85%, 21%); cores y 12-28%, i.e. the visible bank sits ABOVE the
+    // treeline silhouette (y ~24-28%) and ON the bright cloud mid-frame /
+    // purple sky at the sides, with its bottom edge cut by the silhouette
+    // so it reads as rising from behind the trees. The pink cloud itself
+    // is untouched (S13-S16 share it and already passed).
     const smokeSpots: [number, number, number, number][] = [
-      [-18, 4, -38, 15], [-8, 5, -42, 16], [2, 4.5, -40, 15], [12, 3.5, -38, 14],
+      [-7.9, 12, -40, 13], [-1.1, 13.1, -43, 15], [6, 12.2, -41, 14], [12.6, 12.3, -39, 12],
     ];
     for (let i = 0; i < smokeSpots.length; i++) {
       const [mx, my, mz, sc] = smokeSpots[i];
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(0.75, 0.75, 0.75), transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(1, 1, 1), transparent: true, opacity: 0.92, depthWrite: false, fog: false }));
       sp.scale.setScalar(sc);
       sp.position.set(mx, my, mz);
       sp.layers.set(NOINK);
-      R.add(sp); this.smokePuffs.push(sp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op: 0.85 + (i % 3) * 0.03 });
+      R.add(sp); this.smokePuffs.push(sp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op: 0.92 + (i % 3) * 0.02 });
     }
 
     // ---- DUST MOTES (S08 only): soft pale motes drifting over the museum
