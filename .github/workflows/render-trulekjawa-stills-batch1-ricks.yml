@@ -1,0 +1,129 @@
+# Render TrulekJawaShort stills: batch 1 Ricks fix (13 frames).
+# Trigger: pushing this file to branch remotion-trulekjawa. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 13 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# RICKS FIX ROUND (wowo 2026-12-07 11:16, "Perbaiki semua 15 item, slot mundur"):
+# all 15 items from RICKS_GAP_ANALYSIS.md section 6 are in the code this
+# workflow renders: fill light on + brighter grade (items 1-2), rim light and
+# pale head rim (3), DOF on for all shots + big foreground reeds (4), rescaled
+# storytelling objects (5), fire rebuilt as flame tongues + point light (6,
+# S12 smoke mass from fix7 kept), expression/gesture snaps + real S10 march
+# (7), S04 wattle split so it no longer grins (8), streak glints deleted +
+# pale mud strokes cut (9), treeline repainted (10), varied 3-band framing
+# (11), bloom spill + one light shaft, no grain, no vignette (12), background
+# moves everywhere incl. a drifting cloud shadow (13), mid-shot hard cuts in
+# S09 (f785) and S17 (f1484) + end card bottom filled (14), stones/fence/
+# second boat/tall-short reeds/second mud tile/per-shot clouds (15).
+# Frame table UNCHANGED: 19 shots, 1800 frames, 60.00 s; audio, script, VO,
+# subtitles and the Etel Vilaro credit are untouched. Score these stills
+# against the Ricks checks too, not just the old bar: black % under 15% per
+# shot, mean luminance over 90 except S19, object scale over 15% of frame
+# height, foreground visibly soft, expression change start-vs-mid, within-shot
+# motion over 5%. Bar stays 8, min 7.5. Wowo judges the fixed look BEFORE any
+# full render.
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the stills already show the real subtitle word.
+name: Render TrulekJawa Stills Batch 1 Ricks Fix (13 frames)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch1-ricks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 1 Ricks fix: the 13 shots changed most (mid-shot frame each)
+          - frame: 50
+            shot: "01"
+            batch: "batch1-ricks"
+          - frame: 156
+            shot: "02"
+            batch: "batch1-ricks"
+          - frame: 325
+            shot: "04"
+            batch: "batch1-ricks"
+          - frame: 482
+            shot: "06"
+            batch: "batch1-ricks"
+          - frame: 785
+            shot: "09"
+            batch: "batch1-ricks"
+          - frame: 890
+            shot: "10"
+            batch: "batch1-ricks"
+          - frame: 1059
+            shot: "12"
+            batch: "batch1-ricks"
+          - frame: 1154
+            shot: "13"
+            batch: "batch1-ricks"
+          - frame: 1303
+            shot: "15"
+            batch: "batch1-ricks"
+          - frame: 1384
+            shot: "16"
+            batch: "batch1-ricks"
+          - frame: 1484
+            shot: "17"
+            batch: "batch1-ricks"
+          - frame: 1595
+            shot: "18"
+            batch: "batch1-ricks"
+          - frame: 1700
+            shot: "19"
+            batch: "batch1-ricks"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts TrulekJawaShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-${{ matrix.shot }}
+          path: trulekjawa/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
