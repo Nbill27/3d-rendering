@@ -1,0 +1,74 @@
+# 350 TAHUN stills batch 1: one mid-shot frame per shot (24 shots).
+# Preconditions: the Tahun350Short composition is pushed to branch
+# remotion-350tahun (code + fonts); VO accepted, frame table locked from
+# Whisper timings (story.ts). Push this workflow file LAST so it triggers
+# the run. Re-run needs a comment-only edit (Majapahit lesson: no Run
+# button for workflows not on the default branch). A new batch means a
+# NEW workflow file, not an edit to this one.
+# Mid-shot still frames (story.ts): S01 f33, S02 f100, S03 f168, S04 f256,
+# S05 f370, S06 f476, S07 f561, S08 f666, S09 f770, S10 f872, S11 f974,
+# S12 f1052, S13 f1127, S14 f1211, S15 f1301, S16 f1395, S17 f1484,
+# S18 f1553, S19 f1638, S20 f1734, S21 f1828, S22 f1929, S23 f2054, S24 f2160.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render 350Tahun stills batch1
+
+on:
+  push:
+    branches: [remotion-350tahun]
+    paths: [.github/workflows/render-350tahun-stills-batch1.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 33 }
+          - { shot: "02", frame: 100 }
+          - { shot: "03", frame: 168 }
+          - { shot: "04", frame: 256 }
+          - { shot: "05", frame: 370 }
+          - { shot: "06", frame: 476 }
+          - { shot: "07", frame: 561 }
+          - { shot: "08", frame: 666 }
+          - { shot: "09", frame: 770 }
+          - { shot: "10", frame: 872 }
+          - { shot: "11", frame: 974 }
+          - { shot: "12", frame: 1052 }
+          - { shot: "13", frame: 1127 }
+          - { shot: "14", frame: 1211 }
+          - { shot: "15", frame: 1301 }
+          - { shot: "16", frame: 1395 }
+          - { shot: "17", frame: 1484 }
+          - { shot: "18", frame: 1553 }
+          - { shot: "19", frame: 1638 }
+          - { shot: "20", frame: 1734 }
+          - { shot: "21", frame: 1828 }
+          - { shot: "22", frame: 1929 }
+          - { shot: "23", frame: 2054 }
+          - { shot: "24", frame: 2160 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-350tahun }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: tahun350
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: tahun350
+      - run: npx remotion browser install
+        working-directory: tahun350
+      - run: |
+          mkdir -p stills/batch1
+          npx remotion still src/index.ts Tahun350Short stills/batch1/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: tahun350
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 350tahun-still-shot-${{ matrix.shot }}
+          path: tahun350/stills/batch1/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
