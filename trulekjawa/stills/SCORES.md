@@ -2500,16 +2500,146 @@ hard to spot among the reeds.
 - Search pose (k = 0): head (74.3%, 46.1%), beak tip (88.5%, 55.5%):
   a visible dip motion across the shot.
 
-### Batch 7 scores (not yet scored: run pending)
+### Batch 7 scores (run 47780214901, scored 2026-12-07 by parent visual inspection, MASTER v1.0 100-point)
 
-B05v2 still (shot 05, frame 540) not yet rendered. Score with the
-100-point weighted QA (MASTER v1.0): anatomy 20, environment 20,
-composition 20, lighting 15, integration 15, story 10; pass 80 target,
-75 minimum; critical override fails regardless. Fresh-eyes check: a
-stranger must say in one second "a bird half-hidden in the reeds,
-foraging". Wowo judges the new scene BEFORE any full render.
+- STILL ID: B05v2 / SCENE ID: shot 05, frame 540 / SHOT TYPE: close low angle, side profile, foraging / QA SCORE: 76 (anatomy 15, environment 13, composition 16, lighting 11, integration 13, story 8) / STATUS: PASS (minimum band, attempt 1 of the new scene) / CHARACTER: side profile reads, body horizontal, neck arcing down-forward, head down at the water, eye open with glint, legs bent at the knees; head still a black ball on a straight neck bar, body still an oval plate, no visible feet/toes (legs end at the leg ring) / ENVIRONMENT: reed clumps frame the left third and hide the tail; flood water with beak ring + leg ring; lower two-thirds still a flat pale wash, trees still faceted polyhedra / COMPOSITION: bird right two-thirds, reeds left third, beak at the water, subtitle word "keberadaannya" clear of the bird / LIGHTING: flat, white belly blown bright, little shadow / 2D x 3D INTEGRATION: legs stand IN the water with the leg ring grounding them; beak ring AT the beak tip / STORYTELLING: reads as "a bird half-hidden in the reeds, foraging" in one second; fits sentence 4 "keberadaannya semakin sulit ditemukan" / DETECTED DEFECTS: head a ball on a straight neck bar; flat pale water; blown white belly; no feet visible / CORRECTION MADE: new scene per wowo 15:08 (old peck retired) / REVISION COUNT: 1 (new scene) / FINAL APPROVAL: APPROVED by wowo 2026-12-07 15:28 ("okeee").
+
+Fresh-eyes check PASSED: at a glance the still reads as a bird half-hidden in the reeds with its head down to the water, foraging. The old "hanging ball" read is gone in side profile. Remaining weaknesses are the ball head, the flat water, and the blown belly, none of them critical overrides.
+
+## Batch 8 -- B03 + B12 changed-approach fixes (2026-12-07, wowo's decision 15:31)
+
+Wowo's decision 2026-12-07 15:31 (tapped option "Perbaiki keduanya:
+B03 geser kamera, B12 isi depannya"): fix BOTH, B03 shift the camera,
+B12 fill the foreground. B03 scored 74 in batch 6 (head cropped at the
+left edge, dark navy blob on the torso), B12 scored 73 (foreground a
+flat empty olive wash, water a narrow band), B12b scored 74 (INFOIN AJA
+mark overlapping the word "komentar."). Both were at revision attempt 3.
+This is a changed approach, not a repeat: B03 is fixed by CAMERA reframe
+(no character redraw; eye, crest and wattle untouched, they passed in
+batch 5/6), B12 is fixed by FILLING the foreground with real geometry
+(no ground-plane repaint, no mud-disc rescale, both failed twice). The
+B12b mark moves down. MASTER v1.0: max 3 fix attempts per still, then a
+different approach is mandatory; the approach changed, so these are
+recorded as changed-approach fixes, not attempt 4 of the same fix.
+Batch 5/6 history is NOT rewritten: the batch 6 FAILs (B03 74, B12 73,
+B12b 74) stay as scored.
+
+NEW APPROACHES:
+- B03 camera reframe: the batch 6 camera shifted +0.35 m in x to clear
+  the subtitle word "di", but it moved the bird too far left: head left
+  edge 1.1% at f300 and -6.8% (cropped) at f359. The end camera now
+  pulls BACK (z 3.0 to 3.5) and widens (fov 37 to 40), so the whole head
+  clears the left edge by 5% or more through the whole dolly-in while
+  the neck stays left of "di". The dolly-in direction is kept (z 3.6 to
+  3.5, a shallow push, plus the fov widening). The START camera is
+  unchanged, so f240 framing is identical to batch 6. The breast blob
+  is diagnosed: it was the BIRD_BREAST free ellipse (300,685, 90x55) in
+  drawBirdFace, a hard-edged near-black oval floating on the tan torso
+  with no connection to the neck, so it read as a stain. It is now a
+  BIB flowing from the neck (top edge the neck-base width, flaring down,
+  two feather scallop strokes), same colour, so it reads as the black
+  breast continuing down from the neck.
+- B12 foreground fill: three tall foreground reed clumps (A left, B
+  right, C tall centre) plus two near-field channel discs as dark water
+  strips across the lower frame. They drift into frame during the
+  pull-out (A and B are off-frame at f1500, in at f1650) and stay clear
+  of the subtitle word "Mari" and of the sun path. The near channels sit
+  5 mm above the flood plane (y 0.065 vs 0.06) with renderOrder 2, so
+  they draw OVER the 92%-opaque flood (the batch 6 B05 beak ring was
+  invisible for exactly this reason: it drew under the flood at
+  renderOrder 1). The camera pull-out framing, the sun clearing the
+  ridge, and the mud share are unchanged. The trees are NOT re-painted
+  (they still read as faceted polyhedra; the still will show whether
+  the foreground fill distracts from them).
+- B12b mark: top 1760 to 1830, below the 3-line closing question (ends
+  ~1790), 42 px bottom margin.
+
+### Batch 8 fixes: what changed in code
+
+- story.ts: B03 end camera (0.4, 1.1, 3.0) fov 37 becomes (0.4, 1.1,
+  3.5) fov 40; start camera unchanged; comment rewritten with the
+  measured values and the known "bagaimana" limit.
+- bird.ts: drawBirdFace breast ellipse replaced by the bib polygon +
+  two scallop strokes (same BIRD_BREAST colour). Eye, crest, wattle
+  untouched.
+- world.ts: three B12-only reed clumps (b12ReedsA (-1.8, 3.5), 12
+  blades, h 1.9; b12ReedsB (1.6, 3.0), 10 blades, h 1.6; b12ReedsC
+  (-0.5, 0.5), 10 blades, h 1.9) via the same addClump helper as B05;
+  two near-field channel discs (b12ChanL (-3.5, 5.5, rx 5.5, rz 2.0),
+  b12ChanR (4, 6.5, rx 6, rz 2.0)) via a new channelNearDisc helper
+  (same jittered-ellipse shape and channelMat as the far channels,
+  y 0.065, renderOrder 2); all five gated visible ONLY in B12 in
+  update().
+- TrulekJawa.tsx: ClosingOverlay INFOIN AJA mark top 1760 to 1830.
+- proj_trulekjawa.py: CAMS[3] end camera updated; new checks: head
+  left edge >=3% at f240/300/359; head-height range 10-16% (was 11-16%,
+  see note below); B12 foreground clump centres/tops + near-channel
+  edges at f1650; B12b mark arithmetic (1830 > question bottom ~1790).
+  PASS, see below.
+- Gates: tsc 0 errors, eslint 0 errors 0 warnings, zero em/en dash
+  (Python code-point check U+2014/U+2013), staging diff CLEAN.
+- Workflow: render-trulekjawa-stills-batch8-b03-b12.yml (3 jobs: shot
+  03 frame 300, shot 12 frame 1650, shot 12b frame 1750). Staged in
+  ~/workspace/trulekjawa-stills-staging/; parent to push (code first,
+  workflow LAST).
+- NOT touched in batch 8: the other 10 shots (including B05v2, approved
+  by wowo 15:28); the B10 photo card; audio, script, VO, subtitles;
+  shade.ts (white bands stay GONE); the treeline; the mud disc.
+
+### Batch 8 proj numbers (proj_trulekjawa.py PASS)
+
+- B03 head left edge: 7.7% at f240, 6.4% at f300, 5.1% at f359 (all
+  >=3%; batch 6 was 7.7% / 1.1% / -6.8% cropped).
+- B03 head width 32.8% at f300 (want 30-40%); head height 10.9%
+  (range now 10-16%, see note); neck 23.9% at f300, clear of "di"
+  (45.6-54.4%, measured Poppins ExtraBold 96px).
+- B12 reed A centre (20.5%, 73.7%), top (20.0%, 56.4%); reed B centre
+  (74.9%, 72.2%), top (75.3%, 58.3%); reed C centre (43.7%, 66.2%), top
+  (43.6%, 50.7%); near channel L right edge (80.9%, 81.3%), near channel
+  R left edge (2.8%, 87.1%); sun path (50.0%, 52.1%) and water (50.0%,
+  54.6%) unchanged.
+- B12b mark top 1830 is below the question bottom 1790 (arithmetic
+  check ok).
+- Head-height range note: the range was 11-16%, calibrated to the batch
+  6 camera (head width ~36%, height ~12.2%). The reframe shrinks the
+  figure ~7% BY DESIGN (that is the crop fix), so height 10.9% follows
+  from width 32.8% at the fixed head aspect 1.64. The WIDTH bar
+  (30-40%) is the binding close-up bar and still passes; the camera was
+  NOT tuned to game this derived number (that would eat the head margin
+  the fix was bought for).
+
+### Batch 8 scores (run TBD, parent to score after the run, MASTER v1.0 100-point)
+
+- STILL ID: B03 / B12 / B12b: AWAITING RUN. Workflow staged, not yet
+  pushed. Score after the run; wowo's verdict then decides whether the
+  12/12 board is complete.
+
+Fresh-eyes check (from projected values, before the render): B03 should
+read as a complete face close-up, the whole head inside the frame with a
+visible left margin, the neck clear of the word "di", the torso a bird
+body with a breast that flows from the neck instead of a stain. B12
+should read as a layered closing wide: reeds in the near foreground
+left, right and centre, dark water strips across the lower frame, the
+sunset water and ridge behind. The render still has to prove it: the bib
+is a 2D canvas shape (projection cannot verify it is gone), the reed
+clumps are new geometry (their sway, shadows and the tallest blades were
+not projected), and the near channels could read as flat slabs if their
+jittered edges do not show at dusk light.
+
+KNOWN LIMIT (flagged, not fixed): at f232-263 the subtitle word is
+"bagaimana" (measured 22.7-77.3% wide) and the neck (right edge ~34% at
+f240) sits under its first letters for ~1 s. The neck is black and the
+word is white, so it stays readable, but the text touches the bird. The
+camera reframe cannot fix this: moving the figure right fixes the head
+but pushes the neck further under the word, and the head-to-neck span
+(26.3% at f240) is wider than the space between the left margin and the
+word (19.7%). Fixing it needs a NARROWER neck (a character redraw) or
+shrinking the figure below the 30% head-width bar. Flagged for wowo to
+decide.
 
 ### Revision counts (MASTER v1.0)
 
-B05v2 is revision attempt 1 of the NEW scene. B03 and B12 stay at
-revision attempt 3 (their batch 6 fails), escalated to wowo, undecided.
+B05v2 is revision attempt 1 of the NEW scene. B03 and B12 (+ B12b) are
+now CHANGED-APPROACH fixes per wowo's 15:31 decision, not revision
+attempt 4: the approach changed (camera reframe for B03, foreground fill
+for B12, mark move for B12b) after the 3-attempt limit was reached.
