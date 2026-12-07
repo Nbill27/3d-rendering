@@ -158,10 +158,10 @@ check("S02 presenter feet in frame", inside(feet), str(feet))
 if head and feet:
     check("S02 presenter height 25-60% of frame", 25 <= feet[1] - head[1] <= 60, f"{feet[1] - head[1]:.1f}%")
 
-# S03 mid f168: presenter head + the "?" at (1.35, 1.9, 0).
+# S03 mid f168: presenter head + the "?" at (1.0, 2.0, 0).
 cam = mid_cam(*CAMS[3])
 head = project(cam, (0.4, 1.85, 0))
-q = project(cam, (1.35, 1.9, 0))
+q = project(cam, (1.0, 2.0, 0))
 check("S03 presenter head in frame", inside(head), str(head))
 check("S03 question mark in frame, right of head", inside(q) and q[0] > head[0], str(q))
 
@@ -193,11 +193,11 @@ br = project(cam, (2.6, 0, -4))
 check("S08 map top-left in frame at end", inside(tl), str(tl))
 check("S08 map bottom-right in frame at end", inside(br), str(br))
 
-# S11 mid f974: centre palace (0, 1.5, -3.5) and the sultan (1.2, 1.0, -0.5)
+# S11 mid f974: centre palace (0, 1.5, -3.5) and the sultan (0.8, 1.0, -1.5)
 # in frame at the mid-pan (look x 0).
 cam = mid_cam(*CAMS[11])
 palace = project(cam, (0, 1.5, -3.5))
-sultan = project(cam, (1.2, 1.0, -0.5))
+sultan = project(cam, (0.8, 1.0, -1.5))
 check("S11 centre palace in frame", inside(palace), str(palace))
 check("S11 sultan in frame", inside(sultan), str(sultan))
 
@@ -208,10 +208,11 @@ n349 = project(cam, (0, 2.4, -4))
 check("S15 timeline centre near frame centre", centre is not None and abs(centre[0] - 50) < 15 and abs(centre[1] - 50) < 15, str(centre))
 check("S15 349 in frame", inside(n349), str(n349))
 
-# S20 mid f1734: book centre (0, 0.9, 0) near frame centre; stamp (0, 1.05, 0.2) in frame.
+# S20 mid f1734: book centre (0, 0.9, 0) near frame centre; stamp lifted to
+# (0, 1.55, 0.2) after the slam, in frame.
 cam = mid_cam(*CAMS[20])
 book = project(cam, (0, 0.9, 0))
-stamp = project(cam, (0, 1.05, 0.2))
+stamp = project(cam, (0, 1.55, 0.2))
 check("S20 book centre near frame centre", book is not None and abs(book[0] - 50) < 15 and abs(book[1] - 50) < 20, str(book))
 check("S20 stamp in frame", inside(stamp), str(stamp))
 
