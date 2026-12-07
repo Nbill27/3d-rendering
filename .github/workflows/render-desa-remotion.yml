@@ -1,0 +1,127 @@
+# Render DesaShort ("Lonceng Tengah Malam", Minecraft-style village test, Path A)
+# - 15 parallel jobs, pola production spec seperti render Rangkong
+#   (15 chunk, 1800 frame, sekitar 18 menit) dan render-candisukuh-remotion.yml.
+# SYARAT PUSH (semua harus terpenuhi dulu):
+#   1. Stills batch 1 + batch 2 LOLOS QA lokal (avg 81.8, 14/15 pass,
+#      S04 diterima sebagai transisional, S05 r7b 82, bar min 75 target 80).
+#   2. VO Kira DITERIMA + frame table DIKUNCI dari timing kata terukur (Whisper):
+#      TOTAL 1800 frame, CHUNK 120 (1800/15, semua chunk 120 frame).
+#   3. final_mix.wav dibuat (60.000 detik, -14.00 LUFS) dan disimpan sebagai
+#      desa/audio/final_mix.wav.b64.part00..part10 di staging ini.
+#   4. desa/scripts/assemble.py disiapkan di staging ini sebelum push.
+# Trigger: pushing this file to branch remotion-minecraft-desa, or manual Run workflow.
+# Each render job renders one chunk as a JPEG sequence and uploads it as an
+# artifact (15 chunks). The assemble job downloads all 15 chunks, renames
+# frames to a global sequence, encodes with ffmpeg and muxes the approved
+# final mix. Repo is public, so Actions minutes are free. 15 jobs < 20
+# concurrent-job limit.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-minecraft-desa.
+# FRAME TABLE LOCKED 2026-12-07 (1800 f / 60.00 s, Whisper VO Kira 56.67 s).
+# FULL RENDER 2026-12-07 - stills CLEAN PASS, audio mix -14.00 LUFS verified.
+# TEST ONLY. Never upload or publish this video without wowo's explicit order.
+name: Render DesaShort (15 parallel)
+
+on:
+  push:
+    branches:
+      - remotion-minecraft-desa
+    paths:
+      - ".github/workflows/render-desa-remotion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-minecraft-desa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: desa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (desa/public/fonts/*.ttf.b64) because
+        # the push path is text-only; decode to the .ttf files fonts.css expects.
+        working-directory: desa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: desa
+        run: npx remotion browser install
+      - name: Render chunk frames
+        working-directory: desa
+        run: |
+          # LOCKED 2026-12-07: TOTAL 1800 frame, CHUNK 120 (1800/15).
+          # Chunk 0-14: 120 frame each; chunk 14: frames 1680-1799.
+          START=$(( ${{ matrix.chunk }} * 120 ))
+          END=$(( START + 119 ))
+          if [ $END -gt 1799 ]; then END=1799; fi
+          EXPECTED=$(( END - START + 1 ))
+          echo "chunk ${{ matrix.chunk }}: frames $START-$END (expected $EXPECTED)"
+          mkdir -p frames
+          npx remotion render src/index.ts DesaShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          echo "frames rendered: $(ls frames/*.jpeg | wc -l)"
+          test "$(ls frames/*.jpeg | wc -l)" = "$EXPECTED"
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: desa-frames-chunk-${{ matrix.chunk }}
+          path: desa/frames/
+          retention-days: 1
+
+  assemble:
+    name: assemble final video
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-minecraft-desa
+      - name: Download all frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desa-frames-chunk-*
+          path: frames
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        # final_mix.wav HARUS ada sebagai desa/audio/final_mix.wav.b64.part*
+        # sebelum workflow ini di-push.
+        run: |
+          cat desa/audio/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - name: Assemble frames + encode + mux
+        run: |
+          python3 desa/scripts/assemble.py frames frames-seq
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -vf scale=in_range=pc:out_range=tv,format=yuv420p -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_DESA.mp4
+          ffprobe -hide_banner FINAL_DESA.mp4
+          ls -lh FINAL_DESA.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_DESA
+          path: FINAL_DESA.mp4
+          retention-days: 30
