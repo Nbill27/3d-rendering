@@ -227,17 +227,18 @@ const birdFace = (f: number, out: Stage) => {
   const t = f / FPS, z = birdZ(f);
   const blink = lidAt(t, 1);
   out.places.push(birdPlace(0, 0, z, `BIRD|face|${blink}`, (p) => drawBirdFace(p, blink)));
-  // S02 only: the RED LIST BOOK at the right frame edge (story.ts beat:
-  // "red list book prop at frame edge"). Centre (0.42, 1.0, -0.2), w 0.28,
-  // h 0.40: through the S02 camera (pos (0.6, 0.9, 3.2), look (0, 1.4, 0),
-  // fov 36, frame half-width 0.60 m at the bird) that projects to about
-  // 87 percent of frame width and 60-79 percent of frame height, just clear
-  // of the bird head (head centre 47 percent height, right edge ~75 percent
-  // width). The parent suggestion (0.5, 0.4, -0.2) projects to 94 percent
-  // width and 98 percent height, nearly off frame bottom, so y was raised
-  // to head height and x pulled in so the whole book stays visible.
+  // S02 only: the RED LIST BOOK at the lower right, below the head and clear
+  // of the subtitle word (story.ts beat: "red list book prop at frame edge").
+  // Centre (0.48, 0.70, -0.2), w 0.26, h 0.37: through the S02 camera (pos
+  // (0.1, 1.0, 3.6), look (-0.05, 1.4, 0), fov 38) that projects to about
+  // 78-96 percent of frame width and 71-85 percent of frame height, fully in
+  // frame and clear of the head (head right edge ~89 percent width at mid
+  // height, chin ~69 percent height). Fix1 2026-12-07: the old placement
+  // (0.42, 1.0, -0.2) sat at 75-98 percent width, directly behind the dark
+  // foreground reed band that ate the right quarter of the frame, so the book
+  // was invisible in the batch 0 still.
   out.fx.push({ key: "redlist|book", cw: 280, ch: 400, draw: (p) => drawRedListBook(p),
-    x: 0.42, y: 1.0, z: -0.2, w: 0.28, h: 0.40 });
+    x: 0.48, y: 0.70, z: -0.2, w: 0.26, h: 0.37 });
 };
 
 // S04 f288-362: bird turns to camera, front view, empty sky behind.

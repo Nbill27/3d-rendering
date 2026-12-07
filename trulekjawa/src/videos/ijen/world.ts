@@ -296,8 +296,14 @@ export class World {
       addClump(Math.cos(a) * rr, -1 + Math.sin(a) * rr, 8 + (i % 3) * 2, 1.1, SEED + 200 + i);
     }
     // S07: tall reeds BETWEEN the camera (1.5, 1.2, 5) and the bird, so the
-    // bird is half-hidden. Two clumps flanking the sight line.
-    addClump(0.8, 2.6, 14, 1.5, SEED + 220);
+    // bird is half-hidden. Two clumps flanking the sight line. Fix1
+    // 2026-12-07: the right clump was at (0.8, 2.6), dead on the S02 camera
+    // sight line, so its near blades blurred into a dark band over the right
+    // quarter of S02 and hid the red list book. Moved to (1.1, 2.7): the S02
+    // sight line (x ~0.06 at z 2.7) now clears it by ~0.59 m, while the S07
+    // sight line (x ~0.85 at z 2.7) still runs through the clump, so S07 keeps
+    // the bird half-hidden.
+    addClump(1.1, 2.7, 14, 1.5, SEED + 220);
     addClump(-0.7, 2.2, 12, 1.4, SEED + 221);
     // S10 reed bed at (10, 0, 2): the searchers walk through it.
     addClump(9, 1, 12, 1.3, SEED + 230);

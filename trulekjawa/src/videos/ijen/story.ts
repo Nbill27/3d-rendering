@@ -160,9 +160,9 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 // S01 hook wide: bird full body in shallow water, reeds at the frame edges. Camera 5.2 m: bird ~32% of frame height (was 26% at 6.5 m; pulled closer for a character-forward hook).
 const hookWideA = (f: number, f0: number) => dolly([0, 1.6, 5.2], [0, 1.4, 0], pushK(f, f0, 0), { fov: 58 });
 const hookWideB = (f: number, f0: number) => dolly([0, 1.6, 5.2], [0, 1.4, 0], pushK(f, f0, 0), { fov: 58 });
-// S02 face close-up: head ~50% frame height. Camera 3.3 m from the head (head centre y ~1.4 on the oversized billboard).
-const faceCloseA = (f: number, f0: number) => dolly([0.6, 0.9, 3.2], [0, 1.4, 0], pushK(f, f0, 0), { fov: 36 });
-const faceCloseB = (f: number, f0: number) => dolly([0.6, 0.9, 3.2], [0, 1.4, 0], pushK(f, f0, 0), { fov: 36 });
+// S02 face close-up: head ~46% frame height. Camera 3.6 m from the head (head centre y ~1.4 on the oversized billboard), nearly on-axis (x 0.1) so the sight line threads the gap between the two S07 reed clumps (fix1 2026-12-07: the old camera at x 0.6 put the right S07 clump 0.3 m from the lens, blurring it into a dark band over the right quarter of the frame and hiding the book; the old camera also cut the beak off at the left edge, beak tip at x -7.6%).
+const faceCloseA = (f: number, f0: number) => dolly([0.1, 1.0, 3.6], [-0.05, 1.4, 0], pushK(f, f0, 0), { fov: 38 });
+const faceCloseB = (f: number, f0: number) => dolly([0.1, 1.0, 3.6], [-0.05, 1.4, 0], pushK(f, f0, 0), { fov: 38 });
 // S03 three-quarter: bird looking around.
 const lookAroundA = (f: number, f0: number) => dolly([-2.5, 1.2, 5.5], [0, 0.7, 0], pushK(f, f0, 0), { fov: 50 });
 const lookAroundB = (f: number, f0: number) => dolly([-2.5, 1.2, 5.5], [0, 0.7, 0], pushK(f, f0, 0), { fov: 50 });

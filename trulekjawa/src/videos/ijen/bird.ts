@@ -186,9 +186,10 @@ export const drawBirdFront = (p: Pen) => {
 // ---------------- face close-up (S02: dedicated canvas) ----------------
 // The head alone fills the frame: head top y ~60 (6 percent), chin y ~540
 // (54 percent), so the head is about 48 percent of the canvas height and,
-// through the S02 camera (2.9 m, fov 36, frame height 1.88 m), about
-// 55 percent of the frame height. Black head, big yellow wattle wrapping
-// under the eye, long black beak pointing left, one small eye with a
+// through the S02 camera (3.6 m, fov 38, frame height 2.51 m), about
+// 46 percent of the frame height (fix1 2026-12-07: was 3.2 m / fov 36, head
+// 54 percent, beak cut off at the left edge). Black head, big yellow wattle
+// wrapping under the eye, long black beak pointing left, one small eye with a
 // yellow ring. Neck and shoulders fade out at the bottom of the canvas.
 export const drawBirdFace = (p: Pen, blink = 0) => {
   // shoulders (grey-brown) then neck (black), both tucked under the head
@@ -203,12 +204,14 @@ export const drawBirdFace = (p: Pen, blink = 0) => {
   const n: P2 = [-d[1], d[0]];
   p.poly([tip, [bc[0] + n[0] * 26, bc[1] + n[1] * 26], [bc[0] - n[0] * 26, bc[1] - n[1] * 26]], BIRD_BEAK, 10);
   // wattle: big yellow patch from the beak base wrapping under the eye,
-  // plus the yellow lore stripe from beak to eye
-  p.poly([[168, 300], [235, 282], [268, 318], [258, 392], [200, 428], [162, 386], [150, 336]], BIRD_WATTLE, 0);
+  // plus the yellow lore stripe from beak to eye. Fix1 2026-12-07: slightly
+  // narrower and tapered at the bottom so it reads as a facial patch, not a
+  // shield; the eye ring grew 26 -> 30 so the eye reads at the new distance.
+  p.poly([[172, 300], [232, 284], [260, 316], [252, 386], [202, 415], [166, 382], [156, 336]], BIRD_WATTLE, 0);
   p.poly([[150, 296], [205, 268], [212, 286], [158, 312]], BIRD_WATTLE, 0);
   // eye: open (ring + pupil) or shut (a single lid dash) on a blink frame
   if (blink >= 1) p.stroke([[196, 252], [248, 252]], 10);
-  else birdEye(p, [222, 252], 26);
+  else birdEye(p, [222, 252], 30);
 };
 
 // ---------------- feather (S17 falling, S18 resting on the water) ----------------
@@ -232,16 +235,15 @@ export const drawBinoculars = (p: Pen) => {
   p.dot(269, 300, 10, "#7FB2C9");
   p.dot(331, 300, 10, "#7FB2C9");
 };
-// ---------------- red list book (S02 prop, right frame edge) ----------------
+// ---------------- red list book (S02 prop, lower right) ----------------
 // Drawn on a 280 x 400 canvas (Fx places use k = 1, so canvas pixels are
 // design units): a red hardcover book, cream page block peeking out on the
 // right, dark red spine on the left, gold rules, cream serif cover text
 // "DAFTAR MERAH" / "2026" (Georgia, the same in-world serif paint.ts uses
-// for the 1939 specimen tag). Staged in cast.ts at (0.42, 1.0, -0.2),
-// w 0.28, h 0.40: through the S02 camera that projects to about 87 percent
-// of frame width and 60-79 percent of frame height, at the right edge
-// just clear of the bird head (head centre 47 percent height, head right
-// edge about 75 percent width).
+// for the 1939 specimen tag). Staged in cast.ts at (0.48, 0.70, -0.2),
+// w 0.26, h 0.37: through the S02 camera that projects to about 78-96
+// percent of frame width and 71-85 percent of frame height, below the head
+// and clear of the subtitle word.
 export const drawRedListBook = (p: Pen) => {
   // page block, peeking out right and bottom of the cover
   p.poly([[22, 16], [262, 16], [262, 384], [22, 384]], "#F5F2EA", 8);
