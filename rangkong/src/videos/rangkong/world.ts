@@ -796,10 +796,17 @@ export class World {
       target = new THREE.Vector3(...PERCH_BODY);
     } else if (id === 2) {
       head.visible = true;
-      head.material.map = birdTexture(blinkAt(f, 2) ? "headBlink" : "head");
-      // PERCHFIX: head sprite 1.5 m -> 2.2 m (true close-up, no body fragment).
-      head.scale.set(2.2, 2.2, 1);
-      head.position.set(...PERCH_HEAD);
+      head.material.map = birdTexture(blinkAt(f, 2) ? "headNeckBlink" : "headNeck");
+      // S02NECK (wowo 2026-12-07 15:15: "ini kepala doang kurang leher"):
+      // the close-up now carries its golden neck (headNeck texture, canvas
+      // 900x1500). Sprite (2.2, 3.667) centred at y 3.44, so the head maps
+      // to the identical world position as before (head centre (-0.13,
+      // 4.21, -6.2), chin ~59%) and the canvas bottom (world y 1.61)
+      // projects below the frame bottom at every frame of S02
+      // (proj_rangkong.py: neck bottom y 108-112%). PROFILE head kept:
+      // S01 ends in profile at f171 by design, S02 match-cuts on it.
+      head.scale.set(2.2, 3.6667, 1);
+      head.position.set(0, 3.44, -6.2);
       head.material.needsUpdate = true;
       target = new THREE.Vector3(...PERCH_HEAD);
     } else if (id === 3) {

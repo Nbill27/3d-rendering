@@ -63,6 +63,7 @@ export type BirdPose =
   | "perchFeet" | "perchFeet9" | "perchAlertFeet" | "perchFigFeet" | "perchBowFeet"
   | "perch34" | "perch34Blink"
   | "head" | "headBlink"
+  | "headNeck" | "headNeckBlink"
   | "fly0" | "fly1" | "fly2" | "fly3"
   | "fly34_0" | "fly34_1" | "fly34_2" | "fly34_3"
   | "carve";
@@ -71,11 +72,12 @@ export type BirdPose =
 const SIZES: Record<string, { cw: number; ch: number; w: number; h: number }> = {
   perch: { cw: 1000, ch: 1200, w: 1.92, h: 2.3 },
   head: { cw: 900, ch: 900, w: 1.5, h: 1.5 },
+  headNeck: { cw: 900, ch: 1500, w: 1.5, h: 2.5 },
   fly: { cw: 1500, ch: 900, w: 3.4, h: 2.04 },
   carve: { cw: 900, ch: 760, w: 2.2, h: 1.86 },
 };
 const family = (p: BirdPose) =>
-  p.startsWith("perch") ? "perch" : p.startsWith("head") ? "head" : p.startsWith("fly") ? "fly" : "carve";
+  p.startsWith("perch") ? "perch" : p.startsWith("headNeck") ? "headNeck" : p.startsWith("head") ? "head" : p.startsWith("fly") ? "fly" : "carve";
 
 export const birdSize = (p: BirdPose): [number, number] => {
   const s = SIZES[family(p)];
@@ -755,6 +757,55 @@ const drawHeadClose = (g: G, blink: boolean) => {
   // head can span ~90% of frame width and ~33% of frame height at most;
   // 45-50% height would need the bill cropped, so the bar is 90% width /
   // ~33% height with the chin above the subtitle.
+  // S02NECK: this head-only card stays for the S05 carving close-up only.
+  // S02 uses drawHeadNeck below: wowo 2026-12-07 15:15 ("ini kepala doang
+  // kurang leher jadinya aneh cuma kepala doang") - the head-only close-up
+  // reads as a severed/floating head, so S02 gets its neck back.
+  drawHead(g, 395, 435, 1.9, { blink });
+};
+
+// ---------------- head + neck (S02 only) ----------------
+// S02NECK (wowo 2026-12-07 15:15): the golden neck flows from under the
+// chin and EXITS the bottom edge of the frame, so the head is anchored and
+// reads as "the bird continues below the frame". This is a NECK, not a
+// body fragment: no chest, no wing, no belly, just the golden neck column
+// leaving the frame (wowo's 11:51 complaint was a half-visible BODY, not
+// a neck). Canvas is 900x1500 (taller than the 900x900 head card): the
+// head is drawn at the same (395,435) so it maps to the identical world
+// position, and the extra 600 px below the chin become the neck. The
+// sprite is scaled (2.2, 3.667) and centred lower (y 3.44) in world.ts so
+// the canvas bottom projects below the frame bottom at every frame of
+// S02 (proj_rangkong.py: neck bottom y 108-112% at f172/f205/f238). The
+// neck is drawn FIRST so its top tucks UNDER the head (no seam): the
+// head ellipse + golden cheek cover it down to ~y 590, and the neck
+// emerges below the chin.
+const drawHeadNeck = (g: G, blink: boolean) => {
+  g.clearRect(0, 0, 900, 1500);
+  // Neck column: golden, thick ink outline, slight leftward slant (the
+  // body sits behind-left of a right-facing profile head), gentle flare
+  // toward the base. Top tucks under the chin (hidden behind the head);
+  // bottom leaves the canvas at y 1500. Drawn with explicit path
+  // commands (not curve()): the bottom edge must stay a straight line at
+  // y 1500, a quadratic there would bow it up to ~y 1412 and shrink the
+  // exit margin.
+  g.fillStyle = GOLD; g.strokeStyle = INK; g.lineWidth = 10;
+  g.beginPath();
+  g.moveTo(315, 545);
+  g.quadraticCurveTo(300, 800, 275, 1150);
+  g.lineTo(262, 1500);
+  g.lineTo(498, 1500);
+  g.lineTo(492, 1150);
+  g.quadraticCurveTo(480, 800, 468, 545);
+  g.closePath();
+  g.fill(); g.stroke();
+  // Throat stripes continue down the neck (character sheet: a few dark
+  // throat stripes on the golden neck), following the slight slant.
+  // They run to y 1495 so they exit with the neck, never stopping
+  // mid-neck.
+  g.strokeStyle = "rgba(70,35,10,0.75)"; g.lineWidth = 5;
+  for (const [x0, y0, x1, y1] of [[355, 650, 338, 1495], [405, 650, 392, 1495]] as [number, number, number, number][]) {
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  }
   drawHead(g, 395, 435, 1.9, { blink });
 };
 
@@ -826,6 +877,8 @@ export const birdTexture = (pose: BirdPose): THREE.CanvasTexture => {
     });
   } else if (fam === "head") {
     drawHeadClose(g, pose === "headBlink");
+  } else if (fam === "headNeck") {
+    drawHeadNeck(g, pose === "headNeckBlink");
   } else if (fam === "fly") {
     // RETENSI fix round 2: fly34_* poses carry the three-quarter head
     // (S07 f900 beat); the phase is the suffix after "fly34_".
