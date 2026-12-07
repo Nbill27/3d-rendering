@@ -197,7 +197,11 @@ const ClosingOverlay: React.FC = () => {
         Pernah dengar Trulek Jawa sebelumnya? Tulis di komentar.
       </div>
       <div style={{
-        position: "absolute", top: 1760, left: 0, right: 0, textAlign: "center",
+        // Batch 8 fix 2026-12-07 (wowo 15:31): the mark was at top 1760 and
+        // sat ON the third question line "komentar." in the batch 6 f1750
+        // still (the question is 3 lines x 64px x 1.2 from top 1560, ending
+        // ~1790). Moved to top 1830, below the question, 42 px bottom margin.
+        position: "absolute", top: 1830, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
         fontSize: 40, letterSpacing: 6, opacity: qOpacity,
       }}>

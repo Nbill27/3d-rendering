@@ -231,14 +231,20 @@ const CAMS: Record<number, Key[]> = {
   1: move(0, 120, { pos: [0, 2.6, 12], look: [0, 0.9, -4], fov: 56, roll: 0 }, { pos: [0, 2.0, 9], look: [0, 0.9, -4], fov: 54, roll: 0 }),
   // B02 push-in + slight track, bird walks x -1.5 -> +0.5 at z 0: start (-1.5,1.4,5.5) look (0,1.0,0) fov 54 -> end (-0.5,1.2,4.2) look (0.3,1.0,0) fov 52
   2: move(120, 240, { pos: [-1.5, 1.4, 5.5], look: [0, 1.0, 0], fov: 54, roll: 0 }, { pos: [-0.5, 1.2, 4.2], look: [0.3, 1.0, 0], fov: 52, roll: 0 }),
-  // B03 dolly-in face close-up: start (0.45,1.0,3.6) look (0.3,1.4,0) fov 38 -> end (0.4,1.1,3.0) look (0.35,1.4,0) fov 37.
-  // Batch 6 fix 2026-12-07: the whole camera shifts +0.35 m in x (pos
-  // and look together, so the viewing direction is unchanged), moving
-  // the bird left in frame so the subtitle word "di" (centred, ~72%
-  // height) no longer sits ON the neck (the neck was at screen x ~50%,
-  // exactly under the word; now it is at ~25%). The head stays in
-  // frame, the beak still points right into the frame.
-  3: move(240, 360, { pos: [0.45, 1.0, 3.6], look: [0.3, 1.4, 0], fov: 38, roll: 0 }, { pos: [0.4, 1.1, 3.0], look: [0.35, 1.4, 0], fov: 37, roll: 0 }),
+  // B03 dolly-in face close-up: start (0.45,1.0,3.6) look (0.3,1.4,0) fov 38 -> end (0.4,1.1,3.5) look (0.35,1.4,0) fov 40.
+  // Batch 8 fix 2026-12-07 (wowo 15:31, changed approach: CAMERA reframe, not another character redraw): the batch 6
+  // camera shifted +0.35 m in x to clear the subtitle word "di", but it moved the bird too far left: the head was
+  // CROPPED at the left edge at f300 (left edge x 1.1%) and f359 (-6.8%), and the torso ran off the left edge too.
+  // The new end camera pulls back (z 3.0 -> 3.5) and widens (fov 37 -> 40), so the whole head clears the left edge
+  // by >=5% through the whole dolly-in (verified by projection: head left edge 7.7% / 6.4% / 5.1% at f240/300/359,
+  // head width ~33% at f300, still in the 30-40% bar) while the neck stays left of the word "di" (45.6-54.4%,
+  // measured Poppins ExtraBold 96px; neck right edge 32.4% at f300). The dolly-in direction is kept (z 3.6 -> 3.5,
+  // a shallow push, plus the fov widening). The START camera is unchanged, so f240 framing is identical to batch 6.
+  // KNOWN LIMIT (flagged, not fixed here): at f232-263 the subtitle word is "bagaimana" (measured 22.7-77.3% wide)
+  // and the neck (right edge ~34% at f240) sits under its first letters for ~1 s. The neck is black and the word is
+  // white, so it stays readable, but the text touches the bird. Fixing it needs a NARROWER neck (a character redraw,
+  // out of scope for this camera fix) or shrinking the figure below the 30% head-width bar; flagged for wowo.
+  3: move(240, 360, { pos: [0.45, 1.0, 3.6], look: [0.3, 1.4, 0], fov: 38, roll: 0 }, { pos: [0.4, 1.1, 3.5], look: [0.35, 1.4, 0], fov: 40, roll: 0 }),
   // B04 side tracking, camera x follows the bird x at a constant offset (pos x = bird x, look x = bird x + 0.5, so the bird holds 35% x): start (-3,1.0,5.5) look (-2.5,0.8,-1) fov 50 -> end (1,1.0,5.5) look (1.5,0.8,-1) fov 50
   4: move(360, 480, { pos: [-3, 1.0, 5.5], look: [-2.5, 0.8, -1], fov: 50, roll: 0 }, { pos: [1, 1.0, 5.5], look: [1.5, 0.8, -1], fov: 50, roll: 0 }),
   // B05 low push-in, bird foraging in the reeds at (0,0,0.5). The camera

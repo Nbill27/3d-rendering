@@ -160,6 +160,16 @@ export class World {
   // horizontal half-fov (~14 degrees) leaves no room for right-side
   // reeds without crossing the head (projection-verified, proj script).
   private b05ReedsL: THREE.Group; private b05ReedsBack: THREE.Group;
+  // B12 foreground fill (wowo 2026-12-07 15:31, "B12 isi depannya"):
+  // three foreground reed clumps + two near-field channel discs, visible
+  // ONLY in B12 (gated in update()). They fill the flat olive wash of
+  // the pull-out foreground with real geometry, so the lower frame reads
+  // as layered marsh water, not an empty wash. Positions are
+  // projection-verified at f1650 (proj_trulekjawa.py): A left foreground,
+  // B right foreground, C tall centre (its base stays above the subtitle
+  // word band), channels as dark strips across the lower frame.
+  private b12ReedsA: THREE.Group; private b12ReedsB: THREE.Group; private b12ReedsC: THREE.Group;
+  private b12ChanL: THREE.Mesh; private b12ChanR: THREE.Mesh;
   private boat: THREE.Group;
   private excavator: THREE.Group;
   private huts: THREE.Group;
@@ -420,6 +430,31 @@ export class World {
     channelDisc(15, -19, 7, 3.2, SEED + 94);
     channelDisc(-2, -24.5, 6, 3, SEED + 95);
     channelDisc(4, -24.5, 6, 2.8, SEED + 96);
+    // B12 foreground fill (wowo 2026-12-07 15:31, batch 8): two
+    // NEAR-FIELD channel discs across the pull-out foreground (z 3.5-8.5),
+    // so the lower frame reads as dark water strips, not one flat olive
+    // wash. They sit 5 mm ABOVE the flood plane (y 0.065 vs 0.06) with
+    // renderOrder 2, so they draw OVER the 92%-opaque flood (the batch 6
+    // B05 beak ring was invisible for exactly this reason: it drew UNDER
+    // the flood at renderOrder 1). Same jittered-ellipse shape and
+    // channelMat as the far channels, so no new look is introduced.
+    // Visible ONLY in B12 (stored as members, gated in update()).
+    // Projection-verified at f1650: L spans x 0-81% at y ~81%, R spans
+    // x 3-100% at y ~87%; both clear of the subtitle word "Mari" (37-63%
+    // x at y 70-76%) and of the closing question (y 81-94% at f1750+ the
+    // discs sit at y 73-76%, above it).
+    const channelNearDisc = (cx: number, cz: number, rx: number, rz: number, seed: number) => {
+      const ch = new THREE.Mesh(jitterDisc(new THREE.CircleGeometry(1, 48), 0.18, seed), this.channelMat);
+      ch.rotation.x = -Math.PI / 2;
+      ch.scale.set(rx, rz, 1);
+      ch.position.set(cx, 0.065, cz);
+      ch.renderOrder = 2;
+      ch.receiveShadow = true;
+      R.add(ch);
+      return ch;
+    };
+    this.b12ChanL = channelNearDisc(-3.5, 5.5, 5.5, 2.0, SEED + 610);
+    this.b12ChanR = channelNearDisc(4, 6.5, 6, 2.0, SEED + 611);
 
     // ---- TAMBAK GRIDS (S13/S14): 3x2 rectangular ponds (flat water quads)
     // separated by thin berm boxes. Ponds sit on the tambak mud slab. ----
@@ -547,6 +582,20 @@ export class World {
     // its exact reeds.
     this.b05ReedsL = addClump(-0.7, 0.5, 10, 1.15, SEED + 600);
     this.b05ReedsBack = addClump(-1.3, -0.8, 8, 1.4, SEED + 601);
+    // B12 foreground fill (wowo 2026-12-07 15:31, "B12 isi depannya",
+    // batch 8): three TALL foreground reed clumps in the pull-out
+    // foreground, so the lower frame has layered depth instead of a flat
+    // olive wash. A left (-1.8, 3.5, h 1.9), B right (1.6, 3.0, h 1.6),
+    // C tall centre (-0.5, 0.5, h 1.9, tallest blade ~2.5 m). They drift
+    // INTO frame during the pull-out (A/B are off-frame at f1500, in at
+    // f1650) and stay clear of the subtitle word "Mari" (37-63% x at
+    // y 70-76%: A spans x ~14-27%, B ~70-80%, C's base is at y ~66%,
+    // above the word band) and of the sun path (C's top at x ~44%,
+    // y ~51% only touches the sun band's left end). Visible ONLY in B12
+    // (gated in update()); every other shot keeps its exact reeds.
+    this.b12ReedsA = addClump(-1.8, 3.5, 12, 1.9, SEED + 620);
+    this.b12ReedsB = addClump(1.6, 3.0, 10, 1.6, SEED + 621);
+    this.b12ReedsC = addClump(-0.5, 0.5, 10, 1.9, SEED + 622);
     // S10 reed bed at (10, 0, 2): the searchers walk through it.
     addClump(9, 1, 12, 1.3, SEED + 230);
     addClump(11, 3, 12, 1.3, SEED + 231);
@@ -1529,6 +1578,14 @@ export class World {
     // in B05, so no other shot's reeds change.
     this.b05ReedsL.visible = id === 5;
     this.b05ReedsBack.visible = id === 5;
+    // B12 foreground fill (wowo 2026-12-07 15:31, batch 8): the three
+    // foreground reed clumps + two near-field channel discs show ONLY in
+    // B12, so no other shot's foreground or water changes.
+    this.b12ReedsA.visible = id === 12;
+    this.b12ReedsB.visible = id === 12;
+    this.b12ReedsC.visible = id === 12;
+    this.b12ChanL.visible = id === 12;
+    this.b12ChanR.visible = id === 12;
     // ---- dust motes: NO SHOT in the 12-shot board (they belonged to
     // the old S08 drawer). The motes code stays; motesOn is false so
     // B08 (new id 8, the excavator) never shows drawer dust. ----

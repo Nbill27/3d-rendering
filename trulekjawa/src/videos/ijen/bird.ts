@@ -718,7 +718,18 @@ export const drawBirdFace = (p: Pen, blink = 0, expr: BirdExpr = "alert") => {
   })();
   p.poly(torso, BIRD_WING, 10);
   p.clip(torso, () => {
-    p.ell(300, 685, 90, 55, BIRD_BREAST, 0);
+    // Batch 8 fix 2026-12-07 (wowo 15:31): the breast was a FREE ELLIPSE
+    // (300,685, 90x55) that read as an unexplained dark stain floating on
+    // the tan torso plate in the batch 6 still. It is now a BIB that flows
+    // from the neck: its top edge is the neck-base width (x 232-330 at
+    // y 648, overlapping the neck base at y 660, same colour #20242A so
+    // the join is invisible) and it flares down to the torso, with two
+    // feather scallop strokes across it, so it reads as the black breast
+    // continuing down from the neck, not a separate oval. Wing panel and
+    // belly unchanged (they read fine in the still).
+    p.poly([[232, 648], [330, 648], [358, 690], [368, 730], [345, 758], [300, 768], [255, 758], [220, 728], [212, 688]], BIRD_BREAST, 0);
+    for (const [x0, y0] of [[290, 700], [290, 735]] as P2[])
+      p.stroke([[x0 - 42, y0], [x0 + 42, y0]], 4, BIRD_FLIGHT);
     p.ell(390, 730, 65, 75, BIRD_WING_DARK, 0);
     for (const [x0, y0] of [[390, 700], [390, 730], [390, 760]] as P2[])
       p.stroke([[x0 - 32, y0], [x0 + 32, y0]], 4, BIRD_FLIGHT);
