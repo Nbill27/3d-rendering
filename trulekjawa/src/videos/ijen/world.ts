@@ -108,6 +108,7 @@ export class World {
   private hazeSprites: THREE.Sprite[] = [];
   private hazeBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
   private fgL: THREE.Group; private fgR: THREE.Group;
+  private s07R: THREE.Group; private s07L: THREE.Group;
   private boat: THREE.Group;
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
@@ -310,8 +311,13 @@ export class World {
     // 1.5 -> 1.15: the head and most of the body now show, the tail stays
     // behind the reeds, so the bird reads as hard to spot, not missing.
     // S02/S01 sight lines clear it by even more than before.
-    addClump(1.5, 2.8, 9, 1.15, SEED + 220);
-    addClump(-0.7, 2.2, 12, 1.4, SEED + 221);
+    // Fix3 2026-12-07: the S07 clumps also sit on the S03/S05 sight lines
+    // (fix3_diag.py: S07L box covers 88% of the bird width in S03, S07R
+    // 95% in S05; the fix2 fg move worked, 0% overlap, but the clumps were
+    // never moved). Stored as members so update() can hide them for
+    // S03/S05 only; S01/S02/S04/S06/S07 keep them.
+    this.s07R = addClump(1.5, 2.8, 9, 1.15, SEED + 220);
+    this.s07L = addClump(-0.7, 2.2, 12, 1.4, SEED + 221);
     // S10 reed bed at (10, 0, 2): the searchers walk through it.
     addClump(9, 1, 12, 1.3, SEED + 230);
     addClump(11, 3, 12, 1.3, SEED + 231);
@@ -445,7 +451,10 @@ export class World {
     // treeline, the habitat burning far away. Soft radial sprites, no edges. ----
     const smokeTex = ctex("smokePuffMarsh", 128, 128, (cg) => {
       const gr = cg.createRadialGradient(64, 64, 4, 64, 64, 64);
-      gr.addColorStop(0, "rgba(150,150,150,0.55)"); gr.addColorStop(0.6, "rgba(130,130,130,0.22)"); gr.addColorStop(1, "rgba(120,120,120,0)");
+      // Fix3 2026-12-07: the fix2 alpha (0.55 core x 0.32 material = 0.18
+      // effective) was invisible on the bright dusk sky (~2% sky change).
+      // Core alpha 0.90, mid 0.50, so the bank reads as grey smoke.
+      gr.addColorStop(0, "rgba(150,150,150,0.90)"); gr.addColorStop(0.6, "rgba(130,130,130,0.50)"); gr.addColorStop(1, "rgba(120,120,120,0)");
       cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
     });
     // Fix2 2026-12-07: the smoke was invisible in S12 (batch 1 QA 7.0):
@@ -457,11 +466,11 @@ export class World {
     ];
     for (let i = 0; i < smokeSpots.length; i++) {
       const [mx, my, mz, sc] = smokeSpots[i];
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(0.55, 0.55, 0.55), transparent: true, opacity: 0.32, depthWrite: false, fog: false }));
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: new THREE.Color(0.55, 0.55, 0.55), transparent: true, opacity: 0.70, depthWrite: false, fog: false }));
       sp.scale.setScalar(sc);
       sp.position.set(mx, my, mz);
       sp.layers.set(NOINK);
-      R.add(sp); this.smokePuffs.push(sp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op: 0.30 + (i % 3) * 0.04 });
+      R.add(sp); this.smokePuffs.push(sp); this.smokeBase.push({ x: mx, y: my, z: mz, ph: i * 1.7, sc, op: 0.68 + (i % 3) * 0.04 });
     }
 
     // ---- DUST MOTES (S08 only): soft pale motes drifting over the museum
@@ -663,6 +672,11 @@ export class World {
       sp.position.set(x, base.y + Math.sin(t * 0.4 + base.ph) * 0.35, base.z);
       (sp.material as THREE.SpriteMaterial).opacity = base.op + 0.03 * Math.sin(t * 0.5 + base.ph);
     }
+    // Fix3 2026-12-07: hide the S07 clumps for S03/S05 only (see the
+    // constructor note); their blades cross the bird in those two shots.
+    const s07Hide = id === 3 || id === 5;
+    this.s07R.visible = !s07Hide;
+    this.s07L.visible = !s07Hide;
     // ---- dust motes over the drawer (S08 only): slow fall + sway ----
     const fallH = 1.2;
     const motesOn = id === 8;
