@@ -1,0 +1,126 @@
+# Render TrulekJawaShort ("Trulek Jawa - Burung yang Dinyatakan Punah 2026") - 15 parallel jobs.
+# SYARAT PUSH (semua harus terpenuhi dulu):
+#   1. Stills batch 0 + batch 1 LOLOS QA (bar 8, min 7.5).
+#   2. VO wowo DITERIMA + frame table DIKUNCI dari timing kata terukur
+#      (Whisper): TOTAL 1800 frame, chunk 120 (1800/15 = 120 exactly).
+#   3. final_mix.wav dibuat (60.000 s, -16.01 LUFS, VO 17.3 dB above bed)
+#      dan disimpan sebagai trulekjawa/audio/final_mix.wav.b64.part* (11 parts).
+#   4. trulekjawa/scripts/assemble.py disiapkan (Trulek numbers, 15x120).
+# Trigger: pushing this file to branch remotion-trulekjawa, or manual Run workflow.
+# Each render job renders one chunk as a JPEG sequence and uploads it as an
+# artifact (15 chunks). The assemble job downloads all 15 chunks, renames
+# frames to a global sequence, encodes with ffmpeg and muxes the final mix.
+# Repo is public, so Actions minutes are free. 15 jobs < 20 concurrent-job limit.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# FRAME TABLE LOCKED 2026-12-07 (1800 f / 60.00 s, Whisper VO wowo 58.30 s).
+# Subtitles are rendered IN-COMPOSITION (WordSub, Full Ricks: one word at a
+# time at ~72% from top, Poppins ExtraBold 96px, white + thick black outline),
+# so the assembled video IS the final subtitled video: NO separate karaoke ASS
+# burn step. The assemble job outputs FINAL_TRULEKJAWA.mp4; locally it is
+# renamed to FINAL_TRULEKJAWA_karaoke.mp4 after verification.
+name: Render TrulekJawaShort (15 parallel)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-remotion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render chunk frames
+        working-directory: trulekjawa
+        run: |
+          # LOCKED 2026-12-07: TOTAL 1800 frame, CHUNK 120 (1800/15).
+          # Chunk c: frames c*120 .. c*120+119 (chunk 14: 1680-1799).
+          START=$(( ${{ matrix.chunk }} * 120 ))
+          END=$(( START + 119 ))
+          EXPECTED=120
+          echo "chunk ${{ matrix.chunk }}: frames $START-$END (expected $EXPECTED)"
+          mkdir -p frames
+          npx remotion render src/index.ts TrulekJawaShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          echo "frames rendered: $(ls frames/*.jpeg | wc -l)"
+          test "$(ls frames/*.jpeg | wc -l)" = "$EXPECTED"
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-frames-chunk-${{ matrix.chunk }}
+          path: trulekjawa/frames/
+          retention-days: 1
+
+  assemble:
+    name: assemble final video
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Download all frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: trulek-frames-chunk-*
+          path: frames
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        # final_mix.wav travels as trulekjawa/audio/final_mix.wav.b64.part*
+        # (11 parts, 60.000 s, -16.01 LUFS).
+        run: |
+          cat trulekjawa/audio/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - name: Assemble frames + encode + mux
+        run: |
+          python3 trulekjawa/scripts/assemble.py frames frames-seq
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_TRULEKJAWA.mp4
+          ffprobe -hide_banner FINAL_TRULEKJAWA.mp4
+          ls -lh FINAL_TRULEKJAWA.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_TRULEKJAWA
+          path: FINAL_TRULEKJAWA.mp4
+          retention-days: 30
