@@ -1,0 +1,82 @@
+# Render TrulekJawaShort stills: batch 0 (shots 1, 2) - 2 parallel jobs.
+# Trigger: pushing this file to branch remotion-trulekjawa. Each job renders ONE
+# mid-shot still frame with `npx remotion still` and uploads it as an artifact
+# (trulek-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 2 jobs < 20 concurrent-job limit. No audio decode step: stills need no audio.
+# Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64) because the
+# push path is text-only; decoded to the .ttf files fonts.css expects, before rendering.
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# FRAME TABLE LOCKED 2026-12-07 (1800 f / 60.00 s, Whisper VO wowo 58.30 s).
+# Batch 0 proves the look first (Ricks standard: S01 hook wide + S02 face
+# close-up). Batch 1 (the other 17 frames) is a SEPARATE workflow, pushed
+# only after batch 0 passes QA (bar 8, min 7.5). Projection check
+# (proj_trulekjawa.py) status: PASS (see PUSH_CHECKLIST.md).
+# FULL RICKS. Subtitles are rendered IN-COMPOSITION (WordSub, one word at a
+# time at ~72%), so the stills already show the real subtitle word.
+name: Render TrulekJawa Stills Batch 0 (2 frames)
+
+on:
+  push:
+    branches:
+      - remotion-trulekjawa
+    paths:
+      - ".github/workflows/render-trulekjawa-stills-batch0.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 0 (prove the look): S01 hook wide f50, S02 face close-up f156
+          - frame: 50
+            shot: "01"
+            batch: "batch0"
+          - frame: 156
+            shot: "02"
+            batch: "batch0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-trulekjawa
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: trulekjawa
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (trulekjawa/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: trulekjawa
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install headless Chrome for Remotion
+        working-directory: trulekjawa
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: trulekjawa
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts TrulekJawaShort stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: trulek-still-shot-${{ matrix.shot }}
+          path: trulekjawa/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
