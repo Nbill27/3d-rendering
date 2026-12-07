@@ -167,10 +167,17 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 // band across the middle and the bird under 50%.
 const perchMedA = (f: number, f0: number) => dolly([0.2, 3.5, -1.2], [0, 3.5, -6.2], pushK(f, f0, 0.0006), { fov: 46 });
 const perchMedB = (f: number, f0: number) => dolly([0.2, 3.5, -1.2], [0, 3.5, -6.2], pushK(f, f0, 0.0006), { fov: 43 });
-// shot 2: head close-up. Head card 1.5 m tall, camera 2.8 m away, fov 42:
-// visible height 2.15 m, casque ~0.55 m wide vs visible width 1.21 m (~45%).
-const headCloseA = (f: number, f0: number) => dolly([0.35, 4.05, -2.8], [0.1, 4.1, -6.2], pushK(f, f0, 0.0004), { fov: 42 });
-const headCloseB = (f: number, f0: number) => dolly([0.35, 4.05, -2.8], [0.1, 4.1, -6.2], pushK(f, f0, 0.0004), { fov: 40 });
+// shot 2: head close-up. PERCHFIX: the head card is now drawn bigger in
+// its canvas (scale 1.9) and the sprite is 2.2 m, so the camera must fit a
+// 1.95 m wide head: pulled back to z -1.9 and fov 50/48 (visible width
+// ~2.26 m, head ~86% wide, ~31% tall, the most height the head's 1.58:1
+// aspect allows with crest + bill tip fully in frame; fov 48/46 put the
+// bill tip at 99.1% of frame width, too close to the edge). Look y 3.95 puts
+// the head centre in the upper 2/3 and the chin (~59% from top) above the
+// subtitle line (~70%). A closer camera + narrower fov would crop the
+// enlarged head, so the pull-back is deliberate, not a mistake.
+const headCloseA = (f: number, f0: number) => dolly([0.3, 3.95, -1.9], [0.05, 3.95, -6.2], pushK(f, f0, 0.0004), { fov: 50 });
+const headCloseB = (f: number, f0: number) => dolly([0.3, 3.95, -1.9], [0.05, 3.95, -6.2], pushK(f, f0, 0.0004), { fov: 48 });
 // shot 3: flight across the canopy, camera tracks the bird's x at 0.9 rate
 // (FIX 3: was 0.75, the tail left the frame at mid-shot once the bird flew
 // closer to the camera).
@@ -195,16 +202,21 @@ const flyLowB = (f: number, f0: number) => { const b = fly7(f); return dolly([0,
 // filled the top of the frame and hid the bird; the new camera sits at
 // z -8, behind the hero branch and trunk, looking straight at the ruin bird.
 // The first attempt (z -9, fov 55) cropped the stump below the frame edge.
-const ruinWideA = (f: number, f0: number) => dolly([0.5, 3.2, -8.0], [0.5, 2.6, -13], pushK(f, f0, -0.0004), { fov: 60 });
-const ruinWideB = (f: number, f0: number) => dolly([0.5, 3.2, -8.0], [0.5, 2.6, -13], pushK(f, f0, -0.0004), { fov: 60 });
+const ruinWideA = (f: number, f0: number) => dolly([0.5, 3.5, -8.0], [0.5, 3.0, -13], pushK(f, f0, -0.0004), { fov: 60 });
+const ruinWideB = (f: number, f0: number) => dolly([0.5, 3.5, -8.0], [0.5, 3.0, -13], pushK(f, f0, -0.0004), { fov: 60 });
+// PERCHFIX: ruinWide look/pos y raised 2.6/3.2 to 3.0/3.5 because the ruin
+// bird centre rises to y 3.64 (feet on the dead branch at y 2.96); without
+// the raise the bird would sit too high in the frame.
 // shot 9: medium close-up, bird left of centre so the KRITIS text fits right.
-// FIX 3: the old look x -0.5 pushed the bird RIGHT, into the text, and its
-// head was cropped at the frame edge; look x +0.6 puts the bird on the left.
-// FIX 4: look/pos y 3.6 -> 3.85 and fov 52/50 -> 50/48: the old frame left
-// ~45% flat grey ground below the bird; the frame now sits higher on the
-// bird and the bird is ~8% larger.
-const perchKritisA = (f: number, f0: number) => dolly([0.2, 3.85, -2.2], [0.6, 3.85, -6.2], pushK(f, f0, 0.0004), { fov: 50 });
-const perchKritisB = (f: number, f0: number) => dolly([0.2, 3.85, -2.2], [0.6, 3.85, -6.2], pushK(f, f0, 0.0004), { fov: 48 });
+// PERCHFIX reframe: camera pulled back (pos z -2.2 to -1.7), fov 50/48 to
+// 54/52, and the bird is scaled 0.9x in world.ts, so the tail tip stays
+// inside the left frame edge. FIX ROUND 2: look (0.45, 3.85) put the bill
+// tip INSIDE the CRITICALLY ENDANGERED text band (measured: bill tip x
+// 634 px, text x 487-1016, y 740-825, overlap 147 px). Look is now
+// (0.6, 4.0): the bird sits lower + further left, so the bill tip lands
+// below the text with 30+ px clearance and the feet clear the subtitle.
+const perchKritisA = (f: number, f0: number) => dolly([0.2, 4.0, -1.7], [0.6, 4.0, -6.2], pushK(f, f0, 0.0004), { fov: 54 });
+const perchKritisB = (f: number, f0: number) => dolly([0.2, 4.0, -1.7], [0.6, 4.0, -6.2], pushK(f, f0, 0.0004), { fov: 52 });
 // shot 10: rising flight, camera tilts up following the bird.
 const flyUpA = (f: number, f0: number) => { const b = fly10(f); return dolly([0, 3.0, 2.0], [b[0] * 0.6, b[1], -7], pushK(f, f0, 0), { fov: 58 }); };
 const flyUpB = (f: number, f0: number) => { const b = fly10(f); return dolly([0, 3.0, 2.0], [b[0] * 0.6, b[1], -7], pushK(f, f0, 0), { fov: 56 }); };
@@ -242,7 +254,7 @@ export const keyEnd = (id: number, f: number) => {
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
   { f: 0, cInf: 6, focus: () => [0, 3.5, -6.2] }, // the perched bird
-  { f: 172, cInf: 8, focus: () => [0, 4.1, -6.2] }, // the head + casque
+  { f: 172, cInf: 8, focus: () => [0, 4.2, -6.2] }, // the head + casque (PERCHFIX: new head centre)
   { f: 239, cInf: 0 },
   { f: 487, cInf: 6, focus: () => [0, 4.0, -6.2] }, // the casque, tense
   { f: 626, cInf: 6, focus: () => [0, 1.6, -3] }, // the carved casque

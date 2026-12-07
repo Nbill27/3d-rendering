@@ -23,7 +23,7 @@ import { FPS, SHOTS, camAt, SEED, fly3, fly7, fly10, fly11, fade11, clamp01, Pha
 
 const PERCH_BODY: [number, number, number] = [0, 3.57, -6.2];
 const PERCH_HEAD: [number, number, number] = [0, 4.17, -6.2];
-const RUIN_BIRD: [number, number, number] = [0.5, 3.09, -13];
+const RUIN_BIRD: [number, number, number] = [0.5, 3.64, -13]; // PERCHFIX: was 3.09, feet then sat at ~2.41, ~0.55 m BELOW the dead branch (y ~2.96 at bird x); centre 3.64 puts feet (centre - 0.68) on the branch
 const CARVE_POS: [number, number, number] = [0, 1.6, -3.2];
 
 const cylBetween = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, mat: THREE.Material) => {
@@ -50,6 +50,10 @@ export class World {
   private shafts: THREE.Mesh[] = [];
   private birdSprite: THREE.Sprite;
   private birdMat: THREE.SpriteMaterial;
+  private tailSprite: THREE.Sprite;
+  private tailMat: THREE.SpriteMaterial;
+  private mossGroup: THREE.Group;
+  private ruinLeaves: THREE.Group;
   private carveSprite: THREE.Sprite;
   private carveMat: THREE.SpriteMaterial;
   private headSprite: THREE.Sprite;
@@ -159,6 +163,14 @@ export class World {
 
     // ---- hero fig tree + background trees ----
     const barkMat = new THREE.MeshLambertMaterial({ map: barkTex(), emissive: "#241a10", emissiveIntensity: 0.5 });
+    // PERCHFIX bark diagnosis: the perch branch read as a flat grey pole
+    // because its front face (normal toward the camera) gets almost no warm
+    // sun (az 55) and is lit mainly by the blue-grey hemisphere sky
+    // (#a8c8e0), which desaturates the brown bark texture to grey. The
+    // perch + dressing branches get their own warm material: a warm
+    // emissive lift (independent of the sky light) + a warm tint, texture
+    // kept. The hero trunk and background trees keep the shared barkMat.
+    const perchBarkMat = new THREE.MeshLambertMaterial({ map: barkTex(), color: "#e8b070", emissive: "#4a2410", emissiveIntensity: 0.7 });
     const leafMat = new THREE.MeshLambertMaterial({ map: leafTex(), emissive: "#24361c", emissiveIntensity: 0.7 });
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 7.5, 12), barkMat);
     trunk.position.set(-1.5, 3.75, -8.5); trunk.castShadow = true; trunk.receiveShadow = true;
@@ -167,8 +179,27 @@ export class World {
     // x 0). FIX 4: in wide flight shots (S3, S7, S10, S11) this branch read
     // as a grey stick floating in mid-air, so it is hidden there and only
     // shown in the perched shots (S1, S2, S4, S6, S9).
-    this.perchBranch = cylBetween(new THREE.Vector3(-1.5, 2.95, -8.5), new THREE.Vector3(1.0, 2.82, -5.6), 0.14, 0.09, barkMat);
+    this.perchBranch = cylBetween(new THREE.Vector3(-1.5, 2.95, -8.5), new THREE.Vector3(1.0, 2.82, -5.6), 0.14, 0.09, perchBarkMat);
     R.add(this.perchBranch);
+    // PERCHFIX moss: yellow-green moss patches on TOP of the perch branch
+    // (sheet Bertengger: warm brown branch with moss), flattened blobs
+    // along the branch line, toggled with the branch (perched shots only).
+    // Moss is Basic (unlit) so it stays yellow-green under the blue sky light.
+    this.mossGroup = new THREE.Group();
+    const mossMat = new THREE.MeshBasicMaterial({ color: "#6a8a2a" });
+    const mossMat2 = new THREE.MeshBasicMaterial({ color: "#7a9a30" });
+    const mossR = rng(SEED + 83);
+    for (let i = 0; i < 9; i++) {
+      const t = 0.08 + (i / 8) * 0.84 + (mossR() - 0.5) * 0.04;
+      const mx = -1.5 + 2.5 * t, my = 2.95 - 0.13 * t, mz = -8.5 + 2.9 * t;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), i % 2 === 0 ? mossMat : mossMat2);
+      m.position.set(mx, my + 0.12, mz);
+      // FIX ROUND 2: was 0.16-0.26 m wide, read as giant lily-pad discs
+      // on the branch; now 0.07-0.11 m, a moss patch, not a disc.
+      m.scale.set(0.07 + mossR() * 0.04, 0.025, 0.06);
+      this.mossGroup.add(m);
+    }
+    R.add(this.mossGroup);
     // FIX 4 (S1/S9 grey band): a low fig branch with red fruit in the
     // mid-ground, visible only in the perched medium shots (S1, S4, S6, S9).
     // FIX 4b: the two leaf blobs added with it rendered as giant flat
@@ -176,7 +207,15 @@ export class World {
     // the grey band they were meant to fix, so the blobs are deleted; the
     // branch is lowered to y ~1.8 so it sits below the subtitle line.
     this.perchDressing = new THREE.Group();
-    this.perchDressing.add(cylBetween(new THREE.Vector3(-1.5, 1.85, -8.5), new THREE.Vector3(2.4, 1.7, -6.9), 0.09, 0.06, barkMat));
+    this.perchDressing.add(cylBetween(new THREE.Vector3(-1.5, 1.85, -8.5), new THREE.Vector3(2.4, 1.7, -6.9), 0.09, 0.06, perchBarkMat));
+    // PERCHFIX: a few moss patches on the dressing branch too.
+    for (let i = 0; i < 4; i++) {
+      const t = 0.15 + i * 0.22;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), i % 2 === 0 ? mossMat : mossMat2);
+      m.position.set(-1.5 + 3.9 * t, 1.85 - 0.15 * t + 0.08, -8.5 + 1.6 * t);
+      m.scale.set(0.05, 0.02, 0.04);
+      this.perchDressing.add(m);
+    }
     const dressFig = new THREE.MeshBasicMaterial({ color: "#D84830" });
     const dressFigGeo = new THREE.SphereGeometry(1, 10, 8);
     const dressFigs = new THREE.InstancedMesh(dressFigGeo, dressFig, 6);
@@ -306,7 +345,9 @@ export class World {
       const t3 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, h, 9), deadMat);
       t3.position.set(x, h / 2, zz); t3.rotation.z = (dr() - 0.5) * 0.12; t3.castShadow = true;
       this.ruinGroup.add(t3);
-      if (i < 3) this.ruinGroup.add(cylBetween(new THREE.Vector3(x, h * 0.6, zz), new THREE.Vector3(x + 1.4, h * 0.75, zz + 0.4), 0.07, 0.04, deadMat));
+      // PERCHFIX: the i<3 side branches are REMOVED. One of them crossed
+      // the bird's body in S08 as a bare grey pole; the brief wants
+      // foreground occlusion by LEAVES, not a bare pole (see ruinLeaves).
     }
     for (let i = 0; i < 4; i++) {
       const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.6, 12), deadMat);
@@ -318,6 +359,34 @@ export class World {
     // Dead perch branch for the small lonely bird.
     this.ruinGroup.add(cylBetween(new THREE.Vector3(1.6, 3.4, -13.6), new THREE.Vector3(-0.9, 2.4, -12.6), 0.1, 0.06, deadMat));
     R.add(this.ruinGroup);
+    // PERCHFIX S08 foreground LEAVES: a leafy twig cluster at the
+    // bottom-left frame edge, near the S08 camera (z ~-10.5, between camera
+    // z -8 and bird z -13), visible ONLY in S08. At that depth the visible
+    // width is ~1.6 m, so x ~-0.3 and y ~1.5 sit at the bottom-left corner
+    // without covering the bird (bird centre x 0.5, y 3.64).
+    this.ruinLeaves = new THREE.Group();
+    // FIX ROUND 2: the first position (x -1.0..0.2, y 1.0..1.7) was
+    // OUT of frame (left of the left edge and below the bottom edge at
+    // that depth); the leaves never appeared. Repositioned to the actual
+    // bottom-left corner at z -10.5: visible half-width ~0.84 m, half
+    // height ~1.5 m, frame centre at that depth ~(0.5, 3.24), so the
+    // corner is x ~-0.3, y ~1.9.
+    // FIX ROUND 3: leaves were 0.22-0.34 m spheres at z -10.5 (visible
+    // width there only ~1.6 m), so they rendered as giant green cabbages
+    // 710 px wide across the bottom-left. Now 0.09-0.13 m, 6 leaves, on a
+    // twig that runs partly out of the left frame edge, so only a leafy
+    // corner frames the shot.
+    this.ruinLeaves.add(cylBetween(new THREE.Vector3(-0.6, 1.85, -10.8), new THREE.Vector3(0.1, 2.15, -10.2), 0.04, 0.025, deadMat));
+    const rl = rng(SEED + 97);
+    for (let i = 0; i < 6; i++) {
+      const t = i / 5;
+      const lx = -0.6 + 0.7 * t + (rl() - 0.5) * 0.2, ly = 1.85 + 0.3 * t + (rl() - 0.5) * 0.2, lz = -10.8 + 0.6 * t;
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.09 + rl() * 0.04, 10, 8), leafMat);
+      leaf.position.set(lx, ly, lz);
+      leaf.scale.y = 0.35;
+      this.ruinLeaves.add(leaf);
+    }
+    R.add(this.ruinLeaves);
 
     // ---- mist sprites (morning) ----
     const mistT = mistTex();
@@ -396,6 +465,14 @@ export class World {
     this.birdSprite.renderOrder = 2;
     this.birdSprite.layers.set(NOINK);
     R.add(this.birdSprite);
+    // ---- tail sprite (perched tail, BEHIND the branch; see bird.ts) ----
+    this.tailMat = new THREE.SpriteMaterial({ map: birdTexture("perchTail"), transparent: true, depthWrite: false });
+    this.tailSprite = new THREE.Sprite(this.tailMat);
+    this.tailSprite.scale.set(...birdSize("perch"), 1);
+    this.tailSprite.position.set(...PERCH_BODY);
+    this.tailSprite.renderOrder = 2;
+    this.tailSprite.layers.set(NOINK);
+    R.add(this.tailSprite);
     // ---- head sprite (S2 close-up + S5 first half, scaled up) ----
     this.headMat = new THREE.SpriteMaterial({ map: birdTexture("head"), transparent: true, depthWrite: false });
     this.headSprite = new THREE.Sprite(this.headMat);
@@ -532,12 +609,14 @@ export class World {
     // wides); low fig branch dressing only in perched medium shots; ground
     // rosettes hidden in S5 (one peeked out at the cloth edge).
     this.perchBranch.visible = [1, 2, 4, 6, 9].includes(id);
+    this.mossGroup.visible = [1, 2, 4, 6, 9].includes(id);
+    this.ruinLeaves.visible = id === 8;
     this.perchFigGroup.visible = [1, 2, 4, 6, 9].includes(id);
     this.perchDressing.visible = [1, 4, 6, 9].includes(id);
     for (const m of this.rosettes) m.visible = id !== 5;
     // ---- the bird, per shot ----
-    const bird = this.birdSprite, head = this.headSprite, carve = this.carveSprite;
-    bird.visible = false; head.visible = false; carve.visible = false;
+    const bird = this.birdSprite, head = this.headSprite, carve = this.carveSprite, tail = this.tailSprite;
+    bird.visible = false; head.visible = false; carve.visible = false; tail.visible = false;
     this.figFall.visible = false;
     for (const s of this.seeds) s.visible = false;
     let target: THREE.Vector3 = new THREE.Vector3(...c.look);
@@ -550,13 +629,34 @@ export class World {
       (bird.material as THREE.SpriteMaterial).rotation = rot;
       bird.material.needsUpdate = true;
     };
+    // PERCHFIX tail: place the tail sprite on the camera-to-body-centre
+    // ray, `behind` metres behind the body, scaled by dTail/dBody (times
+    // the bird scale) so it maps to the screen exactly like the body
+    // canvas. The branch (closer than the tail) occludes the tail where
+    // they cross; the body sprite (in front) occludes the tail base.
+    const setPerchTail = (pos: [number, number, number], rot = 0, sc = 1, behind = 1.4) => {
+      const body = new THREE.Vector3(pos[0], pos[1], pos[2]);
+      const dir = body.clone().sub(cam.position).normalize();
+      const dBody = body.distanceTo(cam.position);
+      const dTail = dBody + behind;
+      tail.visible = true;
+      tail.material.map = birdTexture("perchTail");
+      const [w, h] = birdSize("perch");
+      const k = (dTail / dBody) * sc;
+      tail.scale.set(w * k, h * k, 1);
+      tail.position.copy(body).addScaledVector(dir, behind);
+      (tail.material as THREE.SpriteMaterial).rotation = rot;
+      tail.material.needsUpdate = true;
+    };
     if (id === 1) {
       setBird(blinkAt(f, 1) ? "perchBlink" : "perch", PERCH_BODY, 0.03 * Math.sin(t * 0.5));
+      setPerchTail(PERCH_BODY, 0.03 * Math.sin(t * 0.5), 1, 1.4);
       target = new THREE.Vector3(...PERCH_BODY);
     } else if (id === 2) {
       head.visible = true;
       head.material.map = birdTexture(blinkAt(f, 2) ? "headBlink" : "head");
-      head.scale.set(...birdSize("head"), 1);
+      // PERCHFIX: head sprite 1.5 m -> 2.2 m (true close-up, no body fragment).
+      head.scale.set(2.2, 2.2, 1);
       head.position.set(...PERCH_HEAD);
       head.material.needsUpdate = true;
       target = new THREE.Vector3(...PERCH_HEAD);
@@ -567,6 +667,7 @@ export class World {
       target = new THREE.Vector3(p[0], p[1], p[2]);
     } else if (id === 4) {
       setBird("perchAlert", PERCH_BODY, 0.02 * Math.sin(t * 2.2));
+      setPerchTail(PERCH_BODY, 0.02 * Math.sin(t * 2.2), 1, 1.4);
       target = new THREE.Vector3(...PERCH_HEAD);
     } else if (id === 5) {
       if (f < 695) {
@@ -583,6 +684,7 @@ export class World {
       }
     } else if (id === 6) {
       setBird("perchFig", PERCH_BODY);
+      setPerchTail(PERCH_BODY, 0, 1, 1.4);
       target = new THREE.Vector3(...PERCH_BODY);
       // One fig falls from the branch (deterministic scripted fall).
       const fallT = clamp01((f - 800) / 42);
@@ -605,9 +707,14 @@ export class World {
       }
     } else if (id === 8) {
       setBird("perchBow", RUIN_BIRD);
+      // PERCHFIX: tail only 0.5 m behind here (dead branch is only ~0.16 m
+      // behind the bird, so 0.5 m is enough for the branch to occlude it).
+      setPerchTail(RUIN_BIRD, 0, 1, 0.5);
       target = new THREE.Vector3(...RUIN_BIRD);
     } else if (id === 9) {
-      setBird(blinkAt(f, 9) ? "perchBlink" : "perch", PERCH_BODY);
+      // PERCHFIX reframe: bird 0.9x for S09 only.
+      setBird(blinkAt(f, 9) ? "perchBlink" : "perch", PERCH_BODY, 0, 0.9);
+      setPerchTail(PERCH_BODY, 0, 0.9, 1.4);
       target = new THREE.Vector3(...PERCH_HEAD);
     } else if (id === 10) {
       const p = fly10(f);

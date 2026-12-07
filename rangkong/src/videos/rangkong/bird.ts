@@ -59,6 +59,7 @@ import * as THREE from "three";
 
 export type BirdPose =
   | "perch" | "perchBlink" | "perchFig" | "perchBow" | "perchAlert"
+  | "perchTail"
   | "head" | "headBlink"
   | "fly0" | "fly1" | "fly2" | "fly3"
   | "carve";
@@ -253,47 +254,72 @@ const drawHead = (g: G, hx: number, hy: number, s: number, o: { blink?: boolean;
     g.fillStyle = "#FFFFFF";
     g.beginPath(); g.arc(ex + 6, ey - 6, 6, 0, Math.PI * 2); g.fill();
   }
-  // Fig in the bill (S6): a red fig pinched at the bill tip.
+  // Fig in the bill (S6): a red fig on a leafy twig, held just ahead of
+  // the bill tip with a visible gap (sheet "Makan Buah"), never a ball
+  // glued to the nose. Oval fig, stem up to a small twig + leaves.
   if (o.fig) {
-    g.fillStyle = "#C83A2A"; g.strokeStyle = INK; g.lineWidth = 7;
-    g.beginPath(); g.arc(hx + 238, hy + 12, 26, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.fillStyle = "rgba(255,255,255,0.4)";
-    g.beginPath(); g.arc(hx + 230, hy + 4, 6, 0, Math.PI * 2); g.fill();
     g.strokeStyle = "#3a5a2c"; g.lineWidth = 5;
-    g.beginPath(); g.moveTo(hx + 238, hy - 12); g.lineTo(hx + 246, hy - 26); g.stroke();
+    g.beginPath(); g.moveTo(hx + 282, hy - 12); g.lineTo(hx + 292, hy - 28); g.stroke();
+    g.beginPath(); g.moveTo(hx + 292, hy - 28); g.lineTo(hx + 306, hy - 34); g.stroke();
+    g.fillStyle = "#4a7a3a"; g.strokeStyle = INK; g.lineWidth = 4;
+    ell(g, hx + 300, hy - 34, 14, 6, -0.5);
+    ell(g, hx + 312, hy - 24, 12, 5, 0.4);
+    g.fillStyle = "#C83A2A"; g.strokeStyle = INK; g.lineWidth = 7;
+    g.beginPath(); g.ellipse(hx + 282, hy + 12, 20, 24, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.4)";
+    g.beginPath(); g.arc(hx + 275, hy + 3, 5, 0, Math.PI * 2); g.fill();
   }
   g.restore();
+};
+
+// ---------------- perched tail (separate sprite, BEHIND the branch) ----------------
+// The tail is drawn on its own transparent 1000x1200 canvas with the SAME
+// coordinate mapping as drawPerched, so a tail sprite placed on the
+// camera-to-body ray behind the body (world.ts) maps to the screen exactly
+// like the body canvas. The 3D perch branch (closer than the tail sprite)
+// then occludes the tail where they cross, and the body sprite (in front
+// of the branch) occludes the tail base, so the tail reads as hanging
+// BEHIND the branch like the sheet's Bertengger pose. The flying tail is
+// untouched (horizontal, never crosses a branch).
+const drawPerchTail = (g: G) => {
+  g.clearRect(0, 0, 1000, 1200);
+  g.lineJoin = "round"; g.lineCap = "round";
+  g.fillStyle = FAR_WING; g.strokeStyle = INK; g.lineWidth = 9;
+  curve(g, [[478, 752], [362, 862], [258, 992], [228, 1068], [238, 1128], [272, 1138], [328, 1048], [398, 948], [508, 812]]);
+  g.fillStyle = TAIL_W; g.strokeStyle = INK; g.lineWidth = 10;
+  curve(g, [[450, 765], [335, 875], [230, 1005], [200, 1080], [210, 1140], [245, 1150], [300, 1060], [370, 960], [480, 825]]);
+  g.fillStyle = BLACK; g.lineWidth = 7; g.strokeStyle = INK;
+  poly(g, [[323, 1020], [303, 1046], [259, 1011], [281, 983]]);
+  g.strokeStyle = "rgba(255,255,255,0.25)"; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(430, 820); g.lineTo(250, 1080); g.stroke();
 };
 
 // ---------------- perched ----------------
 const drawPerched = (g: G, o: { blink?: boolean; alert?: boolean; bow?: boolean; fig?: boolean; turn?: number }) => {
   g.clearRect(0, 0, 1000, 1200);
   g.lineJoin = "round"; g.lineCap = "round";
-  // Tail: VERY long, white with a black band near the tip, trailing
-  // down-left from the body at the body's own rear angle (not a separate
-  // white sock). Drawn first (behind the body) with its base tucked under
-  // the body so it reads attached. A darker second feather behind it.
-  g.fillStyle = FAR_WING; g.strokeStyle = INK; g.lineWidth = 9;
-  curve(g, [[478, 752], [362, 862], [258, 992], [228, 1068], [238, 1128], [272, 1138], [328, 1048], [398, 948], [508, 812]]);
-  g.fillStyle = TAIL_W; g.strokeStyle = INK; g.lineWidth = 10;
-  curve(g, [[450, 765], [335, 875], [230, 1005], [200, 1080], [210, 1140], [245, 1150], [300, 1060], [370, 960], [480, 825]]);
-  // Black band near the tail tip (last ~20%, across the tail, inset so
-  // its ink edge never pokes outside the tail silhouette).
-  g.fillStyle = BLACK; g.lineWidth = 7; g.strokeStyle = INK;
-  poly(g, [[323, 1020], [303, 1046], [259, 1011], [281, 983]]);
-  // Feather shaft line down the tail.
-  g.strokeStyle = "rgba(255,255,255,0.25)"; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(430, 820); g.lineTo(250, 1080); g.stroke();
+  // NOTE: the tail is NOT drawn here any more; it lives on the separate
+  // perchTail sprite behind the branch (drawPerchTail above).
+  // Contact shadow on the branch face, drawn BEFORE the legs so the feet
+  // sit on it (branch top ~canvas y 960, bottom ~1017 at the feet).
+  g.fillStyle = "rgba(0,0,0,0.35)";
+  g.beginPath(); g.ellipse(532, 990, 90, 12, 0, 0, Math.PI * 2); g.fill();
   // Legs + feet gripping the branch (branch is 3D in world.ts; feet sit at y ~960).
-  // Pink-red legs and toes (Hornbill Specialist Group infographic).
-  g.strokeStyle = LEG; g.lineWidth = 18;
+  // Thicker legs than V3, and LONGER toes that curl outward and extend to
+  // y ~1040, below the branch bottom edge, so they read as wrapping around
+  // the branch (sheet Bertengger) instead of hovering sticks above it.
+  g.strokeStyle = LEG; g.lineWidth = 24;
   g.beginPath(); g.moveTo(500, 880); g.lineTo(495, 955); g.stroke();
   g.beginPath(); g.moveTo(565, 880); g.lineTo(570, 955); g.stroke();
-  g.strokeStyle = LEG; g.lineWidth = 7;
+  g.strokeStyle = LEG; g.lineWidth = 10;
   for (const [x, y] of [[495, 955], [570, 955]] as [number, number][]) {
-    for (const a of [-0.7, 0, 0.7]) {
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * 28, y + 24); g.stroke();
-    }
+    // FIX ROUND 2: toes end AT the branch bottom edge (y ~1010), not
+    // 80 px below it: the long straight middle toe read as legs dangling
+    // through the branch instead of wrapping it. Middle toe to y +55,
+    // side toes curling outward to y +48, all ending on the branch face.
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 55); g.stroke();
+    g.beginPath(); g.moveTo(x, y + 8); g.quadraticCurveTo(x - 24, y + 32, x - 30, y + 48); g.stroke();
+    g.beginPath(); g.moveTo(x, y + 8); g.quadraticCurveTo(x + 24, y + 32, x + 30, y + 48); g.stroke();
   }
   // Body: a tapered torso (full chest, narrow rear), not a round ball.
   // Warm rim light on the sun side so the black body separates from dark
@@ -316,33 +342,39 @@ const drawPerched = (g: G, o: { blink?: boolean; alert?: boolean; bow?: boolean;
   g.strokeStyle = "rgba(255,255,255,0.18)"; g.lineWidth = 5;
   g.beginPath(); g.moveTo(395, 620); g.quadraticCurveTo(415, 540, 438, 485); g.stroke();
   // Folded wing: a distinct shape on the body's flank, warm dark brown
-  // (clearly lighter than the body black) so it separates, with feather
-  // lines and small white tips ON the wing's own bottom tip (never on the
-  // belly, never on the branch, so they can no longer read as white feet).
-  // The tips are small fill-only triangles: the outlined quads read as
-  // white dice on the branch.
+  // (clearly lighter than the body black) so it separates, bigger than V3
+  // (covers more of the flank, pointed bottom tip) with 4 scallop feather
+  // rows, feather lines and a lighter top-edge highlight, like the sheet's
+  // layered wing. Small white tips ON the wing's own bottom tip.
   g.fillStyle = WING_BLACK; g.strokeStyle = INK; g.lineWidth = 9;
-  curve(g, [[505, 465], [410, 540], [375, 670], [360, 780], [400, 845], [450, 850], [485, 720]]);
+  curve(g, [[520, 450], [400, 520], [362, 650], [350, 790], [385, 872], [448, 878], [500, 730]]);
+  g.strokeStyle = "rgba(255,220,170,0.5)"; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(505, 465); g.quadraticCurveTo(440, 500, 395, 545); g.stroke();
   g.strokeStyle = "rgba(0,0,0,0.6)"; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(460, 520); g.lineTo(420, 770); g.stroke();
-  g.beginPath(); g.moveTo(482, 545); g.lineTo(452, 750); g.stroke();
-  g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(375, 670); g.quadraticCurveTo(360, 780, 400, 845); g.stroke();
-  // Layered feather rows (character sheet): scallop arcs across the wing
-  // suggesting overlapping feather rows.
+  g.beginPath(); g.moveTo(460, 520); g.lineTo(420, 800); g.stroke();
+  g.beginPath(); g.moveTo(485, 545); g.lineTo(455, 780); g.stroke();
+  g.beginPath(); g.moveTo(435, 510); g.lineTo(395, 760); g.stroke();
+  // Layered feather rows (character sheet): 4 scallop arcs across the
+  // wing suggesting overlapping feather rows.
   g.strokeStyle = "rgba(0,0,0,0.5)"; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(395, 600); g.quadraticCurveTo(430, 640, 470, 620); g.stroke();
-  g.beginPath(); g.moveTo(385, 690); g.quadraticCurveTo(420, 730, 460, 710); g.stroke();
+  g.beginPath(); g.moveTo(395, 590); g.quadraticCurveTo(430, 630, 472, 610); g.stroke();
+  g.beginPath(); g.moveTo(385, 660); g.quadraticCurveTo(420, 700, 462, 680); g.stroke();
+  g.beginPath(); g.moveTo(378, 730); g.quadraticCurveTo(412, 770, 452, 750); g.stroke();
+  g.beginPath(); g.moveTo(380, 800); g.quadraticCurveTo(410, 835, 445, 820); g.stroke();
   g.fillStyle = TAIL_W;
-  for (const [x, y] of [[394, 800], [412, 812], [424, 804]] as [number, number][]) {
+  for (const [x, y] of [[398, 828], [416, 840], [430, 832]] as [number, number][]) {
     g.beginPath();
     g.moveTo(x, y); g.lineTo(x + 9, y + 3); g.lineTo(x + 4, y + 14); g.closePath(); g.fill();
   }
   // Neck up to the head (wide, so the head does not sit on a thin stalk).
   // GOLDEN-YELLOW like the cheek (character sheet): the golden throat
-  // flows from the cheek down into the neck.
-  g.fillStyle = GOLD; g.lineWidth = 10;
-  curve(g, [[505, 480], [585, 425], [640, 360], [660, 300], [600, 290], [545, 385], [485, 475]]);
+  // flows from the cheek down into the neck. The neck shape overlaps the
+  // head ellipse by 40+ px at the top and the body by 40+ px at the bottom,
+  // and it is stroked with explicit INK: the V3 pale line on the neck's
+  // right side was the previous white wing-highlight stroke leaking into
+  // this curve (strokeStyle was never reset to INK here).
+  g.fillStyle = GOLD; g.strokeStyle = INK; g.lineWidth = 10;
+  curve(g, [[500, 505], [590, 430], [645, 365], [665, 295], [595, 268], [535, 380], [472, 492]]);
   drawHead(g, 650, 290, 1, { blink: o.blink, alert: o.alert, bow: o.bow ? 0.38 : 0, fig: o.fig, turn: o.turn ?? 0 });
 };
 
@@ -467,16 +499,16 @@ const drawFlying = (g: G, phase: number) => {
 // ---------------- head close-up ----------------
 const drawHeadClose = (g: G, blink: boolean) => {
   g.clearRect(0, 0, 900, 900);
-  // A hint of golden neck + cream chest at the bottom edge (character
-  // sheet: the neck is golden-yellow), so the head is not floating in
-  // empty space.
-  g.fillStyle = GOLD; g.strokeStyle = INK; g.lineWidth = 11;
-  curve(g, [[300, 900], [340, 720], [560, 720], [620, 900]]);
-  // Chest hint below the head: a flat cream shape, fill only so it reads
-  // as the chest, not a separate white mound.
-  g.fillStyle = CREAM;
-  ellF(g, 450, 885, 130, 70, 0);
-  drawHead(g, 430, 420, 1.65, { blink });
+  // PERCHFIX: NO neck or chest hint at the bottom any more. That golden
+  // wedge, cut by the frame edge and half-covered by the subtitle, read as
+  // a body cut off by mistake. This is a TRUE close-up: head only, drawn
+  // bigger (scale 1.9, centred at 395,435) so crest and bill tip both fit
+  // inside the canvas with a small margin. Geometry note: the head is
+  // ~1.58x wider than tall, so with crest + bill tip fully in frame the
+  // head can span ~90% of frame width and ~33% of frame height at most;
+  // 45-50% height would need the bill cropped, so the bar is 90% width /
+  // ~33% height with the chin above the subtitle.
+  drawHead(g, 395, 435, 1.9, { blink });
 };
 
 // ---------------- carved casque (S5) ----------------
@@ -532,7 +564,9 @@ export const birdTexture = (pose: BirdPose): THREE.CanvasTexture => {
   cv.width = s.cw; cv.height = s.ch;
   const g = cv.getContext("2d")!;
   g.lineJoin = "round"; g.lineCap = "round";
-  if (fam === "perch") {
+  if (pose === "perchTail") {
+    drawPerchTail(g);
+  } else if (fam === "perch") {
     drawPerched(g, {
       blink: pose === "perchBlink",
       alert: pose === "perchAlert",
