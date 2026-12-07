@@ -158,7 +158,11 @@ const ClosingOverlay: React.FC = () => {
       <div style={{
         position: "absolute", top: 1500, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-        fontSize: 56, lineHeight: 1.2, padding: "0 60px", opacity: qOpacity,
+        // Batch 1c fix: at 56 px the question wrapped to 3 lines (it
+        // reads as a wall of text at the end card); at 46 px it fits on
+        // 2 lines in the 1000 px container. Top stays 1500, the INFOIN
+        // AJA mark stays at 1870, no overlap.
+        fontSize: 46, lineHeight: 1.2, padding: "0 40px", opacity: qOpacity,
         WebkitTextStroke: "3px #0B0B0B", paintOrder: "stroke fill",
         textShadow: "4px 4px 0 #0B0B0B",
       }}>

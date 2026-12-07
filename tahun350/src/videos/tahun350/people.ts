@@ -20,7 +20,11 @@ const INK = "#241726";
 const SKIN_PALE = "#EFD9BE";
 const SKIN_WARM = "#C98A5A";
 const SKIN_TAN = "#D9A878";
-const SHIRT_WHITE = "#F5F2EA";
+// Batch 1c fix: the white shirts (#F5F2EA) blew out to pure white under
+// the bright day sun plus the grade curve, so every character read as a
+// glowing white blob. Light cool grey (#CBD0D8) still reads as a light
+// shirt but keeps its shading and outline.
+const SHIRT_WHITE = "#CBD0D8";
 const PANTS_NAVY = "#2E3440";
 const COAT_DARK = "#3A2E26";
 const COAT_BLACK = "#2E2A33";
@@ -191,7 +195,15 @@ const sack = (p: Pen, x: number, y: number) => {
  *  Batch 1 fix: the glyph was ~15% of its canvas and read as a tiny dot at
  *  the frame edge; it now fills ~30% of the canvas so it reads at 1 m. */
 const questionMark = (p: Pen, cx: number, cy: number, s: number) => {
-  p.arc(cx, cy - 60 * s, 88 * s, 30 * s, -110, 250, 30 * s);
+  // A "?" as a 270 degree circular hook (top, left, right, open at the
+  // bottom) plus a stem line down to a dot.
+  // Batch 1c fix: the old "?" was a full 360 degree arc (a0 -110 to a1
+  // 250) drawn as a flat ellipse (rx 88s, ry 30s), so it rendered as a
+  // closed ellipse ring + dot, a halo, not a question mark. Now the arc
+  // sweeps 135 to 405 degrees (a 270 degree hook, open at the bottom)
+  // on a circle, and a stem line runs from the hook end down to the dot.
+  p.arc(cx, cy - 60 * s, 80 * s, 80 * s, 135, 405, 28 * s);
+  p.line([[cx + 55 * s, cy - 5 * s], [cx + 20 * s, cy + 58 * s]], INK, 24 * s);
   p.dot(cx + 16 * s, cy + 92 * s, 26 * s, INK);
 };
 

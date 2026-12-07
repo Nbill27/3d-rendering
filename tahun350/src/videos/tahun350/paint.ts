@@ -50,13 +50,24 @@ export const grass = () => ctex("grass", 512, 512, (g, r) => {
 });
 
 export const cobble = () => ctex("cobble", 512, 512, (g, r) => {
-  g.fillStyle = "#8f7b5c"; g.fillRect(0, 0, 512, 512);
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    const cx = x * 32 + 16 + (y % 2) * 16 + (r() - 0.5) * 6, cy = y * 32 + 16 + (r() - 0.5) * 6;
-    g.fillStyle = pick(r, ["#cbb68f", "#bfa982", "#d6c39c", "#b49f79"]);
-    g.strokeStyle = "rgba(70,55,40,.8)"; g.lineWidth = 2.5;
-    g.beginPath(); g.ellipse(cx % 512, cy, 13 + r() * 2, 12 + r() * 2, r(), 0, 7); g.fill(); g.stroke();
-    g.fillStyle = "rgba(255,255,255,.18)"; g.beginPath(); g.ellipse((cx % 512) - 4, cy - 4, 5, 3, 0, 0, 7); g.fill();
+  // Batch 1c fix: the old cobble drew a 16x16 grid of light ellipses with
+  // a white highlight spot on a darker ground, which read as shiny coins
+  // at a low camera angle. Now it is interlocking rounded-rectangle
+  // stones in staggered courses with dark mortar gaps and no white
+  // highlight, so it reads as a cobbled street, not a pile of coins.
+  g.fillStyle = "#6e5f4c"; g.fillRect(0, 0, 512, 512);
+  const rows = 8, rh = 512 / rows;
+  for (let row = 0; row < rows; row++) {
+    const y = row * rh;
+    let x = row % 2 ? -40 : 0;
+    while (x < 512) {
+      const w = 70 + r() * 40;
+      g.fillStyle = pick(r, ["#b8a684", "#a8946e", "#c4b294", "#9c8a66"]);
+      rr(g, x + 3, y + 3, w - 6, rh - 6, 10); g.fill();
+      g.fillStyle = "rgba(0,0,0,0.10)";
+      rr(g, x + 3, y + rh - 12, w - 6, 9, 6); g.fill();
+      x += w;
+    }
   }
 });
 

@@ -148,12 +148,17 @@ export const charSlots = (f: number): CharSlot[] => {
     case 3: return [{ role: "presenter", pose: "point", x: 0.4, y: 0, z: 0, scale: 1 }];
     case 5: return [
       { role: "dehoutman", pose: "walk", x: -2.5 + 3.5 * u, y: 0, z: 0, scale: 1 },
-      { role: "trader", pose: "stand", x: 0.3, y: 0, z: -0.5, scale: 0.95 },
-      { role: "trader", pose: "stand", x: 0.9, y: 0, z: 0.5, scale: 0.9, mirror: true },
+      // Batch 1c fix: the third worker (x 0.9) was half out of frame
+      // right in S05; the two workers now stand at x 0.0 and 0.5, clear
+      // of the frame edge and clear of the ship.
+      { role: "trader", pose: "stand", x: 0.0, y: 0, z: -0.5, scale: 0.95 },
+      { role: "trader", pose: "stand", x: 0.5, y: 0, z: 0.5, scale: 0.9, mirror: true },
     ];
     case 6: return [
       { role: "trader", pose: "pour", x: -0.9, y: 0, z: 0, scale: 1 },
-      { role: "merchant", pose: "stand", x: 1.0, y: 0, z: -0.5, scale: 1 },
+      // Batch 1c fix: the merchant (x 1.0) stood half-hidden behind the
+      // scales post; now at x 1.3, clear of the post and in frame.
+      { role: "merchant", pose: "stand", x: 1.3, y: 0, z: -0.5, scale: 1 },
     ];
     case 7: return [];
     case 9: return [{ role: "presenter", pose: "point", x: 0.4, y: 0, z: 0, scale: 1 }];
@@ -171,11 +176,17 @@ export const charSlots = (f: number): CharSlot[] => {
       { role: "fighter", pose: "raise", x: 0.9, y: 2.05, z: -2.2, scale: 0.95 },
     ];
     case 22: return [
-      { role: "trader", pose: "stand", x: -1.8, y: 0, z: 2.0, scale: 1 },
-      { role: "fighter", pose: "stand", x: -0.9, y: 0, z: 2.0, scale: 1 },
-      { role: "sultan", pose: "stand", x: 0, y: 0, z: 2.0, scale: 1 },
-      { role: "presenter", pose: "stand", x: 0.9, y: 0, z: 2.0, scale: 1 },
-      { role: "merchant", pose: "stand", x: 1.8, y: 0, z: 2.0, scale: 0.95, mirror: true },
+      // Batch 1c fix: the five characters spanned x -1.8..1.8 (3.6 m) but
+      // the S22 camera at mid-shot only framed 2.28 m wide, so the outer
+      // two (trader, merchant) were cropped and only 3 read. Now they
+      // span x -1.0..1.5 and the camera pulls back further (see CAMS 22),
+      // so all five fit; the sultan at x 0.5 also clears the hill flag
+      // pole at x 0, which used to run through his crown.
+      { role: "trader", pose: "stand", x: -1.0, y: 0, z: 2.0, scale: 1 },
+      { role: "fighter", pose: "stand", x: -0.5, y: 0, z: 2.0, scale: 1 },
+      { role: "sultan", pose: "stand", x: 0.5, y: 0, z: 2.0, scale: 1 },
+      { role: "presenter", pose: "stand", x: 1.0, y: 0, z: 2.0, scale: 1 },
+      { role: "merchant", pose: "stand", x: 1.5, y: 0, z: 2.0, scale: 0.95, mirror: true },
     ];
     case 23: return [{ role: "presenter", pose: "ask", x: 0.4, y: 0, z: 0, scale: 1 }];
     default: return [];
@@ -276,7 +287,7 @@ const CAMS: Record<number, Key[]> = {
   // S05 harbor tracking right, de Houtman walks x -2.5 -> +1 at z 0.
   5: move(310, 431, { pos: [-3.5, 1.4, 5.5], look: [-2, 1.0, 0], fov: 52, roll: 0 }, { pos: [0.5, 1.4, 5.5], look: [1.5, 1.0, 0], fov: 52, roll: 0 }),
   // S06 market dolly-in to the scales at (0, 0.8, 0).
-  6: move(431, 522, { pos: [-1.5, 1.5, 5.0], look: [0, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.8, 1.3, 3.6], look: [0, 0.8, 0], fov: 50, roll: 0 }),
+  6: move(431, 522, { pos: [-2.0, 1.7, 6.5], look: [0, 0.9, 0], fov: 56, roll: 0 }, { pos: [-1.2, 1.5, 5.0], look: [0, 0.8, 0], fov: 54, roll: 0 }),
   // S07 charter desk close-up, seal at (-0.45, 0.9, 0.55), VOC on the doc.
   // Steep top-down push-in (batch 1 fix: the old shallow camera foreshortened
   // the document and the merchant billboard blocked the desk; the merchant is
@@ -285,7 +296,7 @@ const CAMS: Record<number, Key[]> = {
   // S08 map wall at z -4 (portrait, 5.2 x 6.5, centre y 3.25), pull-out from close to wide.
   8: move(601, 731, { pos: [0, 1.8, 2.0], look: [0, 2.8, -4], fov: 50, roll: 0 }, { pos: [0, 2.2, 5.5], look: [0, 2.8, -4], fov: 56, roll: 0 }),
   // S09 archive near-hold on the presenter at (0.4, 0, 0).
-  9: move(731, 809, { pos: [-0.3, 1.5, 4.6], look: [0.4, 1.1, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.5, 4.2], look: [0.4, 1.1, 0], fov: 50, roll: 0 }),
+  9: move(731, 809, { pos: [-0.3, 1.4, 4.2], look: [0.4, 1.05, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.4, 3.8], look: [0.4, 1.05, 0], fov: 50, roll: 0 }),
   // S10 kingdoms map, dolly-out.
   10: move(809, 936, { pos: [0, 1.8, 2.5], look: [0, 2.8, -4], fov: 50, roll: 0 }, { pos: [0, 2.2, 5.5], look: [0, 2.8, -4], fov: 56, roll: 0 }),
   // S11 palaces, slow pan left to right.
@@ -295,7 +306,7 @@ const CAMS: Record<number, Key[]> = {
   // S13 fort at (0, 0, -6), flag at (0, 3, -6), slow push-in.
   13: move(1091, 1163, { pos: [-2, 2.0, 6], look: [0, 2.0, -6], fov: 54, roll: 0 }, { pos: [-1, 1.8, 4.5], look: [0, 2.2, -6], fov: 52, roll: 0 }),
   // S14 jungle tracking left, fighters advance x -2.5 -> +0.5 at z 0.5.
-  14: move(1163, 1260, { pos: [-3, 1.4, 5.5], look: [-2, 1.0, 0], fov: 52, roll: 0 }, { pos: [0, 1.4, 5.5], look: [0.5, 1.0, 0], fov: 52, roll: 0 }),
+  14: move(1163, 1260, { pos: [-3.25, 1.4, 5.5], look: [-2.25, 1.0, 0], fov: 52, roll: 0 }, { pos: [-0.25, 1.4, 5.5], look: [0.25, 1.0, 0], fov: 52, roll: 0 }),
   // S15 timeline wall at z -4, push-in to the 349 span.
   15: move(1260, 1343, { pos: [0, 1.6, 3.0], look: [0, 1.5, -4], fov: 50, roll: 0 }, { pos: [0, 1.6, 2.0], look: [0, 1.5, -4], fov: 48, roll: 0 }),
   // S16 timeline pan left to right along the wall.
@@ -307,11 +318,21 @@ const CAMS: Record<number, Key[]> = {
   // S19 classroom push-in to the book on the desk.
   19: move(1586, 1691, { pos: [-0.5, 1.6, 5.0], look: [0.4, 1.0, 0], fov: 52, roll: 0 }, { pos: [0, 1.4, 3.0], look: [0, 0.9, 0], fov: 50, roll: 0 }),
   // S20 stamp near-hold on the book cover.
-  20: move(1691, 1777, { pos: [0, 1.5, 2.8], look: [0, 0.9, 0], fov: 48, roll: 0 }, { pos: [0, 1.5, 2.6], look: [0, 0.9, 0], fov: 48, roll: 0 }),
+  // Batch 1c fix: the stamp text was small at the old distance (z 2.8-2.6)
+  // and the cover text pale; the camera now sits closer (z 2.4-2.2) and
+  // lower, so the stamp fills the frame. The look stays on the book
+  // centre, so the proj gate (book centre near frame centre, stamp in
+  // frame) still holds.
+  20: move(1691, 1777, { pos: [0, 1.4, 2.4], look: [0, 0.9, 0], fov: 48, roll: 0 }, { pos: [0, 1.4, 2.2], look: [0, 0.9, 0], fov: 48, roll: 0 }),
   // S21 hill + flag at (0, 0, -4), push-in.
   21: move(1777, 1879, { pos: [-2, 2.0, 8], look: [0, 2.0, -4], fov: 54, roll: 0 }, { pos: [-1, 1.8, 6], look: [0, 2.5, -4], fov: 52, roll: 0 }),
   // S22 crowd pull-out.
-  22: move(1879, 1979, { pos: [0, 1.6, 4.5], look: [0, 1.2, 0], fov: 52, roll: 0 }, { pos: [0, 2.2, 8.0], look: [0, 1.2, -2], fov: 56, roll: 0 }),
+  // Batch 1c fix: the five characters spanned x -1.8..1.8 (3.6 m) but the
+  // pull-out camera at mid-shot was only 4.25 m away (frame width
+  // 2.28 m), so the outer two were cropped and only 3 read. The
+  // characters now span x -1.0..1.5 and the camera pulls back further
+  // (z 5.5-10.0), so all five plus the second crowd row fit in frame.
+  22: move(1879, 1979, { pos: [0, 1.8, 5.5], look: [0, 1.2, 0], fov: 52, roll: 0 }, { pos: [0, 2.4, 10.0], look: [0, 1.2, -2], fov: 56, roll: 0 }),
   // S23 presenter near-hold, tiny push-in.
   23: move(1979, 2130, { pos: [-0.3, 1.5, 4.6], look: [0.4, 1.1, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.5, 4.2], look: [0.4, 1.1, 0], fov: 50, roll: 0 }),
   // S24 end card: static hold.
