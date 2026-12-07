@@ -88,6 +88,7 @@ jobs:
           path: rangkong/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
           retention-days: 30
 # RETRIGGER 2026-12-07 - re-run after adding missing world.ts (not in first push).
+# FEETFIXV2 2026-12-07 - re-render after feet fix round 2 (feet ON TOP of the branch, toes splayed along the top edge with dark claw hooks, photo formula feet01/feet06; wowo: "kakinya harusnya di atas barang kayu").
 # FEETFIX 2026-12-07 - re-render after feet fix (legs behind branch, hooked toes in front, per-shot toe lengths; wowo: "kakinya keliatan kayaa nembus sih").
 # BIRDFIX 2026-12-07 - re-render batch 2 after bird rebuild (bird.ts + world.ts S11 bow).
 # PERCHFIX 2026-12-07 - re-render after perched-shot fix (tail behind branch, gripping feet, warm mossy branch, S02 true close-up, S08 feet on dead branch, S09 reframe).
