@@ -9,6 +9,8 @@
 # NOTE: the manual Run workflow button does NOT appear for a workflow that is
 # absent from the default branch (Majapahit lesson). A re-run needs a
 # comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# fix1 2026-12-07: S02 reframe (camera on-axis 3.6 m / fov 38, book to lower
+# right, S07 reed clump moved) - re-render batch 0, same frames S01 f50 + S02 f156.
 # FRAME TABLE LOCKED 2026-12-07 (1800 f / 60.00 s, Whisper VO wowo 58.30 s).
 # Batch 0 proves the look first (Ricks standard: S01 hook wide + S02 face
 # close-up). Batch 1 (the other 17 frames) is a SEPARATE workflow, pushed
