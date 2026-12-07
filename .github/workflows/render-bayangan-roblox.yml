@@ -1,3 +1,6 @@
+# Run #3: re-triggered after fixing run #2 (16 chunks failed Verify: no ffprobe on the
+# runner, now installed via apt; 4 chunks REFUSED on face-out-of-frame in k=2/k=6/k=7/k=10,
+# reframed so Bara's face stays in frame while he talks) + READY timeout 300s.
 # Run #2: re-triggered after adding the missing lib/blocky/world.js (run #1 failed:
 # smoke test 404 on world.js) and raising the READY timeout to 300s in render.mjs.
 # Render "Bayangan Kabur" (Roblox Shorts, test video) in 20 parallel chunks, then assemble.
@@ -54,6 +57,9 @@ jobs:
       - name: Install dependencies
         working-directory: roblox-bayangan
         run: npm ci
+
+      - name: Install ffmpeg (ffprobe for the Verify step; run #2 failed 16 chunks on "ffprobe: command not found")
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
       - name: Compute shard boundaries (frames -> seconds)
         run: |
@@ -127,6 +133,9 @@ jobs:
       - name: Install dependencies
         working-directory: roblox-bayangan
         run: npm ci
+
+      - name: Install ffmpeg (concat + mux need it; the runner has no ffmpeg preinstalled)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
       - name: Download all chunk artifacts
         uses: actions/download-artifact@v4
