@@ -66,8 +66,16 @@ Assumptions (from the build briefs; proj FAILs if the staging drifts from them):
   wide but only 1.30 m tall; the wingtips reach y ~30-570 of 600, and
   the fly actor scale is 1.5 in batch 6), so the wingspan % uses by
   +/- 0.878, NOT by +/- 1.08 (that was the billboard width, a wrong
-  extent that made the check pass while the still failed). The flap
-  phase is shifted +15 frames, so f675 is phase 0.5 (full spread).
+  extent that made the check pass while the still failed).
+  Batch 9 (wowo 2026-12-07 16:47, "kaya berenang ga ngepakin sayap"):
+  the flap model changes (story.ts flapModel): one flap per 12 frames
+  (2.5 Hz, was 20), shifted +9 frames so f675 is phase 0 (wings fully
+  UP, full spread, the same hero pose as the scored still). The beat is
+  now a fast downstroke with full spread + a slow folded upstroke, and
+  the body bobs +/-0.12 m and pitches +/-5 deg with the flap. The
+  flight PATH (birdPos) is unchanged; the bob is an oscillation around
+  it, replicated here as flapBob. The B06 still (f675) moves slightly
+  (bob -0.11 m, pitch -1.5 deg) and is re-rendered + re-scored.
   Batch 5: the far wing is drawn at wingAngle + PI (opposite direction),
   so at full spread one wing points up and one down; the white underwing
   panel is removed.
@@ -93,10 +101,25 @@ Assumptions (from the build briefs; proj FAILs if the staging drifts from them):
   edge). Ridge heights 4.69/5.36/4.36 m. Walls warm tan #C8B090, not
   blown-out white. The farm slab extends east to x 0 so they stand
   fully on it.
-- Foreground reeds: one camera-relative clump per shot (world.ts fgSide /
-  fgThin / fgOff). Batch 4: B02 "R", B08 "L", B11 off entirely; the s07L /
-  s07R clumps are hidden for B02, B04, B05, B11. Batch 5: B09 "R" (the "L"
-  wall hid two of the three huts); fgThin adds B08, B09, B12 (their walls
+- Foreground reeds: one clump per shot (world.ts fgSide / fgThin /
+  fgOff), WORLD-LOCKED since batch 9 (wowo 2026-12-07 16:47-48: the
+  reeds FOLLOWED the camera in the B01/B04/B12 motion clips, because
+  the position was recomputed every frame from the live camera). The
+  position is now computed ONCE per shot from the shot's MID-frame
+  camera and frozen (world.ts fgFrozenPos), so the camera moves past
+  the reeds with real parallax. The mid frame is the frame every scored
+  still is rendered at, so the stills are pixel-identical (proven by
+  the before/after check below: frozen vs live-camera position at
+  every still frame, drift 0). At the shot edges the frozen clump
+  sweeps through the frame (B04: thin blades brush the bird's rear
+  body in the last ~20 frames; B07: blades cross the left bird's legs
+  at the pan start; B12: blades drift behind the first letters of the
+  closing question at f1750+); the HEAD always stays clear and the
+  question text stays legible (white overlay on dark reeds), so those
+  are measured + reported, and B06/B12b stills re-render for scoring.
+  Batch 4: B02 "R", B08 "L", B11 off entirely; the s07L / s07R clumps
+  are hidden for B02, B04, B05, B11. Batch 5: B09 "R" (the "L" wall
+  hid two of the three huts); fgThin adds B08, B09, B12 (their walls
   were big dark masses ~25-30% of frame width). Batch 6: B01 joins fgThin
   (its left wall was a soft green smear over ~30% of the frame).
   Batch 7 (B05v2): two NEW reed clumps frame the B05 bird on the tail
@@ -226,7 +249,7 @@ def birdPos(f):
     if s[0] == 2: return (-1.5 + 2.0 * u, 0, 0)
     if s[0] == 4: return (-3 + 4.0 * u, 0, -1)
     if s[0] == 5: return (0, 0, 0.5)
-    if s[0] == 6: return (-8 + 16.0 * u, 3.5 + 1.0 * u, -6 - 4.0 * u)
+    if s[0] == 6: return (-8 + 16.0 * u, 3.5 + 1.0 * u + flapBob(f), -6 - 4.0 * u)
     if s[0] == 7: return (0, 0, -4)
     if s[0] == 11: return (0, 0, -2)
     return (0, 0, 0)
@@ -255,9 +278,44 @@ def foragePhase(f):
 
 def flapPhase(f):
     if shot_at(f)[0] != 6: return 0
-    # Batch 4 fix: shifted +15 frames, so f675 is phase 0.5 (wing UP,
-    # full spread) instead of 0.75 (wing forward, torpedo).
-    return ((f - 600 + 15) / 20) % 1
+    # Batch 9 fix (wowo 2026-12-07 16:47, B06 reads as SWIMMING): one
+    # flap per 12 frames (2.5 Hz, was 20), shifted +9 frames, so f675
+    # lands at phase 0 (wings fully UP, full spread), the same hero pose
+    # as the scored B06 still. The flap SHAPE is flapModel (fast
+    # downstroke, slow folded upstroke, body bob + pitch).
+    return ((f - 600 + 9) / 12) % 1
+
+def _jsround(x):
+    """JS Math.round (round-half-up), NOT Python's banker's rounding."""
+    return math.floor(x + 0.5)
+
+def flapModel(ph):
+    """Replicates story.ts flapModel: returns (wing, fold, bob, pitch).
+    wing 1 = wings up, 0 = wings down; fold 1 = full spread, ~0.72 =
+    folded on the upstroke; bob in metres (+ = up); pitch in degrees
+    (+ = nose up). Phase 0 = wings fully UP (top of the stroke);
+    0.4 = wings fully DOWN (bottom)."""
+    p = ph % 1.0
+    if p < 0.4:
+        u = p / 0.4
+        wing = 0.5 * (1 + math.cos(math.pi * u))
+        fold = 1.0
+    else:
+        u = (p - 0.4) / 0.6
+        wing = 0.5 * (1 - math.cos(math.pi * u))
+        fold = 1 - 0.28 * math.sin(math.pi * u)
+    bob = 0.12 * math.cos(2 * math.pi * (p - 0.45))
+    pitch = 5 * math.sin(2 * math.pi * (p - 0.05))
+    return wing, fold, bob, pitch
+
+def flapStep(f, slow=False):
+    """Quantized flap step (0..7) at frame f, as cast.ts computes it."""
+    ph = ((f - 750) / 40) % 1 if slow else flapPhase(f)
+    return _jsround(ph * 8) % 8
+
+def flapBob(f, slow=False):
+    """Body bob (m) at frame f: flapModel at the quantized step."""
+    return flapModel(flapStep(f, slow) / 8)[2]
 
 # ---- DOF (story.ts DOF: cInf per shot start) ----
 DOF = [(0, 5), (120, 6), (240, 6), (360, 5), (480, 6), (600, 5), (750, 5),
@@ -417,17 +475,18 @@ def figure_width(shot, f, name, y, z, xleft, xright, lo, hi):
         return w
     return None
 
-def fg_clump_pos(shot, f):
-    """Replicates world.ts update() foreground-reed placement: one
-    camera-relative clump per shot, at a bottom corner. Returns the
-    clump centre (x, z) and its side, or None if the clump is off."""
+def fg_clump_pos_live(shot, f):
+    """The OLD (pre-batch-9) placement: the clump recomputed every
+    frame from the LIVE camera, so it travelled with the camera. Kept
+    only for the before/after proof below."""
     if shot in (3, 10, 11):
         return None
     fgSide = {1: "L", 2: "R", 4: "R", 5: "L", 6: "R", 7: "L", 8: "L", 9: "R", 12: "L"}
-    # Batch 6 fix: B01 joins fgThin (its left fg reed wall was a soft
-    # green smear over ~30% of the frame on the 1.3 scale).
     fgThin = shot in (1, 2, 4, 5, 7, 8, 9, 12)
     cam = camAt(shot, f)
+    return _fg_from_cam(shot, cam, fgThin, fgSide)
+
+def _fg_from_cam(shot, cam, fgThin, fgSide):
     pos = cam["pos"]
     fx, rx, _ = basis(cam)
     fwd = [fx[0], 0, fx[2]]
@@ -443,6 +502,88 @@ def fg_clump_pos(shot, f):
     cx = pos[0] + fwd[0] * fgDist + rgt[0] * sgn * fgDist * fgLat
     cz = pos[2] + fwd[2] * fgDist + rgt[2] * sgn * fgDist * fgLat
     return (cx, cz, side)
+
+def fg_clump_pos(shot, f):
+    """Replicates world.ts update() foreground-reed placement: one
+    clump per shot, at a bottom corner. Batch 9 fix (wowo 2026-12-07
+    16:47-48): the clump is WORLD-LOCKED, computed ONCE per shot from
+    the shot's MID-frame camera and frozen (world.ts fgFrozenPos); the
+    old code recomputed it every frame from the live camera, so it
+    travelled with the camera. `f` is kept for the call sites but the
+    camera is always the mid-frame camera. Returns the clump centre
+    (x, z) and its side, or None if the clump is off."""
+    if shot in (3, 10, 11):
+        return None
+    fgSide = {1: "L", 2: "R", 4: "R", 5: "L", 6: "R", 7: "L", 8: "L", 9: "R", 12: "L"}
+    fgThin = shot in (1, 2, 4, 5, 7, 8, 9, 12)
+    cam = camAt(shot, STILL_FRAME[shot])
+    return _fg_from_cam(shot, cam, fgThin, fgSide)
+
+def fg_blade_extent(shot, f):
+    """Screen x-range (%) of the frozen clump's blades at frame f: the
+    9 blades spread +/-0.35 m around the centre, projected at y 1.0 m
+    and at the blade top (1.55 m thin shots, 3.1 m shot 6). Returns
+    (lo, hi) or None if the clump is off / behind the camera."""
+    fg = fg_clump_pos(shot, f)
+    if fg is None:
+        return None
+    cx, cz, side = fg
+    topY = 1.55 if shot in (1, 2, 4, 5, 7, 8, 9, 12) else 3.1
+    cam = camAt(shot, f)
+    xs = []
+    for dx in (-0.35, 0.35):
+        for y in (1.0, topY):
+            r = project(cam, (cx + dx, y, cz))
+            if r is not None:
+                xs.append(r[0])
+    return (min(xs), max(xs)) if xs else None
+
+def check_fg_edge(shot, f, head_name, head):
+    """Batch 9 edge check: the frozen clump's blade x-extent must stay
+    >3% clear of the subject HEAD at the shot's start/end frames. The
+    clump legitimately sweeps through the frame as the camera moves
+    past it (that IS the parallax fix); a thin blade may brush the
+    BODY (B04's tail in the last ~20 frames, B07's legs at the pan
+    start), but the head is what must never be covered."""
+    ext = fg_blade_extent(shot, f)
+    if ext is None:
+        print(f"  B{shot:02d} f{f} fg edge vs {head_name}: OFF (no clump)")
+        return
+    h = project(camAt(shot, f), head)
+    line = f"  B{shot:02d} f{f} fg edge vs {head_name}: blades x {ext[0]:.1f}-{ext[1]:.1f}%"
+    if h is None:
+        line += " (head behind camera)"
+        print(line)
+        return
+    line += f", head x={h[0]:.1f}%"
+    ok = h[0] < ext[0] - 3 or h[0] > ext[1] + 3
+    if not ok:
+        FAILURES.append(f"shot {shot} f{f}: fg blades x {ext[0]:.1f}-{ext[1]:.1f}% cover {head_name} (head x {h[0]:.1f}%)")
+        line += "  *** FAIL ***"
+    print(line)
+
+def check_fg_subtitle(shot, f):
+    """Batch 9 edge check for B12: the frozen clump drifts right as the
+    camera pulls back, so by f1750 its blades stand behind the first
+    letters of the closing question's lines 1-2 (measured on the batch
+    8 B12b still: line 1 x 19.4-87.8%, line 2 x 20.1-81.3%). The text
+    is an HTML overlay ON TOP of the 3D scene, white with a thick black
+    outline, so it stays legible over the dark reeds; the f1750 frame
+    is re-rendered + re-scored (batch9-b12b) instead of assumed fine.
+    Hard gate: the blades must stay clear of line 3 ("komentar.",
+    x 36.0-55.6%) and the INFOIN AJA mark zone (x ~38-62%)."""
+    ext = fg_blade_extent(shot, f)
+    if ext is None:
+        print(f"  B{shot:02d} f{f} fg subtitle: OFF (no clump)")
+        return
+    lo, hi = ext
+    overlap12 = (min(hi, 87.8) - max(lo, 19.4), min(hi, 81.3) - max(lo, 20.1))
+    line = f"  B{shot:02d} f{f} fg subtitle: blades x {lo:.1f}-{hi:.1f}% (overlap line1 {max(0, overlap12[0]):.1f}%, line2 {max(0, overlap12[1]):.1f}%)"
+    ok = hi < 36 - 3 or lo > 62 + 3
+    if not ok:
+        FAILURES.append(f"shot {shot} f{f}: fg blades x {lo:.1f}-{hi:.1f}% reach line 3 / the INFOIN AJA mark zone (x 36-62%)")
+        line += "  *** FAIL ***"
+    print(line)
 
 def check_fg_clear(shot, f, subj_name, subj):
     """The foreground reed clump must not cover the subject: the clump
@@ -552,8 +693,8 @@ def main():
     bp = birdPos(360); expect(abs(bp[0] + 3) < 1e-9 and bp[2] == -1, f"B04 bird starts x -3 z -1 (got {bp})")
     bp = birdPos(479); expect(abs(bp[0] - 1) < 0.01 and bp[2] == -1, f"B04 bird ends x +1 z -1 (got {bp})")
     expect(birdPos(540) == (0, 0, 0.5), f"B05 bird foraging at (0,0,0.5) (got {birdPos(540)})")
-    bp = birdPos(600); expect(bp == (-8, 3.5, -6), f"B06 bird starts (-8,3.5,-6) (got {bp})")
-    bp = birdPos(749); expect(abs(bp[0] - 8) < 0.01 and abs(bp[1] - 4.5) < 0.01 and abs(bp[2] + 10) < 0.01, f"B06 bird ends (8,4.5,-10) (got {bp})")
+    bp = birdPos(600); expect(bp[0] == -8 and abs(bp[1] - 3.5) < 0.13 and bp[2] == -6, f"B06 bird starts (-8,3.5,-6) + flap bob (got {bp})")
+    bp = birdPos(749); expect(abs(bp[0] - 8) < 0.01 and abs(bp[1] - 4.5) < 0.13 and abs(bp[2] + 10) < 0.01, f"B06 bird ends (8,4.5,-10) + flap bob (got {bp})")
     expect(birdPos(825) == (0, 0, -4), "B07 hero bird at (0,0,-4)")
     expect(birdPos(1425) == (0, 0, -2), "B11 silhouette at (0,0,-2)")
     for sid in (8, 9, 10, 12):
@@ -571,10 +712,18 @@ def main():
     expect(abs(foragePhase(510) - 0.0) < 1e-9, "foragePhase B05 f510 = 0 (top of the arc)")
     expect(abs(foragePhase(540) - 0.5) < 1e-9, "foragePhase B05 f540 = 0.5 (BOTTOM: beak at the water at the mid-shot frame)")
     expect(foragePhase(300) == 0 and foragePhase(675) == 0, "foragePhase 0 outside B05")
-    expect(abs(flapPhase(600) - 0.75) < 1e-9, "flapPhase B06 f600 = 0.75 (shifted +15 f)")
-    expect(abs(flapPhase(610) - 0.25) < 1e-9, "flapPhase B06 f610 = 0.25")
-    expect(abs(flapPhase(675) - 0.5) < 1e-9, "flapPhase B06 f675 = 0.5 (FULL SPREAD at the mid-shot frame)")
+    expect(abs(flapPhase(600) - 0.75) < 1e-9, "flapPhase B06 f600 = 0.75 (shifted +9 f, 12 f per flap)")
+    expect(abs(flapPhase(606) - 0.25) < 1e-9, "flapPhase B06 f606 = 0.25")
+    expect(abs(flapPhase(675) - 0.0) < 1e-9, "flapPhase B06 f675 = 0 (FULL SPREAD, wings UP, at the mid-shot frame)")
     expect(flapPhase(300) == 0 and flapPhase(825) == 0, "flapPhase 0 outside B06")
+    # flapModel: fast downstroke (phase 0..0.4), slow folded upstroke
+    # (0.4..1); body rises on the downstroke, dips on the upstroke.
+    w, fo, b, pi = flapModel(0)
+    expect(abs(w - 1) < 1e-9 and fo == 1 and abs(b + 0.114) < 0.001 and abs(pi + 1.5) < 0.1, f"flapModel(0): wings up, spread, bob {b:.3f} m, pitch {pi:.1f} deg")
+    w, fo, b, pi = flapModel(0.5)
+    expect(abs(w - 0.067) < 0.001 and abs(fo - 0.86) < 0.001 and abs(b - 0.114) < 0.001 and abs(pi - 1.5) < 0.1, f"flapModel(0.5): wings near bottom, folded {fo:.2f}, bob {b:.3f} m (highest), pitch {pi:.1f} deg")
+    w, fo, b, pi = flapModel(0.75)
+    expect(abs(w - 0.629) < 0.001 and abs(fo - 0.72) < 0.01 and b < 0, f"flapModel(0.75): mid-upstroke, wings rising, folded {fo:.2f}, bob {b:.3f} m (falling)")
 
     print("\n=== DOF (cInf 5-6 for 3D shots, 0 for the B10 card) ===")
     for sid in range(1, 13):
@@ -732,6 +881,57 @@ def main():
     check_fg_clear(8, 975, "excavator", (14, 1.5, -6))
     check_fg_clear(9, 1125, "hut 1", (-8, 1.65, -26))
     check_fg_clear(12, 1650, "sunset water", (0, 0.5, -10))
+    # Batch 9: fg reeds WORLD-LOCKED at the mid-frame camera. PROOF the
+    # scored stills are unchanged: the frozen position (mid camera) vs
+    # the old live-camera position at every still frame must be
+    # identical (at the still frame the live camera EQUALS the mid
+    # camera: same glide value, same fov), and the clump's screen
+    # position must match to <0.05%. Any drift here means a still
+    # changed and must be re-rendered + re-scored.
+    print("\n=== FG FREEZE PROOF (batch 9: stills pixel-identical) ===")
+    for sid in (1, 2, 4, 5, 6, 7, 8, 9, 12):
+        f = STILL_FRAME[sid]
+        old = fg_clump_pos_live(sid, f)
+        new = fg_clump_pos(sid, f)
+        drift = math.hypot(new[0] - old[0], new[1] - old[1])
+        cam = camAt(sid, f)
+        co = project(cam, (old[0], 1.0, old[1]))
+        cn = project(cam, (new[0], 1.0, new[1]))
+        dx = abs(co[0] - cn[0]) if co and cn else 99
+        ok = drift < 0.001 and dx < 0.05
+        print(f"  B{sid:02d} f{f} frozen ({new[0]:.2f},{new[1]:.2f}) vs live ({old[0]:.2f},{old[1]:.2f}): drift {drift:.4f} m, screen dx {dx:.3f}%" + ("" if ok else "  *** FAIL ***"))
+        if not ok:
+            FAILURES.append(f"shot {sid} f{f}: fg freeze moved the still (drift {drift:.4f} m, screen dx {dx:.3f}%)")
+    # Batch 9: the frozen clump must stay clear of the subject HEAD and
+    # the subtitle at the shot's START and END frames (the side was
+    # chosen for the mid frame; the camera moves, so the clump sweeps).
+    print("\n=== FG EDGES (batch 9: head + subtitle clear at shot start/end) ===")
+    check_fg_edge(1, 0, "B01 bird head", (0.8, 1.85, 4))
+    check_fg_edge(1, 119, "B01 bird head", (0.8, 1.85, 4))
+    bx, _, bz = birdPos(120)
+    check_fg_edge(2, 120, "bird head", (bx + 0.475, 1.85, bz))
+    bx, _, bz = birdPos(239)
+    check_fg_edge(2, 239, "bird head", (bx + 0.475, 1.85, bz))
+    bx, _, bz = birdPos(360)
+    check_fg_edge(4, 360, "bird head", (bx + 0.475, 1.85, bz))
+    bx, _, bz = birdPos(479)
+    check_fg_edge(4, 479, "bird head", (bx + 0.475, 1.85, bz))
+    check_fg_edge(5, 480, "forage bird head", (0, 1.0, 0.5))
+    check_fg_edge(5, 599, "forage bird head", (0, 1.0, 0.5))
+    bx, by, bz = birdPos(600)
+    check_fg_edge(6, 600, "flying bird head", (bx + 0.54, by + 0.1, bz))
+    bx, by, bz = birdPos(749)
+    check_fg_edge(6, 749, "flying bird head", (bx + 0.54, by + 0.1, bz))
+    check_fg_edge(7, 750, "left bird head", (-3 + 0.475, 1.85, -2))
+    check_fg_edge(7, 899, "hero bird head", (0 + 0.475, 1.85, -4))
+    check_fg_edge(8, 900, "excavator", (14, 1.5, -6))
+    check_fg_edge(8, 1049, "excavator", (14, 1.5, -6))
+    check_fg_edge(9, 1050, "hut 1", (-3, 2.0, -22))
+    check_fg_edge(9, 1199, "hut 1", (-3, 2.0, -22))
+    check_fg_edge(12, 1500, "sunset water", (0, 0.5, -10))
+    check_fg_edge(12, 1799, "sunset water", (0, 0.5, -10))
+    check_fg_subtitle(12, 1750)
+    check_fg_subtitle(12, 1799)
     c0, c1 = camAt(10, 1200), camAt(10, 1349)
     expect(c0 == c1, "B10 dummy camera identical start -> end")
     expect(cInfAt(1275) == 0, "B10 cInf 0 (no 3D world)")
