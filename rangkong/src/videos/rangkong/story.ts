@@ -81,7 +81,7 @@ export const SHOTS: ShotDef[] = [
   { id: 6, a: 778, b: 896, light: "morning", vo: "SEG06", beat: "Back in bright forest, perched on a fig branch, a red fig in its yellow-orange bill; VO: Padahal, Rangkong Gading punya peran penting bagi hutan",
     chars: "CHAR_RANGKONG_JANTAN", moves: ["Ken Burns slow zoom-in to the fig in the bill", "bird swallows a fig", "throat pouch moves", "a fig falls from the branch"], text: "PENJAGA HUTAN" },
   // ---- SCENE 7 spreading seeds (SEG07: 29.86-35.80 s, f896-1073) ----
-  { id: 7, a: 896, b: 1074, light: "morning", vo: "SEG07", beat: "Low flight over the forest floor, seeds dropping from the bill, seedlings and young trees below; MICRO-LOOP f900 (RETENSI 7 Des 2026): the bird turns its head toward the camera briefly in the f0 three-quarter pose (TRUE head turn, fly34_* pose, f892-908, plus a ~7 deg bank) while seeds fall, then continues flying; VO: Dengan memakan buah dan menyebarkan bijinya, burung ini membantu regenerasi pepohonan di hutan tropis",
+  { id: 7, a: 896, b: 1074, light: "morning", vo: "SEG07", beat: "Low flight over the forest floor, seeds dropping from the bill, seedlings and young trees below; MICRO-LOOP f900 (RETENSI 7 Des 2026): the bird turns its head toward the camera briefly in the f0 three-quarter pose (TRUE head turn, fly34_* pose, f892-908, plus a ~7 deg bank; V2 POLISH 2026-12-07: turned head drawn 1.15x so the turn reads at phone size) while seeds fall, then continues flying; VO: Dengan memakan buah dan menyebarkan bijinya, burung ini membantu regenerasi pepohonan di hutan tropis",
     chars: "CHAR_RANGKONG_JANTAN", moves: ["slow pan following the flight left to right", "seeds fall in sequence", "seedlings sway", "morning light sweeps the floor"], text: "MENYEBAR BIJI" },
   // ---- SCENE 8 damaged habitat (SEG08: 35.80-40.83 s, f1074-1224) ----
   { id: 8, a: 1074, b: 1225, light: "ruin", vo: "SEG08", beat: "The same forest damaged: fallen trees, stumps, brown open land, thin smoke; the bird small and alone on a dead branch; VO: Sayangnya, perburuan dan kerusakan habitat membuat populasinya terus terancam",
@@ -322,7 +322,10 @@ export const focusAt = (id: number, f: number): V3 => {
 export const KRITIS_START = 1288;
 // End card (RETENSI 7 Des 2026, wowo picked 14:08): the comment question
 // appears as on-screen text during the final hold f1740-1799 (60 f = 2.0 s),
-// fade-in, white with thick black outline, lower-middle. NOT narration;
+// 10-frame fade-in (fully opaque from f1750, 1.67 s readable; V2 check
+// 2026-12-07: shipped v1 was already 10-frame, the 60-frame claim in the
+// verify report was wrong, so the /15 change was reverted), white
+// with thick black outline, lower-middle. NOT narration;
 // the script, frame table, words.ts and VO are untouched.
 export const ENDCARD_START = 1740;
 export const ENDCARD_TEXT = "Pernah lihat Rangkong Gading langsung?";

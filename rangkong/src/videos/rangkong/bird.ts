@@ -741,7 +741,13 @@ const drawFlying = (g: G, phase: number, head34 = false) => {
   // stray stick under the belly).
   // RETENSI fix round 2: the three-quarter head when the bird turns toward
   // the camera (S07 f900 beat); otherwise the profile head.
-  if (head34) drawHead34(g, 920, 395, 0.9, {});
+  // V2 POLISH 2026-12-07 (FIX 3): the f900 head turn did not read in the v1
+  // video (bird small and distant, head ~130 px wide at 1080x1920), so the
+  // turned head is drawn 1.15x here (was 0.9x, same as the profile head) in
+  // the fly34_* poses only. Same locked design, same centre, only bigger,
+  // so the casque, bill and eye on camera read at phone size. The profile
+  // head and the S01 perch34 head are untouched.
+  if (head34) drawHead34(g, 920, 395, 1.15, {});
   else drawHead(g, 920, 395, 0.9, {});
 };
 

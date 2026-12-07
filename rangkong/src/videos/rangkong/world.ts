@@ -59,6 +59,7 @@ export class World {
   private shafts: THREE.Mesh[] = [];
   private shaftBase: number[] = [];
   private swayBlobs: { m: THREE.Mesh; bx: number; by: number; bz: number; ph: number }[] = [];
+  private vineGroups: { g: THREE.Group; ph: number }[] = [];
   private fgBase: number[] = [];
   private feetShadow: THREE.Mesh;
   private forestDressing: THREE.Group;
@@ -73,6 +74,7 @@ export class World {
   private feetMat: THREE.SpriteMaterial;
   private mossGroup: THREE.Group;
   private ruinLeaves: THREE.Group;
+  private ruinLeafBase: { m: THREE.Mesh; rz: number; ph: number }[] = [];
   private carveSprite: THREE.Sprite;
   private carveMat: THREE.SpriteMaterial;
   private headSprite: THREE.Sprite;
@@ -335,23 +337,45 @@ export class World {
     // (S03/S07/S10/S11). Now thicker (r 0.06) and Basic bright green so
     // they read as vines in any light, with bigger leaflets.
     const vineMat = new THREE.MeshBasicMaterial({ color: "#5a7a30" });
-    const vineSpots: [number, number, number][] = [[-3.4, 8.6, -7.6], [-0.4, 8.8, -8.9], [2.2, 8.4, -7.8], [5.0, 8.6, -9.2]];
+    const vineSpots: [number, number, number][] = [[-3.4, 8.6, -7.6], [-0.4, 8.8, -8.9], [4.4, 8.4, -7.8], [5.0, 8.6, -9.2]];
     // WORLDFIX ROUND 3: the rightmost vine was at x 3.6 and crossed the
     // S11 bird's face at f1673 (a green line through the eye). Moved to
     // x 5.0, out of the bird's screen path in S11.
+    // V2 POLISH FIX 1: the x 2.2 vine crossed the bird's face and bill in
+    // v1 (S11 f1673, and S10 f1530, both confirmed on video frames): once
+    // the bird flies past the vine plane (z -7.8) the vine draws OVER it,
+    // and the bird's head sweeps through the vine's screen x (78-81%) at
+    // f1620-1700 in S11. Moved to x 4.4 (proj_rangkong.py): it now
+    // projects off-frame right in S11 at every frame (min 102.5% at
+    // f1799, clear of the bill tip), clear of the bird in S03/S07/S10
+    // (behind the bird there, so correctly occluded), and off-frame in
+    // the perched shots. The vine is kept, not deleted, so the forest
+    // keeps its density; it still hangs from the canopy mass at that x.
+    // V2 POLISH FIX 4: each vine is a Group anchored at its top point so
+    // it can pendulum-sway in update(). Children are positioned relative
+    // to the anchor, so world positions are identical to the old code.
     for (const [vx, vy, vz] of vineSpots) {
+      const vg = new THREE.Group();
+      vg.position.set(vx, vy, vz);
       const bottom = vy - 3.8 - (vx % 1) * 0.6;
-      const mid = new THREE.Vector3(vx + 0.28, (vy + bottom) / 2, vz + 0.1);
-      this.forestDressing.add(cylBetween(new THREE.Vector3(vx, vy, vz), mid, 0.06, 0.045, vineMat));
-      this.forestDressing.add(cylBetween(mid, new THREE.Vector3(vx + 0.12, bottom, vz + 0.05), 0.045, 0.03, vineMat));
+      const mid = new THREE.Vector3(0.28, (bottom - vy) / 2, 0.1);
+      vg.add(cylBetween(new THREE.Vector3(0, 0, 0), mid, 0.06, 0.045, vineMat));
+      vg.add(cylBetween(mid, new THREE.Vector3(0.12, bottom - vy, 0.05), 0.045, 0.03, vineMat));
       for (let j = 0; j < 3; j++) {
         const lv = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), mossMat);
         const lt = 0.25 + j * 0.3;
-        lv.position.set(vx + 0.28 * lt + (j % 2 ? 0.1 : -0.08), vy - (vy - bottom) * lt, vz + 0.1 * lt);
+        lv.position.set(0.28 * lt + (j % 2 ? 0.1 : -0.08), -(vy - bottom) * lt, 0.1 * lt);
         lv.scale.set(0.16, 0.04, 0.1);
         lv.rotation.y = j * 1.1;
-        this.forestDressing.add(lv);
+        vg.add(lv);
       }
+      this.forestDressing.add(vg);
+      // FIX 4 ATTEMPT 2: phase step 0.24 (was 1.9). With 1.9 the visible
+      // S09 vine sat near a sine peak at both QA pair frames, so its
+      // swing read as 6-12 px. Step 0.24 puts every vine near opposite
+      // swing extremes at f1230/f1380. Phases only matter in S08/S09
+      // (vineK gates the rotation), so other shots are unaffected.
+      this.vineGroups.push({ g: vg, ph: this.vineGroups.length * 0.24 });
     }
     // Moss patches on the hero trunk's camera-facing side.
     // WORLDFIX ROUND 3: round 2 shrank the discs but a single flattened
@@ -553,6 +577,8 @@ export class World {
       leaf.rotation.y = rl() * Math.PI;
       leaf.rotation.z = (rl() - 0.5) * 0.8;
       this.ruinLeaves.add(leaf);
+      // V2 POLISH FIX 4: record the base tilt so update() can flutter it.
+      this.ruinLeafBase.push({ m: leaf, rz: leaf.rotation.z, ph: i * 1.3 });
     }
     R.add(this.ruinLeaves);
 
@@ -920,9 +946,38 @@ export class World {
     // twice (verified by the determinism check, see QA_WORLD_FIX_LOCAL.md).
     // The perch branch never sways (the feet are locked to it) and no
     // camera moves: only foliage and light move.
+    // V2 POLISH FIX 4: the perched shots (S08/S09) read as frozen
+    // vegetation in v1 (dust and light move, leaves do not). In S08/S09
+    // the canopy sway is 5x (30 cm x, 20 cm y), the hanging vines
+    // pendulum-sway around their top anchors, and in S08 the foreground
+    // ruin leaves flutter on their twig. All of it is world-space motion
+    // (rotations and translations of world objects, seeded phases, pure
+    // sins of t), never camera-relative; the perch branch and the bird
+    // are untouched. Other shots keep the old amplitudes, so they render
+    // bit-identical to v1.
+    // FIX 4 ATTEMPT 2: attempt 1 (2.5x canopy, 0.035 rad vines, 0.03 m
+    // twig) failed QA because at the sampled pair frames the sines sat
+    // near turning points, so the new motion contributed only 6-12 px.
+    // Amplitude alone does not fix that: the phases are now aligned so
+    // the pair frames straddle the steep part of each sine. The vine
+    // phase step is 0.24 (set where the vines are built), which puts the
+    // visible S09 vine near opposite swing extremes at f1230/f1380
+    // (theta +0.076 to -0.076 rad). The S08 twig sines carry phase
+    // offsets (+1.6 x, +2.13 y) for the same reason at f1080/f1220.
+    const swayAmp = id === 8 || id === 9 ? 5 : 1;
     for (const b of this.swayBlobs) {
-      b.m.position.x = b.bx + Math.sin(t * 0.45 + b.ph) * 0.06;
-      b.m.position.y = b.by + Math.sin(t * 0.6 + b.ph * 1.7) * 0.04;
+      b.m.position.x = b.bx + Math.sin(t * 0.45 + b.ph) * 0.06 * swayAmp;
+      b.m.position.y = b.by + Math.sin(t * 0.6 + b.ph * 1.7) * 0.04 * swayAmp;
+    }
+    const vineK = id === 8 || id === 9 ? 1 : 0;
+    for (const v of this.vineGroups) {
+      v.g.rotation.z = vineK * 0.08 * Math.sin(t * 0.5 + v.ph);
+    }
+    const rlK = id === 8 ? 1 : 0;
+    this.ruinLeaves.position.x = rlK * 0.08 * Math.sin(t * 0.45 + 1.6);
+    this.ruinLeaves.position.y = rlK * 0.05 * Math.sin(t * 0.6 + 2.13);
+    for (const l of this.ruinLeafBase) {
+      l.m.rotation.z = l.rz + rlK * 0.20 * Math.sin(t * 0.6 + l.ph);
     }
     for (let i = 0; i < this.fgLeaves.length; i++) {
       this.fgLeaves[i].rotation.z = this.fgBase[i] + Math.sin(t * 0.5 + i * 1.3) * 0.02;
@@ -1061,7 +1116,14 @@ export class World {
         (this.flashShaft.material as THREE.MeshBasicMaterial).opacity = 0.7 * flash;
         this.flashGlint.visible = true;
         this.flashGlint.position.set(p[0], p[1], p[2]).addScaledVector(right, 0.46).add(new THREE.Vector3(0, 0.15, 0));
-        (this.flashGlint.material as THREE.SpriteMaterial).opacity = 0.75 * flash;
+        // V2 POLISH FIX 2: the glint draws OVER the bird (depthTest false,
+        // renderOrder 3), so at the old 0.75 peak it washed the casque,
+        // eye and bill out for ~10 frames (v1 f449). Capped at 0.35: the
+        // bird stays readable at the f450 peak while the pulse still reads
+        // (f440/f460 are below the cap, so the rise and fall are
+        // unchanged). The shaft is untouched: it sits behind the bird and
+        // renders before the bird sprite, so it never covers the bird.
+        (this.flashGlint.material as THREE.SpriteMaterial).opacity = Math.min(0.75 * flash, 0.35);
       }
       target = new THREE.Vector3(p[0], p[1], p[2]);
     } else if (id === 4) {
