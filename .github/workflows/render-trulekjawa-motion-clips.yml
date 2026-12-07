@@ -28,6 +28,7 @@
 # NOTE: the manual Run workflow button does NOT appear for a workflow that is
 # absent from the default branch (Majapahit lesson). A re-run needs a
 # comment-only edit to this file, pushed to branch remotion-trulekjawa.
+# Re-run pasca-fix 2026-12-07: edit komentar saja, kode fix  reeds world-locked + B06 flap.
 # 12-SHOT BOARD (wowo 2026-12-07 12:29, "ini bersih 60 detik"; replaces the
 # 19-shot structure entirely). 12 shots, 1800 frames, 60.00 s, 30 fps, 1080x1920.
 # Every shot has a MOVING camera (wowo: "not a slideshow"). Audio, script, VO
