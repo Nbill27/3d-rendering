@@ -732,6 +732,32 @@ def main():
         ok = (c == 0) if sid == 10 else (c in (5, 6))
         expect(ok, f"B{sid:02d} cInf {c} (want {want})")
 
+    # ---- B01 DOF focus (wowo 2026-12-07 17:51: "ko burungnya blur") ----
+    # story.ts DOF B01 focus is [0.8, 1.0, 4], the standing bird at
+    # (0.8, 0, 4) (cast.ts birdB01; proj birdPos). The old focus [0, 0.5, -8]
+    # put the focus plane ~12 m BEHIND the bird, so the bird blurred as the
+    # camera pushed in. Focus depth is measured like TrulekJawa.tsx does:
+    # (focus point - camera pos) dot camera forward. The focus depth must
+    # equal the bird depth at f0/60/119; the background then goes soft,
+    # which is expected (Ricks shallow focus, subject sharp).
+    print("\n=== B01 DOF focus on the bird (wowo 17:51) ===")
+    def _depth(cam, p):
+        fx, _, _ = basis(cam)
+        return sum((p[i] - cam["pos"][i]) * fx[i] for i in range(3))
+    for f in (0, 60, 119):
+        cam = camAt(1, f)
+        bp = birdPos(f)
+        bd = _depth(cam, (bp[0], 1.0, bp[2]))
+        fd = _depth(cam, (0.8, 1.0, 4))
+        old = _depth(cam, (0, 0.5, -8))
+        print(f"  B01 f{f}: bird depth {bd:.2f} m, focus depth {fd:.2f} m (diff {abs(bd - fd):.3f} m), old focus depth {old:.2f} m (was {old - bd:.1f} m behind the bird)")
+        expect(abs(bd - fd) < 0.01, f"B01 f{f}: focus depth {fd:.2f} m vs bird depth {bd:.2f} m (want equal)")
+    cam = camAt(1, 60)
+    bd = _depth(cam, (0.8, 1.0, 4))
+    td = _depth(cam, (0, 8, -50))
+    print(f"  B01 f60: background tree depth {td:.2f} m vs focus {bd:.2f} m (behind by {td - bd:.1f} m, soft as expected)")
+    expect(td - bd > 10, f"B01 f60: background {td:.1f} m vs focus {bd:.1f} m (want >10 m behind)")
+
     print("\n=== PROJ: mid-shot still frames ===")
     # B01 establishing habitat: sunrise marsh + mountain, PLUS the
     # foreground bird (retention fix 2026-12-07: frame 0 needs a face).
