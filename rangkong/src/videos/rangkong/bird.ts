@@ -11,6 +11,29 @@
 // black band near the tip; dark eye; coarse black crest with a
 // brown-orange crown behind the casque.
 //
+// BIRDFIX 2026-12-07 (wowo: "masih banyak kecacatan di karakter burungnya"
+// + "di bagian-bagian paruh masih kurang rapih ga sesuai sama aslinya").
+// BEAK REBUILT FIRST: the casque is now a TALL block (height ~67% of its
+// length, flat top sloping gently to a steep front face) with the worn tip
+// as a soft-edged zone (no straight vertical edge, so no fake crack
+// splitting the casque); the bill is deeper at the base with a gentle
+// downcurve and a rounded tip; the bill is drawn FIRST and the casque over
+// its top-rear, so the helmet sits on the bill with ONE clean seam; the
+// pouch is a smaller teardrop with vertical wrinkles, darker to counter
+// the sprite brightening; the eye sits on a bare-skin patch so the dark
+// eye reads instead of vanishing on the black head; the crown is a small
+// feather tuft, not a solid blob; the crest is shorter.
+// BODY: the perched torso is a tapered shape (full chest, narrow rear)
+// with a READABLE folded wing (own outline, feather lines, small white
+// tips on the wing itself) and a small cream belly crescent at the very
+// bottom (no more white egg, no white rectangle artifact, no stray white
+// arc). The flight wing is a broad silhouette fan sweeping BACK from the
+// shoulder (up-back on the upstroke, down-back on the downstroke), drawn
+// as one filled shape with a single outline, not five separate sticks;
+// the flight tail is long and horizontal; the stray yellow leg line in
+// flight is deleted. S11 gets a lateral bow in world.ts so the bird clears
+// the fig trunk at the mid still.
+//
 // The bird is a camera-facing card (THREE.Sprite) per pose, pre-rendered
 // once to CanvasTexture. Poses are quantised (no per-frame redraw): perch
 // variants (turn / blink / fig / bow / alert), 4 wing-flap phases, head
@@ -42,10 +65,13 @@ export const birdSize = (p: BirdPose): [number, number] => {
 // ---------------- palette ----------------
 const INK = "#0B0B0B";
 const CASQUE = "#B81E2E"; const CASQUE_DARK = "#8E1420"; const CASQUE_LIT = "#D83242";
-const CASQUE_TIP = "#E8D9A0";
+const CASQUE_TIP = "#E0C888";
 const BILL = "#F2A81C"; const BILL_TIP = "#F5D020";
-const POUCH = "#B8284A"; const POUCH_DARK = "#7E1A32";
+const POUCH = "#9C1E3C"; const POUCH_DARK = "#6E1226";
+const SKIN = "#B84A58";
 const BLACK = "#161210";
+const WING_BLACK = "#2A2118";
+const FAR_WING = "#241A12";
 const CREAM = "#F2E8D0";
 const TAIL_W = "#F5F2E8";
 const CROWN = "#B45A1E";
@@ -54,6 +80,11 @@ const LEG = "#E8A81C";
 type G = CanvasRenderingContext2D;
 const ell = (g: G, x: number, y: number, rx: number, ry: number, rot = 0) => {
   g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fill(); g.stroke();
+};
+// Fill-only ellipse (no ink outline): for colour zones inside a shape
+// (belly, chest), so they read as part of the body, not separate white eggs.
+const ellF = (g: G, x: number, y: number, rx: number, ry: number, rot = 0) => {
+  g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fill();
 };
 const poly = (g: G, pts: [number, number][]) => {
   g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
@@ -74,6 +105,10 @@ const curve = (g: G, pts: [number, number][], close = true) => {
 // Drawn facing right, head centre (hx, hy), scale s (1 = perched head).
 // turn: -1 = looking left (alert scan), 0 = forward, 1 = toward camera.
 // bow: radians to pitch the whole head down (S8).
+// BIRDFIX: the beak is drawn in anatomical order now: bill first, then the
+// casque sitting on top of it (one clean seam), then the skin patch, pouch
+// and eye. The old order (casque first, bill over it) cut the casque's
+// bottom edge with the bill's top edge and left the pale tip floating.
 const drawHead = (g: G, hx: number, hy: number, s: number, o: { blink?: boolean; alert?: boolean; bow?: number; fig?: boolean; turn?: number } = {}) => {
   g.save();
   g.translate(hx, hy);
@@ -81,63 +116,89 @@ const drawHead = (g: G, hx: number, hy: number, s: number, o: { blink?: boolean;
   g.scale(s, s);
   g.translate(-hx, -hy);
   g.lineJoin = "round"; g.lineCap = "round";
-  // Crest: coarse black spikes behind the casque + brown-orange crown.
+  // Crest: short coarse black bristles fanning back from behind the casque
+  // (shorter than before: the old spikes read as a mohawk).
   g.fillStyle = BLACK; g.strokeStyle = INK; g.lineWidth = 9;
-  poly(g, [[hx - 95, hy - 40], [hx - 150, hy - 150], [hx - 105, hy - 95], [hx - 130, hy - 190], [hx - 75, hy - 105], [hx - 80, hy - 170], [hx - 35, hy - 95]]);
-  g.fillStyle = CROWN; g.lineWidth = 7;
-  ell(g, hx - 55, hy - 88, 42, 26, -0.5);
-  // Head: black rounded shape.
-  g.fillStyle = BLACK; g.lineWidth = 10;
-  ell(g, hx, hy, 95, 88, 0.1);
-  // Casque: solid deep-red block above the bill, highest at the back and
-  // sloping down toward the front tip, merged into the head (not a hat
-  // sitting on top). The single most important shape.
-  const cas = g.createLinearGradient(hx - 60, hy - 140, hx + 120, hy - 60);
-  cas.addColorStop(0, CASQUE_DARK); cas.addColorStop(0.45, CASQUE); cas.addColorStop(1, CASQUE_LIT);
-  g.fillStyle = cas; g.strokeStyle = INK; g.lineWidth = 10;
-  curve(g, [[hx - 68, hy - 30], [hx - 75, hy - 110], [hx - 10, hy - 138], [hx + 70, hy - 118], [hx + 122, hy - 78], [hx + 128, hy - 48], [hx - 10, hy - 40]]);
-  // Worn front tip: a small pale yellow patch on the front third, not a big block.
-  g.fillStyle = CASQUE_TIP; g.lineWidth = 7;
-  curve(g, [[hx + 88, hy - 112], [hx + 122, hy - 78], [hx + 128, hy - 48], [hx + 92, hy - 52]]);
-  // Casque texture: a few darker red streaks, never glossy-flat.
-  g.strokeStyle = "rgba(90,10,20,0.55)"; g.lineWidth = 5;
-  for (const [x0, y0, x1, y1] of [[-40, -120, 10, -105], [-10, -132, 45, -115], [30, -100, 75, -88]] as [number, number, number, number][]) {
+  poly(g, [[hx - 90, hy - 45], [hx - 140, hy - 140], [hx - 100, hy - 92], [hx - 122, hy - 155], [hx - 82, hy - 98], [hx - 88, hy - 140], [hx - 48, hy - 88]]);
+  // Crown: a small tuft of brown-orange feathers behind the casque rear
+  // (not a solid blob).
+  g.fillStyle = CROWN; g.strokeStyle = INK; g.lineWidth = 5;
+  ell(g, hx - 62, hy - 118, 26, 14, -0.6);
+  g.strokeStyle = CROWN; g.lineWidth = 5;
+  for (const [x0, y0, x1, y1] of [[-58, -108, -92, -132], [-52, -116, -82, -142], [-66, -104, -98, -118]] as [number, number, number, number][]) {
     g.beginPath(); g.moveTo(hx + x0, hy + y0); g.lineTo(hx + x1, hy + y1); g.stroke();
   }
-  // Bill: long, yellow-orange, paler yellow tip, slight downward curve.
-  const bil = g.createLinearGradient(hx, hy - 40, hx + 250, hy + 40);
+  // Head: black rounded shape.
+  g.fillStyle = BLACK; g.lineWidth = 10;
+  ell(g, hx, hy, 92, 85, 0.08);
+  // Bill FIRST: long, yellow-orange, deeper at the base, gently downcurved
+  // to a rounded tip. The casque is drawn over its top-rear next.
+  const bil = g.createLinearGradient(hx, hy - 40, hx + 250, hy + 20);
   bil.addColorStop(0, BILL); bil.addColorStop(1, BILL_TIP);
   g.fillStyle = bil; g.strokeStyle = INK; g.lineWidth = 10;
-  curve(g, [[hx - 10, hy - 38], [hx + 150, hy - 22], [hx + 235, hy + 6], [hx + 245, hy + 28], [hx + 150, hy + 42], [hx - 5, hy + 30]]);
-  // Mouth line.
+  curve(g, [[hx - 15, hy - 44], [hx + 120, hy - 32], [hx + 232, hy + 2], [hx + 250, hy + 14], [hx + 232, hy + 30], [hx + 120, hy + 38], [hx - 8, hy + 28]]);
+  // Mouth line: follows the bill's gentle downcurve.
   g.strokeStyle = "rgba(90,50,5,0.8)"; g.lineWidth = 5;
-  g.beginPath(); g.moveTo(hx + 20, hy + 12); g.quadraticCurveTo(hx + 130, hy + 22, hx + 225, hy + 20); g.stroke();
-  // Throat pouch: deep pink-red, wrinkled, hanging below the bill.
-  g.fillStyle = POUCH; g.strokeStyle = INK; g.lineWidth = 9;
-  curve(g, [[hx - 28, hy + 30], [hx + 25, hy + 55], [hx + 80, hy + 68], [hx + 98, hy + 105], [hx + 60, hy + 135], [hx + 0, hy + 122], [hx - 38, hy + 85]]);
-  g.strokeStyle = POUCH_DARK; g.lineWidth = 5;
-  for (const [x0, y0, x1, y1] of [[-8, 62, 50, 78], [8, 88, 62, 100], [20, 110, 60, 118]] as [number, number, number, number][]) {
-    g.beginPath(); g.moveTo(hx + x0, hy + y0); g.quadraticCurveTo(hx + (x0 + x1) / 2 + 8, hy + (y0 + y1) / 2 + 6, hx + x1, hy + y1); g.stroke();
+  g.beginPath(); g.moveTo(hx + 22, hy + 8); g.quadraticCurveTo(hx + 130, hy + 20, hx + 228, hy + 16); g.stroke();
+  // Casque: TALL solid block sitting on top of the bill. Flat top sloping
+  // gently down to a steep front face; height ~67% of its length, like the
+  // real bird and like the carved casque in S5. Its bottom edge is the one
+  // clean seam where the helmet meets the bill.
+  const cas = g.createLinearGradient(hx - 60, hy - 165, hx + 115, hy - 50);
+  cas.addColorStop(0, CASQUE_DARK); cas.addColorStop(0.5, CASQUE); cas.addColorStop(1, CASQUE_LIT);
+  g.fillStyle = cas; g.strokeStyle = INK; g.lineWidth = 10;
+  curve(g, [[hx - 72, hy - 32], [hx - 68, hy - 150], [hx - 30, hy - 163], [hx + 92, hy - 142], [hx + 118, hy - 118], [hx + 124, hy - 58], [hx + 96, hy - 48]]);
+  // Worn front tip: a soft-edged pale zone on the front fifth of the
+  // block. NO ink stroke on its inner edge: a straight vertical line there
+  // read as a crack splitting the casque in the S02 close-up. The boundary
+  // is a smooth curve, fill only.
+  g.fillStyle = CASQUE_TIP;
+  g.beginPath();
+  g.moveTo(hx + 100, hy - 144);
+  g.quadraticCurveTo(hx + 116, hy - 132, hx + 121, hy - 112);
+  g.quadraticCurveTo(hx + 124, hy - 88, hx + 122, hy - 60);
+  g.quadraticCurveTo(hx + 110, hy - 52, hx + 98, hy - 50);
+  g.quadraticCurveTo(hx + 92, hy - 96, hx + 100, hy - 144);
+  g.fill();
+  // Casque texture: two short diagonal streaks, never vertical, low alpha.
+  g.strokeStyle = "rgba(90,10,20,0.45)"; g.lineWidth = 5;
+  for (const [x0, y0, x1, y1] of [[-45, -138, 5, -118], [0, -152, 52, -130]] as [number, number, number, number][]) {
+    g.beginPath(); g.moveTo(hx + x0, hy + y0); g.lineTo(hx + x1, hy + y1); g.stroke();
   }
-  // Eye: dark, with a white glint; alert = wider; blink = a line.
-  const ex = hx + 8 + (o.turn ?? 0) * 6, ey = hy - 18;
+  // Bare facial skin around the eye (the real bird has bare reddish skin
+  // there), so the dark eye reads instead of vanishing on the black head.
+  // Kept small and tight around the eye (the first version read as a pink
+  // mask) and below the casque seam so it never covers the seam line.
+  g.fillStyle = SKIN; g.strokeStyle = INK; g.lineWidth = 4;
+  curve(g, [[hx - 18, hy - 28], [hx + 14, hy - 34], [hx + 30, hy - 24], [hx + 24, hy + 0], [hx - 2, hy + 4], [hx - 20, hy - 8], [hx - 18, hy - 28]]);
+  // Throat pouch: a smaller teardrop hanging from the chin, vertical
+  // wrinkles (the old flat rectangle with horizontal lines read as a tag).
+  // Darker than the card value to counter the sprite brightening.
+  g.fillStyle = POUCH; g.strokeStyle = INK; g.lineWidth = 9;
+  curve(g, [[hx - 2, hy + 28], [hx + 38, hy + 42], [hx + 62, hy + 62], [hx + 58, hy + 100], [hx + 40, hy + 118], [hx + 14, hy + 108], [hx - 6, hy + 78]]);
+  g.strokeStyle = POUCH_DARK; g.lineWidth = 4;
+  for (const [x0, y0, x1, y1] of [[10, 55, 14, 88], [28, 62, 30, 96], [44, 58, 42, 86]] as [number, number, number, number][]) {
+    g.beginPath(); g.moveTo(hx + x0, hy + y0); g.quadraticCurveTo(hx + (x0 + x1) / 2 + 4, hy + (y0 + y1) / 2 + 4, hx + x1, hy + y1); g.stroke();
+  }
+  // Eye: dark, on the bare skin, with a clear glint; alert = wider; blink = a line.
+  const ex = hx + 6 + (o.turn ?? 0) * 6, ey = hy - 18;
   if (o.blink) {
     g.strokeStyle = INK; g.lineWidth = 7;
     g.beginPath(); g.moveTo(ex - 14, ey); g.lineTo(ex + 14, ey); g.stroke();
   } else {
     g.fillStyle = "#1A1210"; g.strokeStyle = INK; g.lineWidth = 5;
-    g.beginPath(); g.arc(ex, ey, o.alert ? 17 : 13, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.arc(ex, ey, o.alert ? 16 : 14, 0, Math.PI * 2); g.fill(); g.stroke();
     g.fillStyle = "#FFFFFF";
-    g.beginPath(); g.arc(ex + 5, ey - 5, 4, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(ex + 5, ey - 5, 5, 0, Math.PI * 2); g.fill();
   }
   // Fig in the bill (S6): a red fig pinched at the bill tip.
   if (o.fig) {
     g.fillStyle = "#C83A2A"; g.strokeStyle = INK; g.lineWidth = 7;
-    g.beginPath(); g.arc(hx + 232, hy + 8, 26, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.arc(hx + 238, hy + 12, 26, 0, Math.PI * 2); g.fill(); g.stroke();
     g.fillStyle = "rgba(255,255,255,0.4)";
-    g.beginPath(); g.arc(hx + 224, hy, 6, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(hx + 230, hy + 4, 6, 0, Math.PI * 2); g.fill();
     g.strokeStyle = "#3a5a2c"; g.lineWidth = 5;
-    g.beginPath(); g.moveTo(hx + 232, hy - 24); g.lineTo(hx + 240, hy - 38); g.stroke();
+    g.beginPath(); g.moveTo(hx + 238, hy - 12); g.lineTo(hx + 246, hy - 26); g.stroke();
   }
   g.restore();
 };
@@ -147,107 +208,187 @@ const drawPerched = (g: G, o: { blink?: boolean; alert?: boolean; bow?: boolean;
   g.clearRect(0, 0, 1000, 1200);
   g.lineJoin = "round"; g.lineCap = "round";
   // Tail: VERY long, white with a black band near the tip, trailing
-  // down-left from the body. Drawn first (behind the body).
+  // down-left from the body at the body's own rear angle (not a separate
+  // white sock). Drawn first (behind the body) with its base tucked under
+  // the body so it reads attached. A darker second feather behind it.
+  g.fillStyle = FAR_WING; g.strokeStyle = INK; g.lineWidth = 9;
+  curve(g, [[478, 752], [362, 862], [258, 992], [228, 1068], [238, 1128], [272, 1138], [328, 1048], [398, 948], [508, 812]]);
   g.fillStyle = TAIL_W; g.strokeStyle = INK; g.lineWidth = 10;
-  curve(g, [[430, 780], [300, 900], [210, 1030], [185, 1150], [230, 1165], [300, 1050], [390, 930], [470, 830]]);
-  // Black band near the tail tip.
-  g.fillStyle = BLACK; g.lineWidth = 8;
-  curve(g, [[252, 968], [212, 1032], [196, 1102], [238, 1112], [268, 1040], [292, 984]]);
+  curve(g, [[450, 765], [335, 875], [230, 1005], [200, 1080], [210, 1140], [245, 1150], [300, 1060], [370, 960], [480, 825]]);
+  // Black band near the tail tip (last ~20%, across the tail, inset so
+  // its ink edge never pokes outside the tail silhouette).
+  g.fillStyle = BLACK; g.lineWidth = 7; g.strokeStyle = INK;
+  poly(g, [[323, 1020], [303, 1046], [259, 1011], [281, 983]]);
+  // Feather shaft line down the tail.
   g.strokeStyle = "rgba(255,255,255,0.25)"; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(300, 920); g.lineTo(230, 1080); g.stroke();
+  g.beginPath(); g.moveTo(430, 820); g.lineTo(250, 1080); g.stroke();
   // Legs + feet gripping the branch (branch is 3D in world.ts; feet sit at y ~960).
-  g.strokeStyle = LEG; g.lineWidth = 16;
+  g.strokeStyle = LEG; g.lineWidth = 18;
   g.beginPath(); g.moveTo(500, 880); g.lineTo(495, 955); g.stroke();
   g.beginPath(); g.moveTo(565, 880); g.lineTo(570, 955); g.stroke();
   g.strokeStyle = INK; g.lineWidth = 7;
   for (const [x, y] of [[495, 955], [570, 955]] as [number, number][]) {
     for (const a of [-0.7, 0, 0.7]) {
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * 26, y + 22); g.stroke();
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * 28, y + 24); g.stroke();
     }
   }
-  // Body: plump, black above, pale cream belly (a low crescent, not a
-  // round ball); warm rim light on the sun side so the black body
-  // separates from dark background trees.
+  // Body: a tapered torso (full chest, narrow rear), not a round ball.
+  // Warm rim light on the sun side so the black body separates from dark
+  // background trees.
   g.fillStyle = BLACK; g.strokeStyle = INK; g.lineWidth = 11;
-  ell(g, 540, 640, 210, 260, -0.12);
+  curve(g, [[585, 425], [695, 495], [715, 650], [705, 790], [610, 860], [490, 885], [405, 770], [370, 620], [430, 480]]);
+  // Rim light: a short stroke following the chest front edge (the old
+  // ellipse arc floated off the body silhouette).
   g.strokeStyle = "rgba(255,220,150,0.55)"; g.lineWidth = 7;
-  g.beginPath(); g.ellipse(540, 640, 208, 258, -0.12, -1.0, 1.0); g.stroke();
-  g.fillStyle = CREAM; g.lineWidth = 9;
-  ell(g, 565, 805, 165, 95, -0.1);
-  // Gloss highlight on the back.
-  g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 7;
-  g.beginPath(); g.ellipse(480, 480, 120, 130, -0.4, Math.PI * 0.9, Math.PI * 1.7); g.stroke();
-  // Folded wing: black, sweeping down the rear, white-tipped primaries.
-  g.fillStyle = BLACK; g.strokeStyle = INK; g.lineWidth = 10;
-  curve(g, [[470, 470], [360, 560], [330, 720], [360, 860], [430, 880], [470, 760], [500, 600], [520, 480]]);
-  // Light edge along the wing's lower rim so the black wing separates from
-  // the black body.
-  g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = 5;
-  g.beginPath(); g.moveTo(345, 700); g.quadraticCurveTo(360, 830, 425, 875); g.stroke();
-  g.fillStyle = TAIL_W; g.lineWidth = 7; g.strokeStyle = INK;
-  for (let i = 0; i < 3; i++) {
-    const x = 348 + i * 34, y = 812 + i * 20;
-    poly(g, [[x, y], [x + 30, y + 10], [x + 14, y + 58], [x - 10, y + 38]]);
+  g.beginPath(); g.moveTo(700, 520); g.quadraticCurveTo(718, 650, 690, 790); g.stroke();
+  // Belly: a thin pale cream sliver hugging the very bottom edge of the
+  // body (the real bird is mostly black with limited cream underparts).
+  // Fill only, no ink outline, and flat: a full ellipse read as a separate
+  // white egg even without an outline, because its top edge cut across
+  // the body. Fully inside the body outline.
+  g.fillStyle = CREAM;
+  ellF(g, 570, 848, 120, 18, -0.08);
+  // Back highlight: a short stroke following the upper back contour (the
+  // old free-floating gloss arc read as a stray white scratch).
+  g.strokeStyle = "rgba(255,255,255,0.18)"; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(395, 620); g.quadraticCurveTo(415, 540, 438, 485); g.stroke();
+  // Folded wing: a distinct shape on the body's flank, warm dark brown
+  // (clearly lighter than the body black) so it separates, with feather
+  // lines and small white tips ON the wing's own bottom tip (never on the
+  // belly, never on the branch, so they can no longer read as white feet).
+  // The tips are small fill-only triangles: the outlined quads read as
+  // white dice on the branch.
+  g.fillStyle = WING_BLACK; g.strokeStyle = INK; g.lineWidth = 9;
+  curve(g, [[505, 465], [410, 540], [375, 670], [360, 780], [400, 845], [450, 850], [485, 720]]);
+  g.strokeStyle = "rgba(0,0,0,0.6)"; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(460, 520); g.lineTo(420, 770); g.stroke();
+  g.beginPath(); g.moveTo(482, 545); g.lineTo(452, 750); g.stroke();
+  g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(375, 670); g.quadraticCurveTo(360, 780, 400, 845); g.stroke();
+  g.fillStyle = TAIL_W;
+  for (const [x, y] of [[394, 800], [412, 812], [424, 804]] as [number, number][]) {
+    g.beginPath();
+    g.moveTo(x, y); g.lineTo(x + 9, y + 3); g.lineTo(x + 4, y + 14); g.closePath(); g.fill();
   }
-  // Neck up to the head.
+  // Neck up to the head (wide, so the head does not sit on a thin stalk).
   g.fillStyle = BLACK; g.lineWidth = 10;
-  curve(g, [[520, 460], [590, 420], [640, 360], [660, 300], [600, 290], [560, 380], [500, 470]]);
+  curve(g, [[505, 480], [585, 425], [640, 360], [660, 300], [600, 290], [545, 385], [485, 475]]);
   drawHead(g, 650, 290, 1, { blink: o.blink, alert: o.alert, bow: o.bow ? 0.38 : 0, fig: o.fig, turn: o.turn ?? 0 });
 };
 
 // ---------------- flying ----------------
-// FIX 4c: the wing is a FAN of five overlapping tapered feathers radiating
-// from the shoulder, each with a SMALL white tip (last 20%). FIX 4b made
-// the feathers thin, too separated (13 deg apart) and the white tips too
-// big (38% of the feather), so the wing read as five white sticks / a
-// peacock crest. Now the feathers are wider (44 px at the base) and closer
-// (11 deg apart) so they overlap into one broad wing surface with only
-// the tips separated, and the white is a modest tip like the reference
-// photo (black flight feathers, white tips). Base angles per flap phase:
-// up-forward, mid-up, down, mid-down. The far wing is a darker echo fan,
-// raised higher and shorter, behind the body.
-const WING_BASE = [-70, -50, 60, 20];
-const WING_LEN = [410, 400, 420, 380];
-const featherFan = (g: G, sx: number, sy: number, baseDeg: number, len: number, fill: string, tipFill: string | null) => {
-  for (let i = 0; i < 5; i++) {
-    const a = ((baseDeg + (i - 2) * 11) * Math.PI) / 180;
-    const dx = Math.cos(a), dy = Math.sin(a);
-    const px = -dy, py = dx;
-    const wB = 44, wT = 22;
-    const txp = sx + dx * len, typ = sy + dy * len;
-    g.fillStyle = fill; g.strokeStyle = INK; g.lineWidth = 8;
-    poly(g, [[sx + px * wB, sy + py * wB], [txp + px * wT, typ + py * wT], [txp - px * wT, typ - py * wT], [sx - px * wB, sy - py * wB]]);
-    if (tipFill) {
-      const k = 0.8, wK = wB + (wT - wB) * k, wTip = wT * 0.85;
-      const mx = sx + dx * len * k, my = sy + dy * len * k;
-      g.fillStyle = tipFill; g.lineWidth = 6;
-      poly(g, [[mx + px * wK, my + py * wK], [txp + px * wTip, typ + py * wTip], [txp - px * wTip, typ - py * wTip], [mx - px * wK, my - py * wK]]);
+// BIRDFIX round 2: the wing is a broad curved BLADE sweeping back from
+// the shoulder, drawn as ONE filled shape with a single outline. The fan
+// of quads still read as a black triangle with white blocks on its edge,
+// because all five feathers radiated from one point. A blade with a smooth
+// leading edge and a notched trailing edge reads as a wing. White tips are
+// small fill-only triangles on the trailing edge near the tip, like the
+// reference photo (black flight feathers, white tips).
+// Wing tips per flap phase (near wing), in drawFlying canvas space.
+const WING_TIPS: [number, number][] = [
+  [400, 120], // 0: up (beat)
+  [370, 260], // 1: mid-up
+  [420, 710], // 2: down
+  [380, 560], // 3: mid-down
+];
+// Far wing (the wing on the far side of the body): same blade at 0.65x,
+// raised so it peeks above the body instead of sticking out sideways.
+// Each far tip sits slightly higher and to the right of the near tip, so
+// a sliver of the far wing shows from behind the near wing (the first
+// version put the far tip almost on top of the near tip, so the far wing
+// was completely hidden and the bird read as one-winged).
+const FAR_TIPS: [number, number][] = [
+  [470, 90],
+  [430, 230],
+  [480, 680],
+  [440, 530],
+];
+
+// Draws one broad flight wing as a single curved blade sweeping back from
+// the shoulder, with a smooth leading edge (bulging toward the front, the
+// direction of flight) and a trailing edge with feather separations and
+// small white primary tips.
+const wingBlade = (g: G, sx: number, sy: number, tx: number, ty: number, bx: number, by: number, fill: string, tips: boolean) => {
+  const dx = tx - sx, dy = ty - sy;
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len, uy = dy / len;
+  // Perpendicular, flipped so it always points toward the front (+x,
+  // the direction of flight): that side is the leading edge.
+  let px = -uy, py = ux;
+  if (px < 0) { px = -px; py = -py; }
+  // Blade width: leading bulge 90 + trailing bow 50 = ~140 canvas px
+  // chord for a ~430 px span (a real hornbill wing's chord is ~1/3 of
+  // its span). The first blade used 75 + 30 and read as a thin spike.
+  const cx1 = sx + dx * 0.5 + px * 90, cy1 = sy + dy * 0.5 + py * 90;
+  const mx = (tx + bx) / 2 - px * 50, my = (ty + by) / 2 - py * 50;
+  // Rounded tip: the leading edge ends a little short of the tip, a small
+  // curve rounds over the tip, and the trailing edge starts a little short
+  // on the other side, so the tip is blunt, not a sharp point.
+  const lx = tx - ux * 15 + px * 15, ly = ty - uy * 15 + py * 15;
+  const rx = tx - ux * 15 - px * 15, ry = ty - uy * 15 - py * 15;
+  g.fillStyle = fill; g.strokeStyle = INK; g.lineWidth = 9;
+  g.beginPath();
+  g.moveTo(sx, sy);
+  g.quadraticCurveTo(cx1, cy1, lx, ly);
+  g.quadraticCurveTo(tx, ty, rx, ry);
+  g.quadraticCurveTo(mx, my, bx, by);
+  g.closePath();
+  g.fill(); g.stroke();
+  // Feather separations: short lines from the trailing edge inward.
+  g.strokeStyle = "rgba(0,0,0,0.55)"; g.lineWidth = 4;
+  for (const k of [0.3, 0.5, 0.7]) {
+    const ex = tx + (bx - tx) * k, ey = ty + (by - ty) * k;
+    g.beginPath();
+    g.moveTo(ex, ey);
+    g.lineTo(ex + px * 30, ey + py * 30);
+    g.stroke();
+  }
+  // White primary tips: small fill-only triangles on the trailing edge
+  // near the tip. Fill only, no ink outline: outlined quads read as
+  // white blocks pasted on the wing.
+  if (tips) {
+    g.fillStyle = TAIL_W;
+    for (const k of [0.18, 0.32, 0.46]) {
+      const ex = tx + (bx - tx) * k, ey = ty + (by - ty) * k;
+      g.beginPath();
+      g.moveTo(ex - px * 4, ey - py * 4);
+      g.lineTo(ex - px * 26, ey - py * 26);
+      g.lineTo(ex + ux * 16 - px * 14, ey + uy * 16 - py * 14);
+      g.closePath();
+      g.fill();
     }
   }
 };
 const drawFlying = (g: G, phase: number) => {
   g.clearRect(0, 0, 1500, 900);
   g.lineJoin = "round"; g.lineCap = "round";
-  // Tail: very long, white with black band, trailing left.
+  // Tail: very long, white with a black band near the tip, trailing
+  // HORIZONTALLY left behind the body (not a blade hanging down). Drawn
+  // first so the body overlaps its base and it reads attached.
   g.fillStyle = TAIL_W; g.strokeStyle = INK; g.lineWidth = 10;
-  curve(g, [[430, 430], [260, 470], [120, 540], [70, 610], [120, 630], [260, 580], [400, 520], [470, 470]]);
-  g.fillStyle = BLACK; g.lineWidth = 8;
-  curve(g, [[180, 500], [120, 540], [95, 585], [140, 600], [185, 555], [215, 520]]);
-  // Far wing: darker echo fan, raised higher and shorter, behind the body.
-  featherFan(g, 615, 395, WING_BASE[phase] - 30, 300, "#241A12", null);
+  curve(g, [[480, 420], [300, 428], [120, 448], [45, 488], [60, 520], [150, 512], [320, 492], [480, 482]]);
+  g.fillStyle = BLACK; g.lineWidth = 7; g.strokeStyle = INK;
+  poly(g, [[140, 448], [100, 462], [100, 510], [140, 508]]);
+  g.strokeStyle = "rgba(255,255,255,0.25)"; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(450, 445); g.lineTo(90, 480); g.stroke();
+  // Far wing: darker echo blade, raised so it peeks above the body.
+  const [ftx, fty] = FAR_TIPS[phase];
+  wingBlade(g, 640, 400, ftx, fty, 685, 470, FAR_WING, false);
+  // Body: a tapered torpedo (full chest under the head, narrow rear),
+  // mostly black; the cream is only a thin underside crescent.
   g.fillStyle = BLACK; g.strokeStyle = INK; g.lineWidth = 11;
-  ell(g, 700, 450, 265, 132, 0.04);
-  g.fillStyle = CREAM; g.lineWidth = 9;
-  ell(g, 720, 505, 225, 88, 0.04);
-  // Near wing: broad feather fan from the shoulder, white-tipped primaries.
-  featherFan(g, 680, 430, WING_BASE[phase], WING_LEN[phase], BLACK, TAIL_W);
-  // Gloss on the shoulder.
-  g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 7;
-  g.beginPath(); g.ellipse(640, 400, 110, 60, -0.3, Math.PI * 0.9, Math.PI * 1.6); g.stroke();
-  // Tucked legs.
-  g.strokeStyle = LEG; g.lineWidth = 10;
-  g.beginPath(); g.moveTo(700, 560); g.lineTo(730, 590); g.stroke();
-  drawHead(g, 950, 380, 0.82, {});
+  curve(g, [[880, 395], [720, 345], [500, 415], [440, 450], [480, 510], [600, 555], [860, 505]]);
+  // Thin cream underside: a flat fill-only sliver hugging the body's
+  // bottom edge. The earlier full ellipse read as a separate white egg
+  // even without an outline, because its top edge cut across the body.
+  g.fillStyle = CREAM;
+  ellF(g, 700, 518, 150, 16, 0.02);
+  // Near wing: broad blade sweeping up and back from the shoulder.
+  const [ntx, nty] = WING_TIPS[phase];
+  wingBlade(g, 680, 430, ntx, nty, 730, 510, BLACK, true);
+  // Legs are tucked and hidden in flight (the old yellow stroke read as a
+  // stray stick under the belly).
+  drawHead(g, 920, 395, 0.9, {});
 };
 
 // ---------------- head close-up ----------------
@@ -257,8 +398,10 @@ const drawHeadClose = (g: G, blink: boolean) => {
   // not floating in empty space.
   g.fillStyle = BLACK; g.strokeStyle = INK; g.lineWidth = 11;
   curve(g, [[300, 900], [340, 720], [560, 720], [620, 900]]);
-  g.fillStyle = CREAM; g.lineWidth = 9;
-  ell(g, 450, 880, 150, 90, 0);
+  // Chest hint below the head: a flat cream shape, fill only so it reads
+  // as the chest, not a separate white mound.
+  g.fillStyle = CREAM;
+  ellF(g, 450, 885, 130, 70, 0);
   drawHead(g, 430, 420, 1.65, { blink });
 };
 

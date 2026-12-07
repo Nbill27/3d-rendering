@@ -615,11 +615,20 @@ export class World {
       target = new THREE.Vector3(p[0], p[1], p[2]);
     } else if (id === 11) {
       const p = fly11(f);
-      // FIX 4: 2.55x scale. The eased path keeps the bird ~13 m away at the
-      // mid still; at that distance the unscaled sprite is ~10% of frame
-      // height, the scaled one ~25%. Perspective still shrinks it away
-      // (it fades out f1720-1760), so the closing beat survives.
-      setBird(("fly" + flapPhase(f)) as BirdPose, p, 0, 2.55);
+      // BIRDFIX 2026-12-07: lateral bow +1.9 m at mid-shot (same technique
+      // as the fly3/fly7 bows in story.ts) so the bird clears the fig trunk
+      // (x -1.5, z -8.5), which bisected the bird at the f1673 still. Zero
+      // at the shot ends, so the entry, the exit and the closing beat are
+      // unchanged. Applied here (not in story.ts) because story.ts is LOCKED.
+      const u11 = clamp01((f - 1547) / 252);
+      p[0] += 1.9 * Math.sin(u11 * Math.PI);
+      // BIRDFIX: scale 2.55x -> 2.2x. At 2.55x the bird is so wide that no
+      // bow can clear the fig trunk without pushing the bill tip out of the
+      // frame; at 2.2x the bow clears the trunk with the bill tip at ~90%
+      // of frame width, and the mid bird is still ~22% of frame height
+      // (bar 20%). Perspective still shrinks it away (it fades out
+      // f1720-1760), so the closing beat survives.
+      setBird(("fly" + flapPhase(f)) as BirdPose, p, 0, 2.2);
       (bird.material as THREE.SpriteMaterial).opacity = fade11(f);
       bird.visible = fade11(f) > 0.02;
       target = new THREE.Vector3(p[0], p[1], p[2]);
