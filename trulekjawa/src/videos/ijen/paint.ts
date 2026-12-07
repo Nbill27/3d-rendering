@@ -1876,6 +1876,85 @@ export const softRingTex = (key = "softRing") => ctex(key, 256, 256, (g) => {
   g.fillRect(0, 0, 256, 256);
 });
 
+/** Foreground flood water (batch 6 fix 2026-12-07, NEW approach to the
+ *  mud/water read): a painted shallow mirror for the flood plane
+ *  (world.ts, y 0.06, x -30..30, z -3..30). The two failed approaches
+ *  were a smooth gradient PLANE over the water (skyReflectTex: it hid
+ *  the ripple texture and read as a flat pale slab) and shrinking the
+ *  mud disc (it only helped where the camera looks DOWN at the disc).
+ *  This is a real water SURFACE with painted content: a sky-reflection
+ *  gradient (pale at the far edge, deep green at the near edge), fine
+ *  horizontal ripple streaks, vertical dark tree-reflection smears
+ *  near the far edge, and pale sun glints. Canvas top (y 0) is the FAR
+ *  edge (z -3, by the treeline); canvas bottom is the NEAR edge (z +30,
+ *  by the camera). The outer edge fades to transparent on all four
+ *  sides (destination-out), so the plane has no hard rectangular
+ *  boundary. The palest stop is #9ab0c0 (raw lum ~172, under the 180
+ *  band threshold); the material colour multiplies it darker in the
+ *  render. 1024x1024, seeded, so a node-canvas reproduction measures
+ *  the same pixels. */
+export const floodWaterTex = (key = "floodWater") => ctex(key, 1024, 1024, (g, r) => {
+  // base: sky-reflection gradient, pale far -> deep near
+  const gr = g.createLinearGradient(0, 0, 0, 1024);
+  gr.addColorStop(0, "#9ab0c0");
+  gr.addColorStop(0.3, "#7a9a90");
+  gr.addColorStop(0.6, "#5a7a68");
+  gr.addColorStop(1, "#42584a");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 1024, 1024);
+  // fine horizontal ripple streaks: thin pale arcs, scattered, never
+  // full-width, so the surface reads as moving water, not a flat tint
+  g.lineCap = "round";
+  for (let i = 0; i < 70; i++) {
+    const x = r() * 1024, y = r() * 1024, len = 40 + r() * 160;
+    const a = 0.06 + r() * 0.08;
+    g.strokeStyle = `rgba(235,245,240,${a.toFixed(3)})`;
+    g.lineWidth = 1 + r() * 2;
+    g.beginPath();
+    g.moveTo(x - len / 2, y);
+    g.quadraticCurveTo(x, y + (r() - 0.5) * 10, x + len / 2, y + (r() - 0.5) * 6);
+    g.stroke();
+  }
+  // vertical dark tree-reflection smears, denser toward the far edge
+  // (top 55%), so the water carries the treeline's reflection
+  for (let i = 0; i < 26; i++) {
+    const x = r() * 1024, y = r() * 560, len = 150 + r() * 350;
+    const w = 6 + r() * 14, a = 0.08 + r() * 0.12;
+    const sg = g.createLinearGradient(0, y, 0, y + len);
+    sg.addColorStop(0, `rgba(18,28,24,${a.toFixed(3)})`);
+    sg.addColorStop(1, "rgba(18,28,24,0)");
+    g.fillStyle = sg;
+    g.fillRect(x - w / 2, y, w, len);
+  }
+  // pale sun glints near the far edge (top third)
+  for (let i = 0; i < 14; i++) {
+    const x = r() * 1024, y = r() * 340, len = 20 + r() * 60;
+    const a = 0.1 + r() * 0.08;
+    g.strokeStyle = `rgba(255,250,230,${a.toFixed(3)})`;
+    g.lineWidth = 2 + r() * 2;
+    g.beginPath();
+    g.moveTo(x - len / 2, y);
+    g.lineTo(x + len / 2, y);
+    g.stroke();
+  }
+  // feather all four edges to transparent, so the plane never reads as
+  // a rectangle on the mud/water below
+  const fade = (x0: number, y0: number, x1: number, y1: number) => {
+    const fg = g.createLinearGradient(x0, y0, x1, y1);
+    fg.addColorStop(0, "rgba(0,0,0,1)");
+    fg.addColorStop(1, "rgba(0,0,0,0)");
+    g.globalCompositeOperation = "destination-out";
+    g.fillStyle = fg;
+    g.fillRect(0, 0, 1024, 1024);
+    g.globalCompositeOperation = "source-over";
+  };
+  // top (far) fades over 10%, bottom (near) over 6%, sides over 8%
+  fade(0, 0, 0, 102);
+  fade(0, 1024, 0, 963);
+  fade(0, 0, 82, 0);
+  fade(1024, 0, 942, 0);
+});
+
 /** Vintage museum specimen tag: aged cream paper, double border, a red
  *  string hole, and the year "1939" drawn large on the canvas, with the
  *  species name and locality in small serif lines. Lies on the drawer in

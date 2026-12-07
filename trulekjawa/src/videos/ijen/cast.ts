@@ -284,6 +284,10 @@ const birdPeck = (f: number, out: Stage) => {
 // the air, y 3.5-4.5), a real flap arc driven by flapPhase(f) (one flap
 // per 20 frames). Landscape billboard, no contact blob (it is in the air).
 // The phase is quantized to 8 steps per flap.
+// Batch 6 fix 2026-12-07: the flying bird was ~20% wide, too small to
+// read as the subject of the board's flying shot. The fly actor scale is
+// now 1.5 (wingspan ~1.76 m, ~30% of frame height), so the bird is the
+// clear subject. The B07 distant flyers keep scale 0.65 (they are far).
 const birdFly = (f: number, out: Stage, scale = 1, slow = false) => {
   const [x, y, z] = birdPos(f);
   const ph = slow ? ((f - 750) / 40) % 1 : flapPhase(f);
@@ -351,7 +355,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   if (id === 2 || id === 4) birdWalk(f, out);
   if (id === 3) birdFace(f, out);
   if (id === 5) birdPeck(f, out);
-  if (id === 6) birdFly(f, out);
+  if (id === 6) birdFly(f, out, 1.5);
   if (id === 7) birdFlock(f, out);
   if (id === 11) birdSilhouette(f, out);
   return out;

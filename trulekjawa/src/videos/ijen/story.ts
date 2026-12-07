@@ -171,8 +171,10 @@ export const flapPhase = (f: number): number => {
 // hold but is measurably moving. Framing changes ONLY via hard cut at shot
 // boundaries. Projection-verified (proj_trulekjawa.py): B02 bird 37% of frame
 // height at mid-shot, B03 head ~33% of frame WIDTH (15% of height), B04 bird
-// 30% (locked at 35% x), B05 peck extent 38% with the head in frame at f540,
-// B06 wingspan ~20% at f675 (full spread, flap phase 0.5), B07 birds 10-12%
+// 30% (locked at 35% x), B05 peck extent ~30% with the head at the water and
+// the feet above the subtitle line at f540 (batch 6: look y 0.55-0.65),
+// B06 wingspan ~30% at f675 (full spread, flap phase 0.5, fly scale 1.5),
+// B07 birds 10-12%
 // each plus two flyers in frame, B08 excavator 29% at end (revealed from the
 // right edge), B09 huts in frame at f1125, B11 silhouette 34%.
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
@@ -222,8 +224,14 @@ const CAMS: Record<number, Key[]> = {
   1: move(0, 120, { pos: [0, 2.6, 12], look: [0, 0.9, -4], fov: 56, roll: 0 }, { pos: [0, 2.0, 9], look: [0, 0.9, -4], fov: 54, roll: 0 }),
   // B02 push-in + slight track, bird walks x -1.5 -> +0.5 at z 0: start (-1.5,1.4,5.5) look (0,1.0,0) fov 54 -> end (-0.5,1.2,4.2) look (0.3,1.0,0) fov 52
   2: move(120, 240, { pos: [-1.5, 1.4, 5.5], look: [0, 1.0, 0], fov: 54, roll: 0 }, { pos: [-0.5, 1.2, 4.2], look: [0.3, 1.0, 0], fov: 52, roll: 0 }),
-  // B03 dolly-in face close-up: start (0.1,1.0,3.6) look (-0.05,1.4,0) fov 38 -> end (0.05,1.1,3.0) look (0,1.4,0) fov 37
-  3: move(240, 360, { pos: [0.1, 1.0, 3.6], look: [-0.05, 1.4, 0], fov: 38, roll: 0 }, { pos: [0.05, 1.1, 3.0], look: [0, 1.4, 0], fov: 37, roll: 0 }),
+  // B03 dolly-in face close-up: start (0.45,1.0,3.6) look (0.3,1.4,0) fov 38 -> end (0.4,1.1,3.0) look (0.35,1.4,0) fov 37.
+  // Batch 6 fix 2026-12-07: the whole camera shifts +0.35 m in x (pos
+  // and look together, so the viewing direction is unchanged), moving
+  // the bird left in frame so the subtitle word "di" (centred, ~72%
+  // height) no longer sits ON the neck (the neck was at screen x ~50%,
+  // exactly under the word; now it is at ~25%). The head stays in
+  // frame, the beak still points right into the frame.
+  3: move(240, 360, { pos: [0.45, 1.0, 3.6], look: [0.3, 1.4, 0], fov: 38, roll: 0 }, { pos: [0.4, 1.1, 3.0], look: [0.35, 1.4, 0], fov: 37, roll: 0 }),
   // B04 side tracking, camera x follows the bird x at a constant offset (pos x = bird x, look x = bird x + 0.5, so the bird holds 35% x): start (-3,1.0,5.5) look (-2.5,0.8,-1) fov 50 -> end (1,1.0,5.5) look (1.5,0.8,-1) fov 50
   4: move(360, 480, { pos: [-3, 1.0, 5.5], look: [-2.5, 0.8, -1], fov: 50, roll: 0 }, { pos: [1, 1.0, 5.5], look: [1.5, 0.8, -1], fov: 50, roll: 0 }),
   // B05 low push-in, bird pecking at (0,0,0.5). Batch 4 fix: the old
@@ -236,7 +244,15 @@ const CAMS: Record<number, Key[]> = {
   // deepened, so at f540 the head is DOWN at the water (~0.4 m) instead
   // of up at 1.85 m; the camera framing still holds (head in the lower
   // frame, feet near the bottom, beak near the water line).
-  5: move(480, 600, { pos: [1.8, 1.2, 4.0], look: [0, 0.9, 0.5], fov: 50, roll: 0 }, { pos: [1.2, 1.0, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
+  // Batch 6 fix 2026-12-07 (wowo 14:28, B05 "lah ini ngapain"): the
+  // feet sat at ~75% of frame height, ON the subtitle word
+  // "keberadaannya" (~72%), and the peck read as a bird on dry mud.
+  // The look point drops to y 0.55-0.65 (was 0.9-1.0), so the whole
+  // bird rides ~6% higher in frame: the feet clear the subtitle zone
+  // (feet ~69%, word at 72%), the head sits mid-frame, and the beak
+  // tip touches the flood water in the lower frame. The bird now wades
+  // in the flood plane (world.ts) and pecks at the water, not the mud.
+  5: move(480, 600, { pos: [1.8, 1.2, 4.0], look: [0, 0.55, 0.5], fov: 50, roll: 0 }, { pos: [1.2, 1.0, 3.2], look: [0, 0.65, 0.5], fov: 48, roll: 0 }),
   // B06 tracking follow, bird flies x -8 -> +8, y 3.5 -> 4.5, z -6 -> -10.
   // Batch 4 fix: fov 55 -> 39 (the bird was ~13 percent of frame height,
   // now ~20 percent) and the look lead tightened from 1.5 m to 1.0 m, so

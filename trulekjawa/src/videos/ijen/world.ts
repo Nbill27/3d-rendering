@@ -17,14 +17,14 @@
 // farmland (-20, 0, -20), delta channels z -10..-25.
 import * as THREE from "three";
 import { V, lam } from "./build";
-import { ctex, cloudHD, rng, marshWaterTex, crackedMudTex, reedTex, treelinePanorama, TreelinePal, nestTex, skyReflectTex, softRingTex } from "./paint";
+import { ctex, cloudHD, rng, marshWaterTex, crackedMudTex, reedTex, treelinePanorama, TreelinePal, nestTex, skyReflectTex, softRingTex, floodWaterTex } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { beatPulse } from "./beats";
 import { ijenTune } from "./tune";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, FLY_BODY, stage } from "./cast";
-import { FPS, SHOTS, camAt, SEED, birdPos } from "./story";
+import { FPS, SHOTS, camAt, SEED, birdPos, peckPhase } from "./story";
 
 const quadUp = (x0: number, x1: number, z0: number, z1: number, u: number, v: number, dy = 0) => {
   const y = dy, g = new THREE.BufferGeometry();
@@ -107,6 +107,19 @@ export class World {
   private waterMat: THREE.MeshLambertMaterial;
   private waterTex: THREE.Texture;
   private skyReflect: THREE.Mesh;
+  // Batch 6 fix 2026-12-07: the foreground FLOOD plane (a real water
+  // surface at y 0.06 over the near field, x -30..30, z -3..30) with
+  // the painted floodWaterTex mirror, plus real 3D tree masses and a
+  // geometry mountain ridge. These replace the two failed approaches
+  // (the skyReflect gradient plane and the treeline ampY repaint).
+  // The flood plane is gated per shot in update() (failing low-camera
+  // shots only: B01/B05/B06/B07/B12), so the passing controls keep
+  // their exact look.
+  private floodPlane: THREE.Mesh;
+  private floodMat: THREE.MeshBasicMaterial;
+  private treeCanopyMat: THREE.MeshLambertMaterial;
+  private treeTrunkMat: THREE.MeshLambertMaterial;
+  private ridgeMat: THREE.MeshBasicMaterial;
   // Batch 5 fix 2026-12-07: the MAIN mud disc (centre (0,-1), r 9.5),
   // stored so update() can scale it per shot: 0.55 in the wide water
   // shots (B01, B05, B06, B07, B12) so the wetland reads as water with
@@ -247,6 +260,28 @@ export class World {
     this.skyReflect.position.set(0, 0.008, -10);
     this.skyReflect.layers.set(NOINK);
     R.add(this.skyReflect);
+    // ---- FOREGROUND FLOOD PLANE (batch 6 fix 2026-12-07, NEW approach):
+    // a real water surface at y 0.06 over the near field (x -30..30,
+    // z -3..30) with the painted floodWaterTex mirror (sky-reflection
+    // gradient + ripples + tree-reflection smears). The two failed
+    // approaches were the smooth gradient plane above (it hid the
+    // ripple texture and read as a flat pale slab) and shrinking the mud
+    // disc (it only helped where the camera looks DOWN). This plane sits
+    // ABOVE the mud disc (y 0.045), so a low camera looking ACROSS the
+    // marsh sees reflective water in the lower frame, with the mud disc
+    // reduced to an island strip (z -6.2..-3). The bird in B01/B05/B07
+    // wades in it (feet 6 cm under, a wading bird). Gated per shot in
+    // update(): B01/B05/B06/B07/B12 only, so the passing controls keep
+    // their exact ground. The texture fades to transparent at the edges,
+    // so the plane has no rectangular boundary. Render order 1: it
+    // draws after the opaque mud/water, before the additive ripple ring.
+    this.floodMat = new THREE.MeshBasicMaterial({ map: floodWaterTex("floodWater"), transparent: true, opacity: 0.92, depthWrite: false });
+    this.floodPlane = new THREE.Mesh(new THREE.PlaneGeometry(60, 33), this.floodMat);
+    this.floodPlane.rotation.x = -Math.PI / 2;
+    this.floodPlane.position.set(0, 0.06, 13.5);
+    this.floodPlane.renderOrder = 1;
+    this.floodPlane.layers.set(NOINK);
+    R.add(this.floodPlane);
     // water glints: small scattered round patches, drifting slowly,
     // so the sky reflection on the water MOVES instead of sitting still.
     // Ricks fix item 9: the four long "streak" glints (i >= 8) read as
@@ -333,7 +368,10 @@ export class World {
     M.slab = lam("mudSlab", () => ({ map: slabTex, color: "#9a8a70" }));
     const slabTambak = new THREE.Mesh(quadUp(14, 48, -12, 18, 1, 1, 0.03), M.slab);
     slabTambak.receiveShadow = true; R.add(slabTambak);
-    const slabFarm = new THREE.Mesh(quadUp(-32, -8, -32, -8, 1, 1, 0.03), M.slab);
+    // Batch 6 fix 2026-12-07: the farm slab extends east to x 0 (was
+    // -8), so the B09 huts (moved toward the centre, x -3..-6) stand
+    // fully on it instead of half over the water.
+    const slabFarm = new THREE.Mesh(quadUp(-32, 0, -32, -8, 1, 1, 0.03), M.slab);
     slabFarm.receiveShadow = true; R.add(slabFarm);
 
     // ---- DELTA CHANNELS: three darker water strips running north
@@ -341,11 +379,27 @@ export class World {
     // Batch 5 fix 2026-12-07: channel colour #5a8a6a -> #3f6b55
     // (deeper, less pale), so the delta channels read as water, not
     // flat pale slabs with hard rectangular edges.
+    // Batch 6 fix 2026-12-07, NEW approach: the colour change was not
+    // enough, the QUADS still read as flat rectangles with hard edges
+    // (B06/B12). The channels are now jittered ELLIPSE discs (two
+    // overlapping per channel, elongated along x, rim wobble 0.18), so
+    // no channel has a straight edge or a corner anywhere.
     this.channelMat = new THREE.MeshLambertMaterial({ map: marshWaterTex("marshWaterChannel"), color: "#3f6b55" });
-    for (const [x0, x1, z0, z1] of [[-14, 2, -18, -12], [4, 20, -22, -16], [-6, 8, -27, -22]] as const) {
-      const ch = new THREE.Mesh(quadUp(x0, x1, z0, z1, 1, 1, 0.02), this.channelMat);
-      ch.receiveShadow = true; R.add(ch);
-    }
+    const channelDisc = (cx: number, cz: number, rx: number, rz: number, seed: number) => {
+      const ch = new THREE.Mesh(jitterDisc(new THREE.CircleGeometry(1, 48), 0.18, seed), this.channelMat);
+      ch.rotation.x = -Math.PI / 2;
+      ch.scale.set(rx, rz, 1);
+      ch.position.set(cx, 0.02, cz);
+      ch.receiveShadow = true;
+      R.add(ch);
+    };
+    // old quads: [-14,2,-18,-12], [4,20,-22,-16], [-6,8,-27,-22]
+    channelDisc(-9, -15, 7, 3.5, SEED + 91);
+    channelDisc(-3, -15, 7, 3.2, SEED + 92);
+    channelDisc(9, -19, 7, 3.5, SEED + 93);
+    channelDisc(15, -19, 7, 3.2, SEED + 94);
+    channelDisc(-2, -24.5, 6, 3, SEED + 95);
+    channelDisc(4, -24.5, 6, 2.8, SEED + 96);
 
     // ---- TAMBAK GRIDS (S13/S14): 3x2 rectangular ponds (flat water quads)
     // separated by thin berm boxes. Ponds sit on the tambak mud slab. ----
@@ -501,11 +555,17 @@ export class World {
     // painted above the far tree band, so the B01 establishing shot and
     // the B12 pull-out show a soft blue-green mountain on the horizon
     // like the board panel. The near panoramas have no mountain.
+    // Batch 6 fix 2026-12-07, NEW approach: the painted mountain (even
+    // the batch 5 "real ridge" with blur 2 and jagged harmonics) still
+    // read as a soft green/grey blob in every still, because it is a
+    // painted texture on a cylinder wall. The mountain is now REAL
+    // GEOMETRY (the ridge strip below, z -150), so the far panoramas
+    // are built with mountain=false and the blob is gone.
     this.treelineMaps = {
-      dawn: { near: treelinePanorama("treeNearDawn", pals.dawn, 40, -5, 6, 3), far: treelinePanorama("treeFarDawn", pals.dawn, 50, -5, 10, 4, true) },
-      day: { near: treelinePanorama("treeNearDay", pals.day, 40, -5, 6, 3), far: treelinePanorama("treeFarDay", pals.day, 50, -5, 10, 4, true) },
-      dusk: { near: treelinePanorama("treeNearDusk", pals.dusk, 40, -5, 6, 3), far: treelinePanorama("treeFarDusk", pals.dusk, 50, -5, 10, 4, true) },
-      grey: { near: treelinePanorama("treeNearGrey", pals.grey, 40, -5, 6, 3), far: treelinePanorama("treeFarGrey", pals.grey, 50, -5, 10, 4, true) },
+      dawn: { near: treelinePanorama("treeNearDawn", pals.dawn, 40, -5, 6, 3), far: treelinePanorama("treeFarDawn", pals.dawn, 50, -5, 10, 4, false) },
+      day: { near: treelinePanorama("treeNearDay", pals.day, 40, -5, 6, 3), far: treelinePanorama("treeFarDay", pals.day, 50, -5, 10, 4, false) },
+      dusk: { near: treelinePanorama("treeNearDusk", pals.dusk, 40, -5, 6, 3), far: treelinePanorama("treeFarDusk", pals.dusk, 50, -5, 10, 4, false) },
+      grey: { near: treelinePanorama("treeNearGrey", pals.grey, 40, -5, 6, 3), far: treelinePanorama("treeFarGrey", pals.grey, 50, -5, 10, 4, false) },
     };
     this.treelineNear = new THREE.Mesh(
       new THREE.CylinderGeometry(55, 55, 45, 96, 1, true),
@@ -519,6 +579,92 @@ export class World {
     this.treelineFar.position.y = 22.5;
     this.treelineFar.layers.set(NOINK);
     R.add(this.treelineFar);
+
+    // ---- REAL 3D TREES (batch 6 fix 2026-12-07, NEW approach): the
+    // treeline is a painted texture on a cylinder, so repainting its
+    // bands (ampY, twice) could never add vertical structure; it stayed
+    // a flat band in every still. Now real tree masses (trunk + 2-3
+    // canopy blobs, seeded, r 32-52, heights 10-24 m) stand IN FRONT of
+    // the near panorama wall (r 55), so the treeline has real depth,
+    // vertical variation and parallax. They keep clear of the huts, the
+    // excavator and the sun-path corridor, so no shot's subject is
+    // occluded. Canopy colour is set per phase in update().
+    this.treeTrunkMat = lam("treeTrunk", () => ({ color: "#3a2e22" }));
+    this.treeCanopyMat = lam("treeCanopy", () => ({ color: "#24301e" }));
+    {
+      const treeR = rng(SEED + 500);
+      const trunkGeo = new THREE.CylinderGeometry(0.18, 0.3, 1, 6);
+      trunkGeo.translate(0, 0.5, 0);
+      const canopyGeo = new THREE.IcosahedronGeometry(1, 0);
+      for (let i = 0; i < 40; i++) {
+        const a = treeR() * Math.PI * 2;
+        const rr = 32 + treeR() * 20;
+        const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+        // exclusion zones: huts (x -14..0, z -32..-20), excavator
+        // (x 6..22, z -14..2), sun-path corridor (x -5..5, z -28..-4)
+        if (x > -14 && x < 0 && z > -32 && z < -20) continue;
+        if (x > 6 && x < 22 && z > -14 && z < 2) continue;
+        if (x > -5 && x < 5 && z > -28 && z < -4) continue;
+        const h = 10 + treeR() * 14;
+        const tree = new THREE.Group();
+        const trunkH = h * 0.45;
+        const trunk = new THREE.Mesh(trunkGeo, this.treeTrunkMat);
+        trunk.scale.set(1 + treeR() * 0.5, trunkH, 1 + treeR() * 0.5);
+        trunk.castShadow = true;
+        tree.add(trunk);
+        const nBlob = 2 + Math.floor(treeR() * 2);
+        for (let b = 0; b < nBlob; b++) {
+          const blob = new THREE.Mesh(canopyGeo, this.treeCanopyMat);
+          const br = 2 + treeR() * 2.5;
+          blob.scale.set(br, br * (0.7 + treeR() * 0.3), br);
+          blob.position.set((treeR() - 0.5) * 3, trunkH + b * 1.5 + treeR() * 2, (treeR() - 0.5) * 3);
+          blob.castShadow = true;
+          tree.add(blob);
+        }
+        tree.position.set(x, 0, z);
+        tree.rotation.y = treeR() * Math.PI * 2;
+        R.add(tree);
+      }
+    }
+
+    // ---- GEOMETRY MOUNTAIN RIDGE (batch 6 fix 2026-12-07, NEW
+    // approach): a jagged triangle strip at z -150, x -180..180, peaks
+    // 42-68 m, blue-grey (per-phase colour in update()), so the mountain
+    // is a defined silhouette with real geometry instead of the painted
+    // soft blob. A low pass (peaks ~23 m) at x +15..+65 clears the dusk
+    // sun's azimuth (az 15, the sun sits at ~26 m height at z -150),
+    // so the sunset glow is not walled off. The ridge is fogged, so it
+    // reads hazy and distant, and it shows through the transparent
+    // upper part of the far panorama wall.
+    {
+      const ridgeR = rng(SEED + 510);
+      const ph1 = ridgeR() * 6.28, ph2 = ridgeR() * 6.28, ph3 = ridgeR() * 6.28;
+      const sstep = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const NX = 60;
+      const posArr: number[] = [];
+      const idxArr: number[] = [];
+      for (let i = 0; i <= NX; i++) {
+        const x = -180 + (360 / NX) * i;
+        let peak = 54 + 10 * Math.sin((Math.PI * 2 * x) / 180 + ph1) + 6 * Math.sin((Math.PI * 2 * 3 * x) / 180 + ph2) + 4 * Math.sin((Math.PI * 2 * 7 * x) / 180 + ph3);
+        peak = Math.max(42, Math.min(68, peak));
+        // dusk-sun valley: 0 outside x 10..70, 1 inside x 25..55
+        const bump = sstep(10, 25, x) * (1 - sstep(55, 70, x));
+        peak = 15 + (peak - 15) * (1 - 0.8 * bump);
+        posArr.push(x, peak, -150, x, -5, -150);
+      }
+      for (let i = 0; i < NX; i++) {
+        const a = i * 2;
+        idxArr.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      }
+      const ridgeGeo = new THREE.BufferGeometry();
+      ridgeGeo.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
+      ridgeGeo.setIndex(idxArr);
+      ridgeGeo.computeVertexNormals();
+      this.ridgeMat = new THREE.MeshBasicMaterial({ color: "#8aa8b8", side: THREE.DoubleSide, fog: true });
+      const ridge = new THREE.Mesh(ridgeGeo, this.ridgeMat);
+      ridge.layers.set(NOINK);
+      R.add(ridge);
+    }
 
     // 12-shot rebuild 2026-12-07: the museum drawer is GONE (it belonged
     // to the old S08; the 12-shot board has no museum shot, and the 1939
@@ -671,7 +817,11 @@ export class World {
     // village-terraces.webp. Visible in B09 only (update()).
     {
       const huts = new THREE.Group();
-      const wallM = lam("hutWall", () => ({ color: "#E8E0D0" }));
+      // Batch 6 fix 2026-12-07: the walls were #E8E0D0 (near-white
+      // plaster), which blew out to flat white rectangles in the dusk
+      // light. Now a warm shaded tan (#C8B090), so the walls read as
+      // plaster in warm light instead of blown-out white.
+      const wallM = lam("hutWall", () => ({ color: "#C8B090" }));
       const thatchM = lam("hutThatch", () => ({ color: "#5A4028" }));
       const woodM = lam("hutWood", () => ({ color: "#6A4A2E" }));
       const buildHut = (x: number, z: number, s: number, rotY: number) => {
@@ -706,9 +856,16 @@ export class World {
       // on the farm slab), where the same x offset is a narrower angle
       // (9-15 degrees off-axis with the new B09 end look (-2,0.5,-12)
       // and fov 60), so all three are inside the frame at f1125.
-      buildHut(-8, -26, 1.0, 0.3);
-      buildHut(-10, -29, 1.2, -0.2);
-      buildHut(-11, -27, 0.9, 0.6);
+      // Batch 6 fix 2026-12-07, NEW approach: in frame is not enough,
+      // the huts were still small (~8% tall) and clustered at the left
+      // edge, reading as white boxes. They move TOWARD THE CENTRE
+      // (x -3..-6, ~5 m right) and grow ~40% (scales 1.4/1.6/1.3), so
+      // they read as the subject at ~14% tall near the centre-left,
+      // not as edge clutter. The farm slab extends east to x 0 so they
+      // stand fully on it. Verified by projection in proj_trulekjawa.py.
+      buildHut(-3, -22, 1.4, 0.3);
+      buildHut(-5, -25, 1.6, -0.2);
+      buildHut(-6, -23, 1.3, 0.6);
       R.add(huts);
       this.huts = huts;
     }
@@ -1168,6 +1325,20 @@ export class World {
     const tm = this.treelineMaps[phase];
     (this.treelineNear.material as THREE.MeshBasicMaterial).map = tm.near;
     (this.treelineFar.material as THREE.MeshBasicMaterial).map = tm.far;
+    // Batch 6 fix 2026-12-07: the real trees and the geometry ridge
+    // take their per-phase colours here (same values as the treeline
+    // palettes in the constructor: canopy = near[0], ridge =
+    // mountain[0]). The flood plane shows only in the failing
+    // low-camera shots (B01/B05/B06/B07/B12), where a low camera looks
+    // ACROSS the mud; its tint is the per-phase sky-reflection colour,
+    // so the flood reads warm at dawn/dusk and pale blue at day.
+    const ridgeCol: Record<Phase, string> = { dawn: "#8a9a90", day: "#8aa8b8", dusk: "#a88a8a", grey: "#8a94a0" };
+    this.ridgeMat.color.set(ridgeCol[phase]);
+    const canopyCol: Record<Phase, string> = { dawn: "#2e3a24", day: "#24301e", dusk: "#2c2214", grey: "#22262a" };
+    this.treeCanopyMat.color.set(canopyCol[phase]);
+    const floodTint: Record<Phase, string> = { dawn: "#f0d8c0", day: "#d8e0e8", dusk: "#f0b070", grey: "#c8ccd4" };
+    this.floodMat.color.set(floodTint[phase]);
+    this.floodPlane.visible = id === 1 || id === 5 || id === 6 || id === 7 || id === 12;
     // ---- water: colour per phase, ripple offset drifts, glints move ----
     untone(K.water.mid, this.waterMat.color);
     untone(K.water.far, this.pondMat.color);
@@ -1177,8 +1348,15 @@ export class World {
     // the B10 photo card. The gradient texture fades it to transparent
     // toward the camera, so the far water reflects the sky and the
     // foreground water stays dark.
+    // Batch 6 fix 2026-12-07, NEW approach: the gradient plane itself
+    // is the flat-slab culprit (it hides the ripple texture under a
+    // smooth pale wash, and its 80x60 footprint reads as a slab). It
+    // is now OFF in the failing shots, where the flood plane + the
+    // textured water carry the reflection instead. It STAYS in the
+    // passing controls (B02/B04/B08/B11) so their exact look does not
+    // change; B10 never had it.
     (this.skyReflect.material as THREE.MeshBasicMaterial).color.set(K.sky.c[0]);
-    this.skyReflect.visible = id !== 10;
+    this.skyReflect.visible = id === 2 || id === 4 || id === 8 || id === 11;
     // Ricks fix item 1: an emissive floor on every water surface, so the
     // ponds and channels keep a visible colour (sky reflection) and never
     // fall to pure black rectangles, even at a low dusk sun.
@@ -1205,13 +1383,31 @@ export class World {
     // (B02 walk, B04 track, B05 peck, B07 flock); the other shots have
     // no bird in the water, so a ring at the origin would be a stray
     // pale circle on the mud.
+    // Batch 6 fix 2026-12-07 (wowo 14:28, B05 "lah ini ngapain"): the
+    // ring sat at the FEET on dry mud, reading as a white halo, while
+    // the beak pecked at nothing. In B05 the ring now sits at the
+    // BEAK's ground position (0.49, 0.27: the beak tip at full peck is
+    // canvas [550,860], 0.54 m screen-right of the bird anchor, and the
+    // B05 camera's right vector is ~(0.90,0,-0.435), so the beak's
+    // ground projection is (0.49, 0, 0.27)), at y 0.065 (above the
+    // flood plane at y 0.06), and it throbs on the PECK phase (k = 1 at
+    // f540, the beak in the water), not on the music beat. The bird
+    // pecks in the flood water, and the ripple is where the beak dips.
     const beat = beatPulse(t) * ijenTune.beatPulseK;
     const bp = birdPos(f);
-    this.rippleRing.position.set(bp[0], 0.055, bp[2]);
+    if (id === 5) {
+      const ph = peckPhase(f);
+      const k = (1 - Math.cos(ph * Math.PI * 2)) / 2;
+      this.rippleRing.position.set(0.49, 0.065, 0.27);
+      this.rippleRing.scale.setScalar(0.7 + 0.5 * k);
+      (this.rippleRing.material as THREE.MeshBasicMaterial).opacity = 0.14 + 0.12 * k;
+    } else {
+      this.rippleRing.position.set(bp[0], 0.055, bp[2]);
+      const ringS = 1 + 0.15 * Math.sin(t * 1.8) + 0.2 * beat;
+      this.rippleRing.scale.setScalar(ringS);
+      (this.rippleRing.material as THREE.MeshBasicMaterial).opacity = 0.16 + 0.08 * beat;
+    }
     this.rippleRing.visible = id === 2 || id === 4 || id === 5 || id === 7;
-    const ringS = 1 + 0.15 * Math.sin(t * 1.8) + 0.2 * beat;
-    this.rippleRing.scale.setScalar(ringS);
-    (this.rippleRing.material as THREE.MeshBasicMaterial).opacity = 0.16 + 0.08 * beat;
     this.boatRing.scale.setScalar(1 + 0.06 * Math.sin(t * 0.5));
     // ---- reeds sway visibly, never frozen (Ricks fix item 13: sway
     // doubled, so the reed beds read as moving within a shot) ----
@@ -1378,12 +1574,15 @@ export class World {
     // huts' sight line). The thin treatment (further out, smaller)
     // now also applies to B08, B09 and B12, whose fg walls were big
     // dark masses ~25-30 percent of frame width in the batch 4 stills.
+    // Batch 6 fix 2026-12-07: B01 joins fgThin (it was the only wide
+    // shot still on the 1.3 scale, and its left fg reed wall read as a
+    // soft green smear over ~30% of the frame). Now 0.64, further out.
     // Retention fix 2026-12-07 14:00: B01 is "L" (the "R" clump would
     // land on the new foreground bird: at the low B01 camera the clump
     // sits at ~(0.97, 0, 4.6), only 0.6 m from the bird at (0.8, 0, 4),
     // and would hide it; the left clump is clear of the bird).
     const fgSide: Record<number, "L" | "R"> = { 1: "L", 2: "R", 4: "R", 5: "L", 6: "R", 7: "L", 8: "L", 9: "R", 11: "R", 12: "L" };
-    const fgThin = id === 2 || id === 4 || id === 5 || id === 7 || id === 8 || id === 9 || id === 12;
+    const fgThin = id === 1 || id === 2 || id === 4 || id === 5 || id === 7 || id === 8 || id === 9 || id === 12;
     const fgDist = THREE.MathUtils.clamp((fgThin ? 3.0 : 2.2) * cam.position.y, fgThin ? 4.5 : 3.0, fgThin ? 7.0 : 6.0);
     const fgLat = fgThin ? 0.30 : 0.22;
     const fgFwd = V(0, 0, -1).applyQuaternion(cam.quaternion); fgFwd.y = 0; fgFwd.normalize();

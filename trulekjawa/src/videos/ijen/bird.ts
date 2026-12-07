@@ -40,7 +40,7 @@ export const BIRD_TAIL = "#2E2A26";
 export const BIRD_TAIL_WHITE = "#F5F2EA";
 export const BIRD_EYE = "#141414";
 export const BIRD_IRIS = "#C08A2E";
-export const BIRD_BELLY_FRONT = "#EDE8DC";
+export const BIRD_BELLY_FRONT = "#D8D2C4";
 
 export type BirdPose = "stand" | "look" | "wade" | "peck" | "crouch" | "walkA" | "walkB";
 
@@ -167,14 +167,6 @@ const WALK_B_LEGS: LegGeom = {
   near: [[302, 545], [330, 720], [372, 962]],
   nearToes: [[[372, 962], [410, 972]], [[372, 962], [386, 980]], [[372, 962], [360, 980]], [[372, 962], [348, 970]]],
 };
-/** peck end state: far leg planted, near leg lifted trailing behind the
- *  body, foot dangling. Per feed-pro-riet.jpg. */
-const PECK_TRAIL_LEGS: LegGeom = {
-  far: [[262, 545], [252, 720], [242, 962]],
-  farToes: [[[242, 962], [278, 974]], [[242, 962], [255, 978]], [[242, 962], [232, 978]], [[242, 962], [218, 970]]],
-  near: [[302, 545], [268, 700], [228, 852]],
-  nearToes: [[[228, 852], [252, 874]], [[228, 852], [234, 878]], [[228, 852], [214, 872]], [[228, 852], [206, 862]]],
-};
 const lerpLegs = (a: LegGeom, b: LegGeom, t: number): LegGeom => {
   const lerpToes = (ta: [P2, P2][], tb: [P2, P2][]): [P2, P2][] =>
     ta.map(([s, e], i) => {
@@ -252,10 +244,25 @@ const SIDE_GEOM: Record<BirdPose, SideGeom> = {
   // y 860 (world y ~0.25 m, near the water), and the neck arcs down
   // [[348,408],[405,580],[415,700]] so the head is at the water, not
   // floating above the body. Per the feeding reference (feed-pro-riet.jpg).
+  // Batch 6 fix 2026-12-07 (wowo 14:28, B05 "lah ini ngapain"): the
+  // batch 5 peck STILL did not read, because the bird pecked at DRY
+  // cracked mud with no water, no food, the ripple ring at its FEET, a
+  // tilted body like a floating disc, and a trailing lifted leg. Deepening
+  // the phase again is NOT the fix (attempt 2). The pose is rebuilt as a
+  // wading peck: the head goes all the way to the WATER (canvas y 830,
+  // world y ~0.31 m) and the beak tip TOUCHES it (canvas y 945, world y
+  // ~0.065 m, the flood plane surface), the neck arcs down
+  // [[348,408],[408,620],[420,780]], the body stays nearly LEVEL
+  // (drawBirdPeck: 5 degrees, not 12) with both legs PLANTED (no more
+  // trailing lifted leg), and the neck is drawn TAPERED and feathered
+  // (neckTaper), so the head visibly connects to the body. The bird
+  // stands in the flood water (world.ts) and the ripple ring sits at
+  // the BEAK, not the feet. Per feed-foxbirding.jpg (probing, reflection
+  // in calm water) + feed-pro-riet.jpg (head down, beak in the water).
   peck: {
-    head: [415, 760], beakTip: [550, 860], eye: [430, 740],
-    wattle: [[475, 765], [500, 780], [485, 802], [465, 790]],
-    neck: [[348, 408], [405, 580], [415, 700]], bodyDy: 0, legs: "stand",
+    head: [420, 830], beakTip: [555, 945], eye: [435, 810],
+    wattle: [[480, 835], [505, 850], [490, 872], [470, 860]],
+    neck: [[348, 408], [408, 620], [420, 780]], bodyDy: 0, legs: "stand",
   },
   // body lowered, head tucked, half hidden by the reeds (S07)
   crouch: {
@@ -284,7 +291,35 @@ const SIDE_GEOM: Record<BirdPose, SideGeom> = {
  *  leans the body forward (head toward the right, tail up). */
 const FEET_PIVOT: P2 = [300, 975];
 
-type SideOpts = { bodyDyExtra?: number; bodyRotDeg?: number; tailLiftDeg?: number; legsOverride?: LegGeom };
+type SideOpts = { bodyDyExtra?: number; bodyRotDeg?: number; tailLiftDeg?: number; legsOverride?: LegGeom; neckTaper?: boolean };
+
+/** tapered feathered neck: a polygon that widens from the head (22) to
+ *  the body (32), with feather scallop arcs across it. Used only by
+ *  the peck pose (batch 6 fix 2026-12-07): the uniform 52-wide line
+ *  read as a smooth black column, detached from the body, while the
+ *  head hung below it like a ball on a stick. */
+const drawNeckTapered = (p: Pen, neck: P2[]) => {
+  const hw = [32, 26, 22];
+  const left: P2[] = [], right: P2[] = [];
+  for (let i = 0; i < 3; i++) {
+    const c = neck[i];
+    const next = neck[Math.min(2, i + 1)], prev = neck[Math.max(0, i - 1)];
+    const d = norm(sub(next, prev));
+    const n: P2 = [-d[1], d[0]];
+    left.push([c[0] + n[0] * hw[i], c[1] + n[1] * hw[i]]);
+    right.push([c[0] - n[0] * hw[i], c[1] - n[1] * hw[i]]);
+  }
+  p.poly([...left, ...right.reverse()], BIRD_HEAD_BLACK, 8);
+  // feather scallops across the neck, perpendicular to its direction
+  for (let i = 0; i < 3; i++) {
+    const c = neck[i];
+    const next = neck[Math.min(2, i + 1)], prev = neck[Math.max(0, i - 1)];
+    const d = norm(sub(next, prev));
+    const n: P2 = [-d[1], d[0]];
+    const w = hw[i] - 6;
+    p.stroke([[c[0] - n[0] * w, c[1] - n[1] * w], [c[0] + n[0] * w, c[1] + n[1] * w]], 4, BIRD_FLIGHT);
+  }
+};
 
 /** shared side-view renderer. bodyRotDeg tilts the body, belly, breast,
  *  wing and tail together about the feet pivot; tailLiftDeg raises the tail
@@ -334,8 +369,13 @@ const drawBirdSideGeom = (p: Pen, g: SideGeom, expr: BirdExpr, opts: SideOpts = 
     }
   });
   p.poly(body, null, 12);
-  // neck: thick black line with an ink rim, from the body front up to the head
-  p.line(g.neck, BIRD_HEAD_BLACK, 52);
+  // neck: thick black line with an ink rim, from the body front up to the head.
+  // Batch 6 fix: the peck pose uses a TAPERED feathered neck (a polygon
+  // that widens toward the body, with feather scallops), because the
+  // uniform 52-wide line read as a smooth black column detached from the
+  // body. Other poses keep the line.
+  if (opts.neckTaper) drawNeckTapered(p, g.neck);
+  else p.line(g.neck, BIRD_HEAD_BLACK, 52);
   // head: big black round head (slightly wider than tall, not a sphere),
   // crest tuft at the back of the crown, long beak, pale wattle, dark eye
   // with a white glint
@@ -400,14 +440,25 @@ export const drawBirdWalk = (p: Pen, phase: number, lookT = 0) => {
  *  forward, the tail is raised high and one leg trails lifted. cast.ts
  *  drives k from peckPhase(f). Batch 5 fix 2026-12-07: the lean was
  *  8 degrees and the tail lift 22 degrees; the deeper peck geometry needs
- *  a stronger lean (12) and lift (28) so the body follows the head down. */
+ *  a stronger lean (12) and lift (28) so the body follows the head down.
+ *  Batch 6 fix 2026-12-07 (wowo 14:28, B05 "lah ini ngapain"): the batch
+ *  5 peck STILL did not read, because the bird pecked at dry mud with a
+ *  tilted body like a floating disc, a trailing lifted leg, and a neck
+ *  like a black column. The approach changes: the body stays nearly
+ *  LEVEL (5 degrees, not 12) so it reads as a horizontal bird body with
+ *  a visible wing panel, the tail lifts only 12 degrees (not a flag),
+ *  BOTH legs stay PLANTED (no trailing leg, so the legs visibly connect
+ *  the body to the ground), and the neck is TAPERED and feathered
+ *  (neckTaper). The head goes to the flood water (SIDE_GEOM.peck) and
+ *  the ripple ring sits at the beak (world.ts), so the peck reads as
+ *  "pecking for food in the water" in one second. */
 export const drawBirdPeck = (p: Pen, k: number) => {
   const t = clamp01(k);
   const g = lerpGeom(SIDE_GEOM.stand, SIDE_GEOM.peck, t);
   drawBirdSideGeom(p, g, "alert", {
-    bodyRotDeg: t * 12,
-    tailLiftDeg: t * 28,
-    legsOverride: lerpLegs(STAND_LEGS, PECK_TRAIL_LEGS, t),
+    bodyRotDeg: t * 5,
+    tailLiftDeg: t * 12,
+    neckTaper: true,
   });
 };
 
@@ -536,8 +587,10 @@ export const drawBirdFront = (p: Pen) => {
   // body: one outlined blob, black chest + dimmer white belly + dark
   // grey-brown wing panels on the sides, clipped inside (the reference
   // breast is black, flowing down from the neck, not grey-brown). Belly
-  // uses BIRD_BELLY_FRONT (#EDE8DC), not the brighter side belly, so it
-  // does not blow out white at front-view distance.
+  // uses BIRD_BELLY_FRONT (#D8D2C4), not the brighter side belly, so it
+  // does not blow out white at front-view distance. Batch 6 fix
+  // 2026-12-07: #EDE8DC still blew out white in the B07 still, so the
+  // front belly is dimmed to #D8D2C4.
   const body: P2[] = [[210, 470], [240, 430], [300, 420], [360, 430], [390, 470], [385, 540], [350, 600], [250, 600], [215, 540]];
   p.poly(body, BIRD_WING, 12);
   p.clip(body, () => {
@@ -577,17 +630,32 @@ export const drawBirdFront = (p: Pen) => {
   // clearly a beak, not a long triangle. It sits over the black neck, so
   // its two sloping edges get a thin pale rim, otherwise the black beak
   // would vanish into the black throat.
-  p.poly([[300, 362], [276, 288], [324, 288]], BIRD_BEAK, 8);
-  p.stroke([[276, 288], [300, 362]], 3, BIRD_RIM);
-  p.stroke([[324, 288], [300, 362]], 3, BIRD_RIM);
+  // Batch 6 fix 2026-12-07: the batch 5 beak read as a small PALE NUB,
+  // not a dark beak, because it was black-on-black (same #20242A as the
+  // neck) and only the wattle above it showed. Now it is LONGER (tip
+  // y 385, was 362) and NARROWER at the base (282-318, was 276-324, so
+  // it is inset from the wattle's edges and reads as its own shape),
+  // with a stronger pale rim (width 4) on both sloping edges, so the
+  // dark beak shape reads against the black neck.
+  p.poly([[300, 385], [282, 288], [318, 288]], BIRD_BEAK, 8);
+  p.stroke([[282, 288], [300, 385]], 4, BIRD_RIM);
+  p.stroke([[318, 288], [300, 385]], 4, BIRD_RIM);
   // eyes: DARK pupils with small white glints, large enough to read as
-  // dark eyes at distance (r 22 dark, glint r 4, pupil clearly bigger).
-  // Batch 5 fix 2026-12-07: the batch 4 eyes (birdEye r 20, glint r 7)
-  // read as WHITE dots in the B07 still, because the glint was a third
-  // of the pupil. Now the dark pupil is drawn r 22 with a small r 4
-  // glint, so the eye reads dark with a glint, not white.
+  // dark eyes at distance. Batch 5 fix 2026-12-07: the batch 4 eyes
+  // (birdEye r 20, glint r 7) read as WHITE dots in the B07 still,
+  // because the glint was a third of the pupil. Now the dark pupil is
+  // drawn r 22 with a small r 4 glint, so the eye reads dark with a
+  // glint, not white.
+  // Batch 6 fix 2026-12-07: the batch 5 eyes STILL read as WHITE DOTS
+  // in the enlarged crop, because the dark pupil (#141414) has almost
+  // no contrast against the black head (#20242A), so only the white
+  // glint showed. Now each eye gets an AMBER IRIS RING (r 26, #C08A2E)
+  // around the dark pupil (r 22), so the eye reads as a dark eye with
+  // a warm ring, and the glint stays r 4 (0.18 of the pupil).
+  p.dot(264, 218, 26, BIRD_IRIS);
   p.dot(264, 218, 22, BIRD_EYE);
   p.dot(258, 212, 4, "#FFFFFF");
+  p.dot(336, 218, 26, BIRD_IRIS);
   p.dot(336, 218, 22, BIRD_EYE);
   p.dot(330, 212, 4, "#FFFFFF");
 };
@@ -613,8 +681,47 @@ export const drawBirdFace = (p: Pen, blink = 0, expr: BirdExpr = "alert") => {
   // flares into the shoulders, and the shoulders are a dark grey-brown
   // body mass (BIRD_WING_DARK) with a defined ink edge (ol 8), not a
   // flat tan oval.
-  p.ell(300, 710, 170, 85, BIRD_WING_DARK, 8);
-  p.poly([[252, 360], [308, 360], [332, 640], [228, 640]], BIRD_HEAD_BLACK, 0);
+  // Batch 6 fix 2026-12-07: the batch 5 neck STILL read as a straight
+  // black pedestal column and the shoulders as a flat tan oval disc,
+  // because the "taper" was a straight-sided quad with no feather
+  // structure and the shoulders had no body/wing shape at all. Now the
+  // neck is a real TAPERED, S-curved, feathered neck (a polygon that
+  // widens from 48 under the chin to 136 where it meets the torso,
+  // with feather scallop arcs across it and a pale rim on the sun
+  // side), and the shoulders are a real TORSO: a grey-brown body mass
+  // (BIRD_WING) with a black breast flowing down from the neck, a
+  // darker wing panel with scallops on the right side, and a dimmer
+  // white belly below, all clipped inside the body outline. The neck
+  // is drawn first so the torso overlaps its base (the neck goes INTO
+  // the body, not pasted on it). Eye, crest and wattle untouched.
+  const neckPoly: P2[] = [[258, 356], [306, 356], [318, 480], [336, 600], [348, 660], [212, 660], [224, 600], [238, 480]];
+  p.poly(neckPoly, BIRD_HEAD_BLACK, 8);
+  // feather scallops across the neck, so it reads as feathers, not a
+  // smooth black column
+  for (const [x0, y0, x1] of [[255, 450, 305], [245, 530, 315], [230, 610, 330]] as [number, number, number][])
+    p.stroke([[x0, y0], [x1, y0]], 4, BIRD_FLIGHT);
+  // pale rim on the sun (right) side of the neck, so the black neck
+  // separates from the dark background behind it
+  p.stroke([[312, 400], [330, 580]], 4, BIRD_RIM);
+  // torso: a rounded grey-brown body mass with a black breast, a wing
+  // panel and a dimmer belly, clipped inside, like the side view
+  const torso: P2[] = (() => {
+    const pts: P2[] = [];
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * Math.PI * 2;
+      pts.push([300 + 180 * Math.cos(a), 730 + 105 * Math.sin(a)] as P2);
+    }
+    return pts;
+  })();
+  p.poly(torso, BIRD_WING, 10);
+  p.clip(torso, () => {
+    p.ell(300, 685, 90, 55, BIRD_BREAST, 0);
+    p.ell(390, 730, 65, 75, BIRD_WING_DARK, 0);
+    for (const [x0, y0] of [[390, 700], [390, 730], [390, 760]] as P2[])
+      p.stroke([[x0 - 32, y0], [x0 + 32, y0]], 4, BIRD_FLIGHT);
+    p.ell(270, 800, 100, 40, BIRD_BELLY_FRONT, 0);
+  });
+  p.poly(torso, null, 10);
   // head: elongated (216 wide, 132 tall), centre (270, 290).
   const head: P2 = [270, 290];
   p.ell(head[0], head[1], 108, 66, BIRD_HEAD_BLACK, 14);
