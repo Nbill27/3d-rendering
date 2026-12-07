@@ -1,5 +1,10 @@
 // "TRULEK JAWA - Burung yang Dinyatakan Punah 2026" - 60.00 s vertical short
 // (1800 f, frame table LOCKED 2026-12-07 dari Whisper VO wowo; 129 kata, 14 segmen).
+// 12-shot board 2026-12-07 (story.ts): every shot has a MOVING camera
+// (wowo: "not a slideshow"). B10 (f1200-1349) is the 1939 photo card
+// (PhotoCard.tsx, the Naturalis specimen photo, sepia); no 3D world in
+// B10. B12 (f1500-1799) is the sunset pull-out over the 3D world, with
+// the comment question and the INFOIN AJA mark fading in at f1740.
 // in the flat-characters-in-a-3D-toon-world style (same engine as the Kawah Ijen Ricks build).
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain:
 //   InkPass (world ink lines, own pass) -> lens blur pre + main (thin-lens DOF per shot from dofAt) ->
@@ -12,15 +17,10 @@
 // one narration word at a time, BIG, white with thick black outline, NO pill,
 // centred at ~72% from the top of the frame. Big keywords are DELETED (Ricks has
 // no separate keyword text; the narration word itself is the big text).
-// Shot 19 (f1642-1799) is the END CARD (Sukuh v3 pattern): no 3D world, an HTML
-// overlay with the framed real illustration, title, caption, credit, and the
-// comment question fading in at f1740 after the last word. The CTA ("Mari jaga
-// alam, sebelum semuanya terlambat") is spoken over the end card (f1642-1739),
-// so WordSub still runs during S19.
 // No em dash.
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, continueRender, delayRender, getInputProps, Img, useCurrentFrame } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
@@ -31,7 +31,7 @@ import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { TOTAL, SHOTS, shotAt, dofAt, LABEL_FRAMES } from "./story";
 import { WORDS } from "./words";
-import { TRULEK_IMAGE } from "./realImage";
+import { PhotoCard } from "./PhotoCard";
 
 export const TRULEK_FRAMES = TOTAL;
 
@@ -151,8 +151,9 @@ const WordSub: React.FC = () => {
  *   white with thick black outline, NO pill, centred ~72% from the top.
  * - Big keywords: DELETED (Full Ricks). Ricks has no separate keyword text;
  *   the narration word itself is the big text.
- * - The S19 comment question is an HTML overlay on the end card (fades in at
- *   f1740, after the last spoken word), NOT part of the narration subtitle.
+ * - The B12 comment question is an HTML overlay on the 3D sunset
+ *   (ClosingOverlay, fades in at f1740, after the last spoken word), NOT
+ *   part of the narration subtitle.
  * No em dash anywhere. */
 const Overlays: React.FC = () => {
   const f = useCurrentFrame();
@@ -169,65 +170,18 @@ const Overlays: React.FC = () => {
   );
 };
 
-/** End card (S19, f1642-1799, Sukuh v3 pattern): no 3D world, a full dark card
- * with the framed real illustration, title, caption, credit, and the comment
- * question. Layout (1080x1920, all measured so nothing overlaps the subtitle
- * word zone at 1340-1440): title top ~110; framed illustration ~250-945
- * (900 wide, 4:3, gold frame); caption ~985; credit ~1050; facts strip
- * ~1160-1215 (three chips: last record 1939, declared extinct 2026, coastal
- * marsh habitat); subtitle zone 1340-1440 (CTA words, WordSub still runs in
- * S19); comment question at ~1560, fading in at f1740 after the last word;
- * channel mark at ~1760. Ricks fix item 14: the facts strip and the channel
- * mark fill the empty bottom 40% of the old card.
- * The illustration is the Etel Vilaro plate (Handbook of the Birds of the
- * World, Lynx Edicions, via Birds of the World / Cornell Lab), shown at
- * wowo's explicit direction with credit; see ILLUSTRATION_NOTE.md. */
-const EndCard: React.FC = () => {
+/** Closing overlay (B12, f1740-1799): the comment question and the channel
+ * mark, fading in at f1740 after the last spoken word, over the 3D sunset
+ * pull-out (not on a separate end card; the board has none). Layout
+ * (1080x1920): the question sits at ~1560, clear of the subtitle word
+ * zone at 1340-1440 (the CTA words still run in B12); the channel mark
+ * sits at ~1760. No em dash. */
+const ClosingOverlay: React.FC = () => {
   const f = useCurrentFrame();
+  if (f < 1740) return null;
   const qOpacity = Math.max(0, Math.min(1, (f - 1740) / 15));
   return (
-    <AbsoluteFill style={{ background: "#0A0F1E", flexDirection: "column", alignItems: "center", paddingTop: 110, pointerEvents: "none" }}>
-      <div style={{
-        color: "#FFFFFF", textAlign: "center", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-        fontSize: 96, lineHeight: 1.05, letterSpacing: 4,
-        WebkitTextStroke: "5px #0B0B0B", paintOrder: "stroke fill",
-        textShadow: "7px 7px 0 #0B0B0B",
-      }}>
-        TRULEK JAWA
-      </div>
-      <div style={{
-        marginTop: 40, width: 900, padding: 12, background: "#E8D9A8",
-        border: "6px solid #8A6D3B", boxShadow: "0 12px 40px rgba(0,0,0,0.6)",
-      }}>
-        <Img src={TRULEK_IMAGE} alt="Trulek Jawa illustration" style={{ display: "block", width: "100%", height: "auto" }} />
-      </div>
-      <div style={{
-        marginTop: 36, color: "#FFFFFF", textAlign: "center", fontFamily: '"Poppins", sans-serif',
-        fontWeight: 800, fontSize: 44, lineHeight: 1.1, letterSpacing: 1,
-        WebkitTextStroke: "3px #0B0B0B", paintOrder: "stroke fill",
-        textShadow: "4px 4px 0 #0B0B0B",
-      }}>
-        Vanellus macropterus - Punah 2026
-      </div>
-      <div style={{
-        marginTop: 14, color: "#B8C0D0", textAlign: "center", fontFamily: '"Poppins", sans-serif',
-        fontWeight: 400, fontSize: 26, lineHeight: 1.3, maxWidth: 960,
-      }}>
-        Ilustrasi: Etel Vilaro, Handbook of the Birds of the World (Lynx Edicions), via Birds of the World / Cornell Lab
-      </div>
-      <div style={{
-        marginTop: 30, display: "flex", flexDirection: "row", justifyContent: "center", gap: 16, width: 960,
-      }}>
-        {["Terakhir tercatat 1939", "Dinyatakan punah 2026", "Habitat: rawa pesisir Jawa"].map((t) => (
-          <div key={t} style={{
-            flex: 1, textAlign: "center", color: "#FFD60A", background: "rgba(255,214,10,0.08)",
-            border: "2px solid #8A6D3B", borderRadius: 10, padding: "12px 8px",
-            fontFamily: '"Poppins", sans-serif', fontWeight: 700, fontSize: 28, lineHeight: 1.15,
-          }}>
-            {t}
-          </div>
-        ))}
-      </div>
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
       <div style={{
         position: "absolute", top: 1560, left: 0, right: 0, textAlign: "center",
         color: "#FFD60A", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
@@ -240,7 +194,7 @@ const EndCard: React.FC = () => {
       <div style={{
         position: "absolute", top: 1760, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-        fontSize: 40, letterSpacing: 6,
+        fontSize: 40, letterSpacing: 6, opacity: qOpacity,
       }}>
         INFOIN AJA
       </div>
@@ -263,8 +217,8 @@ export const TrulekJawaShort: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: "#0A0F1E" }}>
-      {f >= 1642 ? (
-        <EndCard />
+      {f >= 1200 && f < 1350 ? (
+        <PhotoCard />
       ) : (
         <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
           camera={{ fov: 40, near: 0.2, far: 1500 }}>
@@ -273,6 +227,7 @@ export const TrulekJawaShort: React.FC = () => {
       )}
       <WordSub />
       <Overlays />
+      <ClosingOverlay />
     </AbsoluteFill>
   );
 };

@@ -29,7 +29,9 @@ export const LIGHTS: Record<Phase, LightPreset> = {
     az: 75, el: 18,
     // Warm morning gold, adapted from Ijen dawn (the lake turquoise pop
     // becomes marsh water green-gold here). Low sun, long soft shadows.
-    lit: [1.65, 1.25, 0.85], shade: [0.45, 0.43, 0.5], lift: [0.22, 0.2, 0.18], lambert: 0.35, sideK: 0.84, term: 0.2,
+    // 12-shot rebuild 2026-12-07: shade and lift up (B01-B04 are the
+    // bright hook; the dawn half must measure over 90 like the rest).
+    lit: [1.65, 1.25, 0.85], shade: [0.52, 0.5, 0.56], lift: [0.28, 0.25, 0.22], lambert: 0.35, sideK: 0.84, term: 0.2,
     charTint: [1.0, 0.92, 0.82], charShade: 0.86, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.94, 0.9, 0.84],
     blob: [0.5, 0.46, 0.42], actorShadow: true,
     top: "#7a90b8", hor: "#e8b890", skyCurve: [0.0, 0.5, 0.6], fog: "#c8b8a8", fogNear: 35, fogFar: 450, sunDisc: "#ffe0b0",
@@ -50,13 +52,15 @@ export const LIGHTS: Record<Phase, LightPreset> = {
     fillI: 0.7, fillCol: "#5a6a8a",
   },
   dusk: {
-    az: 100, el: 10,
+    az: 15, el: 10,
     // Warm orange low sun, long shadows, the marsh edge burns gold.
-    // Hunter (S15) and the PUNAH document (S16) sit in this light.
-    // Fix round 2: the dusk half measured lum 49.9-68.6 (bar 90) after
-    // the round 1 lift, so the sun, shade, lift, hemi and fill all rise
-    // again until the dusk shots measure over 90.
-    lit: [2.5, 1.65, 0.95], shade: [0.62, 0.55, 0.62], lift: [0.38, 0.31, 0.24], lambert: 0.35, sideK: 0.84, term: 0.2,
+    // 12-shot rebuild 2026-12-07: az 100 -> 15, so the low sun sits
+    // just inside the right edge of the frame in the sunset arc
+    // (B08-B12) instead of behind the camera's right side; the sun disc
+    // and the sun path on the water are visible in B11/B12, and the
+    // bird in B11 is rim-lit into a silhouette. Shade and lift up again
+    // (the old dusk half still measured under 90 after round 2).
+    lit: [2.5, 1.65, 0.95], shade: [0.7, 0.62, 0.68], lift: [0.45, 0.36, 0.28], lambert: 0.35, sideK: 0.84, term: 0.2,
     charTint: [1.0, 0.88, 0.72], charShade: 0.84, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.96, 0.86, 0.76],
     blob: [0.48, 0.4, 0.36], actorShadow: true,
     top: "#5a4a78", hor: "#f09048", skyCurve: [0.0, 0.5, 0.6], fog: "#b89078", fogNear: 35, fogFar: 450, sunDisc: "#ff9030",
@@ -69,9 +73,10 @@ export const LIGHTS: Record<Phase, LightPreset> = {
     // Flat overcast: low sun intensity, soft shadowless light, grey-blue
     // sky. The sky stays readable (horizon lifted to #9aa4b4), never a
     // dead grey slab; the cracked earth still reads warm brown under it.
-    // Fix round 2: the grey shots measured lum 41.4-52.4 (bar 90), so
-    // the sun, shade, lift, hemi and fill all rise again, like dusk.
-    lit: [1.7, 1.75, 1.85], shade: [0.8, 0.83, 0.9], lift: [0.42, 0.43, 0.45], lambert: 0.35, sideK: 0.84, term: 0.2,
+    // 12-shot rebuild 2026-12-07: no grey shot remains on the 12-shot
+    // board, but the phase is kept and lifted (the old grey shots
+    // measured lum 41.4-52.4, bar 90) so any future grey shot clears it.
+    lit: [1.7, 1.75, 1.85], shade: [0.88, 0.9, 0.96], lift: [0.48, 0.49, 0.51], lambert: 0.35, sideK: 0.84, term: 0.2,
     charTint: [0.95, 0.97, 1.0], charShade: 0.92, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.9, 0.93, 0.98],
     blob: [0.4, 0.42, 0.45], actorShadow: true,
     top: "#6a7488", hor: "#9aa4b4", skyCurve: [0.0, 0.5, 0.6], fog: "#8a94a4", fogNear: 30, fogFar: 350, sunDisc: "#d8dce4",
@@ -111,8 +116,12 @@ export const LOOK: Record<Phase, WorldLook> = {
   },
   dusk: {
     // Orange low sun: the horizon burns, the water carries the orange.
+    // 12-shot rebuild 2026-12-07: the water itself is blue-green-grey
+    // now (the old warm brown read as mud, not water); the orange lives
+    // in the sun path mesh (world.ts, B11/B12) and the sky, not in the
+    // base water colour.
     sky: { c: ["#f09048", "#d87858", "#8a5a78", "#5a4a78", "#3a3458"], e: [0, 3, 8, 16, 40] },
-    water: { near: "#a8886a", mid: "#9a7a60", far: "#7a6452", crest: "#f8c080", trough: "#4a382a", glint: "#ffd8a0", shade: [0.5, 0.5, 0.45] },
+    water: { near: "#5a6a6e", mid: "#4e5e62", far: "#46545a", crest: "#f8c080", trough: "#3a4448", glint: "#ffd8a0", shade: [0.5, 0.5, 0.45] },
     cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
     bounce: [0.12, 0.08, 0.05],
     sat: 1.18,

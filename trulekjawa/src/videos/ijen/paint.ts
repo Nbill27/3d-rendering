@@ -1548,12 +1548,23 @@ export const marshWaterTex = (key = "marshWater") => ctex(key, 1024, 1024, (g, r
     g.lineWidth = 1 + r() * 1.6;
     g.beginPath(); g.arc(x, y, rad, a0, a1); g.stroke();
   }
-  // sky-reflection streaks: long horizontal pale strokes
-  for (let i = 0; i < 60; i++) {
-    const x = r() * 1024, y = r() * 1024, w = 40 + r() * 160;
-    g.strokeStyle = pick(r, ["rgba(240,230,190,0.16)", "rgba(210,230,240,0.13)", "rgba(255,255,255,0.10)"]);
-    g.lineWidth = 1.5 + r() * 2.5;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y + (r() - 0.5) * 6); g.stroke();
+  // sky reflection: a few very soft, wide, low-alpha horizontal bands,
+  // so the water carries a sky reflection gradient instead of sharp pale
+  // scratches. Fix 2026-12-07 (12-shot rebuild, white-bands diagnosis):
+  // the old 60 long pale strokes (alpha 0.10-0.16, up to 200 px) were the
+  // only long bright features in the scene; under the dusk/grey sun they
+  // blew out to near-white diagonal bands on the mud and water (batch 2
+  // S03/S10/S18). The mud texture was exonerated by exact reproduction
+  // (max lum ~130, no white strokes). Soft bands cannot form a sharp band.
+  for (let i = 0; i < 12; i++) {
+    const x = r() * 1024, y = r() * 1024, w = 300 + r() * 400, h = 30 + r() * 50;
+    const gr = g.createLinearGradient(0, y - h / 2, 0, y + h / 2);
+    const c = pick(r, ["240,230,190", "210,230,240", "255,255,255"]);
+    gr.addColorStop(0, `rgba(${c},0)`);
+    gr.addColorStop(0.5, `rgba(${c},0.05)`);
+    gr.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = gr;
+    g.fillRect(x - w / 2, y - h / 2, w, h);
   }
   // fine speckle so the water never reads as a flat fill
   for (let i = 0; i < 1400; i++) {
@@ -1663,16 +1674,14 @@ export const treelinePanorama = (
       const lr = rng(o.seed);
       const ph: number[] = [];
       for (let k = 0; k <= 6; k++) ph.push(lr() * TAU);
-      // Ricks fix item 10: the old canopy top used sines k=1..12, whose
-      // higher harmonics drew sharp pointy peaks that read as overlapping
-      // triangles at grazing angles. Now k=1..6 with faster decay, a
-      // smooth rolling treetop line instead of a sawtooth. Fix round 2:
-      // decay steepened again (1/k^2) for the closer S15 treeline, whose
-      // facets still read as triangles in the batch 1 still.
+      // 12-shot rebuild 2026-12-07: the canopy top still read as
+      // triangles in batch 2 (S13/S14/S15). Now k=1..4 with 1/k^3 decay,
+      // so the top edge is one smooth rolling line with no harmonic
+      // bumps at all; the far/mid/near bands differ only in amplitude.
       const shape = (x: number) => {
         let s = 0, norm = 0;
-        for (let k = 1; k <= 6; k++) {
-          const a = 1 / Math.pow(k, 2);
+        for (let k = 1; k <= 4; k++) {
+          const a = 1 / Math.pow(k, 3);
           s += a * Math.sin((TAU * k * x) / W + ph[k]);
           norm += a;
         }
@@ -1701,28 +1710,28 @@ export const treelinePanorama = (
       g.fillStyle = gr;
       g.fill();
       g.restore();
-      // detail clipped inside the silhouette: canopy circles along the top
-      // edge (individual tree crowns) + faint trunk strokes below.
-      // Ricks fix item 10: fewer, larger, softer circles (260 -> 180,
-      // radius 6-22 -> 10-28 ppm, alpha 0.18/0.08 -> 0.10/0.05) so the
-      // crowns merge into one continuous canopy mass instead of distinct
-      // translucent diamonds. Fix round 2: fewer and larger still
-      // (180 -> 120, radius 16-36 ppm, alpha 0.06/0.03) and fewer trunk
-      // strokes (120 -> 60, alpha 0.25 -> 0.15), so the closer S15
-      // treeline stops reading as triangular facets.
+      // detail clipped inside the silhouette: canopy circles (individual
+      // tree crowns) + faint trunk strokes below. 12-shot rebuild
+      // 2026-12-07: the circles used to sit ON the top edge (y = top +
+      // up to 26 ppm), so their crowns poked above the smooth line and
+      // read as a row of triangular bumps at grazing angles. Now each
+      // circle sits fully INSIDE the silhouette (centre at least one
+      // radius below the top edge), so the top edge stays the smooth
+      // shape() line and the circles only add texture below it. Trunks
+      // 60 -> 40, shorter, so they do not facet the near band.
       g.save();
       trace();
       g.clip();
       for (let i = 0; i < 120; i++) {
         const x = lr() * W;
         const idx = Math.min(N, Math.round((x / W) * N));
-        const y = ys[idx] + lr() * 26 * ppm;
         const rad = (16 + lr() * 20) * ppm;
+        const y = ys[idx] + rad + 8 * ppm;
         g.fillStyle = lr() > 0.5 ? "rgba(0,0,0,0.06)" : "rgba(200,220,180,0.03)";
         g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
       }
       if (o.trunk) {
-        for (let i = 0; i < 60; i++) {
+        for (let i = 0; i < 40; i++) {
           const x = lr() * W;
           const idx = Math.min(N, Math.round((x / W) * N));
           const y = ys[idx] + 10 * ppm;

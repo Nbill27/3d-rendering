@@ -1,16 +1,21 @@
-// Candi Sukuh cast as lit flat sprites in the 3D world (bridge cast.ts machinery).
+// Trulek Jawa cast as lit flat sprites in the 3D world.
 // Each frame every character asks for a drawing (a key + a draw call); the pool keeps one canvas
 // per distinct drawing. Characters are yaw-only billboards shaded by cardShade(); standing ones
 // get a soft multiply contact blob. Cards, effects and blobs live on the NOINK layer.
-// Engine copied from the Borobudur project; staging is new for Candi Sukuh, 1437.
-// FRAME TABLE LOCKED 2026-12-06 (2190 f, VO terukur faster-whisper).
+// 12-shot board 2026-12-07 (story.ts): the cast is the TRULEK BIRD only.
+// The old 19-shot cast (researchers, hunter, feather, red list book,
+// museum drawer props) is gone; the bird carries every shot it appears in.
+// Anti-kaku (wowo 2026-12-07 12:42): the bird is a living animal, not a
+// rigid cutout. Walking uses a real walk cycle (drawBirdWalk, phase from
+// story.ts walkPhase, quantized to 8 pool-cached drawings per cycle),
+// pecking is a smooth neck arc (drawBirdPeck, peckPhase), flying is a real
+// flap arc (drawBirdFly, flapPhase), idle birds breathe (a slow scale
+// pulse) and turn their heads (stand <-> look on a slow timer). Poses vary
+// per shot: walk, face, peck, fly, flock idle, silhouette.
 import * as THREE from "three";
-import {
-  Pen, bodyFront, bodySide, ARKEOLOG_1, ARKEOLOG_2, RIFLEMAN,
-  Outfit, FrontOpts, SideOpts, fxContact, fxShadow,
-} from "./toon";
-import { FPS, SHOTS, clamp01, birdZ, featherY, featherX } from "./story";
-import { drawBirdSide, drawBirdFront, drawBirdFace, drawFeather, drawBinoculars, drawRedListBook, BirdPose, BirdExpr } from "./bird";
+import { Pen, fxContact, fxShadow } from "./toon";
+import { FPS, SHOTS, clamp01, birdPos, walkPhase, peckPhase, flapPhase } from "./story";
+import { drawBirdSide, drawBirdFront, drawBirdFace, drawBirdWalk, drawBirdPeck, drawBirdFly, drawBirdSilhouette, BirdPose, BirdExpr } from "./bird";
 import { Phase } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -59,6 +64,11 @@ export class Pool {
 const blank = (() => { const c = document.createElement("canvas"); c.width = c.height = 2; return new THREE.CanvasTexture(c); })();
 export const SU = 0.00216; // metres per design unit: 1000 units = 2.16 m
 const BODY = (() => { const g = new THREE.PlaneGeometry(600 * SU, 1000 * SU); g.translate(0, (975 - 500) * SU, 0); return g; })();
+// Flying bird billboard: landscape 1000 x 600 design units (2.16 m wide,
+// 1.30 m tall), centred on the bird (the flying bird is placed by its
+// centre in the air, not by its feet). world.ts keeps a separate actor
+// pool for it (flyActor), selected by Place.geo === "fly".
+export const FLY_BODY = (() => { const g = new THREE.PlaneGeometry(1000 * SU, 600 * SU); return g; })();
 const CARD = new THREE.PlaneGeometry(1, 1);
 const ROOTS = new Set<THREE.Object3D>();
 
@@ -103,16 +113,12 @@ export class Fx {
 // ---------------- placements ----------------
 export type Place = {
   key: string; draw: (p: Pen) => void; x: number; y: number; z: number;
-  scale?: number; mirror?: boolean; yaw?: number; geo?: "body"; roll?: number; size?: [number, number, number];
+  scale?: number; mirror?: boolean; yaw?: number; geo?: "body" | "fly"; roll?: number; size?: [number, number, number];
 };
 export type FxPlace = { key: string; cw: number; ch: number; draw: (p: Pen) => void; x: number; y: number; z: number; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean };
 export type CamInfo = { pos: THREE.Vector3; right: THREE.Vector3; sun?: THREE.Vector3 };
 
 const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
-const q = (v: number, n = 120) => Math.round(v * n) / n;
-const seedOf = (i: number) => ((i * 5 + 3) % 7) + 1;
-const tier = (d: number): [number, number, number] =>
-  d < 3.2 ? [1800, 3000, 3.0] : d < 6.5 ? [1080, 1800, 1.8] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4];
 
 // ---------------- light ----------------
 const SUN = new THREE.Vector3(0.5, 0.75, -0.4).normalize();
@@ -135,10 +141,6 @@ const findSun = (cam: CamInfo, out: THREE.Vector3) => {
   }
   return best ? out.copy(best.position).sub(best.target.position).normalize() : out;
 };
-const light2D = (cam: CamInfo, mirror: boolean) => {
-  const sx = SUN.dot(cam.right) * (mirror ? -1 : 1), sy = -SUN.y;
-  return Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) * (Math.PI / 4);
-};
 
 // ---------------- life: blinks ----------------
 const LID = [0.5, 1, 1, 0.5];
@@ -151,21 +153,6 @@ const lidAt = (t: number, i: number) => {
     s += Math.round(15 + 54 * hh(i * 31 + n, 13));
   }
   return 0;
-};
-const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v) : v));
-
-type Who = { i: number; o: Outfit; okey: string };
-const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: { side: boolean; mirror: boolean }, fo: FrontOpts, so: SideOpts, scale = 1): Place & { tierKey: string } => {
-  const d = cam.pos.distanceTo(tmp.set(x, y + 1.2, z)) / scale;
-  const [w, h, k] = tier(d);
-  const mirror = view.side && view.mirror, light = light2D(cam, mirror), seed = seedOf(who.i);
-  const f2: FrontOpts = { ...fo, light, seed }, s2: SideOpts = { ...so, light, seed };
-  const key = view.side ? `S|${who.okey}|${fkey(s2)}` : `F|${who.okey}|${fkey(f2)}`;
-  return {
-    key, x, y, z, scale, mirror, tierKey: `${w}`,
-    draw: (p) => (view.side ? bodySide(p, who.o, s2) : bodyFront(p, who.o, f2)),
-    size: [w, h, k],
-  };
 };
 
 const CONTACT: Record<Phase, [number, number, number]> = {
@@ -191,189 +178,128 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
 // ---------------- per-shot staging ----------------
 export type Stage = { places: Place[]; fx: FxPlace[] };
 
-// CHARACTER_BIBLE.md: no two main characters share colour + headgear + prop.
-// i = blink seed (unique per character on screen at once); okey = pool key,
-// unique per distinct outfit (two outfits sharing an okey would collide).
-// Researchers: ARKEOLOG_1 (khaki field kit, widebrim hat, notebook) and
-// ARKEOLOG_2 (olive khaki, widebrim hat, pointing). Hunter: RIFLEMAN
-// (dark green jacket, shako, rifle) as a distant dusk silhouette.
-const RES1_WHO: Who = { i: 6, o: ARKEOLOG_1, okey: "arkeolog_1" };
-const RES2_WHO: Who = { i: 7, o: ARKEOLOG_2, okey: "arkeolog_2" };
-const HUNTER_WHO: Who = { i: 8, o: RIFLEMAN, okey: "rifleman" };
-
 // The bird is staged at scale 1.0 (Ricks oversized billboard: the BODY
 // geometry is 600 x 1000 units at SU 0.00216, so scale 1 is a 2.16 m tall
 // billboard; the bird drawing fills 85-90 percent of the canvas height,
 // about 1.9 m on screen). The bird never stands next to a human in any
 // shot, so there is no visible scale clash. Bird canvas 1200 x 2000, k 2
-// (design space 600 x 1000, like the human cast).
+// (design space 600 x 1000, like the human cast). The flying bird uses the
+// landscape FLY_BODY geometry (1000 x 600 units, 2.16 m wide) with a
+// 2000 x 1200 canvas, k 2.
 const BIRD_SIZE: [number, number, number] = [1200, 2000, 2];
+const FLY_SIZE: [number, number, number] = [2000, 1200, 2];
 const birdPlace = (x: number, y: number, z: number, key: string, draw: (p: Pen) => void, scale = 1): Place => ({
   key, x, y, z, scale, draw, size: BIRD_SIZE,
 });
+const birdFlyPlace = (x: number, y: number, z: number, key: string, draw: (p: Pen) => void, scale = 1): Place => ({
+  key, x, y, z, scale, draw, size: FLY_SIZE, geo: "fly",
+});
 
-// S01 f0-100 hook wide: bird side view, stand, head up, at the marsh anchor
-// (0, 0, birdZ(f)). S03/S06/S07 use the same anchor. Ricks fix item 7:
-// the bird snaps mid-shot from "alert" (head up, eye open) to "down"
-// (head dips, eye half-lids) at the shot's still frame, so the start-vs-mid
-// pair shows a visible expression change instead of one frozen drawing.
-const birdStand = (f: number, out: Stage, pose: BirdPose, expr: BirdExpr = "alert") => {
-  const z = birdZ(f);
-  out.places.push(birdPlace(0, 0, z, `BIRD|side|${pose}|${expr}`, (p) => drawBirdSide(p, pose, expr)));
-  blob(out, 0, 0, z);
+// Idle breathing: a slow scale pulse (about one breath per 3 s, plus or
+// minus 0.8 percent), so a standing bird is never a frozen cutout. The
+// scale lives on the Place (not the pool key), so breathing never
+// re-renders the canvas. Seed offsets the phase per bird.
+const breathe = (f: number, seed: number) => 1 + 0.008 * Math.sin((f / 30) * (Math.PI * 2 / 3) + seed);
+// Idle head turn: the bird looks around (stand <-> look) on a slow timer,
+// 30 frames of looking per 150-frame cycle, offset per bird. The pose is
+// in the pool key, so the turn re-renders the canvas once per switch.
+const idlePose = (f: number, seed: number): BirdPose => (((f + seed * 37) % 150) > 120 ? "look" : "stand");
+
+// B02 (f120-239) and B04 (f360-479): the bird walks along birdPos(f), a
+// real walk cycle driven by walkPhase(f) (one full cycle per 30 frames).
+// The phase is quantized to 8 steps, so the pool caches 8 drawings per
+// cycle and the walk reads as smooth motion, not a snap.
+const birdWalk = (f: number, out: Stage) => {
+  const [x, , z] = birdPos(f);
+  const step = Math.round(walkPhase(f) * 8) % 8;
+  out.places.push(birdPlace(x, 0, z, `BIRD|walk|${step}`, (p) => drawBirdWalk(p, step / 8)));
+  blob(out, x, 0, z);
 };
 
-// S02 f101-211 face close-up: dedicated face canvas, head top y ~60 and
-// chin y ~540 in design space (about 48 percent of canvas height, about
-// 55 percent of frame height through the S02 camera). Blinks via lidAt.
-// Ricks fix item 7: the face snaps mid-shot (f156) from "alert" to "down",
-// the head lowering onto the red list book.
+// B03 (f240-359): face close-up at the anchor, head ~48 percent of canvas
+// height. Blinks via lidAt. The head lowers mid-shot (f300) from "alert"
+// to "down", the expression snap, so the start-vs-mid pair shows a visible
+// change instead of one frozen drawing.
 const birdFace = (f: number, out: Stage) => {
-  const t = f / FPS, z = birdZ(f);
+  const t = f / FPS;
   const blink = lidAt(t, 1);
-  const expr: BirdExpr = f < 156 ? "alert" : "down";
-  out.places.push(birdPlace(0, 0, z, `BIRD|face|${blink}|${expr}`, (p) => drawBirdFace(p, blink, expr)));
-  // S02 only: the RED LIST BOOK at the lower right, below the head and clear
-  // of the subtitle word (story.ts beat: "red list book prop at frame edge").
-  // Centre (0.48, 0.70, -0.2), w 0.26, h 0.37: through the S02 camera (pos
-  // (0.1, 1.0, 3.6), look (-0.05, 1.4, 0), fov 38) that projects to about
-  // 78-96 percent of frame width and 71-85 percent of frame height, fully in
-  // frame and clear of the head (head right edge ~89 percent width at mid
-  // height, chin ~69 percent height). Fix1 2026-12-07: the old placement
-  // (0.42, 1.0, -0.2) sat at 75-98 percent width, directly behind the dark
-  // foreground reed band that ate the right quarter of the frame, so the book
-  // was invisible in the batch 0 still.
-  out.fx.push({ key: "redlist|book", cw: 280, ch: 400, draw: (p) => drawRedListBook(p),
-    x: 0.48, y: 0.70, z: -0.2, w: 0.26, h: 0.37 });
+  const expr: BirdExpr = f < 300 ? "alert" : "down";
+  const [x, , z] = birdPos(f);
+  out.places.push(birdPlace(x, 0, z, `BIRD|face|${blink}|${expr}`, (p) => drawBirdFace(p, blink, expr)));
 };
 
-// S04 f288-362: bird turns to camera, front view, empty sky behind.
-const birdFront = (f: number, out: Stage) => {
-  const z = birdZ(f);
-  out.places.push(birdPlace(0, 0, z, "BIRD|front", (p) => drawBirdFront(p)));
-  blob(out, 0, 0, z);
+// B05 (f480-599): the bird pecks at (0, 0, 0.5), a smooth neck arc driven
+// by peckPhase(f) (one peck per 60 frames). The phase is quantized to 8
+// steps, so the pool caches 8 drawings per peck and the arc reads as
+// smooth motion, not a snap between stand and peck.
+const birdPeck = (f: number, out: Stage) => {
+  const [x, , z] = birdPos(f);
+  const step = Math.round(peckPhase(f) * 8);
+  out.places.push(birdPlace(x, 0, z, `BIRD|peck|${step}`, (p) => drawBirdPeck(p, step / 8)));
+  blob(out, x, 0, z);
 };
 
-// S05 f363-442 wading: side view, wade pose (one leg lifted); the anchor
-// already carries birdZ(f), which steps the bird 0.6 m forward over the shot.
-// Ricks fix item 7: the head dips mid-shot (f402) to look at the water.
-const birdWade = (f: number, out: Stage) => {
-  const z = birdZ(f);
-  const expr: BirdExpr = f < 402 ? "alert" : "down";
-  out.places.push(birdPlace(0, 0, z, `BIRD|side|wade|${expr}`, (p) => drawBirdSide(p, "wade", expr)));
-  blob(out, 0, 0, z);
+// B06 (f600-749): the bird flies across the marsh along birdPos(f) (in
+// the air, y 3.5-4.5), a real flap arc driven by flapPhase(f) (one flap
+// per 20 frames). Landscape billboard, no contact blob (it is in the air).
+// The phase is quantized to 8 steps per flap.
+const birdFly = (f: number, out: Stage, scale = 1, slow = false) => {
+  const [x, y, z] = birdPos(f);
+  const ph = slow ? ((f - 750) / 40) % 1 : flapPhase(f);
+  const step = Math.round(ph * 8) % 8;
+  out.places.push(birdFlyPlace(x, y, z, `BIRD|fly|${step}`, (p) => drawBirdFly(p, step / 8), scale));
 };
 
-// S09 f720-850 researchers in the boat at (12, 0, 6): one scans with
-// binoculars (two dark barrels overlaid on the front-view face), the other
-// points toward the marsh. Front view, both face the camera. Ricks fix
-// item 7: a gesture snap at the mid-shot still frame f785: researcher 1
-// lowers the binoculars, researcher 2 raises his arm and points, looking up.
-// Fix round 2: researcher 2 passes point: undefined (not 0) before the
-// snap, because toon.ts draws a raised arm whenever point is defined,
-// so point: 0 left the arm raised in both states and the snap never read.
-// Now the arm hangs before f785 and raises at the snap, and the pool key
-// (which includes point via fkey) changes, so the figure re-renders.
-const researchersBoat = (cam: CamInfo, f: number, out: Stage) => {
-  const t = f / FPS;
-  const snap = f >= 785;
-  const bino = person(cam, RES1_WHO, 11.4, 0, 6.3, { side: false, mirror: false },
-    { mode: "stand", expr: "neutral", blink: lidAt(t, 6), facing: 0, tilt: 2, look: 0.3 }, { mode: "stand" });
-  const origDraw = bino.draw;
-  bino.key = `BINO|${snap ? "down" : "up"}|${bino.key}`;
-  bino.draw = (p) => { origDraw(p); if (!snap) drawBinoculars(p); };
-  out.places.push(bino);
-  blob(out, 11.4, 0, 6.3);
-  out.places.push(person(cam, RES2_WHO, 12.6, 0, 5.7, { side: false, mirror: false },
-    { mode: "stand", expr: "neutral", blink: lidAt(t, 7), facing: 0, tilt: 2, point: snap ? 1 : undefined, lookUp: snap ? 1 : 0 }, { mode: "stand" }));
-  blob(out, 12.6, 0, 5.7);
+// B07 (f750-899): life in the habitat. Three birds on the ground, each
+// breathing and turning its head on its own timer (different seeds, so
+// they never move in sync), plus two small birds flying in the distance
+// (scale 0.5, slow flap). The hero bird is at birdPos(f) = (0, 0, -4).
+const birdFlock = (f: number, out: Stage) => {
+  const spots: [number, number, number][] = [[-4, 0, -2], [0, 0, -4], [3, 0, -1]];
+  spots.forEach(([x, , z], i) => {
+    const sc = breathe(f, i * 2.1);
+    // The third bird faces the camera (redrawn front view: one wattle
+    // patch, visible beak, dark eyes), so the flock is not three
+    // identical side views; the other two walk the idle stand/look cycle.
+    if (i === 2) {
+      out.places.push(birdPlace(x, 0, z, "BIRD|front", (p) => drawBirdFront(p), sc));
+    } else {
+      const pose = idlePose(f, i + 1);
+      out.places.push(birdPlace(x, 0, z, `BIRD|idle|${pose}`, (p) => drawBirdSide(p, pose, "alert"), sc));
+    }
+    blob(out, x, 0, z);
+  });
+  // two distant flyers, small and slow, for depth
+  for (const [fx, fy, fz] of [[-10, 6, -20], [12, 7, -25]] as const) {
+    const step = Math.round((((f - 750) / 40) % 1) * 8) % 8;
+    out.places.push(birdFlyPlace(fx, fy, fz, `BIRD|flyFar|${step}`, (p) => drawBirdFly(p, step / 8), 0.5));
+  }
 };
 
-// S10 f851-930 searchers walking through the reeds at (10, 0, 2): front
-// march, opposite step phases so the two walks are not in sync; the second
-// carries field notes (front prop "form"). Ricks fix item 7: the march is
-// REAL now: phase advances with f (one full walk cycle per 80 frames),
-// instead of the old fixed constants 0 and 0.5 that left two static
-// billboards. The pool re-renders the figure each frame as phase moves.
-const searchersReeds = (cam: CamInfo, f: number, out: Stage) => {
-  const t = f / FPS;
-  const ph = ((f - 851) / 80) % 1;
-  out.places.push(person(cam, RES1_WHO, 9.3, 0, 2.1, { side: false, mirror: false },
-    { mode: "march", phase: ph, expr: "neutral", blink: lidAt(t, 6), facing: 0 }, { mode: "stand" }));
-  blob(out, 9.3, 0, 2.1);
-  out.places.push(person(cam, RES2_WHO, 10.7, 0, 1.9, { side: false, mirror: false },
-    { mode: "march", phase: (ph + 0.5) % 1, expr: "neutral", blink: lidAt(t, 7), facing: 0, prop: "form" }, { mode: "stand" }));
-  blob(out, 10.7, 0, 1.9);
+// B11 (f1350-1499): the bird as a pure black silhouette against the
+// orange sunset at (0, 0, -2). A slow scale breath and a tiny roll sway
+// keep it alive; the reeds and the sun path do the visible moving.
+const birdSilhouette = (f: number, out: Stage) => {
+  const [x, , z] = birdPos(f);
+  const sc = 1 + 0.005 * Math.sin((f / 30) * (Math.PI * 2 / 5));
+  out.places.push({ ...birdPlace(x, 0, z, "BIRD|silhouette", (p) => drawBirdSilhouette(p), sc), roll: 0.01 * Math.sin((f / 30) * (Math.PI * 2 / 7)) });
 };
 
-// S15 f1259-1347 hunter at (22, 0, -18): distant dark figure at dusk,
-// RIFLEMAN outfit with rifle, small scale, standing still.
-const hunterDusk = (cam: CamInfo, f: number, out: Stage) => {
-  const t = f / FPS;
-  out.places.push(person(cam, HUNTER_WHO, 22, 0, -18, { side: false, mirror: false },
-    { mode: "stand", expr: "stern", blink: lidAt(t, 8), facing: 0, tilt: 2 }, { mode: "stand" }, 0.9));
-  blob(out, 22, 0, -18, 0.9);
-};
-
-// S17 f1421-1548: the lone feather falling over the cracked earth, swaying
-// side to side (featherX / featherY from story.ts, z -1). Fix2 2026-12-07:
-// at 0.35 m and ~10 m from the camera the feather was a 1% white speck
-// (batch 1 QA S17 6.5). Now 0.75 m, so it reads as a feather mid-fall (~8%
-// of frame height). Ricks fix item 5: 1.2 m now (the feather is the
-// emotional payoff of the last two shots and must read at a glance).
-const featherFall = (f: number, out: Stage) => {
-  const u = (f - 1421) / 128;
-  out.fx.push({ key: "feather", cw: 300, ch: 300, draw: (p) => drawFeather(p),
-    x: featherX(f), y: featherY(f), z: -1, w: 1.2, h: 1.2, rot: 0.4 * Math.sin(u * Math.PI * 2) });
-};
-
-// S18 f1549-1641: the feather resting on the water at (0, 0.05, -2), laid
-// flat on the surface, drifting slowly (rotation fixed per shot). Fix2:
-// at 0.35 m and a grazing camera angle it was a speck (batch 1 QA S18 6.5);
-// now 0.6 m, and the S18 camera looks down at it (story.ts featherSky).
-// Ricks fix item 5: 1.0 m now.
-const featherRest = (f: number, out: Stage) => {
-  void f;
-  out.fx.push({ key: "feather", cw: 300, ch: 300, draw: (p) => drawFeather(p),
-    x: 0, y: 0.05, z: -2, w: 1.0, h: 1.0, flat: true, rot: 0.6 });
-};
-
-/** everything with a face in shot `id` at frame f (19 shots; the shots
- *  without characters have none: S08 museum drawer, S11 empty nest, S12
- *  marsh edge, S13 tambak, S14 farmland, S16 PUNAH document, S19 end card).
- *  Bird anchor is (0, 0, birdZ(f)) in the marsh for S01-S07. */
+/** everything with a face in shot `id` at frame f (12 shots; the shots
+ *  without the bird have none: B01 establishing, B08 excavator, B09 dry
+ *  land, B10 photo card, B12 sunset pull-out). The bird's ground/air
+ *  position is story.ts birdPos(f); B07 places two extra ground birds and
+ *  two distant flyers itself. */
 export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1];
   LNAME = s.light;
   findSun(cam, SUN);
-  // Ricks fix item 7: S01 head dips at f50, S03 head turns back to front
-  // at f250 (the old "look" pose was one static drawing for the whole
-  // shot), S06 head dips at f482.
-  if (id === 1) birdStand(f, out, "stand", f < 50 ? "alert" : "down");
-  if (id === 2) birdFace(f, out);
-  if (id === 3) birdStand(f, out, f < 250 ? "look" : "stand");
-  if (id === 4) birdFront(f, out);
-  if (id === 5) birdWade(f, out);
-  if (id === 6) birdStand(f, out, "stand", f < 482 ? "alert" : "down");
-  if (id === 7) birdStand(f, out, "crouch");
-  // Fix2 2026-12-07: the drawer feather plane read as a glowing white bar
-  // (batch 1 QA S08 6.5). A proper feather, flat on the pull box next to
-  // the tag (pull top y 0.25, so the feather sits at y 0.27).
-  if (id === 8) {
-    out.fx.push({ key: "feather", cw: 300, ch: 300, draw: (p) => drawFeather(p),
-      x: -24.7, y: 0.27, z: 12.75, w: 0.4, h: 0.4, flat: true, rot: 0.5 });
-  }
-  if (id === 9) researchersBoat(cam, f, out);
-  if (id === 10) searchersReeds(cam, f, out);
-  // Fix2 2026-12-07: the nest feather plane read as a white bar (batch 1
-  // QA S11 7.0). A proper feather, flat on the mud beside the nest.
-  if (id === 11) {
-    out.fx.push({ key: "feather", cw: 300, ch: 300, draw: (p) => drawFeather(p),
-      x: -7.3, y: 0.08, z: -3.4, w: 0.45, h: 0.45, flat: true, rot: 0.6 });
-  }
-  if (id === 15) hunterDusk(cam, f, out);
-  if (id === 17) featherFall(f, out);
-  if (id === 18) featherRest(f, out);
+  if (id === 2 || id === 4) birdWalk(f, out);
+  if (id === 3) birdFace(f, out);
+  if (id === 5) birdPeck(f, out);
+  if (id === 6) birdFly(f, out);
+  if (id === 7) birdFlock(f, out);
+  if (id === 11) birdSilhouette(f, out);
   return out;
 };

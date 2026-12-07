@@ -29,8 +29,10 @@ export const BIRD_LEG_FAR = "#C9A92C";
 export const BIRD_TAIL = "#2E2A26";
 export const BIRD_TAIL_WHITE = "#F5F2EA";
 export const BIRD_EYE = "#141414";
+export const BIRD_IRIS = "#C08A2E";
+export const BIRD_BELLY_FRONT = "#EDE8DC";
 
-export type BirdPose = "stand" | "look" | "wade" | "peck" | "crouch";
+export type BirdPose = "stand" | "look" | "wade" | "peck" | "crouch" | "walkA" | "walkB";
 
 /** Ricks fix item 7: the bird finally has an expression system, two states
  *  so a mid-shot snap reads. "alert": head up, eye open. "down": the head
@@ -42,6 +44,17 @@ export const BIRD_RIM = "#E8D9B0";
 
 const sub = (a: P2, b: P2): P2 => [a[0] - b[0], a[1] - b[1]];
 const norm = (a: P2): P2 => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const lerp2 = (a: P2, b: P2, t: number): P2 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+const lerpPts = (a: P2[], b: P2[], t: number): P2[] => a.map((q, i) => lerp2(q, b[i], t));
+const rad = (d: number) => (d * Math.PI) / 180;
+/** rotate one point about a pivot (screen coords: positive angle = clockwise on screen) */
+const rotPt = (q: P2, a: number, c: P2): P2 => {
+  const co = Math.cos(a), si = Math.sin(a), dx = q[0] - c[0], dy = q[1] - c[1];
+  return [c[0] + dx * co - dy * si, c[1] + dx * si + dy * co];
+};
+const rotPtsArr = (pts: P2[], aDeg: number, c: P2): P2[] => pts.map((q) => rotPt(q, rad(aDeg), c));
 
 /** pointed black beak: tip plus a base straddling the head edge, half width 14 (slim, like the reference) */
 const beak = (p: Pen, head: P2, tip: P2) => {
@@ -56,6 +69,15 @@ const beak = (p: Pen, head: P2, tip: P2) => {
 const birdEye = (p: Pen, e: P2, r = 15) => {
   p.dot(e[0], e[1], r, BIRD_EYE);
   p.dot(e[0] - r * 0.35, e[1] - r * 0.35, Math.round(r * 0.35), "#FFFFFF");
+};
+
+/** close-up eye per the plate and specimen: a thin amber iris ring around
+ *  a large dark pupil, with a white glint. The dark pupil is clearly
+ *  bigger than the glint, so the eye reads as dark at distance. */
+const birdEyeAmber = (p: Pen, e: P2, r = 36) => {
+  p.dot(e[0], e[1], r, BIRD_IRIS);
+  p.dot(e[0], e[1], Math.round(r * 0.68), BIRD_EYE);
+  p.dot(e[0] - r * 0.3, e[1] - r * 0.3, Math.round(r * 0.24), "#FFFFFF");
 };
 
 /** crest tuft: 3 small spiky triangles at the back-top of the crown
@@ -86,46 +108,102 @@ const claws = (p: Pen, toes: [P2, P2][]) => {
   for (const [, tip] of toes) p.dot(tip[0], tip[1], 4, BIRD_EYE);
 };
 
-const drawLegs = (p: Pen, kind: "stand" | "wade" | "crouch") => {
-  if (kind === "wade") {
-    // far leg planted, near leg lifted: knee bent, foot dangling above the water
-    const farToes: [P2, P2][] = [[[242, 962], [278, 974]], [[242, 962], [255, 978]], [[242, 962], [232, 978]], [[242, 962], [218, 970]]];
-    p.line([[262, 545], [252, 720], [242, 962]], BIRD_LEG_FAR, 11);
-    for (const t of farToes) p.line(t, BIRD_LEG_FAR, 7);
-    claws(p, farToes);
-    const nearToes: [P2, P2][] = [[[282, 830], [308, 852]], [[282, 830], [288, 858]], [[282, 830], [268, 852]]];
-    p.line([[302, 545], [270, 640], [282, 830]], BIRD_LEG, 12);
-    for (const t of nearToes) p.line(t, BIRD_LEG, 7);
-    claws(p, nearToes);
-    return;
-  }
-  if (kind === "crouch") {
-    // legs folded under the lowered body: knees forward, feet still on the ground
-    const farToes: [P2, P2][] = [[[244, 962], [278, 974]], [[244, 962], [256, 978]], [[244, 962], [234, 978]]];
-    p.line([[262, 620], [238, 800], [244, 962]], BIRD_LEG_FAR, 11);
-    for (const t of farToes) p.line(t, BIRD_LEG_FAR, 7);
-    claws(p, farToes);
-    const nearToes: [P2, P2][] = [[[326, 962], [362, 972]], [[326, 962], [338, 980]], [[326, 962], [314, 980]], [[326, 962], [302, 970]]];
-    p.line([[304, 620], [338, 800], [326, 962]], BIRD_LEG, 12);
-    for (const t of nearToes) p.line(t, BIRD_LEG, 7);
-    claws(p, nearToes);
-    return;
-  }
-  // stand: both legs straight down, three toes forward, one back toe
-  const farToes: [P2, P2][] = [[[242, 962], [278, 974]], [[242, 962], [255, 978]], [[242, 962], [232, 978]], [[242, 962], [218, 970]]];
-  p.line([[262, 545], [252, 720], [242, 962]], BIRD_LEG_FAR, 11);
-  for (const t of farToes) p.line(t, BIRD_LEG_FAR, 7);
-  claws(p, farToes);
-  const nearToes: [P2, P2][] = [[[324, 962], [362, 972]], [[324, 962], [338, 980]], [[324, 962], [312, 980]], [[324, 962], [300, 970]]];
-  p.line([[302, 545], [312, 720], [324, 962]], BIRD_LEG, 12);
-  for (const t of nearToes) p.line(t, BIRD_LEG, 7);
-  claws(p, nearToes);
+/** Leg geometry as data, so walk and peck can lerp the joints instead of
+ *  snapping between static poses. far = the far (left, darker) leg,
+ *  near = the near (right, bright) leg. Each leg is a 3 point polyline
+ *  [hip, knee, ankle] plus toe segments starting at the ankle. */
+type LegGeom = { far: P2[]; farToes: [P2, P2][]; near: P2[]; nearToes: [P2, P2][] };
+
+const STAND_LEGS: LegGeom = {
+  far: [[262, 545], [252, 720], [242, 962]],
+  farToes: [[[242, 962], [278, 974]], [[242, 962], [255, 978]], [[242, 962], [232, 978]], [[242, 962], [218, 970]]],
+  near: [[302, 545], [312, 720], [324, 962]],
+  nearToes: [[[324, 962], [362, 972]], [[324, 962], [338, 980]], [[324, 962], [312, 980]], [[324, 962], [300, 970]]],
+};
+const WADE_LEGS: LegGeom = {
+  far: [[262, 545], [252, 720], [242, 962]],
+  farToes: [[[242, 962], [278, 974]], [[242, 962], [255, 978]], [[242, 962], [232, 978]], [[242, 962], [218, 970]]],
+  near: [[302, 545], [270, 640], [282, 830]],
+  nearToes: [[[282, 830], [308, 852]], [[282, 830], [288, 858]], [[282, 830], [268, 852]]],
+};
+const CROUCH_LEGS: LegGeom = {
+  far: [[262, 620], [238, 800], [244, 962]],
+  farToes: [[[244, 962], [278, 974]], [[244, 962], [256, 978]], [[244, 962], [234, 978]]],
+  near: [[304, 620], [338, 800], [326, 962]],
+  nearToes: [[[326, 962], [362, 972]], [[326, 962], [338, 980]], [[326, 962], [314, 980]], [[326, 962], [302, 970]]],
+};
+/** walkA: far (left) leg forward and planted straight, near (right) leg
+ *  back and lifted, knee bent, foot tucked. Per walk-fukudaya.jpg: one
+ *  leg planted, the other lifted with the knee bent, body leaning forward. */
+const WALK_A_LEGS: LegGeom = {
+  far: [[262, 545], [288, 720], [332, 962]],
+  farToes: [[[332, 962], [370, 972]], [[332, 962], [346, 980]], [[332, 962], [320, 980]], [[332, 962], [308, 970]]],
+  near: [[302, 545], [262, 690], [238, 838]],
+  nearToes: [[[238, 838], [264, 860]], [[238, 838], [244, 866]], [[238, 838], [224, 860]], [[238, 838], [214, 850]]],
+};
+/** walkB: the mirror of walkA. Near (right) leg forward and planted
+ *  straight, far (left) leg back and lifted, knee bent, foot tucked. */
+const WALK_B_LEGS: LegGeom = {
+  far: [[262, 545], [238, 690], [212, 838]],
+  farToes: [[[212, 838], [238, 860]], [[212, 838], [218, 866]], [[212, 838], [198, 860]], [[212, 838], [188, 850]]],
+  near: [[302, 545], [330, 720], [372, 962]],
+  nearToes: [[[372, 962], [410, 972]], [[372, 962], [386, 980]], [[372, 962], [360, 980]], [[372, 962], [348, 970]]],
+};
+/** peck end state: far leg planted, near leg lifted trailing behind the
+ *  body, foot dangling. Per feed-pro-riet.jpg. */
+const PECK_TRAIL_LEGS: LegGeom = {
+  far: [[262, 545], [252, 720], [242, 962]],
+  farToes: [[[242, 962], [278, 974]], [[242, 962], [255, 978]], [[242, 962], [232, 978]], [[242, 962], [218, 970]]],
+  near: [[302, 545], [268, 700], [228, 852]],
+  nearToes: [[[228, 852], [252, 874]], [[228, 852], [234, 878]], [[228, 852], [214, 872]], [[228, 852], [206, 862]]],
+};
+const lerpLegs = (a: LegGeom, b: LegGeom, t: number): LegGeom => {
+  const lerpToes = (ta: [P2, P2][], tb: [P2, P2][]): [P2, P2][] =>
+    ta.map(([s, e], i) => {
+      const bs = tb[i] ? tb[i][0] : s, be = tb[i] ? tb[i][1] : e;
+      return [lerp2(s, bs, t), lerp2(e, be, t)] as [P2, P2];
+    });
+  return {
+    far: lerpPts(a.far, b.far, t),
+    farToes: lerpToes(a.farToes, b.farToes),
+    near: lerpPts(a.near, b.near, t),
+    nearToes: lerpToes(a.nearToes, b.nearToes),
+  };
+};
+
+const drawLegsGeom = (p: Pen, lg: LegGeom) => {
+  p.line(lg.far, BIRD_LEG_FAR, 11);
+  for (const t of lg.farToes) p.line(t, BIRD_LEG_FAR, 7);
+  claws(p, lg.farToes);
+  p.line(lg.near, BIRD_LEG, 12);
+  for (const t of lg.nearToes) p.line(t, BIRD_LEG, 7);
+  claws(p, lg.nearToes);
+};
+
+const LEGS_BY_KIND: Record<"stand" | "wade" | "crouch" | "walkA" | "walkB", LegGeom> = {
+  stand: STAND_LEGS, wade: WADE_LEGS, crouch: CROUCH_LEGS, walkA: WALK_A_LEGS, walkB: WALK_B_LEGS,
+};
+
+const drawLegs = (p: Pen, kind: "stand" | "wade" | "crouch" | "walkA" | "walkB") => {
+  drawLegsGeom(p, LEGS_BY_KIND[kind]);
 };
 
 type SideGeom = {
   head: P2; beakTip: P2; eye: P2; wattle: P2[]; neck: P2[];
-  bodyDy: number; legs: "stand" | "wade" | "crouch";
+  bodyDy: number; legs: "stand" | "wade" | "crouch" | "walkA" | "walkB";
 };
+
+/** lerp a whole side-view pose: head, beak, eye, wattle and neck all move
+ *  smoothly, so walk and peck are arcs, not snaps. */
+const lerpGeom = (a: SideGeom, b: SideGeom, t: number): SideGeom => ({
+  head: lerp2(a.head, b.head, t),
+  beakTip: lerp2(a.beakTip, b.beakTip, t),
+  eye: lerp2(a.eye, b.eye, t),
+  wattle: lerpPts(a.wattle, b.wattle, t),
+  neck: lerpPts(a.neck, b.neck, t),
+  bodyDy: lerp(a.bodyDy, b.bodyDy, t),
+  legs: t < 0.5 ? a.legs : b.legs,
+});
 
 const SIDE_GEOM: Record<BirdPose, SideGeom> = {
   // head up, beak level, the hook pose (S01, S06). The beak is long
@@ -160,36 +238,75 @@ const SIDE_GEOM: Record<BirdPose, SideGeom> = {
     wattle: [[448, 276], [472, 290], [456, 312], [438, 296]],
     neck: [[342, 478], [360, 380], [370, 352]], bodyDy: 75, legs: "crouch",
   },
+  // walkA: mid-stride, far leg forward and planted, near leg back and
+  // lifted, head bobbed forward. The mirror of walkB; drawBirdWalk lerps
+  // between the two, so the walk is a cycle, not a slide.
+  walkA: {
+    head: [392, 186], beakTip: [527, 202], eye: [421, 168],
+    wattle: [[447, 176], [472, 194], [450, 214], [431, 196]],
+    neck: [[348, 408], [374, 318], [392, 244]], bodyDy: 0, legs: "walkA",
+  },
+  // walkB: mid-stride, near leg forward and planted, far leg back and lifted.
+  walkB: {
+    head: [378, 194], beakTip: [513, 210], eye: [407, 176],
+    wattle: [[433, 184], [458, 202], [436, 222], [417, 204]],
+    neck: [[348, 408], [370, 322], [380, 252]], bodyDy: 0, legs: "walkB",
+  },
 };
 
-/** side view facing right, like the reference. Head top y ~100 (crest),
- *  feet y ~980: the bird fills about 86 percent of the canvas height. */
-export const drawBirdSide = (p: Pen, pose: BirdPose, expr: BirdExpr = "alert") => {
-  const g = SIDE_GEOM[pose];
+/** Feet base pivot for body tilt: the body rotates about the feet, so the
+ *  legs stay planted while the body leans. Screen coords: a positive angle
+ *  leans the body forward (head toward the right, tail up). */
+const FEET_PIVOT: P2 = [300, 975];
+
+type SideOpts = { bodyDyExtra?: number; bodyRotDeg?: number; tailLiftDeg?: number; legsOverride?: LegGeom };
+
+/** shared side-view renderer. bodyRotDeg tilts the body, belly, breast,
+ *  wing and tail together about the feet pivot; tailLiftDeg raises the tail
+ *  tip about the tail base on top of that. Head, neck, legs and eye are
+ *  drawn from the pose geometry, so a tilt never detaches the head. */
+const drawBirdSideGeom = (p: Pen, g: SideGeom, expr: BirdExpr, opts: SideOpts = {}) => {
   const dy = expr === "down" ? 14 : 0;
   const head: P2 = [g.head[0], g.head[1] + dy];
   const eye: P2 = [g.eye[0], g.eye[1] + dy];
   const beakTip: P2 = [g.beakTip[0], g.beakTip[1] + dy * 0.6];
   const wattle: P2[] = g.wattle.map(([x, y]) => [x, y + dy] as P2);
-  const body = shift(BODY_PTS, g.bodyDy);
-  drawLegs(p, g.legs);
+  const bodyDy = g.bodyDy + (opts.bodyDyExtra || 0);
+  const rotDeg = opts.bodyRotDeg || 0;
+  const rotBody = (pts: P2[]): P2[] => rotPtsArr(shift(pts, bodyDy), rotDeg, FEET_PIVOT);
+  const rotPtBody = (q: P2): P2 => rotPt([q[0], q[1] + bodyDy], rad(rotDeg), FEET_PIVOT);
+  if (opts.legsOverride) drawLegsGeom(p, opts.legsOverride);
+  else drawLegs(p, g.legs);
   // tail: WHITE, pointing left and slightly down, base tucked under the
   // body; a BROAD BLACK BAND across it with a white tip beyond, like the
-  // reference (white tail, black band, white tip).
-  p.poly([[102, 418 + g.bodyDy], [36, 440 + g.bodyDy], [26, 466 + g.bodyDy], [96, 466 + g.bodyDy]], BIRD_TAIL_WHITE, 8);
-  p.poly([[74, 426 + g.bodyDy], [52, 434 + g.bodyDy], [46, 466 + g.bodyDy], [68, 466 + g.bodyDy]], BIRD_TAIL, 0);
+  // reference (white tail, black band, white tip). Tail lift rotates the
+  // tail about its base before the body tilt is applied.
+  const tailBase: P2 = [100, 440 + bodyDy];
+  const liftTail = (pts: P2[]): P2[] => {
+    const lifted = opts.tailLiftDeg ? pts.map((q) => rotPt([q[0], q[1] + bodyDy], rad(opts.tailLiftDeg || 0), tailBase)) : shift(pts, bodyDy);
+    return rotPtsArr(lifted, rotDeg, FEET_PIVOT);
+  };
+  p.poly(liftTail([[102, 418], [36, 440], [26, 466], [96, 466]]), BIRD_TAIL_WHITE, 8);
+  p.poly(liftTail([[74, 426], [52, 434], [46, 466], [68, 466]]), BIRD_TAIL, 0);
   // body: one outlined blob, flat patches clipped inside
+  const body = rotBody(BODY_PTS);
   p.poly(body, BIRD_WING, 12);
   p.clip(body, () => {
-    p.ell(270, 522 + g.bodyDy, 118, 50, BIRD_BELLY, 0);
-    p.ell(332, 468 + g.bodyDy, 56, 62, BIRD_BREAST, 0);
-    p.ell(202, 452 + g.bodyDy, 128, 62, BIRD_WING_DARK, 0);
-    p.ell(108, 468 + g.bodyDy, 32, 22, BIRD_BELLY, 0);
-    p.poly([[132, 528 + g.bodyDy], [90, 498 + g.bodyDy], [84, 530 + g.bodyDy], [118, 556 + g.bodyDy]], BIRD_TAIL_WHITE, 0);
+    const belly: P2 = rotPtBody([270, 522]);
+    p.ell(belly[0], belly[1], 118, 50, BIRD_BELLY, 0);
+    const breast: P2 = rotPtBody([332, 468]);
+    p.ell(breast[0], breast[1], 56, 62, BIRD_BREAST, 0);
+    const wingDark: P2 = rotPtBody([202, 452]);
+    p.ell(wingDark[0], wingDark[1], 128, 62, BIRD_WING_DARK, 0);
+    const rump: P2 = rotPtBody([108, 468]);
+    p.ell(rump[0], rump[1], 32, 22, BIRD_BELLY, 0);
+    p.poly(rotBody([[132, 528], [90, 498], [84, 530], [118, 556]]), BIRD_TAIL_WHITE, 0);
     // wing scallops: two rows of layered arcs, so the grey-brown wing
     // reads as overlapping feathers, like the reference.
-    for (const [x0, y0] of [[270, 420], [240, 432], [208, 444], [260, 452], [230, 464], [198, 476]] as P2[])
-      p.stroke([[x0, y0 + g.bodyDy], [x0 - 60, y0 + 16 + g.bodyDy]], 5, BIRD_FLIGHT);
+    for (const [x0, y0] of [[270, 420], [240, 432], [208, 444], [260, 452], [230, 464], [198, 476]] as P2[]) {
+      const a: P2 = rotPtBody([x0, y0]), b: P2 = rotPtBody([x0 - 60, y0 + 16]);
+      p.stroke([a, b], 5, BIRD_FLIGHT);
+    }
   });
   p.poly(body, null, 12);
   // neck: thick black line with an ink rim, from the body front up to the head
@@ -210,9 +327,161 @@ export const drawBirdSide = (p: Pen, pose: BirdPose, expr: BirdExpr = "alert") =
   if (expr === "down") p.stroke([[eye[0] - 15, eye[1] - 8], [eye[0] + 15, eye[1] - 8]], 9);
 };
 
+/** side view facing right, like the reference. Head top y ~100 (crest),
+ *  feet y ~980: the bird fills about 86 percent of the canvas height. */
+export const drawBirdSide = (p: Pen, pose: BirdPose, expr: BirdExpr = "alert") => {
+  const walk = pose === "walkA" || pose === "walkB";
+  drawBirdSideGeom(p, SIDE_GEOM[pose], expr, walk ? { bodyRotDeg: 4, tailLiftDeg: 6 } : {});
+};
+
+/** Walk cycle driver. phase 0..1 is the lerp factor between walkA and
+ *  walkB: every leg joint, the head, beak, eye, wattle and neck are lerped
+ *  point by point, so the stride is a smooth arc, not a snap. Body bob is
+ *  sin(phase * 2PI) * 6 units vertical; the head bobs forward with the
+ *  stride and the tail tip follows the bob. cast.ts drives phase from
+ *  walkPhase(f). */
+export const drawBirdWalk = (p: Pen, phase: number) => {
+  const t = clamp01(phase);
+  const bob = Math.sin(phase * Math.PI * 2) * 6;
+  const headBob = Math.sin(phase * Math.PI * 2) * 12;
+  const g = lerpGeom(SIDE_GEOM.walkA, SIDE_GEOM.walkB, t);
+  const shifted: SideGeom = {
+    ...g,
+    head: [g.head[0] + headBob, g.head[1]],
+    beakTip: [g.beakTip[0] + headBob, g.beakTip[1]],
+    eye: [g.eye[0] + headBob, g.eye[1]],
+    wattle: g.wattle.map(([x, y]) => [x + headBob, y] as P2),
+    neck: g.neck.map(([x, y]) => [x + headBob * 0.6, y] as P2),
+  };
+  drawBirdSideGeom(p, shifted, "alert", {
+    bodyDyExtra: bob,
+    bodyRotDeg: 4,
+    tailLiftDeg: 6,
+    legsOverride: lerpLegs(WALK_A_LEGS, WALK_B_LEGS, t),
+  });
+};
+
+/** Peck arc driver. k 0..1 lerps head, neck, beak, eye and wattle point by
+ *  point between the stand pose and the peck pose, and lerps the near leg
+ *  from planted to lifted trailing. The body leans forward k * 8 degrees
+ *  about the feet pivot and the tail tips up k * 22 degrees as k rises, so
+ *  at k = 1 the head is down in a deep smooth neck arc, the body is tilted
+ *  forward, the tail is raised high and one leg trails lifted. cast.ts
+ *  drives k from peckPhase(f). */
+export const drawBirdPeck = (p: Pen, k: number) => {
+  const t = clamp01(k);
+  const g = lerpGeom(SIDE_GEOM.stand, SIDE_GEOM.peck, t);
+  drawBirdSideGeom(p, g, "alert", {
+    bodyRotDeg: t * 8,
+    tailLiftDeg: t * 22,
+    legsOverride: lerpLegs(STAND_LEGS, PECK_TRAIL_LEGS, t),
+  });
+};
+
+/** Flying bird, 1000 x 600 landscape design space, bird centred and facing
+ *  RIGHT, body horizontal. Per fly-birdguides.webp: wings fully spread and
+ *  broad, white underwing with black primaries, body horizontal, head
+ *  forward, tail fanned with the black band, legs trailing straight back.
+ *  flap 0..1 is one full flap cycle: 0 = wings fully down, 0.5 = wings
+ *  fully up, 1 = wings fully down. The wings are drawn pointing up from
+ *  the shoulder and rotated about the shoulder with Pen.rot through the
+ *  flap arc, so the flap is a real rotation, not a pose swap. At full
+ *  spread the wingtips reach y ~30 and y ~570, about 90 percent of the
+ *  600 height, and the body plus tail spans about 70 percent of the
+ *  1000 width. */
+export const drawBirdFly = (p: Pen, flap: number) => {
+  const u = (1 - Math.cos(clamp01(flap) * Math.PI * 2)) / 2;
+  const wingAngle = (1 - u) * Math.PI;
+  const shoulder: P2 = [480, 295];
+  // broad fan wing, drawn pointing up from the shoulder: wide base, long
+  // primary fingers at the tip. Rotating it about the shoulder swings the
+  // tip from up (flap 0.5) down past horizontal (flap 0 and 1).
+  const wingPts: P2[] = [
+    [452, 302], [428, 200], [404, 108], [424, 48], [462, 30], [496, 96],
+    [534, 44], [560, 108], [548, 206], [522, 300],
+  ];
+  const drawWing = (scale: number, angle: number, upper: string, under: string) => {
+    const s = (q: P2): P2 => [shoulder[0] + (q[0] - shoulder[0]) * scale, shoulder[1] + (q[1] - shoulder[1]) * scale];
+    p.rot = [angle, shoulder[0], shoulder[1]];
+    p.poly(wingPts.map(s), upper, 10);
+    // white underwing panel along the inner half of the wing
+    p.poly(([[462, 296], [452, 210], [468, 130], [500, 130], [512, 210], [500, 296]] as P2[]).map(s), under, 0);
+    // black primary fingers at the tip
+    p.poly(([[424, 48], [462, 30], [470, 84], [440, 92]] as P2[]).map(s), BIRD_TAIL, 0);
+    p.poly(([[496, 96], [534, 44], [542, 96], [514, 108]] as P2[]).map(s), BIRD_TAIL, 0);
+    p.poly(([[534, 44], [560, 108], [548, 140], [530, 100]] as P2[]).map(s), BIRD_TAIL, 0);
+    // scallop arcs on the upperwing
+    for (const [x0, y0] of [[470, 180], [480, 220], [460, 240]] as P2[]) {
+      const a = s([x0, y0]), b = s([x0 - 44, y0 + 14]);
+      p.stroke([a, b], 4, BIRD_FLIGHT);
+    }
+    p.rot = null;
+  };
+  // far wing first, behind the body, slightly smaller and lagging the flap
+  drawWing(0.85, wingAngle - 0.15, BIRD_WING_DARK, "#EDE8DC");
+  // tail fanned: white, pointing left, broad black band, white tip beyond
+  p.poly([[372, 282], [238, 258], [208, 288], [224, 318], [250, 326], [372, 322]], BIRD_TAIL_WHITE, 8);
+  p.poly([[306, 268], [262, 262], [248, 296], [258, 318], [296, 314]], BIRD_TAIL, 0);
+  // legs trailing straight back, yellow, toes tucked
+  p.line([[420, 336], [330, 352], [282, 360]], BIRD_LEG, 10);
+  p.line([[282, 360], [306, 368]], BIRD_LEG, 6);
+  p.line([[282, 360], [296, 374]], BIRD_LEG, 6);
+  p.line([[410, 344], [326, 362], [284, 372]], BIRD_LEG_FAR, 9);
+  p.line([[284, 372], [306, 380]], BIRD_LEG_FAR, 6);
+  // body: one horizontal outlined blob, black breast, white belly, wing root
+  const flyBody: P2[] = [
+    [648, 288], [606, 260], [522, 250], [432, 256], [372, 274], [350, 300],
+    [378, 330], [448, 346], [542, 342], [612, 326], [652, 306],
+  ];
+  p.poly(flyBody, BIRD_WING, 10);
+  p.clip(flyBody, () => {
+    p.ell(600, 312, 58, 40, BIRD_BREAST, 0);
+    p.ell(500, 322, 96, 34, "#F5F2EA", 0);
+    p.ell(470, 288, 104, 44, BIRD_WING_DARK, 0);
+  });
+  p.poly(flyBody, null, 10);
+  // head forward at the front of the body: black, crest tuft, long beak,
+  // small pale wattle, dark eye with glint
+  const flyHead: P2 = [668, 268];
+  p.ell(flyHead[0], flyHead[1], 52, 46, BIRD_HEAD_BLACK, 10);
+  p.poly([[628, 232], [614, 210], [634, 226]], BIRD_HEAD_BLACK, 5);
+  p.poly([[642, 224], [634, 200], [652, 220]], BIRD_HEAD_BLACK, 5);
+  p.arc(flyHead[0], flyHead[1], 55, 49, -75, 55, 4, BIRD_RIM);
+  beak(p, flyHead, [752, 280]);
+  p.poly([[700, 262], [716, 268], [712, 284], [696, 282]], BIRD_WATTLE, 0);
+  birdEye(p, [682, 252], 11);
+  // near wing last, in front of the body, full size, on the flap arc
+  drawWing(1, wingAngle, BIRD_WING, "#F5F2EA");
+};
+
+/** Silhouette for the B11 sunset shot: the side-view stand bird as a PURE
+ *  BLACK silhouette on the 600 x 1000 canvas, single fill #141414, no
+ *  colours, no wattle, no eye, no rim, no leg colour. Same outline
+ *  proportions as drawBirdSide stand, so it reads as the same bird. */
+export const drawBirdSilhouette = (p: Pen) => {
+  const SIL = "#141414";
+  const g = SIDE_GEOM.stand;
+  // legs in silhouette black, same joints as the stand pose, no ink rim
+  p.line(STAND_LEGS.far, SIL, 11, false);
+  for (const t of STAND_LEGS.farToes) p.line(t, SIL, 7, false);
+  p.line(STAND_LEGS.near, SIL, 12, false);
+  for (const t of STAND_LEGS.nearToes) p.line(t, SIL, 7, false);
+  p.poly([[102, 418], [36, 440], [26, 466], [96, 466]], SIL, 0);
+  p.poly(BODY_PTS, SIL, 0);
+  p.line(g.neck, SIL, 52, false);
+  p.ell(g.head[0], g.head[1], 84, 72, SIL, 0);
+  crest(p, g.head);
+  // beak: same slim triangle as beak(), in silhouette black
+  const d = norm(sub(g.beakTip, g.head));
+  const bc: P2 = [g.head[0] + d[0] * 58, g.head[1] + d[1] * 58];
+  const n: P2 = [-d[1], d[0]];
+  p.poly([g.beakTip, [bc[0] + n[0] * 14, bc[1] + n[1] * 14], [bc[0] - n[0] * 14, bc[1] - n[1] * 14]], SIL, 0);
+};
+
 // ---------------- front view (S04: the bird turns to camera) ----------------
-// Symmetric: black head centre top, small down-pointing beak, two small eyes,
-// white belly front, grey-brown wing edges, two thin yellow legs splayed.
+// Symmetric: black head centre top, one pale wattle patch above a short
+// dark beak nub, two dark eyes, dimmer belly with grey-brown wing panels
+// on the sides, two thin yellow legs splayed.
 export const drawBirdFront = (p: Pen) => {
   // legs first so the body covers their tops
   const leftToes: [P2, P2][] = [[[252, 962], [222, 972]], [[252, 962], [246, 980]], [[252, 962], [272, 978]]];
@@ -223,82 +492,95 @@ export const drawBirdFront = (p: Pen) => {
   p.line([[328, 650], [338, 800], [348, 962]], BIRD_LEG, 11);
   for (const t of rightToes) p.line(t, BIRD_LEG, 7);
   claws(p, rightToes);
-  // body: one outlined blob, black chest + white belly + dark wing edges
-  // clipped inside (the reference breast is black, flowing down from the
-  // neck, not grey-brown).
+  // body: one outlined blob, black chest + dimmer white belly + dark
+  // grey-brown wing panels on the sides, clipped inside (the reference
+  // breast is black, flowing down from the neck, not grey-brown). Belly
+  // uses BIRD_BELLY_FRONT (#EDE8DC), not the brighter side belly, so it
+  // does not blow out white at front-view distance.
   const body: P2[] = [[210, 470], [240, 430], [300, 420], [360, 430], [390, 470], [385, 540], [350, 600], [250, 600], [215, 540]];
   p.poly(body, BIRD_WING, 12);
   p.clip(body, () => {
     p.ell(300, 478, 72, 56, BIRD_HEAD_BLACK, 0);
-    p.ell(300, 552, 96, 56, BIRD_BELLY, 0);
-    p.ell(226, 500, 34, 68, BIRD_WING_DARK, 0);
-    p.ell(374, 500, 34, 68, BIRD_WING_DARK, 0);
+    p.ell(300, 552, 96, 56, BIRD_BELLY_FRONT, 0);
+    p.ell(226, 500, 38, 72, BIRD_WING_DARK, 0);
+    p.ell(374, 500, 38, 72, BIRD_WING_DARK, 0);
+    // wing scallops on the side panels, so the torso reads as a bird with
+    // folded wings, not a plain white belly
+    for (const [x0, y0] of [[226, 470], [226, 500], [226, 530]] as P2[])
+      p.stroke([[x0 - 24, y0], [x0 + 24, y0]], 4, BIRD_FLIGHT);
+    for (const [x0, y0] of [[374, 470], [374, 500], [374, 530]] as P2[])
+      p.stroke([[x0 - 24, y0], [x0 + 24, y0]], 4, BIRD_FLIGHT);
   });
   p.poly(body, null, 12);
-  // neck, head, beak pointing down at the viewer, two eyes, pale wattle.
-  // Ricks fix item 8: the wide wattle band read as a cartoon grin at S04
-  // distance (two yellow-ringed eyes + one wide yellow arc = a smiley).
-  // The band is now TWO separate patches flanking the beak, with the black
-  // beak triangle overlapping between them, and the eyes sit lower, so the
-  // face reads as a bird, not a smiley. The patches are pale cream now.
+  // neck, head, one wattle patch, short dark beak, two dark eyes.
+  // Batch 2 failed this face: two wattle patches read as a smiley, the
+  // beak was a long down triangle, the eyes were white dots and the belly
+  // blew out white. Now there is ONE pale wattle patch above the beak, a
+  // SHORT dark beak nub pointing down, and DARK eyes with small glints.
   p.line([[300, 425], [300, 330]], BIRD_HEAD_BLACK, 46);
   p.ell(300, 220, 88, 86, BIRD_HEAD_BLACK, 12);
   // crest tuft at the top of the crown (small, centred, front view)
   p.poly([[288, 142], [282, 118], [296, 140]], BIRD_HEAD_BLACK, 6);
   p.poly([[312, 142], [318, 118], [304, 140]], BIRD_HEAD_BLACK, 6);
   p.arc(300, 220, 92, 90, -80, 50, 6, BIRD_RIM);
-  p.poly([[258, 250], [290, 248], [288, 282], [262, 280]], BIRD_WATTLE, 0);
-  p.poly([[310, 248], [342, 250], [338, 280], [312, 282]], BIRD_WATTLE, 0);
-  p.poly([[300, 348], [272, 256], [328, 256]], BIRD_BEAK, 8);
-  birdEye(p, [266, 222], 13);
-  birdEye(p, [334, 222], 13);
+  // ONE wattle patch, centred above the beak, between and below the eyes
+  p.poly([[300, 236], [320, 250], [316, 272], [300, 282], [284, 272], [280, 250]], BIRD_WATTLE, 0);
+  // beak: a short dark nub pointing down from the bottom of the head,
+  // clearly a beak, not a long triangle. It sits over the black neck, so
+  // its two sloping edges get a thin pale rim, otherwise the black beak
+  // would vanish into the black throat.
+  p.poly([[300, 350], [279, 290], [321, 290]], BIRD_BEAK, 8);
+  p.stroke([[279, 290], [300, 350]], 3, BIRD_RIM);
+  p.stroke([[321, 290], [300, 350]], 3, BIRD_RIM);
+  // eyes: DARK pupils with small white glints, large enough to read as
+  // dark eyes at distance (r 17 dark, glint r 5, pupil clearly bigger)
+  birdEye(p, [264, 218], 17);
+  birdEye(p, [336, 218], 17);
 };
 
 // ---------------- face close-up (S02: dedicated canvas) ----------------
-// The head alone fills the frame: head top y ~60 (6 percent), chin y ~540
-// (54 percent), so the head is about 48 percent of the canvas height and,
-// through the S02 camera (3.6 m, fov 38, frame height 2.51 m), about
-// 46 percent of the frame height (fix1 2026-12-07: was 3.2 m / fov 36, head
-// 54 percent, beak cut off at the left edge). Black head, pale wattle in
-// front of the eye at the beak base, long black beak pointing RIGHT (like
-// the reference), one dark eye with a white glint. Neck and shoulders fade
-// out at the bottom of the canvas.
+// The head alone fills the frame: elongated, head top y ~105 (10 percent),
+// chin y ~495 (50 percent), 520 wide and 390 tall, so the head is longer
+// than tall with a visible neck below, like the plate and the specimen.
+// Through the S02 camera the head is about 40 percent of the frame height.
+// Black head, pale wattle in front of the eye at the beak base, long black
+// beak pointing RIGHT (like the reference), one dark eye with an amber iris
+// ring and a white glint. Neck and shoulders fade out at the bottom of the
+// canvas.
 export const drawBirdFace = (p: Pen, blink = 0, expr: BirdExpr = "alert") => {
   // shoulders (grey-brown) then neck (black), both tucked under the head
-  p.poly([[170, 650], [430, 650], [470, 780], [130, 780]], BIRD_WING, 0);
-  p.poly([[210, 515], [390, 515], [430, 700], [170, 700]], BIRD_HEAD_BLACK, 0);
-  // head
-  p.ell(300, 300, 212, 240, BIRD_HEAD_BLACK, 14);
+  p.poly([[150, 640], [420, 640], [470, 780], [120, 780]], BIRD_WING, 0);
+  p.poly([[205, 470], [360, 470], [400, 700], [170, 700]], BIRD_HEAD_BLACK, 0);
+  // head: ELONGATED, longer than tall (520 wide, 390 tall), with a visible
+  // neck below, like the plate and the specimen. The old head was a tall
+  // sphere (212 x 240, taller than wide) and read as a black ball.
+  const head: P2 = [270, 300];
+  p.ell(head[0], head[1], 250, 195, BIRD_HEAD_BLACK, 14);
   // crest tuft at the back-top of the crown (back = left when facing right)
-  p.poly([[140, 130], [120, 90], [150, 125]], BIRD_HEAD_BLACK, 8);
-  p.poly([[165, 118], [150, 75], [175, 112]], BIRD_HEAD_BLACK, 8);
-  p.poly([[190, 110], [182, 68], [200, 106]], BIRD_HEAD_BLACK, 8);
+  crest(p, head);
   // Ricks fix item 3: pale rim arc on the sun side, so the black head
-  // separates from the dark background behind it. Thinned 10 -> 6: the
-  // batch 1 S02 read flagged the rim as too thick/neon.
-  p.arc(300, 300, 216, 244, -80, 50, 6, BIRD_RIM);
-  // beak: long, pointing right, base half width 22 (slim, like the reference).
-  // Tip (556, 320) protrudes ~44 past the head edge and lands at ~91% frame
-  // width through the S02 camera, clear of the red list book (78-96% width
-  // but 71-85% height; the beak sits at ~44% height).
-  const head: P2 = [300, 300], tip: P2 = [556, 320];
+  // separates from the dark background behind it. Kept thin, 5 px.
+  p.arc(head[0], head[1], 254, 199, -80, 50, 5, BIRD_RIM);
+  // beak: LONGER and slimmer than before, pointing right. Tip (578, 318)
+  // reaches ~96 percent of the canvas width; base half width 16, so the
+  // beak reads as a long pointed bill, not a stub.
+  const tip: P2 = [578, 318];
   const d = norm(sub(tip, head));
-  const bc: P2 = [head[0] + d[0] * 150, head[1] + d[1] * 150];
+  const bc: P2 = [head[0] + d[0] * 185, head[1] + d[1] * 185];
   const n: P2 = [-d[1], d[0]];
-  p.poly([tip, [bc[0] + n[0] * 22, bc[1] + n[1] * 22], [bc[0] - n[0] * 22, bc[1] - n[1] * 22]], BIRD_BEAK, 10);
-  // wattle: a compact pale almond in front of the eye at the beak base,
-  // overlapping the beak base, plus a short pale lore stripe from beak to
-  // eye. The old big yellow shield is gone: the reference wattle is pale
-  // cream and much smaller than the eye-to-chin shield.
-  p.poly([[398, 284], [446, 292], [470, 326], [448, 366], [402, 354], [384, 318]], BIRD_WATTLE, 0);
-  p.poly([[438, 300], [398, 276], [390, 294], [428, 318]], BIRD_WATTLE, 0);
-  // eye: open (dark pupil + white glint) or shut (a single lid dash) on a
-  // blink frame. Ricks fix item 7: "down" drops the eye and half-lids it,
-  // the mid-shot expression snap in S02 (head lowers onto the book).
-  const eyeY = expr === "down" ? 264 : 252;
-  if (blink >= 1) p.stroke([[352, eyeY], [404, eyeY]], 10);
-  else birdEye(p, [378, eyeY], 30);
-  if (expr === "down") p.stroke([[352, eyeY - 14], [404, eyeY - 14]], 10);
+  p.poly([tip, [bc[0] + n[0] * 16, bc[1] + n[1] * 16], [bc[0] - n[0] * 16, bc[1] - n[1] * 16]], BIRD_BEAK, 10);
+  // wattle: ONE small pale almond at the beak base in front of the eye,
+  // roughly half the old area, flat pale cream, no white core, no bloom.
+  // The old wattle was a big shield plus a lore stripe; both are gone.
+  p.poly([[448, 290], [476, 296], [488, 316], [474, 338], [450, 334], [438, 312]], BIRD_WATTLE, 0);
+  // eye: BIGGER, with a thin amber iris ring around a dark pupil and a
+  // white glint, per the plate and specimen (brown/amber iris, dark pupil).
+  // The old eye was a small dark dot with a glint that vanished at distance.
+  const eye: P2 = [385, 258];
+  const eyeY = expr === "down" ? eye[1] + 12 : eye[1];
+  if (blink >= 1) p.stroke([[eye[0] - 36, eyeY], [eye[0] + 36, eyeY]], 10);
+  else birdEyeAmber(p, [eye[0], eyeY], 36);
+  if (expr === "down") p.stroke([[eye[0] - 36, eyeY - 16], [eye[0] + 36, eyeY - 16]], 10);
 };
 
 // ---------------- feather (S17 falling, S18 resting on the water) ----------------

@@ -159,7 +159,9 @@ export const GRADE_DAY2: GradeParams = {
   // no longer sits the frame at half Ricks brightness. Item 12: vignette
   // down to near zero (the fresh Ricks study shows no vignette).
   // Fix round 2: mids lifted again (S10 day shot measured lum 66, bar 90).
-  ky: [0, 0.11, 0.36, 0.7, 0.89, 0.96, 1],
+  // 12-shot rebuild 2026-12-07: mids lifted once more (knots .25/.5 up)
+  // so the dawn/day half (B01-B07) measures over 90.
+  ky: [0, 0.12, 0.38, 0.72, 0.9, 0.96, 1],
   sat: [1.0, 1.05, 1.0],
   tintS: [0.01, 0.002], tintM: [0, 0], tintH: [0.006, 0],
   vig: [0.05, 0.5],
@@ -167,7 +169,9 @@ export const GRADE_DAY2: GradeParams = {
 export const GRADE_GOLDEN2: GradeParams = {
   // Fix round 2: mids lifted again (the dusk half measured lum 49.9-68.6,
   // bar 90, after the round 1 lift).
-  ky: [0, 0.12, 0.38, 0.7, 0.89, 0.96, 1],
+  // 12-shot rebuild 2026-12-07: mids lifted once more (knots .25/.5 up)
+  // so the dusk arc (B08-B12, except the B11 silhouette) measures over 90.
+  ky: [0, 0.13, 0.42, 0.74, 0.9, 0.96, 1],
   sat: [1.0, 1.12, 1.15],
   tintS: [0.02, 0.002], tintM: [0, 0], tintH: [-0.012, 0.006],
   vig: [0.05, 0.5],
@@ -181,7 +185,10 @@ export const GRADE_FIRE: GradeParams = {
 export const GRADE_SMOKE: GradeParams = {
   // Fix round 2: mids lifted again (the grey shots measured lum 41.4-52.4,
   // bar 90, after the round 1 lift).
-  ky: [0, 0.12, 0.38, 0.7, 0.89, 0.96, 1],
+  // 12-shot rebuild 2026-12-07: no grey shot remains on the board, but
+  // the preset is lifted the most (knots .25/.5 up) so any future grey
+  // shot clears 90; the old grey shots needed much more than dusk.
+  ky: [0, 0.14, 0.44, 0.76, 0.91, 0.97, 1],
   sat: [0.9, 0.9, 0.95],
   tintS: [0.012, 0.002], tintM: [0.008, 0], tintH: [0, 0],
   vig: [0.05, 0.5],

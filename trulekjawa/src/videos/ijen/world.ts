@@ -1,26 +1,30 @@
-// The Trulek Jawa coastal marsh as one three.js scene: shallow green-brown
+// The Trulek Jawa coastal marsh as one three.js scene: shallow blue-green
 // water, mud flats, reed beds, delta channels, a treeline panorama,
-// tambak pond grids, farmland rows, a museum drawer, a boat, an empty nest
-// and a stamped document. All from code (boxGeometry, cones, cylinders,
-// canvas-painted textures). NO GLB props anywhere. update(id, f, camera)
-// poses everything for shot `id` at frame f (pure function of id + f).
+// tambak pond grids, farmland rows, a boat, an empty nest, a yellow
+// excavator on cleared land (B08), thatched huts (B09) and a sunset sun
+// path on the water (B11/B12). All from code (boxGeometry, cones,
+// cylinders, canvas-painted textures). NO GLB props anywhere. update(id, f,
+// camera) poses everything for shot `id` at frame f (pure function of id
+// + f). 12-shot board 2026-12-07 (story.ts): the old 19-shot props (museum
+// drawer, PUNAH document, researchers, hunter, feather) are gone; the
+// fire code stays but has no shot (smokeOn is false).
 // Deterministic seeded layout (seed 20261207 from story.ts). Reeds sway
-// gently, water ripples drift, the boat bobs. The bird character and the
-// human characters are staged by cast.ts (stage()), never built here.
+// gently, water ripples drift, the boat bobs. The bird character is staged
+// by cast.ts (stage()), never built here.
 // Fixed landmarks (story.ts): bird anchor (0, 0, 0), reed bed (10, 0, 2),
-// museum drawer (-25, 0, 12), boat (12, 0, 6), nest (-8, 0, -4),
-// document (2, 0, -3), tambak (18..45, 0, -8..15), farmland (-20, 0, -20),
-// hunter spot (22, 0, -18), delta channels z -10..-25.
+// boat (12, 0, 6), nest (-8, 0, -4), excavator (14, 0, -6),
+// huts (-16..-24, 0, -18..-24), tambak (18..45, 0, -8..15),
+// farmland (-20, 0, -20), delta channels z -10..-25.
 import * as THREE from "three";
 import { V, lam } from "./build";
-import { ctex, cloudHD, rng, marshWaterTex, crackedMudTex, reedTex, treelinePanorama, TreelinePal, tag1939Tex, punahDocTex, nestTex } from "./paint";
+import { ctex, cloudHD, rng, marshWaterTex, crackedMudTex, reedTex, treelinePanorama, TreelinePal, nestTex } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { beatPulse } from "./beats";
 import { ijenTune } from "./tune";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
-import { Pool, Actor, Fx, stage } from "./cast";
-import { FPS, SHOTS, camAt, SEED, birdZ } from "./story";
+import { Pool, Actor, Fx, FLY_BODY, stage } from "./cast";
+import { FPS, SHOTS, camAt, SEED, birdPos } from "./story";
 
 const quadUp = (x0: number, x1: number, z0: number, z1: number, u: number, v: number, dy = 0) => {
   const y = dy, g = new THREE.BufferGeometry();
@@ -79,6 +83,7 @@ export class World {
   root = new THREE.Group();
   private pool = new Pool();
   private actors: Actor[] = [];
+  private flyActors: Actor[] = [];
   private fxs: Fx[] = [];
   private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight; private fill: THREE.DirectionalLight;
   // Ricks fix item 3: a rim/back light, so the black bird head and the reed
@@ -127,6 +132,9 @@ export class World {
   private fgL: THREE.Group; private fgR: THREE.Group;
   private s07R: THREE.Group; private s07L: THREE.Group;
   private boat: THREE.Group;
+  private excavator: THREE.Group;
+  private huts: THREE.Group;
+  private sunPath: THREE.Mesh;
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
@@ -269,7 +277,11 @@ export class World {
     // bottom quarter of the frame between the (0,-1) mud disc and the farm
     // slab (batch 1 QA S14 7.0). This disc bridges the gap so the foreground
     // reads as cracked mud, not a black hole.
-    mudDisc(-12, -8, 7, SEED + 86, 0.045, M.mudB);
+    // 12-shot rebuild 2026-12-07: y 0.045 -> 0.055. It was exactly
+    // coplanar with the main disc (both y 0.045) where they overlap
+    // (x -9.5..-5, z -10.5..-1), so the depth buffer flipped between the
+    // two mud tiles and striped the overlap. 10 mm of separation ends it.
+    mudDisc(-12, -8, 7, SEED + 86, 0.055, M.mudB);
     // tambak + farm mud slabs: raised land the ponds and rows sit on.
     const slabTex = crackedMudTex("crackedMudSlab");
     slabTex.wrapS = slabTex.wrapT = THREE.RepeatWrapping; slabTex.repeat.set(6, 4);
@@ -294,33 +306,11 @@ export class World {
       const pond = new THREE.Mesh(quadUp(px - 3.75, px + 3.75, pz - 4.5, pz + 4.5, 1, 1, 0.05), this.pondMat);
       pond.receiveShadow = true; R.add(pond);
     }
-    // Sky-reflection streaks on the ponds (S13): thin pale-orange
-    // streaks lying flat on the water, so the ponds read as water with
-    // a sky reflection instead of flat brown-grey slabs. Fix round 2:
-    // the batch 1 ponds measured R96 G58 B32, no water colour at all.
-    const streakTex = ctex("pondStreak", 128, 16, (cg) => {
-      const gr = cg.createLinearGradient(0, 0, 128, 0);
-      gr.addColorStop(0, "rgba(255,216,160,0)");
-      gr.addColorStop(0.25, "rgba(255,216,160,0.8)");
-      gr.addColorStop(0.75, "rgba(255,216,160,0.8)");
-      gr.addColorStop(1, "rgba(255,216,160,0)");
-      cg.fillStyle = gr; cg.fillRect(0, 0, 128, 16);
-      const gv = cg.createLinearGradient(0, 0, 0, 16);
-      gv.addColorStop(0, "rgba(0,0,0,1)"); gv.addColorStop(0.3, "rgba(0,0,0,0)");
-      gv.addColorStop(0.7, "rgba(0,0,0,0)"); gv.addColorStop(1, "rgba(0,0,0,1)");
-      cg.globalCompositeOperation = "destination-out";
-      cg.fillStyle = gv; cg.fillRect(0, 0, 128, 16);
-      cg.globalCompositeOperation = "source-over";
-    });
-    const streakMat = new THREE.MeshBasicMaterial({ map: streakTex, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending });
-    for (const [sx, sz, sl] of [[21.5, -3, 4.5], [30, 8, 5.5], [38.5, -3, 4.5]] as const) {
-      const st = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), streakMat);
-      st.rotation.set(-Math.PI / 2, 0, 0.15);
-      st.scale.set(sl, 0.55, 1);
-      st.position.set(sx, 0.06, sz);
-      st.layers.set(NOINK);
-      R.add(st);
-    }
+    // 12-shot rebuild 2026-12-07: the pale-orange additive streaks are
+    // GONE. They read as white scratches on flat brown slabs (batch 2
+    // S13 failed on the ponds), and the streak-free marshWaterTex plus
+    // the blue-green LOOK water colour now carry the reflection. The
+    // ponds are plain water quads on the tambak slab.
     {
       const bermM = lam("bermMud", () => ({ color: "#7a5a38" }));
       const berms: THREE.Mesh[] = [];
@@ -478,37 +468,9 @@ export class World {
     this.treelineFar.layers.set(NOINK);
     R.add(this.treelineFar);
 
-    // ---- MUSEUM DRAWER (S08): a wooden box with the drawer pulled out
-    // toward the south camera, the 1939 specimen tag lying on it and a
-    // small feather beside it. Always present; only framed in S08. ----
-    {
-      // Fix2 2026-12-07: the drawer used to sit on cracked mud (batch 1 QA
-      // S08 6.5: no museum context). It now sits on a dark wood table that
-      // fills the top-down frame, so the shot reads as a museum drawer.
-      const table = new THREE.Mesh(new THREE.PlaneGeometry(6, 6),
-        lam("drawerTable", () => ({ color: "#4a3220" })));
-      table.rotation.x = -Math.PI / 2; table.position.set(-25, 0.02, 12);
-      table.receiveShadow = true; R.add(table);
-      const drawer = new THREE.Group();
-      const woodDark = lam("drawerWood", () => ({ color: "#5a3a22" }));
-      const woodLight = lam("drawerWoodLight", () => ({ color: "#7a5230" }));
-      const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.22, 1.0), woodDark);
-      base.position.y = 0.11; base.castShadow = true; base.receiveShadow = true; drawer.add(base);
-      const pull = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.16, 0.7), woodLight);
-      pull.position.set(0, 0.12, 0.55); pull.castShadow = true; pull.receiveShadow = true; drawer.add(pull);
-      // Fix2 2026-12-07: the tag sat at local y 0.21 (world 0.26), just below
-      // the base top (world 0.27), so the base hid the top third of the tag
-      // including the big "1939" (batch 1 QA S08 6.5). Raised to local y 0.24
-      // (world 0.29) so the whole tag, "1939" included, reads.
-      const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.68),
-        new THREE.MeshLambertMaterial({ map: tag1939Tex("tag1939"), color: "#FFFFFF" }));
-      tag.rotation.x = -Math.PI / 2; tag.rotation.z = 0.12;
-      tag.position.set(-0.1, 0.24, 0.55); tag.receiveShadow = true; drawer.add(tag);
-      // Fix2: the flat white feather plane read as a glowing bar. The feather
-      // is now a proper drawFeather Fx in cast.ts (id 8).
-      drawer.position.set(-25, 0.05, 12);
-      R.add(drawer);
-    }
+    // 12-shot rebuild 2026-12-07: the museum drawer is GONE (it belonged
+    // to the old S08; the 12-shot board has no museum shot, and the 1939
+    // facts live in the B10 photo card).
 
     // ---- BOAT (S09): a simple wooden hull with two benches, floating on
     // the water at (12, 0, 6). Bobs gently in update(). ----
@@ -565,14 +527,141 @@ export class World {
       R.add(nest);
     }
 
-    // ---- THE PUNAH DOCUMENT (S16): the stamped paper lying on the mud
-    // at (2, 0, -3), low close camera. ----
+    // 12-shot rebuild 2026-12-07: the PUNAH document is GONE (it belonged
+    // to the old S16; it sat at (2, 0, -3), right where the new B02/B05
+    // bird walks and pecks, so it would read as a random white paper in
+    // the intro. The 1939 facts live in the B10 photo card now).
+
+    // ---- EXCAVATOR (B08): a yellow CAT-style excavator built from code,
+    // on cleared land with felled-tree stumps, at (14, 0, -6). Refs:
+    // excavator-aerial.jpg (yellow machine between marsh and waterway,
+    // arm extended) and excavator-mats.jpg (CAT in mud, black cab,
+    // raised boom, bucket down). Visible in B08 only (update()).
+    // All boxes/cylinders, no GLB. Yellow #E8A81C, dark steel #2A2A2E.
     {
-      const doc = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.78),
-        new THREE.MeshLambertMaterial({ map: punahDocTex("punahDoc"), color: "#FFFFFF" }));
-      doc.rotation.x = -Math.PI / 2; doc.rotation.z = 0.4;
-      doc.position.set(2, 0.075, -3); doc.receiveShadow = true;
-      R.add(doc);
+      const ex = new THREE.Group();
+      const yellow = lam("exYellow", () => ({ color: "#E8A81C" }));
+      const dark = lam("exDark", () => ({ color: "#2A2A2E" }));
+      const steel = lam("exSteel", () => ({ color: "#5A5A60" }));
+      const glass = lam("exGlass", () => ({ color: "#7FB2C9" }));
+      // tracks: two dark tread boxes
+      for (const tz of [-0.55, 0.55]) {
+        const tr = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.35, 0.5), dark);
+        tr.position.set(0, 0.18, tz); tr.castShadow = true; tr.receiveShadow = true; ex.add(tr);
+      }
+      // rotating platform + body
+      const plat = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 0.25, 12), steel);
+      plat.position.y = 0.48; plat.castShadow = true; ex.add(plat);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.7, 1.4), yellow);
+      body.position.set(-0.2, 0.95, 0); body.castShadow = true; body.receiveShadow = true; ex.add(body);
+      // counterweight at the back
+      const cw = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 1.3), yellow);
+      cw.position.set(-1.1, 0.9, 0); cw.castShadow = true; ex.add(cw);
+      // cab: dark box with a glass front, on the left side
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.7), dark);
+      cab.position.set(0.3, 1.55, 0.35); cab.castShadow = true; ex.add(cab);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.05), glass);
+      win.position.set(0.3, 1.6, 0.72); ex.add(win);
+      // boom: long yellow box angled up from the body front
+      const boom = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 0.4), yellow);
+      boom.position.set(1.6, 1.9, 0); boom.rotation.z = 0.6; boom.castShadow = true; ex.add(boom);
+      // stick: second yellow box angled down from the boom end
+      const stick = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.28, 0.32), yellow);
+      stick.position.set(3.1, 2.1, 0); stick.rotation.z = -0.9; stick.castShadow = true; ex.add(stick);
+      // bucket: dark steel scoop resting on the ground, teeth forward
+      const bucket = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.8), steel);
+      bucket.position.set(3.9, 0.35, 0); bucket.rotation.z = 0.3; bucket.castShadow = true; ex.add(bucket);
+      for (const bz of [-0.3, 0, 0.3]) {
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 0.12), dark);
+        tooth.position.set(4.4, 0.15, bz); ex.add(tooth);
+      }
+      ex.position.set(14, 0, -6);
+      ex.rotation.y = -0.5;
+      R.add(ex);
+      this.excavator = ex;
+      // cleared land: a pale bare-earth disc under the machine, so it
+      // reads as cleared ground, not marsh. Plus felled-tree stumps.
+      const clearM = lam("clearEarth", () => ({ color: "#C8B898" }));
+      const clear = new THREE.Mesh(jitterDisc(new THREE.CircleGeometry(6, 48), 0.1, SEED + 400), clearM);
+      clear.rotation.x = -Math.PI / 2; clear.position.set(14, 0.05, -6); clear.receiveShadow = true;
+      R.add(clear);
+      const stumpM = lam("stumpWood", () => ({ color: "#6A4A28" }));
+      const sr2 = rng(SEED + 401);
+      for (let i = 0; i < 6; i++) {
+        const a = sr2() * 6.28, rr = 3 + sr2() * 3.5;
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.28 + sr2() * 0.12, 0.34, 0.5, 10), stumpM);
+        st.position.set(14 + Math.cos(a) * rr, 0.25, -6 + Math.sin(a) * rr);
+        st.castShadow = true; st.receiveShadow = true; R.add(st);
+      }
+    }
+
+    // ---- HUTS (B09): three Kampung Naga style stilt huts in the
+    // distance (steep thatched A-frame roofs, white plaster walls,
+    // wooden stilt bases). Refs: village-kampung-naga.jpg,
+    // village-terraces.webp. Visible in B09 only (update()).
+    {
+      const huts = new THREE.Group();
+      const wallM = lam("hutWall", () => ({ color: "#E8E0D0" }));
+      const thatchM = lam("hutThatch", () => ({ color: "#5A4028" }));
+      const woodM = lam("hutWood", () => ({ color: "#6A4A2E" }));
+      const buildHut = (x: number, z: number, s: number, rotY: number) => {
+        const h = new THREE.Group();
+        // stilt legs
+        for (const [lx, lz] of [[-0.9, -0.7], [0.9, -0.7], [-0.9, 0.7], [0.9, 0.7]] as const) {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.9, 0.18), woodM);
+          leg.position.set(lx, 0.45, lz); leg.castShadow = true; h.add(leg);
+        }
+        // floor + white walls
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.15, 1.8), woodM);
+        floor.position.y = 0.95; h.add(floor);
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.3, 1.6), wallM);
+        walls.position.y = 1.65; walls.castShadow = true; walls.receiveShadow = true; h.add(walls);
+        // steep thatched roof: two sloped planes meeting at a ridge
+        for (const side of [-1, 1]) {
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 2.2), thatchM);
+          roof.position.set(side * 0.62, 2.85, 0);
+          roof.rotation.z = side * -0.85;
+          roof.castShadow = true; h.add(roof);
+        }
+        const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 2.3), woodM);
+        ridge.position.set(0, 3.35, 0); h.add(ridge);
+        h.position.set(x, 0, z); h.rotation.y = rotY; h.scale.setScalar(s);
+        huts.add(h);
+      };
+      buildHut(-16, -18, 1.0, 0.3);
+      buildHut(-20, -22, 1.2, -0.2);
+      buildHut(-24, -19, 0.9, 0.6);
+      R.add(huts);
+      this.huts = huts;
+    }
+
+    // ---- SUN PATH (B11/B12): a bright additive streak on the water
+    // leading toward the low sun, so the sunset shots have a glowing
+    // path like the board (sunset-flock.jpg, habitat-golden-reeds.jpg).
+    // The texture brightens toward the sun end (texture y 0) and fades
+    // at the sides; the plane is angled -15 deg (rotation.z) toward the
+    // dusk sun azimuth. Visible in B11/B12 only (update()).
+    {
+      const spTex = ctex("sunPath", 256, 256, (cg) => {
+        const gr = cg.createLinearGradient(0, 256, 0, 0);
+        gr.addColorStop(0, "rgba(255,180,90,0)");
+        gr.addColorStop(0.6, "rgba(255,180,90,0.35)");
+        gr.addColorStop(1, "rgba(255,190,110,0.9)");
+        cg.fillStyle = gr; cg.fillRect(0, 0, 256, 256);
+        const gv = cg.createLinearGradient(0, 0, 256, 0);
+        gv.addColorStop(0, "rgba(0,0,0,1)"); gv.addColorStop(0.25, "rgba(0,0,0,0)");
+        gv.addColorStop(0.75, "rgba(0,0,0,0)"); gv.addColorStop(1, "rgba(0,0,0,1)");
+        cg.globalCompositeOperation = "destination-out";
+        cg.fillStyle = gv; cg.fillRect(0, 0, 256, 256);
+        cg.globalCompositeOperation = "source-over";
+      });
+      const spMat = new THREE.MeshBasicMaterial({ map: spTex, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+      this.sunPath = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), spMat);
+      this.sunPath.rotation.set(-Math.PI / 2, 0, -0.26);
+      this.sunPath.scale.set(3, 25, 1);
+      this.sunPath.position.set(0, 0.02, -12);
+      this.sunPath.layers.set(NOINK);
+      R.add(this.sunPath);
     }
 
     // ---- FIRE SMOKE PLUME (S12 only): a BIG forest fire at the
@@ -919,6 +1008,7 @@ export class World {
   }
 
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
+  private flyActor(i: number) { while (this.flyActors.length <= i) this.flyActors.push(new Actor(this.root, FLY_BODY)); return this.flyActors[i]; }
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
@@ -1023,11 +1113,17 @@ export class World {
       (gl.material as THREE.MeshBasicMaterial).opacity = base * (0.75 + 0.25 * Math.sin(t * 0.6 + ph));
       (gl.material as THREE.MeshBasicMaterial).color.set(K.water.glint);
     }
-    // ripple ring follows the bird's wade (story.ts birdZ) and throbs on
+    // ripple ring follows the bird (story.ts birdPos) and throbs on
     // the beat; the boat ring breathes slowly under the hull.
+    // 12-shot rebuild 2026-12-07: the ring sits at the bird's ground
+    // position (x and z, not just z) and shows only in the water shots
+    // (B02 walk, B04 track, B05 peck, B07 flock); the other shots have
+    // no bird in the water, so a ring at the origin would be a stray
+    // pale circle on the mud.
     const beat = beatPulse(t) * ijenTune.beatPulseK;
-    const bz = birdZ(f);
-    this.rippleRing.position.set(0, 0.055, bz);
+    const bp = birdPos(f);
+    this.rippleRing.position.set(bp[0], 0.055, bp[2]);
+    this.rippleRing.visible = id === 2 || id === 4 || id === 5 || id === 7;
     const ringS = 1 + 0.15 * Math.sin(t * 1.8) + 0.2 * beat;
     this.rippleRing.scale.setScalar(ringS);
     (this.rippleRing.material as THREE.MeshBasicMaterial).opacity = 0.16 + 0.08 * beat;
@@ -1044,14 +1140,11 @@ export class World {
     this.boat.rotation.x = Math.sin(t * 0.33 + 1) * 0.02;
     this.boat2.position.y = 0.02 + Math.sin(t * 0.45 + 2) * 0.04;
     this.boat2.rotation.z = Math.sin(t * 0.38 + 1) * 0.02;
-    // ---- fire smoke plume (S12 only): puffs rise in a slow loop and
-    // sway gently, so the columns billow upward without drifting apart;
-    // the glow pulses and the flames flicker. Sway is small (±0.8) so
-    // the mass stays coherent. Rise loop: each puff climbs 2 m then
-    // wraps to its base height; with the puffs spaced 2.0 m apart the
-    // columns stay filled at every frame (f1059 pose verified by
-    // projection in /tmp/fix7_diag.py). ----
-    const smokeOn = id === 12;
+    // ---- fire smoke plume: NO SHOT in the 12-shot board. The fire
+    // code stays untouched (wowo approved the S12 fire style; reuse it
+    // if a fire shot returns), but smokeOn is false so B12 (new id 12,
+    // the sunset pull-out) never displays the forest fire. ----
+    const smokeOn = false;
     for (let i = 0; i < this.smokePuffs.length; i++) {
       const sp = this.smokePuffs[i], base = this.smokeBase[i];
       sp.visible = smokeOn;
@@ -1090,14 +1183,19 @@ export class World {
     }
     this.shaft.visible = smokeOn;
     if (smokeOn) (this.shaft.material as THREE.SpriteMaterial).opacity = 0.6 + 0.15 * Math.sin(t * 0.9);
-    // Fix3 2026-12-07: hide the S07 clumps for S03/S05 only (see the
-    // constructor note); their blades cross the bird in those two shots.
-    const s07Hide = id === 3 || id === 5;
+    // 12-shot rebuild 2026-12-07: hide the S07 clumps for B05 only.
+    // They sit at (1.5, 2.8) and (-0.7, 2.2), right at the B05 pecking
+    // camera (1.5, 0.5, 3.2), so their blades would cross the lens.
+    // The B03 face close-up uses the old S02 camera, where they never
+    // crossed the bird, so they stay visible there.
+    const s07Hide = id === 5;
     this.s07R.visible = !s07Hide;
     this.s07L.visible = !s07Hide;
-    // ---- dust motes over the drawer (S08 only): slow fall + sway ----
+    // ---- dust motes: NO SHOT in the 12-shot board (they belonged to
+    // the old S08 drawer). The motes code stays; motesOn is false so
+    // B08 (new id 8, the excavator) never shows drawer dust. ----
     const fallH = 1.2;
-    const motesOn = id === 8;
+    const motesOn = false;
     for (let i = 0; i < this.motesBase.length; i++) {
       const sp = this.motes[i], a = this.motesBase[i];
       sp.visible = motesOn;
@@ -1127,27 +1225,30 @@ export class World {
     }
     // ---- cloud shadow (Ricks fix item 13): drifts across the marsh on a
     // slow 84 s sine, so it sweeps the mud and water and turns back without
-    // a visible wrap pop. Hidden in the drawer shot (S08, the table fills
-    // the frame) and the end card (S19, no 3D world).
-    this.cloudShadow.visible = id !== 8 && id !== 19;
+    // a visible wrap pop. Hidden in B10 (the photo card, no 3D world).
+    this.cloudShadow.visible = id !== 10;
     this.cloudShadow.position.x = 25 * Math.sin((t * 2 * Math.PI) / 84);
     this.cloudShadow.position.z = -4 + Math.sin(t * 0.05) * 6;
+    // ---- 12-shot board builds: the excavator shows in B08 only, the
+    // huts in B09 only, the sun path in B11/B12 only. They are built
+    // once in the constructor and gated here, so no other shot ever
+    // catches a stray machine, hut or glow on the water. The sun path
+    // shimmers gently (opacity breathes with the beat).
+    this.excavator.visible = id === 8;
+    this.huts.visible = id === 9;
+    this.sunPath.visible = id === 11 || id === 12;
+    if (this.sunPath.visible) {
+      (this.sunPath.material as THREE.MeshBasicMaterial).opacity = 0.5 + 0.08 * Math.sin(t * 0.8) + 0.05 * beat;
+    }
     // ---- foreground reeds: one camera-relative clump per shot, at a
     // bottom corner, top edge below ~85% frame height. Hidden in the
-    // close-ups (S02 face, S08 drawer, S11 nest, S16 document) and S19.
-    const fgSide: Record<number, "L" | "R"> = { 1: "R", 3: "L", 4: "R", 5: "L", 6: "R", 7: "L", 9: "R", 10: "L", 12: "R", 13: "L", 14: "R", 15: "L", 17: "R", 18: "L" };
-    // Fix2 2026-12-07: the foreground reeds sat 3 m from the camera with
-    // 1.6-2.4 m blades, so in S03/S04/S05/S07 they covered 29-46% of the
-    // bird (batch 1 QA: S03 7.0, S04 7.0, S05 5.0, S07 6.0). For those four
-    // shots only, the clump moves further out (4.5 m), further to the
-    // corner (0.30) and is scaled down (spread 0.55 -> 0.35, height
-    // 2.4 -> 1.56 max), so the bird is clear (projection-verified 0%
-    // overlap, /tmp/fix2_diag.py). All other shots keep the old framing,
-    // so their scored stills stay valid. Fix round 2: the same thin
-    // treatment extends to S01, S06, S15 and S17, where the scale-1.3
-    // clump hid the bird (S06), the hunter (S15) and the feather (S17),
-    // and split the bird in S01.
-    const fgThin = id === 1 || id === 3 || id === 4 || id === 5 || id === 6 || id === 7 || id === 15 || id === 17;
+    // close-up (B03 face) and the photo card (B10, no 3D world).
+    // 12-shot rebuild 2026-12-07: sides alternate per shot so no two
+    // adjacent shots share the same corner; the thin treatment (further
+    // out, smaller, so the bird stays clear) applies where the bird is
+    // close to the camera (B02 walk, B04 track, B05 peck, B07 flock).
+    const fgSide: Record<number, "L" | "R"> = { 1: "R", 2: "L", 4: "R", 5: "L", 6: "R", 7: "L", 8: "R", 9: "L", 11: "R", 12: "L" };
+    const fgThin = id === 2 || id === 4 || id === 5 || id === 7;
     const fgDist = THREE.MathUtils.clamp((fgThin ? 3.0 : 2.2) * cam.position.y, fgThin ? 4.5 : 3.0, fgThin ? 7.0 : 6.0);
     const fgLat = fgThin ? 0.30 : 0.22;
     const fgFwd = V(0, 0, -1).applyQuaternion(cam.quaternion); fgFwd.y = 0; fgFwd.normalize();
@@ -1157,7 +1258,7 @@ export class World {
     fgPos.y = 0;
     const fgMesh = fgSideSel === "R" ? this.fgR : this.fgL;
     const fgHide = fgSideSel === "R" ? this.fgL : this.fgR;
-    const fgOff = id === 2 || id === 8 || id === 11 || id === 16 || id === 19;
+    const fgOff = id === 3 || id === 10;
     fgMesh.visible = !fgOff; fgHide.visible = false;
     fgMesh.position.copy(fgPos);
     // Ricks fix item 4: the foreground layer is BIG now (scale 1.3, blades
@@ -1171,12 +1272,16 @@ export class World {
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const tintMap: Record<Phase, string> = { dawn: "#ffcf9e", day: "#fff0d8", dusk: "#ffb070", grey: "#c8d0d8" };
     const tint = tintMap[phase];
-    let ai = 0;
+    let ai = 0, aj = 0;
     const used: Actor[] = [];
     for (const p of st.places) {
       const sc2 = p.scale ?? 1;
       if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y + 1.1 * sc2, p.z), 3.5))) continue;
-      const a = this.actor(ai++);
+      // Flying birds use the landscape FLY_BODY billboard (their own
+      // actor pool, selected by Place.geo === "fly"); every other bird
+      // uses the portrait BODY billboard. The two pools never share an
+      // Actor, because an Actor's geometry is fixed at construction.
+      const a = p.geo === "fly" ? this.flyActor(aj++) : this.actor(ai++);
       const [w, h, k] = p.size ?? [300, 500, 0.5];
       a.r = this.pool.req(p.key, w, h, k, p.draw);
       a.mesh.visible = true;
@@ -1188,6 +1293,7 @@ export class World {
       used.push(a);
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
+    for (let j = aj; j < this.flyActors.length; j++) this.flyActors[j].mesh.visible = false;
     let fi = 0;
     const fused: Fx[] = [];
     for (const p of st.fx) {
