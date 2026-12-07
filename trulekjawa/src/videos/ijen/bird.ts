@@ -17,7 +17,17 @@ import { Pen } from "./toon";
 type P2 = [number, number];
 
 export const BIRD_HEAD_BLACK = "#20242A";
-export const BIRD_WATTLE = "#F5E6A8";
+// Batch 4 fix 2026-12-07: the wattle was #F5E6A8 (linear lum ~0.82 after
+// cardShade), far above the BloomEffect threshold 0.55, so it bloomed into
+// a glowing hexagon. #C2B674 renders at linear lum ~0.48 (cardShade tint
+// + gain included), safely below the threshold, so the wattle stays a
+// small flat pale almond with NO bloom. Same colour everywhere (side,
+// front, face, fly) so the bird reads as one bird.
+export const BIRD_WATTLE = "#C2B674";
+// Batch 4 fix: crest spikes were drawn in BIRD_HEAD_BLACK, invisible on
+// the black head. A warm tan (#C8B898, linear lum ~0.49, below the bloom
+// threshold) so the tuft reads against the black crown.
+export const BIRD_CREST = "#C8B898";
 export const BIRD_BEAK = "#20242A";
 export const BIRD_WING = "#8A7A66";
 export const BIRD_WING_DARK = "#6E604E";
@@ -83,11 +93,11 @@ const birdEyeAmber = (p: Pen, e: P2, r = 36) => {
 /** crest tuft: 3 small spiky triangles at the back-top of the crown
  *  (back = up-left when the bird faces right), like the reference tuft.
  *  Offsets are relative to the head centre, so every pose gets its tuft. */
-const crest = (p: Pen, head: P2) => {
+const crest = (p: Pen, head: P2, col: string = BIRD_CREST) => {
   const [hx, hy] = head;
-  p.poly([[hx - 67, hy - 50], [hx - 85, hy - 78], [hx - 57, hy - 56]], BIRD_HEAD_BLACK, 6);
-  p.poly([[hx - 51, hy - 58], [hx - 63, hy - 88], [hx - 43, hy - 62]], BIRD_HEAD_BLACK, 6);
-  p.poly([[hx - 35, hy - 62], [hx - 41, hy - 90], [hx - 27, hy - 66]], BIRD_HEAD_BLACK, 6);
+  p.poly([[hx - 67, hy - 50], [hx - 85, hy - 78], [hx - 57, hy - 56]], col, 6);
+  p.poly([[hx - 51, hy - 58], [hx - 63, hy - 88], [hx - 43, hy - 62]], col, 6);
+  p.poly([[hx - 35, hy - 62], [hx - 41, hy - 90], [hx - 27, hy - 66]], col, 6);
 };
 
 // ---------------- side view ----------------
@@ -444,8 +454,8 @@ export const drawBirdFly = (p: Pen, flap: number) => {
   // small pale wattle, dark eye with glint
   const flyHead: P2 = [668, 268];
   p.ell(flyHead[0], flyHead[1], 52, 46, BIRD_HEAD_BLACK, 10);
-  p.poly([[628, 232], [614, 210], [634, 226]], BIRD_HEAD_BLACK, 5);
-  p.poly([[642, 224], [634, 200], [652, 220]], BIRD_HEAD_BLACK, 5);
+  p.poly([[628, 232], [614, 210], [634, 226]], BIRD_CREST, 5);
+  p.poly([[642, 224], [634, 200], [652, 220]], BIRD_CREST, 5);
   p.arc(flyHead[0], flyHead[1], 55, 49, -75, 55, 4, BIRD_RIM);
   beak(p, flyHead, [752, 280]);
   p.poly([[700, 262], [716, 268], [712, 284], [696, 282]], BIRD_WATTLE, 0);
@@ -470,7 +480,7 @@ export const drawBirdSilhouette = (p: Pen) => {
   p.poly(BODY_PTS, SIL, 0);
   p.line(g.neck, SIL, 52, false);
   p.ell(g.head[0], g.head[1], 84, 72, SIL, 0);
-  crest(p, g.head);
+  crest(p, g.head, SIL);
   // beak: same slim triangle as beak(), in silhouette black
   const d = norm(sub(g.beakTip, g.head));
   const bc: P2 = [g.head[0] + d[0] * 58, g.head[1] + d[1] * 58];
@@ -517,70 +527,85 @@ export const drawBirdFront = (p: Pen) => {
   // beak was a long down triangle, the eyes were white dots and the belly
   // blew out white. Now there is ONE pale wattle patch above the beak, a
   // SHORT dark beak nub pointing down, and DARK eyes with small glints.
+  // Batch 4 fix: the wattle patch is bigger (48 x 54), the eyes are
+  // r 20, the beak nub is longer and wider, and the crest is pale, so the
+  // front face reads at 10-12 percent of frame height instead of two dots
+  // and a nub.
   p.line([[300, 425], [300, 330]], BIRD_HEAD_BLACK, 46);
   p.ell(300, 220, 88, 86, BIRD_HEAD_BLACK, 12);
-  // crest tuft at the top of the crown (small, centred, front view)
-  p.poly([[288, 142], [282, 118], [296, 140]], BIRD_HEAD_BLACK, 6);
-  p.poly([[312, 142], [318, 118], [304, 140]], BIRD_HEAD_BLACK, 6);
+  // crest tuft at the top of the crown (small, centred, front view), pale
+  // so it reads on the black head (black spikes were invisible).
+  p.poly([[288, 142], [282, 118], [296, 140]], BIRD_CREST, 6);
+  p.poly([[312, 142], [318, 118], [304, 140]], BIRD_CREST, 6);
   p.arc(300, 220, 92, 90, -80, 50, 6, BIRD_RIM);
   // ONE wattle patch, centred above the beak, between and below the eyes
-  p.poly([[300, 236], [320, 250], [316, 272], [300, 282], [284, 272], [280, 250]], BIRD_WATTLE, 0);
+  p.poly([[300, 232], [324, 248], [320, 274], [300, 286], [280, 274], [276, 248]], BIRD_WATTLE, 0);
   // beak: a short dark nub pointing down from the bottom of the head,
   // clearly a beak, not a long triangle. It sits over the black neck, so
   // its two sloping edges get a thin pale rim, otherwise the black beak
   // would vanish into the black throat.
-  p.poly([[300, 350], [279, 290], [321, 290]], BIRD_BEAK, 8);
-  p.stroke([[279, 290], [300, 350]], 3, BIRD_RIM);
-  p.stroke([[321, 290], [300, 350]], 3, BIRD_RIM);
+  p.poly([[300, 362], [276, 288], [324, 288]], BIRD_BEAK, 8);
+  p.stroke([[276, 288], [300, 362]], 3, BIRD_RIM);
+  p.stroke([[324, 288], [300, 362]], 3, BIRD_RIM);
   // eyes: DARK pupils with small white glints, large enough to read as
-  // dark eyes at distance (r 17 dark, glint r 5, pupil clearly bigger)
-  birdEye(p, [264, 218], 17);
-  birdEye(p, [336, 218], 17);
+  // dark eyes at distance (r 20 dark, glint r 6, pupil clearly bigger)
+  birdEye(p, [264, 218], 20);
+  birdEye(p, [336, 218], 20);
 };
 
 // ---------------- face close-up (S02: dedicated canvas) ----------------
-// The head alone fills the frame: elongated, head top y ~105 (10 percent),
-// chin y ~495 (50 percent), 520 wide and 390 tall, so the head is longer
-// than tall with a visible neck below, like the plate and the specimen.
-// Through the S02 camera the head is about 40 percent of the frame height.
-// Black head, pale wattle in front of the eye at the beak base, long black
-// beak pointing RIGHT (like the reference), one dark eye with an amber iris
-// ring and a white glint. Neck and shoulders fade out at the bottom of the
-// canvas.
+// The head alone fills the frame: elongated, head top y ~212 (21 percent),
+// chin y ~368 (37 percent), 190 wide and 160 tall, so the head is about
+// a third of the frame width at the B03 camera, with a visible neck and
+// soft rounded shoulders below, like the plate and the specimen. Black
+// head, pale wattle in front of the eye at the beak base, long black beak
+// pointing RIGHT (like the reference), one dark eye with an amber iris
+// ring and a white glint. Neck and shoulders fade out at the bottom of
+// the canvas.
 export const drawBirdFace = (p: Pen, blink = 0, expr: BirdExpr = "alert") => {
-  // shoulders (grey-brown) then neck (black), both tucked under the head
-  p.poly([[150, 640], [420, 640], [470, 780], [120, 780]], BIRD_WING, 0);
-  p.poly([[205, 470], [360, 470], [400, 700], [170, 700]], BIRD_HEAD_BLACK, 0);
-  // head: ELONGATED, longer than tall (520 wide, 390 tall), with a visible
-  // neck below, like the plate and the specimen. The old head was a tall
-  // sphere (212 x 240, taller than wide) and read as a black ball.
-  const head: P2 = [270, 300];
-  p.ell(head[0], head[1], 250, 195, BIRD_HEAD_BLACK, 14);
-  // crest tuft at the back-top of the crown (back = left when facing right)
+  // Batch 4 fix 2026-12-07 (third failed attempt, so the approach changed:
+  // the old head was a 500x390 black ellipse, ~87 percent of frame width
+  // at the B03 camera, reading as a giant black sphere with a glowing
+  // wattle and a closed eye at f300). The new head is ELONGATED and
+  // small: 190 wide, 160 tall, centre (270, 290), so at the B03 camera
+  // (fov 37, 3.3 m away) it is ~33 percent of frame width, with a visible
+  // neck and soft rounded shoulders below. Head top canvas y 212 -> world
+  // y 1.63 m; chin canvas y 368 -> world y 1.29 m; beak tip canvas x 520
+  // -> world x +0.475 m, ~82 percent of frame width (inside).
+  // shoulders: a soft rounded grey-brown mass at the bottom, NOT a flat
+  // trapezoid; neck: a black column, narrower than the head, tapering
+  // into the shoulders.
+  p.ell(300, 710, 170, 85, BIRD_WING, 0);
+  p.poly([[240, 360], [320, 360], [335, 640], [225, 640]], BIRD_HEAD_BLACK, 0);
+  // head: elongated (190 wide, 160 tall), centre (270, 290).
+  const head: P2 = [270, 290];
+  p.ell(head[0], head[1], 95, 78, BIRD_HEAD_BLACK, 14);
+  // crest tuft in a visible pale colour (default BIRD_CREST) at the
+  // back-top of the crown; the old black spikes were invisible on black.
   crest(p, head);
-  // Ricks fix item 3: pale rim arc on the sun side, so the black head
-  // separates from the dark background behind it. Kept thin, 5 px.
-  p.arc(head[0], head[1], 254, 199, -80, 50, 5, BIRD_RIM);
-  // beak: LONGER and slimmer than before, pointing right. Tip (578, 318)
-  // reaches ~96 percent of the canvas width; base half width 16, so the
-  // beak reads as a long pointed bill, not a stub.
-  const tip: P2 = [578, 318];
+  // pale rim arc on the sun side, scaled to the new head, so the black
+  // head separates from the dark background behind it.
+  p.arc(head[0], head[1], 99, 82, -80, 50, 5, BIRD_RIM);
+  // beak: LONG and slim, pointing right, tip (520, 305); base centre
+  // ~105 units from the head centre along the tip direction, half width
+  // 12, so the bill reads as a long pointed beak, not a spike.
+  const tip: P2 = [520, 305];
   const d = norm(sub(tip, head));
-  const bc: P2 = [head[0] + d[0] * 185, head[1] + d[1] * 185];
+  const bc: P2 = [head[0] + d[0] * 105, head[1] + d[1] * 105];
   const n: P2 = [-d[1], d[0]];
-  p.poly([tip, [bc[0] + n[0] * 16, bc[1] + n[1] * 16], [bc[0] - n[0] * 16, bc[1] - n[1] * 16]], BIRD_BEAK, 10);
-  // wattle: ONE small pale almond at the beak base in front of the eye,
-  // roughly half the old area, flat pale cream, no white core, no bloom.
-  // The old wattle was a big shield plus a lore stripe; both are gone.
-  p.poly([[448, 290], [476, 296], [488, 316], [474, 338], [450, 334], [438, 312]], BIRD_WATTLE, 0);
-  // eye: BIGGER, with a thin amber iris ring around a dark pupil and a
-  // white glint, per the plate and specimen (brown/amber iris, dark pupil).
-  // The old eye was a small dark dot with a glint that vanished at distance.
-  const eye: P2 = [385, 258];
+  p.poly([tip, [bc[0] + n[0] * 12, bc[1] + n[1] * 12], [bc[0] - n[0] * 12, bc[1] - n[1] * 12]], BIRD_BEAK, 10);
+  // wattle: ONE small flat pale almond at the beak base in front of the
+  // eye (~36 x 22 units), colour BIRD_WATTLE (#C2B674, linear lum ~0.48,
+  // below the bloom threshold 0.55), thin dark outline, NO bloom.
+  p.poly([[368, 288], [392, 292], [402, 304], [392, 314], [370, 312], [362, 300]], BIRD_WATTLE, 4);
+  // eye: dark pupil with a thin amber iris ring and a white glint, OPEN
+  // at the mid-shot frame (the closed-eye snap now lands at f330, see
+  // cast.ts birdFace). Eye at (315, 255), r 26, inside the head.
+  const eye: P2 = [315, 255];
   const eyeY = expr === "down" ? eye[1] + 12 : eye[1];
-  if (blink >= 1) p.stroke([[eye[0] - 36, eyeY], [eye[0] + 36, eyeY]], 10);
-  else birdEyeAmber(p, [eye[0], eyeY], 36);
-  if (expr === "down") p.stroke([[eye[0] - 36, eyeY - 16], [eye[0] + 36, eyeY - 16]], 10);
+  if (blink >= 1) p.stroke([[eye[0] - 26, eyeY], [eye[0] + 26, eyeY]], 8);
+  else birdEyeAmber(p, [eye[0], eyeY], 26);
+  if (expr === "down") p.stroke([[eye[0] - 26, eyeY - 12], [eye[0] + 26, eyeY - 12]], 8);
 };
 
 // ---------------- feather (S17 falling, S18 resting on the water) ----------------

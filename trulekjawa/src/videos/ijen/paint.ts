@@ -1654,11 +1654,12 @@ export const reedTex = (key = "reedTex") => ctex(key, 256, 512, (g, r) => {
  *  per-phase colours; world.ts passes one palette per phase. */
 export type TreelinePal = {
   far: [string, string]; mid: [string, string]; near: [string, string];
+  mountain: [string, string];
   haze: string; rim: string | null;
 };
 export const treelinePanorama = (
   key: string, pal: TreelinePal, topY: number, botY: number,
-  baseY: number, ampY: number, W = 4096, H = 1024
+  baseY: number, ampY: number, mountain = false, W = 4096, H = 1024
 ) =>
   ctex(key, W, H, (g) => {
     const y2px = (y: number) => ((topY - y) / (topY - botY)) * H;
@@ -1674,14 +1675,16 @@ export const treelinePanorama = (
       const lr = rng(o.seed);
       const ph: number[] = [];
       for (let k = 0; k <= 6; k++) ph.push(lr() * TAU);
-      // 12-shot rebuild 2026-12-07: the canopy top still read as
-      // triangles in batch 2 (S13/S14/S15). Now k=1..4 with 1/k^3 decay,
-      // so the top edge is one smooth rolling line with no harmonic
-      // bumps at all; the far/mid/near bands differ only in amplitude.
+      // Batch 4 fix: the canopy top read as a FLAT band (never as trees)
+      // because k=1..4 with 1/k^3 decay made the top edge one smooth
+      // rolling line with no harmonic bumps at all. Now 1/k^1.5, so the
+      // higher harmonics add gentle crown bumps and the treeline reads as
+      // soft green masses. The circles are clipped inside the silhouette
+      // (below), so the bumps stay smooth, not triangular.
       const shape = (x: number) => {
         let s = 0, norm = 0;
         for (let k = 1; k <= 4; k++) {
-          const a = 1 / Math.pow(k, 3);
+          const a = 1 / Math.pow(k, 1.5);
           s += a * Math.sin((TAU * k * x) / W + ph[k]);
           norm += a;
         }
@@ -1727,7 +1730,10 @@ export const treelinePanorama = (
         const idx = Math.min(N, Math.round((x / W) * N));
         const rad = (16 + lr() * 20) * ppm;
         const y = ys[idx] + rad + 8 * ppm;
-        g.fillStyle = lr() > 0.5 ? "rgba(0,0,0,0.06)" : "rgba(200,220,180,0.03)";
+        // Batch 4 fix: the circles were too faint (alpha 0.06/0.03) to
+        // read as tree masses. Now 0.12/0.08, so the crowns read as soft
+        // green masses below the top edge.
+        g.fillStyle = lr() > 0.5 ? "rgba(0,0,0,0.12)" : "rgba(200,220,180,0.08)";
         g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
       }
       if (o.trunk) {
@@ -1756,12 +1762,51 @@ export const treelinePanorama = (
         g.restore();
       }
     };
+    // mountain ridge (far panoramas only, mountain=true): a soft hazy
+    // ridge painted BEFORE the tree bands, so the far band overlaps its
+    // base and only the peaks show above the treeline, like the board's
+    // B01 panel. Broad amplitude, heavy blur, pale top fading into the
+    // far-tree colour at the bottom, so it reads as a distant mountain,
+    // not a hill.
+    if (mountain) {
+      treeBand({ base: baseY + ampY * 4.7, amp: ampY * 1.8, top: pal.mountain[0], bot: pal.mountain[1], blur: 8, seed: 53, rim: null, trunk: false });
+      // a few taller emergent crowns poking above the top edge, so the
+      // treeline does not end in one clean line. Drawn before the far
+      // band, so the band covers their lower part and only the crowns
+      // show above the top edge (2-7 m in world height).
+      g.save();
+      const lr2 = rng(71);
+      for (let i = 0; i < 14; i++) {
+        const x = lr2() * W;
+        const r = (4 + lr2() * 6) * ppm;
+        g.fillStyle = pal.far[0];
+        g.globalAlpha = 0.85;
+        g.beginPath(); g.arc(x, y2px(baseY + ampY * 2.2 + ampY * 0.35) - r * 0.3, r, 0, TAU); g.fill();
+      }
+      g.restore();
+    }
     // far band: soft, hazy, tallest; mid band: clearer; near band:
     // darkest, most detailed, with trunks.
     treeBand({ base: baseY + ampY * 2.2, amp: ampY * 0.35, top: pal.far[0], bot: pal.far[1], blur: 6, seed: 11, rim: null, trunk: false });
     treeBand({ base: baseY + ampY * 0.45, amp: ampY * 0.8, top: pal.mid[0], bot: pal.mid[1], blur: 2, seed: 23, rim: pal.rim, trunk: false });
     treeBand({ base: baseY, amp: ampY, top: pal.near[0], bot: pal.near[1], blur: 0, seed: 37, rim: pal.rim, trunk: true });
   });
+
+/** Sky-reflection gradient for the water (batch 4 fix 2026-12-07): a
+ *  white gradient, alpha ~0.5 at the far end (canvas y 0, the horizon)
+ *  fading to 0 at the near end (canvas y 256, the foreground). The
+ *  world.ts plane colours it per phase from the sky horizon colour, so
+ *  the far water reflects the sky and the foreground water stays dark.
+ *  Canvas top (y 0) maps to the far end of the plane (z -40) after the
+ *  plane's rotation.x = -PI/2. */
+export const skyReflectTex = (key = "skyReflect") => ctex(key, 256, 256, (g) => {
+  const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, "rgba(255,255,255,0.5)");
+  gr.addColorStop(0.7, "rgba(255,255,255,0.15)");
+  gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 256, 256);
+});
 
 /** Vintage museum specimen tag: aged cream paper, double border, a red
  *  string hole, and the year "1939" drawn large on the canvas, with the

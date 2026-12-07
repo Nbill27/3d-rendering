@@ -13,11 +13,11 @@
 // by cast.ts (stage()), never built here.
 // Fixed landmarks (story.ts): bird anchor (0, 0, 0), reed bed (10, 0, 2),
 // boat (12, 0, 6), nest (-8, 0, -4), excavator (14, 0, -6),
-// huts (-16..-24, 0, -18..-24), tambak (18..45, 0, -8..15),
+// huts (-8..-12, 0, -19..-22), tambak (18..45, 0, -8..15),
 // farmland (-20, 0, -20), delta channels z -10..-25.
 import * as THREE from "three";
 import { V, lam } from "./build";
-import { ctex, cloudHD, rng, marshWaterTex, crackedMudTex, reedTex, treelinePanorama, TreelinePal, nestTex } from "./paint";
+import { ctex, cloudHD, rng, marshWaterTex, crackedMudTex, reedTex, treelinePanorama, TreelinePal, nestTex, skyReflectTex } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { beatPulse } from "./beats";
 import { ijenTune } from "./tune";
@@ -106,6 +106,7 @@ export class World {
   private cloudBase: { x: number; y: number; z: number; w: number; h: number; op: number }[] = [];
   private waterMat: THREE.MeshLambertMaterial;
   private waterTex: THREE.Texture;
+  private skyReflect: THREE.Mesh;
   private pondMat: THREE.MeshLambertMaterial;
   private channelMat: THREE.MeshLambertMaterial;
   private waterGlints: THREE.Mesh[] = [];
@@ -218,6 +219,24 @@ export class World {
     const water = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), this.waterMat);
     water.rotation.x = -Math.PI / 2; water.position.y = 0; water.receiveShadow = true;
     R.add(water);
+    // ---- SKY REFLECTION on the water (batch 4 fix): the water was a flat
+    // slab with no sky reflection anywhere. This plane sits just above
+    // the water (y 0.008, below the mud discs at y 0.045, the channels at
+    // y 0.02 and the ponds at y 0.05, so the mud, channels and ponds hide
+    // it where they sit) and carries a gradient texture that is pale sky
+    // colour at the far end (z -40, alpha ~0.5) and transparent at the
+    // near end (z +20), so the water reads as reflective toward the
+    // horizon and dark in the foreground. The colour is set per phase
+    // from the sky horizon colour in update() (dawn warm, day pale blue,
+    // dusk orange, grey grey-blue). Hidden in B10 (the photo card).
+    const skyRefTex = skyReflectTex("skyReflect");
+    this.skyReflect = new THREE.Mesh(
+      new THREE.PlaneGeometry(80, 60),
+      new THREE.MeshBasicMaterial({ map: skyRefTex, color: "#e8b890", transparent: true, opacity: 0.55, depthWrite: false }));
+    this.skyReflect.rotation.x = -Math.PI / 2;
+    this.skyReflect.position.set(0, 0.008, -10);
+    this.skyReflect.layers.set(NOINK);
+    R.add(this.skyReflect);
     // water glints: small scattered round patches, drifting slowly,
     // so the sky reflection on the water MOVES instead of sitting still.
     // Ricks fix item 9: the four long "streak" glints (i >= 8) read as
@@ -258,12 +277,17 @@ export class World {
     // The tambak and farm sit on their own raised mud slabs below. ----
     const mudTex = crackedMudTex("crackedMud");
     mudTex.wrapS = mudTex.wrapT = THREE.RepeatWrapping; mudTex.repeat.set(3, 3);
-    M.mud = lam("mudFlat", () => ({ map: mudTex, color: "#C8B098" }));
+    // Batch 4 fix: the mud was #C8B098, which computed dusk LIT 134 and
+    // dawn LIT 119, a bright orange that dominated every daylight shot.
+    // #B8A080 computes dusk LIT ~118 and dawn LIT ~95, still warm but no
+    // longer blown orange, so the daylight shots read as the board's
+    // blue-green reflective wetland.
+    M.mud = lam("mudFlat", () => ({ map: mudTex, color: "#B8A080" }));
     // Ricks fix item 15: a second mud tile (different crack seed) so the
     // far discs do not repeat the main disc's tile identically.
     const mudTexB = crackedMudTex("crackedMudB");
     mudTexB.wrapS = mudTexB.wrapT = THREE.RepeatWrapping; mudTexB.repeat.set(3, 3);
-    M.mudB = lam("mudFlatB", () => ({ map: mudTexB, color: "#C8B098" }));
+    M.mudB = lam("mudFlatB", () => ({ map: mudTexB, color: "#B8A080" }));
     const mudDisc = (x: number, z: number, r: number, seed: number, y = 0.045, mat: THREE.Material = M.mud) => {
       const d = new THREE.Mesh(jitterDisc(new THREE.CircleGeometry(r, 48), 0.12, seed), mat);
       d.rotation.x = -Math.PI / 2; d.position.set(x, y, z); d.receiveShadow = true;
@@ -285,7 +309,7 @@ export class World {
     // tambak + farm mud slabs: raised land the ponds and rows sit on.
     const slabTex = crackedMudTex("crackedMudSlab");
     slabTex.wrapS = slabTex.wrapT = THREE.RepeatWrapping; slabTex.repeat.set(6, 4);
-    M.slab = lam("mudSlab", () => ({ map: slabTex, color: "#B8A888" }));
+    M.slab = lam("mudSlab", () => ({ map: slabTex, color: "#9a8a70" }));
     const slabTambak = new THREE.Mesh(quadUp(14, 48, -12, 18, 1, 1, 0.03), M.slab);
     slabTambak.receiveShadow = true; R.add(slabTambak);
     const slabFarm = new THREE.Mesh(quadUp(-32, -8, -32, -8, 1, 1, 0.03), M.slab);
@@ -444,16 +468,20 @@ export class World {
     // far r 120), transparent above the canopy so the real sky shows
     // through. One palette per phase; update() swaps the maps. ----
     const pals: Record<Phase, TreelinePal> = {
-      dawn: { far: ["#6a5a6e", "#4a3e52"], mid: ["#4a4438", "#332e28"], near: ["#2e3a24", "#1e2818"], haze: "rgba(232,184,144,0.18)", rim: "rgba(255,190,140,0.3)" },
-      day: { far: ["#5a6a7a", "#46545e"], mid: ["#3e4a3a", "#2c3628"], near: ["#24301e", "#16200f"], haze: "rgba(200,216,232,0.20)", rim: "rgba(255,255,255,0.25)" },
-      dusk: { far: ["#7a4a52", "#52303c"], mid: ["#4a3226", "#332216"], near: ["#2c2214", "#1c160c"], haze: "rgba(240,144,72,0.20)", rim: "rgba(255,150,80,0.35)" },
-      grey: { far: ["#5a6068", "#42484e"], mid: ["#3c4248", "#2c3034"], near: ["#22262a", "#16181a"], haze: "rgba(154,164,180,0.22)", rim: null },
+      dawn: { far: ["#5a6a5e", "#46544e"], mid: ["#4a4438", "#332e28"], near: ["#2e3a24", "#1e2818"], mountain: ["#8a9a90", "#5a6a5e"], haze: "rgba(232,184,144,0.18)", rim: "rgba(255,190,140,0.3)" },
+      day: { far: ["#5a6a7a", "#46545e"], mid: ["#3e4a3a", "#2c3628"], near: ["#24301e", "#16200f"], mountain: ["#8aa8b8", "#5a6a7a"], haze: "rgba(200,216,232,0.20)", rim: "rgba(255,255,255,0.25)" },
+      dusk: { far: ["#7a4a52", "#52303c"], mid: ["#4a3226", "#332216"], near: ["#2c2214", "#1c160c"], mountain: ["#a88a8a", "#7a4a52"], haze: "rgba(240,144,72,0.20)", rim: "rgba(255,150,80,0.35)" },
+      grey: { far: ["#5a6068", "#42484e"], mid: ["#3c4248", "#2c3034"], near: ["#22262a", "#16181a"], mountain: ["#8a94a0", "#5a6068"], haze: "rgba(154,164,180,0.22)", rim: null },
     };
+    // Batch 4 fix: the far panoramas get a mountain ridge (mountain=true)
+    // painted above the far tree band, so the B01 establishing shot and
+    // the B12 pull-out show a soft blue-green mountain on the horizon
+    // like the board panel. The near panoramas have no mountain.
     this.treelineMaps = {
-      dawn: { near: treelinePanorama("treeNearDawn", pals.dawn, 40, -5, 6, 3), far: treelinePanorama("treeFarDawn", pals.dawn, 50, -5, 10, 4) },
-      day: { near: treelinePanorama("treeNearDay", pals.day, 40, -5, 6, 3), far: treelinePanorama("treeFarDay", pals.day, 50, -5, 10, 4) },
-      dusk: { near: treelinePanorama("treeNearDusk", pals.dusk, 40, -5, 6, 3), far: treelinePanorama("treeFarDusk", pals.dusk, 50, -5, 10, 4) },
-      grey: { near: treelinePanorama("treeNearGrey", pals.grey, 40, -5, 6, 3), far: treelinePanorama("treeFarGrey", pals.grey, 50, -5, 10, 4) },
+      dawn: { near: treelinePanorama("treeNearDawn", pals.dawn, 40, -5, 6, 3), far: treelinePanorama("treeFarDawn", pals.dawn, 50, -5, 10, 4, true) },
+      day: { near: treelinePanorama("treeNearDay", pals.day, 40, -5, 6, 3), far: treelinePanorama("treeFarDay", pals.day, 50, -5, 10, 4, true) },
+      dusk: { near: treelinePanorama("treeNearDusk", pals.dusk, 40, -5, 6, 3), far: treelinePanorama("treeFarDusk", pals.dusk, 50, -5, 10, 4, true) },
+      grey: { near: treelinePanorama("treeNearGrey", pals.grey, 40, -5, 6, 3), far: treelinePanorama("treeFarGrey", pals.grey, 50, -5, 10, 4, true) },
     };
     this.treelineNear = new THREE.Mesh(
       new THREE.CylinderGeometry(55, 55, 45, 96, 1, true),
@@ -579,9 +607,14 @@ export class World {
       ex.rotation.y = -0.5;
       R.add(ex);
       this.excavator = ex;
-      // cleared land: a pale bare-earth disc under the machine, so it
-      // reads as cleared ground, not marsh. Plus felled-tree stumps.
-      const clearM = lam("clearEarth", () => ({ color: "#C8B898" }));
+      // cleared land: a bare-earth disc under the machine, so it reads as
+      // cleared ground, not marsh. Batch 4 fix: the old colour #C8B898
+      // computed dusk LIT 207 and shadowed 188 even after the shadeLift
+      // fix, a blown-out pale blob; #8A6A4A computes dusk LIT 128 and
+      // shadowed 114. Plus felled-tree stumps (already dark cut wood
+      // #6A4A28; their white-cup read was the shadeLift inversion, fixed
+      // in shade.ts, so they are NOT repainted).
+      const clearM = lam("clearEarth", () => ({ color: "#8A6A4A" }));
       const clear = new THREE.Mesh(jitterDisc(new THREE.CircleGeometry(6, 48), 0.1, SEED + 400), clearM);
       clear.rotation.x = -Math.PI / 2; clear.position.set(14, 0.05, -6); clear.receiveShadow = true;
       R.add(clear);
@@ -628,9 +661,17 @@ export class World {
         h.position.set(x, 0, z); h.rotation.y = rotY; h.scale.setScalar(s);
         huts.add(h);
       };
-      buildHut(-16, -18, 1.0, 0.3);
-      buildHut(-20, -22, 1.2, -0.2);
-      buildHut(-24, -19, 0.9, 0.6);
+      // Batch 4 fix: the old huts (-16,-18), (-20,-22), (-24,-19) were
+      // ~28 degrees off-axis from the B09 dolly-out camera, out of frame
+      // by angle (not hidden by reeds). The first move to x -8..-12 at
+      // z -19..-22 put hut 1 and 2 in frame but hut 3 still 9 percent
+      // off the left edge. The huts are now further out (z -26..-29, still
+      // on the farm slab), where the same x offset is a narrower angle
+      // (9-15 degrees off-axis with the new B09 end look (-2,0.5,-12)
+      // and fov 60), so all three are inside the frame at f1125.
+      buildHut(-8, -26, 1.0, 0.3);
+      buildHut(-10, -29, 1.2, -0.2);
+      buildHut(-11, -27, 0.9, 0.6);
       R.add(huts);
       this.huts = huts;
     }
@@ -1094,6 +1135,13 @@ export class World {
     untone(K.water.mid, this.waterMat.color);
     untone(K.water.far, this.pondMat.color);
     untone(K.water.near, this.channelMat.color);
+    // Batch 4 fix: the sky-reflection plane takes the per-phase sky
+    // horizon colour (LOOK sky stop 0) and shows in every shot except
+    // the B10 photo card. The gradient texture fades it to transparent
+    // toward the camera, so the far water reflects the sky and the
+    // foreground water stays dark.
+    (this.skyReflect.material as THREE.MeshBasicMaterial).color.set(K.sky.c[0]);
+    this.skyReflect.visible = id !== 10;
     // Ricks fix item 1: an emissive floor on every water surface, so the
     // ponds and channels keep a visible colour (sky reflection) and never
     // fall to pure black rectangles, even at a low dusk sun.
@@ -1183,12 +1231,16 @@ export class World {
     }
     this.shaft.visible = smokeOn;
     if (smokeOn) (this.shaft.material as THREE.SpriteMaterial).opacity = 0.6 + 0.15 * Math.sin(t * 0.9);
-    // 12-shot rebuild 2026-12-07: hide the S07 clumps for B05 only.
-    // They sit at (1.5, 2.8) and (-0.7, 2.2), right at the B05 pecking
-    // camera (1.5, 0.5, 3.2), so their blades would cross the lens.
-    // The B03 face close-up uses the old S02 camera, where they never
-    // crossed the bird, so they stay visible there.
-    const s07Hide = id === 5;
+    // 12-shot rebuild 2026-12-07: hide the S07 clumps for B02, B04, B05
+    // and B11. They sit at (1.5, 2.8) and (-0.7, 2.2), and the s07L clump
+    // lies directly on the B02 and B04 sight lines (the B02 camera to
+    // bird line passes through x -0.73 at z 2.2, the clump centre is
+    // x -0.7; at ~3 m from the camera it spans ~54 percent of frame
+    // width, hiding ~80 percent of the bird in B02 and half of it in
+    // B04) and on the B11 silhouette sight line. The old comment claimed
+    // they never cross the bird in B03; that was old shot numbering and
+    // is wrong for the 12-shot board.
+    const s07Hide = id === 2 || id === 4 || id === 5 || id === 11;
     this.s07R.visible = !s07Hide;
     this.s07L.visible = !s07Hide;
     // ---- dust motes: NO SHOT in the 12-shot board (they belonged to
@@ -1242,12 +1294,18 @@ export class World {
     }
     // ---- foreground reeds: one camera-relative clump per shot, at a
     // bottom corner, top edge below ~85% frame height. Hidden in the
-    // close-up (B03 face) and the photo card (B10, no 3D world).
+    // close-up (B03 face), the photo card (B10, no 3D world) and the
+    // B11 silhouette (the bird must read clean against the sun).
     // 12-shot rebuild 2026-12-07: sides alternate per shot so no two
     // adjacent shots share the same corner; the thin treatment (further
     // out, smaller, so the bird stays clear) applies where the bird is
     // close to the camera (B02 walk, B04 track, B05 peck, B07 flock).
-    const fgSide: Record<number, "L" | "R"> = { 1: "R", 2: "L", 4: "R", 5: "L", 6: "R", 7: "L", 8: "R", 9: "L", 11: "R", 12: "L" };
+    // Batch 4 fix: B02 is "R" (the bird walks left of centre, so reeds
+    // on the right clear it; "L" put the clump on the bird's sight line)
+    // and B08 is "L" (the "R" clump sat exactly on the camera to
+    // excavator sight line, x 9.67 vs the line's 9.79 at z 0.68, hiding
+    // the machine; the left clump is well clear of the line).
+    const fgSide: Record<number, "L" | "R"> = { 1: "R", 2: "R", 4: "R", 5: "L", 6: "R", 7: "L", 8: "L", 9: "L", 11: "R", 12: "L" };
     const fgThin = id === 2 || id === 4 || id === 5 || id === 7;
     const fgDist = THREE.MathUtils.clamp((fgThin ? 3.0 : 2.2) * cam.position.y, fgThin ? 4.5 : 3.0, fgThin ? 7.0 : 6.0);
     const fgLat = fgThin ? 0.30 : 0.22;
@@ -1258,7 +1316,7 @@ export class World {
     fgPos.y = 0;
     const fgMesh = fgSideSel === "R" ? this.fgR : this.fgL;
     const fgHide = fgSideSel === "R" ? this.fgL : this.fgR;
-    const fgOff = id === 3 || id === 10;
+    const fgOff = id === 3 || id === 10 || id === 11;
     fgMesh.visible = !fgOff; fgHide.visible = false;
     fgMesh.position.copy(fgPos);
     // Ricks fix item 4: the foreground layer is BIG now (scale 1.3, blades

@@ -35,8 +35,16 @@ const TWO_TONE = /* glsl */ `
   vec3 lit = uLitCol * mix( 1.0, ndl, uLambert );                             // keep some cosine modelling
   float facing = max( dot( geometryNormal, geometryViewDir ), 0.0 );        // 1 = faces the lens
   vec3 alb = max( mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, uSat ), 0.0 );
-  reflectedLight.directDiffuse = alb * ( mix( uShadeCol, lit, sunTerm ) * skyK + uBounce * facing * clamp( 1.0 - dot( geometryNormal, upV ), 0.0, 1.0 ) * ( 1.0 - sunTerm ) )
-    + uShadeLift * LIFT_K * ( 1.0 - sunTerm );
+  // Batch 4 fix 2026-12-07 (white bands root cause, reproduced with the
+  // exact seeded RNG: all 6 ground textures are CLEAN, max lum 124-142,
+  // ZERO pixels above 180, so no texture can emit the bands): the old
+  // additive shadeLift made SHADOWED mud BRIGHTER than lit mud (dusk:
+  // shadowed lum 187 vs lit 134; dawn 160 vs 119; grey 212 vs 139), so
+  // every reed shadow read as a white band. The lift is now scaled by
+  // albedo, so a shadow can never exceed its lit value (dusk shadowed
+  // 120 vs lit 134; dawn 104 vs 119; day 106 vs 152; grey 137 vs 139),
+  // while shadows stay readable and never dead black.
+  reflectedLight.directDiffuse = alb * ( mix( uShadeCol, lit, sunTerm ) * skyK + uBounce * facing * clamp( 1.0 - dot( geometryNormal, upV ), 0.0, 1.0 ) * ( 1.0 - sunTerm ) + uShadeLift * LIFT_K * ( 1.0 - sunTerm ) );
   reflectedLight.indirectDiffuse = vec3( 0.0 );                               // hemisphere/fill no longer used here
 }
 #endif

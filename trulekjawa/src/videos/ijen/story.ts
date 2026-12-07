@@ -146,10 +146,13 @@ export const peckPhase = (f: number): number => {
   return ((f - 480) / 60) % 1;
 };
 
-/** 0..1 wing flap phase. B06 only: one flap per 20 frames. */
+/** 0..1 wing flap phase. B06 only: one flap per 20 frames. Batch 4 fix:
+ * the phase is shifted +15 frames, so the mid-shot frame f675 lands at
+ * phase 0.5 (wing UP, full spread) instead of 0.75 (wing forward over
+ * the body, reading as a small flat torpedo). */
 export const flapPhase = (f: number): number => {
   if (shotAt(f).id !== 6) return 0;
-  return ((f - 600) / 20) % 1;
+  return ((f - 600 + 15) / 20) % 1;
 };
 
 // ---------------- camera ----------------
@@ -160,9 +163,11 @@ export const flapPhase = (f: number): number => {
 // the HTML overlay. B11 is a near-hold: a very slow push-in, so it reads as a
 // hold but is measurably moving. Framing changes ONLY via hard cut at shot
 // boundaries. Projection-verified (proj_trulekjawa.py): B02 bird 37% of frame
-// height at mid-shot, B03 head 46%, B04 bird 30% (locked at 35% x), B05 peck
-// extent 38%, B06 wingspan 25%, B07 birds 10-12% each, B08 excavator 29% at
-// end (revealed from the right edge), B11 silhouette 34%.
+// height at mid-shot, B03 head ~33% of frame WIDTH (15% of height), B04 bird
+// 30% (locked at 35% x), B05 peck extent 38% with the head in frame at f540,
+// B06 wingspan ~20% at f675 (full spread, flap phase 0.5), B07 birds 10-12%
+// each plus two flyers in frame, B08 excavator 29% at end (revealed from the
+// right edge), B09 huts in frame at f1125, B11 silhouette 34%.
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
 type Shot = Partial<Cam> & { pos: V3; look: V3 };
 type Key = { f: number; dur?: number; cut?: boolean; s: (f: number) => Shot };
@@ -202,22 +207,38 @@ const CAMS: Record<number, Key[]> = {
   3: move(240, 360, { pos: [0.1, 1.0, 3.6], look: [-0.05, 1.4, 0], fov: 38, roll: 0 }, { pos: [0.05, 1.1, 3.0], look: [0, 1.4, 0], fov: 37, roll: 0 }),
   // B04 side tracking, camera x follows the bird x at a constant offset (pos x = bird x, look x = bird x + 0.5, so the bird holds 35% x): start (-3,1.0,5.5) look (-2.5,0.8,-1) fov 50 -> end (1,1.0,5.5) look (1.5,0.8,-1) fov 50
   4: move(360, 480, { pos: [-3, 1.0, 5.5], look: [-2.5, 0.8, -1], fov: 50, roll: 0 }, { pos: [1, 1.0, 5.5], look: [1.5, 0.8, -1], fov: 50, roll: 0 }),
-  // B05 low push-in, bird pecking at (0,0,0.5): start (1.5,0.5,3.2) look (0,0.3,0.5) fov 50 -> end (1.0,0.35,2.4) look (0,0.25,0.5) fov 48
-  5: move(480, 600, { pos: [1.5, 0.5, 3.2], look: [0, 0.3, 0.5], fov: 50, roll: 0 }, { pos: [1.0, 0.35, 2.4], look: [0, 0.25, 0.5], fov: 48, roll: 0 }),
-  // B06 tracking follow, bird flies x -8 -> +8, y 3.5 -> 4.5, z -6 -> -10: start (-8,3.0,1) look (-6.5,3.5,-6) fov 55 -> end (4,4.0,-1) look (6,4.5,-10) fov 55
-  6: move(600, 750, { pos: [-8, 3.0, 1], look: [-6.5, 3.5, -6], fov: 55, roll: 0 }, { pos: [4, 4.0, -1], look: [6, 4.5, -10], fov: 55, roll: 0 }),
+  // B05 low push-in, bird pecking at (0,0,0.5). Batch 4 fix: the old
+  // camera looked at y 0.25-0.3 from y 0.35-0.5, so the head (up at ~1.85
+  // m at f540, peck phase 0) was ~32 degrees above the look direction,
+  // outside the 24 degree half-fov, CUT OFF at the top. The new camera
+  // is pulled back and up and looks at y 0.9-1.0, so the head is ~15-20
+  // percent from the top and the feet ~87-91 percent at f540.
+  5: move(480, 600, { pos: [1.8, 1.2, 4.0], look: [0, 0.9, 0.5], fov: 50, roll: 0 }, { pos: [1.2, 1.0, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
+  // B06 tracking follow, bird flies x -8 -> +8, y 3.5 -> 4.5, z -6 -> -10.
+  // Batch 4 fix: fov 55 -> 39 (the bird was ~13 percent of frame height,
+  // now ~20 percent) and the look lead tightened from 1.5 m to 1.0 m, so
+  // the bird stays framed across the sweep. Start (-8,3.0,1) look
+  // (-7,3.5,-6) fov 39 -> end (4,4.0,-1) look (7,4.5,-10) fov 39.
+  6: move(600, 750, { pos: [-8, 3.0, 1], look: [-7, 3.5, -6], fov: 39, roll: 0 }, { pos: [4, 4.0, -1], look: [7, 4.5, -10], fov: 39, roll: 0 }),
   // B07 slow pan, camera FIXED pos (0,2.5,12) fov 58, look sweeps (-6,1.0,-6) -> (6,1.0,-6)
   7: move(750, 900, { pos: [0, 2.5, 12], look: [-6, 1.0, -6], fov: 58, roll: 0 }, { pos: [0, 2.5, 12], look: [6, 1.0, -6], fov: 58, roll: 0 }),
   // B08 pan reveal, excavator at (14,0,-6): start (4,2.5,8) look (8,1.0,-8) fov 56 -> end (9.5,2.5,3) look (14,1.5,-6) fov 54
   8: move(900, 1050, { pos: [4, 2.5, 8], look: [8, 1.0, -8], fov: 56, roll: 0 }, { pos: [9.5, 2.5, 3], look: [14, 1.5, -6], fov: 54, roll: 0 }),
-  // B09 dolly-out: start (0,1.5,6) look (0,0.5,-10) fov 50 -> end (0,3.5,14) look (0,0.5,-12) fov 56
-  9: move(1050, 1200, { pos: [0, 1.5, 6], look: [0, 0.5, -10], fov: 50, roll: 0 }, { pos: [0, 3.5, 14], look: [0, 0.5, -12], fov: 56, roll: 0 }),
+  // B09 dolly-out. Batch 4 fix: the huts were ~28 degrees off-axis, out
+  // of frame by angle; the huts moved to x -8..-12 (world.ts) and the end
+  // camera now looks left (-2,0.5,-12) with fov 60, so the huts are
+  // inside the dolly-out frame at f1125. Start (0,1.5,6) look (0,0.5,-10)
+  // fov 50 -> end (0,3.5,14) look (-2,0.5,-12) fov 60.
+  9: move(1050, 1200, { pos: [0, 1.5, 6], look: [0, 0.5, -10], fov: 50, roll: 0 }, { pos: [0, 3.5, 14], look: [-2, 0.5, -12], fov: 60, roll: 0 }),
   // B10 photo card: 3D world skipped (HTML overlay). Dummy static framing; the card itself pushes in via the overlay.
   10: [{ f: 1200, s: () => ({ pos: [0, 2, 14], look: [0, 0.8, 0], fov: 58 }) }],
   // B11 near-hold, very slow push-in so it reads as a hold but is measurably moving, bird silhouette at (0,0,-2): start (0,1.2,3.8) look (0,1.0,-2) fov 50 -> end (0,1.25,3.5) look (0,1.05,-2) fov 50
   11: move(1350, 1500, { pos: [0, 1.2, 3.8], look: [0, 1.0, -2], fov: 50, roll: 0 }, { pos: [0, 1.25, 3.5], look: [0, 1.05, -2], fov: 50, roll: 0 }),
-  // B12 pull-out: start (0,2.0,8) look (0,1.0,-10) fov 56 -> end (0,4.0,16) look (0,1.0,-14) fov 60
-  12: move(1500, 1800, { pos: [0, 2.0, 8], look: [0, 1.0, -10], fov: 56, roll: 0 }, { pos: [0, 4.0, 16], look: [0, 1.0, -14], fov: 60, roll: 0 }),
+  // B12 pull-out. Batch 4 fix: the end camera is raised and pulled back
+  // (0,5,18, look (0,1.2,-14)) so the pull-out shows more reflective
+  // water and less mud in the foreground. Start (0,2.0,8) look (0,1.0,-10)
+  // fov 56 -> end (0,5.0,18) look (0,1.2,-14) fov 60.
+  12: move(1500, 1800, { pos: [0, 2.0, 8], look: [0, 1.0, -10], fov: 56, roll: 0 }, { pos: [0, 5.0, 18], look: [0, 1.2, -14], fov: 60, roll: 0 }),
 };
 export const camAt = (id: number, f: number): Cam => run(CAMS[id], f);
 /** frame at which the current key's move has finished (for picking views per key, not per frame) */

@@ -217,24 +217,33 @@ const birdWalk = (f: number, out: Stage) => {
 };
 
 // B03 (f240-359): face close-up at the anchor, head ~48 percent of canvas
-// height. Blinks via lidAt. The head lowers mid-shot (f300) from "alert"
+// height. Blinks via lidAt. The head lowers mid-shot (f330) from "alert"
 // to "down", the expression snap, so the start-vs-mid pair shows a visible
-// change instead of one frozen drawing.
+// change instead of one frozen drawing. Batch 4 fix: the snap was at
+// f300, exactly the mid-shot frame, so the B03 still caught the eye
+// CLOSED; it is now at f330, OFF the mid-shot frame, so the still shows
+// the eye OPEN.
 const birdFace = (f: number, out: Stage) => {
   const t = f / FPS;
   const blink = lidAt(t, 1);
-  const expr: BirdExpr = f < 300 ? "alert" : "down";
+  const expr: BirdExpr = f < 330 ? "alert" : "down";
   const [x, , z] = birdPos(f);
   out.places.push(birdPlace(x, 0, z, `BIRD|face|${blink}|${expr}`, (p) => drawBirdFace(p, blink, expr)));
 };
 
 // B05 (f480-599): the bird pecks at (0, 0, 0.5), a smooth neck arc driven
-// by peckPhase(f) (one peck per 60 frames). The phase is quantized to 8
-// steps, so the pool caches 8 drawings per peck and the arc reads as
-// smooth motion, not a snap between stand and peck.
+// by peckPhase(f) (one peck per 60 frames). Batch 4 fix: the phase is a
+// SAWTOOTH (0 to 1, then it snaps to 0 at f540), so the head jumped from
+// fully down to fully up between two frames and the bird read as frozen
+// ("stiff", wowo 12:42). The phase is now smoothed with a cosine ease
+// k = (1 - cos(phase * 2pi)) / 2, so the neck arcs down to the water and
+// back up with no snap; quantized to 8 steps, so the pool caches 9
+// drawings per peck and the arc reads as smooth motion.
 const birdPeck = (f: number, out: Stage) => {
   const [x, , z] = birdPos(f);
-  const step = Math.round(peckPhase(f) * 8);
+  const ph = peckPhase(f);
+  const k = (1 - Math.cos(ph * Math.PI * 2)) / 2;
+  const step = Math.round(k * 8);
   out.places.push(birdPlace(x, 0, z, `BIRD|peck|${step}`, (p) => drawBirdPeck(p, step / 8)));
   blob(out, x, 0, z);
 };
@@ -269,10 +278,15 @@ const birdFlock = (f: number, out: Stage) => {
     }
     blob(out, x, 0, z);
   });
-  // two distant flyers, small and slow, for depth
-  for (const [fx, fy, fz] of [[-10, 6, -20], [12, 7, -25]] as const) {
+  // two distant flyers, small and slow, for depth. Batch 4 fix: the old
+  // positions (-10, 6, -20) and (12, 7, -25) were 20-21 degrees off the
+  // pan axis, outside the 17.3 degree horizontal half-fov, so they never
+  // appeared in the B07 still. The new spots are 14.8 and 15.7 degrees
+  // off-axis, inside the frame, and the scale is 0.65 (about 1.4 m wide),
+  // so they read as two real birds, not specks.
+  for (const [fx, fy, fz] of [[-6, 5, -18], [7, 6, -22]] as const) {
     const step = Math.round((((f - 750) / 40) % 1) * 8) % 8;
-    out.places.push(birdFlyPlace(fx, fy, fz, `BIRD|flyFar|${step}`, (p) => drawBirdFly(p, step / 8), 0.5));
+    out.places.push(birdFlyPlace(fx, fy, fz, `BIRD|flyFar|${step}`, (p) => drawBirdFly(p, step / 8), 0.65));
   }
 };
 
