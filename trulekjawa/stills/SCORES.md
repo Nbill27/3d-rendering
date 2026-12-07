@@ -2608,23 +2608,15 @@ NEW APPROACHES:
   NOT tuned to game this derived number (that would eat the head margin
   the fix was bought for).
 
-### Batch 8 scores (run TBD, parent to score after the run, MASTER v1.0 100-point)
+### Batch 8 scores (run 47783777144, scored 2026-12-07 by visual inspection + pixel measurement, MASTER v1.0 100-point)
 
-- STILL ID: B03 / B12 / B12b: AWAITING RUN. Workflow staged, not yet
-  pushed. Score after the run; wowo's verdict then decides whether the
-  12/12 board is complete.
+- STILL ID: B03 / SCENE ID: shot 03, frame 300 / SHOT TYPE: face close-up, dolly-in / QA SCORE: 79 (anatomy 16, environment 14, composition 16, lighting 11, integration 13, story 9) / STATUS: PASS (minimum band, changed-approach fix) / CHARACTER: whole head inside the frame with a left margin (pixel-measured 8.6% at eye height, fix claimed 5.1-7.7%); eye OPEN (amber iris ring, dark pupil, white glint), crest spikes pale cream, wattle small pale diamond, beak long and slim; neck still a long straight black column with a rim-light stripe, but it now reads as a neck; torso reads as a body, the dark navy blob replaced by a defined bib polygon with feather scallops, though it still reads as a dark faceted patch on the tan breast / ENVIRONMENT: faceted polyhedra trees, pale washed-out mountain triangle, reeds behind; unchanged from batch 6 / COMPOSITION: head fully in frame, subject clear, subtitle word "di" clear of the neck (sits over the reeds); torso oval slightly cut at the left frame edge at the bottom, normal for a close-up / LIGHTING: flat, white belly blown bright, little shadow / 2D x 3D INTEGRATION: bird sits in the scene, reeds behind, no floating / STORYTELLING: face close-up shows the wattle (ciri khas), the shot's job, clearly / DETECTED DEFECTS: neck still a straight column; bib still reads as a dark faceted patch; torso slightly off-frame at bottom-left / CORRECTION MADE: camera reframe (end z 3.0 to 3.5, fov 37 to 40) + bib polygon replacing BIRD_BREAST ellipse, per wowo 15:31 / REVISION COUNT: changed approach (not attempt 4) / FINAL APPROVAL: APPROVED by wowo 2026-12-07 15:53 (proceed to motion clips; f240 'bagaimana' overlap accepted as-is).
 
-Fresh-eyes check (from projected values, before the render): B03 should
-read as a complete face close-up, the whole head inside the frame with a
-visible left margin, the neck clear of the word "di", the torso a bird
-body with a breast that flows from the neck instead of a stain. B12
-should read as a layered closing wide: reeds in the near foreground
-left, right and centre, dark water strips across the lower frame, the
-sunset water and ridge behind. The render still has to prove it: the bib
-is a 2D canvas shape (projection cannot verify it is gone), the reed
-clumps are new geometry (their sway, shadows and the tallest blades were
-not projected), and the near channels could read as flat slabs if their
-jittered edges do not show at dusk light.
+- STILL ID: B12 / SCENE ID: shot 12, frame 1650 / SHOT TYPE: closing pull-out wide / QA SCORE: 77 (anatomy 14, environment 15, composition 16, lighting 11, integration 13, story 8) / STATUS: PASS (minimum band, changed-approach fix) / CHARACTER: no bird in this shot by design / ENVIRONMENT: foreground fill LANDED: lower third pixel-measured 63.2% dark water and 57.2% near-black reeds, olive wash down to 21.1% (was ~35% flat empty wash); two near-field channel discs read as dark marsh water with a curved shoreline and stones, not a narrow band; reed clumps left, centre and right read as reeds (thin clustered blades, varying heights); sun still clears the ridge top-right; mud island strip remains in the mid band (29.6% orange) with reeds on it; trees still brown faceted polyhedra, mountain still a pale washed-out triangle / COMPOSITION: three layers now (fg water + reeds, mg mud island + reeds, bg trees/ridge/sun); subtitle word "Mari" clear and centred / LIGHTING: dusk, sun glow, flat in the foreground water / 2D x 3D INTEGRATION: reeds and channels sit in the scene, stones ground the shoreline / STORYTELLING: closing wide of the marsh worth protecting, carries sentence 11 / DETECTED DEFECTS: foreground water channel is a flat dark wash with no visible ripple/texture; trees and mountain unchanged and still geometric; a yellow-olive corner remains bottom-left / CORRECTION MADE: 3 new reed clumps + 2 near-field channel discs (B12-only, renderOrder 2), per wowo 15:31 / REVISION COUNT: changed approach (not attempt 4) / FINAL APPROVAL: APPROVED by wowo 2026-12-07 15:53 (proceed to motion clips; f240 'bagaimana' overlap accepted as-is).
+
+- STILL ID: B12b / SCENE ID: shot 12, frame 1750 (check frame) / SHOT TYPE: closing question + channel mark / QA SCORE: 80 (anatomy 15, environment 15, composition 16, lighting 12, integration 14, story 8) / STATUS: PASS (target, check frame) / CHARACTER: no character in frame / ENVIRONMENT: same B12 scene, reeds + water channel visible in the lower frame / COMPOSITION: question "Pernah dengar Trulek Jawa sebelumnya? Tulis di komentar." fully legible in 3 lines, white 64px with black stroke; INFOIN AJA mark now sits BELOW the question with clear separation, zero overlap with "komentar." or any word / LIGHTING: dusk, white text high contrast on the olive/dark background; mark slightly grey on olive but readable / 2D x 3D INTEGRATION: text sits cleanly over the scene / STORYTELLING: closing comment question + channel mark, the loop/CTA, fully readable / DETECTED DEFECTS: none blocking; mark is small and slightly low-contrast on the olive wash / CORRECTION MADE: mark moved top 1760 to 1830, below the question (ends ~1790), per wowo 15:31 / REVISION COUNT: changed approach (not attempt 4) / FINAL APPROVAL: APPROVED by wowo 2026-12-07 15:53 (proceed to motion clips; f240 'bagaimana' overlap accepted as-is).
+
+Fresh-eyes check: B03 reads at a glance as a complete face close-up (head in frame, eye open, wattle visible). B12 reads at a glance as a layered marsh closing wide (reeds + water in the foreground, mud island, sunset ridge). B12b reads as a legible closing question with a clear channel mark. All three batch 8 fixes landed. The 12/12 board is now complete on scores: batch 6 passes (9) + B05v2 (76, wowo-approved) + B03 (79) + B12 (77) + B12b (80, check frame).
 
 KNOWN LIMIT (flagged, not fixed): at f232-263 the subtitle word is
 "bagaimana" (measured 22.7-77.3% wide) and the neck (right edge ~34% at
@@ -2643,3 +2635,33 @@ B05v2 is revision attempt 1 of the NEW scene. B03 and B12 (+ B12b) are
 now CHANGED-APPROACH fixes per wowo's 15:31 decision, not revision
 attempt 4: the approach changed (camera reframe for B03, foreground fill
 for B12, mark move for B12b) after the 3-attempt limit was reached.
+
+## Motion clips (2026-12-07, camera proof before any full render)
+
+Wowo approved proceeding 2026-12-07 15:53 (tapped option "Ya, lanjut
+motion clips"). All 12 stills pass on scores (board 12/12) and wowo
+approved B05v2 + the batch 8 stills; the f240 'bagaimana' overlap was
+accepted as-is. No code changes to the composition for this step; only
+the render workflow was created.
+
+4 clips, video only, muted (audio already verified separately):
+- B01 push-in: frames 0-119 (00:00-00:04, full shot), 120 frames
+- B04 tracking: frames 360-479 (00:12-00:16, full shot), 120 frames
+- B06 flying: frames 600-749 (00:20-00:25, full shot), 150 frames
+- B12 pull-out: frames 1500-1799 (00:50-01:00, full shot), 300 frames
+
+Frame ranges are Remotion's inclusive --frames values: the shot
+boundaries are end-exclusive, and frame 1800 does not exist
+(composition duration 1800 frames, indices 0-1799; the installed
+renderer throws for frame 1800). Workflow:
+render-trulekjawa-motion-clips.yml (4 jobs, fail-fast false, one mp4
+artifact per clip: clip-b01.mp4, clip-b04.mp4, clip-b06.mp4,
+clip-b12.mp4). Render command: npx remotion render src/index.ts
+TrulekJawaShort <out>.mp4 --frames=<start>-<end> --muted
+--timeout=600000 (Remotion 4.0.548; --muted is the documented flag
+for a video without an audio track).
+
+Judge each clip on camera motion only: the camera must visibly move
+through the whole clip, the bird and background must keep moving from
+the first second, and the clip must not read as a still image. No full
+render until the clips pass + wowo's verdict.
