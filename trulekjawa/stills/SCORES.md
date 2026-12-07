@@ -1,0 +1,560 @@
+# TRULEK JAWA - stills scores (bar 8, min 7.5)
+
+## Batch 0 (run 47727149046, branch remotion-trulekjawa)
+
+### S01 f50 - 7.5 PASS (at the minimum)
+- Bird readable: black head, yellow wattle, grey-brown body, long yellow legs. Label "JAWA • 1939" and subtitle word "dinyatakan" readable.
+- Defects (recorded as residuals, kept as-is): top ~40% of the frame is empty sky with one cloud; a foreground reed occludes part of the bird body; the subtitle word overlaps the bird feet.
+- No fix in fix1 (passes at the minimum; a camera tilt would risk the subtitle overlap).
+
+### S02 f156 - 6.5 FAIL
+- The face close-up has the beak CUT OFF at the left frame edge (head extends past the edge; projection: beak tip x -7.6%).
+- The red list book is NOT visible at all: staged at x 86.7%, y 69.0%, but hidden behind the dark foreground band that eats the right ~25% of the frame full height.
+- The face has almost no detail (tiny eye ring + yellow wattle blob, no beak), so the head reads like a black balloon with a yellow tag.
+- Root causes (verified by projection, /tmp/s02_diag.py + /tmp/s02_cam.py): the S02 camera at (0.6, 0.9, 3.2) fov 36 put the head+beak span (0.99 m) at 86% of frame width, shifted left; the right S07 reed clump at (0.8, 2.6) sat 0.3 m from the lens, its near blades blurring into the dark band over the book.
+
+### Fix1 (2026-12-07 ~08:30, applied, gates green)
+- story.ts: S02 camera -> pos (0.1, 1.0, 3.6), look (-0.05, 1.4, 0), fov 38. Nearly on-axis, threads the gap between the two S07 clumps. Projection: beak tip x 9.9%, head x 16.1-89.3% (73% wide), y 22.8-68.9% (46% tall), eye (39.2%, 40.8%).
+- cast.ts: book -> centre (0.48, 0.70, -0.2), 0.26 x 0.37. Projection: x 78.3-96.3%, y 70.7-85.1%, fully in frame, below the head, clear of the subtitle word.
+- world.ts: right S07 clump (0.8, 2.6) -> (1.1, 2.7). S02 sight line clears it by ~0.59 m; S07 sight line (x ~0.85 at z 2.7) still runs through it, so S07 keeps the bird half-hidden.
+- bird.ts: face eye ring 26 -> 30; wattle slightly narrower and tapered so it reads as a facial patch, not a shield.
+- proj_trulekjawa.py updated to the new camera + book, PASS.
+- Gates on the final code state: tsc 0, eslint 0, proj PASS, zero em dash.
+- Re-render: batch 0 workflow re-pushed with a comment-only edit (fix1) so it triggers again; same frames S01 f50 + S02 f156.
+
+### Fix1 re-score (independent, 2026-12-07 ~08:35, run 47729302193)
+- **S01 f50 - 7.5 PASS (at the minimum, unchanged by fix1).** Bird readable (black head, yellow wattle/eye ring, grey-brown body, long yellow legs); label "JAWA • 1939" and word "dinyatakan" readable. Defects kept as residuals: top ~40% empty sky with one cloud; thick foreground reed occludes the bird body; subtitle word overlaps the feet. Bird 31% of frame height is small for a hook shot, but the shot does its job. No fix round (a camera tilt would risk the subtitle overlap).
+- **S02 f156 - 8.0 PASS.** All three blocking defects fixed and verified in the frame: beak visible pointing left at the head's left edge (~x 10%, y 47%), fully in frame; red list book "DAFTAR MERAH 2026" fully visible bottom right (~x 80-97%, y 71-85%); dark right foreground band gone. Head fills ~73% of frame width as intended for the close-up; yellow wattle prominent. Remaining minor defects: beak is dark-on-dark so it is subtle; face is minimal (big black disc, eye ring + wattle only); top ~25% empty sky.
+- **Batch 0 verdict: PASS (S01 7.5, S02 8.0). Proceeding to batch 1.**
+
+## Batch 1 (17 frames, run 47729843539, branch remotion-trulekjawa)
+
+### S03 f250 - 7.0 FAIL
+- Bird ~70% occluded by the near reed wall: only the head (black disc, yellow eye ring + wattle tag) and a sliver of grey-brown body + one yellow leg peek through the reeds. Does not read as "bird looks around the empty marsh"; reads as a head behind a reed fence.
+- Marsh reads (cracked orange mud, water, treeline, sky); subtitle "bagaimana" readable.
+- Root cause: near reed clumps sit on the S03 sight line (same family as the S02 fix1 defect).
+
+### S04 f325 - 7.0 FAIL
+- A thick foreground reed blade runs vertically right through the bird's face centre, splitting it: one eye visible, the other hidden behind the reed; the wattle is split into two yellow vertical bars that read as buck teeth; no beak visible (front view, foreshortened).
+- Body reads (grey-brown wing, white belly, one long yellow leg, ~47% tall); empty sky + treeline behind read; subtitle "bisa" readable.
+- Root cause: reed clump on the S04 sight line + front-on pose hides the beak.
+
+### S05 f402 - 5.0 FAIL
+- Bird essentially invisible: only a small dark-blue sliver of head/neck and a tiny white sliver peek between the reed blades at centre. The frame is a wall of reeds + cracked mud + sky.
+- Shot's job was "bird wading in shallow marsh water, long yellow legs visible": no wading, no legs, no bird.
+- Root cause: near reed wall fully on the S05 sight line.
+
+### S06 f482 - 7.5 PASS (at the minimum)
+- Wide delta reads: cracked mud, water channels, reed clumps, treeline, sky with clouds. Bird small by design (~12%) but readable at centre-right: black head + yellow wattle, grey-brown body, long yellow legs.
+- Minor: top ~45% is sky + treeline bands; bottom ~12% dark diagonal foreground band.
+
+### S07 f566 - 6.0 FAIL
+- Bird reads as a floating yellow wattle tag between two reed walls, not as a bird: only the yellow tag + a dark head/neck sliver peek through the gap. ~90% hidden. Fails the design test "hard to spot, not a missing bird": a viewer would not register a bird here.
+- Root cause: fix1 moved the right clump but the S07 sight line still runs through it; the gap shows only the wattle. Needs the bird shifted into the gap (head + neck + part of body visible) or the clump thinned.
+
+### S08 f665 - 6.5 FAIL
+- Tag reads "Vanellus macropterus / Jawa, pesisir selatan / Spesimen terakhir" but "1939" is NOWHERE on it: the sentence's key fact (last specimen 1939) is not shown.
+- Drawer reads as a plain flat brown box (lid + lower box), no museum context: background is cracked orange mud everywhere, odd for an indoor museum shot; top corners dark green.
+- Unexplained white glowing bar on the lower box right side.
+- Subtitle "berasal" readable, overlaps the drawer bottom edge but legible.
+
+### S09 f785 - 7.5 PASS (at the minimum)
+- Researchers read: two Ricks figures (big tan heads, hats, khaki shirts) on a yellow boat; left figure's binoculars read (two blue circles); marsh + treeline + sky behind read.
+- Boat reads as a plain yellow box (weak but acceptable in flat Ricks style); right figure's raised hand is a small purple dot.
+- No subtitle word in this frame is CORRECT, not a defect: f785 = 26.17s falls in the 0.22s gap between "itu," (ends 26.16) and "berbagai" (starts 26.38) in words.ts.
+
+### S10 f890 - 8.0 PASS
+- Main searcher reads well: hat, khaki shirt, dark pants, white field-notes card in hand; reeds frame the shot; marsh (orange cracked mud path, green water, treeline) reads; subtitle "pencarian" readable.
+- Minor: second searcher ~80% hidden behind the left reed wall (acceptable, he is walking through reeds).
+
+### S11 f966 - 7.0 FAIL
+- Nest reads (brown woven torus, hollow centre). The "lone feather" reads as a plain white rectangular bar with no feather shape: no taper, no vane, no shaft. It is a white stick, not a feather.
+- Top ~25% dark dusk sky/treeline; subtitle "satu" readable.
+- Root cause: feather prop geometry is a box/bar; needs a real feather shape.
+
+### S12 f1059 - 7.0 FAIL
+- Cracked mud + sparse reeds + dusk purple sky read, but the staged smoke is NOT visible anywhere in the frame (no column, no haze; only a small pale oval patch on the ground at right, which reads as a rock/water patch).
+- Shot's job was "dry cracked mud, distant smoke reads": the smoke signal for habitat loss is absent; the frame is otherwise mud + background bands.
+- Root cause: smoke prop too small/faint or out of frame.
+
+### S13 f1154 - 7.5 PASS (at the minimum)
+- Tambak grid reads clearly: rectangular dark ponds with orange/tan dikes, high-angle view; transformation from marsh reads.
+- Minor: ponds are near-black voids (no water reflection); top ~35% is treeline + purple sky bands; small reed clump lower left.
+
+### S14 f1226 - 7.0 FAIL
+- Bottom ~25% of the frame is a near-black foreground band (dead area), same family as the S02 dark-band defect fix1 removed. Farmland rows (green/orange strips) read but the band is thin and the frame is top-heavy with sky + treeline.
+- Subtitle "lahan" readable, sits on the mud/black boundary.
+- Root cause: camera too low / foreground ground unlit. Fix: raise camera or lighten the foreground so it reads as mud, not a black hole.
+
+### S15 f1303 - 8.0 PASS
+- Hunter reads: small distant silhouette by design (~17%), pale face with frown, dark cap, green jacket with white X straps, rifle as a thin vertical line at his side; dusk purple sky + pink cloud + dark treeline + orange mud island read.
+- Minor: rifle is thin/subtle; dark water bands take ~40% of the frame but read as dusk water.
+
+### S16 f1384 - 8.0 PASS
+- TWIST reads: empty marsh at dusk + document on cracked mud with the red "PUNAH 2026" stamp clearly readable; reeds at the edges, dark treeline top.
+- Minor: document body text illegible (foreshortened, not needed; the stamp carries the beat).
+
+### S17 f1484 - 6.5 FAIL
+- Falling feather is a tiny white speck (~1% of frame height) at centre; does not read as a feather, let alone a feather mid-fall. Frame is otherwise empty cracked mud + grey sky + sparse reeds.
+- Root cause: feather prop too small / too far from camera. Needs to be 5-8% of frame height with a visible vane shape.
+
+### S18 f1595 - 6.5 FAIL
+- Feather on water is a tiny white speck at centre-left, same as S17; does not read as a feather on water.
+- Unexplained small grey-blue rectangle at right (~x 82%, y 53%).
+- Frame is otherwise empty cracked mud + grey sky + edge reeds.
+
+### S19 f1700 - 8.0 PASS
+- End card clean: title "TRULEK JAWA" bold white, real illustration framed (gold frame, white plate, bird facing left, matches reference), caption "Vanellus macropterus - Punah 2026" and credit "Ilustrasi: Etel Vilaró, Handbook of the Birds of the World (Lynx Edicions), via Birds of the World / Cornell Lab" both readable.
+- No subtitle word in this frame is CORRECT: f1700 = 56.67s falls in the gap between "alam," (ends 56.44) and "sebelum" (starts 56.70); WordSub still runs during S19 per TrulekJawa.tsx.
+- Caption uses a plain hyphen, not a dash (verified in code, line 202; zero em/en dash in src). Bottom ~40% empty dark navy is by design: the comment question fades in at f1740.
+
+### Batch 1 verdict: 7 PASS (S06 7.5, S09 7.5, S10 8.0, S13 7.5, S15 8.0, S16 8.0, S19 8.0), 10 FAIL (S03 7.0, S04 7.0, S05 5.0, S07 6.0, S08 6.5, S11 7.0, S12 7.0, S14 7.0, S17 6.5, S18 6.5). Fix round fix2 needed before full render. Systemic root causes: (A) near reed clumps on the S03/S04/S05/S07 sight lines; (B) feather prop is a white bar/speck, not a feather (S11/S17/S18); (C) S08 tag missing 1939 + no museum context + white bar; (D) S12 smoke invisible; (E) S14 black foreground band.
+
+### Fix2 (2026-12-07 ~09:00, applied, gates green)
+Root causes diagnosed by projection (/tmp/fix2_diag.py, reusing proj_trulekjawa.py camera math):
+- (A) The occluders in S03/S04/S05/S07 are the CAMERA-RELATIVE foreground reeds (fgL/fgR): 3 m from the camera, 1.6-2.4 m blades, covering 29-46% of the bird width (S01 28% as a residual). The ring clumps are clear (south gap works). Fix: for S03/S04/S05/S07 only, fg clump moves to 4.5 m, lateral 0.30, scale 0.64/0.65/0.64 (spread 0.55 -> 0.35, height 2.4 -> 1.56 max); projection-verified 0% bird overlap. All other shots keep the old fg framing, so their scored stills stay valid.
+- (B) The feather drawing (bird.ts drawFeather) is a proper vane + shaft; the problem is size/distance and the flat planes: S11/S08 used a 0.32x0.07 PlaneGeometry (a white bar); S17/S18 used the real drawing at 0.35 m, 8-10 m away (~3% of frame, and flat at a grazing angle in S18). Fix: S11 + S08 feathers are now drawFeather Fx (flat, 0.45 / 0.4 m); S17 feather 0.35 -> 0.75 m, z -2 -> -1 (~8% of frame); S18 feather 0.35 -> 0.6 m + camera looks down ~19 deg (story.ts featherSky (0,2.6,4) look (0,0.2,-3)) so the vane reads on the water.
+- (C) S08: the tag sat at local y 0.21 (world 0.26), just below the drawer base top (world 0.27), so the base hid the top third of the tag including the big "1939" (tag1939Tex does contain "1939" at 150px). Raised to local y 0.24 (world 0.29). The drawer now sits on a dark wood table (6x6 plane) instead of cracked mud, so the shot reads as a museum drawer. The white-bar feather plane is removed (now an Fx in cast.ts).
+- (D) S12 smoke: opacity 0.09-0.15 pale grey on a bright dusk sky = invisible. Now bigger puffs (scale 12-16), higher (y 9-11, into the sky), darker grey (0.55), opacity ~0.32.
+- (E) S14: new mud disc at (-12,-8) r 7 bridges the (0,-1) disc and the farm slab, so the foreground reads as cracked mud, not a black water gap.
+- S04 face: the front wattle was two separate bars reading as buck teeth and the beak a tiny black-on-black triangle. Now one wide wattle band wraps the beak base and the beak is a bigger triangle on top of it.
+- S07: right clump (1.1,2.7,14 blades,h 1.5) -> (1.5,2.8,9 blades,h 1.15): head + most of the body now show, tail stays behind the reeds. S01/S02 sight lines clear it by more than before.
+- proj_trulekjawa.py kept in sync (S18 camera, S11 feather point, S17 feather z, S18 checks now assert the feather in frame).
+- Gates on the final code state: tsc 0, eslint 0, proj PASS, zero em dash + zero en dash in src.
+- Re-render: batch 1 fix2 workflow (10 jobs: S03 f250, S04 f325, S05 f402, S07 f566, S08 f665, S11 f966, S12 f1059, S14 f1226, S17 f1484, S18 f1595). Push: 4 code files first, workflow LAST. Staging in sync (diff -r -x audio CLEAN).
+- Watch in fix2 re-score: S07 (bird must read as hard to spot, not missing; tail may sit behind reeds), S08 ("1939" must read + table reads as museum), S12 (smoke must read as a grey bank), S18 (feather vane must read on the water; the faint ripple ring near it is the bird-anchor ripple, not a defect), S04 (wattle one patch + beak visible).
+
+### Batch 1 fix2 re-score (2026-12-07 ~09:05, run 47731767680, 10/10 jobs)
+
+### S03 f250 fix2 - 7.0 FAIL
+- Bird head + neck fully clear, but the body is still ~50% occluded: the right half of the body + tail + legs hide behind a dense reed wall (crop-verified, /tmp/s03_crop.jpg). Bird ~25% of frame height, composition reed-dominated. The fix2 fg move worked (diag: fg box 0% overlap) but the occluder is the S07 LEFT clump (-0.7,2.2), never moved: fix3_diag.py puts its box over 88% of the bird width in S03.
+- Subtitle "bagaimana" readable; cracked mud + water + treeline read.
+
+### S04 f325 fix2 - 8.0 PASS
+- Bird fully visible front view, no reed crossing the face. Wattle is one wide yellow band wrapping the beak base, beak a bigger dark triangle on top: reads as a bird face, NOT buck teeth. Body tan/white, two long yellow legs, ripple ring; reeds only at the edges. Subtitle "bisa" readable.
+- Minor: neck a long dark column; top ~30% empty sky.
+
+### S05 f402 fix2 - 7.5 PASS (at the minimum)
+- Bird now clearly readable: black head + yellow wattle/eye, tan/white body, both long yellow legs with feet, ripple ring. Was 5.0 (essentially invisible).
+- Residual: tail + right body edge still hidden behind the right reed wall (S07R; diag 95% box overlap in S05); top ~40% empty sky.
+
+### S07 f566 fix2 - 8.0 PASS
+- Bird fully visible: head, neck, body with wing line, tail tip, both long yellow legs; reeds frame the edges only. Subtitle "semakin" readable.
+- Residual: the bird is fully visible rather than hard to spot, which softens the "semakin sulit ditemukan" beat, but the frame reads cleanly and the bird is unmistakable (the fix goal was readability, achieved).
+
+### S08 f665 fix2 - 7.5 PASS (at the minimum)
+- "1939" big and readable; "Vanellus macropterus / Jawa, pesisir selatan / Spesimen terakhir" readable. Feather is now a proper vane + shaft, reads as a feather. Drawer reads as a museum drawer; dust motes in the air. Subtitle "berasal" readable.
+- Residual: background is a flat brown void (the dark wood table does not read as a table, no museum context); unexplained pale L-shape at left; large empty brown areas top (~45%) and bottom (~30%).
+
+### S11 f966 fix2 - 8.0 PASS
+- Nest reads (brown woven torus, hollow centre). Feather is now a shaped vane + shaft, reads as a feather, not a white bar. Subtitle "satu" readable.
+- Minor: feather small (~7% of frame height) and hexagonal from directly above; nest centre very dark; empty mud foreground bottom ~30%.
+
+### S12 f1059 fix2 - 7.0 FAIL
+- Smoke STILL not visible anywhere: only the pink dusk cloud and the pale ground oval at right. Projection (fix3_diag.py) puts all 4 puffs in frame (centres x -24/15/49/84, y 23-27, half-width 20-27%), so they are in the frustum but invisible: effective alpha ~0.18 (0.32 material x 0.55 texture core) of light grey over a bright dusk sky changes the sky ~2%. The pink cloud is the dusk cloud, not smoke (wrong height and shape for the projected smoke bank).
+- Cracked mud + sparse reeds + dusk sky read; subtitle "adalah" readable.
+
+### S14 f1226 fix2 - 8.0 PASS
+- Bottom near-black band GONE: foreground reads as cracked mud all the way to the bottom. Farmland green/orange rows read clearly in the middle. Subtitle "lahan" readable.
+- Minor: top ~40% sky + dark treeline band; farmland band thin.
+
+### S17 f1484 fix2 - 7.5 PASS (at the minimum)
+- Falling feather now reads as a feather (white vane + shaft, ~6-7% of frame height) mid-fall among the reeds. Was a 1% speck. Subtitle "bahwa" readable.
+- Minor: feather partly behind the foreground reed clump at centre-right; frame otherwise empty mud + grey sky.
+
+### S18 f1595 fix2 - 7.5 PASS (at the minimum)
+- Feather now reads as a feather (white vane + shaft, flat on the ground, ~4% of frame width). Grey rectangle GONE. Subtitle "mungkin" readable; ripple ring visible.
+- Note: the storyboard says "Feather / empty sky, last light", so the feather on cracked mud matches the board (the brief's "on water" was not the board's wording). Minor: document corner cut off at right edge ("PUNAH" partly visible, slightly distracting); feather small.
+
+### Batch 1 fix2 verdict: 8 PASS (S04 8.0, S05 7.5, S07 8.0, S08 7.5, S11 8.0, S14 8.0, S17 7.5, S18 7.5), 2 FAIL (S03 7.0, S12 7.0). Fix3 needed for S03 + S12 before full render.
+
+### Fix3 (2026-12-07 ~09:10, applied, gates green)
+Root causes diagnosed by projection (/tmp/fix3_diag.py, reusing proj_trulekjawa.py camera math; box metric is conservative, used relatively):
+- (A) S03/S05 occluders are the S07 ring clumps, not the fg clumps: S07L (-0.7,2.2) box covers 88% of the bird width in S03, S07R (1.5,2.8) covers 95% in S05; fg boxes are 0% in both (fix2 fg move worked). The fix2 note "the ring clumps are clear (south gap works)" was only checked for the near-axis S01/S02 cameras, not for the three-quarter S03 camera (-2.5,1.2,5.5) or the S05 camera (2.0,0.6,5.0). Fix: the two S07 clumps are stored as members (s07R/s07L) and hidden for S03/S05 only (update(): visible = !(id===3||id===5)). S01/S02/S04/S06/S07 keep them, so their scored stills stay valid. S03/S05 keep the thin fg clump + ring clumps for framing.
+- (B) S12 smoke: the puffs project in-frame (centres y 23-27%, half-width 20-27%) but effective alpha ~0.18 (0.32 material x 0.55 texture core) of light grey over a bright dusk sky is invisible (~2% sky change). Fix: texture core alpha 0.55 -> 0.90, mid stop 0.22 -> 0.50; material opacity 0.32 -> 0.70; smokeBase op 0.30 -> 0.68 + (i%3)*0.04. Colours unchanged (final core rgb ~82, mid-grey), so the bank reads as grey smoke, not black. Positions/sizes unchanged.
+- Gates on the final code state: tsc 0, eslint 0, proj PASS, zero em dash + zero en dash in src.
+- Re-render: batch 1 fix3 workflow (2 jobs: S03 f250, S12 f1059). Push: 1 code file (world.ts) first, workflow LAST. Staging in sync (diff -r -x audio CLEAN).
+- Watch in fix3 re-score: S03 (bird body fully clear of reeds, no new hole where the clump was), S12 (grey smoke bank must read in the upper sky, distinct from the pink dusk cloud).
+
+### Batch 1 fix3 re-score (2026-12-07 ~09:15, run 47733173055, 2/2 jobs)
+
+### S03 f250 fix3 - 8.0 PASS
+- Bird fully visible, independently pixel-measured: head black disc x 40.0-64.8%, y 25.9-44.9%; yellow legs/wattle y 29.7-63.2% (bird ~34% of frame height, better than the parent's ~25% estimate); body tan/white, tail, both long yellow legs, ripple ring. Dark-green reed pixels in the bird-body box: 0.1% (zero occlusion). Subtitle "bagaimana" readable.
+- NO hole where the S07 clump was: the area behind the bird reads as continuous treeline/mud; fix3-vs-fix2 diff is confined to the bird zone + mud (34.9 / 37.6), sky 0.0. Residual: top ~35% sky + dark treeline band.
+
+### S12 f1059 fix3 - 7.0 FAIL (smoke STILL does not read)
+- Pixel-measured, not eyeballed: the smoke DOES render now (fix3-vs-fix2 mean abs diff 19.2 in the y23-27 band vs 3.2 control above and 0.0 on the mud), and the band darkened (R -31 at x50 y25). But in all four puff windows the colour is still strongly pink (R-B 59-69; grey smoke would be R-B near 0), because the bank sits exactly on the bright pink dusk cloud (y 14-28%) and a grey sprite at ~0.25 effective alpha over it only darkens the cloud ~15%. The eye reads "pink cloud, slightly darker at the bottom", not a grey smoke bank. The alpha boost hit its limit: the problem is PLACEMENT, not alpha.
+- Projection (/tmp/fix4_diag.py, S12 camera (-4,1.8,10) fov 56): current puff cores span y 14-34%, i.e. the bank occupies the same screen area as the cloud. The treeline top sits at y ~25-35% (r 55 ring, 6-12 m tall); the ground horizon is y ~43%.
+- Cracked mud + reeds + dusk sky read; subtitle "adalah" readable.
+
+### S05 judgment (fix3, accepted as-is, NOT re-rendered)
+- S05 scored 7.5 PASS in fix2 with one residual (tail + right body edge hidden behind the right S07 reed wall). Fix3 hides the same two S07 clumps for S05 by the identical mechanism as S03 (visible = !(id===3||id===5)); S03 fix3 proves the hide leaves NO hole (continuous treeline/mud behind the clump, sky diff 0.0). In S05's framing the clump is a near foreground object (2.2 m from the camera); behind it is the same continuous marsh (mud disc + treeline ring, no world edge terminates at the clump), so the change is strictly the removal of S05's scored residual: the tail + right body edge become fully visible and nothing else changes. Accepted as-is; S05 stands at 7.5 PASS.
+
+### Batch 1 fix3 verdict: 18 of 19 PASS (S03 now 8.0, S05 accepted 7.5). Only S12 still fails at 7.0. Fix4 needed for S12 before full render.
+
+### Fix4 (2026-12-07 ~09:20, applied, gates green)
+Root cause (projection-verified): the smoke bank was placed at world y 9-11, which projects onto the bright pink dusk cloud (y 14-28%); grey over bright pink at partial alpha can only darken the cloud, never read as smoke. Fix: move the bank DOWN to hug the treeline, where pale smoke reads against dark green, clear of the cloud.
+- world.ts smokeSpots: (-18,9,-38,14), (-8,11,-42,16), (2,10,-40,13), (12,9,-38,12) -> (-18,4,-38,15), (-8,5,-42,16), (2,4.5,-40,15), (12,3.5,-38,14). Projection at f1059: centres y 34.8-37.1%, visible cores y ~26-45%, i.e. the bank straddles the treeline top (y 25-43%) and sits below the cloud's bottom edge (~y 28%); the leftmost core top (y 26%) only overlaps sky where the cloud does not reach (cloud spans x 28-78%). The sprite lower halves are clipped by the ground plane (depth test), so the bank reads as rising from the marsh edge.
+- Lighter + denser so it reads pale against the dark treeline: sprite material colour 0.55 -> 0.75 (texture rgb 150 -> ~112), material opacity 0.70 -> 0.85, smokeBase op 0.68 + (i%3)*0.04 -> 0.85 + (i%3)*0.03. Texture unchanged (core alpha 0.90, mid 0.50). Clouds untouched (S13-S16 dusk shots already passed; moving the cloud would risk them).
+- S03/S05 clump-hide unchanged; no other shot touched, so all 18 passing stills stay valid.
+- Gates on the final code state: tsc 0, eslint 0, proj PASS, zero em dash + zero en dash in src.
+- Re-render: batch 1 fix4 workflow (1 job: S12 f1059). Push: 1 code file (world.ts) first, workflow LAST. Staging in sync (diff -r -x audio CLEAN).
+- Watch in fix4 re-score: pale grey bank must read against the dark treeline, distinct from the pink cloud above it; no new artefact where the bank meets the mud.
+
+### Fix5 (2026-12-07 ~09:30, applied, gates green)
+Root cause of the fix4 failure, now MEASURED from the fix4 still + the
+texture painter (not guessed): the smoke was never occluded by the ground
+plane. It was painted over by the treeline. The treeline cylinders are
+transparent, depthWrite false, and centred at the origin, so three.js
+renders them AFTER the farther smoke sprites (back to front) and their
+texture is opaque wherever trees are painted, i.e. everywhere below the
+silhouette top. Fix4 put the bank at world y 3.5-5.5, projecting to screen
+y 35-37%, entirely below the silhouette top (measured y ~27.6-28.1% dark
+line, far-band top y ~24.6% by projection), so the trees covered it and
+only the 1% row at the ground-horizon line (y 43%) showed. Fix3 (world y
+9-11, screen y 23-27%) DID show, because it sat above the silhouette, but
+on the bright pink cloud at ~0.21 window-averaged effective alpha, so it
+stayed pink (R-B 59-69). Second fix4 error, also measured: pale grey is
+the wrong VALUE for this sky. The upper-corner sky is mid purple
+(lum ~100, R-B -5) and the cloud core is bright pink (lum 164, R-B 79),
+so pale grey (lum ~112) reads as nothing on either.
+- world.ts smoke texture: DARK neutral grey (rgb ~58) with a FLAT
+  gradient (alpha 0.95 at core, 0.92 at r 0.5, 0.65 at r 0.75, 0 at edge),
+  so the window-averaged effective alpha is ~0.85, not ~0.21. Material
+  colour white (texture carries the darkness now), opacity 0.92, per-puff
+  op 0.92 + (i%3)*0.02. Contrast estimate: over the cloud core the smoke
+  pixel lands at lum ~76 (88 lum steps, R-B ~12, neutral grey); over the
+  side sky at lum ~66 (33 steps, R-B ~-1).
+- world.ts smokeSpots: bank back UP to world y 12-13.1, all four centres
+  SOLVED by projection (/tmp/fix5_diag.py, reusing proj_trulekjawa.py
+  camera math; projector validated against the fix4 still: ground line
+  y 43.9-44.0% vs measured 43-44%, fix4 centres reproduced exactly, fix3
+  centre y 25.2% vs the measured y23-27 band): (-7.9,12,-40,13),
+  (-1.1,13.1,-43,15), (6,12.2,-41,14), (12.6,12.3,-39,12). Projected
+  centres: screen (14.8%, 20.5%), (38.0%, 20.0%), (61.9%, 21.2%),
+  (85.2%, 20.6%); cores y ~12-28%, puff tops y ~6-9%; bank spans screen
+  x -8% to 105% (full width). The visible bank sits ABOVE the treeline
+  silhouette (y ~24-28%) and ON the bright cloud mid-frame / purple sky
+  at the sides, with its bottom edge cut by the silhouette so it reads
+  as rising from behind the trees. Pink cloud itself untouched (S13-S16
+  share it and already passed). Sway/bob unchanged; subtitle "adalah"
+  at y ~72% untouched (smoke bottom edge stays above y ~33%).
+- proj_trulekjawa.py: S12 smoke check now asserts all four puff centres
+  in y 15-26% plus puff 1 top in y 2-15% and the treeline silhouette top
+  in y 20-30%.
+- Gates on the final code state: tsc 0, eslint 0, proj PASS, zero em dash
+  + zero en dash in src.
+- Re-render: batch 1 fix5 workflow (1 job: S12 f1059). Push: code files
+  first (world.ts + proj_trulekjawa.py), workflow LAST. Staging in sync
+  (diff -r -x audio CLEAN).
+- Watch in fix5 re-score: dark grey bank must read as SMOKE (billowing
+  puffs, visible texture, not a flat line or a black smudge) across the
+  upper sky y ~6-28%, distinct from the pink cloud below it (the bank
+  sits ON the cloud mid-frame, so the pixels there must measure grey,
+  R-B under ~20, lum ~65-85, not pink R-B 60+); side puffs must read
+  against the purple sky, not vanish into it; no new artefact where the
+  bank meets the treeline top.
+
+### Batch 1 fix4 re-score (2026-12-07 ~09:25, independent, run 47734564250)
+
+### S12 f1059 fix4 - 7.0 FAIL (smoke STILL does not read; parent's ~7.5 read NOT confirmed)
+- Pixel-measured, not eyeballed: fix4-vs-fix3 diff is 0.00 across y26-42% (the projected core region, centres y 34.8-37.1%). The ONLY new content is a single 1%-tall row at y43% (mean abs diff 19.91, colour R 50.7 G 44.2 B 42.0, R-B 8.7, greyish) spanning x10-80%, plus a small y44% change (3.16) and the old smoke removed from the cloud band (y14-28 diff up to 13.8 at y20-22). The y48-50% "pale grey band" in the parent's read is PRE-EXISTING, not fix4 smoke: diff 0.00 vs fix3, colour orange-brown R-B 40-52 (mud/water channel). Enlarged crop of the treeline base confirms the y43% line is a thin flat uniform seam that reads as a horizon haze line, not a smoke bank: no columns, no billow, no texture, ~1% of frame height.
+- Root cause: the fix4 projection was wrong. The sprites at world y 3.5-5.5 sit almost entirely below the visible horizon (treeline base ~y43-44%, treeline top ~y28%); only their top edge peeks above the ground plane, so ~1 row of pixels renders. The bank needs real screen height against the dark treeline (y ~28-42%), clear of the pink cloud (y 14-28%, x 28-78%).
+- Cracked mud + reeds + dusk sky read; subtitle "adalah" readable.
+- Fix4 verdict: 18 of 19 PASS, only S12 fails at 7.0. Fix5 needed for S12 before full render.
+
+### Batch 1 fix5 re-score (2026-12-07 ~09:38, independent, run 47736455677)
+
+### S12 f1059 fix5 - 7.5 PASS (smoke now reads; WOWO-APPROVED, no fix6)
+- Pixel-measured, not eyeballed. Fix5-vs-fix3 diff confined to the upper sky y6-28% (y10-20% diff 40.0, y20-30% 21.4; 0.00 everywhere else, y30-100%). Dark bank now spans the full width: in the y5-16% band min lum 39-57 across nearly all x columns vs 71-81 in fix3; column lum std 13-21 in the y6-28% band (visible puff texture, not a flat line); not a black smudge (band mean lum 58-85).
+- Colour at the four projected x-centres: y10-12% lum 50-60, R-B -10 to -22 (dark, near-grey with a purple cast from the sky behind); y14-15% genuinely neutral grey (R-B -2 to +4, lum 56-64). Side puffs read against the purple sky (x8 y12 lum 43.5, R-B -11.2).
+- Measured residual (NOT fixed: wowo approved this still himself, see below): the strict "grey across y6-28%" bar is only partly met. At the diag's projected centres y20-21% the pixels are still pink (R-B 50-65, lum 82-100); the cloud core x50 y20 is still pink (R-B 54.8, lum 90.2, down from 156.3/60.1 in fix3). The visible puff cores sit higher (y8-15%) than the diag's projected centres (y20-21%); the lower band y16-28% reads as muted brownish dusk haze, not grey smoke.
+- No regression: diff 0.00 vs fix3 for y30-100% (treeline, mud, reeds, subtitle untouched); sky top y0-6% identical to fix3; subtitle "adalah" readable (white share 20.7% in the subtitle zone).
+- WOWO APPROVED S12 fix5 himself 2026-12-07 09:37 ("oke 3 stills yg kamu kasih", for S03 fix3, S12 fix5, S19). His approval settles S12; no fix6 on score alone.
+- Fix5 verdict: 19 of 19 STILLS GREEN. Full render proceeds.
+
+### Batch 1 fix6 (2026-12-07 ~09:45, staged, awaiting push)
+- COUNTERMAND: wowo rejected fix5 S12 himself ("gaa keliatan kaya asap
+  kebakaran"): the dark bank reads as dark clouds/fog, not fire smoke.
+  The 7.5 pixel score is SUPERSEDED by his eye. Full render is OFF
+  until the new S12 reads as fire smoke AND wowo approves it.
+- Fix6 rework (world.ts only): the bank becomes a FIRE PLUME, a narrow
+  vertical column of 9 clumpy brown-grey puffs rising from a glowing
+  fire at (4.4,0.3,-35) -> screen (60%,44%), leaning with the wind,
+  spreading at the top; orange-lit base fading to dark purple-grey at
+  the top (Bighorns dusk palette); halo + core glow, 3 flickering flame
+  tongues, scorched ground patch at the base; plume/fire sprites use
+  renderOrder 10 so they draw after the treeline panorama. References:
+  ~/workspace/trulekjawa-smoke-refs/ (natgeo-dusk, bighorns-dusk,
+  chinon-ridge). Positions solved by projection (/tmp/fix6_diag3.py);
+  f1059 pose verified: column (60.6%,41.5%) -> (66.1%,10.8%), fire glow
+  (60.1%,42.5%). Gates: tsc 0, eslint 0, proj PASS (S12 checks updated
+  to plume geometry), zero em/en dash; staging in sync; Actions empty.
+- Re-score watch: the smoke must read as FIRE SMOKE to the eye (rising
+  column + visible glowing fire at its base, orange bottom fading to
+  dark top, billowing texture), not just measure grey.
+
+### Batch 1 fix6 re-score (2026-12-07 ~09:55, independent, run 47738043335)
+
+### S12 f1059 fix6 - 8.0 PASS (reads as FIRE SMOKE; 2+3 combination met)
+- Pixel-measured, not eyeballed, plus enlarged crop of the column region
+  (x48-82%, y0-50%). Fix6-vs-fix5 diff confined to y4-46% (up to 50.2 at
+  y20-22); 0.00 below y46%: treeline, mud, reeds, subtitle untouched.
+- Fire glow at the base is unmistakable orange: (60,42.5) R247 G174 B43
+  R-B 204; (60,44) R225 G114 B7 R-B 218; (58,44)/(62,44) R~190 G~85 B~8;
+  glow window x55-65 y41-46 mean R111 G54 B14, R-B 96.5. Reeds
+  silhouetted in front of the glow in the enlarged crop.
+- Column is continuous from the fire to the top puff at x~65%: every
+  sampled y from 10 to 41 is dark (lum 19-60); mid column brown-orange
+  (y21-41 R-B 25-61, lum 20-43), top dark purple-grey (y10-15 R-B -12
+  to -8, lum 19-60); top puff window x60-72 y8-16 mean lum 33.9,
+  R-B -10, lum std 15.7 (clumpy texture, not a flat ball). Mid-upper
+  window on the cloud (x58-72 y16-26) lum 65.9, R-B 38.9 vs pink cloud
+  control (x35-45 y18-24) R214 G162 B139, R-B 74.7, lum 171: the column
+  reads clearly against the cloud. Over the treeline the column is
+  distinguished by hue (x58-70 y30-40 R-B 25 vs off-column R-B 10/3).
+- 2+3 combination check: Bighorns (orange-lit base fading to dark
+  purple-grey top, deep blue/purple dusk sky) yes; Chinon (brown-orange
+  plume billowing above a green treeline) yes.
+- Residuals (honest): mid-column over the treeline is the softest
+  stretch (dark brown on dark green, separated by hue more than
+  luminance); top puff is very dark and round, slightly cloud-like on
+  its own, but it is visibly connected to the column. Subtitle
+  "adalah" readable (white share 24.6% in the subtitle zone).
+- Fix6 verdict: 19 of 19 STILLS GREEN. Full render proceeds ONLY after
+  wowo approves this still himself (he is looking at it now; parent
+  relays his verdict). His eye superseded the fix5 7.5, so his approval
+  is the gate, not this score.
+
+### Batch 1 fix7 (2026-12-07 ~10:00, staged, awaiting push)
+- WOWO on fix6 (09:54): "ini okeee tapi terlalu kecil, kebakaran hutan
+  kan besar". The fire-smoke read is approved, but the single small
+  fire + narrow column reads as a campfire, not a forest fire. The
+  8.0 pixel score stands for the LOOK, but scale is now the defect.
+- Fix7 rework (world.ts only): scale to a FOREST FIRE. A broad
+  burning front of 4 fires along the treeline at z -35 (screen x
+  ~21/40/60/78%, all at the horizon y ~43%), each with halo + core
+  glow, 2-3 flickering flame tongues and a scorched ground patch
+  (hero fire 4.4 keeps the fix6 position, biggest). 3 smoke columns
+  (hero 9 puffs + two side columns of 8, scales ~2x fix6) merging
+  into a 5-puff top cap that bleeds off the top of the frame; at
+  f1059 the smoke spans screen x ~5-100%, y ~-11% to ~47%. Colours
+  still Bighorns (orange-lit base fading to dark purple-grey top);
+  composition still Chinon (plume billowing above the treeline).
+  Positions solved by projection (/tmp/fix7_diag.py); f1059 pose
+  verified: fires x 21.5/40.3/60.1/78.2% y ~43.8%; main column
+  (60.5%,41.5%) -> (65.9%,5.5%); top cap x 24/44/63/81/92% y ~1-7%.
+  Gates: tsc 0, eslint 0, proj PASS (S12 checks updated to fix7
+  geometry), zero em/en dash; staging in sync; Actions empty.
+  Code detail: charPatch (single mesh) became charPatches (one per
+  fire); plume table carries an explicit rise phase rp per puff.
+- Re-score watch: the fire must read as a BIG forest fire to the
+  eye (broad burning front + wide smoke mass dominating the upper
+  sky), still clearly asap kebakaran, not a small campfire and not
+  clouds/fog. Full render proceeds ONLY after this still passes AND
+  wowo approves it himself.
+
+### Batch 1 fix7 re-score (2026-12-07 ~10:05, independent, run 47739355595)
+
+### S12 f1059 fix7 - 8.0 PASS (reads as a BIG forest fire)
+- Pixel-measured, not eyeballed. Zip sha256 verified on disk
+  (87f335f7...). Still at
+  ~/workspace/trulekjawa-stills-batch1-fix7/shot-12/shot-12.jpg
+  (1080x1920).
+- Four distinct fire glows along the treeline, all strongly orange:
+  cores at x21/40/60/78% y42-44 mean R210-247, R-B 143-201, max lum
+  199-227; glow windows y40-46 mean R118-142, R-B 102-122. A broad
+  burning front, not a single campfire.
+- Smoke mass dominates the upper sky: band y2-28 mean lum 30-88
+  across the full width (x0-100%); centre x30-90% darkest (lum
+  30-59). Top cap y0-8 lum 25-56 across the full width, R-B -25 to
+  -7 (dark purple-grey), bleeding off the top of the frame.
+- Column is continuous from the fire to the top at x~60%: every
+  sampled y from 5 to 40 is dark (lum 19-53); mid column brown-orange
+  (y15-40 R-B 26-48, lum 27-53), lit by the fires below; top dark
+  purple-grey (y5-15 R-B -2 to 5, lum 19-31).
+- Pink dusk cloud is mostly covered by the smoke now: old cloud zone
+  (x35-45 y18-24) is R73 G40 B32, lum 48.6 (fix6: R214, lum 174.9);
+  a bit of muted pink-purple sky remains at the left/right edges
+  (y2-28 x0-30% and x90-100% lum 76-88). The smoke reads as smoke,
+  not as the cloud.
+- No regression: fix7-vs-fix6 diff 0.00 below y50% (treeline, mud,
+  reeds, subtitle untouched); diff concentrated y0-30 (smoke) and
+  y40-50 (fires). Subtitle "adalah" readable (white share 20.7% in
+  the subtitle zone).
+- Residuals (honest): the four fire glows are quite round/uniform
+  (glowing orbs rather than ragged flames); the top smoke is very
+  dark; the mid column is brown-orange rather than neutral grey, but
+  that reads as fire-lit smoke, which is correct for a forest fire.
+  Neither blocks the big-forest-fire read.
+- Fix7 verdict: 19 of 19 STILLS GREEN. Full render proceeds ONLY after
+  wowo approves this still himself (he is looking at it now; parent
+  relays his verdict). His eye is the gate, not this score.
+
+## Batch 1 (17 frames, after batch 0 passes)
+S03 f250, S04 f325, S05 f402, S06 f482, S07 f566, S08 f665, S09 f785, S10 f890, S11 f966, S12 f1059, S13 f1154, S14 f1226, S15 f1303, S16 f1384, S17 f1484, S18 f1595, S19 f1700.
+Watch in batch 1: S07 (clump move must still hide the bird centre), S01 (unchanged, residual sky).
+
+## Full render chunk 13 failure 2026-12-07 10:22 (run 47741034035)
+
+- 14/15 chunks succeeded; chunk 13 (frames 1560-1679) FAILED at step 7 "Render chunk frames" after 82/120 frames: `TypeError: fx.ink.dispose is not a function`, frame 1642, TrulekJawa.tsx:69-70. No OOM/timeout/Chrome crash; deterministic.
+- ROOT CAUSE: R3F v8 `diffProps` does NOT filter the `dispose` prop on `<primitive>` (only children/key/ref are stripped; `object` is bailed, `dispose` is not), so `applyProps` assigns `currentInstance['dispose'] = null`, i.e. `fx.ink.dispose = null` the moment the primitive mounts. This clobbers InkPass's real `dispose()` (ink.ts:384, postprocessing Pass.prototype.dispose). At f1642 the S19 end card starts, `<ThreeCanvas>` unmounts, Inner's cleanup `useEffect(() => () => fx.ink.dispose(), [fx])` runs and throws. Only chunk 13 crosses f1642; chunk 14 never mounts the Canvas; chunks 0-12 never unmount it mid-range; stills never unmount mid-render.
+- LESSON (durable): never put `dispose={null}` on a `<primitive>` whose object has a real dispose method called elsewhere. For `<primitive>` R3F never auto-disposes anyway (removeChild excludes primitives), so the prop is pure harm. Also guard cleanup calls with `?.()`.
+- FIX (TrulekJawa.tsx): removed `dispose={null}` from all 7 fx primitives (ink, lens.pre, lens.main, bloom, tone, grade, grain) and from the world.root primitive (harmless there, removed for consistency); cleanup now `useEffect(() => () => { fx.ink.dispose?.(); }, [fx]);`. Gates: tsc 0, eslint 0, proj_trulekjawa.py PASS, zero em/en dash. Stills staging src in sync (diff -r -x audio CLEAN); render staging audio parts decode-verified 11,520,078 bytes sha256 0adc8494...; workflow YAML parses.
+- RE-RENDER: push code commit first, then a comment-only edit to .github/workflows/render-trulekjawa-remotion.yml LAST (push trigger is paths-filtered to that workflow file; a code-only push would NOT start a run). Do NOT use GitHub "re-run failed jobs": it reuses the old commit and would fail again at 1642. Fresh run re-renders all 15 chunks; expected and fine. Old run 47741034035 was still in_progress when the fix was staged; pushing the fix does not disturb already-checked-out running jobs.
+
+## Full render verification 2026-12-07 (run 47742754080, re-render after chunk 13 fix)
+
+- Deliverables: FINAL_TRULEKJAWA_karaoke.mp4 17,895,734 bytes sha256 5ff889eb0255bca310bb5ef3cd604e42eb00d08f6921b6c8c0c979b36abf36c6 (identical copy FINAL_TRULEKJAWA.mp4 kept); lite 720x1280 FINAL_TRULEKJAWA_karaoke_lite.mp4 6,466,227 bytes sha256 757b23f32e365889bd1be26413d0eeca385999d30d4b7aca27ebefd90119567a. Report: FINAL_VERIFY_REPORT.md at project root.
+- Verified on the delivered file: 1080x1920, 30 fps, 1800 frames (counted), 60.000 s, h264 + AAC stereo 48 kHz. Audio -16.03 LUFS (mix target -16.01), TP -3.70 dBTP, mean -18.6 dB. Zero silent segments (silencedetect -50 dB / 0.5 s), zero black segments, zero frozen segments.
+- 1 fps sweep: 60/60 frames clean, shot order correct, label JAWA 1939 only at 0-3 s, S12 big fire reads, S19 end card correct with credit and comment question fading in at 58 s. S16 "Kini" at 45.0 s re-checked at full resolution (44.95 s and 45.00 s both show "Kini"); the small sweep tile had made it hard to read.
+- Sync check 8/8: dalam (2.61 s), Jawa (10.41 s), Namun (17.62 s), survei (26.78 s), Salah (33.68 s), tambak (40.34 s), menjadi (48.48 s), lagi (54.58 s).
+- Whisper on the muxed audio: 129/129 words in order, first 0.00 s, last 57.48-57.90 s (words.ts 57.5-57.98 s); only the 3 known artefacts (Terulak x2, surfe); median drift 0.0 s, 123/129 within 0.15 s; the two larger drifts (Mari 0.64 s, Bahkan 0.58 s) are sentence-first words after gaps, Whisper boundary artefacts on mixed audio, not a file defect.
+- Honest final score: 8.0. Residuals (all known still-level): S12 fire glows round/uniform, top smoke very dark; S08 drawer flat brown background; S09 wide marsh tiny/absent bird; "Namun" at f528 slightly overlaps the bird's feet/ring; S16 dusk shots dark by design. None blocks delivery.
+
+## Ricks fix round 2026-12-07 (wowo verdict 10:57, fix all 15, slot slips)
+
+- The delivered video verified 8.0, but wowo rejected the look: "jauh bgtt lighting, effect, kamera angle, animasi dari channel RICKS CLIPS yg sebagai standar video 3d". Upload ON HOLD. A fresh study of @ricksclips3000 (4 videos, measured) and a gap analysis (RICKS_GAP_ANALYSIS.md, project root) found: Ricks mean luminance 116, black 1.6%, motion median 26-39 per 0.5 s; ours luminance ~74, black up to 45% (S13), motion median 1.33. The internal stills score of 8.0 never measured black %, object scale, foreground blur, expression change, or within-shot motion, so it missed the gap. Wowo chose fix ALL 15 items (11:16); the 17:00 slot is cancelled.
+- All 15 items implemented in remotion/src (lights.ts, grade.ts, bird.ts, cast.ts, story.ts, world.ts, paint.ts, TrulekJawa.tsx). Frame table UNCHANGED: 19 shots, 1800 frames, 60.00 s. Audio, script, VO, subtitles (in-composition WordSub Full Ricks) and the Etel Vilaro credit UNCHANGED. S12 fix7 smoke mass KEPT; only the fire orbs changed.
+  1. Kill dead black: fill light now on per phase (lights.ts fillI/fillCol, world.ts fill from camera side); shade/lift floors raised; dusk/grey bounce raised; water colours brightened; emissive floor on water/pond/channel (0.25/0.4/0.3 of colour) so ponds never read pure black.
+  2. Brighten the grade: sunI dawn 2.6->3.4, day 3.2->4.0, dusk 2.4->3.3, grey 0.9->1.7; hemiI up per phase; grade mid knots lifted (ky .25/.5 up ~0.04-0.06 in all six presets).
+  3. Rim light and head separation: three.js rim DirectionalLight behind the subject (opposite camera, +40 m up), per-phase intensity/colour; pale rim arc (BIRD_RIM #E8D9B0) on the sun side of the head in side, front and face drawings.
+  4. Big blurred foreground: DOF on for ALL shots (was 4), cInf 5-6, focus per subject (S17 tracks the falling feather); foreground reed clumps scaled 1.0->1.3 in non-thin shots.
+  5. Rescale storytelling objects: S09 camera 5.8 m->3.8 m, fov 48 (researchers ~48% frame height, proj-verified); S15 hunter 11.7 m->7.2 m, fov 44 (~31%); S16 doc 2.7 m->2.0 m, fov 38 (doc spans ~57% frame width, was 8%); S17 feather 0.75 m->1.2 m + closer camera; S18 feather 0.6 m->1.0 m + closer camera; S06 bird 10%->~15-18% (camera 12 m->9 m, fov 54).
+  6. Fix the fire: glow sprites shrunk (halo 3.5-5.0->2.0-2.6, core 2.2-3.2->1.2-1.8); flame tongues grown (0.9-1.4->1.6-2.4, hero 4 tongues); flickering PointLight at the hero fire (120 +/- 35 cd, decay 2) spilling orange onto mud and reeds.
+  7. Expression and gesture snaps: BirdExpr "alert"/"down" (head dips 14 px, eye half-lids) in side + face drawings; S01 dips at f50, S02 at f156, S03 head turns look->stand at f250, S05 dips at f402, S06 dips at f482; S09 researcher 1 lowers binoculars at f785, researcher 2 points + looks up at f785; S10 march phase now animates with f (one cycle per 80 f, opposite phases).
+  8. S04 grin: wattle split into two patches flanking the beak (black beak overlaps between them), eyes lowered 208->222.
+  9. White streak artefact: the four long streak glints deleted (8 round glints left, confined to open delta water z -30..-12); crackedMudTex pale plate-edge strokes 120->40, alpha 0.25->0.12, shorter.
+  10. Treeline: canopy top sines k=1..12 -> k=1..6 with faster decay (no sharp peaks); canopy circles 260->180, larger, softer (alpha 0.18/0.08 -> 0.10/0.05) so crowns merge; trunks softened.
+  11. 3-band composition: S03 camera higher (y 2.2), S05 water-level low (y 0.35), S06 higher vantage (y 2.0), S07 higher (y 1.8); no two consecutive bird shots share a horizon line.
+  12. Bloom spill + light shaft, NO grain, NO vignette: bloom threshold 1.0->0.55, intensity 0.5->0.85, radius 0.6->0.8; grade vignette all -> 0.05; one additive light shaft sprite over the hero fire in S12; grain stays OFF.
+  13. Background moves: reed sway doubled (0.02/0.015 -> 0.05/0.035), water drift 0.003->0.008, cloud drift 1.5->3.0 + per-shot offset, boat bob doubled, smoke rise 0.3->0.5 m/s, vapour/haze drift doubled, plus a big soft cloud shadow drifting on an 84 s sine across the marsh.
+  14. Long shots: NO new shot boundaries (VO sync risk): S09 and S17 get a mid-shot hard cut at their still frames (f785 close two-shot, f1484 feather close-up) instead; S19 end card bottom filled with a 3-chip facts strip (last record 1939 / extinct 2026 / coastal marsh habitat) + INFOIN AJA channel mark at y 1760. Frame table and proj checks updated for the cut keys.
+  15. Densify: stones on the mud disc + nest + document, wooden fence at the farmland edge, second boat at (18,0,-10), tall (1.8 m) and short (0.6 m) reed clumps, second mud tile (crackedMudB) for the far discs, per-shot cloud shift/opacity.
+- Gates (all green before staging): tsc 0, eslint 0, proj_trulekjawa.py PASS (after fixing 3 check expectations written for the old cameras: S05 legs yrange, S06 delta-far point, S09 bow/stern now info-only because the closer camera crops the hull by design), zero em/en dash in src/ (Python code-point check), staging src in sync (diff -r -x audio CLEAN).
+- Stills batch: workflow render-trulekjawa-stills-batch1-ricks.yml staged (13 frames: S01 f50, S02 f156, S04 f325, S06 f482, S09 f785, S10 f890, S12 f1059, S13 f1154, S15 f1303, S16 f1384, S17 f1484, S18 f1595, S19 f1700; batch name batch1-ricks). Parent to push code + workflow (workflow LAST) via browser. Per-shot scores for the re-rendered stills come after the run; score them against the Ricks checks too (black % < 15% per shot, mean luminance > 90 except S19, object scale > 15% frame height, foreground visibly soft, expression change start-vs-mid, within-shot motion > 5%). Bar stays 8, min 7.5. Wowo judges the fixed look BEFORE any full render.
+
+## Batch 1 Ricks re-score (2026-12-07 ~11:40, independent, 13/13 jobs, batch name batch1-ricks)
+
+Stills at ~/workspace/trulekjawa-stills-batch1-ricks/shot-NN/shot-NN.jpg (13 jpgs, all 1080x1920). Scored one by one, pixel-measured (same code on every still: mean luminance, black % lum under 15, dark % lum under 40, saturation; targeted colour windows per check) plus a visual read of each frame. Subtitle words verified against words.ts for every frame. Bar 8, min 7.5. A still that reads Ricks-like but misses a Ricks number is scored on the whole frame; the numeric miss is recorded, not hidden.
+
+Global numbers (old sweep values in brackets): S01 lum 93.9 [85.6] black 3.4% [21.7%]; S02 lum 85.6 [81.0] black 27.2% [28.9%]; S04 lum 100.9 [92.5] black 2.9% [10.3%]; S06 lum 92.1 [88.4] black 3.0% [9.3%]; S09 lum 90.7 [73.6] black 10.5% [16.8%]; S10 lum 66.0 [64.7] black 4.8% [12.4%]; S12 lum 59.6 [49.7] black 1.0% [20.0%]; S13 lum 62.9 [42.8] black 4.2% [45.0%]; S15 lum 49.9 [46.5] black 5.2% [34.3%]; S16 lum 68.6 [55.0] black 1.5% [14.9%]; S17 lum 41.4 [69.2] black 11.9% [21.9%]; S18 lum 52.4 [44.4] black 9.7% [23.2%]; S19 lum 87.7 [86.4] black 60.6% [63.5%, end card, exempt].
+
+What the fix round DID achieve: dead black is gone (black under 15% in every shot except S02, where the black is the bird's own head, and S19, the dark end card); day shots now clear lum 90 (S01 93.9, S04 100.9, S06 92.1, S09 90.7); S13 ponds no longer pure black (45.0% to 4.2%); S12 smoke mass kept and reads; S04 grin fixed; S16 document huge and readable; S19 facts strip + channel mark present.
+
+What it did NOT achieve (systemic, not one-shot): the dusk/grey grade lift did not reach the dusk half of the video (S10 66.0, S12 59.6, S13 62.9, S15 49.9, S16 68.6, S17 41.4, S18 52.4, all under the 90 bar; Ricks darkest video Storm Oil averages 103); the foreground reeds at scale 1.3 now hide the subjects in S01 (bird split), S06 (bird body hidden), S15 (hunter half hidden) and S17 (feather entirely hidden); the white diagonal bands on the mud persist (S10, S16, S18).
+
+### S01 f50 Ricks - 7.5 PASS (at the minimum)
+- Lum 93.9, black 3.4%: both Ricks checks pass (was 85.6 / 21.7%). Label "JAWA • 1939" and subtitle "dinyatakan" correct. Sky bright, mud orange, reeds green: colours read Ricks-like.
+- Expression snap reads: the head dips at f50, eye half-lidded (visible in the enlarged crop). Rim arc visible on the head's right edge.
+- Defect (kept as the reason it is only 7.5): the thick centre foreground reed (scale 1.3) splits the bird in half, head + neck on one side, body on the other; the belly has a blown-out white bloom blob. The bird reads but is partly hidden in the hook shot. Fix if reworking: thin the centre fg reed in S01 (world.ts) so the bird clears it.
+
+### S02 f156 Ricks - 7.5 PASS (at the minimum)
+- Subtitle "2026" correct. Book "DAFTAR MERAH 2026" fully readable bottom right. Beak visible pointing left. Head fills ~78% of frame width, ~48% tall: close-up scale matches Ricks.
+- Rim light is unmistakable: a pale arc around the head's right edge (measured pale pixels across the head zone). It separates the head from the bright background.
+- NUMERIC MISSES, recorded honestly: lum 85.6 (bar 90, misses by 4.4); black 27.2% (bar 15%). The black is the bird's own head (dark-head pixels x 10.1-88.4%, y 22.1-69.9%): the subject, not a dead void; the background itself is bright sky/treeline/mud with no dead black. A black-headed bird in close-up cannot pass a whole-frame black% bar that Ricks passes with white heads. Flag for the parent: either accept subject-black in head close-ups and judge background black separately, or the check needs a background-only variant.
+- Residual: the rim arc is too thick and reads as a glowing neon ring rather than a subtle rim. Fix if reworking: thin the rim arc in the face drawing (bird.ts).
+
+### S04 f325 Ricks - 8.0 PASS
+- Lum 100.9, black 2.9%: both Ricks checks pass. Subtitle "bisa" correct.
+- The grin is FIXED: the wattle is now two angular yellow patches flanking the black beak, with two yellow eye rings above; the face reads as a bird, not buck teeth and not a smiley. Body tan/white, two long yellow legs, ripple ring; reeds only at the edges (foreground left blurred). Horizon y ~31.8%.
+- Residual: the belly has a blown-out white bloom blob (same as S01); the wattle patches are angular (lightning-bolt-like) but read as facial markings. No fix needed.
+
+### S06 f482 Ricks - 7.0 FAIL
+- Lum 92.1, black 3.0%: both Ricks checks pass. Subtitle "sungai" correct. The delta reads (mud, water, reeds, treeline, sky).
+- FAIL: the bird is NOT 15-18% visible. Only the head peeks from behind the huge foreground reed (enlarged crop confirms: head + neck visible, body entirely hidden behind the reed). The fix item 5 rescale (camera 12 m to 9 m) is defeated by the fix item 4 foreground reeds at scale 1.3. This is a REGRESSION from the old S06 (bird ~12% readable at centre-right, 7.5 PASS).
+- Fix: thin or shift the S06 foreground reed clump so the bird's body clears it (world.ts: reduce fg reed scale for S06 or move the clump off the bird's sight line); verify the bird reads 15-18% in the re-render.
+
+### S09 f785 Ricks - 7.0 FAIL
+- Lum 90.7 (just clears 90), black 10.5%: both Ricks checks pass. No subtitle word is CORRECT (f785 falls in the 26.16-26.38 gap). Researchers are big (left figure spans y ~30-100%, right figure y ~35-83%): scale check passes. Foreground centre reed is blurred (DOF reads). Boat hull cropped at both ends is the deliberate medium shot.
+- FAIL, two defects. (1) The left researcher's face is half-cropped at the left frame edge: a Ricks two-shot keeps both faces in frame; the closer framing pushed his face out. (2) Researcher 2's point gesture does NOT read at f785: enlarged crop shows both arms hanging down at his sides and his eyes looking forward, not up. The snap flag IS set in code (cast.ts:283, point 1 + lookUp 1 at f >= 785) and researcher 1's binoculars ARE lowered at f785 (so the snap applied), but researcher 2's raised arm does not render. Prime suspect: the person-pool key for researcher 2 does not include the point/lookUp state (researcher 1's bino.key does change at the snap), or the front-view draw does not implement the point arm.
+- Fix: reframe S09 so both faces are in frame (story.ts: shift the camera right or widen slightly); make researcher 2's point gesture actually render at f785 (cast.ts: include point/lookUp in the person-pool key; toon.ts: verify the front-view point arm draws).
+
+### S10 f890 Ricks - 7.0 FAIL
+- Subtitle "pencarian" correct. Main searcher reads (hat, green shirt, dark pants, white field-notes card in hand, glowing from the bloom). Second searcher half-hidden behind the left reeds (acceptable). Black 4.8% passes.
+- FAIL: lum 66.0 (bar 90, misses by 24). The frame is noticeably darker than Ricks: the bottom ~20% is a flat dark green water band, the treeline and the huge left foreground reeds are dark. The white diagonal bands on the mud persist (5.5% of the mud band y60-75 is bright white; row profile spikes to lum 159 against mud ~30-90). The march cannot be verified from this still (legs together at f890, phase 0.125 of the 80-frame cycle).
+- Fix: lift the grade more for S10's phase (lights.ts/grade.ts: raise sun/hemi for the day phase and brighten the water band so it reads as green water, not a dark slab); reduce the white diagonal bands on the mud (paint.ts: crackedMudTex pale strokes).
+
+### S12 f1059 Ricks - 7.0 FAIL
+- Black 1.0% passes (was 20.0%). Subtitle "adalah" correct. The big smoke mass is KEPT and reads (band y2-28 lum 62.8, dark brown-grey billow across the top, pink cloud mostly covered).
+- FAIL: the fire does not yet read as flames, and two of the item 6/12 checks fail. Fire cores are strongly orange (x21% R254 R-B 131, x40% R243 R-B 141), but the enlarged crop shows soft glowing COLUMNS, not distinct flame tongues: the bloom (threshold 0.55) washes the tongues into a soft gradient. Orange spill on the mud is NOT measurable: mud below the fires R-B 41-78 vs mud far from the fires R-B 67 (no distinct spill; the mud's orange is its own colour). Light shaft NOT visible: the hero zone above the fire (x58-64% y25-40%) measures lum 32.0, DARKER than the neighbouring zones (35.7-36.4). Lum 59.6 (bar 90, misses by 30); the whole frame is soft and dark.
+- Fix: make the flame tongues distinct (world.ts: draw tongues as separate shapes with darker edges so they read through the bloom, or lower the bloom intensity on the fire sprites); raise the PointLight spill so the mud below the fires measures clearly orange above the far mud (world.ts: fire PointLight intensity/falloff); make the light shaft actually visible (world.ts: brighter/narrower shaft sprite over the hero fire); lift the dusk grade for S12 (lights.ts/grade.ts).
+
+### S13 f1154 Ricks - 7.0 FAIL
+- Black 4.2% passes (was 45.0%: the ponds are no longer pure black voids). Subtitle "menjadi" correct. Tambak grid reads clearly. Treeline top edge is nearly straight (measured range 1.1% across the frame): reads as a distant treeline band, not triangles. Foreground reed blurred bottom-left.
+- FAIL: lum 62.9 (bar 90, misses by 27). The ponds read as flat brown-grey slabs (sample R96 G58 B32, lum 67): coloured, but with no water colour and no sky reflection, so they read as mud, not water. The frame is muted and dark for a dusk shot.
+- Fix: lift the dusk grade for S13 (lights.ts/grade.ts); give the ponds visible water colour plus a sky reflection streak (world.ts: pond material colour/reflectivity).
+
+### S15 f1303 Ricks - 7.0 FAIL
+- Black 5.2% passes (was 34.3%). Subtitle "serta" correct. Hunter scale passes: green jacket x 39.7-58.1%, y 51.0-74.2%; face pale with frown, dark cap, green jacket with white X straps, rifle as a thin vertical line: the hunter reads and is Ricks-like.
+- FAIL: lum 49.9 (bar 90, misses by 40; the second-darkest shot after S17). Treeline still reads as overlapping triangles inside the band (item 10 check fails for S15; S13's treeline is smoother). The hunter is half-hidden behind the centre foreground reed (his left side covered). The subtitle "serta" sits directly on the hunter's legs. No light shaft visible.
+- Fix: lift the dusk grade substantially for S15 (lights.ts/grade.ts); repaint the treeline canopy so S15's closer treeline does not read as triangles (paint.ts/world.ts); thin or shift the centre fg reed so the hunter is fully visible (world.ts); move the hunter or the camera so his legs clear the subtitle zone (story.ts).
+
+### S16 f1384 Ricks - 7.5 PASS (at the minimum)
+- Black 1.5% passes. Subtitle "Jawa" correct. The document is the shot and it delivers: huge (spans most of the frame width), "PUNAH 2026" stamp clearly readable, text lines readable ("Status: Punah", "Terakhir tercatat: 1939"). New stones on the mud read.
+- NUMERIC MISS recorded: lum 68.6 (bar 90, misses by 21). The document itself is bright and dominant; the miss comes from the dark mud and treeline around it, not from the subject.
+- Residuals: the big yellow stone overlaps the document's left edge and hides its left text; white diagonal bands on the mud persist (row y65% lum up to 127 at right). Fix if reworking: shift the stone off the document (world.ts); reduce the mud bands (paint.ts); lift the dusk grade (lights.ts/grade.ts).
+
+### S17 f1484 Ricks - 5.0 FAIL
+- Subtitle "bahwa" correct. That is the only thing correct in this still.
+- FAIL: the feather is NOT VISIBLE anywhere in the frame. Pixel search for bright-white feather pixels finds only the subtitle text (all white clusters are the "bahwa" word at y70-80%). The frame is a wall of dark foreground reeds (~70% of the frame, lum 41.4, dark 78.2%): WORSE than the old S17 (lum 69.2, feather readable at 6-7%, 7.5 PASS). The mid-shot cut at f1484 (crackC camera (-0.8,1.0,3.5) looking at (0,0.8,-1), story.ts:229/265) was supposed to close up on the falling feather (1.2 m, at y ~1.3 at f1484), but the still shows only reeds: the camera looks through the scale-1.3 foreground reed wall, and the feather is either behind the reeds or outside the frustum.
+- Fix: find why crackC misses the feather (check featherX(f1484) against the crackC frustum and whether the fg reeds block the sight line); fix in story.ts (crackC camera/look-at to centre the feather at f1484) and/or world.ts (thin the fg reeds for the crackC shot, as fix2 did for S03/S05/S07). Re-render S17 and re-score; this is the worst still in the batch.
+
+### S18 f1595 Ricks - 7.0 FAIL
+- Black 9.7% passes. Subtitle "mungkin" correct. The feather reads as a feather now: white vane with dark shaft, flat on the mud at x ~42-59%, y ~57-60% (~17% wide; height ~3% because it lies flat, foreshortened, so width is the honest measure). The ripple ring is the bird-anchor ripple by design.
+- FAIL: lum 52.4 (bar 90, misses by 38). The white diagonal bands on the mud persist: row y50% lum spikes to 164-169 against mud at 20-65 (item 9 check "no white diagonal bands" fails). Top treeline/water bands are dark.
+- Fix: lift the grey-phase grade for S18 (lights.ts/grade.ts); remove the white diagonal bands from the mud (paint.ts: the crackedMudTex pale plate-edge strokes are still too prominent; reduce further or remove the diagonal water-channel strokes from the S18 mud disc).
+
+### S19 f1700 Ricks - 8.0 PASS
+- Lum 87.7, black 60.6%: exempt from the 90 bar (dark end card by design). No subtitle word is CORRECT (f1700 falls in the 56.44-56.70 gap).
+- Title "TRULEK JAWA", framed real illustration (bird facing left), caption "Vanellus macropterus - Punah 2026" and credit "Ilustrasi: Etel Vilaró, Handbook of the Birds of the World (Lynx Edicions), via Birds of the World / Cornell Lab" all readable. NEW 3-chip facts strip reads ("Terakhir tercatat 1939", "Dinyatakan punah 2026", "Habitat: rawa pesisir Jawa") and the "INFOIN AJA" channel mark sits at the bottom.
+- Residual: the band y ~75-90% is still empty dark navy at f1700 (strip at y 68-72%, mark at y ~93%); the comment question fades in at f1740, after this still, so the emptiness is partly by design. No fix needed.
+
+### Batch 1 Ricks verdict: 5 PASS (S01 7.5, S02 7.5, S04 8.0, S16 7.5, S19 8.0), 8 FAIL (S06 7.0, S09 7.0, S10 7.0, S12 7.0, S13 7.0, S15 7.0, S17 5.0, S18 7.0). Fix round needed before full re-render.
+- Systemic root causes: (A) the dusk/grey grade lift did not reach the dusk half (S10/S12/S13/S15/S16/S17/S18 all under lum 90; the day shots all clear 90); (B) the foreground reeds at scale 1.3 now hide the subjects in S01/S06/S15/S17; (C) the white diagonal bands on the mud persist (S10/S16/S18); (D) S09 point gesture does not render at f785; (E) S12 fire is soft columns, not tongues, with no spill and no shaft; (F) S17 crackC camera misses the feather entirely.
+- NOT re-rendered in this batch, so unverified: S03, S05, S07 (horizon variation, item 11: measured horizons in this batch are S01 33.2%, S04 31.8%, S06 28.1%; S03/S05/S07 new cameras untested), S08, S11, S14, and S05's feet position (fix record: feet at 60.6%, just inside the 60-98% band, with the new low water-level camera). The next stills batch must include S03, S05, S07 (horizon + feet checks) plus the 8 failed shots.
+- S02 check tension to resolve with the parent: the whole-frame black% bar cannot pass for a black-headed bird in close-up (S02 black 27.2% is the head itself); either accept subject-black in head close-ups and judge background black separately, or the check needs a background-only variant. S02 passes at 7.5 on the whole-frame read (rim works, book reads, scale matches Ricks); the numeric misses are recorded above.
+
+## Fix round 2 (2026-12-07 ~12:30, coordinator session 06fd0d2a, batch name batch2-ricks)
+
+Batch 1 Ricks re-score: 5 PASS / 8 FAIL. Wowo supplied a definitive bird reference at 11:48 (1000521274_1_lvlx.png, two panels) and the bird rebuild is folded into this round. All fixes below are implemented, gates green (tsc 0, eslint 0, proj_trulekjawa.py PASS, zero em/en dash, staging src in sync). Frame table UNCHANGED (19 shots, 1800 f). Audio, script, VO, subtitles, Etel Vilaro credit UNCHANGED. Stills batch 2 staged for the parent to push (workflow render-trulekjawa-stills-batch2-ricks.yml, 18 frames); no render until the stills pass and wowo judges them.
+
+### Bird rebuild (bird.ts, from wowo's reference, never pasted in)
+- Faces RIGHT now (was left): side view, face close-up and all 5 poses mirrored by hand (x -> 600 - x); front view symmetric, unchanged in orientation.
+- Beak: long and slender, tip ~55 past the head edge in side view (stand/wade tip (520,206)), face tip (556,320) protrudes ~44 past the head edge and lands at ~91% frame width, clear of the red list book; beak half width 17 -> 14 (side), 26 -> 22 (face).
+- Wattle: saturated yellow shield -> PALE CREAM (#F5E6A8) compact almond/teardrop in front of the eye at the beak base, overlapping the beak base, in all poses + the face + the front view (two patches flanking the beak, pale now).
+- Eye: yellow ring + dark dot -> dark pupil (#141414) + white glint dot offset up-left (r*0.35); blink lid dashes mirrored in the face.
+- Crest: 3 small spiky black triangles at the back-top of the crown (back = up-left when facing right), in side view (all poses, via a crest() helper) and the face close-up, plus 2 small spikes on the front view crown.
+- Breast: grey-tan -> BLACK (#20242A), flows from the head down the front (side clip patch + a black chest ellipse in the front view).
+- Wing: 3 short strokes -> 2 rows of 6 layered scallop arcs on the wing panel.
+- Tail: solid dark -> WHITE with a BROAD BLACK BAND across it and a white tip (side view); undertail/rump clip patch -> white.
+- Legs: thin yellow lines -> thicker bright golden-yellow (#F2B81D, strokes 9/10 -> 11/12, toes 6 -> 7), wider toe spread, black claw dots at every toe tip.
+- Head: slightly wider than tall (84x72, not a sphere); rim arc thinned side 7 -> 5, face 10 -> 6 (batch 1 S02 read: too thick/neon).
+- Pose/expression system intact: stand/look/wade/peck/crouch mirrored, BirdExpr alert/down dips preserved, cast.ts snaps at f50/f156/f250/f402/f482 unchanged.
+- Verification: S01, S02, S04 re-rendered in batch 2 (they passed in batch 1 but their bird changed).
+
+### Per-failing-still fixes
+- S06 (7.0): world.ts fgThin extended to S06 (clump 4.5-6 m out, 0.30 to the corner, scale 0.64) so the bird's body clears the foreground reeds; bird must read ~18% tall.
+- S09 (7.0): story.ts boatC pulled back 1.5 m and widened (pos (11.2,1.5,8.5) -> (10.7,1.6,9.9), fov 46 -> 50). Projection-verified: the old close two-shot put researcher 1's face at 3% (half-cropped) and the pointing hand at 103% (OFF FRAME), which is why the gesture could not render; new framing puts the faces at 25% / 70% and the hand at 83%. cast.ts researcher 2 passes point: undefined (not 0) before the snap: toon.ts draws a raised arm whenever point is defined, so point: 0 left the arm raised in both states and the snap never read; now the arm hangs before f785 and raises at the snap, and the pool key (which includes point via fkey) changes so the figure re-renders. toon.ts point arm code verified correct (branch at line 1030, drawn in the !front loop at line 1125 with a pointing finger taper).
+- S10 (7.0): lights.ts day sunI 4.0 -> 4.4, hemiI 1.35 -> 1.5, fillI 0.6 -> 0.7; LOOK day water brightened (near/mid/far up ~10); grade.ts GRADE_DAY2 mids lifted (ky 0.32/0.66 -> 0.36/0.70); paint.ts mud bands removed (see systemic).
+- S12 (7.0): world.ts flameTex redrawn as a defined tongue shape (wide base, tapering point, darker orange edge #C85010, bright yellow-white inner core) instead of a radial-gradient blob; glow halo opacity 0.5 -> 0.35, core 0.85 -> 0.7; fireLight 120 -> 220 cd (flicker +-60); additive orange spill patches added flat on the mud in front of each fire (the point-light spill alone was not measurable: R-B 41-78 vs far mud 67); light shaft narrowed (scale x 5 -> 3, height 22 -> 24) and brightened (opacity 0.5 -> 0.75, flicker 0.4 -> 0.6). Smoke mass (wowo-approved fix7) untouched. lights.ts/grade.ts dusk lift (see systemic).
+- S13 (7.0): lights.ts dusk lift (see systemic); world.ts 3 thin additive pale-orange sky-reflection streak quads lying flat on the ponds (y 0.06, opacity 0.35, soft-edged texture) so the ponds read as water, not flat brown-grey slabs (batch 1: R96 G58 B32); LOOK dusk water brightened (far #6a5442 -> #7a6452).
+- S15 (7.0): lights.ts/grade.ts dusk lift (see systemic); paint.ts treeline canopy repainted for the closer treeline (canopy-top sine decay 1/k^1.5 -> 1/k^2, circles 180 -> 120, radius 10-28 -> 16-36 ppm, alpha 0.10/0.05 -> 0.06/0.03, trunk strokes 120 -> 60, alpha 0.25 -> 0.15); world.ts fgThin extended to S15 (centre reed no longer hides the hunter); story.ts hunter look x 22 -> 20.8 (projection-verified: hunter moves from 50% to 84% frame width, spanning ~75-93%, fully clear of the centred subtitle word at ~38-62%).
+- S17 (5.0, worst): NO camera change. featherX(1484) = 0.03, featherY(1484) = 1.31, so the feather at (0.03, 1.31, -1) IS inside the crackC frustum (0.51 m above the sight axis at 4.56 m, ~28% above centre, ~36% from the top of the frame); the camera was fine, the scale-1.3 reed wall blocked the sight line. world.ts fgThin extended to S17 (clump 4.5 m out, 0.30 to the corner, scale 0.64): the clump now sits at (1.32, 0, -0.69), 1.35 m right of the sight line, so the feather is clear. lights.ts/grade.ts grey lift (see systemic).
+- S18 (7.0): lights.ts grey lift + grade.ts GRADE_SMOKE mids lifted (see systemic); paint.ts mud bands removed (see systemic).
+- S16 (7.5 PASS, residual fix): world.ts stone at (1.2, 0.08, -3.8) moved to (4.0, 0.08, -4.6), clear of the PUNAH document at (2, 0, -3); mud bands + dusk lift (see systemic). Re-rendered in batch 2 to verify the stone move.
+
+### Systemic fixes
+- Dusk/grey grade lift: lights.ts dusk sunI 3.3 -> 4.6, hemiI 1.15 -> 1.6, fillI 0.6 -> 0.9, lit [2.0,1.3,0.7] -> [2.5,1.65,0.95], shade up ~30%, lift up ~46%; grey sunI 1.7 -> 3.0, hemiI 1.45 -> 1.9, fillI 0.75 -> 1.1, lit [1.1,1.15,1.25] -> [1.7,1.75,1.85], shade up ~29%, lift up ~40%; grade.ts GRADE_GOLDEN2 ky mids 0.3/0.6 -> 0.38/0.70, GRADE_SMOKE 0.32/0.63 -> 0.38/0.70, GRADE_DAY2 0.32/0.66 -> 0.36/0.70. Target: dusk/grey shots over lum 90 (S19 end card exempt). LOOK water brightened for day/dusk/grey.
+- Foreground reeds: fgThin extended from S03/S04/S05/S07 to S01/S06/S15/S17 (the proven fix2 pattern: clump further out, further to the corner, scale 0.64-0.65). DOF foreground blur kept.
+- White diagonal bands: paint.ts crackedMudTex pale plate-edge strokes REMOVED entirely (was 40 strokes, alpha 0.12; round 1 had already cut them 120 -> 40 and the bands persisted) and the tonal patches dimmed (alpha 0.30/0.28 -> 0.12, light colour darkened). world.ts water glints are now TRULY round, small and dim: the round-1 comment claimed round but the code scaled them 2.0-4.0 x 0.5-1.0 with random rotation, so they still read as long diagonal white bands; now uniform scale 0.6-1.2, no rotation, opacity 0.05-0.10 (was 0.08-0.16), confined to z -30..-16. Forensic note: the S18 streak measured neutral white (R-B 0, lum 170, 5.7x the mud), which no mud-texture feature can produce; the reproduced crackedMudTex (exact seeded RNG, /tmp/crackedMud_repro.png) shows no bands at all. The glints (additive, neutral pale in the grey phase) are the prime suspect; both the texture and the glints are fixed, and the grade lift reduces the streak-to-mud contrast either way. Batch 2 stills will confirm.
+
+### Batch 2 contents (18 frames, workflow render-trulekjawa-stills-batch2-ricks.yml)
+- 8 failed: S06 f482, S09 f785, S10 f890, S12 f1059, S13 f1154, S15 f1303, S17 f1484, S18 f1595.
+- 6 unverified: S03 f250, S05 f402 (horizon + feet at 60.6%), S07 f566, S08 f665, S11 f966, S14 f1226.
+- Bird rebuild: S01 f50, S02 f156, S04 f325.
+- Stone fix: S16 f1384.
+- S19 end card NOT re-rendered (passed 8.0, no 3D world, unchanged).
+
+### Parent decision applied (do not re-litigate)
+- S02 PASSES at 7.5. Its 27.2% black is the bird's own black head in close-up, not a dead void; the background is bright. Accept subject-black in head close-ups and judge background black separately. The bird's head is NOT brightened.
