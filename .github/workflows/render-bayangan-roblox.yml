@@ -1,5 +1,8 @@
 # Render "Bayangan Kabur" (Roblox Shorts, test video) in 20 parallel chunks, then assemble.
-# Trigger: workflow_dispatch only. Run from branch roblox-bayangan-kabur.
+# Trigger: push to this workflow file (it lives only on branch roblox-bayangan-kabur,
+# and GitHub only lists workflows from the default branch in the Actions tab, so
+# workflow_dispatch alone cannot start it). Pushing this file starts the run.
+# workflow_dispatch is kept for later, once the file exists on main.
 # Video: 62.363s, 30fps, 1871 frames, 1080x1920. Each chunk renders 94 frames
 # (shard 19 renders 85) with the patched render.mjs --from/--until, picture-only.
 # The assemble job rebuilds the soundtrack in CI (audio/soundtrack.mjs), merges the
@@ -10,6 +13,9 @@ name: Render Bayangan Kabur (Roblox)
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/render-bayangan-roblox.yml
 
 env:
   PROJECT: roblox-bayangan
