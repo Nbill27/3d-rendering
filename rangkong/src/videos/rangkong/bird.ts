@@ -59,7 +59,8 @@ import * as THREE from "three";
 
 export type BirdPose =
   | "perch" | "perchBlink" | "perchFig" | "perchBow" | "perchAlert"
-  | "perchTail"
+  | "perchTail" | "perchLegs"
+  | "perchToes" | "perchToes9" | "perchAlertToes" | "perchFigToes" | "perchBowToes"
   | "head" | "headBlink"
   | "fly0" | "fly1" | "fly2" | "fly3"
   | "carve";
@@ -294,33 +295,95 @@ const drawPerchTail = (g: G) => {
   g.beginPath(); g.moveTo(430, 820); g.lineTo(250, 1080); g.stroke();
 };
 
+// ---------------- perched feet, split across the branch ----------------
+// FEETFIX 2026-12-07 (wowo: "kakinya keliatan kayaa nembus sih"): the old
+// single-canvas feet drew the legs + toes in the body sprite, IN FRONT of
+// the 3D branch, so the grey legs crossed the whole branch face and the
+// toes dangled below its bottom edge. Measured by projection (see
+// QA_FEET_FIX_LOCAL.md): the branch bottom edge sits at canvas y 940-1010
+// at the feet depending on the shot, not y 1017 as the perch round
+// assumed, so the old toe tips at y 1010 overhung the bottom edge by
+// 11-70 canvas px. The feet are now split across the branch, the same way
+// the perch round split the tail:
+// - drawPerchLegs: legs only, on a sprite BEHIND the branch (world.ts
+//   setPerchLegs, same placement as the tail sprite). The legs run from
+//   inside the body (y 860) to y 920, which is below the highest branch
+//   top (y 901, S08 left foot) and above the lowest branch bottom (y 940,
+//   S04 left foot) in every perched shot, so the branch occludes the legs
+//   below its top edge and they never show below its bottom edge. The only
+//   visible leg is the short stub in the gap between the body bottom and
+//   the branch top, where such a gap exists.
+// - drawPerchToes: toes only, on a sprite IN FRONT of the branch (world.ts
+//   setPerchToes, same position as the body sprite). Three toes per foot
+//   wrap down the FRONT face of the branch and end just above the branch
+//   bottom edge with a visible hook curling back up, like the sheet's
+//   Bertengger pose. The branch bottom edge sits at a different canvas y
+//   in each shot, so each toes pose carries its own per-foot end y (the
+//   toe's lowest point lands ~9 px above the bottom edge).
+// The body canvas (drawPerched) draws NO legs or feet any more. The
+// contact shadow moves into the toes canvas, on the branch face under the
+// toes. Character design unchanged: grey legs/feet, same as the sheet.
+const drawPerchLegs = (g: G) => {
+  g.clearRect(0, 0, 1000, 1200);
+  g.lineJoin = "round"; g.lineCap = "round";
+  g.strokeStyle = LEG; g.lineWidth = 24;
+  g.beginPath(); g.moveTo(500, 860); g.lineTo(495, 920); g.stroke();
+  g.beginPath(); g.moveTo(565, 860); g.lineTo(570, 920); g.stroke();
+};
+
+// Toe end y per toes pose: {left foot x 495, right foot x 570}. Values are
+// the path's yEnd; the toe's lowest point lands ~4 px above that, i.e.
+// ~9 px above the branch bottom edge measured for that shot.
+const TOE_ENDS: Record<string, { left: number; right: number }> = {
+  perchToes: { left: 974, right: 991 }, // S01: branch bottom 979 / 996
+  perchToes9: { left: 982, right: 1005 }, // S09: branch bottom 987 / 1010
+  perchAlertToes: { left: 935, right: 967 }, // S04: branch bottom 940 / 972
+  perchFigToes: { left: 982, right: 994 }, // S06: branch bottom 987 / 999
+  perchBowToes: { left: 985, right: 953 }, // S08: branch bottom 990 / 958
+};
+const drawPerchToes = (g: G, ends: { left: number; right: number }) => {
+  g.clearRect(0, 0, 1000, 1200);
+  g.lineJoin = "round"; g.lineCap = "round";
+  // Contact shadow on the branch face, under the toes (the branch face
+  // spans canvas y ~833-1010 at the feet in every perched shot, so y 915
+  // sits on the face in all of them). Drawn first so the toes sit on it.
+  g.fillStyle = "rgba(0,0,0,0.35)";
+  g.beginPath(); g.ellipse(532, 915, 90, 10, 0, 0, Math.PI * 2); g.fill();
+  // One toe: a stroked path down the branch face, ending in a hook that
+  // curls back up and inward (toward the foot centre). INK under-stroke +
+  // LEG over-stroke, so the toe carries the character's thick black
+  // outline against the brown branch.
+  const toe = (xTop: number, xBot: number, yEnd: number, hookX: number) => {
+    const path = () => {
+      g.beginPath();
+      g.moveTo(xTop, 882);
+      g.quadraticCurveTo(xTop + (xBot - xTop) * 0.5, 882 + (yEnd - 882) * 0.55, xBot, yEnd - 10);
+      g.quadraticCurveTo(xBot + hookX * 0.5, yEnd + 2, xBot + hookX, yEnd - 12);
+      g.stroke();
+    };
+    g.strokeStyle = INK; g.lineWidth = 13; path();
+    g.strokeStyle = LEG; g.lineWidth = 9; path();
+  };
+  // Three toes per foot, fanning outward; the middle toe reaches lowest,
+  // the side toes end ~10 px higher (they wrap around the branch curve).
+  for (const [fx, yEnd] of [[495, ends.left], [570, ends.right]] as [number, number][]) {
+    toe(fx - 26, fx - 34, yEnd - 10, 10);
+    toe(fx, fx, yEnd, 0);
+    toe(fx + 26, fx + 34, yEnd - 10, -10);
+  }
+};
+
 // ---------------- perched ----------------
 const drawPerched = (g: G, o: { blink?: boolean; alert?: boolean; bow?: boolean; fig?: boolean; turn?: number }) => {
   g.clearRect(0, 0, 1000, 1200);
   g.lineJoin = "round"; g.lineCap = "round";
   // NOTE: the tail is NOT drawn here any more; it lives on the separate
   // perchTail sprite behind the branch (drawPerchTail above).
-  // Contact shadow on the branch face, drawn BEFORE the legs so the feet
-  // sit on it (branch top ~canvas y 960, bottom ~1017 at the feet).
-  g.fillStyle = "rgba(0,0,0,0.35)";
-  g.beginPath(); g.ellipse(532, 990, 90, 12, 0, 0, Math.PI * 2); g.fill();
-  // Legs + feet gripping the branch (branch is 3D in world.ts; feet sit at y ~960).
-  // Thicker legs than V3, and LONGER toes that curl outward and extend to
-  // y ~1040, below the branch bottom edge, so they read as wrapping around
-  // the branch (sheet Bertengger) instead of hovering sticks above it.
-  g.strokeStyle = LEG; g.lineWidth = 24;
-  g.beginPath(); g.moveTo(500, 880); g.lineTo(495, 955); g.stroke();
-  g.beginPath(); g.moveTo(565, 880); g.lineTo(570, 955); g.stroke();
-  g.strokeStyle = LEG; g.lineWidth = 10;
-  for (const [x, y] of [[495, 955], [570, 955]] as [number, number][]) {
-    // FIX ROUND 2: toes end AT the branch bottom edge (y ~1010), not
-    // 80 px below it: the long straight middle toe read as legs dangling
-    // through the branch instead of wrapping it. Middle toe to y +55,
-    // side toes curling outward to y +48, all ending on the branch face.
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 55); g.stroke();
-    g.beginPath(); g.moveTo(x, y + 8); g.quadraticCurveTo(x - 24, y + 32, x - 30, y + 48); g.stroke();
-    g.beginPath(); g.moveTo(x, y + 8); g.quadraticCurveTo(x + 24, y + 32, x + 30, y + 48); g.stroke();
-  }
+  // NOTE: the legs and feet are NOT drawn here any more either; they live
+  // on the separate perchLegs sprite behind the branch and the perchToes
+  // sprite in front of it (drawPerchLegs / drawPerchToes above). The old
+  // single-canvas feet drew the legs across the branch face and the toes
+  // below its bottom edge, reading as piercing the branch (FEETFIX).
   // Body: a tapered torso (full chest, narrow rear), not a round ball.
   // Warm rim light on the sun side so the black body separates from dark
   // background trees.
@@ -566,6 +629,10 @@ export const birdTexture = (pose: BirdPose): THREE.CanvasTexture => {
   g.lineJoin = "round"; g.lineCap = "round";
   if (pose === "perchTail") {
     drawPerchTail(g);
+  } else if (pose === "perchLegs") {
+    drawPerchLegs(g);
+  } else if (pose in TOE_ENDS) {
+    drawPerchToes(g, TOE_ENDS[pose]);
   } else if (fam === "perch") {
     drawPerched(g, {
       blink: pose === "perchBlink",
