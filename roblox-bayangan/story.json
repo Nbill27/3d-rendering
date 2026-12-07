@@ -1,0 +1,131 @@
+{
+ "title": "Bayangan Kabur",
+ "format": "vertical",
+ "fps": 30,
+ "captions": false,
+ "music": "audio/bg.mp3",
+ "musicVolume": 0.12,
+ "keys": [
+  "bayangan",
+  "Bara",
+  "kabur",
+  "malam",
+  "gang",
+  "cermin",
+  "keberanian",
+  "lari"
+ ],
+ "places": [
+  {
+   "name": "the night town",
+   "lines": [
+    "1-4",
+    "10-13"
+   ],
+   "build": "world:city"
+  },
+  {
+   "name": "the dark alley",
+   "lines": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "build": "hand",
+   "why": "narrow alley with a cracked shop mirror, night mood"
+  }
+ ],
+ "beats": [
+  {
+   "line": "Di kota ini, bayangan orang bisa kabur sendiri di malam hari.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 4.5
+  },
+  {
+   "line": "Namanya Bara, anak paling penakut di kota ini.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 3.3
+  },
+  {
+   "line": "Bayangannya justru paling berani, setiap malam dia lepas dan lari ke gang gelap.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 5.8
+  },
+  {
+   "line": "Bara cuma nonton dari jendela, sementara bayangannya lompat pagar dan tantang anjing tetangga.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 5.8
+  },
+  {
+   "line": "Suatu malam, bayangannya tidak balik.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 2.5
+  },
+  {
+   "line": "Bara panik, dia cari ke gang, ke pasar, ke menara lonceng, tapi tidak ada.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 5.8
+  },
+  {
+   "line": "Di ujung gang, bayangannya berdiri di depan cermin toko yang pecah.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 4.5
+  },
+  {
+   "line": "Bayangan itu menunjuk ke arah Bara, lalu menunjuk ke dadanya sendiri.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 4.5
+  },
+  {
+   "line": "Bara akhirnya sadar, bayangannya bukan kabur, dia cari keberanian Bara yang hilang.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 5.3
+  },
+  {
+   "line": "Bara tarik napas, jalan pelan ke depan, dan untuk pertama kalinya dia tidak sembunyi.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 5.8
+  },
+  {
+   "line": "Bayangan itu tersenyum, lalu melompat balik ke kaki Bara.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 3.7
+  },
+  {
+   "line": "Tapi kali ini Bara tidak diam, dia lari, dan bayangannya lari di sampingnya.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 5.3
+  },
+  {
+   "line": "Sejak malam itu, tidak ada lagi anak yang takut sama bayangannya sendiri.",
+   "style": "town",
+   "scene": "shadows",
+   "seconds": 4.9
+  }
+ ],
+ "sound": {
+  "bed": "none",
+  "music": -14
+ },
+ "caption": {
+  "words": 1,
+  "y": 0.72,
+  "keyColors": [
+   "#ffffff"
+  ]
+ }
+}
