@@ -65,7 +65,8 @@ export default {
       show(bara, -2, 0, 6, 0, 'worried'); talk(bara)
       d.walk(shadow, 2, 0, 10 - raw * 3.2, 180, 'grin', 5)
       if (n === 0) d.shot('wide', bara, { side: 30 })
-      else d.shot('low', shadow, { side: -30 })
+      else if (n === 1) d.shot('low', shadow, { side: -30 })
+      else d.shot('medium', bara, { side: 30 }) // n=2: the shadow has run too far for Bara to stay in the low shot; frame Bara reacting instead
     } else if (k === 3) {
       const n = cut('jendela', 'lompat')
       S.dog.visible = true; S.dog.position.set(1.5, 0, -4); S.dog.rotation.y = D(120)
@@ -90,14 +91,14 @@ export default {
       const n = cut('ujung', 'cermin')
       show(shadow, 200, 0, -4, 0, 'neutral')
       show(bara, 197, 0, 0, 0, 'scared'); if (n === 0) talk(bara)
-      if (n === 0) { cam([200, 4.5, 12], [200, 4.5, -4], 50); }
+      if (n === 0) { cam([198.5, 4.5, 12], [198.5, 4.5, -4], 50); } // centred on the Bara/shadow midpoint so Bara's face stays in frame while he talks
       else d.shot('medium', shadow, { side: 10 })
     } else if (k === 7) {
       place = [200, 0, 0]
       const n = cut('arah', 'dadanya')
       show(shadow, 200, 0, -4, 0, 'neutral'); shadow.pose({ armR: [95, 0], head: [0, 0, 0] })
       show(bara, 197, 0, 0, 0, 'oh'); if (n === 0) talk(bara)
-      if (n === 0) d.shot('two', shadow, { with: bara })
+      if (n === 0) cam([198.5, 4.2, 12], [198.5, 2.9, -2], 50) // alley-axis two-shot: the 'two' preset is too tight for a 5-unit separation in vertical format, both faces were cut off at the edges
       else d.shot('face', shadow, { side: -15 })
     } else if (k === 8) {
       place = [200, 0, 0]
@@ -119,7 +120,7 @@ export default {
       const n = cut('tersenyum', 'melompat')
       show(bara, 198, 0, 0, 0, 'happy'); talk(bara)
       d.jump(shadow, [201, 0, -2], [198.8, null, 0.5], 0.2, { height: 2 })
-      if (n === 0) d.shot('medium', shadow, { side: 20 })
+      if (n === 0) cam([199.5, 4.2, 12], [199.5, 2.9, -1], 50) // alley-axis shot: the 'two' preset put both faces at the extreme edges, half-cropped; the axis camera frames both with room to spare and keeps the jump visible
       else d.shot('two', bara, { with: shadow, side: 180 })
     } else if (k === 11) {
       const n = cut('lari')
