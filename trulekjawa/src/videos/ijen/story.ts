@@ -57,7 +57,7 @@ export const SHOTS: ShotDef[] = [
   { id: 1, a: 0, b: 101, light: "dawn", vo: "SEG01", beat: "Hook: wide dawn marsh, Trulek standing in shallow water, head up, reed foreground blur; VO: Trulek Jawa resmi dinyatakan punah dalam",
     chars: "CHAR_TRULEK", moves: ["frozen frame", "water ripples", "reeds sway", "bird head up"], text: "TRULEK JAWA" },
   // ---- SCENE 2 face close-up (SEG01 part 2: 3.37-7.03 s, f101-211) ----
-  { id: 2, a: 101, b: 212, light: "dawn", vo: "SEG01", beat: "Face close-up: black head + yellow wattle, head ~50% frame height; red list book prop at frame edge; VO: pembaruan Daftar Merah Burung 2026 oleh BirdLife International",
+  { id: 2, a: 101, b: 212, light: "dawn", vo: "SEG01", beat: "Face close-up: black head + pale wattle, head ~50% frame height; red list book prop at frame edge; VO: pembaruan Daftar Merah Burung 2026 oleh BirdLife International",
     chars: "CHAR_TRULEK", moves: ["frozen frame", "bird blinks", "book pages still"], text: "DAFTAR MERAH 2026" },
   // ---- SCENE 3 the question 1 (SEG02 part 1: 7.07-9.57 s, f212-287) ----
   { id: 3, a: 212, b: 288, light: "dawn", vo: "SEG02", beat: "Bird looks around the empty marsh, head turning; VO: Tapi bagaimana burung yang pernah",
@@ -191,10 +191,14 @@ const drawerB = (f: number, f0: number) => dolly([-25, 5.2, 14.2], [-25, 0, 12],
 // (5.8 m -> 3.8 m, fov 55 -> 48) so the researchers read at ~40-50% of
 // frame height instead of 25-30%. Ricks fix item 14: a hard cut at f785
 // (the mid-shot still frame) to a close two-shot as researcher 1 lowers
-// the binoculars and researcher 2 points (cast.ts gesture snap).
+// the binoculars and researcher 2 points (cast.ts gesture snap). Fix
+// round 2: boatC pulled back 1.5 m and widened (fov 46 -> 50): the old
+// close two-shot put researcher 1's face at 3% (half-cropped) and the
+// pointing hand at 103% (off frame entirely), so the gesture could not
+// render. Projection-verified: faces at 25% / 70%, hand at 83%.
 const boatA = (f: number, f0: number) => dolly([10.5, 1.6, 9.5], [12, 1.3, 6], pushK(f, f0, 0), { fov: 48 });
 const boatB = (f: number, f0: number) => dolly([10.5, 1.6, 9.5], [12, 1.3, 6], pushK(f, f0, 0), { fov: 48 });
-const boatC = (f: number, f0: number) => dolly([11.2, 1.5, 8.5], [12, 1.4, 6], pushK(f, f0, 0), { fov: 46 });
+const boatC = (f: number, f0: number) => dolly([10.7, 1.6, 9.9], [12, 1.4, 6], pushK(f, f0, 0), { fov: 50 });
 // S10 searchers in reeds: researchers walking at (10, 0, 2).
 const searchA = (f: number, f0: number) => dolly([7.5, 1.5, 7], [10, 0.7, 2], pushK(f, f0, 0), { fov: 50 });
 const searchB = (f: number, f0: number) => dolly([7.5, 1.5, 7], [10, 0.7, 2], pushK(f, f0, 0), { fov: 50 });
@@ -212,9 +216,11 @@ const farmA = (f: number, f0: number) => dolly([-8, 5, 2], [-20, 0, -20], pushK(
 const farmB = (f: number, f0: number) => dolly([-8, 5, 2], [-20, 0, -20], pushK(f, f0, 0), { fov: 62 });
 // S15 hunter at dusk: hunter at (22, 0, -18). Ricks fix item 5: camera
 // pulled in (11.7 m -> 7.2 m, fov 50 -> 44) so the hunter reads at ~30% of
-// frame height instead of 15%.
-const hunterA = (f: number, f0: number) => dolly([18, 1.5, -12], [22, 1.8, -18], pushK(f, f0, 0), { fov: 44 });
-const hunterB = (f: number, f0: number) => dolly([18, 1.5, -12], [22, 1.8, -18], pushK(f, f0, 0), { fov: 44 });
+// frame height instead of 15%. Fix round 2: the look point shifts 1.2 m
+// left of the hunter (22 -> 20.8), so the hunter sits right of centre and
+// his legs clear the centred subtitle word at ~72% frame height.
+const hunterA = (f: number, f0: number) => dolly([18, 1.5, -12], [20.8, 1.8, -18], pushK(f, f0, 0), { fov: 44 });
+const hunterB = (f: number, f0: number) => dolly([18, 1.5, -12], [20.8, 1.8, -18], pushK(f, f0, 0), { fov: 44 });
 // S16 document on mud: paper at (2, 0, -3), low close camera. Ricks fix
 // item 5: camera pulled in (2.7 m -> 2.0 m, fov 44 -> 38) so the document
 // reads at ~15-20% of frame width instead of 8%.

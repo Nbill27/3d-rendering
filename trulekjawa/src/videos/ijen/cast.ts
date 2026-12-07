@@ -269,6 +269,11 @@ const birdWade = (f: number, out: Stage) => {
 // points toward the marsh. Front view, both face the camera. Ricks fix
 // item 7: a gesture snap at the mid-shot still frame f785: researcher 1
 // lowers the binoculars, researcher 2 raises his arm and points, looking up.
+// Fix round 2: researcher 2 passes point: undefined (not 0) before the
+// snap, because toon.ts draws a raised arm whenever point is defined,
+// so point: 0 left the arm raised in both states and the snap never read.
+// Now the arm hangs before f785 and raises at the snap, and the pool key
+// (which includes point via fkey) changes, so the figure re-renders.
 const researchersBoat = (cam: CamInfo, f: number, out: Stage) => {
   const t = f / FPS;
   const snap = f >= 785;
@@ -280,7 +285,7 @@ const researchersBoat = (cam: CamInfo, f: number, out: Stage) => {
   out.places.push(bino);
   blob(out, 11.4, 0, 6.3);
   out.places.push(person(cam, RES2_WHO, 12.6, 0, 5.7, { side: false, mirror: false },
-    { mode: "stand", expr: "neutral", blink: lidAt(t, 7), facing: 0, tilt: 2, point: snap ? 1 : 0, lookUp: snap ? 1 : 0 }, { mode: "stand" }));
+    { mode: "stand", expr: "neutral", blink: lidAt(t, 7), facing: 0, tilt: 2, point: snap ? 1 : undefined, lookUp: snap ? 1 : 0 }, { mode: "stand" }));
   blob(out, 12.6, 0, 5.7);
 };
 

@@ -45,34 +45,39 @@ export const LIGHTS: Record<Phase, LightPreset> = {
     charTint: [1.0, 0.98, 0.94], charShade: 0.88, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.96, 0.95, 0.92],
     blob: [0.45, 0.45, 0.42], actorShadow: true,
     top: "#6a8ac0", hor: "#c8d8e8", skyCurve: [0.0, 0.5, 0.6], fog: "#b8c8d8", fogNear: 40, fogFar: 500, sunDisc: "#fff8e0",
-    sunCol: "#fff2d0", sunI: 4.0, sky: "#a8b8d0", ground: "#6a6248", hemiI: 1.35,
+    sunCol: "#fff2d0", sunI: 4.4, sky: "#a8b8d0", ground: "#6a6248", hemiI: 1.5,
     bias: -0.0003, normalBias: 0.02,
-    fillI: 0.6, fillCol: "#5a6a8a",
+    fillI: 0.7, fillCol: "#5a6a8a",
   },
   dusk: {
     az: 100, el: 10,
     // Warm orange low sun, long shadows, the marsh edge burns gold.
     // Hunter (S15) and the PUNAH document (S16) sit in this light.
-    lit: [2.0, 1.3, 0.7], shade: [0.48, 0.42, 0.48], lift: [0.26, 0.2, 0.16], lambert: 0.35, sideK: 0.84, term: 0.2,
+    // Fix round 2: the dusk half measured lum 49.9-68.6 (bar 90) after
+    // the round 1 lift, so the sun, shade, lift, hemi and fill all rise
+    // again until the dusk shots measure over 90.
+    lit: [2.5, 1.65, 0.95], shade: [0.62, 0.55, 0.62], lift: [0.38, 0.31, 0.24], lambert: 0.35, sideK: 0.84, term: 0.2,
     charTint: [1.0, 0.88, 0.72], charShade: 0.84, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.96, 0.86, 0.76],
     blob: [0.48, 0.4, 0.36], actorShadow: true,
     top: "#5a4a78", hor: "#f09048", skyCurve: [0.0, 0.5, 0.6], fog: "#b89078", fogNear: 35, fogFar: 450, sunDisc: "#ff9030",
-    sunCol: "#ffb060", sunI: 3.3, sky: "#8a6a78", ground: "#4a3a30", hemiI: 1.15,
+    sunCol: "#ffb060", sunI: 4.6, sky: "#8a6a78", ground: "#4a3a30", hemiI: 1.6,
     bias: -0.0003, normalBias: 0.02,
-    fillI: 0.6, fillCol: "#6a5a8a",
+    fillI: 0.9, fillCol: "#6a5a8a",
   },
   grey: {
     az: 45, el: 30,
     // Flat overcast: low sun intensity, soft shadowless light, grey-blue
     // sky. The sky stays readable (horizon lifted to #9aa4b4), never a
     // dead grey slab; the cracked earth still reads warm brown under it.
-    lit: [1.1, 1.15, 1.25], shade: [0.62, 0.65, 0.72], lift: [0.3, 0.31, 0.33], lambert: 0.35, sideK: 0.84, term: 0.2,
+    // Fix round 2: the grey shots measured lum 41.4-52.4 (bar 90), so
+    // the sun, shade, lift, hemi and fill all rise again, like dusk.
+    lit: [1.7, 1.75, 1.85], shade: [0.8, 0.83, 0.9], lift: [0.42, 0.43, 0.45], lambert: 0.35, sideK: 0.84, term: 0.2,
     charTint: [0.95, 0.97, 1.0], charShade: 0.92, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.9, 0.93, 0.98],
     blob: [0.4, 0.42, 0.45], actorShadow: true,
     top: "#6a7488", hor: "#9aa4b4", skyCurve: [0.0, 0.5, 0.6], fog: "#8a94a4", fogNear: 30, fogFar: 350, sunDisc: "#d8dce4",
-    sunCol: "#c8ccd8", sunI: 1.7, sky: "#7a8498", ground: "#5a5a52", hemiI: 1.45,
+    sunCol: "#c8ccd8", sunI: 3.0, sky: "#7a8498", ground: "#5a5a52", hemiI: 1.9,
     bias: -0.0003, normalBias: 0.02,
-    fillI: 0.75, fillCol: "#6a7a92",
+    fillI: 1.1, fillCol: "#6a7a92",
   },
 };
 
@@ -99,7 +104,7 @@ export const LOOK: Record<Phase, WorldLook> = {
   day: {
     // Clean daylight: pale blue sky, bright green-brown shallow water.
     sky: { c: ["#c8d8e8", "#b8c8e0", "#98a8c8", "#6a8ac0", "#4a648e"], e: [0, 3, 8, 16, 40] },
-    water: { near: "#6a9a7a", mid: "#5a8a6e", far: "#568a70", crest: "#c8e8d0", trough: "#466a58", glint: "#f0fff0", shade: [0.5, 0.55, 0.5] },
+    water: { near: "#7aaa8a", mid: "#6a9a7e", far: "#669a80", crest: "#d8f0dc", trough: "#466a58", glint: "#f0fff0", shade: [0.5, 0.55, 0.5] },
     cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" },
     bounce: [0.06, 0.06, 0.05],
     sat: 1.12,
@@ -107,7 +112,7 @@ export const LOOK: Record<Phase, WorldLook> = {
   dusk: {
     // Orange low sun: the horizon burns, the water carries the orange.
     sky: { c: ["#f09048", "#d87858", "#8a5a78", "#5a4a78", "#3a3458"], e: [0, 3, 8, 16, 40] },
-    water: { near: "#9a7a58", mid: "#8a6a50", far: "#6a5442", crest: "#f0b070", trough: "#4a382a", glint: "#ffd8a0", shade: [0.5, 0.5, 0.45] },
+    water: { near: "#a8886a", mid: "#9a7a60", far: "#7a6452", crest: "#f8c080", trough: "#4a382a", glint: "#ffd8a0", shade: [0.5, 0.5, 0.45] },
     cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
     bounce: [0.12, 0.08, 0.05],
     sat: 1.18,
@@ -115,7 +120,7 @@ export const LOOK: Record<Phase, WorldLook> = {
   grey: {
     // Overcast: grey-blue sky, flat cold water, no warm bounce.
     sky: { c: ["#9aa4b4", "#8a94a4", "#7a8498", "#5f6a7e", "#454e60"], e: [0, 3, 8, 16, 40] },
-    water: { near: "#6a7a7e", mid: "#5e6e72", far: "#4e5e62", crest: "#9aa8ac", trough: "#3a464a", glint: "#d8e0e4", shade: [0.55, 0.58, 0.62] },
+    water: { near: "#7a8a8e", mid: "#6e7e82", far: "#5e6e72", crest: "#aab8bc", trough: "#3a464a", glint: "#d8e0e4", shade: [0.55, 0.58, 0.62] },
     cloud: { lit: "#d8dce4", mid: "#b8bec8", shade: "#8a90a0" },
     bounce: [0.06, 0.07, 0.08],
     sat: 1.05,

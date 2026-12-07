@@ -155,40 +155,48 @@ export class GradeEffect extends Effect {
 //   day: mid knot .60 for median Y' ~.57, darks pressed (.1 -> .085), a hint of violet in shadows.
 //   golden: stronger S (darks .1 -> .09, mids .5 -> .54), blue-violet shadow tint, orange highlight tint, heavier vignette.
 export const GRADE_DAY2: GradeParams = {
-  ky: [0, 0.1, 0.28, 0.6, 0.835, 0.945, 1],
+  // Ricks fix item 2: mids lifted (knots at x .25 and .5 up) so the grade
+  // no longer sits the frame at half Ricks brightness. Item 12: vignette
+  // down to near zero (the fresh Ricks study shows no vignette).
+  // Fix round 2: mids lifted again (S10 day shot measured lum 66, bar 90).
+  ky: [0, 0.11, 0.36, 0.7, 0.89, 0.96, 1],
   sat: [1.0, 1.05, 1.0],
   tintS: [0.01, 0.002], tintM: [0, 0], tintH: [0.006, 0],
-  vig: [0.12, 0.45],
+  vig: [0.05, 0.5],
 };
 export const GRADE_GOLDEN2: GradeParams = {
-  ky: [0, 0.09, 0.245, 0.54, 0.8, 0.93, 1],
+  // Fix round 2: mids lifted again (the dusk half measured lum 49.9-68.6,
+  // bar 90, after the round 1 lift).
+  ky: [0, 0.12, 0.38, 0.7, 0.89, 0.96, 1],
   sat: [1.0, 1.12, 1.15],
   tintS: [0.02, 0.002], tintM: [0, 0], tintH: [-0.012, 0.006],
-  vig: [0.2, 0.4],
+  vig: [0.05, 0.5],
 };
 export const GRADE_FIRE: GradeParams = {
-  ky: [0, 0.09, 0.26, 0.58, 0.82, 0.94, 1],
+  ky: [0, 0.09, 0.31, 0.63, 0.85, 0.95, 1],
   sat: [1.0, 1.15, 1.2],
   tintS: [0.01, 0.01], tintM: [-0.01, 0.008], tintH: [-0.02, 0.012],
-  vig: [0.16, 0.42],
+  vig: [0.05, 0.5],
 };
 export const GRADE_SMOKE: GradeParams = {
-  ky: [0, 0.1, 0.27, 0.58, 0.82, 0.94, 1],
+  // Fix round 2: mids lifted again (the grey shots measured lum 41.4-52.4,
+  // bar 90, after the round 1 lift).
+  ky: [0, 0.12, 0.38, 0.7, 0.89, 0.96, 1],
   sat: [0.9, 0.9, 0.95],
   tintS: [0.012, 0.002], tintM: [0.008, 0], tintH: [0, 0],
-  vig: [0.14, 0.45],
+  vig: [0.05, 0.5],
 };
 export const GRADE_CHARRED: GradeParams = {
-  ky: [0, 0.08, 0.24, 0.54, 0.8, 0.93, 1],
+  ky: [0, 0.08, 0.3, 0.6, 0.83, 0.94, 1],
   sat: [0.9, 0.9, 0.9],
   tintS: [0.015, 0], tintM: [0.005, 0], tintH: [0, 0],
-  vig: [0.18, 0.42],
+  vig: [0.05, 0.5],
 };
 export const GRADE_HOPE: GradeParams = {
-  ky: [0, 0.1, 0.29, 0.62, 0.85, 0.95, 1],
+  ky: [0, 0.1, 0.33, 0.66, 0.87, 0.96, 1],
   sat: [1.0, 1.08, 1.05],
   tintS: [0.008, 0.002], tintM: [0, 0], tintH: [-0.008, 0.004],
-  vig: [0.12, 0.45],
+  vig: [0.05, 0.5],
 };
 export const GRADES: Record<"day" | "golden" | "morning" | "fire" | "smoke" | "charred" | "hope", GradeParams> = {
   day: GRADE_DAY2, golden: GRADE_GOLDEN2, morning: GRADE_DAY2, fire: GRADE_FIRE, smoke: GRADE_SMOKE, charred: GRADE_CHARRED, hope: GRADE_HOPE,

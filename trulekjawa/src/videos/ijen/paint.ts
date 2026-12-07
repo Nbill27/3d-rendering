@@ -1567,11 +1567,13 @@ export const marshWaterTex = (key = "marshWater") => ctex(key, 1024, 1024, (g, r
  *  the big cracked-earth area (S12/S17). */
 export const crackedMudTex = (key = "crackedMud") => ctex(key, 512, 512, (g, r) => {
   g.fillStyle = "#8a6a48"; g.fillRect(0, 0, 512, 512);
-  // tonal patches so the mud is not one flat brown
+  // tonal patches so the mud is not one flat brown. Fix round 2: the
+  // light patches (alpha 0.30) blew out to near-white bands under the
+  // dusk/grey sun, so they are dimmer and darker now.
   for (let i = 0; i < 18; i++) {
     const x = r() * 512, y = r() * 512, rad = 40 + r() * 110;
     const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-    gr.addColorStop(0, r() > 0.5 ? "rgba(160,120,80,0.30)" : "rgba(90,60,35,0.28)");
+    gr.addColorStop(0, r() > 0.5 ? "rgba(140,105,70,0.12)" : "rgba(90,60,35,0.12)");
     gr.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
@@ -1592,16 +1594,10 @@ export const crackedMudTex = (key = "crackedMud") => ctex(key, 512, 512, (g, r) 
       g.stroke();
     }
   }
-  // pale dried plate edges: short light strokes along some cracks.
-  // Ricks fix item 9: cut from 120 to 40 strokes, alpha 0.25 -> 0.12 and
-  // shorter, so the mud no longer shows white diagonal bands in
-  // S12/S14/S16/S17/S18.
-  for (let i = 0; i < 40; i++) {
-    const x = r() * 512, y = r() * 512;
-    g.strokeStyle = "rgba(210,180,130,0.12)";
-    g.lineWidth = 1 + r();
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 18, y + (r() - 0.5) * 8); g.stroke();
-  }
+  // pale dried plate edges: REMOVED in fix round 2 (was 40 short light
+  // strokes, alpha 0.12). The white diagonal bands on the mud persisted
+  // in S10/S16/S18 after round 1 cut them from 120 to 40, so they go
+  // entirely; the crack network alone carries the plate structure now.
   for (let i = 0; i < 500; i++) {
     g.fillStyle = pick(r, ["rgba(60,40,20,0.25)", "rgba(200,170,120,0.20)"]);
     g.fillRect(r() * 512, r() * 512, 1 + r() * 2, 1 + r() * 2);
@@ -1670,11 +1666,13 @@ export const treelinePanorama = (
       // Ricks fix item 10: the old canopy top used sines k=1..12, whose
       // higher harmonics drew sharp pointy peaks that read as overlapping
       // triangles at grazing angles. Now k=1..6 with faster decay, a
-      // smooth rolling treetop line instead of a sawtooth.
+      // smooth rolling treetop line instead of a sawtooth. Fix round 2:
+      // decay steepened again (1/k^2) for the closer S15 treeline, whose
+      // facets still read as triangles in the batch 1 still.
       const shape = (x: number) => {
         let s = 0, norm = 0;
         for (let k = 1; k <= 6; k++) {
-          const a = 1 / Math.pow(k, 1.5);
+          const a = 1 / Math.pow(k, 2);
           s += a * Math.sin((TAU * k * x) / W + ph[k]);
           norm += a;
         }
@@ -1708,24 +1706,27 @@ export const treelinePanorama = (
       // Ricks fix item 10: fewer, larger, softer circles (260 -> 180,
       // radius 6-22 -> 10-28 ppm, alpha 0.18/0.08 -> 0.10/0.05) so the
       // crowns merge into one continuous canopy mass instead of distinct
-      // translucent diamonds.
+      // translucent diamonds. Fix round 2: fewer and larger still
+      // (180 -> 120, radius 16-36 ppm, alpha 0.06/0.03) and fewer trunk
+      // strokes (120 -> 60, alpha 0.25 -> 0.15), so the closer S15
+      // treeline stops reading as triangular facets.
       g.save();
       trace();
       g.clip();
-      for (let i = 0; i < 180; i++) {
+      for (let i = 0; i < 120; i++) {
         const x = lr() * W;
         const idx = Math.min(N, Math.round((x / W) * N));
         const y = ys[idx] + lr() * 26 * ppm;
-        const rad = (10 + lr() * 18) * ppm;
-        g.fillStyle = lr() > 0.5 ? "rgba(0,0,0,0.10)" : "rgba(200,220,180,0.05)";
+        const rad = (16 + lr() * 20) * ppm;
+        g.fillStyle = lr() > 0.5 ? "rgba(0,0,0,0.06)" : "rgba(200,220,180,0.03)";
         g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
       }
       if (o.trunk) {
-        for (let i = 0; i < 120; i++) {
+        for (let i = 0; i < 60; i++) {
           const x = lr() * W;
           const idx = Math.min(N, Math.round((x / W) * N));
           const y = ys[idx] + 10 * ppm;
-          g.strokeStyle = "rgba(20,16,10,0.25)";
+          g.strokeStyle = "rgba(20,16,10,0.15)";
           g.lineWidth = 1.5 + lr() * 2;
           g.beginPath(); g.moveTo(x, y); g.lineTo(x + (lr() - 0.5) * 8, y + (14 + lr() * 22) * ppm); g.stroke();
         }

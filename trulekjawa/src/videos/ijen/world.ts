@@ -117,6 +117,7 @@ export class World {
   private flames: THREE.Sprite[] = [];
   private flameBase: { x: number; y: number; z: number; ph: number; sc: number }[] = [];
   private charPatches: THREE.Mesh[] = [];
+  private fireSpill: THREE.Mesh[] = [];
   private motes: THREE.Sprite[] = [];
   private motesBase: { x: number; y: number; z: number; ph: number }[] = [];
   private vapourDiscs: THREE.Mesh[] = [];
@@ -209,22 +210,25 @@ export class World {
     const water = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), this.waterMat);
     water.rotation.x = -Math.PI / 2; water.position.y = 0; water.receiveShadow = true;
     R.add(water);
-    // water glints: small scattered elliptical patches, drifting slowly,
+    // water glints: small scattered round patches, drifting slowly,
     // so the sky reflection on the water MOVES instead of sitting still.
     // Ricks fix item 9: the four long "streak" glints (i >= 8) read as
     // white diagonal bands across the mud in S12/S14/S16/S17/S18, so they
-    // are GONE; the remaining 8 are round, dimmer, and confined to the open
-    // delta water (z -30..-12), never over the mud flats.
+    // are GONE. Fix round 2: the remaining 8 were STILL ellipses
+    // (scale 2.0-4.0 x 0.5-1.0, random rotation), so they still read as
+    // long diagonal white bands. Now they are truly round, small and dim,
+    // confined to the far open water (z -30..-16), never over the mud.
     for (let i = 0; i < 8; i++) {
       const gr = rng(SEED + 90 + i);
       const gl = new THREE.Mesh(new THREE.CircleGeometry(1, 16),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.0, 0.8), transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false }));
-      gl.rotation.x = -Math.PI / 2; gl.rotation.z = gr() * 6.28;
-      gl.scale.set(2.0 + gr() * 2.0, 0.5 + gr() * 0.5, 1);
-      const gx = -24 + gr() * 48, gz = -30 + gr() * 18;
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.0, 0.8), transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false }));
+      gl.rotation.x = -Math.PI / 2;
+      const gs = 0.6 + gr() * 0.6;
+      gl.scale.set(gs, gs, 1);
+      const gx = -24 + gr() * 48, gz = -30 + gr() * 14;
       gl.position.set(gx, 0.02 + i * 0.002, gz);
       gl.layers.set(NOINK);
-      gl.userData = { base: 0.08 + gr() * 0.08, bx: gx, bz: gz, ph: gr() * 6.28 };
+      gl.userData = { base: 0.05 + gr() * 0.05, bx: gx, bz: gz, ph: gr() * 6.28 };
       this.waterGlints.push(gl); R.add(gl);
     }
     // ripple ring around the bird's legs: follows birdZ(f) in update, so
@@ -290,6 +294,33 @@ export class World {
       const pond = new THREE.Mesh(quadUp(px - 3.75, px + 3.75, pz - 4.5, pz + 4.5, 1, 1, 0.05), this.pondMat);
       pond.receiveShadow = true; R.add(pond);
     }
+    // Sky-reflection streaks on the ponds (S13): thin pale-orange
+    // streaks lying flat on the water, so the ponds read as water with
+    // a sky reflection instead of flat brown-grey slabs. Fix round 2:
+    // the batch 1 ponds measured R96 G58 B32, no water colour at all.
+    const streakTex = ctex("pondStreak", 128, 16, (cg) => {
+      const gr = cg.createLinearGradient(0, 0, 128, 0);
+      gr.addColorStop(0, "rgba(255,216,160,0)");
+      gr.addColorStop(0.25, "rgba(255,216,160,0.8)");
+      gr.addColorStop(0.75, "rgba(255,216,160,0.8)");
+      gr.addColorStop(1, "rgba(255,216,160,0)");
+      cg.fillStyle = gr; cg.fillRect(0, 0, 128, 16);
+      const gv = cg.createLinearGradient(0, 0, 0, 16);
+      gv.addColorStop(0, "rgba(0,0,0,1)"); gv.addColorStop(0.3, "rgba(0,0,0,0)");
+      gv.addColorStop(0.7, "rgba(0,0,0,0)"); gv.addColorStop(1, "rgba(0,0,0,1)");
+      cg.globalCompositeOperation = "destination-out";
+      cg.fillStyle = gv; cg.fillRect(0, 0, 128, 16);
+      cg.globalCompositeOperation = "source-over";
+    });
+    const streakMat = new THREE.MeshBasicMaterial({ map: streakTex, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending });
+    for (const [sx, sz, sl] of [[21.5, -3, 4.5], [30, 8, 5.5], [38.5, -3, 4.5]] as const) {
+      const st = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), streakMat);
+      st.rotation.set(-Math.PI / 2, 0, 0.15);
+      st.scale.set(sl, 0.55, 1);
+      st.position.set(sx, 0.06, sz);
+      st.layers.set(NOINK);
+      R.add(st);
+    }
     {
       const bermM = lam("bermMud", () => ({ color: "#7a5a38" }));
       const berms: THREE.Mesh[] = [];
@@ -329,7 +360,10 @@ export class World {
         const a = sr() * 6.28, rr = 1.5 + sr() * 6.5;
         stoneSpots.push([Math.cos(a) * rr, 0.08, -1 + Math.sin(a) * rr]);
       }
-      stoneSpots.push([-7.2, 0.08, -3.2], [-8.8, 0.08, -4.6], [2.8, 0.08, -2.2], [1.2, 0.08, -3.8]);
+      // Fix round 2: the stone at (1.2, -3.8) overlapped the PUNAH
+      // document's left edge in S16, so it moves to (4.0, -4.6), clear
+      // of the document at (2, -3).
+      stoneSpots.push([-7.2, 0.08, -3.2], [-8.8, 0.08, -4.6], [2.8, 0.08, -2.2], [4.0, 0.08, -4.6]);
       for (const [sx, sy, sz] of stoneSpots) {
         const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12 + sr() * 0.14, 0), stoneM);
         st.position.set(sx, sy, sz);
@@ -594,12 +628,31 @@ export class World {
       gr.addColorStop(0, "rgba(255,190,90,0.95)"); gr.addColorStop(0.35, "rgba(255,140,40,0.55)"); gr.addColorStop(0.7, "rgba(255,90,20,0.18)"); gr.addColorStop(1, "rgba(255,80,20,0)");
       cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
     });
-    // Flame tongue texture: bright yellow-white core at the bottom,
-    // orange mid, fading to transparent at the top and sides.
+    // Flame tongue texture: a defined tongue SHAPE (wide base, tapering
+    // to a point at the top, leaning slightly), with a darker orange edge
+    // and a bright yellow-white core. Fix round 2: the old radial
+    // gradient blob read as a soft glowing column, not a flame; the
+    // tongue now has an edge that reads through the bloom.
     const flameTex = ctex("flameTongue", 64, 128, (cg) => {
-      const gr = cg.createRadialGradient(32, 104, 2, 32, 80, 58);
-      gr.addColorStop(0, "rgba(255,240,180,0.95)"); gr.addColorStop(0.35, "rgba(255,170,60,0.8)"); gr.addColorStop(0.7, "rgba(255,90,20,0.35)"); gr.addColorStop(1, "rgba(255,60,10,0)");
-      cg.fillStyle = gr; cg.fillRect(0, 0, 64, 128);
+      const tongue: [number, number][] = [[32, 6], [40, 26], [46, 52], [50, 78], [48, 100], [42, 118], [32, 124], [22, 118], [16, 100], [14, 78], [18, 52], [24, 26]];
+      cg.beginPath();
+      tongue.forEach(([x, y], i) => { if (i) cg.lineTo(x, y); else cg.moveTo(x, y); });
+      cg.closePath();
+      const gr = cg.createLinearGradient(0, 124, 0, 6);
+      gr.addColorStop(0, "rgba(255,240,180,0.95)");
+      gr.addColorStop(0.45, "rgba(255,170,60,0.9)");
+      gr.addColorStop(0.8, "rgba(255,110,30,0.7)");
+      gr.addColorStop(1, "rgba(255,80,20,0.25)");
+      cg.fillStyle = gr; cg.fill();
+      cg.strokeStyle = "rgba(200,80,16,0.85)"; cg.lineWidth = 3; cg.stroke();
+      const core: [number, number][] = [[32, 40], [37, 62], [40, 84], [38, 104], [32, 112], [26, 104], [24, 84], [27, 62]];
+      cg.beginPath();
+      core.forEach(([x, y], i) => { if (i) cg.lineTo(x, y); else cg.moveTo(x, y); });
+      cg.closePath();
+      const cg2 = cg.createLinearGradient(0, 112, 0, 40);
+      cg2.addColorStop(0, "rgba(255,250,220,0.95)");
+      cg2.addColorStop(1, "rgba(255,220,120,0.6)");
+      cg.fillStyle = cg2; cg.fill();
     });
     // Scorched ground texture: dark radial patch, opaque centre fading out.
     const scorchTex = ctex("scorchPatch", 128, 128, (cg) => {
@@ -664,8 +717,8 @@ export class World {
     // orange core, additive, drawn after the treeline like the plume.
     const glowSpots: [number, number, number, number, number][] = [];
     for (const [fx, halo, core] of FIRES) {
-      glowSpots.push([fx, 0.7, FIRE_Z, halo, 0.5]);
-      glowSpots.push([fx, 0.9, FIRE_Z, core, 0.85]);
+      glowSpots.push([fx, 0.7, FIRE_Z, halo, 0.35]);
+      glowSpots.push([fx, 0.9, FIRE_Z, core, 0.7]);
     }
     for (let i = 0; i < glowSpots.length; i++) {
       const [gx, gy, gz, gsc, gop] = glowSpots[i];
@@ -712,6 +765,26 @@ export class World {
       R.add(patch);
       this.charPatches.push(patch);
     }
+    // Orange spill: one additive warm ellipse lying flat on the mud in
+    // front of each fire (toward the camera), so the mud below the fires
+    // measures clearly orange above the far mud. Fix round 2: the
+    // point-light spill alone was not measurable (R-B 41-78 vs far mud
+    // 67), so the spill is painted on as well as lit.
+    const spillTex = ctex("fireSpill", 128, 128, (cg) => {
+      const gr = cg.createRadialGradient(64, 64, 4, 64, 64, 64);
+      gr.addColorStop(0, "rgba(255,140,50,0.85)"); gr.addColorStop(0.5, "rgba(255,110,30,0.4)"); gr.addColorStop(1, "rgba(255,90,20,0)");
+      cg.fillStyle = gr; cg.fillRect(0, 0, 128, 128);
+    });
+    for (const [fx] of FIRES) {
+      const spill = new THREE.Mesh(new THREE.CircleGeometry(2.0, 24),
+        new THREE.MeshBasicMaterial({ map: spillTex, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+      spill.rotation.x = -Math.PI / 2;
+      spill.scale.set(2.6, 1.4, 1);
+      spill.position.set(fx, 0.07, FIRE_Z + 5);
+      spill.layers.set(NOINK);
+      R.add(spill);
+      this.fireSpill.push(spill);
+    }
     // Ricks fix item 12: ONE volumetric light shaft over the hero fire
     // (S12 only): a tall narrow gradient sprite leaning with the low dusk
     // sun, so the fire's light has a visible beam in the smoke. Ricks
@@ -727,8 +800,8 @@ export class World {
       cg.fillStyle = side; cg.fillRect(0, 0, 64, 256);
       cg.globalCompositeOperation = "source-over";
     });
-    this.shaft = new THREE.Sprite(new THREE.SpriteMaterial({ map: shaftTex, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    this.shaft.scale.set(5, 22, 1);
+    this.shaft = new THREE.Sprite(new THREE.SpriteMaterial({ map: shaftTex, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    this.shaft.scale.set(3, 24, 1);
     this.shaft.position.set(4.4, 10, -34);
     this.shaft.renderOrder = 9;
     this.shaft.layers.set(NOINK);
@@ -1002,18 +1075,21 @@ export class World {
       sp.scale.set(base.sc * 0.7, base.sc * (0.85 + 0.3 * fl), 1);
     }
     for (const cp of this.charPatches) cp.visible = smokeOn;
+    for (const fs of this.fireSpill) fs.visible = smokeOn;
     // Ricks fix items 6 and 12: the fire point light flickers over the hero
     // fire (S12 only), spilling orange onto the mud and reeds; the light
-    // shaft stands over it.
+    // shaft stands over it. Fix round 2: the spill was not measurable
+    // (120 cd), so the light rises to 220 cd and the spill patches above
+    // paint the orange on the mud as well.
     this.fireLight.visible = smokeOn;
     if (smokeOn) {
       this.fireLight.position.set(4.4, 1.5, -33);
-      this.fireLight.intensity = 120 + 35 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1);
+      this.fireLight.intensity = 220 + 60 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1);
     } else {
       this.fireLight.intensity = 0;
     }
     this.shaft.visible = smokeOn;
-    if (smokeOn) (this.shaft.material as THREE.SpriteMaterial).opacity = 0.4 + 0.12 * Math.sin(t * 0.9);
+    if (smokeOn) (this.shaft.material as THREE.SpriteMaterial).opacity = 0.6 + 0.15 * Math.sin(t * 0.9);
     // Fix3 2026-12-07: hide the S07 clumps for S03/S05 only (see the
     // constructor note); their blades cross the bird in those two shots.
     const s07Hide = id === 3 || id === 5;
@@ -1067,8 +1143,11 @@ export class World {
     // corner (0.30) and is scaled down (spread 0.55 -> 0.35, height
     // 2.4 -> 1.56 max), so the bird is clear (projection-verified 0%
     // overlap, /tmp/fix2_diag.py). All other shots keep the old framing,
-    // so their scored stills stay valid.
-    const fgThin = id === 3 || id === 4 || id === 5 || id === 7;
+    // so their scored stills stay valid. Fix round 2: the same thin
+    // treatment extends to S01, S06, S15 and S17, where the scale-1.3
+    // clump hid the bird (S06), the hunter (S15) and the feather (S17),
+    // and split the bird in S01.
+    const fgThin = id === 1 || id === 3 || id === 4 || id === 5 || id === 6 || id === 7 || id === 15 || id === 17;
     const fgDist = THREE.MathUtils.clamp((fgThin ? 3.0 : 2.2) * cam.position.y, fgThin ? 4.5 : 3.0, fgThin ? 7.0 : 6.0);
     const fgLat = fgThin ? 0.30 : 0.22;
     const fgFwd = V(0, 0, -1).applyQuaternion(cam.quaternion); fgFwd.y = 0; fgFwd.normalize();
