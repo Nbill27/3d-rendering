@@ -1,3 +1,12 @@
+# Run #7: fix run #6 CLIPs — all 3 were real arm/body collisions from the choreography
+# round's new poses/paths: 14.83s Bara armL grazed the shadow on its fence run-up (Bara
+# moved x -1.5 to -2.5, gap 0.9); 17.07s landing spread (done() tilts shoulders out 0.9
+# rad for 0.6s after landing) swept the hanging armR into the torso — now an arms-up
+# flourish [170,30] holds through the spread, point delayed to raw 3.90, still 0.08s
+# before "tantang" 17.54s; 35.47s chest-point end [45,-38] drove armR through the torso
+# for the whole sub-shot (31 frames) — now [85,-36], hand in front of the chest. Stills
+# at the 3 failure times + 18 regression + spread window all clean, bar 8, 0 ISSUE,
+# 0 allow lines. Only scenes/shadows.js changed.
 # Run #6: choreography / VO-sync fix (wowo 2026-12-08: lips must NOT follow VO, actions
 # must match the words, places must match the narration) — direct.js talk() now
 # c.speak(null) with c.talking kept true so the face-in-frame check still REFUSEs;
