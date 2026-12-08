@@ -137,17 +137,18 @@ export const ROLES: Record<CharRole | "ujangkejuPlain", RoleCfg> = {
 
 /** pose-expression names (story.ts CharPose acting) mapped to old FACE entries.
  *  calm->neutral, stern->stern, smile->smile_closed, grumpy->stern, sweet->smile_closed,
- *  scheming->sceptic, sheepish->sceptic, peek->sceptic, grin/biggrin->grin (open D with a
+ *  scheming->sceptic (peek, S09 tetangga), sly->scheming (S25, asymmetric smirk),
+ *  sheepish->sceptic, peek->sceptic, grin/biggrin->grin (open D with a
  *  teeth band, never a red oval), laugh->laugh, half->neutral, amused->smile_closed,
  *  sad->sad, bored->bored, shout->shout, hopeful->hopeful (+lookUp 1), listen->listen
  *  (+lookUp 1), surprised->shock. */
-type PoseExpr = "calm" | "raised" | "stern" | "smile" | "sad" | "shout" | "grumpy" | "surprised" | "half" | "grin" | "sheepish" | "sweet" | "scheming" | "laugh" | "hopeful" | "amused" | "bored" | "biggrin" | "listen";
+type PoseExpr = "calm" | "raised" | "stern" | "smile" | "sad" | "shout" | "grumpy" | "surprised" | "half" | "grin" | "sheepish" | "sweet" | "scheming" | "sly" | "laugh" | "hopeful" | "amused" | "bored" | "biggrin" | "listen";
 const EXPR: Record<PoseExpr, { expr: OldExpr; lookUp?: number }> = {
   calm: { expr: "neutral" }, raised: { expr: "sceptic" }, stern: { expr: "stern" },
   smile: { expr: "smile_closed" }, sad: { expr: "sad" }, shout: { expr: "shout" },
   grumpy: { expr: "stern" }, surprised: { expr: "shock" }, half: { expr: "neutral" },
   grin: { expr: "grin" }, sheepish: { expr: "sceptic" }, sweet: { expr: "smile_closed" },
-  scheming: { expr: "sceptic" }, laugh: { expr: "laugh" }, hopeful: { expr: "hopeful", lookUp: 1 },
+  scheming: { expr: "sceptic" }, sly: { expr: "scheming" }, laugh: { expr: "laugh" }, hopeful: { expr: "hopeful", lookUp: 1 },
   amused: { expr: "smile_closed" }, bored: { expr: "bored" }, biggrin: { expr: "grin" },
   listen: { expr: "listen", lookUp: 1 },
 };
@@ -189,35 +190,41 @@ const clasp = (p: Pen, hand: P2, side: number, u: number, skin: string = SKIN_TA
   }
 };
 
-/** ONE clasped-hands unit (S28 cheer, batch 1i): the two raised hands must read
- *  as ONE joined clasp, not two palms placed at one point. The 1h clasp() drew
- *  two palm ellipses with fingers splaying out in opposite directions (each
- *  set points toward its own partner's body, i.e. away from the shared centre),
- *  so the join read as two waving hands with a dark notch under the point, even
- *  though the palm centres coincide. This draws ONE unit: a single shared palm
- *  ellipse (18u round, wider than one hand, big enough to cover Ujangkeju's
- *  hand dot where the unit is drawn on the janda's canvas last) with 4 tan
- *  fingers crossing from the right edge to past the centre and 4 pale fingers
- *  crossing from the left edge to past the centre; the two sets interleave at
- *  the centre line (tan/pale alternating about every 3u), so the fingers read
- *  as interlocked, not splayed. Drawn ONCE, on the janda's canvas (she draws
- *  last), from her hand point; Ujangkeju's cheer post draws nothing. */
-const claspUnit = (p: Pen, hand: P2, u: number) => {
-  p.ell(hand[0], hand[1], 18 * u, 18 * u, SKIN_TAN, 2.5 * u);
-  // Ujangkeju's fingers: from the right edge, across the palm to the left.
-  for (const [bx, by, tx, ty] of [[15, -7, -11, 1], [16, -1, -10, 7], [15, 5, -11, 13], [13, 10, -9, 18]] as const) {
-    const base: P2 = [hand[0] + bx * u, hand[1] + by * u];
-    const tip: P2 = [hand[0] + tx * u, hand[1] + ty * u];
-    taper(p, base, tip, 4 * u, 2.8 * u, INK);
-    taper(p, base, tip, 2.8 * u, 1.8 * u, SKIN_TAN);
+/** ONE clasped-hands join (S28 cheer, batch 1j): the two raised hands must
+ *  read as ONE joined clasp. The 1i claspUnit failed for a draw-order reason,
+ *  not a size reason: the two billboards are coplanar at z 0 and Ujangkeju's
+ *  plane centre is nearer the S28 camera, so his billboard is drawn first in
+ *  the opaque pass and wins the depth test at the shared world point; no palm
+ *  on the janda's canvas can ever cover his hand dot (the 18u palm also left
+ *  it peeking by about 3u, verified by projection at the mid still). This
+ *  draws the join ONCE, on Ujangkeju's canvas (the winning canvas), in his
+ *  post-pass, so his dot and arm-end are covered on the same canvas and her
+ *  dot and arm-end are covered in screen space where they meet the palm.
+ *  Two-tone palm (left half pale, right half tan, split by a clip), so each
+ *  set of fingers crosses onto the opposite skin tone and reads; 4 tan + 4
+ *  pale fingers point UP and interleave at the top, like raised clasped
+ *  hands (arms come from below, fingers point skyward). Palm 22u by 26u
+ *  covers both dots with 17u or more margin at the mid still (verified by
+ *  projection; worst case over the shot 18u). The janda's post draws
+ *  nothing. S23 is untouched (clasp() still used only there). */
+const claspJoin = (p: Pen, hand: P2, u: number) => {
+  const [hx, hy] = hand, rx = 22 * u, ry = 26 * u;
+  p.ell(hx, hy, rx, ry, SKIN_TAN, 2.5 * u);
+  p.clip([[hx - rx, hy - ry], [hx, hy - ry], [hx, hy + ry], [hx - rx, hy + ry]],
+    () => p.ell(hx, hy, rx, ry, SKIN_PALE, 2.5 * u));
+  // Ujangkeju's fingers: from the lower right, up across the palm to the upper left.
+  for (const [bx, by, tx, ty] of [[16, 12, -6, -16], [18, 6, -2, -19], [17, 0, 2, -20], [14, -6, 6, -19]] as const) {
+    const base: P2 = [hx + bx * u, hy + by * u];
+    const tip: P2 = [hx + tx * u, hy + ty * u];
+    taper(p, base, tip, 4.6 * u, 3.4 * u, INK);
+    taper(p, base, tip, 3.4 * u, 2.4 * u, SKIN_TAN);
   }
-  // the janda's fingers: from the left edge, across the palm to the right,
-  // interleaving with the tan fingers at the centre line.
-  for (const [bx, by, tx, ty] of [[-15, -4, 11, 4], [-16, 2, 10, 10], [-15, 8, 11, 16], [-13, 13, 9, 20]] as const) {
-    const base: P2 = [hand[0] + bx * u, hand[1] + by * u];
-    const tip: P2 = [hand[0] + tx * u, hand[1] + ty * u];
-    taper(p, base, tip, 4 * u, 2.8 * u, INK);
-    taper(p, base, tip, 2.8 * u, 1.8 * u, SKIN_PALE);
+  // the janda's fingers: from the lower left, up across the palm to the upper right.
+  for (const [bx, by, tx, ty] of [[-16, 12, 6, -16], [-18, 6, 2, -19], [-17, 0, -2, -20], [-14, -6, -6, -19]] as const) {
+    const base: P2 = [hx + bx * u, hy + by * u];
+    const tip: P2 = [hx + tx * u, hy + ty * u];
+    taper(p, base, tip, 4.6 * u, 3.4 * u, INK);
+    taper(p, base, tip, 3.4 * u, 2.4 * u, SKIN_PALE);
   }
 };
 
@@ -308,9 +315,17 @@ const basketAt = (p: Pen, x: number, y: number, u: number) => {
  *  at (420, 349) sits ON the visible segment. p.band, the old rifle pattern.
  *  Fix round 1i (merge): the rod barely read in S05 (only a short pale tip
  *  right of the head), so the band is thicker (2.5u to 4u) and darker
- *  (#5A4630 to #3A2A18). Same line, same poses (carry/trudge/hope). */
+ *  (#5A4630 to #3A2A18). Same line, same poses (carry/trudge/hope).
+ *  Fix round 1j: the rod is still the weakest prop read in S05, so the band
+ *  thickens again (4u to 5u) and the tip section is thicker still (6.5u from
+ *  (505, 255) to the tip), so the tip reads without moving the tip point:
+ *  lengthening the tip would push it off-frame at the S18 mid (the old tip
+ *  already sits at 98.4% there; even +15u reaches 100.2%). The grip hand
+ *  (420, 349) sits 1.3u off the unchanged line, inside the 5.9u half-width.
+ *  Same line, same base, same poses. */
 const rodShoulder = (p: Pen, u: number) => {
-  p.band([[150, 640], [540, 220]], "#3A2A18", 4 * u, 1.2 * u, "round");
+  p.band([[150, 640], [540, 220]], "#3A2A18", 5 * u, 1.2 * u, "round");
+  p.band([[505, 255], [540, 220]], "#3A2A18", 6.5 * u, 1.2 * u, "round");
 };
 
 /** janda long hair: the old `hair` hat draws only the crown cap, so the length comes
@@ -400,6 +415,18 @@ const phoneEarRScheme = (p: Pen, g: Geom) => phone(p, 442, g.hc + 29);
 // half in frame at the right edge (left edge about 90%, centre about 101%).
 const earRClose = (g: Geom): Hold => ({ side: 1, at: [370, g.hc + 78] });
 const phoneEarRClose = (p: Pen, g: Geom) => phone(p, 370, g.hc + 30);
+/** screen detail for the S03 close-up phone only (fix round 1j): at close-up
+ *  scale the phone reads as a flat green slab, so the screen gets three
+ *  lighter-green UI lines. Drawn only in phoneHip (S03); the shared phone()
+ *  helper is untouched, so every other phone shot is unchanged. Lines are
+ *  placed relative to the phone centre (x, y); the visible left half of the
+ *  screen shows them at screen x 94.6% and y 40.5/42.8/49.6% at the mid. */
+const phoneScreenDetail = (p: Pen, x: number, y: number) => {
+  const L = "#7FA88A";
+  p.stroke([[x - 15, y - 32], [x + 15, y - 32]], 3, L);
+  p.stroke([[x - 15, y - 22], [x + 8, y - 22]], 3, L);
+  p.stroke([[x - 15, y + 8], [x + 15, y + 8]], 3, L);
+};
 const hipL = (): Hold => ({ side: -1, at: [235, 600] }); // free hand ON the hip, elbow out
 const bucketL = (p: Pen, g: Geom) => { const [x, y] = g.hangHand(-1); bucketAt(p, x, y, g.u); };
 
@@ -425,7 +452,12 @@ const POSE: Record<CharPose, PoseDef> = {
   // Close-up phone (earRClose/phoneEarRClose): tucked against the ear/jaw so it reads
   // at the right frame edge in the true close-up; the standard ear phone (412, hc)
   // sits entirely off-frame there (centre 117.6%).
-  phoneHip: { mode: "stand", expr: "stern", tilt: -10, hold: (g) => earRClose(g), hold2: () => hipL(), post: (p, g) => phoneEarRClose(p, g) },
+  // Fix round 1j: the phone reads as a flat green slab at this scale, so the
+  // post adds three lighter-green screen lines (phoneScreenDetail, S03 only).
+  // The hip hand is NOT shaped: it projects to (46.2, 108.8) at the mid, off-frame
+  // below, so shaping it would change nothing in S03 (hipL is shared with S24/S25).
+  phoneHip: { mode: "stand", expr: "stern", tilt: -10, hold: (g) => earRClose(g), hold2: () => hipL(),
+    post: (p, g) => { phoneEarRClose(p, g); phoneScreenDetail(p, 370, g.hc + 30); } },
   // S12 "Jemput aku dong": phone at the LEFT ear, RIGHT hand FLAT open palm on the
   // chest (hold + old finger fan), listening wide eyes, lean back.
   // Batch 1g: (a) the phone moves to the listen-specific ear position (155, hc):
@@ -663,38 +695,52 @@ const POSE: Record<CharPose, PoseDef> = {
   // the fingers cup toward the partner and the two hands read as ONE joined clasp.
   // Points unchanged: UJ (488, 120) / janda (112, 75), world (0.81, 1.85), screen
   // (65.7, 21.8). One entry covers both roles (role-dependent hold/post).
-  // Batch 1i: the 1h clasp STILL read as two separate splayed palms (the two palm
-  // centres coincide, but each set of fingers points away from the shared centre
-  // toward its own partner's body, with a dark notch under the point). The post
-  // now draws ONE clasped-hands unit (claspUnit: single shared palm, fingers
-  // crossing over it and interleaving) on the janda's canvas only, from her
-  // hand point (112, 75); Ujangkeju's post draws nothing, so the unit is never
-  // doubled, and his hand dot is covered by the unit palm (18u round, sized to
-  // cover the dot across the two canvases' breathe offset at the still frame).
-  // The hold arms are unchanged (both still reach the clasp). S23 is untouched.
+  // Batch 1j: the 1i claspUnit STILL did not read (one small pale hand
+  // half-hidden behind Ujangkeju's dark arm, dark ball on top). ROOT CAUSE
+  // (cast.ts): the billboards are coplanar at z 0 and his plane centre is
+  // nearer the camera, so his billboard draws first in the opaque pass and
+  // wins the depth test at the shared world point; no palm on the janda's
+  // canvas can cover his dot, and the 18u palm left it peeking by ~3u.
+  // The post now draws ONE join (claspJoin: two-tone palm, fingers pointing
+  // up and interleaving) on Ujangkeju's canvas, from his hand point
+  // (488, 120); the janda's post draws nothing. The lower and larger
+  // staging was rejected: lowering the hands would repeat the 1g
+  // face-height touch failure, and enlarging the unit on her canvas cannot
+  // fix the draw-order root cause. Points and world meeting point
+  // unchanged: UJ (488, 120) / janda (112, 75), world (0.81, 1.85),
+  // screen (65.7, 21.4) at the mid. S23 is untouched.
   cheer: { mode: "stand", expr: "biggrin", tilt: 8, headTilt: 14,
     hold: (g, role) => (role === "janda" ? HL(112, 75) : H1(488, 120)),
-    post: (p, g, role) => { if (role === "janda") claspUnit(p, [112, 75], g.u); } },
+    post: (p, g, role) => { if (role === "ujangkeju") claspJoin(p, [488, 120], g.u); } },
   // S26 "Buka warung kopi": phone at the ear, sweet-talk face, LEFT hand behind the
   // back with crossed fingers VISIBLE at design x about 120, clear of the torso edge
   // (torso edge is x about 205), with only a short sleeve stub crossing to it so the
   // hand reads as behind the back, not hanging at the side.
+  // Fix round 1j: the crossed fingers were a tiny beige X (18u by 22u, about 30 px)
+  // at the left edge, barely visible. Bigger X (30u by 30u, 9u strokes, about 50 px)
+  // at the same centre (135, 625); bottom extent (135, 640) projects to 69.1%,
+  // clear of the subtitle band top (69.8%). No palm under it: skin on skin
+  // would hide the middle of the X.
   sweet: { mode: "stand", expr: "sweet", tilt: -7, hold: (g) => earR(g),
     post: (p, g) => {
       phoneEarR(p, g);
       p.stroke([[205, 610], [148, 622]], 30, SHIRT_KDM);
-      p.stroke([[122, 614], [140, 636]], 7, SKIN_TAN);
-      p.stroke([[140, 614], [122, 636]], 7, SKIN_TAN);
+      p.stroke([[120, 610], [150, 640]], 9, SKIN_TAN);
+      p.stroke([[150, 610], [120, 640]], 9, SKIN_TAN);
     } },
-  // S25 calls his wife in Hong Kong: phone at the ear, scheming smirk (sceptic: one
-  // brow raised, half smirk), free hand ON THE HIP with a bent elbow out (hold2 to the
-  // hip point; the reachArm elbow sticks out), torso leaning forward.
+  // S25 calls his wife in Hong Kong: phone at the ear, scheming smirk (new FACE
+  // "scheming", fix round 1j: same lid eyes and raised brow as sceptic, but the
+  // mouth is "smirk2", an asymmetric smile arc with the right end kicked up,
+  // so the sly grin reads instead of the small symmetric curve the sceptic
+  // mouth gave; the peek pose (S09) keeps "scheming"->sceptic, untouched),
+  // free hand ON THE HIP with a bent elbow out (hold2 to the hip point; the
+  // reachArm elbow sticks out), torso leaning forward.
   // Batch 1g: the shared phoneEarR (412, hc) overlaps the outer 8u of the rotated
   // right eye (tilt +8 slides it to (377, 309), lid spans 360-393, phone left
   // edge 385). The scheme-specific phone (442, hc+29) has its left edge at 415,
   // 22u clear of the eye's right edge, still at the ear (head edge 418). See the
   // earRScheme / phoneEarRScheme helpers above for the full diagnosis.
-  scheme: { mode: "stand", expr: "scheming", tilt: 8, hold: (g) => earRScheme(g), hold2: () => hipL(),
+  scheme: { mode: "stand", expr: "sly", tilt: 8, hold: (g) => earRScheme(g), hold2: () => hipL(),
     post: (p, g) => phoneEarRScheme(p, g) },
   // S34 punchline: phone BIGGER (70 x 124) raised to shoulder height in the LEFT hand,
   // screen showing the warung photo (gold WARUNG KOPI title, lamps, shelves, counter)

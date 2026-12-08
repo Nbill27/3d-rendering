@@ -505,9 +505,9 @@ const DEF_LIGHT = rad(-120);
 
 // ---------------- faces ----------------
 export type Expr = "neutral" | "stern" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
-  | "pained" | "smile" | "smile_closed" | "lick" | "sceptic" | "shout" | "sad" | "bored" | "hopeful" | "listen";
+  | "pained" | "smile" | "smile_closed" | "lick" | "sceptic" | "scheming" | "shout" | "sad" | "bored" | "hopeful" | "listen";
 type EyeK = "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "shockHalf" | "spiral";
-type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick";
+type MouthK = "dash" | "frown" | "smirk" | "smirk2" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick";
 /** eyes [back, front], brows [inner, outer] offsets in u (+ = down), mouth kind.
  *  browDrop lowers both brows by that many u (only the sceptic uses it: with lookUp the
  *  brows are lifted to cy - 29u, above the hairline at cy - 20u, where the dark brow on the
@@ -544,6 +544,12 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   // face is drawn after the hair, but dark-on-dark). browDrop 12 puts both brows on the
   // skin, so the raised brow finally reads.)
   sceptic: { eye: ["lid", "lid"], brow: [-9, 2], mouth: "smirk", browDrop: 12 },
+  // Fix round 1j (S25 scheme only): the sceptic mouth is a small symmetric
+  // curve, so the scheming smile never read as sly. "scheming" copies the
+  // sceptic's lid eyes, raised brow and browDrop, but the mouth is "smirk2",
+  // an asymmetric smile arc with the right end kicked up. The peek pose
+  // (S09) keeps sceptic, untouched.
+  scheming: { eye: ["lid", "lid"], brow: [-9, 2], mouth: "smirk2", browDrop: 12 },
   // Ujangkeju (fix round batch 1e): new expressions built ONLY from old EyeK/MouthK kinds.
   // shout: stern brows + open O mouth (S04). sad: lid eyes + nervous brow + frown (S18).
   // bored: slit eyes + flat mouth (S07/S17). hopeful/listen use lookUp, so browDrop must
@@ -601,6 +607,10 @@ const mouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number, k = 1) =
     case "dash": p.stroke([[mx - 5.5 * u * k, my], [mx + 5.5 * u * k, my - 0.8 * u]], mw); break;
     case "frown": p.arc(mx, my + 3 * u, 6.5 * u * k, 3.5 * u, 200, 340, mw); break;
     case "smirk": p.arc(mx + u, my - 3 * u, 7 * u * k, 4 * u, 10, 150, mw); break;
+    case "smirk2": // asymmetric sly smirk (S25 scheme only): smile arc with the right end kicked up
+      p.arc(mx + u, my - 3 * u, 8 * u * k, 4.5 * u, 15, 155, mw);
+      p.stroke([[mx + 8.5 * u * k, my - 2 * u], [mx + 11.5 * u * k, my - 7.5 * u]], mw);
+      break;
     case "smile": p.arc(mx, my - 3 * u, 8 * u * k, 4.5 * u, 20, 160, mw); break;
     case "smileWide": p.arc(mx, my - 4 * u, 11 * u * k, 6 * u, 15, 165, mw); break;
     case "grin": dmouth(p, mx, my - u, 12 * u * k, 8 * u, u); break;

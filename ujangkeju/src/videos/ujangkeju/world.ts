@@ -479,7 +479,7 @@ const sparkleTex = () => ctex("sparkleStar", 256, 256, (g) => {
   g.closePath(); g.fill();
 });
 // Bold cartoon smoke puff (chimney, S32).
-const smokeTex = () => ctex("smokeUjang", 256, 256, (g) => {
+const smokeTex = () => ctex("smokeUjang1j", 256, 256, (g) => {
   g.clearRect(0, 0, 256, 256);
   // Fix round 1f (worker B): tighter falloff (stops 0, 0.45, 0.8, 1)
   // so each puff keeps a dense core and a fast edge fade; the 1e
@@ -488,13 +488,22 @@ const smokeTex = () => ctex("smokeUjang", 256, 256, (g) => {
   // read as a cloud and were swallowed by the dusk sun disc glare at
   // screen (76, 13). Grey core rgba(158,152,142) reads as chimney
   // smoke against the bright disc and the sky.
+  // Fix round 1j (worker A): DARKER and ONE core, not a 6-circle
+  // cluster. The 1h texture drew six overlapping circles per sprite,
+  // so each puff was itself a mini-cloud and the eight sprites merged
+  // into one faint horizontal streak (contrast only about 3-4 G-R
+  // units, no distinct puff shapes, no trackable slide). Now one
+  // dense core (dark warm grey rgba(110,100,88), about 0.39
+  // luminance vs the lavender dusk sky about 0.45-0.55, so the plume
+  // reads as a DARK streak) with a fast falloff and one small offset
+  // lobe for irregularity, so each sprite keeps a distinct identity
+  // in the chain. New ctex key so no stale canvas can survive.
   const puff = (cx: number, cy: number, r: number, a: number) => {
-    const gr = g.createRadialGradient(cx, cy, r * 0.15, cx, cy, r);
-    gr.addColorStop(0, `rgba(158,152,142,${a})`); gr.addColorStop(0.45, `rgba(170,164,154,${a * 0.9})`); gr.addColorStop(0.8, `rgba(170,164,154,${a * 0.35})`); gr.addColorStop(1, "rgba(170,164,154,0)");
+    const gr = g.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+    gr.addColorStop(0, `rgba(110,100,88,${a})`); gr.addColorStop(0.45, `rgba(118,108,96,${a * 0.95})`); gr.addColorStop(0.7, `rgba(128,118,106,${a * 0.45})`); gr.addColorStop(1, "rgba(128,118,106,0)");
     g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
   };
-  puff(128, 150, 70, 0.95); puff(80, 130, 55, 0.9); puff(176, 130, 55, 0.9);
-  puff(100, 100, 45, 0.85); puff(156, 100, 45, 0.85); puff(128, 80, 40, 0.8);
+  puff(128, 128, 95, 1.0); puff(172, 100, 42, 0.8);
 });
 // Small radial glint for moving water reflections (S05-S17) and dust
 // motes in the interior window shaft (S01-S04). Warm white, soft edge.
@@ -713,6 +722,20 @@ export class World {
   // (73-79% x 8-18%) at any dusk mid or clip start/end. Every outdoor
   // mid holds >= 1 cloud; centres stay above the heads (screen y
   // <= 9.7%, heads >= 24.7%).
+  // Fix round 1j (worker A): the 1i diagnosis above was incomplete.
+  // Motion QA 1i proved the S05 sky pixel-identical to 1g (no clouds
+  // at all), but the 1i cloud POSITIONS were right (mid NC1 (21.2,
+  // 4.3), NC2 (60.9, 6.0), NC3 (98.9, 9.0), verified by per-frame
+  // projection). The clouds are geometrically in frame; they do not
+  // render because every in-frame S05 cloud ray crosses the DAY
+  // treeline plane at world y 8.0-8.3, where the baked haze gradient
+  // is 91-94% opaque (the far canopy top, world y 6.6-8.4, is opaque
+  // trees behind the same rays). Raising the clouds further cannot
+  // work: above the veil (el > 24.8 deg) is above the S05 frame top
+  // (el 21.9 deg). The fix is a weak-haze fishing treeline texture
+  // (treelineUjangFish, haze 0.30; see the constructor), not new
+  // cloud slots: veil 0.91-0.94 drops to 0.27-0.28. Slots above are
+  // UNCHANGED in 1j.
   private nearClouds: THREE.Mesh[] = [];
   private nearCloudBase: { x: number; y: number; z: number; w: number; v: number; op: number }[] = [];
   // environments (each its own group, gated visible per shot in update())
@@ -722,6 +745,14 @@ export class World {
   // animated props (kept as refs so update() can pose them per frame)
   private waterTex: THREE.Texture;
   private treelineTex: THREE.Texture;
+  // Fix round 1j (worker A): a dedicated FISHING treeline texture with
+  // a WEAK haze (see the treelineUjangFish call). Root cause of the
+  // 1i S05 cloud failure: the shared day texture's baked haze
+  // #C8D8E8 is 91-94% opaque where the S05 cloud rays cross the
+  // plane (world y 8.0-8.3), so the clouds never reach the eye. The
+  // yard day plane keeps the shared texture; only the fish plane
+  // uses this one, so the change is confined to S05-S17.
+  private treelineFishTex: THREE.Texture;
   // Fix round 1h (worker B): a dedicated BACK-ROW treeline for the
   // S13/S15 close-up background (fishBgClose). The shared day texture
   // (ampY 2, far top off-frame) read as one flat green wall; this one
@@ -996,6 +1027,26 @@ export class World {
       far: ["#5A7A4A", "#4A6A3E"], mid: ["#3E5A34", "#35502C"], near: ["#2E4A26", "#26401E"],
       mountain: ["#4A5A6A", "#3E4A5A"], haze: "#C8D8E8", rim: null,
     }, 8, 0, 0, 2, false, 2048, 512);
+    // Fix round 1j (worker A): the fishing treeline with a WEAK haze.
+    // Same bands as the shared day texture, so the canopy reads
+    // identically; only the haze above the far canopy is weaker
+    // (rgba(200,216,232,0.30) instead of opaque #C8D8E8). The 1i S05
+    // clouds were geometrically in frame (mid NC1 (21.2, 4.3), NC2
+    // (60.9, 6.0), NC3 (98.9, 9.0), drifts 382/349 px, all verified
+    // by per-frame projection) but their rays cross this plane at
+    // world y 8.0-8.3 where the shared haze is 91-94% opaque, so the
+    // cloud light was attenuated to 6-9% and the sky rendered
+    // pixel-identical to 1g. With the weak haze the veil at the
+    // crossing is 0.27-0.28, so about 72% of the cloud light reaches
+    // the eye. The dusk treeline already works this way (haze 0.35),
+    // which is why S18/S21/S32 show clouds and S05 does not. The
+    // sky band above the fishing bank now reads as a real blue
+    // gradient with white clouds instead of a pale haze wash; the
+    // S05-S17 stills need a re-check for that change.
+    this.treelineFishTex = treelinePanorama("treelineUjangFish", {
+      far: ["#5A7A4A", "#4A6A3E"], mid: ["#3E5A34", "#35502C"], near: ["#2E4A26", "#26401E"],
+      mountain: ["#4A5A6A", "#3E4A5A"], haze: "rgba(200,216,232,0.30)", rim: null,
+    }, 8, 0, 0, 2, false, 2048, 512);
     // Fix round 1h (worker B): the S13/S15 back-row variant (see the
     // treelineBackTex field). Darker, bluer, hazier than the day
     // texture, ampY 1.6 so the far canopy top lands in frame.
@@ -1012,7 +1063,7 @@ export class World {
       far: ["#93AC9C", "#82A08E"], mid: ["#3E5E50", "#324E42"], near: ["#1C352C", "#142A22"],
       mountain: ["#4A5A6A", "#3E4A5A"], haze: "rgba(215,228,238,0.65)", rim: "#C8DCE8",
     }, 8, 0, 0, 1.6, false, 2048, 512);
-    const treeline = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineTex, transparent: true, depthWrite: false }));
+    const treeline = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineFishTex, transparent: true, depthWrite: false }));
     treeline.position.set(0, 5, -15); treeline.layers.set(NOINK); fish.add(treeline);
     // Fix round 1g (worker B): the DUSK treeline variant. Root cause of
     // the S20 failure (see fix1g_workerB.md item 2): the shared day
@@ -1115,6 +1166,34 @@ export class World {
     // half, (-0.9, -1.2) the first two-thirds. Tips clear the head
     // top by ~3-4 points or sit behind the character (3D clearance
     // >= 1.0 m, over the 0.35 m gate) at all fishing mids S05-S17.
+    // Fix round 1j (worker A): the 1i hero clump was the WRONG clump.
+    // Exact stalk replication (paint.ts RNG + construction order)
+    // proves motion QA 1i tracked a stalk of far5 (-0.9,-1.2) (tip
+    // (63.8, 26.9) at f318, (48.8, 25.6) at f354, (26.2, 25.0) at
+    // f370, matching QA's head within 1.7 pts at every frame), NOT
+    // far4 (0.7,-3.0), whose base trajectory (83.2 to 50.9 to 10.3%)
+    // does not match QA's measured base (58/48/27/2%). The 1i
+    // tip-vs-base SIGN was also backwards (true far4 mid lean -13.1
+    // pts, not +10.3: positive rotation.z moves tips toward -x).
+    // far5's phase was monotonic through S05 (peak f325, trough
+    // f411, no reversal in-clip), so its lean read as steady drift,
+    // not sway; and the clump fan was wide (tip spread about
+    // plus/minus 0.45 m, as wide as the swing itself), so single tips
+    // merged into a blob against the green treeline. FIX: explicit
+    // per-clump phases so EVERY far clump reverses inside S05 (far3
+    // trough f332, far1 peak f339, far2 peak f350, far5 peak f370,
+    // far4 peak f371, far0 peak f386); and a NARROWER fan (stalk
+    // x-spread 0.5 to 0.24, static lean 0.2 to 0.1) so each clump
+    // moves as one head. Amp stays 0.22 (the tracked stalk already
+    // swings about 200 px peak-to-peak; amplitude was never the
+    // problem). The rv() call COUNT is unchanged, so stalk heights
+    // and every later rv() consumer (fg reeds) keep their exact
+    // geometry; only the fan width and lean change. Hero clump is
+    // now far5 (-0.9,-1.2). COST: reed angles at the fishing mids
+    // change (phases are global in t); S05-S17 stills need a
+    // re-check. Gate unchanged: same positions, same amp, 3D
+    // clearance >= 1.0 m at all fishing mids.
+    const reedPhases = [0, 1.7, 7.59, 5.1, 6.8, 6.85];
     const reedSpots: [number, number][] = [[-3.6, 1.8], [3.6, 1.8], [-1.3, -1.2], [1.6, -1.2], [0.7, -3.0], [-0.9, -1.2]];
     reedSpots.forEach(([x, z], i) => {
       const clump = new THREE.Group();
@@ -1122,8 +1201,8 @@ export class World {
       for (let j = 0; j < n; j++) {
         const h = 1.4 + rv() * 0.6;
         const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.035, h, 5), reedMat);
-        stalk.position.set((rv() - 0.5) * 0.5, h / 2, (rv() - 0.5) * 0.3);
-        stalk.rotation.z = (rv() - 0.5) * 0.2; stalk.castShadow = true; clump.add(stalk);
+        stalk.position.set((rv() - 0.5) * 0.24, h / 2, (rv() - 0.5) * 0.3);
+        stalk.rotation.z = (rv() - 0.5) * 0.1; stalk.castShadow = true; clump.add(stalk);
         if (j % 2 === 0) {
           const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.35, 6), reedTipMat);
           tip.position.set(stalk.position.x, h + 0.1, stalk.position.z); clump.add(tip);
@@ -1131,7 +1210,7 @@ export class World {
       }
       clump.position.set(x, 0, z);
       fish.add(clump);
-      this.reeds.push({ g: clump, ph: i * 1.7, amp: 0.22 });
+      this.reeds.push({ g: clump, ph: reedPhases[i], amp: 0.22 });
     });
     // Foreground reed tufts at the bottom corners (world-locked, never
     // camera-relative). Fix round 1e (S08 CRITICAL): the round-3 tufts
@@ -1529,7 +1608,7 @@ export class World {
     // runs clear of the disc (puff0 left edge 76.1 vs disc right edge
     // 68.5 at the mid) against plain sky, above the roofline (right
     // eave ~(81.7, 26.3)). The smoke puffs, opacities and drift below
-    // are UNCHANGED in 1i; do not nudge them a fourth time.
+    // were UNCHANGED in 1i; fix round 1j supersedes that (see below).
     // Fix round 1h (worker B): a REAL plume. The 1g plume did NOT
     // read: it ran up-right at the disc's height, so the white shape
     // right of the disc read as a cloud and was swallowed by the disc
@@ -1547,10 +1626,32 @@ export class World {
     // mid and the whole plume (puff0 left edge 76.1 to puff7 100.5)
     // runs clear of it; the chimney top (76.9, 13.1) is clear of the
     // disc too. The puff positions above are unchanged. The drift in
-    // update() (i*0.055 anchored at f2581) is unchanged.
+    // update() (i*0.055 anchored at f2581) is SUPERSEDED in fix round
+    // 1j (worker A): see the 1j note below.
+    // Fix round 1j (worker A): FOURTH approach, the smoke itself is
+    // strengthened (the 1i stills fix list) instead of moving the sun
+    // again; the disc stays at (60, 13). The 1i disc move works (gap
+    // 127 px, plume clear at every frame) but the puffs do NOT slide:
+    // the drift speed differs per puff (i*0.055), so the plume
+    // stretches rather than translating (cross-correlation best lag
+    // +12 px f80 vs f120 and -14 px f80 vs f159, inconsistent;
+    // profile peak moves only about 10-25 px vs the claimed 330 px),
+    // and the soft 6-circle blobs merge into one faint streak. Now
+    // the tail drifts UNIFORMLY (see update(): 0.15 m/s for puffs
+    // 1-7, puff0 anchored at the chimney), so the chain translates
+    // rigidly and cross-correlates at one consistent lag; opacities
+    // ALTERNATE 0.95/0.72 and scales grow 0.62+i*0.08, so each puff
+    // keeps its own identity in the profile; the texture core is
+    // darker (smokeTex, 1j). Drift is 0 at the locked mid f2581, so
+    // the mid-still plume position is unchanged (darker and denser
+    // puffs only). Cost, recorded honestly: the plume reads darker
+    // against the dusk sky, and at the clip end a small gap opens
+    // between puff0 and puff1 (about 0.11 m between visible cores;
+    // faint edges still touch). If this still does not read, accept
+    // S32 at 84 with the smoke as a minor penalised defect.
     for (let i = 0; i < 8; i++) {
-      const sc = 0.5 + i * 0.09;
-      const op = 0.8 - i * 0.035;
+      const sc = 0.62 + i * 0.08;
+      const op = i % 2 === 0 ? 0.95 : 0.72;
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex(), transparent: true, opacity: op, depthWrite: false }));
       sp.position.set(2.0 + i * 0.20, 4.9 + Math.sin(i * 0.9) * 0.08 - i * 0.08, -5.3); sp.scale.set(sc, sc, 1); sp.layers.set(NOINK);
       yard.add(sp); this.smokePuffs.push(sp);
@@ -1971,7 +2072,20 @@ export class World {
     // reversal. The far clumps are repositioned into the S05 frame
     // (see the constructor note): the (0.7, -3.0) clump stays in
     // frame across the whole S05 clip, tip peak-to-peak ~150 px with
-    // a reversal inside the clip. Gate: 3D clearance >= 1.0 m at all
+    // a reversal inside the clip.
+    // Fix round 1j (worker A): the 1i hero claim above is WRONG in
+    // two ways. (1) Motion QA 1i tracked a stalk of far5 (-0.9,-1.2),
+    // NOT far4 (0.7,-3.0): exact stalk replication matches QA's head
+    // trajectory within 1.7 pts at every frame, while far4's base
+    // trajectory (83.2 to 50.9 to 10.3%) does not match QA's measured
+    // base (58/48/27/2%). (2) The tip-vs-base SIGN was backwards:
+    // positive rotation.z moves tips toward -x, so the true far4 mid
+    // lean is -13.1 pts, not +10.3. far5's phase was also monotonic
+    // through S05 (peak f325, trough f411), so its lean read as
+    // steady drift. The fix (see the constructor note): explicit
+    // per-clump phases so every far clump reverses inside S05, and a
+    // narrower fan so each clump moves as one head. Hero clump is
+    // now far5 (-0.9,-1.2). Gate: 3D clearance >= 1.0 m at all
     // fishing mids S05-S17, over the 0.35 m gate; tips clear the head
     // top by ~3-4 points or sit behind the character. The water
     // scrolls 0.08/s in x (was 0.045); the float bobs +-0.08 m at
@@ -2142,11 +2256,23 @@ export class World {
     // the pull-out parallax does not confound it. The 1f drift
     // (0.10-0.21 m/s, ~60 px) was entangled with the parallax and the
     // plume shape never changed.
+    // Fix round 1j (worker A): the 1g drift is SUPERSEDED. Motion QA
+    // 1i proved the per-puff speeds do NOT slide the plume: the tail
+    // stretches (puff7 moves 2.05 m while puff1 moves 0.29 m), so no
+    // individual puff can be tracked (cross-correlation best lag +12
+    // px f80 vs f120 and -14 px f80 vs f159; profile peak moves only
+    // about 10-25 px). Now the drift is UNIFORM: every puff except
+    // puff0 moves +x at 0.15 m/s, anchored to zero at the locked mid
+    // f2581, so puffs 1-7 translate rigidly by 0.80 m (about 130 px
+    // at the mid scale) across the 5.33 s clip while puff0 stays on
+    // the chimney top. The small per-puff wobble (0.05 m) and bob
+    // (0.06 m) stay: they give the plume life without breaking the
+    // rigid slide (about 8 px of noise against a 130 px slide).
     this.smokePuffs.forEach((sp, i) => {
       const b = this.smokeBase[i];
       sp.visible = id === 32;
       sp.position.y = b.y + 0.06 * Math.sin(t * 0.5 + i * 1.3);
-      sp.position.x = b.x + 0.05 * Math.sin(t * 0.3 + i * 1.1) + (i * 0.055) * (t - 2581 / 30);
+      sp.position.x = b.x + 0.05 * Math.sin(t * 0.3 + i * 1.1) + (i === 0 ? 0 : 0.15) * (t - 2581 / 30);
       const k = 1 + 0.05 * Math.sin(t * 0.4 + i * 0.9);
       sp.scale.set(b.sc * k, b.sc * k, 1);
       (sp.material as THREE.SpriteMaterial).opacity = b.op * (0.9 + 0.1 * Math.sin(t * 0.6 + i * 1.7));
