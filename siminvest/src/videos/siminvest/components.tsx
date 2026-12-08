@@ -163,6 +163,177 @@ export const DownArrow: React.FC<{
   );
 };
 
+// Upgrade progress bar (beat 1b): thin track + gold fill. The fill charges
+// from 0 to 100 percent over [fillStart, fillEnd] and holds full after.
+// Metaphor for the spoken word "upgrade": the bar reaches full exactly
+// when UPGRADE pops. No numbers, no text, no face overlap (it sits in the
+// top face-safe zone, just below the UPGRADE keyword).
+export const UpgradeBar: React.FC<{
+  fillStart: number; // absolute frame, fill begins
+  fillEnd: number; // absolute frame, fill reaches 100 percent
+  base: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}> = ({ fillStart, fillEnd, base, x, y, width, height }) => {
+  const frame = useCurrentFrame();
+  const abs = frame + base;
+  const appear = popProgress(abs, fillStart);
+  const fill = interpolate(abs, [fillStart, fillEnd], [0, 100], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: POP_EASING,
+  });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        width,
+        height,
+        opacity: appear,
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          borderRadius: height / 2,
+          backgroundColor: "rgba(255,255,255,0.22)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          height,
+          width: `${fill}%`,
+          borderRadius: height / 2,
+          backgroundColor: GOLD,
+        }}
+      />
+    </div>
+  );
+};
+
+// Heartbeat pulse line (beat 2): a thin gold ECG line with one spike.
+// At each token start the spike dot flashes and the line gives one small
+// beat (scale 1 to 1.12 and back over 12 frames), synced to the spoken
+// repetition fisik, fit, fisik, fit. No extra words are written on screen.
+export const HeartbeatPulse: React.FC<{
+  starts: number[]; // absolute frames, one beat per spoken token
+  base: number;
+  y: number;
+}> = ({ starts, base, y }) => {
+  const frame = useCurrentFrame();
+  const abs = frame + base;
+  const appear = popProgress(abs, starts[0]);
+  let env = 0;
+  for (const s of starts) {
+    const e = interpolate(abs, [s, s + 4, s + 12], [0, 1, 0], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    });
+    env = Math.max(env, e);
+  }
+  const scale = 1 + 0.12 * env;
+  const dotR = 6 + 12 * env;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: SIDE_MARGIN,
+        top: y,
+        width: WIDTH - SIDE_MARGIN * 2,
+        height: 40,
+        opacity: appear,
+        transform: `scale(${scale})`,
+        transformOrigin: "center",
+      }}
+    >
+      <svg width={WIDTH - SIDE_MARGIN * 2} height={40} viewBox="0 0 952 40" fill="none">
+        <path
+          d="M0 20 H420 L448 4 L476 36 L504 20 H952"
+          stroke={GOLD}
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx={462} cy={20} r={dotR} fill={GOLD} opacity={env} />
+      </svg>
+    </div>
+  );
+};
+
+// Comparison bars (beat 3b): two vertical bars on one shared baseline, no
+// numbers anywhere. KAYA is taller than LONGEVITY, the picture of
+// "longevity-nya di bawahmu". Bars grow from the baseline with the 8-frame
+// pop easing: KAYA grows when "longevity-nya" is spoken, LONGEVITY grows
+// when "di bawahmu" is spoken. Labels sit below the baseline.
+export const CompareBars: React.FC<{
+  base: number;
+  kayaStart: number; // absolute frame
+  longevityStart: number; // absolute frame
+  baselineY: number; // absolute y of the shared baseline
+}> = ({ base, kayaStart, longevityStart, baselineY }) => {
+  const frame = useCurrentFrame();
+  const abs = frame + base;
+  const kayaT = popProgress(abs, kayaStart);
+  const longT = popProgress(abs, longevityStart);
+  const labelStyle = (
+    x: number,
+    color: string,
+    t: number,
+  ): React.CSSProperties => ({
+    position: "absolute",
+    left: x,
+    top: baselineY + 20,
+    width: 260,
+    textAlign: "center",
+    fontFamily: "Poppins, sans-serif",
+    fontWeight: 800,
+    fontSize: 36,
+    lineHeight: 1.05,
+    letterSpacing: "-0.02em",
+    color,
+    opacity: t,
+    textShadow: "0 2px 10px rgba(0,0,0,0.85), 0 0 4px rgba(0,0,0,0.9)",
+  });
+  return (
+    <>
+      <div
+        style={{
+          position: "absolute",
+          left: 250,
+          top: baselineY - 300,
+          width: 260,
+          height: 300,
+          backgroundColor: GOLD,
+          transform: `scaleY(${kayaT})`,
+          transformOrigin: "bottom",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 570,
+          top: baselineY - 180,
+          width: 260,
+          height: 180,
+          backgroundColor: "rgba(255,255,255,0.45)",
+          transform: `scaleY(${longT})`,
+          transformOrigin: "bottom",
+        }}
+      />
+      <div style={labelStyle(250, GOLD, kayaT)}>KAYA</div>
+      <div style={labelStyle(570, "#FFFFFF", longT)}>LONGEVITY</div>
+    </>
+  );
+};
+
 // Pulse line (beat 5): a thin gold ECG-style line revealed left to right
 // over 15 frames, synced to the word OLAHRAGA. Deterministic clip reveal.
 export const PulseLine: React.FC<{
