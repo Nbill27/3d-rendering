@@ -1,3 +1,10 @@
+# Run #8: fix run #7's last CLIP — dense 0.1s sweep proved the chest-point ENDPOINT
+# itself clipped, not the path: clean at 35.50s (pc=0.80, out=-23), CLIP from 35.60s
+# (pc=1.0, out=-36) to 36.40s, 29 frames, first CLIP 35.53s. Threshold ~-24..-31 deg
+# inward; the arm box's inner edge crosses the torso's front-right corner past ~-25
+# deg. End changed [85,-36] to [85,-15]: hand ends just outside the torso's right edge,
+# in front of the chest, whole path at out >= -15. Sweep 2 (23 stills 34.4-36.6s) 0 ISSUE,
+# regression 19 stills 0 ISSUE, bar 8, 0 allow lines. Only scenes/shadows.js changed.
 # Run #7: fix run #6 CLIPs — all 3 were real arm/body collisions from the choreography
 # round's new poses/paths: 14.83s Bara armL grazed the shadow on its fence run-up (Bara
 # moved x -1.5 to -2.5, gap 0.9); 17.07s landing spread (done() tilts shoulders out 0.9
