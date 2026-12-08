@@ -1,3 +1,8 @@
+# Run #4: fix round — all 9 major defects fixed (blue awning beam disabled in
+# world.js, floating feet fixed via walk amp, wide cameras pulled back, shadow face
+# fill light, dog moved into frame, jump landing to the side, T-pose arms lowered,
+# alley dressed with crates/lamps, blown-out walls dimmed) + reference-style warm
+# night lighting. Stills verified 8.2/10, 32/32 pass bar 8, 0 allow lines.
 # Run #3: re-triggered after fixing run #2 (16 chunks failed Verify: no ffprobe on the
 # runner, now installed via apt; 4 chunks REFUSED on face-out-of-frame in k=2/k=6/k=7/k=10,
 # reframed so Bara's face stays in frame while he talks) + READY timeout 300s.
