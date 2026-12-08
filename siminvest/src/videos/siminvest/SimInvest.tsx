@@ -1,18 +1,18 @@
-// SimInvestShort v6: podcast clip "Upgrade Fisik", talking-head motion graphics
+// SimInvestShort v7: podcast clip "Upgrade Fisik", talking-head motion graphics
 // following the 6 new references (study ~/workspace/REFERENSI_TALKING_HEAD_MOTION_6.md).
 // 1080x1920, 30fps, 641 frames (21.37s). Speaker footage (user-provided) is
 // the base layer; the speaker stays the star and only keyword overlays (B)
 // or full-frame covers (C) appear where they explain the spoken idea.
-// v6 changes vs v5: (1) two-level serif hierarchy - giant Noto Serif Display
-// Black Italic gold keywords + small Noto Serif Italic white connectors
-// (typography-motion 4.12, motion-video-director 12 pairing d);
-// (2) hook keyword FISIK in frame 0 (typography-motion 8, result-first hook);
-// (3) warm grade on all footage (After side of reference video 5);
-// (4) beat 3b panel gets code-drawn silhouette figures + halftone + beam;
-// (5) black card gets a static gold frame. Kept from v5: Snap Zoom beat 2,
-// Split beat 3b, Zoom Through Cut into the black card.
-// No word-by-word captions. Zero em dash (U+2014) and zero en dash (U+2013)
-// anywhere in this file.
+// v7 changes vs v6: real film/series clips replace the code-drawn covers
+// (user order 2026-12-08, after thumbs-down on v6 for having no film clips):
+// Rocky steps (beat 1), Rocky push-ups (beat 5), Wolf of Wall Street yacht
+// + 90-year-old pull-ups (beat 3b comparison cover), Pursuit of Happyness
+// hired walk (beat 6). Clips are short trims (1.27-3.03s), muted, warm
+// graded like v6. Kept from v6: serif hierarchy, hook frame 0, Snap Zoom
+// beat 2, Zoom Through Cut, black card beat 4. Split panel and code figures
+// are gone; dumbbell icon + pulse line are gone from beat 5 (the real
+// training clip is the visual now). TEST-ONLY: podcast + film clips, never
+// upload. Zero em dash (U+2014) and zero en dash (U+2013) anywhere in this file.
 import React from "react";
 import {
   AbsoluteFill,
@@ -24,7 +24,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
-import { CompareBars, DownArrow, DumbbellIcon, FigurePair, HalftoneDots, Line, PulseLine, snapZoomAt, zoomThroughAt } from "./components";
+import { Line, snapZoomAt, zoomThroughAt } from "./components";
 import {
   BOTTOM_ZONE_Y,
   DURATION_FRAMES,
@@ -242,113 +242,155 @@ const Beat3a: React.FC<{ base: number }> = ({ base }) => (
   </>
 );
 
-// Beat 3b: 10.98-12.46s (f329-374). Split adapted from video-effects-skill
-// Split.tsx (21): the frame splits, a chart panel slides into the top half
-// while the shot drops with it on the same iOS-sheet curve, so the
-// speaker's head lands in the bottom half. v6: the panel is now a picture,
-// not bare bars - two code-drawn silhouette figures stand on the bars
-// (gold on KAYA, white on LONGEVITY), plus a halftone dot texture and a
-// diagonal gold light beam. All words are serif now (LONGEVITY serif
-// italic gold, "tapi" / "di bawahmu." serif italic white). Bars carry no
-// values (invented numbers) and there is no average line (no average exists
-// in the narration). Panel height 820; the footage drop (465px, computed in
-// SimInvest from the same formula) puts the face 200px below the seam.
-// Panel slides in f329-343 and out f368-374 (bars finish growing f367).
-const Beat3b: React.FC<{ base: number }> = ({ base }) => {
+// ClipLayer: a full-frame film clip cover (talking-head-b-roll treatment C).
+// The clip file is already trimmed to exactly the beat length, so it plays
+// from frame 0 of its Sequence. Muted, objectFit cover, warm grade like v6,
+// plus a slow zoom so the background keeps moving. Hard cut in and out
+// (the Sequence boundaries); no fade, like the references.
+// The transform lives on the video element (not the wrapper) so a zoom
+// below 1.0 shows black letterbox bars from the wrapper instead of the
+// speaker footage underneath. Optional zoomFrom/zoomTo/shiftX/shiftY let
+// one clip reframe without touching its file: beat 5 (Rocky push-ups)
+// uses 0.96 to 0.99 with a -40px left shift because Rocky's head touches
+// the top edge of the source frame and the 1.00 to 1.04 zoom cropped it.
+const ClipLayer: React.FC<{
+  src: string;
+  dur: number;
+  zoomFrom?: number;
+  zoomTo?: number;
+  shiftX?: number;
+  shiftY?: number;
+}> = ({ src, dur, zoomFrom = 1, zoomTo = 1.04, shiftX = 0, shiftY = 0 }) => {
   const frame = useCurrentFrame();
-  const splitCurve = Easing.bezier(0.32, 0.72, 0, 1);
-  // Entry shares the iOS-sheet curve with the footage drop (fast start,
-  // soft landing). Exit uses easeInCubic instead: the sheet curve reversed
-  // would leave the panel 88 percent gone only 2 frames into the exit
-  // (still f370 scored 6.5 in v5 round 0), while easeInCubic holds the
-  // panel at 96 percent at f370 and 70 percent at f372, so the completed
-  // bar comparison gets a real hold before the quick slide-out.
-  let s = 0;
-  if (frame < 14) {
-    s = splitCurve(frame / 14);
-  } else if (frame < 39) {
-    s = 1;
-  } else {
-    s = 1 - Math.pow((frame - 39) / 6, 3);
-  }
-  const vLines = Array.from({ length: 13 }, (_, i) => i * 90);
-  const hLines = Array.from({ length: 10 }, (_, i) => i * 90);
+  const scale = interpolate(frame, [0, dur - 1], [zoomFrom, zoomTo], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
   return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        overflow: "hidden",
+        backgroundColor: "#000",
+        filter: WARM_GRADE,
+      }}
+    >
+      <OffthreadVideo
+        src={staticFile(src)}
+        muted
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          transform: `translate(${shiftX}px, ${shiftY}px) scale(${scale})`,
+        }}
+      />
+    </div>
+  );
+};
+
+// Beat 3b: 10.98-12.46s (f329-374). Comparison cover with TWO real clips
+// (talking-head-b-roll C: a comparison is shown, not said; study ref 1/3/4:
+// one idea = one picture cover). The v5/v6 Split panel is gone: two clips
+// need real reading room, and the bars + code figures were the thing the
+// user called flat. Top slot: Wolf of Wall Street yacht party (KAYA).
+// Middle dark band: "tapi" + LONGEVITY + "di bawahmu.". Bottom slot: a
+// 90-year-old doing pull-ups (LONGEVITY). The speaker is hidden for 1.5s
+// (a C cover) and returns at f374 before the black card. Labels pop with
+// the spoken words they illustrate (KAYA at f338, LONGEVITY label at f359).
+// No numbers anywhere; no average line (no average exists in the narration).
+const CompareCover: React.FC<{ base: number }> = ({ base }) => (
+  <div
+    style={{
+      position: "absolute",
+      inset: 0,
+      background: "linear-gradient(180deg, #0D0D1F 0%, #131330 55%, #0A0A18 100%)",
+      overflow: "hidden",
+    }}
+  >
     <div
       style={{
         position: "absolute",
         left: 0,
         top: 0,
         width: 1080,
-        height: 820,
-        transform: `translateY(${-820 * (1 - s)}px)`,
-        background: "linear-gradient(180deg, #0D0D1F 0%, #131330 55%, #0A0A18 100%)",
+        height: 720,
         overflow: "hidden",
-        boxShadow: "0 18px 40px -12px rgba(0,0,0,0.45)",
-        borderBottom: "2px solid rgba(245,197,24,0.5)",
+        filter: WARM_GRADE,
       }}
     >
-      <svg width={1080} height={820} style={{ position: "absolute", inset: 0 }}>
-        {vLines.map((x) => (
-          <line key={`v${x}`} x1={x} y1={0} x2={x} y2={820} stroke="rgba(255,255,255,0.05)" strokeWidth={1} />
-        ))}
-        {hLines.map((y) => (
-          <line key={`h${y}`} x1={0} y1={y} x2={1080} y2={y} stroke="rgba(255,255,255,0.05)" strokeWidth={1} />
-        ))}
-      </svg>
-      <HalftoneDots width={1080} height={820} />
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: "linear-gradient(115deg, transparent 42%, rgba(245,197,24,0.08) 50%, transparent 58%)",
-        }}
+      <OffthreadVideo
+        src={staticFile("clips/beat3b_kaya_yacht.mp4")}
+        muted
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
       />
-      <div
-        style={{
-          position: "absolute",
-          left: 90,
-          top: 100,
-          width: 900,
-          height: 400,
-          background:
-            "radial-gradient(ellipse at center, rgba(245,197,24,0.14) 0%, rgba(245,197,24,0) 70%)",
-        }}
-      />
-      <Line
-        words={[{ text: "tapi", start: 329 }]}
-        base={base}
-        size={64}
-        color={WHITE}
-        y={80}
-        align="center"
-        font="serif"
-      />
-      <DownArrow start={338} base={base} x={495} y={160} size={90} />
-      <Line
-        words={[{ text: "LONGEVITY", start: 338 }]}
-        base={base}
-        size={130}
-        color={GOLD}
-        y={230}
-        align="center"
-        font="serifDisplay"
-        glow
-      />
-      <Line
-        words={[{ text: "di bawahmu.", start: 359 }]}
-        base={base}
-        size={56}
-        color={WHITE}
-        y={390}
-        align="center"
-        font="serif"
-      />
-      <CompareBars base={base} kayaStart={338} longevityStart={359} baselineY={750} kayaH={180} longH={108} labelSize={32} />
-      <FigurePair base={base} kayaStart={338} longevityStart={359} baselineY={750} kayaH={180} longH={108} />
     </div>
-  );
-};
+    <Line
+      words={[{ text: "KAYA", start: 338 }]}
+      base={base}
+      size={48}
+      color={GOLD}
+      y={648}
+      align="center"
+      font="serif"
+    />
+    <Line
+      words={[{ text: "tapi", start: 329 }]}
+      base={base}
+      size={64}
+      color={WHITE}
+      y={790}
+      align="center"
+      font="serif"
+    />
+    <Line
+      words={[{ text: "LONGEVITY", start: 338 }]}
+      base={base}
+      size={130}
+      color={GOLD}
+      y={870}
+      align="center"
+      font="serifDisplay"
+      glow
+    />
+    <Line
+      words={[{ text: "di bawahmu.", start: 359 }]}
+      base={base}
+      size={56}
+      color={WHITE}
+      y={1030}
+      align="center"
+      font="serif"
+    />
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 1200,
+        width: 1080,
+        height: 720,
+        overflow: "hidden",
+        filter: WARM_GRADE,
+      }}
+    >
+      <OffthreadVideo
+        src={staticFile("clips/beat3b_longevity_pullups.mp4")}
+        muted
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </div>
+    <Line
+      words={[{ text: "LONGEVITY", start: 359 }]}
+      base={base}
+      size={48}
+      color={WHITE}
+      y={1830}
+      align="center"
+      font="serif"
+    />
+  </div>
+);
 
 // Beat 4: 13.34-15.08s (f400-452). C: black punchline card, KUAT-KUATAN only.
 // The card enters at f407 (6-frame lead, the structure context) and the
@@ -397,10 +439,11 @@ const Beat4: React.FC<{ base: number }> = ({ base }) => (
   </div>
 );
 
-// Beat 5: 15.08-17.46s (f452-524). B: advice, one keyword OLAHRAGA +
-// dumbbell icon + pulse line. The pulse line sits at y1180 over the dark
-// sweater, NOT over the busy background screen, so it is not the v3 defect.
-// Connectors are back (small serif italic, reference hierarchy).
+// Beat 5: 15.08-17.46s (f452-524). C cover clip: the advice "olahraga"
+// is shown as real training (Rocky one-arm push-ups), not as an icon.
+// v6 dumbbell icon + pulse line are removed in v7: over real footage they
+// would be clutter, and the clip itself is the visual metaphor.
+// Connectors + OLAHRAGA stay on top of the clip (same positions as v6).
 const Beat5: React.FC<{ base: number }> = ({ base }) => (
   <>
     <Line
@@ -429,8 +472,6 @@ const Beat5: React.FC<{ base: number }> = ({ base }) => (
       align="center"
       font="serif"
     />
-    <DumbbellIcon start={502} base={base} x={880} y={272} size={130} />
-    <PulseLine start={502} base={base} y={1180} />
     <Line
       words={[{ text: "OLAHRAGA", start: 502 }]}
       base={base}
@@ -546,29 +587,13 @@ export const SimInvest: React.FC = () => {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         });
-  // v5 effects on the footage (all three adapted from video-effects-skill):
+  // v5/v6 effects on the footage (both adapted from video-effects-skill):
   // Snap Zoom (beat 2, transient punch-in at the second "fisik") and Zoom
   // Through Cut (zoom-blur ramp into the black card at f407). Both return
-  // {scale, blur}; the blurs add up. The Split drop (beat 3b) uses the same
-  // formula as Split.tsx: shift = min(SEAM, SEAM + HEADROOM - faceTop).
-  // Panel height 820, headroom 200, face top in the composition at beat 3b
-  // about y555 (push ~1.036 about y768), so the drop is 465px and the face
-  // lands 200px below the seam. Entry f329-343 and exit f368-374 share the
-  // iOS-sheet curve with the panel. translateY is divided by the total scale
-  // because the scale multiplies the translation, so the effective drop is
-  // exactly 465px.
+  // {scale, blur}; the blurs add up. The v5/v6 Split drop is gone in v7
+  // (beat 3b is a full-frame clip cover now, not a Split panel).
   const snap = snapZoomAt(frame);
   const zt = zoomThroughAt(frame);
-  const SPLIT_DROP = 465;
-  const splitCurve = Easing.bezier(0.32, 0.72, 0, 1);
-  let drop = 0;
-  if (frame >= 329 && frame < 343) {
-    drop = SPLIT_DROP * splitCurve((frame - 329) / 14);
-  } else if (frame >= 343 && frame < 368) {
-    drop = SPLIT_DROP;
-  } else if (frame >= 368 && frame < 374) {
-    drop = SPLIT_DROP * (1 - Math.pow((frame - 368) / 6, 3));
-  }
   const totalScale = push * snap.scale * zt.scale;
   const totalBlur = snap.blur + zt.blur;
   const footageFilter = totalBlur > 0.3 ? `${WARM_GRADE} blur(${totalBlur.toFixed(2)}px)` : WARM_GRADE;
@@ -578,7 +603,7 @@ export const SimInvest: React.FC = () => {
         style={{
           position: "absolute",
           inset: 0,
-          transform: `scale(${totalScale}) translateY(${drop / totalScale}px)`,
+          transform: `scale(${totalScale})`,
           transformOrigin: "50% 40%",
           filter: footageFilter,
         }}
@@ -590,6 +615,21 @@ export const SimInvest: React.FC = () => {
         />
       </div>
       <Audio src={staticFile("audio/source.mp3")} />
+      <Sequence from={87} durationInFrames={91}>
+        <ClipLayer src="clips/beat1_rocky_steps.mp4" dur={91} />
+      </Sequence>
+      <Sequence from={452} durationInFrames={72}>
+        <ClipLayer
+          src="clips/beat5_rocky_pushups.mp4"
+          dur={72}
+          zoomFrom={0.96}
+          zoomTo={0.99}
+          shiftX={-40}
+        />
+      </Sequence>
+      <Sequence from={554} durationInFrames={38}>
+        <ClipLayer src="clips/beat6_pursuit_hired.mp4" dur={38} />
+      </Sequence>
       <Sequence from={0} durationInFrames={87}>
         <Beat1aHook base={0} />
       </Sequence>
@@ -609,7 +649,7 @@ export const SimInvest: React.FC = () => {
         <Beat3a base={290} />
       </Sequence>
       <Sequence from={329} durationInFrames={45}>
-        <Beat3b base={329} />
+        <CompareCover base={329} />
       </Sequence>
       <Sequence from={407} durationInFrames={45}>
         <Beat4 base={407} />
