@@ -567,6 +567,16 @@ const YARD_TUFTS: [number, number, number][] = [
   [2.58, 1.0, 0.32], [0.22, 0.87, 0.28], [-2.34, 1.62, 0.44], [1.34, 1.09, 0.42], [-0.6, 1.05, 0.37], [-1.13, 1.01, 0.3],
   [1.31, 1.5, 0.27], [-0.95, 1.46, 0.26], [-0.28, 1.52, 0.33], [2.31, 1.1, 0.4], [1.75, 1.4, 0.26], [-0.12, 1.27, 0.31],
 ];
+// Fix round 1g (worker B): foreground tufts for the S32 bottom band.
+// A second, taller band at z 1.8-3.0 (in front of the YARD_TUFTS band
+// z 0.7-1.7), so the bottom ~30% of the wide yard shots reads as grass,
+// not empty dirt. Same buildTufts path, own InstancedMesh ref, gated
+// with yardTufts in update().
+const YARD_FG_TUFTS: [number, number, number][] = [
+  [-2.6, 2.2, 0.45], [-1.8, 2.8, 0.38], [-0.9, 2.1, 0.5], [-0.2, 2.9, 0.42], [0.6, 2.3, 0.47], [1.3, 2.7, 0.4],
+  [2.0, 2.0, 0.44], [2.6, 2.8, 0.36], [-2.3, 2.9, 0.4], [-1.4, 1.9, 0.46], [0.1, 2.0, 0.39], [1.7, 2.2, 0.48],
+  [-0.5, 2.6, 0.35], [2.4, 2.4, 0.41], [-2.0, 2.4, 0.37], [0.9, 2.9, 0.43],
+];
 
 // ---------------- the World ----------------
 export class World {
@@ -580,9 +590,22 @@ export class World {
   private fog = new THREE.Fog("#c8b8a8", 35, 450);
   private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
   private sunCache = new Map<number, THREE.Vector3>();
+  // Fix round 1g (worker B): camera-computed dusk disc direction, cached
+  // per shot from its mid camera (see discDirFor).
+  private discCache = new Map<number, THREE.Vector3>();
   private cloudMaps: Record<Phase, THREE.Texture[]>;
   private clouds: THREE.Mesh[] = [];
   private cloudBase: { x: number; y: number; z: number; w: number; h: number; op: number }[] = [];
+  // Fix round 1g (worker B): near clouds. Six distinct cloud shapes in
+  // the open sky band (z -390..-430, y 110-125, w 60-75), each oscillating
+  // around a fixed base (A 18-25 m, om 0.5-0.65 rad/s) instead of the
+  // far ring's +x wrap drift, so they stay in their sky-band slots and
+  // cross tens of px inside a 3 s shot. Verified at every clip-shot mid:
+  // 2-4 in frame, none covering the dusk disc spot (76, 13) at S18/S20/
+  // S21/S32 (S32: NC3 right edge 70%, disc left edge 68%, a 2-point
+  // touch of a 50-70% opacity cloud over an HDR disc).
+  private nearClouds: THREE.Mesh[] = [];
+  private nearCloudBase: { x: number; y: number; z: number; w: number; A: number; om: number; ph: number; op: number }[] = [];
   // environments (each its own group, gated visible per shot in update())
   private houseInterior: THREE.Group; private fish: THREE.Group;
   private road: THREE.Group; private yard: THREE.Group;
@@ -590,9 +613,18 @@ export class World {
   // animated props (kept as refs so update() can pose them per frame)
   private waterTex: THREE.Texture;
   private treelineTex: THREE.Texture;
-  private reeds: { g: THREE.Group; ph: number }[] = [];
+  // Fix round 1g (worker B): warm dark dusk treeline variant (see the
+  // treelineUjangDusk call); the road uses it outright (dusk-only), the
+  // yard keeps both planes and gates by phase in update().
+  private treelineDuskTex: THREE.Texture;
+  private yardTreelineDay: THREE.Mesh; private yardTreelineDusk: THREE.Mesh;
+  private reeds: { g: THREE.Group; ph: number; amp: number }[] = [];
   private fgReeds: THREE.Group[] = [];
   private fishTufts: THREE.InstancedMesh; private roadTufts: THREE.InstancedMesh; private yardTufts: THREE.InstancedMesh;
+  // Fix round 1g (worker B): S32 bottom fill (foreground tufts at
+  // z 1.8-3.0) and the S13/S15 close-up background group.
+  private yardFgTufts: THREE.InstancedMesh;
+  private fishBgClose: THREE.Group;
   private roadFgGroup: THREE.Group;
   private floatBob: THREE.Group;
   private rodGroup: THREE.Group; private bucketGroup: THREE.Group;
@@ -658,7 +690,13 @@ export class World {
     this.sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(6.0, 4.8, 3.0), fog: false, depthWrite: false }));
     this.sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: new THREE.Color(1, 1, 1), fog: false, depthWrite: false, depthTest: true,
       transparent: true, blending: THREE.AdditiveBlending }));
-    this.sunDisc.renderOrder = -0.5; this.sunHalo.renderOrder = 5;
+    // Fix round 1g (worker B): disc renderOrder -0.5 -> 1. The 1f disc
+    // was painted OVER by the opaque treeline planes (renderOrder 0,
+    // both depthWrite false), which is why no disc showed in S20/S32
+    // despite a valid in-frame direction. Now the disc sits above the
+    // treelines and below the halo (5). Belt and braces with the new
+    // dusk treeline, whose canopy clears the disc by 0.69 texture units.
+    this.sunDisc.renderOrder = 1; this.sunHalo.renderOrder = 5;
     for (const m of [this.sunDisc, this.sunHalo]) { m.frustumCulled = false; m.layers.set(NOINK); R.add(m); }
     this.hemi = new THREE.HemisphereLight("#b8c0d0", "#5a5044", 0.8);
     this.sun = new THREE.DirectionalLight("#ffe0a8", 2.6);
@@ -683,6 +721,24 @@ export class World {
       m.layers.set(NOINK);
       this.clouds.push(m); this.cloudBase.push({ x: m.position.x, y: m.position.y, z: m.position.z, w, h, op: 0.4 + (i % 5) * 0.08 }); R.add(m);
     }
+    // Fix round 1g (worker B): near clouds (see the field note). Slots
+    // [x, y, z, w, A, om, ph, op]: x -160..230 spread so every clip-shot
+    // wedge (S05 looks right, S18 looks left) holds 2-4 clouds at the
+    // mid; y 110-125 puts them at el 15-18 deg, screen y 5-20%, in the
+    // open sky band above the treeline canopy, never hugging the top
+    // edge. Opacity 0.5-0.7, same cloud maps per phase as the far ring.
+    const nearSpecs: [number, number, number, number, number, number, number, number][] = [
+      [-160, 115, -400, 70, 20, 0.55, 0.0, 0.6], [-115, 120, -420, 60, 22, 0.60, 1.1, 0.5],
+      [5, 110, -390, 65, 22, 0.60, 2.2, 0.65], [0, 125, -410, 70, 25, 0.65, 3.3, 0.55],
+      [170, 115, -400, 60, 20, 0.55, 0.55, 0.6], [230, 120, -430, 75, 22, 0.60, 5.5, 0.5],
+    ];
+    nearSpecs.forEach(([bx, by, bz, w, A, om, ph, op], i) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.dawn[i % 4], color: new THREE.Color(0.5, 0.55, 0.7), transparent: true, depthWrite: false, fog: false, opacity: op }));
+      m.position.set(bx, by, bz); m.scale.set(w, w * 0.35, 1);
+      m.rotation.z = ((i * 17) % 7 - 3) * 0.02;
+      m.layers.set(NOINK);
+      this.nearClouds.push(m); this.nearCloudBase.push({ x: bx, y: by, z: bz, w, A, om, ph, op }); R.add(m);
+    });
 
     // ---- shared materials ----
     const wood = mat("woodUjang", () => ({ map: planksHD(), color: "#8A6E4A" }));
@@ -816,6 +872,62 @@ export class World {
     }, 8, 0, 0, 2, false, 2048, 512);
     const treeline = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineTex, transparent: true, depthWrite: false }));
     treeline.position.set(0, 5, -15); treeline.layers.set(NOINK); fish.add(treeline);
+    // Fix round 1g (worker B): the DUSK treeline variant. Root cause of
+    // the S20 failure (see fix1g_workerB.md item 2): the shared day
+    // texture's baked haze #C8D8E8 is opaque pale blue at its bottom
+    // edge and its far canopy (top 5.3-6.7 units) sat over the 1f disc
+    // direction, so the disc was painted over by the treeline plane
+    // (renderOrder 0 over the disc's -0.5, both depthWrite false).
+    // This variant: warm dark browns, lowered canopy (baseY -1.0,
+    // ampY 1.4: far top 2.71-3.69 units, plane y 3.39-4.61), warm weak
+    // haze rgba(232,168,120,0.35) so the sky dome shows through and
+    // the HDR disc shines through a ~24-29% veil. The new disc ray
+    // crosses the plane at 5.2 units (centre) / 4.38 (bottom edge),
+    // clear of the far top (max 3.69) by 0.69 units. The road and the
+    // yard use this texture at dusk; the fish treeline keeps the day one.
+    this.treelineDuskTex = treelinePanorama("treelineUjangDusk", {
+      far: ["#7A5A48", "#6A4A3E"], mid: ["#5A4034", "#4E382C"], near: ["#3E2E26", "#342620"],
+      mountain: ["#5A4A6A", "#4A3E58"], haze: "rgba(232,168,120,0.35)", rim: "#E8A060",
+    }, 8, 0, -1.0, 1.4, false, 2048, 512);
+    // Fix round 1g (worker B): S13/S15 close-up background. The face
+    // close-ups (camera z 2.2/2.0, fov 42) showed a flat green field +
+    // white sky band, upper half empty. A second treeline row at z -9
+    // (40x7 at y 3.5, day texture: canopy top at the top edge, plane
+    // y 0 at screen 68.8%, fills background y 0-69%), two mid-ground
+    // "tall" trees at (-1.15, -5) and (1.9, -5) (trunks at screen x
+    // -3.7% / 95.2%, crowns y 16-18%, clearances 0.50 / 1.25 m,
+    // worst-case sway 0.38 / 1.13 m, over the 0.35 m gate), and edge
+    // reed clumps at (+/-1.35, -4.5) (right base/tip (81.6, 81.0) /
+    // (81.6, 46.1), clearance 0.70 / 0.45 m worst case; left clump
+    // mostly off-frame, inner stalks peek in). Gated to S13/S15 only
+    // in update(); the character billboard occludes the row by depth
+    // where they overlap. Faces/poses untouched.
+    const fishBgClose = this.fishBgClose = new THREE.Group();
+    const closeRow = plane(40, 7, new THREE.MeshBasicMaterial({ map: this.treelineTex, transparent: true, depthWrite: false }));
+    closeRow.position.set(0, 3.5, -9); closeRow.layers.set(NOINK); fishBgClose.add(closeRow);
+    [[-1.15, -5, 310], [1.9, -5, 311]].forEach(([x, z, seed], i) => {
+      const b = new Batch(); addVeg(b, "tall", 0, 0, 0, 3.4, seed, 0);
+      const g = new THREE.Group(); b.build(g); g.position.set(x, 0, z); fishBgClose.add(g);
+      this.palms.push({ g, ph: 5 + i * 1.3, amp: 0.07 });
+    });
+    const rvC = rng(SEED + 55);
+    [[-1.35, -4.5, 20], [1.35, -4.5, 4.83]].forEach(([x, z, ph]) => {
+      const clump = new THREE.Group();
+      for (let j = 0; j < 6; j++) {
+        const h = 1.5 + rvC() * 0.3;
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.035, h, 5), reedMat);
+        stalk.position.set((rvC() - 0.5) * 0.5, h / 2, (rvC() - 0.5) * 0.3);
+        stalk.rotation.z = (rvC() - 0.5) * 0.2; stalk.castShadow = true; clump.add(stalk);
+        if (j % 2 === 0) {
+          const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.35, 6), reedTipMat);
+          tip.position.set(stalk.position.x, h + 0.1, stalk.position.z); clump.add(tip);
+        }
+      }
+      clump.position.set(x, 0, z);
+      fishBgClose.add(clump);
+      this.reeds.push({ g: clump, ph, amp: 0.15 });
+    });
+    fish.add(fishBgClose);
     // banana trees and one big tree behind the bank. Fix round 1f
     // (worker B): each palm/tall is its OWN Batch built into its own
     // Group at (x, 0, z), so update() can sway it. addVeg uses x/y/z
@@ -828,12 +940,12 @@ export class World {
     bananaSpots.forEach(([x, z, h], i) => {
       const b = new Batch(); addVeg(b, "palm", 0, 0, 0, h, 100 + i, 0);
       const g = new THREE.Group(); b.build(g); g.position.set(x, 0, z); fish.add(g);
-      this.palms.push({ g, ph: i * 1.3, amp: 0.02 });
+      this.palms.push({ g, ph: i * 1.3, amp: 0.09 });
     });
     [[-3.5, -6.5, 7.5, 300], [3.8, -7, 6.5, 301]].forEach(([x, z, h, seed], i) => {
       const b = new Batch(); addVeg(b, "tall", 0, 0, 0, h, seed, 0);
       const g = new THREE.Group(); b.build(g); g.position.set(x, 0, z); fish.add(g);
-      this.palms.push({ g, ph: 5 + i * 1.3, amp: 0.015 });
+      this.palms.push({ g, ph: 5 + i * 1.3, amp: 0.07 });
     });
     // reed clumps: world-locked at fixed positions (never camera
     // relative). Thin tapered stalks with brown tips, in small groups
@@ -854,7 +966,7 @@ export class World {
       }
       clump.position.set(x, 0, z);
       fish.add(clump);
-      this.reeds.push({ g: clump, ph: i * 1.7 });
+      this.reeds.push({ g: clump, ph: i * 1.7, amp: 0.22 });
     });
     // Foreground reed tufts at the bottom corners (world-locked, never
     // camera-relative). Fix round 1e (S08 CRITICAL): the round-3 tufts
@@ -891,7 +1003,7 @@ export class World {
       }
       clump.position.set(x, 0, z);
       fish.add(clump);
-      this.reeds.push({ g: clump, ph: 10 + i * 1.7 });
+      this.reeds.push({ g: clump, ph: 10 + i * 1.7, amp: 0.10 });
       this.fgReeds.push(clump);
     });
     // Low grass tufts along the bank (fix round 1e): the Papua approach,
@@ -908,13 +1020,18 @@ export class World {
     // Fix round 1f (worker B): moving reflection glints on the water.
     // Six warm glints drift downstream (+x) and bob, so the water
     // reads as moving light, not a flat painted plane.
+    // Fix round 1g (worker B): glints faster, bigger, brighter. The 1f
+    // glints (0.3-0.6 m/s, 0.5-0.9 x 0.12-0.2 m) were indistinguishable
+    // from camera motion. Now 0.8-1.4 m/s (2.8-4.9 m in a 3.5 s shot,
+    // 700-1200 px at ~250 px/m against the fixed bank), 0.8-1.4 x
+    // 0.2-0.35 m, opacity base 0.75.
     const glintR = rng(SEED + 21);
     for (let i = 0; i < 6; i++) {
-      const gm = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), transparent: true, opacity: 0.5, depthWrite: false }));
+      const gm = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), transparent: true, opacity: 0.75, depthWrite: false }));
       const gx = -6 + glintR() * 12, gz = -3 - glintR() * 7;
-      gm.position.set(gx, 0.06, gz); gm.scale.set(0.5 + glintR() * 0.4, 0.12 + glintR() * 0.08, 1); gm.layers.set(NOINK);
+      gm.position.set(gx, 0.06, gz); gm.scale.set(0.8 + glintR() * 0.6, 0.2 + glintR() * 0.15, 1); gm.layers.set(NOINK);
       fish.add(gm);
-      this.glints.push({ m: gm, x: gx, z: gz, ph: glintR() * 6.28, sp: 0.3 + glintR() * 0.3 });
+      this.glints.push({ m: gm, x: gx, z: gz, ph: glintR() * 6.28, sp: 0.8 + glintR() * 0.6 });
     }
     // bucket (red) at (0.15, 0, 0.5) + fishing rod at (1.4, 0, -0.4).
     // Fix round 1e coordinator addendum: group x 0.6 put the bucket centre at
@@ -988,15 +1105,22 @@ export class World {
     [[-4.5, -6], [4.8, -4], [-5, 2], [5.2, 3], [-4.2, -11], [4.5, -12]].forEach(([x, z], i) => {
       const b = new Batch(); addVeg(b, "palm", 0, 0, 0, 4 + (i % 3), 400 + i, 0);
       const g = new THREE.Group(); b.build(g); g.position.set(x, 0, z); road.add(g);
-      this.palms.push({ g, ph: 10 + i * 1.3, amp: 0.02 });
+      this.palms.push({ g, ph: 10 + i * 1.3, amp: 0.09 });
     });
     // two small village houses in the background (same kit, smaller).
     buildHouse(road, -6.5, -13, 0.15, 0.6, false);
     buildHouse(road, 7, -14, -0.15, 0.55, false);
     // empty sign post far down the road: pole + blank board, no text.
+    // Fix round 1g (worker B): MOVED into frame, (1.8, -14) -> (2.4, -7).
+    // At (1.8, -14) the 1f motion QA found NO sign board in any sampled
+    // S18 frame (only a brown sliver at the edge); at (2.4, -7) it reads
+    // at screen x ~58% at the S18 mid (~31% at the start, ~99% at the
+    // end, clear of the character head ~30% / ~2%), and ~90% at the S20
+    // mid. Wobble raised 0.02 -> 0.14 rad in update() (top edge moves
+    // 0.07 m, ~13 px one-way at ~11 m).
     const signPole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.2, 6), woodDark);
-    signPole.position.set(1.8, 1.1, -14); signPole.castShadow = true; road.add(signPole);
-    const signBoard = box(1.0, 0.6, 0.06, wood); signBoard.position.set(1.8, 2.0, -14); road.add(signBoard);
+    signPole.position.set(2.4, 1.1, -7); signPole.castShadow = true; road.add(signPole);
+    const signBoard = box(1.0, 0.6, 0.06, wood); signBoard.position.set(2.4, 2.0, -7); road.add(signBoard);
     this.signBoard = signBoard;
     // Foreground at the bottom corners (world-locked): grass bushes and
     // low dirt mounds, so the road bottom is never empty. Fix round 1e:
@@ -1017,7 +1141,7 @@ export class World {
     this.roadTufts = this.buildTufts(road, ROAD_TUFTS);
     // Distant treeline at the end of the road, so the sky band above
     // the houses is never empty (same panorama as the river treeline).
-    const roadTreeline = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineTex, transparent: true, depthWrite: false }));
+    const roadTreeline = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineDuskTex, transparent: true, depthWrite: false }));
     roadTreeline.position.set(0, 5, -15); roadTreeline.layers.set(NOINK); road.add(roadTreeline);
     [0.2, 1.2].forEach((mx) => {
       const mound = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), new THREE.MeshLambertMaterial({ color: "#6E5238" }));
@@ -1053,31 +1177,74 @@ export class World {
       const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3, 6), bambooMat);
       rail.rotation.z = Math.PI / 2; rail.position.set(cx, 1.0, cz); yard.add(rail);
     });
-    // banana trees left and right of the house. Fix round 1f (worker
-    // B): moved OUT to x +/-3.0. At +/-2.6 the trunks were occluded by
-    // the house front (sightline test from the S32 mid camera: the
-    // sightline to a trunk point at (-2.6, y, -4.2) crosses the house
-    // front plane z -2.5 at x -2.20, inside the wall, so the whole trunk
-    // hid; the 1e "trunks at 9%/91%" was projection only, no occlusion
-    // test). At +/-3.0 the trunks clear the house and read at screen
-    // x 2.5%/97.5% in S32. The inner fronds still pass behind the
-    // house, but the outer/top fronds and the trunks read. The trees
-    // leave the S21/S35 frames (they were occluded blobs there anyway).
-    // Proj check update: buildBanana pair is now (+/-3.0, -4.2, 2.6).
-    // The far pair at (±6, 0.5) stays addVeg palm (background).
+    // banana trees left and right of the house. Fix round 1g (worker
+    // B): moved FORWARD to (+/-2.2, -1.6), in front of the house front
+    // plane (z -2.5). At 1f (+/-3.0, -4.2) the trunks were edge slivers
+    // (x ~0-3% / 97-100%) and the inner fronds were occluded by the
+    // house wall (sightline test: frond tips at z -4.6..-4.95 behind
+    // the wall x +/-2.5). At (+/-2.2, -1.6) the trunks are in frame at
+    // the S32 mid (right base (95.3, 59.7), top (96.7, 29.1), spans
+    // ~90.7-99.9%) and end (89.7, 58.4), just off-frame at the start
+    // (102.2, 61.9, sliding in during the pull-out, same as 1f), and
+    // the inner frond tips read in front of the wall at (46.4, 41.0)
+    // and (59.6, 41.2). Clear of the porch (x +/-1.6, 0.6 m gap), the
+    // fence post (2.55, -1.2) by 0.53 m, and the clothes-line pole
+    // (3.4, -1.2) by 1.26 m. S21: right trunk centre (98.0, 63.1),
+    // fronds at (41.8-61.7%, 41-42%); S35: trunks off-frame, fronds
+    // at (45.6-62.4%, 44-45%). Proj check update: buildBanana pair is
+    // now (+/-2.2, -1.6, 2.6). The far pair at (±6, 0.5) stays addVeg
+    // palm (background).
     const yardVeg = new Batch();
     [[-6, 0.5, 4.2], [6, 0.5, 4.4]].forEach(([x, z, h], i) => addVeg(yardVeg, "palm", x, 0, z, h, 500 + i, 0));
     addVeg(yardVeg, "tall", -7, 0, -6, 7, 600, 0);
     yardVeg.build(yard);
-    this.buildBanana(yard, -3.0, -4.2, 2.6);
-    this.buildBanana(yard, 3.0, -4.2, 2.6);
+    this.buildBanana(yard, -2.2, -1.6, 2.6);
+    this.buildBanana(yard, 2.2, -1.6, 2.6);
     // Distant treeline behind the house, so the sky band above the
-    // roofline is never empty (same panorama as the river treeline).
-    const yardTreeline = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineTex, transparent: true, depthWrite: false }));
-    yardTreeline.position.set(0, 5, -14); yardTreeline.layers.set(NOINK); yard.add(yardTreeline);
+    // roofline is never empty. Fix round 1g (worker B): TWO planes,
+    // day + dusk, gated by phase in update() (the yard is mixed: day
+    // S24-S29, dusk S21-S23/S32-S35). The dusk plane uses the warm dark
+    // treelineUjangDusk texture (lowered canopy, weak warm haze); the
+    // day plane keeps the shared day texture.
+    const yardTreelineDay = this.yardTreelineDay = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineTex, transparent: true, depthWrite: false }));
+    yardTreelineDay.position.set(0, 5, -14); yardTreelineDay.layers.set(NOINK); yard.add(yardTreelineDay);
+    const yardTreelineDusk = this.yardTreelineDusk = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineDuskTex, transparent: true, depthWrite: false }));
+    yardTreelineDusk.position.set(0, 5, -14); yardTreelineDusk.layers.set(NOINK); yard.add(yardTreelineDusk);
     // Low grass tufts across the yard (fix round 1e): verified by
     // projection at every yard mid still, 3-11 tufts in the lower sides.
     this.yardTufts = this.buildTufts(yard, YARD_TUFTS);
+    // Fix round 1g (worker B): S32 bottom fill (world-locked, never
+    // camera-relative). The bottom ~30% of the wide yard shots was
+    // empty dirt. Four layers, all world-locked: (a) a low front fence
+    // run at z 2.8, posts h 0.6 every 0.85 m, rails at y 0.22/0.48
+    // (S32 mid: post top (50, 66.2), ground (50, 80.3), below the
+    // seated feet at 64.2%; rails read at y ~69% / ~75%; S21 post top
+    // (63.3, 71.8) below the feet (68.8%); invisible in the close yard
+    // shots S24-S26/S28/S29 and behind the camera in S22); (b) the
+    // YARD_FG_TUFTS band at z 1.8-3.0 (S32 mid tuft top (50, 67.7),
+    // base (50, 77.6)); (c) a dirt path plane 1.6x3.6 at (0, 0.035, 1.4)
+    // (S32 mid spans screen y ~64-86% at the centre; y 0.035 vs the
+    // yard dirt at 0.02, no z-fight); (d) 14 small leaf planes at
+    // y 0.05, z 1.2-3.2. S34 gains the same bottom fill (fence top
+    // ~78% at its mid).
+    [-2.55, -1.7, -0.85, 0, 0.85, 1.7, 2.55].forEach((fx) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.6, 6), bambooMat);
+      post.position.set(fx, 0.3, 2.8); post.castShadow = true; yard.add(post);
+    });
+    [0.22, 0.48].forEach((hy) => {
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 5.1, 6), bambooMat);
+      rail.rotation.z = Math.PI / 2; rail.position.set(0, hy, 2.8); yard.add(rail);
+    });
+    this.yardFgTufts = this.buildTufts(yard, YARD_FG_TUFTS);
+    const pathMat = dirtGround;
+    const yardPath = plane(1.6, 3.6, pathMat); yardPath.rotation.x = -Math.PI / 2; yardPath.position.set(0, 0.035, 1.4); yard.add(yardPath);
+    const leafCols = ["#8A6A3A", "#A08048", "#6A5A28", "#C9A227"];
+    const leafR = rng(SEED + 63);
+    for (let i = 0; i < 14; i++) {
+      const leaf = plane(0.12 + leafR() * 0.08, 0.12 + leafR() * 0.08, new THREE.MeshLambertMaterial({ color: leafCols[i % leafCols.length], side: THREE.DoubleSide }));
+      leaf.rotation.x = -Math.PI / 2; leaf.rotation.z = leafR() * Math.PI;
+      leaf.position.set(-2.8 + leafR() * 5.6, 0.05, 1.2 + leafR() * 2.0); yard.add(leaf);
+    }
     // Foreground at the bottom corners (world-locked). Fix round 1f
     // (worker B): SHORT bamboo posts, 0.45 m. The 1e 0.8 m posts still
     // dominated the left edge in S29/S32/S35 (the x -0.5 post ran the
@@ -1155,20 +1322,25 @@ export class World {
       this.confetti.push({ m, x: -2 + cr() * 5, ph: cr(), sp: 0.7 + cr() * 0.6 });
     }
     // chimney smoke puffs (S32 only): a sideways curling plume above
-    // the house chimney at (1.8, 4.9, -5.3). Fix round 1f (worker B):
-    // the 1e puffs (x-step 0.13, y-step 0.05) still merged into one
-    // soft blob. Now x-step 0.16 and y-step 0.10, so the plume climbs
-    // and drifts sideways as a diagonal curl (verified by projection:
-    // puff0 screen (76.9, 13.1), puff7 (93.9, 7.0) at the S32 mid,
-    // all in frame), scales 0.5-1.1, and alternating opacities so the
-    // puffs read as distinct curls. The update() drift below is
-    // anchored to zero at the locked mid f2581, so the mid still reads
-    // this exact shape.
+    // the house chimney at (1.8, 4.9, -5.3). Fix round 1g (worker B):
+    // the 1f puffs (x-step 0.16, y-step 0.10, scales 0.5-1.1) still
+    // merged into one detached white blob. Now a HORIZONTAL plume:
+    // x-step 0.20, y-step 0.03 (y = 4.9 + sin(i*0.9)*0.12 + i*0.03),
+    // scales 0.35-0.85, opacities dissipating 0.62 -> 0.38, so 8
+    // overlapping puffs read as one plume leaving the chimney and
+    // drifting sideways (verified by projection at the S32 mid:
+    // puff0 (76.9, 13.1) anchored at the chimney top, puff7 (97.9,
+    // 11.3), the tail running out of the right frame edge). The
+    // update() drift below is anchored to zero at the locked mid
+    // f2581, so the mid still reads this exact shape. NOTE: the plume
+    // crosses the new dusk sun disc at (76, 13) in S32; the smoke is
+    // semi-transparent and narrow, the HDR disc still reads, and the
+    // crossing helps the plume read as smoke against the sun.
     for (let i = 0; i < 8; i++) {
-      const sc = 0.5 + i * 0.085;
-      const op = i % 2 === 0 ? 0.6 : 0.42;
+      const sc = 0.35 + i * 0.071;
+      const op = 0.62 - i * 0.035;
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex(), transparent: true, opacity: op, depthWrite: false }));
-      sp.position.set(1.8 + i * 0.16, 4.9 + Math.sin(i * 0.9) * 0.2 + i * 0.10, -5.3); sp.scale.set(sc, sc, 1); sp.layers.set(NOINK);
+      sp.position.set(1.8 + i * 0.20, 4.9 + Math.sin(i * 0.9) * 0.12 + i * 0.03, -5.3); sp.scale.set(sc, sc, 1); sp.layers.set(NOINK);
       yard.add(sp); this.smokePuffs.push(sp);
       this.smokeBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: i * 0.05, sc, op });
     }
@@ -1309,6 +1481,34 @@ export class World {
     return v;
   }
 
+  /** Dusk sun-disc direction, computed from the shot's MID camera so the
+   *  disc is guaranteed in frame at screen (76%, 13%): ndc (0.52, 0.74),
+   *  dir = normalize(fwd + right*0.52*tan(halfH) + up*0.74*tan(halfV)).
+   *  Cached per shot. Fix round 1g (worker B): replaces the 1f 45%
+   *  rotation of the true sun direction, which put the disc at screen
+   *  (78.0, 23.3) in S20, inside the opaque treeline band, so no disc
+   *  ever showed. Verified by proper frustum test (dot(camFwd, dir) >
+   *  0.93, angle ~20-22 deg, depth 834-844 m at the 900 m disc): S18
+   *  dir (-0.173, 0.266, -0.948), S20 (0.182, 0.259, -0.948), S21
+   *  (0.213, 0.300, -0.930), S32 (0.138, 0.259, -0.956), all re-project
+   *  to exactly (76.0, 13.0). The directional light (shadows) keeps the
+   *  true sun direction; only the disc visual is camera-computed. */
+  private discDirFor(id: number, s: { a: number; b: number }) {
+    let v = this.discCache.get(id);
+    if (v) return v;
+    const mid = Math.round((s.a + s.b) / 2);
+    const mc = camAt(id, mid);
+    const pos = new THREE.Vector3(mc.pos[0], mc.pos[1], mc.pos[2]);
+    const look = new THREE.Vector3(mc.look[0], mc.look[1], mc.look[2]);
+    const fwd = look.clone().sub(pos).normalize();
+    const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+    const up = new THREE.Vector3().crossVectors(right, fwd);
+    const th = Math.tan(THREE.MathUtils.degToRad(mc.fov / 2));
+    v = fwd.clone().addScaledVector(right, 0.52 * th * (1080 / 1920)).addScaledVector(up, 0.74 * th).normalize();
+    this.discCache.set(id, v);
+    return v;
+  }
+
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const t = f / FPS, s = SHOTS[id - 1], phase = s.light, L = LIGHTS[phase];
     // ---- camera ----
@@ -1321,13 +1521,19 @@ export class World {
     const K = LOOK[phase], sunDir = this.shotSun(id, s, L);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground);
     this.sun.color.set(L.sunCol);
-    // Fix round 1f (worker B): light MOVES. The sun shimmers gently
-    // (5% at 0.45 rad/s) and a slow cloud-shadow pass rides the hemi
-    // (7% at 0.13 rad/s), so the light and shadows shift inside a shot
-    // instead of sitting frozen per phase. Deterministic in f. The sun
-    // direction (shadows) stays frozen per shot by design.
-    this.hemi.intensity = L.hemiI * (1 + 0.07 * Math.sin(t * 0.13 + 1.0));
-    this.sun.intensity = L.sunI * (1 + 0.05 * Math.sin(t * 0.45));
+    // Fix round 1g (worker B): light MOVES, and now VISIBLY. The 1f
+    // shimmer (sun +-5% at 0.45 rad/s, hemi +-7% at 0.13 rad/s) was NOT
+    // VISIBLE in any motion-QA luminance series (changes observed were
+    // monotonic camera drifts). Now sun +-15% at 0.9 rad/s and hemi
+    // +-18% at 0.7 rad/s: any 3 s window spans 2.7 / 2.1 rad of phase,
+    // so the sun swings >= 11.7% and the hemi >= 9% inside the window
+    // even in the worst case (window centred on a sine peak), a combined
+    // >= ~10% luminance swing on a fixed world region (e.g. a house
+    // wall), above the >5% target. Still slow (0.11-0.14 Hz), not
+    // flicker. Deterministic in f. The sun direction (shadows) stays
+    // frozen per shot by design.
+    this.hemi.intensity = L.hemiI * (1 + 0.18 * Math.sin(t * 0.7 + 1.0));
+    this.sun.intensity = L.sunI * (1 + 0.15 * Math.sin(t * 0.9));
     const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 12, 95);
     this.sun.position.copy(focus).addScaledVector(sunDir, 220); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera;
@@ -1363,24 +1569,24 @@ export class World {
       dawn: [6.0, 4.8, 3.0], day: [6.5, 6.2, 5.0], dusk: [7.0, 4.2, 1.8], grey: [1.2, 1.25, 1.35],
     };
     (this.sunDisc.material as THREE.SpriteMaterial).color.setRGB(...discCol[phase]);
-    // Fix round 1f (worker B): at dusk the disc is rotated 45% of the
-    // way toward the camera forward, so the low sun sits in frame
-    // (upper right, screen x 67-76% in S20/S32) instead of just off
-    // the right edge, and enlarged (2.2 -> 3.0 deg) so it reads as a
-    // sun, not a pale dot. The directional light (shadows) keeps the
-    // true sun direction; the disc is a visual, and the 7 deg gap is
-    // imperceptible in this style. S18 keeps the disc off-frame (its
-    // camera looks down the road at a wider angle); the grade and the
-    // light shimmer carry the dusk there.
+    // Fix round 1g (worker B): at dusk the disc is placed along a
+    // direction computed from the shot's MID camera (discDirFor), so it
+    // lands at screen (76%, 13%) in every dusk shot, clear of the
+    // character heads (S20 head (38-50%, 37%); S32 heads (50, 42) /
+    // (88, 44); S21 janda (86, 37)) and clear of the lowered dusk
+    // treeline canopy (disc bottom 4.38 texture units vs far top max
+    // 3.69). Size 2.6 deg (was 3.0): diameter 5.2 deg, ~10.4% of frame
+    // height, spans y 7.8-18.2% at the target. The 1f 45% rotation put
+    // the disc at (78.0, 23.3) in S20, inside the opaque treeline band,
+    // so it never showed; the 1f claimed (66.9, 23.4) was wrong in x
+    // by 11 points. The directional light (shadows) keeps the true sun
+    // direction; only the disc visual is camera-computed. S18 keeps
+    // the disc in frame now too (its camera looks down the road, the
+    // disc sits between the two near clouds).
     let discDir = sunDir;
-    if (phase === "dusk") {
-      const fwdH = new THREE.Vector3(camFwd.x, 0, camFwd.z).normalize();
-      const sunH = new THREE.Vector3(sunDir.x, 0, sunDir.z).normalize();
-      const ang = Math.atan2(fwdH.z * sunH.x - fwdH.x * sunH.z, fwdH.dot(sunH));
-      discDir = sunDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -ang * 0.45);
-    }
+    if (phase === "dusk") discDir = this.discDirFor(id, s);
     this.sunDisc.position.copy(cam.position).addScaledVector(discDir, 900);
-    const discDeg = phase === "dusk" ? 3.0 : phase === "grey" ? 1.2 : phase === "day" ? 1.5 : 1.7;
+    const discDeg = phase === "dusk" ? 2.6 : phase === "grey" ? 1.2 : phase === "day" ? 1.5 : 1.7;
     this.sunDisc.scale.setScalar(2 * 900 * Math.tan(THREE.MathUtils.degToRad(discDeg)));
     this.sunHalo.position.copy(this.sunDisc.position);
     const pulse = beatPulse(t);
@@ -1397,6 +1603,19 @@ export class World {
       const x = b.x + v * t + Math.sin(t * 0.3 + i * 1.7) * 2;
       m.position.x = ((x + 650) % 1300 + 1300) % 1300 - 650;
       m.position.y = b.y + Math.sin(t * 0.11 + i * 2.1) * 2;
+      (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps[phase][i % 4];
+      (m.material as THREE.MeshBasicMaterial).opacity = b.op;
+    });
+    // Fix round 1g (worker B): near clouds OSCILLATE around their fixed
+    // bases (A 18-25 m, om 0.5-0.65 rad/s), they do NOT use the far
+    // ring's +x wrap drift (their slot positions at shot times would be
+    // pseudo-random). Worst-case 3 s displacement 7-11 m, ~25-53 px at
+    // ~400 m, a visible slide in the sky band. A gentle y bob rides on
+    // top. Same per-phase maps as the far ring.
+    this.nearClouds.forEach((m, i) => {
+      const b = this.nearCloudBase[i];
+      m.position.x = b.x + b.A * Math.sin(b.om * t + b.ph);
+      m.position.y = b.y + Math.sin(t * 0.1 + i * 1.3) * 1.5;
       (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps[phase][i % 4];
       (m.material as THREE.MeshBasicMaterial).opacity = b.op;
     });
@@ -1419,44 +1638,67 @@ export class World {
     this.fishTufts.visible = inShots([5, 6, 7, 9, 12, 13, 14, 15, 16, 17]);
     this.roadTufts.visible = inShots([18, 20]);
     this.yardTufts.visible = inShots([21, 22, 23, 24, 25, 26, 28, 29, 32, 34, 35]);
+    this.yardFgTufts.visible = inShots([21, 22, 23, 24, 25, 26, 28, 29, 32, 34, 35]);
+    // Fix round 1g (worker B): the S13/S15 close-up background shows
+    // only in S13/S15; the yard treeline swaps day/dusk by phase (the
+    // yard is mixed: day S24-S29, dusk S21-S23/S32-S35). Both planes
+    // are children of yard, so the yard gate above still applies.
+    this.fishBgClose.visible = id === 13 || id === 15;
+    this.yardTreelineDay.visible = phase !== "dusk";
+    this.yardTreelineDusk.visible = phase === "dusk";
     this.roadFgGroup.visible = id !== 19;
     // ---- per-shot animation ----
     // Reeds sway with the beat pulse; the water ripple scrolls; the
     // float bobs; the reflection glints drift. All run in every
-    // fishing shot. Fix round 1f (worker B): the reed sway is up from
-    // 0.04 to 0.10 rad (far clumps) / 0.06 rad (fg clumps, close to the
-    // lens), so it reads at frame scale; the top moves at most 0.12 m,
-    // inside the proj gate margin (nearest reed top to a character
-    // upper-body box edge was over 0.35 m at the S05 mid). The water
-    // scrolls 0.045/s in x (was 0.008), about 1 m per 3 s shot.
+    // fishing shot. Fix round 1g (worker B): the 1f reed sway (0.10 /
+    // 0.06 rad) was NOT VISIBLE in motion QA (identical lean 0.93 s
+    // apart; the sway axis toward/away from the camera reads as
+    // nothing). Now per-clump amps (far 0.22, fg 0.10, close-up 0.15)
+    // at 1.1 rad/s, so the lean reverses inside a 3.5 s shot (phase
+    // spans 3.85 rad): far tip one-way 0.31-0.44 m, ~117-165 px at the
+    // S05 mid (~376 px/m), ~330 px peak-to-peak, bending the whole
+    // stalk about its base with rotation.z dominant (across the S05
+    // view). Gate re-verified with the new amps: far reed (-2.2, -1.2)
+    // worst-case clearance 1.11 m, fg reed (-1.7, 2.6) 0.97 m, close
+    // reeds (+/-1.35, -4.5) 0.45 m, all over the 0.35 m gate. The water
+    // scrolls 0.08/s in x (was 0.045); the float bobs +-0.09 m (was
+    // +-0.03) plus an x sway +-0.15 m (27 px vertical / 45 px
+    // horizontal one-way at ~300 px/m); the glints run 0.8-1.4 m/s
+    // (see the constructor note).
     if (id >= 5 && id <= 17) {
-      this.reeds.forEach((r, ri) => {
-        const amp = ri < 6 ? 0.10 : 0.06;
-        r.g.rotation.z = amp * Math.sin(t * 0.9 + r.ph) + 0.03 * pulse;
-        r.g.rotation.x = (amp * 0.5) * Math.sin(t * 0.7 + r.ph * 2);
+      this.reeds.forEach((r) => {
+        r.g.rotation.z = r.amp * Math.sin(t * 1.1 + r.ph) + 0.03 * pulse;
+        r.g.rotation.x = (r.amp * 0.5) * Math.sin(t * 0.8 + r.ph * 2);
       });
-      this.waterTex.offset.set((t * 0.045) % 1, (t * 0.02) % 1);
-      this.floatBob.position.y = 0.04 + 0.03 * Math.sin(t * 1.3);
+      this.waterTex.offset.set((t * 0.08) % 1, (t * 0.02) % 1);
+      this.floatBob.position.y = 0.04 + 0.09 * Math.sin(t * 1.3);
+      this.floatBob.position.x = 0.2 + 0.15 * Math.sin(t * 0.6);
       this.glints.forEach((gl) => {
         const gx = ((gl.x + gl.sp * t + 8) % 16 + 16) % 16 - 8;
         gl.m.position.set(gx, 0.06 + 0.02 * Math.sin(t * 0.9 + gl.ph), gl.z);
-        (gl.m.material as THREE.SpriteMaterial).opacity = 0.35 + 0.25 * Math.sin(t * 0.7 + gl.ph);
+        (gl.m.material as THREE.SpriteMaterial).opacity = 0.55 + 0.3 * Math.sin(t * 0.7 + gl.ph);
       });
     }
-    // Fix round 1f (worker B): grass tufts sway. Each tuft leans up to
-    // 0.12 rad about its base (top moves up to 0.06 m, inside the proj
-    // gate margin), recomputed from the stored base spots each frame.
-    // Only the visible tuft set is recomputed.
+    // Fix round 1g (worker B): grass tufts sway AND lean. The 1f tufts
+    // (0.12 rad, symmetric cones) were NOT VISIBLE (tip ~18 px, no
+    // lean change reads on a symmetric cone). Now 0.30 rad sway plus a
+    // per-tuft static lean 0.08-0.18 rad (direction from the index yaw),
+    // so the silhouette is asymmetric and the tilt reads as a lean
+    // change: tip one-way 0.074-0.133 m, 30-53 px at the S05 mid
+    // (~400 px/m), 60-106 px peak-to-peak. Composed qF = qYaw * qLean
+    // * qSway. Gate: tuft tops stay y <= 0.58 m, below the upper-body
+    // box bottom (0.8 m).
     {
       const upV = new THREE.Vector3(0, 1, 0), zV = new THREE.Vector3(0, 0, 1);
-      const qYaw = new THREE.Quaternion(), qSway = new THREE.Quaternion(), qF = new THREE.Quaternion();
+      const qYaw = new THREE.Quaternion(), qLean = new THREE.Quaternion(), qSway = new THREE.Quaternion(), qF = new THREE.Quaternion();
       const sV = new THREE.Vector3(), pV = new THREE.Vector3(), m4 = new THREE.Matrix4();
       for (const tb of this.tuftBase) {
         if (!tb.mesh.visible) continue;
         tb.spots.forEach(([x, z, h], i) => {
           qYaw.setFromAxisAngle(upV, (i * 2.39996) % (Math.PI * 2));
-          qSway.setFromAxisAngle(zV, 0.12 * Math.sin(t * 0.8 + i * 1.7));
-          qF.copy(qYaw).multiply(qSway);
+          qLean.setFromAxisAngle(zV, 0.08 + (i % 5) * 0.025);
+          qSway.setFromAxisAngle(zV, 0.30 * Math.sin(t * 0.8 + i * 1.7));
+          qF.copy(qYaw).multiply(qLean).multiply(qSway);
           sV.set(0.8 + (i % 5) * 0.1, h / 0.6, 0.8 + (i % 3) * 0.15);
           pV.set(x, 0, z);
           m4.compose(pV, qF, sV);
@@ -1465,24 +1707,35 @@ export class World {
         tb.mesh.instanceMatrix.needsUpdate = true;
       }
     }
-    // Fix round 1f (worker B): tree and prop sway. Palms lean 0.02 rad
-    // (talls 0.015), banana fronds 0.07 rad with a 0.04 rad bob, yard
-    // cloths flutter 0.08 rad, the road sign board wobbles 0.02 rad.
-    // Each prop is a child of its environment group, so swaying a
-    // hidden group is harmless (it is not rendered).
+    // Fix round 1g (worker B): tree and prop sway, now VISIBLE. The 1f
+    // values (palms 0.02 rad, crown ~0.08 m; fronds 0.07 rad; cloths
+    // 0.08 rad; sign 0.02 rad) were NOT VISIBLE in motion QA. Now
+    // palms use their per-palm amp (0.09, talls 0.07: crown 0.36-0.45 m,
+    // 80-100 px one-way at ~9 m), banana fronds 0.24 rad with a 0.10
+    // rad bob (tip 0.65 m, ~117 px one-way at the S32 mid, bob 0.27 m
+    // ~49 px), yard cloths flutter 0.25 rad (bottom moves 0.175 m) and
+    // the road sign board wobbles 0.14 rad (top edge 0.07 m, ~13 px
+    // one-way). Each prop is a child of its environment group, so
+    // swaying a hidden group is harmless (it is not rendered).
+    // CLAIM DROPPED: the cloths are off-frame in every yard shot by
+    // geometry (line at x 3.4, yard cameras look x ~0-0.5 with half
+    // horizontal fov ~15-17 deg, a cloth at x 3.4 needs >11.8 m depth
+    // to enter frame, never), so the flutter code is retained but NOT
+    // claimed as visible motion. The sign board WAS moved into frame
+    // (see the constructor note), so its wobble is claimed.
     this.palms.forEach((p) => {
       p.g.rotation.z = p.amp * Math.sin(t * 0.7 + p.ph);
       p.g.rotation.x = p.amp * 0.5 * Math.sin(t * 0.5 + p.ph * 2);
     });
     this.bananaFronds.forEach((fr) => {
-      fr.g.rotation.z = 0.07 * Math.sin(t * 0.6 + fr.ph);
-      fr.g.rotation.x = 0.04 * Math.sin(t * 0.45 + fr.ph * 1.5);
+      fr.g.rotation.z = 0.24 * Math.sin(t * 0.6 + fr.ph);
+      fr.g.rotation.x = 0.10 * Math.sin(t * 0.45 + fr.ph * 1.5);
     });
     this.cloths.forEach((c, i) => {
-      c.rotation.x = 0.08 * Math.sin(t * 0.9 + i * 1.4);
-      c.rotation.z = 0.04 * Math.sin(t * 0.7 + i * 2.1);
+      c.rotation.x = 0.25 * Math.sin(t * 0.9 + i * 1.4);
+      c.rotation.z = 0.12 * Math.sin(t * 0.7 + i * 2.1);
     });
-    this.signBoard.rotation.z = 0.02 * Math.sin(t * 0.5);
+    this.signBoard.rotation.z = 0.14 * Math.sin(t * 0.5);
     // Fix round 1f (worker B): interior motion (S01-S04). Curtains
     // sway, the TV flickers, dust motes drift in the shaft, the clock
     // second hand turns (one rev per 60 s), the window shaft breathes.
@@ -1503,23 +1756,21 @@ export class World {
     // Bucket + rod live on the bank in S06-S17 only. In S05 they are in
     // his hands via the carry pose in people.ts, so they must not also
     // sit at the bank. The rod never leaves the bank; the bucket is
-    // tipped over in S19 (empty, he lost). Fix round 1f (worker B):
-    // the 1e tipped position (0.7, 0.22, -0.5) put the bucket centre at
-    // world (0.60, 0.50, -0.3), floating (lowest point y 0.29) and
-    // behind the phone card (only a red sliver showed at the right
-    // edge); the 1e comment claiming the centre at screen (88.9, 59.6)
-    // "not behind it" was projection only, no occlusion test. Now
-    // scale 0.6, group (0.78, -0.05, -0.35): centre screen (93.2,
-    // 65.1), grounded (lowest y -0.01), 23 of 25 surface points clear
-    // of the card sightline. A full-size bucket cannot fit unoccluded
-    // beside the card at this camera (the card spans screen x 11-89%,
-    // the bucket needs 21% of the frame width), so 0.6 is the fix.
+    // tipped over in S19 (empty, he lost). Fix round 1g (worker B):
+    // the 1f tipped position (0.78, -0.05, -0.35) put the right rim
+    // 1-2% past the frame edge (24-point rim/base sample at the S19
+    // mid: screen x 85.2-101.1, y 60.1-69.3). Group x 0.78 -> 0.73
+    // (shift left 0.05 m): screen x 82.2-98.0, rim fully in frame with
+    // a 2-point margin, y unchanged, lowest y -0.009 (grounded), 12/24
+    // points clear of the card sightline (visible crescent x 89-98%,
+    // ~9 points wide, still reads as a red bucket beside the card).
+    // Scale stays 0.6 (fitting by scale would need <= 0.41 and read tiny).
     this.rodGroup.visible = inShots([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
     this.bucketGroup.visible = inShots([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19]);
     if (id === 19) {
       this.bucketGroup.rotation.z = 1.35;
       this.bucketGroup.scale.set(0.6, 0.6, 0.6);
-      this.bucketGroup.position.set(0.78, -0.05, -0.35);
+      this.bucketGroup.position.set(0.73, -0.05, -0.35);
     } else {
       this.bucketGroup.rotation.z = 0;
       this.bucketGroup.scale.set(1, 1, 1);
@@ -1543,15 +1794,20 @@ export class World {
     // only bobs and breathes gently, so the mid still reads a curling
     // plume (fix round 1e; the round-3 rise animation moved the puffs
     // up and sideways each frame, so the plume shape never held).
-    // Fix round 1f (worker B): the plume also DRIFTS sideways with
+    // Fix round 1g (worker B): the plume also DRIFTS sideways with
     // the wind, anchored to zero at the locked mid f2581 (t 86.03),
-    // so the mid still reads the exact base shape and the ends drift
-    // 0.2-0.4 m. Drift speed grows down the plume (0.10 + i*0.015 m/s).
+    // so the mid still reads the exact base shape. Drift speed grows
+    // down the plume (i*0.055 m/s, puff0 = 0 so it never leaves the
+    // chimney top, puff7 = 0.385 m/s): the tail slides 2.05 m, ~330 px
+    // across the 5.33 s clip, relative to the chimney at the same z so
+    // the pull-out parallax does not confound it. The 1f drift
+    // (0.10-0.21 m/s, ~60 px) was entangled with the parallax and the
+    // plume shape never changed.
     this.smokePuffs.forEach((sp, i) => {
       const b = this.smokeBase[i];
       sp.visible = id === 32;
       sp.position.y = b.y + 0.06 * Math.sin(t * 0.5 + i * 1.3);
-      sp.position.x = b.x + 0.05 * Math.sin(t * 0.3 + i * 1.1) + (0.10 + i * 0.015) * (t - 2581 / 30);
+      sp.position.x = b.x + 0.05 * Math.sin(t * 0.3 + i * 1.1) + (i * 0.055) * (t - 2581 / 30);
       const k = 1 + 0.05 * Math.sin(t * 0.4 + i * 0.9);
       sp.scale.set(b.sc * k, b.sc * k, 1);
       (sp.material as THREE.SpriteMaterial).opacity = b.op * (0.9 + 0.1 * Math.sin(t * 0.6 + i * 1.7));
@@ -1623,23 +1879,28 @@ export class World {
     // 760), centre (-0.01, -0.333), scale 0.75, rotation 0.15; thumb
     // top at canvas 685, clear of the Bet digits (baseline 670). The
     // 1e centre x 0.12 put the tip at canvas x 423, right of SPIN.
-    // S27: scale 0.6, centre (-0.09, bannerY - 0.095), rotation -0.2;
-    // the tip lands exactly on the Terima button centre (canvas 240,
-    // 285) and the thumb top clears the catatan line (baseline 195) by
-    // 9 px in banner canvas units; the 'g' descender sits at banner
-    // canvas x about 434, far right of the thumb (230-281). The 1e
-    // centre (-0.10, bannerY - 0.097) was only 1 cm off; the texture
-    // bug, not the arithmetic, was the cause. The S10 finger points at
-    // the Bet row from the left (see the note below on its tip x). The
-    // S33 thumbs-up moves to x 0.22 (was 0.34): centre screen (68.7,
-    // 76.4), right edge 81.5%, fully inside the phone (12.1-86.8%),
-    // clear of the Lihat detail pill (local x -0.125..0.125) except a
-    // 1% corner touch.
+    // S27: scale 0.6, centre (0.04, bannerY - 0.095), rotation -0.2;
+    // Fix round 1g (worker B): the tip is retargeted from the button
+    // CENTRE to the button's RIGHT EDGE. The 1f centre (-0.09,
+    // bannerY - 0.095) put the tip exactly on the button centre
+    // (canvas 240, 285) but the thumb body covered the middle of the
+    // "Terima" label. Now the tip lands at canvas (345, 285): on the
+    // button (right edge 350), 5 px inside; the nail at canvas (349,
+    // 267) stays inside the button (y 250-320); the thumb spans canvas
+    // x ~334-372 at label height, clear of the text end (306) by ~28 px,
+    // so the full "Terima" label reads; the thumb top at canvas (360,
+    // 209) clears the catatan line (baseline 195) by 14 px. Scale stays
+    // 0.6 (shrinking the thumb was not needed once the tip moved).
+    // The S10 finger points at the Bet row from the left (see the note
+    // below on its tip x). The S33 thumbs-up moves to x 0.22 (was 0.34):
+    // centre screen (68.7, 76.4), right edge 81.5%, fully inside the
+    // phone (12.1-86.8%), clear of the Lihat detail pill (local x
+    // -0.125..0.125) except a 1% corner touch.
     const bp = id === 10 ? betPhase(f) : 0;
     this.phoneThumb.visible = id === 2 || id === 8 || id === 27;
     if (id === 2) { this.phoneThumb.position.set(0.0, 0.12, 0.08); this.phoneThumb.rotation.z = -0.25; this.phoneThumb.scale.set(0.9, 0.9, 1); }
     if (id === 8) { this.phoneThumb.position.set(-0.01, -0.333, 0.08); this.phoneThumb.rotation.z = 0.15; this.phoneThumb.scale.set(0.75, 0.75, 1); }
-    if (id === 27) { this.phoneThumb.position.set(-0.09, this.notifBanner.position.y - 0.095, 0.08); this.phoneThumb.rotation.z = -0.2; this.phoneThumb.scale.set(0.6, 0.6, 1); }
+    if (id === 27) { this.phoneThumb.position.set(0.04, this.notifBanner.position.y - 0.095, 0.08); this.phoneThumb.rotation.z = -0.2; this.phoneThumb.scale.set(0.6, 0.6, 1); }
     this.phoneFinger.visible = id === 10;
     if (id === 10) {
       // Tip target: canvas x about 300-320, clear of the Bet digits.
@@ -1655,20 +1916,25 @@ export class World {
     }
     this.phoneThumbsUp.visible = id === 33;
     if (id === 33) this.phoneThumbsUp.rotation.z = -0.15;
-    // S29 shutter flash: re-peaked at the mid f2354 in fix round 1f
-    // (worker B), so the still shows it (opacity 0.35 at f2354, 0 at
-    // f2348 and f2360, quick fade). The 1e peak at f2370 left opacity 0
-    // at the mid. The plane is 0.36 x 0.62 m, covering the full frame
-    // at 0.6 m. NOTE: the proj check in section 5 expects the flash
-    // peak NOT on any mid still; this intentional re-peak FAILS that
-    // check, and the coordinator must update it (see
-    // proj_checks_1f_B.txt).
+    // S29 shutter flash: peak OFF the mid at f2370 in fix round 1g
+    // (worker B), so the still shows NO flash (opacity EXACTLY 0 at
+    // the mid f2354, 0.35 at f2370, 0 at f2364 and f2376, 12-frame
+    // window). The 1f re-peak AT the mid (opacity 0.35 at f2354)
+    // veiled the whole frame white and repeated the batch-1b error;
+    // S29 failed at 58. The plane is 0.36 x 0.62 m, covering the full
+    // frame at 0.6 m (frame at 0.6 m is 0.585 m tall x 0.329 m wide at
+    // fov 52, so the plane covers 109% width, 106% height), so the
+    // plane is kept unchanged at the new peak. NOTE: the proj check
+    // in section 5 expects the flash peak NOT on any mid still; the
+    // 1f check was updated to expect the re-peak, and the coordinator
+    // must replace it with the 1g check (see proj_checks_1g_B.txt in
+    // fix1g_workerB.md).
     this.flash.visible = id === 29;
     if (id === 29) {
       const fwd = V(0, 0, -1).applyQuaternion(cam.quaternion);
       this.flash.position.copy(cam.position).addScaledVector(fwd, 0.6);
       this.flash.quaternion.copy(cam.quaternion);
-      (this.flash.material as THREE.MeshBasicMaterial).opacity = 0.35 * Math.max(0, 1 - Math.abs(f - 2354) / 6);
+      (this.flash.material as THREE.MeshBasicMaterial).opacity = 0.35 * Math.max(0, 1 - Math.abs(f - 2370) / 6);
     } else {
       (this.flash.material as THREE.MeshBasicMaterial).opacity = 0;
     }

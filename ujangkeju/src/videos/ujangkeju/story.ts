@@ -390,8 +390,22 @@ const move = (a: number, b: number, start: Cam, end: Cam): Key[] => [
 // Every environment is its own group at the origin, gated visible per shot in
 // world.ts update(); the cameras below are framed per environment, not per world position.
 const CAMS: Record<number, Key[]> = {
-  // S01 hook: face close-up (head + shoulders only), Ujangkeju at (0.4, 0, 0), head centre ~1.65 m.
-  1: move(0, 87, { pos: [-0.2, 1.6, 2.2], look: [0.4, 1.6, 0], fov: 42, roll: 0 }, { pos: [-0.2, 1.6, 2.0], look: [0.4, 1.6, 0], fov: 42, roll: 0 }),
+  // S01 hook: TRUE face close-up (head + shoulders only), same camera as S03
+  // (the hook deserves the S03 treatment). Fix round 1g: tightened from
+  // z 2.2/2.0, look y 1.6 to z 1.27/1.21, look (0.28, 1.37, 0), fov 42.
+  // The head geometry is identical to S03 (same seed, tilt -10, slot x 0.4),
+  // so the framing matches S03 exactly: TRUE face span 50.2% at mid f43
+  // (49.0% start, 51.4% end; was 28.8%), head centre (49.1, 42.1), head
+  // left/right edges 3.9/94.4% (fully in frame with margin), chin (56.9, 67.2),
+  // 2.6 points clear of the subtitle band top (69.8%). Head top 17.0% at mid
+  // (17.8% start, 16.2% end), well clear of the JAWA BARAT label (spans
+  // y 4.7-7.3%, top 90px, 40px font). Crossed arms: shoulders (28.9, 77.7)
+  // and (89.2, 71.7), forearms enter from the bottom edge, left hand below
+  // the frame (104.6%), right hand dot centred on the bottom edge at mid
+  // (99.9%; 98.7% start, 101.1% end). That reads as the crossed-arms beat
+  // anchoring the bottom of a head-and-shoulders close-up, same class as
+  // S03's half-in-frame phone at the right edge, not an awkward intrusion.
+  1: move(0, 87, { pos: [0.28, 1.37, 1.27], look: [0.28, 1.37, 0], fov: 42, roll: 0 }, { pos: [0.28, 1.37, 1.21], look: [0.28, 1.37, 0], fov: 42, roll: 0 }),
   // S02 phone card at (0, 1.0, 0.5): the transfer pending screen fills the frame.
   2: move(87, 156, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S03 face close-up (head + shoulders only), Ujangkeju on the sofa at (0.4, 0, 0), phone to his ear.
@@ -404,13 +418,20 @@ const CAMS: Record<number, Key[]> = {
   // sits at the unrotated head edge (world x 0.642) while the head tilts left, so a true 50% face close-up
   // cannot show it. The beat reads from the subtitle and the S02/S04 context.
   3: move(156, 208, { pos: [0.28, 1.37, 1.27], look: [0.28, 1.37, 0], fov: 42, roll: 0 }, { pos: [0.28, 1.37, 1.21], look: [0.28, 1.37, 0], fov: 42, roll: 0 }),
-  // S04 wider MEDIUM (was a face close-up identical to S03), shouting into the phone, finger up. Fix round 1e
-  // breaks the S03/S04 near-duplicate (same room, same left ear, same angry face in batch 1d): S03 is now a
-  // true 50% face close-up, S04 a medium at z 3.6/3.3, fov 50, look y 0.9. Mid (old-cast head: centre 1.449,
-  // top 1.689, chin 1.209): head top (57.2, 25.7), TRUE face span 14.9%, feet 76.7%, finger tip (77.8, 37.0),
-  // phone (36.8, 32.8), KDM text (52.6, 44.3), all in frame.
-  // NOTE: STORYBOARD.md still lists S04 as a face close-up; this framing change is recorded in SCORES.md.
-  4: move(208, 318, { pos: [-0.3, 1.2, 3.6], look: [0.4, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 3.3], look: [0.4, 0.9, 0], fov: 50, roll: 0 }),
+  // S04 MEDIUM-CLOSE (was a full-body medium at z 3.6/3.3, fov 50, look y 0.9;
+  // batch 1f QA: still full body, face span 14.9%, NOT the storyboarded face
+  // close-up). Fix round 1g: tightened to z 2.2/2.0, fov 44, look (0.5, 1.35, 0).
+  // Mid at the still frame f267 (u 0.55): TRUE face span 27.7% (26.3% start,
+  // 28.8% end; target 25-30%), head centre (50.0, 44.3), head left/right edges
+  // 25.2/73.6%, chin (46.6, 58.2), 11.6 points clear of the subtitle band top
+  // (69.8%). Pointing finger tip (91.1, 51.2) and phone at the left ear
+  // (centre (14.5, 43.6), left edge 8.2%) both in frame across the whole shot
+  // (finger 89.3-92.5%, phone left edge 6.5-10.4%). Feet leave the frame
+  // (medium-close, expected). Distinct from S03's 50.2% true close-up (22.5
+  // points apart); the 1e decision to break the S03/S04 duplicate stands.
+  // The old NOTE (STORYBOARD.md listed S04 as a face close-up) is resolved by
+  // this change: STORYBOARD.md S04 now says medium-close.
+  4: move(208, 318, { pos: [0, 1.35, 2.2], look: [0.5, 1.35, 0], fov: 44, roll: 0 }, { pos: [0, 1.35, 2.0], look: [0.5, 1.35, 0], fov: 44, roll: 0 }),
   // S05 riverbank wide, tracking right, Ujangkeju walks x -2.5 -> +1 at z 0.
   // Fix round 3: tightened (z 5.5 to 4.0) against the empty mud bottom (35% in batch 1c);
   // mid: head 25.9%, chest 50.3%, feet 72.6% (was 32.4/50.1/66.6). Pulled-in reeds

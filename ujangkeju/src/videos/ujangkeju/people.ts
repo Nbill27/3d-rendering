@@ -173,6 +173,22 @@ const fan = (p: Pen, hand: P2, side: number, u: number, skin: string = SKIN_TAN)
   }
 };
 
+/** clasped hand hold (S23, batch 1g): the two joined hands must read as a HAND
+ *  HOLD, not two open palms touching at face height. Same palm ellipse as fan(),
+ *  but the 4 fingers point TOWARD the partner (side) and slightly DOWN, short
+ *  (8u to 20u, ~7u past the palm) so they lie over the other hand's palm and
+ *  cup it, instead of splaying up-out like the fan. One hand is drawn over the
+ *  other in render order (janda's billboard draws after Ujangkeju's). */
+const clasp = (p: Pen, hand: P2, side: number, u: number, skin: string = SKIN_TAN) => {
+  p.ell(hand[0], hand[1], 13 * u, 11 * u, skin, 2.5 * u);
+  for (const [dx, dy] of [[0.95, -0.15], [1.0, 0.3], [0.85, 0.65], [0.55, 0.9]] as const) {
+    const base: P2 = [hand[0] + side * dx * 8 * u, hand[1] + dy * 8 * u];
+    const tip: P2 = [hand[0] + side * dx * 20 * u, hand[1] + dy * 20 * u];
+    taper(p, base, tip, 5 * u, 3.2 * u, INK);
+    taper(p, base, tip, 3.6 * u, 2.2 * u, skin);
+  }
+};
+
 /** a phone in the hand: dark rounded rectangle with a light screen. */
 const phone = (p: Pen, x: number, y: number, w = 54, h = 96) => {
   p.poly([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]], "#20242A", 8);
@@ -272,11 +288,21 @@ const rodShoulder = (p: Pen, u: number) => {
  *  earrings are drawn under it, so they keep their design-space place relative
  *  to the face in every pose. p.rot is restored to null before returning. */
 const jandaHair = (p: Pen, g: Geom, headRot: number[] | null) => {
-  const topY = g.hc - 45, botY = g.chin + 0.75 * g.HH;
+  // Batch 1g (S24): the strips were LONG (botY chin+0.75*HH = 575) and only ~15u
+  // inside the head edge, so under the amused head turn (Ah -21 deg) the LEFT
+  // strip's bottom swung toward the face centre: rotated centreline (125, 292)
+  // to (240, 602) passes x ~165 at y 400, inside the rotated face (left edge
+  // ~150), a thin diagonal strand across the cheek/jaw. FIX: strips SHORTENED
+  // to chin+0.35*HH (484, ending at the jaw, not the chest) and moved OUT to
+  // +-121u from the centre (head half-width 118u, so they fall just BESIDE the
+  // face): rotated left centreline (102, 300) to (184, 525) stays at or left of
+  // the face edge at every y (at y 400, x ~140 vs face edge ~150). S22/S25 keep
+  // the same rotating transform, only the strip geometry changed.
+  const topY = g.hc - 45, botY = g.chin + 0.35 * g.HH;
   const prev = p.rot;
   if (headRot) p.rot = headRot;
-  p.poly([[198, topY], [194, botY], [204, botY], [208, topY]], HAIR_DARK, 2.5);
-  p.poly([[402, topY], [396, botY], [406, botY], [392, topY]], HAIR_DARK, 2.5);
+  p.poly([[174, topY], [170, botY], [180, botY], [184, topY]], HAIR_DARK, 2.5);
+  p.poly([[416, topY], [420, botY], [430, botY], [426, topY]], HAIR_DARK, 2.5);
   p.dot(188, g.hc + 45, 5, GOLD);
   p.dot(412, g.hc + 45, 5, GOLD);
   p.rot = prev;
@@ -300,6 +326,25 @@ const earR = (g: Geom): Hold => ({ side: 1, at: [412, g.hc + 48] });
 const earL = (g: Geom): Hold => ({ side: -1, at: [188, g.hc + 48] });
 const phoneEarR = (p: Pen, g: Geom) => phone(p, 412, g.hc);
 const phoneEarL = (p: Pen, g: Geom) => phone(p, 188, g.hc);
+// Batch 1g, phone-to-ear clearance: phoneEarL/R are drawn in UNROTATED design
+// space, but the face ROTATES with the body tilt about the chin, sliding the
+// near eye ~46u toward the phone: S12 tilt -8 moves the left eye to (223, 309),
+// its lid spans x 206-240, while phoneEarL's right edge is 215, so the phone
+// overlaps the outer 9u of the eye; S25 tilt +8 moves the right eye to (377, 309),
+// lid spans 360-393, phoneEarR's left edge is 385, overlapping 8u. The shared
+// helpers are NOT moved (S26 sweet's phone right edge is already at 98.8% of
+// frame; S13/S14/S15 were not flagged): instead each flagged pose gets its own
+// ear phone, clear of its rotated eye.
+// S12 phoneListen (tilt -8): phone centre (155, hc), right edge 182 = the head
+// edge, 15u clear of the rotated left eye's left edge (197, shock eye radius
+// 11u). Hand at the phone's bottom edge (155, hc+48).
+const earLListen = (g: Geom): Hold => ({ side: -1, at: [155, g.hc + 48] });
+const phoneEarLListen = (p: Pen, g: Geom) => phone(p, 155, g.hc);
+// S25 scheme (tilt +8): phone centre (442, hc+29), left edge 415, 22u clear of
+// the rotated right eye's right edge (393). Hand at the phone's bottom edge
+// (442, hc+77). Still at the ear (head edge 418), still phone-to-ear.
+const earRScheme = (g: Geom): Hold => ({ side: 1, at: [442, g.hc + 77] });
+const phoneEarRScheme = (p: Pen, g: Geom) => phone(p, 442, g.hc + 29);
 // S03 true close-up only (fix round 1e coordinator addendum): the phone at the
 // right ear (412, hc) sits entirely off-frame at the 1e close-up (centre 117.6%,
 // left edge 106.7%). The close-up phone is tucked against the ear/jaw instead:
@@ -316,9 +361,11 @@ const bucketL = (p: Pen, g: Geom) => { const [x, y] = g.hangHand(-1); bucketAt(p
  *  are design units, verified against geom() (fix1e_workerA.md section 1d). Shared
  *  poses (wedding / cheer / porch / basket / tilt) flip tilt per role in drawPerson:
  *  the couple leans toward each other for the joined hands, away for the porch lean-back.
- *  Joined hands meet at one world point (scale-corrected): S23 wedding UJ (488, 400) /
- *  janda (112, 400) -> world (0.81, 1.24); S28 cheer UJ (488, 120) / janda (112, 75) ->
- *  world (0.81, 1.85). Round-3 janda hands sat 9 cm low (the 1d S28 defect). */
+ *  Joined hands meet at one world point (scale-corrected): S23 wedding UJ (488, 558) /
+ *  janda (112, 536) -> world (0.81, 0.90) (batch 1g: was (488, 400)/(112, 400) ->
+ *  (0.81, 1.24) UJ / (0.81, 1.18) janda, 6.2 cm apart in y and at chin height);
+ *  S28 cheer UJ (488, 120) / janda (112, 75) -> world (0.81, 1.85). Round-3 janda
+ *  hands sat 9 cm low (the 1d S28 defect). */
 const POSE: Record<CharPose, PoseDef> = {
   // S01 hook, ngambek close-up: arms crossed LOW over the chest (y 570), hands are
   // ink dots (the old look), stern brows + frown. S01 wears the PLAIN shirt
@@ -333,32 +380,61 @@ const POSE: Record<CharPose, PoseDef> = {
   // sits entirely off-frame there (centre 117.6%).
   phoneHip: { mode: "stand", expr: "stern", tilt: -10, hold: (g) => earRClose(g), hold2: () => hipL(), post: (p, g) => phoneEarRClose(p, g) },
   // S12 "Jemput aku dong": phone at the LEFT ear, RIGHT hand FLAT open palm on the
-  // chest (hold + old finger fan), listening wide eyes (listen + lookUp 1), lean back.
-  phoneListen: { mode: "stand", expr: "listen", tilt: -8, hold: (g) => earL(g), hold2: () => H1(370, 440),
-    post: (p, g) => { phoneEarL(p, g); fan(p, [370, 440], 1, g.u); } },
+  // chest (hold + old finger fan), listening wide eyes, lean back.
+  // Batch 1g: (a) the phone moves to the listen-specific ear position (155, hc):
+  // the shared phoneEarL (188, hc) overlaps the outer 9u of the rotated left eye
+  // (tilt -8 slides it to (223, 309), lid spans 206-240); the new right edge 182
+  // is the head edge, 15u clear of the shock eye's left edge (197). (b) the face
+  // switches listen -> surprised (existing FACE entry "shock": white 11u round
+  // eyes + pupil, the only wide-eye entry; mouth becomes O, which reads as
+  // worried listening for "aku nggak betah di pondok"). listen's lookUp forces
+  // "dot" eyes in faceFront, so no listen variant can read wide.
+  phoneListen: { mode: "stand", expr: "surprised", tilt: -8, hold: (g) => earLListen(g), hold2: () => H1(370, 440),
+    post: (p, g) => { phoneEarLListen(p, g); fan(p, [370, 440], 1, g.u); } },
   // S04 "Transfer sekarang!": phone at the LEFT ear, RIGHT finger jabbing up (old point
   // + pointing finger), shout face (stern brows + O mouth).
   shout: { mode: "stand", expr: "shout", tilt: 8, hold: (g) => earL(g), point: 1, post: (p, g) => phoneEarL(p, g) },
   // walk (unused by charSlots): old march legs, arms swing via the hang.
   walk: { mode: "march", expr: "calm", tilt: 7 },
-  // S06 pede in the KDM shirt: chest out (lean back), big grin, BOTH hands hooked at
-  // the upper chest (y 540, below the KDM text at y 470, so no hand covers the text).
-  // The hands are ink dots, NOT drawn thumbs: the 1d defect was two balls covering the
-  // M of KDM; the old look is the dot, moved clear of the text.
-  proud: { mode: "stand", expr: "biggrin", tilt: -7, hold: () => HL(250, 540), hold2: () => H1(350, 540) },
+  // S06 pede in the KDM shirt: chest out (lean back), big grin, BOTH hands hooked
+  // in the shirt at the sides.
+  // Batch 1g: the 1f hands (250, 540)/(350, 540) were WRONG about the text: the
+  // ink dots (radius 13u = 31) span y 509-571, and SILIWANGI (y 514, glyphs
+  // ~503-525, x ~235-365) runs straight through both dots, so only "'WANGI"
+  // read. The hands move OUT to the shirt sides and DOWN to y 565: dots span
+  // x 189-251 / 349-411, y 534-596, so their tops (534) clear the SILIWANGI
+  // bottom (525) by 9u and their inner edges clear the tiger (x 260-351) by
+  // 9u / 2u. Thumbs hooked at the shirt side seams, chest out kept.
+  proud: { mode: "stand", expr: "biggrin", tilt: -7, hold: () => HL(220, 565), hold2: () => H1(380, 565) },
   // S07 no bite: sitting on the bank, leaning FORWARD toward the rod, BOTH hands ON the
   // rod (hold targets on the rod line (250, 900)-(460, 660): grips (330, 809) and
-  // (400, 729)), rod drawn post-pass over the torso, hands re-dotted over the rod so
-  // they read as GRIPS. Flat BORED stare.
+  // (400, 729)), hands re-dotted over the rod so they read as GRIPS. Flat BORED stare.
+  // Batch 1g: the rod band was drawn POST-pass, OVER the torso, diagonally across
+  // the chest: in SIT mode KDM sits at y 739 (chin 683 + 0.25*HH, NOT the stand
+  // y 470), and the band crosses it at x 391 (band half-width ~6, so 385-397,
+  // over the M's right edge) and SILIWANGI at y 784, x 352 (over "NGI"). FIX:
+  // the band moves to the PRE-pass (before bodyFront), so the torso hides its
+  // middle and only the stubs outside the torso show: the rod reads as passing
+  // BEHIND him, hands gripping it where it passes behind. The tip stroke
+  // (460, 660)-(485, 800) stays post-pass: at y 739 it is x 474, 85u right of
+  // the torso edge (389), clear of all chest art. Grips unchanged, both hands
+  // stay ON the rod line.
   fish: { mode: "sit", expr: "bored", tilt: 10, hold: () => HL(330, 809), hold2: () => H1(400, 729),
+    pre: (p, g) => { p.band([[250, 900], [460, 660]], "#5A4630", 2.5 * g.u, 1.2 * g.u, "round"); },
     post: (p, g) => {
-      p.band([[250, 900], [460, 660]], "#5A4630", 2.5 * g.u, 1.2 * g.u, "round");
       p.stroke([[460, 660], [485, 800]], 1.2 * g.u, INK);
       p.dot(330, 809, 13 * g.u); p.dot(400, 729, 13 * g.u);
     } },
-  // tap (unused by charSlots): head down, both hands holding the phone at chest height.
-  tap: { mode: "stand", expr: "calm", tilt: 8, headTilt: 12, hold: () => HL(250, 520), hold2: () => H1(350, 520),
-    post: (p) => phone(p, 300, 520) },
+  // S09 tap: head down, both hands holding the phone LOW at waist height.
+  // Batch 1g: the 1f phone (300, 520) spans y 472-568, x 273-327, dead centre on
+  // SILIWANGI (y 514, x ~235-365), and the hand dots (250/350, 520) cover it
+  // too. The phone + both hands move DOWN to y 680, below the torso (torsoBot
+  // 660): phone spans y 632-728, so its top clears the SILIWANGI bottom (525)
+  // by 107u and only kisses the tiger's paws (y 632-638, 6u). Hands at
+  // (255, 680)/(345, 680) grip the phone's sides. Face still reads fully
+  // (phone is 267u below the chin), head bowed looking down at the low phone.
+  tap: { mode: "stand", expr: "calm", tilt: 8, headTilt: 12, hold: () => HL(255, 680), hold2: () => H1(345, 680),
+    post: (p) => phone(p, 300, 680) },
   // S09 tetangga peeks: leaning in, right hand shading the eyes at brow height (hold +
   // fan), one eyebrow raised (sceptic), head tilted toward the phone.
   peek: { mode: "stand", expr: "scheming", tilt: 9, hold: () => H1(460, 270),
@@ -389,11 +465,19 @@ const POSE: Record<CharPose, PoseDef> = {
   nod: { mode: "stand", expr: "half", tilt: -7, headTilt: 15, blink: 1, hold: () => H1(450, 500), hold2: (g) => earL(g),
     post: (p, g) => { phoneEarL(p, g); fan(p, [450, 500], 1, g.u); } },
   // S16 "Bapak lagi sibuk": NO mirror (the KDM text must never mirror). 3/4 profile
-  // facing the rod (facing 1), right arm swung OUT in a dismissive wave (old wave +
-  // fan, fingers up-right, hand at the geom waveHand), head tilted AWAY from the phone,
-  // mouth a flat busy line (neutral, NOT surprised). Phone lowering in the left hand.
-  dismiss: { mode: "stand", expr: "calm", tilt: -8, facing: 1, wave: 1, hold2: () => HL(185, 540),
-    post: (p, g) => { phone(p, 175, 490); fan(p, g.waveHand(1), 1, g.u); } },
+  // facing the rod (facing 1), right arm swung OUT sideways in a dismissive wave,
+  // head tilted AWAY from the phone, mouth a flat busy line (neutral, NOT
+  // surprised). Phone lowering in the left hand.
+  // Batch 1g DIAGNOSIS: the old wave arm read VERTICAL because bodyFront's wave
+  // hand is fixed at geom waveHand(1) = (478, 249) from the shoulder (383, 440):
+  // dx 95, dy -191, angle 63.5 deg above horizontal, hand only 60u right of the
+  // head edge (418) and above the head centre. The wave formula lives in toon.ts
+  // (not owned here), so the pose drops wave: 1 and reaches with a HOLD instead:
+  // right hand to (520, 305), vector (137, -135) from the shoulder, angle 44.6
+  // deg, hand 102u clear of the head edge at head-centre height, fan fingers
+  // up-right from there. Facing 1 (turn toward the rod, right side) is kept.
+  dismiss: { mode: "stand", expr: "calm", tilt: -8, facing: 1, hold: () => H1(520, 305), hold2: () => HL(185, 540),
+    post: (p, g) => { phone(p, 175, 490); fan(p, [520, 305], 1, g.u); } },
   // S17 hangs up: phone lowered BEHIND the thigh (hand at the phone's bottom edge),
   // face bored (flat mouth, slit eyes), SLOUCHED (tilt +12, headTilt +14, torso bent,
   // arms loose: the left arm just hangs). Shoulders cannot drop in old code; the
@@ -410,16 +494,25 @@ const POSE: Record<CharPose, PoseDef> = {
   // smile (unused by charSlots): idle smile.
   smile: { mode: "stand", expr: "smile", tilt: -7 },
   // S23 approaches: one knee down, one up (old kneel legs), right hand out toward the
-  // janda, OPEN palm (hold + fan), GRIN mouth (open D with teeth band, not a red oval).
-  // The hand reaches to (484, 400), meeting her wedding hand at world (0.81, 1.24).
-  kneel: { mode: "kneel", expr: "grin", tilt: 8, hold: () => H1(484, 400),
-    post: (p, g) => fan(p, [484, 400], 1, g.u) },
-  // S23 second half / wedding: both stand, joined hands at shoulder height, leaning
-  // toward each other, wide grins. The hands MEET at one world point (see the header
-  // comment); the fan reads as an open palm at the join.
+  // janda, CLASPED hand hold (hold + clasp), GRIN mouth (open D with teeth band).
+  // Batch 1g: the old join read as a face-height touch for two reasons. (1) HEIGHT:
+  // y 400 is chin height (chin 413); a hand hold at chin height is a touch, not
+  // a hold. The meeting point moves DOWN to a natural holding height, world y
+  // 0.90: Ujangkeju (484, 558), janda (112, 536) (her scale 0.95 makes the same
+  // world y). (2) SHAPE: two open fans splay up-out, a high-five. The clasp
+  // helper cups the fingers toward the partner, over the other hand's palm.
+  // WORLD MEETING POINT CHANGED (hold requires it): old (0.81, 1.24) UJ /
+  // (0.81, 1.18) janda, 6.2 cm apart in y (the 1e header's "one world point"
+  // ignored her 0.95 scale); new (0.81, 0.90) for BOTH, x unchanged (0.806 /
+  // 0.814). Kneel half verified at f1807, wedding half at the mid f1836.
+  kneel: { mode: "kneel", expr: "grin", tilt: 8, hold: () => H1(484, 558),
+    post: (p, g) => clasp(p, [484, 558], 1, g.u) },
+  // S23 second half / wedding: both stand, joined hands at waist height, leaning
+  // toward each other, wide grins. The hands MEET at one world point (0.81, 0.90)
+  // (see the kneel comment for the 1g change); the clasp reads as a held hand.
   wedding: { mode: "stand", expr: "biggrin", tilt: 8,
-    hold: (g, role) => (role === "janda" ? HL(112, 400) : H1(488, 400)),
-    post: (p, g, role) => fan(p, role === "janda" ? [112, 400] : [488, 400], role === "janda" ? -1 : 1, g.u, role === "janda" ? SKIN_PALE : SKIN_TAN) },
+    hold: (g, role) => (role === "janda" ? HL(112, 536) : H1(488, 558)),
+    post: (p, g, role) => clasp(p, role === "janda" ? [112, 536] : [488, 558], role === "janda" ? -1 : 1, g.u, role === "janda" ? SKIN_PALE : SKIN_TAN) },
   // S24 no capital: hands TUCKED at the waist (hold + hold2 to the pockets), pocket
   // linings BIG and white (large visible triangles at the waist), shrug reads via the
   // tucked arms + linings + sheepish (sceptic) face; the old code has no shoulder raise.
@@ -429,15 +522,26 @@ const POSE: Record<CharPose, PoseDef> = {
       p.poly([[338, 588], [392, 588], [365, 648]], "#FFFFFF", 6);
     } },
   // S29 photographs the house: phone aimed UP at the house (rotated -35 deg, centre
-  // (300, 419): top edge just below the mouth at y 348, chin covered as if holding the
-  // phone up to take the photo), one hand supporting it from below at (310, 470), the
-  // other hand on its side at (350, 440); calm focused face (neutral, lidded eyes),
-  // NOT startled. The shutter flash is worker B's.
-  foto: { mode: "stand", expr: "calm", tilt: 7, hold: () => HL(310, 470), hold2: () => H1(350, 440),
+  // (300, 372), raised from the 1f (300, 419)), one hand supporting it from below
+  // at (300, 455), the other hand on its side at (355, 425); calm focused face
+  // (neutral, lidded eyes), NOT startled. The shutter flash is worker B's.
+  // Batch 1g (worker C correction of the 1f record): the 1f claim "phone centre
+  // just above the chin" used the WRONG mapping (1000-d)*SU. The true mapping
+  // is (975-d)*SU (plane geometry + S03 anchors): the old centre (300, 419) is
+  // world (0, 1.321), screen (50.0, 42.4) at the mid f2354, essentially AT the
+  // chin (50.0, 42.0), 0.2 points BELOW it, which is why QA read it as
+  // chest-facing. The new centre (300, 372) is world (0, 1.433), screen
+  // (50.0, 39.3), 2.7 points ABOVE the chin; its top-right corner (295, 312)
+  // projects to (49.4, 35.4), above the mouth (50.0, 37.7). Eyes stay readable:
+  // tilt +7 rotates the eyes to (283, 306)/(314, 313), and the phone's upper
+  // boundary at those x is y 321/339, so both eyes clear it by 15u/26u. Hands:
+  // left dot (300, 455) overlaps the phone's bottom edge (432) by 8u; right dot
+  // (355, 425) sits on the phone's bottom-right corner (354, 397).
+  foto: { mode: "stand", expr: "calm", tilt: 7, hold: () => HL(300, 455), hold2: () => H1(355, 425),
     post: (p) => {
       const prev = p.rot;
-      p.rot = [rad(-35), 300, 419];
-      phone(p, 300, 419, 60, 104);
+      p.rot = [rad(-35), 300, 372];
+      phone(p, 300, 372, 60, 104);
       p.rot = prev;
     } },
   // S32 slow living: sitting relaxed on the porch steps, leaning BACK on the hands
@@ -452,8 +556,14 @@ const POSE: Record<CharPose, PoseDef> = {
   ask: { mode: "stand", expr: "smile", tilt: -7, openHands: 1 },
   // S21 startle: frozen mid-step (march phase 0.25 from cast.ts), body leaned BACK,
   // mouth open (shock: white eyes + O mouth), right hand FLAT on the chest (hold + fan).
-  startle: { mode: "march", expr: "surprised", tilt: -10, hold: () => H1(430, 462),
-    post: (p, g) => fan(p, [430, 462], 1, g.u) },
+  // Batch 1g: the old hand (430, 462) sat OUTSIDE the torso (right edge 389), so
+  // it read as an arm out to the side. The hand moves ONTO the upper chest at
+  // (360, 430): palm spans x 329-391, y 404-456, fully overlapping the torso.
+  // It covers only the top 9u of the KDM "D" (KDM cap top ~447, centre y 470)
+  // and clears SILIWANGI (top ~503) by 47u; the fan fingers point up toward
+  // the chin, away from the text.
+  startle: { mode: "march", expr: "surprised", tilt: -10, hold: () => H1(360, 430),
+    post: (p, g) => fan(p, [360, 430], 1, g.u) },
   // S20 luck turns: chin up (headTilt -8), brows up and VISIBLE (hopeful + lookUp 1
   // with browDrop 18, so the brows sit on skin above the hairline), right hand FLAT
   // above the brow palm down shading the eyes (hold + fan with fingers up-LEFT across
@@ -480,8 +590,13 @@ const POSE: Record<CharPose, PoseDef> = {
   // S25 calls his wife in Hong Kong: phone at the ear, scheming smirk (sceptic: one
   // brow raised, half smirk), free hand ON THE HIP with a bent elbow out (hold2 to the
   // hip point; the reachArm elbow sticks out), torso leaning forward.
-  scheme: { mode: "stand", expr: "scheming", tilt: 8, hold: (g) => earR(g), hold2: () => hipL(),
-    post: (p, g) => phoneEarR(p, g) },
+  // Batch 1g: the shared phoneEarR (412, hc) overlaps the outer 8u of the rotated
+  // right eye (tilt +8 slides it to (377, 309), lid spans 360-393, phone left
+  // edge 385). The scheme-specific phone (442, hc+29) has its left edge at 415,
+  // 22u clear of the eye's right edge, still at the ear (head edge 418). See the
+  // earRScheme / phoneEarRScheme helpers above for the full diagnosis.
+  scheme: { mode: "stand", expr: "scheming", tilt: 8, hold: (g) => earRScheme(g), hold2: () => hipL(),
+    post: (p, g) => phoneEarRScheme(p, g) },
   // S34 punchline: phone BIGGER (70 x 124) raised to shoulder height in the LEFT hand,
   // screen showing the warung photo (gold WARUNG KOPI title, lamps, shelves, counter)
   // facing camera; RIGHT arm extended with the old pointing finger (point 1, up-right

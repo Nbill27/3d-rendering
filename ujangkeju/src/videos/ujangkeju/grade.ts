@@ -178,9 +178,15 @@ export const GRADE_GOLDEN2: GradeParams = {
   // touch more saturated, highlight tint warmer, vignette a little
   // heavier. The dusk lum will sit below the old bar 90 on purpose:
   // dusk is darker than day, judge the mood on the still, not the lum.
+  // Fix round 1g (worker B): the 1f grade change did NOT cause the
+  // S20 failure (the disc was occluded by the treeline, and the pale
+  // sky was the treeline's baked haze band, not the grade). Only a
+  // small extra warm push here: tintH [-0.024, 0.014] -> [-0.03, 0.018],
+  // tintM [-0.01, 0.004] -> [-0.012, 0.005]. The real dusk fix is in
+  // world.ts (camera-computed disc + dusk treeline texture).
   ky: [0, 0.11, 0.38, 0.68, 0.88, 0.96, 1],
   sat: [1.0, 1.16, 1.18],
-  tintS: [0.02, 0.002], tintM: [-0.01, 0.004], tintH: [-0.024, 0.014],
+  tintS: [0.02, 0.002], tintM: [-0.012, 0.005], tintH: [-0.03, 0.018],
   vig: [0.07, 0.45],
 };
 export const GRADE_FIRE: GradeParams = {
