@@ -1,4 +1,4 @@
-# Run #3: re-render after fix round 2 (R13) — 6 wowo visual defects + 16 VO mismatches fixed in scenes/sawit.js.
+# Run #4: re-render after R14 fixes — bench sit rebuilt (hips on seat, feet on ground) + palm5/palm8 clip at 87.13s fixed.
 # Video: 113.18s, 30fps, 3395 frames, 1080x1920. 22 narration beats, Helio VO.
 # Render in 20 parallel chunks, then assemble.
 # Trigger: push to this workflow file (it lives only on branch roblox-manusia-sawit,
