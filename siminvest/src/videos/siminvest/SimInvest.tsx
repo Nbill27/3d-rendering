@@ -1,6 +1,8 @@
-// SimInvestShort: podcast clip "Upgrade Fisik", Refined Ambition motion graphics.
-// 1080x1920, 30fps, 641 frames (21.37s). Speaker footage (user-provided) is the
-// base layer; kinetic typography overlays it in face-safe zones.
+// SimInvestShort: podcast clip "Upgrade Fisik", talking-head motion graphics
+// (skill talking-head-b-roll, applied in Remotion). 1080x1920, 30fps, 641
+// frames (21.37s). Speaker footage (user-provided) is the base layer; the
+// speaker stays the star and only keyword overlays (B) or full-frame covers
+// (C) appear where they explain the spoken idea. No word-by-word captions.
 // Zero em dash (U+2014) and zero en dash (U+2013) anywhere in this file.
 import React from "react";
 import {
@@ -13,7 +15,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
-import { CompareBars, DownArrow, DumbbellIcon, HeartbeatPulse, Line, PulseLine, UpgradeBar } from "./components";
+import { CompareBars, DownArrow, DumbbellIcon, Line, PulseLine } from "./components";
 import {
   BOTTOM_ZONE_Y,
   DURATION_FRAMES,
@@ -21,46 +23,10 @@ import {
   WHITE,
 } from "./timing";
 
-// Beat 1a: 0.00-3.68s (f0-110). Hook, keyword KALAH.
+// Beat 1a: 0.00-3.68s (f0-110). Hook. A: speaker alone f0-87 (viewer meets
+// the person), then B: keyword KALAH synced to the spoken word "kalah".
 const Beat1a: React.FC<{ base: number }> = ({ base }) => (
   <>
-    <Line
-      words={[
-        { text: "Dan", start: 0 },
-        { text: "itu", start: 17 },
-        { text: "yang", start: 23 },
-        { text: "aku", start: 27 },
-      ]}
-      base={base}
-      size={52}
-      color={WHITE}
-      y={272}
-      rotate={-2}
-    />
-    <Line
-      words={[
-        { text: "selalu", start: 34 },
-        { text: "bilang,", start: 40 },
-      ]}
-      base={base}
-      size={52}
-      color={WHITE}
-      y={340}
-      rotate={1}
-    />
-    <Line
-      words={[
-        { text: "kamu", start: 54 },
-        { text: "kalau", start: 61 },
-        { text: "misalnya", start: 73 },
-        { text: "udah", start: 83 },
-      ]}
-      base={base}
-      size={52}
-      color={WHITE}
-      y={408}
-      rotate={-1}
-    />
     <Line
       words={[{ text: "KALAH", start: 87 }]}
       base={base}
@@ -70,32 +36,13 @@ const Beat1a: React.FC<{ base: number }> = ({ base }) => (
       align="center"
       rotate={2}
     />
-    <Line
-      words={[{ text: "semuanya,", start: 96 }]}
-      base={base}
-      size={64}
-      color={WHITE}
-      y={1440}
-      align="center"
-    />
   </>
 );
 
-// Beat 1b: 3.68-5.94s (f110-178). Keyword FISIK (240px), UPGRADE second emphasis.
+// Beat 1b: 3.68-5.94s (f110-178). B: two keywords, one phrase "upgrade fisik".
+// UpgradeBar deleted in v4 (thin gold line over the busy background screen).
 const Beat1b: React.FC<{ base: number }> = ({ base }) => (
   <>
-    <Line
-      words={[
-        { text: "yang", start: 117 },
-        { text: "bisa", start: 128 },
-        { text: "kamu", start: 134 },
-      ]}
-      base={base}
-      size={56}
-      color={WHITE}
-      y={272}
-      rotate={-2}
-    />
     <Line
       words={[{ text: "UPGRADE", start: 141 }]}
       base={base}
@@ -104,15 +51,6 @@ const Beat1b: React.FC<{ base: number }> = ({ base }) => (
       y={340}
       align="center"
       rotate={1}
-    />
-    <UpgradeBar fillStart={117} fillEnd={141} base={base} x={240} y={522} width={600} height={14} />
-    <Line
-      words={[{ text: "cuma", start: 150 }]}
-      base={base}
-      size={56}
-      color={WHITE}
-      y={BOTTOM_ZONE_Y}
-      align="center"
     />
     <Line
       words={[{ text: "FISIK", start: 157 }]}
@@ -126,21 +64,11 @@ const Beat1b: React.FC<{ base: number }> = ({ base }) => (
   </>
 );
 
-// Beat 2: 6.30-8.96s (f189-269). Repetition FISIK / FIT.
+// Beat 2: 6.30-8.96s (f189-269). B: repetition FISIK as emphasis, speaker
+// stays visible. HeartbeatPulse deleted in v4 (thin ECG line crossing the
+// busy @sim_invest background text). Audio carries "fit".
 const Beat2: React.FC<{ base: number }> = ({ base }) => (
   <>
-    <Line
-      words={[
-        { text: "Beneran", start: 189 },
-        { text: "literally", start: 208 },
-      ]}
-      base={base}
-      size={64}
-      color={WHITE}
-      y={300}
-      rotate={-1}
-    />
-    <HeartbeatPulse starts={[220, 237, 247, 262]} base={base} y={460} />
     <Line
       words={[{ text: "FISIK", start: 220, repop: 247 }]}
       base={base}
@@ -150,31 +78,12 @@ const Beat2: React.FC<{ base: number }> = ({ base }) => (
       align="center"
       rotate={2}
     />
-    <Line
-      words={[{ text: "fit.", start: 262 }]}
-      base={base}
-      size={72}
-      color={WHITE}
-      y={1478}
-      align="center"
-    />
   </>
 );
 
-// Beat 3a: 9.66-10.98s (f290-329). Contrast setup, KAYA.
+// Beat 3a: 9.66-10.98s (f290-329). B: contrast setup, one keyword KAYA.
 const Beat3a: React.FC<{ base: number }> = ({ base }) => (
   <>
-    <Line
-      words={[
-        { text: "Mungkin", start: 290 },
-        { text: "dia", start: 305 },
-      ]}
-      base={base}
-      size={64}
-      color={WHITE}
-      y={300}
-      rotate={-1}
-    />
     <Line
       words={[{ text: "KAYA", start: 313 }]}
       base={base}
@@ -248,21 +157,14 @@ const Beat3b: React.FC<{ base: number }> = ({ base }) => {
   );
 };
 
-// Beat 4: 13.34-15.08s (f400-452). Black punchline card, KUAT-KUATAN.
+// Beat 4: 13.34-15.08s (f400-452). C: black punchline card, KUAT-KUATAN only.
+// The card enters at f407 (6-frame lead, the structure context) and the
+// punchline pops at f413, gated on the spoken word "kuat-kuatan" (wait for
+// the reveal). "Dan ini" and "aja." connectors deleted in v4; the speaker
+// stays visible f400-407 while "Dan ini" is spoken.
 // Text is dead still after the pop: no drift, no pulse, no background motion.
 const Beat4: React.FC<{ base: number }> = ({ base }) => (
   <div style={{ position: "absolute", inset: 0, backgroundColor: "#000000" }}>
-    <Line
-      words={[
-        { text: "Dan", start: 400 },
-        { text: "ini", start: 409 },
-      ]}
-      base={base}
-      size={64}
-      color={WHITE}
-      y={700}
-      align="center"
-    />
     <Line
       words={[{ text: "KUAT-KUATAN", start: 413 }]}
       base={base}
@@ -271,44 +173,15 @@ const Beat4: React.FC<{ base: number }> = ({ base }) => (
       y={860}
       align="center"
     />
-    <Line
-      words={[{ text: "aja.", start: 428 }]}
-      base={base}
-      size={64}
-      color={WHITE}
-      y={1040}
-      align="center"
-    />
   </div>
 );
 
-// Beat 5: 15.08-17.46s (f452-524). Advice, OLAHRAGA + dumbbell icon + pulse line.
+// Beat 5: 15.08-17.46s (f452-524). B: advice, one keyword OLAHRAGA +
+// dumbbell icon + pulse line. The pulse line sits at y1180 over the dark
+// sweater, NOT over the busy background screen, so it is not the v3 defect.
+// Connectors deleted in v4.
 const Beat5: React.FC<{ base: number }> = ({ base }) => (
   <>
-    <Line
-      words={[
-        { text: "Jadi", start: 452 },
-        { text: "saranku", start: 458 },
-        { text: "ya", start: 473 },
-      ]}
-      base={base}
-      size={64}
-      color={WHITE}
-      y={272}
-      rotate={-1}
-    />
-    <Line
-      words={[
-        { text: "kamu", start: 476 },
-        { text: "kalau", start: 484 },
-        { text: "gabut", start: 490 },
-      ]}
-      base={base}
-      size={64}
-      color={WHITE}
-      y={340}
-      rotate={1}
-    />
     <DumbbellIcon start={502} base={base} x={880} y={272} size={130} />
     <PulseLine start={502} base={base} y={1180} />
     <Line
@@ -320,32 +193,12 @@ const Beat5: React.FC<{ base: number }> = ({ base }) => (
       align="center"
       rotate={-2}
     />
-    <Line
-      words={[{ text: "saja.", start: 517 }]}
-      base={base}
-      size={64}
-      color={WHITE}
-      y={1420}
-      align="center"
-    />
   </>
 );
 
-// Beat 6: 18.46-19.74s (f554-592). Closing, KERJA.
+// Beat 6: 18.46-19.74s (f554-592). B: closing line, one keyword KERJA.
 const Beat6: React.FC<{ base: number }> = ({ base }) => (
   <>
-    <Line
-      words={[
-        { text: "Sampai", start: 554 },
-        { text: "kamu", start: 569 },
-        { text: "dapet", start: 575 },
-      ]}
-      base={base}
-      size={64}
-      color={WHITE}
-      y={300}
-      rotate={-1}
-    />
     <Line
       words={[{ text: "KERJA", start: 580 }]}
       base={base}
@@ -453,8 +306,8 @@ export const SimInvest: React.FC = () => {
       <Sequence from={329} durationInFrames={45}>
         <Beat3b base={329} />
       </Sequence>
-      <Sequence from={400} durationInFrames={52}>
-        <Beat4 base={400} />
+      <Sequence from={407} durationInFrames={45}>
+        <Beat4 base={407} />
       </Sequence>
       <Sequence from={452} durationInFrames={72}>
         <Beat5 base={452} />
