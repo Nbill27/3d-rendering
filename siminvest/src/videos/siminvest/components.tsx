@@ -18,12 +18,22 @@ function popProgress(abs: number, start: number): number {
   });
 }
 
+// Font faces v6 (typography-motion hierarchy + 6-reference study):
+// serifDisplay = Noto Serif Display Black Italic, giant keywords;
+// serif = Noto Serif SemiBold Italic, small connector words;
+// sans = Poppins ExtraBold (kept for the calm outro only).
+export const SERIF_DISPLAY = "'Noto Serif Display', serif";
+export const SERIF = "'Noto Serif', serif";
+export const SANS = "'Poppins', sans-serif";
+
 export const Word: React.FC<{
   word: TimedWord;
   base: number; // absolute frame offset of the enclosing Sequence
   size: number;
   color: string;
-}> = ({ word, base, size, color }) => {
+  font?: "sans" | "serif" | "serifDisplay";
+  glow?: boolean; // gold glow behind giant keywords, like the references
+}> = ({ word, base, size, color, font = "sans", glow = false }) => {
   const frame = useCurrentFrame();
   const abs = frame + base;
   const t = popProgress(abs, word.start);
@@ -32,12 +42,15 @@ export const Word: React.FC<{
     const t2 = popProgress(abs, word.repop);
     scale *= interpolate(t2, [0, 1], [1.12, 1]);
   }
+  const fontFamily = font === "serifDisplay" ? SERIF_DISPLAY : font === "serif" ? SERIF : SANS;
+  const fontWeight = font === "serifDisplay" ? 900 : font === "serif" ? 600 : 800;
   return (
     <span
       style={{
         display: "inline-block",
-        fontFamily: "Poppins, sans-serif",
-        fontWeight: 800,
+        fontFamily,
+        fontWeight,
+        fontStyle: font === "sans" ? "normal" : "italic",
         fontSize: size,
         lineHeight: 1.05,
         letterSpacing: "-0.02em",
@@ -49,8 +62,10 @@ export const Word: React.FC<{
         whiteSpace: "nowrap",
         // Dark halo so white/gold text stays readable over the bright
         // background screen in the source footage (e.g. UNLIMITED, @sim_invest).
-        textShadow:
-          "0 2px 10px rgba(0,0,0,0.85), 0 0 4px rgba(0,0,0,0.9)",
+        // Giant keywords also get a gold glow, like the references.
+        textShadow: glow
+          ? "0 2px 10px rgba(0,0,0,0.85), 0 0 4px rgba(0,0,0,0.9), 0 0 28px rgba(245,197,24,0.5)"
+          : "0 2px 10px rgba(0,0,0,0.85), 0 0 4px rgba(0,0,0,0.9)",
       }}
     >
       {word.text}
@@ -66,7 +81,9 @@ export const Line: React.FC<{
   y: number;
   align?: "left" | "center";
   rotate?: number;
-}> = ({ words, base, size, color, y, align = "left", rotate = 0 }) => {
+  font?: "sans" | "serif" | "serifDisplay";
+  glow?: boolean;
+}> = ({ words, base, size, color, y, align = "left", rotate = 0, font = "sans", glow = false }) => {
   return (
     <div
       style={{
@@ -83,7 +100,7 @@ export const Line: React.FC<{
       }}
     >
       {words.map((w, i) => (
-        <Word key={`${w.text}-${i}`} word={w} base={base} size={size} color={color} />
+        <Word key={`${w.text}-${i}`} word={w} base={base} size={size} color={color} font={font} glow={glow} />
       ))}
     </div>
   );
@@ -193,8 +210,9 @@ export const CompareBars: React.FC<{
     top: baselineY + 20,
     width: 260,
     textAlign: "center",
-    fontFamily: "Poppins, sans-serif",
-    fontWeight: 800,
+    fontFamily: SERIF,
+    fontWeight: 600,
+    fontStyle: "italic",
     fontSize: labelSize,
     lineHeight: 1.05,
     letterSpacing: "-0.02em",
@@ -271,6 +289,71 @@ export const PulseLine: React.FC<{
     </div>
   );
 };
+
+// Silhouette figures for the beat 3b comparison panel (v6, code-drawn, no
+// AI, no stock, no copyrighted footage). One simple human figure stands on
+// each bar: tall gold figure on the KAYA bar, shorter white figure on the
+// LONGEVITY bar. Each figure rides its bar top as the bar grows (same
+// pop easing as the bars), so the picture literally shows
+// "longevity-nya di bawahmu". Figure height 90, width 54.
+// FIX ronde 1: first version was 120 tall on baseline 700, so the gold
+// figure's head covered the "d" of "di bawahmu." (stills f360/f370 scored
+// 7.0). Figures are now shorter and the baseline is lower (750), so the
+// tallest figure top sits 31px below the "di bawahmu." line.
+export const FigurePair: React.FC<{
+  base: number;
+  kayaStart: number;
+  longevityStart: number;
+  baselineY: number;
+  kayaH?: number;
+  longH?: number;
+}> = ({ base, kayaStart, longevityStart, baselineY, kayaH = 180, longH = 108 }) => {
+  const frame = useCurrentFrame();
+  const abs = frame + base;
+  const kayaT = popProgress(abs, kayaStart);
+  const longT = popProgress(abs, longevityStart);
+  const figH = 90;
+  const figW = 54;
+  const figure = (top: number, left: number, fill: string, t: number): React.CSSProperties => ({
+    position: "absolute",
+    left,
+    top,
+    width: figW,
+    height: figH,
+    opacity: t,
+    transform: `scale(${interpolate(t, [0, 1], [1.15, 1])})`,
+    transformOrigin: "center bottom",
+  });
+  const shape = (fill: string): React.ReactNode => (
+    <svg width={figW} height={figH} viewBox="0 0 54 90" fill="none">
+      <circle cx="26" cy="14" r="12" fill={fill} />
+      <path d="M26 27 C13.5 27 7.5 39 7.5 55.5 L7.5 90 L45 90 L45 55.5 C45 39 39 27 26 27 Z" fill={fill} />
+    </svg>
+  );
+  return (
+    <>
+      <div style={figure(baselineY - kayaH * kayaT - figH, 353, GOLD, kayaT)}>{shape(GOLD)}</div>
+      <div style={figure(baselineY - longH * longT - figH, 673, "rgba(255,255,255,0.45)", longT)}>
+        {shape("rgba(255,255,255,0.45)")}
+      </div>
+    </>
+  );
+};
+
+// Halftone dot texture for the beat 3b panel (motion-video-director §5
+// textures). Static, subtle, code-drawn with a repeating radial gradient.
+export const HalftoneDots: React.FC<{ width: number; height: number }> = ({ width, height }) => (
+  <div
+    style={{
+      position: "absolute",
+      inset: 0,
+      width,
+      height,
+      backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.07) 1.5px, transparent 1.6px)",
+      backgroundSize: "22px 22px",
+    }}
+  />
+);
 
 // Snap Zoom adapted from video-effects-skill SnapZoom.tsx (04).
 // Source: creep +0.03 over 12 frames, then a critically damped spring snap

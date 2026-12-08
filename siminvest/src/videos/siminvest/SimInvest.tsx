@@ -1,9 +1,18 @@
-// SimInvestShort: podcast clip "Upgrade Fisik", talking-head motion graphics
-// (skill talking-head-b-roll, applied in Remotion). 1080x1920, 30fps, 641
-// frames (21.37s). Speaker footage (user-provided) is the base layer; the
-// speaker stays the star and only keyword overlays (B) or full-frame covers
-// (C) appear where they explain the spoken idea. No word-by-word captions.
-// Zero em dash (U+2014) and zero en dash (U+2013) anywhere in this file.
+// SimInvestShort v6: podcast clip "Upgrade Fisik", talking-head motion graphics
+// following the 6 new references (study ~/workspace/REFERENSI_TALKING_HEAD_MOTION_6.md).
+// 1080x1920, 30fps, 641 frames (21.37s). Speaker footage (user-provided) is
+// the base layer; the speaker stays the star and only keyword overlays (B)
+// or full-frame covers (C) appear where they explain the spoken idea.
+// v6 changes vs v5: (1) two-level serif hierarchy - giant Noto Serif Display
+// Black Italic gold keywords + small Noto Serif Italic white connectors
+// (typography-motion 4.12, motion-video-director 12 pairing d);
+// (2) hook keyword FISIK in frame 0 (typography-motion 8, result-first hook);
+// (3) warm grade on all footage (After side of reference video 5);
+// (4) beat 3b panel gets code-drawn silhouette figures + halftone + beam;
+// (5) black card gets a static gold frame. Kept from v5: Snap Zoom beat 2,
+// Split beat 3b, Zoom Through Cut into the black card.
+// No word-by-word captions. Zero em dash (U+2014) and zero en dash (U+2013)
+// anywhere in this file.
 import React from "react";
 import {
   AbsoluteFill,
@@ -15,7 +24,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
-import { CompareBars, DownArrow, DumbbellIcon, Line, PulseLine, snapZoomAt, zoomThroughAt } from "./components";
+import { CompareBars, DownArrow, DumbbellIcon, FigurePair, HalftoneDots, Line, PulseLine, snapZoomAt, zoomThroughAt } from "./components";
 import {
   BOTTOM_ZONE_Y,
   DURATION_FRAMES,
@@ -23,52 +32,173 @@ import {
   WHITE,
 } from "./timing";
 
-// Beat 1a: 0.00-3.68s (f0-110). Hook. A: speaker alone f0-87 (viewer meets
-// the person), then B: keyword KALAH synced to the spoken word "kalah".
-const Beat1a: React.FC<{ base: number }> = ({ base }) => (
+// Beat 1a-hook: 0.00-2.90s (f0-87). Cold-open thesis hook (result-first,
+// motion-video-director 3). Giant FISIK is fully visible at frame 0: its pop
+// starts at f-8 so it completes before frame 0 (typography-motion 8: the
+// first frame must already carry the biggest keyword). Connector stack pops
+// word by word on the spoken frames in the top zone.
+const Beat1aHook: React.FC<{ base: number }> = ({ base }) => (
   <>
+    <Line
+      words={[
+        { text: "Dan", start: 0 },
+        { text: "itu", start: 17 },
+        { text: "yang", start: 23 },
+        { text: "aku", start: 27 },
+        { text: "selalu", start: 34 },
+        { text: "bilang,", start: 40 },
+      ]}
+      base={base}
+      size={64}
+      color={WHITE}
+      y={290}
+      align="center"
+      font="serif"
+    />
+    <Line
+      words={[
+        { text: "kamu", start: 54 },
+        { text: "kalau", start: 61 },
+        { text: "misalnya", start: 73 },
+        { text: "udah", start: 83 },
+      ]}
+      base={base}
+      size={64}
+      color={WHITE}
+      y={375}
+      align="center"
+      font="serif"
+    />
+    <Line
+      words={[{ text: "FISIK", start: -8 }]}
+      base={base}
+      size={280}
+      color={GOLD}
+      y={BOTTOM_ZONE_Y}
+      align="center"
+      rotate={2}
+      font="serifDisplay"
+      glow
+    />
+  </>
+);
+
+// Beat 1a-k: 2.90-3.68s (f87-110). B: keyword KALAH synced to the spoken
+// word "kalah", plus the small connector "semuanya,".
+const Beat1aK: React.FC<{ base: number }> = ({ base }) => (
+  <>
+    <Line
+      words={[{ text: "semuanya,", start: 96 }]}
+      base={base}
+      size={64}
+      color={WHITE}
+      y={290}
+      align="center"
+      font="serif"
+    />
     <Line
       words={[{ text: "KALAH", start: 87 }]}
       base={base}
       size={220}
       color={GOLD}
-      y={BOTTOM_ZONE_Y}
+      y={1200}
       align="center"
       rotate={2}
+      font="serifDisplay"
+      glow
     />
   </>
 );
 
-// Beat 1b: 3.68-5.94s (f110-178). B: two keywords, one phrase "upgrade fisik".
-// UpgradeBar deleted in v4 (thin gold line over the busy background screen).
-const Beat1b: React.FC<{ base: number }> = ({ base }) => (
+// Beat 1b-i: 3.68-5.00s (f110-150). B: "yang bisa kamu upgrade".
+// UPGRADE gets its own sub-beat (typography-motion 9.3: two keywords in one
+// beat is forbidden, so UPGRADE and FISIK are split by a hard cut at f150).
+const Beat1bi: React.FC<{ base: number }> = ({ base }) => (
   <>
+    <Line
+      words={[
+        { text: "yang", start: 117 },
+        { text: "bisa", start: 128 },
+        { text: "kamu", start: 134 },
+      ]}
+      base={base}
+      size={56}
+      color={WHITE}
+      y={290}
+      align="center"
+      font="serif"
+    />
     <Line
       words={[{ text: "UPGRADE", start: 141 }]}
       base={base}
-      size={160}
+      size={180}
       color={GOLD}
-      y={340}
+      y={1240}
       align="center"
       rotate={1}
+      font="serifDisplay"
+      glow
+    />
+  </>
+);
+
+// Beat 1b-ii: 5.00-5.94s (f150-178). B: "cuma fisik,". Hard cut at f150
+// clears the UPGRADE stack; FISIK pops on its spoken frame.
+const Beat1bii: React.FC<{ base: number }> = ({ base }) => (
+  <>
+    <Line
+      words={[{ text: "cuma", start: 150 }]}
+      base={base}
+      size={64}
+      color={WHITE}
+      y={290}
+      align="center"
+      font="serif"
     />
     <Line
       words={[{ text: "FISIK", start: 157 }]}
       base={base}
       size={240}
       color={GOLD}
-      y={1270}
+      y={1210}
       align="center"
       rotate={-2}
+      font="serifDisplay"
+      glow
     />
   </>
 );
 
 // Beat 2: 6.30-8.96s (f189-269). B: repetition FISIK as emphasis, speaker
-// stays visible. HeartbeatPulse deleted in v4 (thin ECG line crossing the
-// busy @sim_invest background text). Audio carries "fit".
+// stays visible. Word-per-word discipline (reference video 2): every spoken
+// word appears, connectors small serif italic in the top zone, "fit," and
+// "fit." on the second line. Snap Zoom kept from v5.
 const Beat2: React.FC<{ base: number }> = ({ base }) => (
   <>
+    <Line
+      words={[
+        { text: "Beneran", start: 189 },
+        { text: "literally", start: 208 },
+      ]}
+      base={base}
+      size={72}
+      color={WHITE}
+      y={290}
+      align="center"
+      font="serif"
+    />
+    <Line
+      words={[
+        { text: "fit,", start: 237 },
+        { text: "fit.", start: 262 },
+      ]}
+      base={base}
+      size={72}
+      color={WHITE}
+      y={375}
+      align="center"
+      font="serif"
+    />
     <Line
       words={[{ text: "FISIK", start: 220, repop: 247 }]}
       base={base}
@@ -77,6 +207,8 @@ const Beat2: React.FC<{ base: number }> = ({ base }) => (
       y={1180}
       align="center"
       rotate={2}
+      font="serifDisplay"
+      glow
     />
   </>
 );
@@ -85,6 +217,18 @@ const Beat2: React.FC<{ base: number }> = ({ base }) => (
 const Beat3a: React.FC<{ base: number }> = ({ base }) => (
   <>
     <Line
+      words={[
+        { text: "Mungkin", start: 290 },
+        { text: "dia", start: 305 },
+      ]}
+      base={base}
+      size={72}
+      color={WHITE}
+      y={290}
+      align="center"
+      font="serif"
+    />
+    <Line
       words={[{ text: "KAYA", start: 313 }]}
       base={base}
       size={280}
@@ -92,6 +236,8 @@ const Beat3a: React.FC<{ base: number }> = ({ base }) => (
       y={1190}
       align="center"
       rotate={2}
+      font="serifDisplay"
+      glow
     />
   </>
 );
@@ -99,8 +245,11 @@ const Beat3a: React.FC<{ base: number }> = ({ base }) => (
 // Beat 3b: 10.98-12.46s (f329-374). Split adapted from video-effects-skill
 // Split.tsx (21): the frame splits, a chart panel slides into the top half
 // while the shot drops with it on the same iOS-sheet curve, so the
-// speaker's head lands in the bottom half. The panel is DARK (same
-// gradient/grid/glow as the v4 cutaway), not cream paper; bars carry no
+// speaker's head lands in the bottom half. v6: the panel is now a picture,
+// not bare bars - two code-drawn silhouette figures stand on the bars
+// (gold on KAYA, white on LONGEVITY), plus a halftone dot texture and a
+// diagonal gold light beam. All words are serif now (LONGEVITY serif
+// italic gold, "tapi" / "di bawahmu." serif italic white). Bars carry no
 // values (invented numbers) and there is no average line (no average exists
 // in the narration). Panel height 820; the footage drop (465px, computed in
 // SimInvest from the same formula) puts the face 200px below the seam.
@@ -111,7 +260,7 @@ const Beat3b: React.FC<{ base: number }> = ({ base }) => {
   // Entry shares the iOS-sheet curve with the footage drop (fast start,
   // soft landing). Exit uses easeInCubic instead: the sheet curve reversed
   // would leave the panel 88 percent gone only 2 frames into the exit
-  // (still f370 scored 6.5, bars off screen), while easeInCubic holds the
+  // (still f370 scored 6.5 in v5 round 0), while easeInCubic holds the
   // panel at 96 percent at f370 and 70 percent at f372, so the completed
   // bar comparison gets a real hold before the quick slide-out.
   let s = 0;
@@ -147,6 +296,14 @@ const Beat3b: React.FC<{ base: number }> = ({ base }) => {
           <line key={`h${y}`} x1={0} y1={y} x2={1080} y2={y} stroke="rgba(255,255,255,0.05)" strokeWidth={1} />
         ))}
       </svg>
+      <HalftoneDots width={1080} height={820} />
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "linear-gradient(115deg, transparent 42%, rgba(245,197,24,0.08) 50%, transparent 58%)",
+        }}
+      />
       <div
         style={{
           position: "absolute",
@@ -165,6 +322,7 @@ const Beat3b: React.FC<{ base: number }> = ({ base }) => {
         color={WHITE}
         y={80}
         align="center"
+        font="serif"
       />
       <DownArrow start={338} base={base} x={495} y={160} size={90} />
       <Line
@@ -174,6 +332,8 @@ const Beat3b: React.FC<{ base: number }> = ({ base }) => {
         color={GOLD}
         y={230}
         align="center"
+        font="serifDisplay"
+        glow
       />
       <Line
         words={[{ text: "di bawahmu.", start: 359 }]}
@@ -182,8 +342,10 @@ const Beat3b: React.FC<{ base: number }> = ({ base }) => {
         color={WHITE}
         y={390}
         align="center"
+        font="serif"
       />
-      <CompareBars base={base} kayaStart={338} longevityStart={359} baselineY={700} kayaH={180} longH={108} labelSize={32} />
+      <CompareBars base={base} kayaStart={338} longevityStart={359} baselineY={750} kayaH={180} longH={108} labelSize={32} />
+      <FigurePair base={base} kayaStart={338} longevityStart={359} baselineY={750} kayaH={180} longH={108} />
     </div>
   );
 };
@@ -191,18 +353,46 @@ const Beat3b: React.FC<{ base: number }> = ({ base }) => {
 // Beat 4: 13.34-15.08s (f400-452). C: black punchline card, KUAT-KUATAN only.
 // The card enters at f407 (6-frame lead, the structure context) and the
 // punchline pops at f413, gated on the spoken word "kuat-kuatan" (wait for
-// the reveal). "Dan ini" and "aja." connectors deleted in v4; the speaker
-// stays visible f400-407 while "Dan ini" is spoken.
+// the reveal). "Dan ini" stays audio-only (the card enters at f407, after
+// "Dan" at f400; v4 decision kept). v6: the card gets a static thin gold
+// frame with corner ticks (code-drawn, no motion) so it reads as a designed
+// cover, not an empty black screen, and the small connector "aja." joins
+// the punchline (reference video 3 cover pattern: small word + giant word).
 // Text is dead still after the pop: no drift, no pulse, no background motion.
 const Beat4: React.FC<{ base: number }> = ({ base }) => (
   <div style={{ position: "absolute", inset: 0, backgroundColor: "#000000" }}>
+    <div
+      style={{
+        position: "absolute",
+        left: 48,
+        top: 48,
+        width: 984,
+        height: 1824,
+        border: "2px solid rgba(245,197,24,0.55)",
+      }}
+    />
+    <div style={{ position: "absolute", left: 48, top: 48, width: 56, height: 56, borderTop: "4px solid #F5C518", borderLeft: "4px solid #F5C518" }} />
+    <div style={{ position: "absolute", right: 48, top: 48, width: 56, height: 56, borderTop: "4px solid #F5C518", borderRight: "4px solid #F5C518" }} />
+    <div style={{ position: "absolute", left: 48, bottom: 48, width: 56, height: 56, borderBottom: "4px solid #F5C518", borderLeft: "4px solid #F5C518" }} />
+    <div style={{ position: "absolute", right: 48, bottom: 48, width: 56, height: 56, borderBottom: "4px solid #F5C518", borderRight: "4px solid #F5C518" }} />
     <Line
       words={[{ text: "KUAT-KUATAN", start: 413 }]}
       base={base}
-      size={112}
+      size={104}
       color={GOLD}
       y={860}
       align="center"
+      font="serifDisplay"
+      glow
+    />
+    <Line
+      words={[{ text: "aja.", start: 428 }]}
+      base={base}
+      size={34}
+      color={WHITE}
+      y={1080}
+      align="center"
+      font="serif"
     />
   </div>
 );
@@ -210,19 +400,47 @@ const Beat4: React.FC<{ base: number }> = ({ base }) => (
 // Beat 5: 15.08-17.46s (f452-524). B: advice, one keyword OLAHRAGA +
 // dumbbell icon + pulse line. The pulse line sits at y1180 over the dark
 // sweater, NOT over the busy background screen, so it is not the v3 defect.
-// Connectors deleted in v4.
+// Connectors are back (small serif italic, reference hierarchy).
 const Beat5: React.FC<{ base: number }> = ({ base }) => (
   <>
+    <Line
+      words={[
+        { text: "Jadi", start: 452 },
+        { text: "saranku", start: 458 },
+        { text: "ya", start: 473 },
+      ]}
+      base={base}
+      size={52}
+      color={WHITE}
+      y={290}
+      align="center"
+      font="serif"
+    />
+    <Line
+      words={[
+        { text: "kamu", start: 476 },
+        { text: "kalau", start: 482 },
+        { text: "gabut", start: 490 },
+      ]}
+      base={base}
+      size={52}
+      color={WHITE}
+      y={375}
+      align="center"
+      font="serif"
+    />
     <DumbbellIcon start={502} base={base} x={880} y={272} size={130} />
     <PulseLine start={502} base={base} y={1180} />
     <Line
       words={[{ text: "OLAHRAGA", start: 502 }]}
       base={base}
-      size={156}
+      size={160}
       color={GOLD}
       y={1210}
       align="center"
       rotate={-2}
+      font="serifDisplay"
+      glow
     />
   </>
 );
@@ -231,6 +449,19 @@ const Beat5: React.FC<{ base: number }> = ({ base }) => (
 const Beat6: React.FC<{ base: number }> = ({ base }) => (
   <>
     <Line
+      words={[
+        { text: "Sampai", start: 554 },
+        { text: "kamu", start: 569 },
+        { text: "dapet", start: 575 },
+      ]}
+      base={base}
+      size={72}
+      color={WHITE}
+      y={290}
+      align="center"
+      font="serif"
+    />
+    <Line
       words={[{ text: "KERJA", start: 580 }]}
       base={base}
       size={280}
@@ -238,6 +469,8 @@ const Beat6: React.FC<{ base: number }> = ({ base }) => (
       y={1190}
       align="center"
       rotate={2}
+      font="serifDisplay"
+      glow
     />
   </>
 );
@@ -282,6 +515,14 @@ const Outro: React.FC = () => {
     </div>
   );
 };
+
+// Warm grade, After side of reference video 5 (@elan.workss): punch-in +
+// warmer, higher-contrast grade + big kinetic type. Applied to the footage
+// wrapper (one place, consistent on every shot, per motion-video-director 8).
+// sepia 0.28 warms the image, saturate 1.25 and contrast 1.08 lift it;
+// brightness 1.03 keeps skin from going dull. Verified on stills (if the
+// face reads orange, lower sepia to 0.20 in the fix round).
+const WARM_GRADE = "sepia(0.28) saturate(1.25) contrast(1.08) brightness(1.03)";
 
 export const SimInvest: React.FC = () => {
   const frame = useCurrentFrame();
@@ -330,6 +571,7 @@ export const SimInvest: React.FC = () => {
   }
   const totalScale = push * snap.scale * zt.scale;
   const totalBlur = snap.blur + zt.blur;
+  const footageFilter = totalBlur > 0.3 ? `${WARM_GRADE} blur(${totalBlur.toFixed(2)}px)` : WARM_GRADE;
   return (
     <AbsoluteFill style={{ backgroundColor: "#000000" }}>
       <div
@@ -338,7 +580,7 @@ export const SimInvest: React.FC = () => {
           inset: 0,
           transform: `scale(${totalScale}) translateY(${drop / totalScale}px)`,
           transformOrigin: "50% 40%",
-          filter: totalBlur > 0.3 ? `blur(${totalBlur.toFixed(2)}px)` : undefined,
+          filter: footageFilter,
         }}
       >
         <OffthreadVideo
@@ -348,11 +590,17 @@ export const SimInvest: React.FC = () => {
         />
       </div>
       <Audio src={staticFile("audio/source.mp3")} />
-      <Sequence from={0} durationInFrames={110}>
-        <Beat1a base={0} />
+      <Sequence from={0} durationInFrames={87}>
+        <Beat1aHook base={0} />
       </Sequence>
-      <Sequence from={110} durationInFrames={68}>
-        <Beat1b base={110} />
+      <Sequence from={87} durationInFrames={23}>
+        <Beat1aK base={87} />
+      </Sequence>
+      <Sequence from={110} durationInFrames={40}>
+        <Beat1bi base={110} />
+      </Sequence>
+      <Sequence from={150} durationInFrames={28}>
+        <Beat1bii base={150} />
       </Sequence>
       <Sequence from={189} durationInFrames={80}>
         <Beat2 base={189} />
