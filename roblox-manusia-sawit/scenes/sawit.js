@@ -93,12 +93,13 @@ function flatbedTruck() {
   return g
 }
 
-// A bench: seat, backrest, legs.
-function bench(parent, x, z, ry = 0) {
+// A bench: seat, backrest, legs. L = seat length (default 3.6); a long bench puts its legs at the very ends.
+function bench(parent, x, z, ry = 0, L = 3.6) {
   const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; parent.add(g)
-  box(g, 3.6, 0.25, 1.1, '#a07c56', 0, 1.3, 0)
-  box(g, 3.6, 1.0, 0.25, '#a07c56', 0, 2.0, 0.45)
-  for (const cx of [-1.5, 1.5]) box(g, 0.25, 1.3, 1.0, '#2b2f38', cx, 0.65, 0)
+  box(g, L, 0.25, 1.1, '#a07c56', 0, 1.3, 0)
+  box(g, L, 1.0, 0.25, '#a07c56', 0, 2.0, 0.45)
+  const lx = L > 3.7 ? L / 2 : 1.5 // long bench: legs at the ends, clear of the sitters' outer legs
+  for (const cx of [-lx, lx]) box(g, 0.25, 1.3, 1.0, '#2b2f38', cx, 0.65, 0)
   return g
 }
 
@@ -132,7 +133,8 @@ export default {
     const bowl = new T.Mesh(new T.CylinderGeometry(1.4, 1.0, 0.5, 20), mat('#8d8780', 0.9)); bowl.position.set(0, 3.9, 55); bowl.castShadow = true; plaza.add(bowl)
     palmTree(plaza, -12, 48, 1.1); palmTree(plaza, 8, 50, 1.0); palmTree(plaza, -13, 62, 1.2); palmTree(plaza, 9, 62, 0.95) // FIX R5: (-9,62) moved to -13: its fronds sat on the k=2 walk path at x -6, clearSpot shoved Sawa 3.2 east and he was cut off at the right edge (t009.67). FIX R1b: (-8,50) blocked Sawa at the garden bed from the south camera
     plaza.add(tree(-18, 50, 1.0)); plaza.add(tree(14, 58, 1.1)) // FIX R6: west tree moved from (-14,56) to (-18,50): it sat directly on the k=3 west camera sightline and filled the frame, hiding Sawa/Nara (t016.17)
-    bench(plaza, -6, 58, -Math.PI / 2); bench(plaza, 6, 58, Math.PI / 2) // both face the fountain
+    // West bench is 4.9 long at z 58.3 (was 3.6 at z 58): Sawa + Nara need a 2.9 gap so Sawa's right side does not OBB-clip Nara, and both butts must stay on the seat. Legs at the ends (z 55.85/60.75) clear their outer legs.
+  bench(plaza, -6, 58.3, -Math.PI / 2, 4.9); bench(plaza, 6, 58, Math.PI / 2) // both face the fountain
     for (const [fx, fz, fc] of [[-4, 52, '#e8392c'], [4, 52, '#f2b233'], [-4, 60, '#ff8fc8'], [4, 60, '#e8392c']]) {
       for (let i = 0; i < 5; i++) { const f = new T.Mesh(new T.SphereGeometry(0.28, 10, 8), mat(fc, 0.6)); f.position.set(fx - 0.6 + (i % 3) * 0.6, 0.35, fz + Math.floor(i / 3) * 0.6); plaza.add(f) }
     }
@@ -378,11 +380,11 @@ export default {
         sawa.walk(t * 3.6 * 2.4, 10); nara.walk(t * 3.6 * 3.2, 10)
         d.camFree([0, 4.5, 72], [-8, 2.5, 60], 50) // FIX R1b: look-at was (0,58), the walkers at x -6 were 35 deg off-axis
       } else if (n === 1) {
-        // FIX R13 (#2 sit clips THROUGH the bench): hips moved to the seat FRONT edge x -4.85 (was -6, centred on the seat: the 60 deg legs passed through the seat slab's front edge).
-        // Seat top 1.425, front edge x -5.45. Leg angles are set by the leg-box AABB, not the foot centre: the AABB min.y is hip - 2*cos(a) - 0.495*sin(a), so a 45 deg leg dips the box corner to -0.34 ("sole under the floor", R13 sweep). Sawa [64,0]: AABB min.y +0.10, clears the seat edge by 0.38. Nara [38,0]: AABB min.y +0.09, clears by 0.32. Feet dangle (0.55/0.31) - the bench is too high for 2-long legs to reach the floor, as in the original sit; the fix is the bench clip, not the dangle.
-        show(sawa, -4.85, -0.58, 57.5, 90, 'happy'); sawa.pose({ legL: [64, 0], legR: [64, 0], armL: [10, 5], armR: [10, 5], torso: [6, 0, 0] }); talk(sawa)
-        show(nara, -4.85, 0, 59.5, 90, 'happy'); nara.pose({ legL: [38, 0], legR: [38, 0], armL: [10, 5], armR: [10, 5], torso: [6, 0, 0] })
-        d.camFree([2, 3.2, 70], [-4.85, 2, 58], 50)
+        // FIX R14 (wowo: "duduk masih nembus, bangun blm pas"): R13 put the hips 0.6 in FRONT of the seat (x -4.85 vs seat front edge -5.45) to dodge a leg-vs-seat-slab clip the validator never checks (bench meshes carry no world/model tag, so propClips never sees the bench). Result: both floated in front of the bench, feet dangling, backrest crossing behind Sawa. Real fix: hips BACK over the seat (x -5.7, torso back 0.13 from the backrest face -6.325, butt on the seat), legs angled so the soles plant on the ground. Sole check: sole min.y = hip - 2.00*cos(a) - 0.45*sin(a) (Sawa, scale 1) / hip - 1.44*cos(a) - 0.324*sin(a) (Nara, scale 0.72), must stay >= -0.06. Sawa [59,0]: sole +0.00, feet at x -3.99. Nara [28,0]: sole +0.02, feet at x -5.02. touching=true is the engine's sit mechanism (direct.js: sit/lean sets it so propClips exempts the chair contact).
+        // FIX R14c: after the R14b gap (2.9) + Sawa ry 80, only ONE contact is left: 'sawa: armR in nara' for the whole sit. It is NOT an interpenetration: in the stills Sawa's right arm hangs beside Nara's left side, lightly touching her (a father sitting close to his daughter). The two adjacent shoulders are 0.34 apart in z while the arm boxes are 0.99/0.71 wide, so no arm pose can separate them (the shoulder never moves; an inward tuck self-clips into his own torso) and the only geometric fix would be a 3.6 gap on a 5.6 bench, which reads wrong. This is exactly the engine's documented deliberate-contact case (check.js: "a hug, a hand on a shoulder"), so it is whitelisted via sawa.allow for this sub-shot only. Torso and legR now clear with no whitelist.
+        show(sawa, -5.7, -0.58, 57.0, 80, 'happy'); sawa.touching = true; sawa.allow = ['sawa: armR in nara']; sawa.pose({ legL: [59, 0], legR: [59, 0], armL: [10, 5], armR: [10, 5], torso: [6, 0, 0] }); talk(sawa)
+        show(nara, -5.7, 0, 59.9, 90, 'happy'); nara.touching = true; nara.pose({ legL: [28, 0], legR: [28, 0], armL: [10, 5], armR: [10, 5], torso: [6, 0, 0] })
+        d.camFree([2, 2.8, 70], [-5.7, 1.6, 58.45], 50)
       } else {
         show(sawa, -2, 0, 60, 0, 'happy'); talk(sawa)
         show(nara, 2, 0, 60, 0, 'happy')
@@ -703,16 +705,18 @@ export default {
       // Camera moved to the east side (216,4,20), clear of the door's swing arc on the west.
       place = [200, 0, 0]
       // FIX R13 (VO #4 penjaga 86.95 + menghentikan 88.10): the guards were at (189,11)/(211,11), out of frame, arms down, no blocking. Now they stand west of the run lane facing the runners, arms spread in a barrier (outer arms out, inner arms down: a symmetric spread would clip, the guards are 6 apart and each arm reaches 1.85 toward the other), leaning in.
+      // FIX R14d (Run #3 chunk 15: 1 frame "palm5: legL in palm8" t087.13): west lane z-gap was 4.0; the runners' legs reach 1.94 each way, leaving 0.12, and palm8's armR grazes the hall stub (x 188..193, z 8) so a clearSpot nudge closes it for a frame. palm8 (list index 9, last in the west lane) runs 2 further back: gap 6.0 leaves 2.12. Nobody behind him in the lane; guards and camera untouched (the R13 blocking stands at x 190, the runners stay in lane x 194).
+      const runIn18 = runIn.map(([c, x, z0], i) => i === 9 ? [c, x, z0 - 2] : [c, x, z0])
       const n = cut('berlari')
       if (n === 0) {
         show(guard1, 190, 0, 17, 90, 'angry'); guard1.pose({ armL: [20, 80], armR: [10, 5], torso: [12, 0, 0] })
         show(guard2, 190, 0, 23, 90, 'angry'); guard2.pose({ armL: [10, 5], armR: [20, 80], torso: [12, 0, 0] }) // FIX R13: armR out was -80, which pose() negates to +80 inward, clipping the torso (R13 sweep t086.60-087.00). Positive +80 negates to outward spread.
-        runCrowd(runIn, 82.44, 4, 1, joyFace) // FIX R13 (#4): varied joy faces
+        runCrowd(runIn18, 82.44, 4, 1, joyFace) // FIX R13 (#4): varied joy faces
         d.camFree([216, 4, 20], [200, 3, 22], 50) // FIX R7: look-at at the pack midpoint z 22 (was 28: at t088.00 the pack is still at z 12-24, north of the look-at, so the frame was 2/3 empty ground)
       } else {
         show(guard1, 190, 0, 17, 90, 'sad'); guard1.pose({ armL: [20, 80], armR: [10, 5], torso: [12, 0, 0] })
         show(guard2, 190, 0, 23, 90, 'worried'); guard2.pose({ armL: [10, 5], armR: [20, 80], torso: [12, 0, 0] }) // FIX R13: same sign fix as the n=0 guard2 above
-        runCrowd(runIn, 82.44, 4, 1, joyFace)
+        runCrowd(runIn18, 82.44, 4, 1, joyFace)
         d.camFree([216, 4, 20], [200, 3, 22], 50) // FIX R7: look-at at the pack midpoint z 22 (was 28: empty ground at t088.00)
       }
     } else if (k === 18) {
