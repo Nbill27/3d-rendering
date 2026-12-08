@@ -40,3 +40,4 @@ jobs:
           path: siminvest/out/SimInvestShort.mp4
           retention-days: 30
 # v6 2026-12-08: re-render trigger after reference-style rebuild (serif italic keywords, word-per-word connectors, illustrated Split cover, framed black card, warm grade, Noto Serif fonts)
+# v7 2026-12-08: re-render trigger after film/series clips (Rocky steps, yacht vs 90yo pull-ups, Rocky push-ups, Pursuit hired) + fix round (Pursuit crop, push-up reframe)
