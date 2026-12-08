@@ -139,7 +139,7 @@ export default {
       S.dog.userData.legs.forEach((l, i) => { l.rotation.x = react ? Math.sin(t * 16 + (i % 2) * Math.PI) * 0.7 * react : 0 })
       if (S.dog.userData.head) S.dog.userData.head.rotation.x = -0.45 * react // head up, barking
       S.dog.position.y = react ? Math.abs(Math.sin(t * 8)) * 0.25 * react : 0
-      show(bara, -1.5, 0, 4, 0, 'oh'); if (n < 2) talk(bara) // n=2 is a deliberate yard close-up on shadow + dog: Bara is out of frame by design
+      show(bara, -2.5, 0, 4, 0, 'oh'); if (n < 2) talk(bara) // n=2 is a deliberate yard close-up on shadow + dog: Bara is out of frame by design. Bara at x=-2.5, not -1.5: the shadow's run-up starts at (2,0,4.06) and the two arm boxes overlap ~0.1 in x when only 3.5 apart — that grazed CLIP "bara: armL in shadow" at 14.83s in run #6; at 4.5 apart the gap is 0.9, clear.
       if (n === 0) {
         show(shadow, 1.5, 0, -2, 0, 'happy'); shadow.pose({ legL: [Math.sin(t * 10) * 30], legR: [-Math.sin(t * 10) * 30] })
         d.shot('medium', bara, { side: 20 })
@@ -151,7 +151,15 @@ export default {
         d.camFree([1.0, 4.2, 19], [0.5, 2.6, -1], 50)
       } else {
         d.jump(shadow, [2, 0, -1], [7, 0, -2], 2.73, { height: 2.4 })
-        if (raw > 3.35) { shadow.root.rotation.y = D(0); shadow.pose({ armL: [10, 75], armR: [20, 0], head: [0, 15, 0] }) } // after landing, turns to the camera and points at the dog with his left arm: facing the dog (+x) showed only his back
+        // landing flourish, then the point: done() adds up to 0.9 rad of outward shoulder tilt
+        // for 0.6s after any landing, and a hanging arm's top corner sweeps into the torso under
+        // it (run #6: "shadow: armR in torso" at 17.07s; merely delaying the point to raw 3.90
+        // still left the IDLE arms clipping at 17.07, both arms). Arms thrown up-and-out stay
+        // clear of the torso through the whole spread; the point starts at raw 3.90, 0.08s
+        // before "tantang" (17.54s). (k=10's identical landing never clipped only because the
+        // alley floor gives standOn=0.2, which excludes the shadow from the body check.)
+        if (raw > 3.90) { shadow.root.rotation.y = D(0); shadow.pose({ armL: [10, 75], armR: [20, 0], head: [0, 15, 0] }) } // after landing, turns to the camera and points at the dog with his left arm: facing the dog (+x) showed only his back
+        else if (raw > 3.30) shadow.pose({ armL: [170, 30], armR: [170, 30], head: [0, 15, 0] }) // arms up on landing, held until the spread decays
         d.camFree([5, 5, 18], [5.5, 3.2, -2], 48) // yard shot, pulled back and up, aimed at the jump peak: at [7,2.7,-2] the jumping shadow sat at the far left edge, dark and hard to read
       }
     } else if (k === 4) {
@@ -199,7 +207,13 @@ export default {
       // point at Bara reads with Bara in frame; Bara only steps back in n=2 (the face shot).
       const pb = Math.min(1, Math.max(0, (raw - d.at('menunjuk')) / 0.25))
       const pc = Math.min(1, Math.max(0, (raw - d.at('dadanya')) / 0.25))
-      const armR = pc > 0 ? [88 + (45 - 88) * pc, 28 + (-38 - 28) * pc] : [88 * pb, 28 * pb]
+      // the chest point must come from the FRONT: the old end [45,-38] swung the arm forward only
+      // 45 deg and 38 deg inward, so the arm box crossed the torso's front-left corner —
+      // "shadow: armR in torso" for the whole sub-shot in run #6 (31 frames). The new end [85,-36]
+      // keeps the arm ~85 deg forward (hand over the left chest, 0.7 in front of it) while the
+      // inward angle brings the hand onto the chest; the whole interpolated path stays in front
+      // of the torso. The [88,28] point at Bara is unchanged (it was clean in run #6).
+      const armR = pc > 0 ? [88 + (85 - 88) * pc, 28 + (-36 - 28) * pc] : [88 * pb, 28 * pb]
       const head = pc > 0 ? [20 * pc, -28 * (1 - pc), 0] : [0, -28 * pb, 0]
       shadow.pose({ armR, head })
       show(bara, n === 2 ? 195 : 197, 0, n === 2 ? 4 : 0, 0, 'oh'); if (n === 0) talk(bara) // n=2: Bara steps back out of the face shot, his blue arm intruded bottom-left
