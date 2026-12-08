@@ -1,0 +1,1413 @@
+{
+ "provider": "imported-audio",
+ "voice": "imported",
+ "duration": 113.181,
+ "lines": [
+  {
+   "index": 0,
+   "text": "Di sebuah kota, pohon sawit hidup seperti manusia.",
+   "start": 0,
+   "end": 3.596,
+   "words": [
+    {
+     "word": "Di",
+     "start": 0.05,
+     "end": 0.287
+    },
+    {
+     "word": "sebuah",
+     "start": 0.287,
+     "end": 0.761
+    },
+    {
+     "word": "kota,",
+     "start": 0.761,
+     "end": 1.176
+    },
+    {
+     "word": "pohon",
+     "start": 1.176,
+     "end": 1.591
+    },
+    {
+     "word": "sawit",
+     "start": 1.591,
+     "end": 2.005
+    },
+    {
+     "word": "hidup",
+     "start": 2.005,
+     "end": 2.42
+    },
+    {
+     "word": "seperti",
+     "start": 2.42,
+     "end": 2.953
+    },
+    {
+     "word": "manusia.",
+     "start": 2.953,
+     "end": 3.546
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "text": "Namanya Sawa, dia tinggal di rumah kecil bersama anaknya, Nara.",
+   "start": 3.676,
+   "end": 8.193,
+   "words": [
+    {
+     "word": "Namanya",
+     "start": 3.726,
+     "end": 4.263
+    },
+    {
+     "word": "Sawa,",
+     "start": 4.263,
+     "end": 4.681
+    },
+    {
+     "word": "dia",
+     "start": 4.681,
+     "end": 4.979
+    },
+    {
+     "word": "tinggal",
+     "start": 4.979,
+     "end": 5.517
+    },
+    {
+     "word": "di",
+     "start": 5.517,
+     "end": 5.755
+    },
+    {
+     "word": "rumah",
+     "start": 5.755,
+     "end": 6.173
+    },
+    {
+     "word": "kecil",
+     "start": 6.173,
+     "end": 6.591
+    },
+    {
+     "word": "bersama",
+     "start": 6.591,
+     "end": 7.128
+    },
+    {
+     "word": "anaknya,",
+     "start": 7.128,
+     "end": 7.725
+    },
+    {
+     "word": "Nara.",
+     "start": 7.725,
+     "end": 8.143
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "text": "Setiap pagi mereka jalan di taman, duduk di bangku, hidup seperti manusia biasa.",
+   "start": 8.273,
+   "end": 14.127,
+   "words": [
+    {
+     "word": "Setiap",
+     "start": 8.323,
+     "end": 8.813
+    },
+    {
+     "word": "pagi",
+     "start": 8.813,
+     "end": 9.18
+    },
+    {
+     "word": "mereka",
+     "start": 9.18,
+     "end": 9.67
+    },
+    {
+     "word": "jalan",
+     "start": 9.67,
+     "end": 10.098
+    },
+    {
+     "word": "di",
+     "start": 10.098,
+     "end": 10.343
+    },
+    {
+     "word": "taman,",
+     "start": 10.343,
+     "end": 10.833
+    },
+    {
+     "word": "duduk",
+     "start": 10.833,
+     "end": 11.261
+    },
+    {
+     "word": "di",
+     "start": 11.261,
+     "end": 11.506
+    },
+    {
+     "word": "bangku,",
+     "start": 11.506,
+     "end": 12.057
+    },
+    {
+     "word": "hidup",
+     "start": 12.057,
+     "end": 12.485
+    },
+    {
+     "word": "seperti",
+     "start": 12.485,
+     "end": 13.036
+    },
+    {
+     "word": "manusia",
+     "start": 13.036,
+     "end": 13.587
+    },
+    {
+     "word": "biasa.",
+     "start": 13.587,
+     "end": 14.077
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "text": "Sawa bekerja di kebun, Nara bermain dengan teman-temannya di taman kota.",
+   "start": 14.207,
+   "end": 19.17,
+   "words": [
+    {
+     "word": "Sawa",
+     "start": 14.257,
+     "end": 14.604
+    },
+    {
+     "word": "bekerja",
+     "start": 14.604,
+     "end": 15.125
+    },
+    {
+     "word": "di",
+     "start": 15.125,
+     "end": 15.357
+    },
+    {
+     "word": "kebun,",
+     "start": 15.357,
+     "end": 15.82
+    },
+    {
+     "word": "Nara",
+     "start": 15.82,
+     "end": 16.167
+    },
+    {
+     "word": "bermain",
+     "start": 16.167,
+     "end": 16.689
+    },
+    {
+     "word": "dengan",
+     "start": 16.689,
+     "end": 17.152
+    },
+    {
+     "word": "teman-temannya",
+     "start": 17.152,
+     "end": 18.078
+    },
+    {
+     "word": "di",
+     "start": 18.078,
+     "end": 18.31
+    },
+    {
+     "word": "taman",
+     "start": 18.31,
+     "end": 18.715
+    },
+    {
+     "word": "kota.",
+     "start": 18.715,
+     "end": 19.12
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "text": "Mereka tertawa, mereka makan bersama, tidak ada yang berbeda dari manusia lain.",
+   "start": 19.25,
+   "end": 24.658,
+   "words": [
+    {
+     "word": "Mereka",
+     "start": 19.3,
+     "end": 19.762
+    },
+    {
+     "word": "tertawa,",
+     "start": 19.762,
+     "end": 20.339
+    },
+    {
+     "word": "mereka",
+     "start": 20.339,
+     "end": 20.8
+    },
+    {
+     "word": "makan",
+     "start": 20.8,
+     "end": 21.204
+    },
+    {
+     "word": "bersama,",
+     "start": 21.204,
+     "end": 21.781
+    },
+    {
+     "word": "tidak",
+     "start": 21.781,
+     "end": 22.185
+    },
+    {
+     "word": "ada",
+     "start": 22.185,
+     "end": 22.473
+    },
+    {
+     "word": "yang",
+     "start": 22.473,
+     "end": 22.819
+    },
+    {
+     "word": "berbeda",
+     "start": 22.819,
+     "end": 23.339
+    },
+    {
+     "word": "dari",
+     "start": 23.339,
+     "end": 23.685
+    },
+    {
+     "word": "manusia",
+     "start": 23.685,
+     "end": 24.204
+    },
+    {
+     "word": "lain.",
+     "start": 24.204,
+     "end": 24.608
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "text": "Kadang Nara bertanya, kenapa kepala kita ada buahnya? Sawa hanya tersenyum.",
+   "start": 24.738,
+   "end": 29.701,
+   "words": [
+    {
+     "word": "Kadang",
+     "start": 24.788,
+     "end": 25.235
+    },
+    {
+     "word": "Nara",
+     "start": 25.235,
+     "end": 25.571
+    },
+    {
+     "word": "bertanya,",
+     "start": 25.571,
+     "end": 26.185
+    },
+    {
+     "word": "kenapa",
+     "start": 26.185,
+     "end": 26.633
+    },
+    {
+     "word": "kepala",
+     "start": 26.633,
+     "end": 27.08
+    },
+    {
+     "word": "kita",
+     "start": 27.08,
+     "end": 27.415
+    },
+    {
+     "word": "ada",
+     "start": 27.415,
+     "end": 27.695
+    },
+    {
+     "word": "buahnya?",
+     "start": 27.695,
+     "end": 28.254
+    },
+    {
+     "word": "Sawa",
+     "start": 28.254,
+     "end": 28.589
+    },
+    {
+     "word": "hanya",
+     "start": 28.589,
+     "end": 28.98
+    },
+    {
+     "word": "tersenyum.",
+     "start": 28.98,
+     "end": 29.651
+    }
+   ]
+  },
+  {
+   "index": 6,
+   "text": "Sawa selalu bilang pada Nara, kita ini pohon, tapi kita juga manusia.",
+   "start": 29.781,
+   "end": 35.189,
+   "words": [
+    {
+     "word": "Sawa",
+     "start": 29.831,
+     "end": 30.219
+    },
+    {
+     "word": "selalu",
+     "start": 30.219,
+     "end": 30.737
+    },
+    {
+     "word": "bilang",
+     "start": 30.737,
+     "end": 31.255
+    },
+    {
+     "word": "pada",
+     "start": 31.255,
+     "end": 31.643
+    },
+    {
+     "word": "Nara,",
+     "start": 31.643,
+     "end": 32.097
+    },
+    {
+     "word": "kita",
+     "start": 32.097,
+     "end": 32.485
+    },
+    {
+     "word": "ini",
+     "start": 32.485,
+     "end": 32.809
+    },
+    {
+     "word": "pohon,",
+     "start": 32.809,
+     "end": 33.327
+    },
+    {
+     "word": "tapi",
+     "start": 33.327,
+     "end": 33.715
+    },
+    {
+     "word": "kita",
+     "start": 33.715,
+     "end": 34.103
+    },
+    {
+     "word": "juga",
+     "start": 34.103,
+     "end": 34.492
+    },
+    {
+     "word": "manusia.",
+     "start": 34.492,
+     "end": 35.139
+    }
+   ]
+  },
+  {
+   "index": 7,
+   "text": "Tapi suatu malam, suara truk besar memecah keheningan kota.",
+   "start": 35.269,
+   "end": 39.34,
+   "words": [
+    {
+     "word": "Tapi",
+     "start": 35.319,
+     "end": 35.664
+    },
+    {
+     "word": "suatu",
+     "start": 35.664,
+     "end": 36.067
+    },
+    {
+     "word": "malam,",
+     "start": 36.067,
+     "end": 36.528
+    },
+    {
+     "word": "suara",
+     "start": 36.528,
+     "end": 36.93
+    },
+    {
+     "word": "truk",
+     "start": 36.93,
+     "end": 37.276
+    },
+    {
+     "word": "besar",
+     "start": 37.276,
+     "end": 37.679
+    },
+    {
+     "word": "memecah",
+     "start": 37.679,
+     "end": 38.197
+    },
+    {
+     "word": "keheningan",
+     "start": 38.197,
+     "end": 38.887
+    },
+    {
+     "word": "kota.",
+     "start": 38.887,
+     "end": 39.29
+    }
+   ]
+  },
+  {
+   "index": 8,
+   "text": "Truk itu membawa beberapa manusia sawit pergi, ke arah yang tidak mereka kenal.",
+   "start": 39.42,
+   "end": 45.274,
+   "words": [
+    {
+     "word": "Truk",
+     "start": 39.47,
+     "end": 39.841
+    },
+    {
+     "word": "itu",
+     "start": 39.841,
+     "end": 40.151
+    },
+    {
+     "word": "membawa",
+     "start": 40.151,
+     "end": 40.707
+    },
+    {
+     "word": "beberapa",
+     "start": 40.707,
+     "end": 41.326
+    },
+    {
+     "word": "manusia",
+     "start": 41.326,
+     "end": 41.883
+    },
+    {
+     "word": "sawit",
+     "start": 41.883,
+     "end": 42.316
+    },
+    {
+     "word": "pergi,",
+     "start": 42.316,
+     "end": 42.811
+    },
+    {
+     "word": "ke",
+     "start": 42.811,
+     "end": 43.059
+    },
+    {
+     "word": "arah",
+     "start": 43.059,
+     "end": 43.43
+    },
+    {
+     "word": "yang",
+     "start": 43.43,
+     "end": 43.801
+    },
+    {
+     "word": "tidak",
+     "start": 43.801,
+     "end": 44.234
+    },
+    {
+     "word": "mereka",
+     "start": 44.234,
+     "end": 44.729
+    },
+    {
+     "word": "kenal.",
+     "start": 44.729,
+     "end": 45.224
+    }
+   ]
+  },
+  {
+   "index": 9,
+   "text": "Nara bertanya, ayah, ke mana mereka pergi? Sawa tidak bisa menjawab.",
+   "start": 45.354,
+   "end": 50.317,
+   "words": [
+    {
+     "word": "Nara",
+     "start": 45.404,
+     "end": 45.769
+    },
+    {
+     "word": "bertanya,",
+     "start": 45.769,
+     "end": 46.437
+    },
+    {
+     "word": "ayah,",
+     "start": 46.437,
+     "end": 46.863
+    },
+    {
+     "word": "ke",
+     "start": 46.863,
+     "end": 47.106
+    },
+    {
+     "word": "mana",
+     "start": 47.106,
+     "end": 47.471
+    },
+    {
+     "word": "mereka",
+     "start": 47.471,
+     "end": 47.957
+    },
+    {
+     "word": "pergi?",
+     "start": 47.957,
+     "end": 48.443
+    },
+    {
+     "word": "Sawa",
+     "start": 48.443,
+     "end": 48.808
+    },
+    {
+     "word": "tidak",
+     "start": 48.808,
+     "end": 49.234
+    },
+    {
+     "word": "bisa",
+     "start": 49.234,
+     "end": 49.598
+    },
+    {
+     "word": "menjawab.",
+     "start": 49.598,
+     "end": 50.267
+    }
+   ]
+  },
+  {
+   "index": 10,
+   "text": "Truk itu menuju pabrik pengolahan sawit, tempat pohon berubah jadi minyak.",
+   "start": 50.397,
+   "end": 55.36,
+   "words": [
+    {
+     "word": "Truk",
+     "start": 50.447,
+     "end": 50.786
+    },
+    {
+     "word": "itu",
+     "start": 50.786,
+     "end": 51.069
+    },
+    {
+     "word": "menuju",
+     "start": 51.069,
+     "end": 51.521
+    },
+    {
+     "word": "pabrik",
+     "start": 51.521,
+     "end": 51.974
+    },
+    {
+     "word": "pengolahan",
+     "start": 51.974,
+     "end": 52.652
+    },
+    {
+     "word": "sawit,",
+     "start": 52.652,
+     "end": 53.105
+    },
+    {
+     "word": "tempat",
+     "start": 53.105,
+     "end": 53.557
+    },
+    {
+     "word": "pohon",
+     "start": 53.557,
+     "end": 53.953
+    },
+    {
+     "word": "berubah",
+     "start": 53.953,
+     "end": 54.462
+    },
+    {
+     "word": "jadi",
+     "start": 54.462,
+     "end": 54.801
+    },
+    {
+     "word": "minyak.",
+     "start": 54.801,
+     "end": 55.31
+    }
+   ]
+  },
+  {
+   "index": 11,
+   "text": "Di dalam pabrik, Sawa menggenggam tangan Nara erat-erat, dia tidak akan menyerah.",
+   "start": 55.44,
+   "end": 60.848,
+   "words": [
+    {
+     "word": "Di",
+     "start": 55.49,
+     "end": 55.716
+    },
+    {
+     "word": "dalam",
+     "start": 55.716,
+     "end": 56.111
+    },
+    {
+     "word": "pabrik,",
+     "start": 56.111,
+     "end": 56.619
+    },
+    {
+     "word": "Sawa",
+     "start": 56.619,
+     "end": 56.958
+    },
+    {
+     "word": "menggenggam",
+     "start": 56.958,
+     "end": 57.692
+    },
+    {
+     "word": "tangan",
+     "start": 57.692,
+     "end": 58.144
+    },
+    {
+     "word": "Nara",
+     "start": 58.144,
+     "end": 58.483
+    },
+    {
+     "word": "erat-erat,",
+     "start": 58.483,
+     "end": 59.16
+    },
+    {
+     "word": "dia",
+     "start": 59.16,
+     "end": 59.443
+    },
+    {
+     "word": "tidak",
+     "start": 59.443,
+     "end": 59.838
+    },
+    {
+     "word": "akan",
+     "start": 59.838,
+     "end": 60.177
+    },
+    {
+     "word": "menyerah.",
+     "start": 60.177,
+     "end": 60.798
+    }
+   ]
+  },
+  {
+   "index": 12,
+   "text": "Nara menangis, tapi Sawa memeluknya, kita akan pulang, nak.",
+   "start": 60.928,
+   "end": 64.999,
+   "words": [
+    {
+     "word": "Nara",
+     "start": 60.978,
+     "end": 61.323
+    },
+    {
+     "word": "menangis,",
+     "start": 61.323,
+     "end": 61.956
+    },
+    {
+     "word": "tapi",
+     "start": 61.956,
+     "end": 62.302
+    },
+    {
+     "word": "Sawa",
+     "start": 62.302,
+     "end": 62.647
+    },
+    {
+     "word": "memeluknya,",
+     "start": 62.647,
+     "end": 63.395
+    },
+    {
+     "word": "kita",
+     "start": 63.395,
+     "end": 63.74
+    },
+    {
+     "word": "akan",
+     "start": 63.74,
+     "end": 64.086
+    },
+    {
+     "word": "pulang,",
+     "start": 64.086,
+     "end": 64.604
+    },
+    {
+     "word": "nak.",
+     "start": 64.604,
+     "end": 64.949
+    }
+   ]
+  },
+  {
+   "index": 13,
+   "text": "Di sekeliling mereka, manusia sawit lain menunduk ketakutan, dijaga para penjaga pabrik.",
+   "start": 65.079,
+   "end": 70.487,
+   "words": [
+    {
+     "word": "Di",
+     "start": 65.129,
+     "end": 65.339
+    },
+    {
+     "word": "sekeliling",
+     "start": 65.339,
+     "end": 65.97
+    },
+    {
+     "word": "mereka,",
+     "start": 65.97,
+     "end": 66.443
+    },
+    {
+     "word": "manusia",
+     "start": 66.443,
+     "end": 66.916
+    },
+    {
+     "word": "sawit",
+     "start": 66.916,
+     "end": 67.284
+    },
+    {
+     "word": "lain",
+     "start": 67.284,
+     "end": 67.599
+    },
+    {
+     "word": "menunduk",
+     "start": 67.599,
+     "end": 68.125
+    },
+    {
+     "word": "ketakutan,",
+     "start": 68.125,
+     "end": 68.755
+    },
+    {
+     "word": "dijaga",
+     "start": 68.755,
+     "end": 69.176
+    },
+    {
+     "word": "para",
+     "start": 69.176,
+     "end": 69.491
+    },
+    {
+     "word": "penjaga",
+     "start": 69.491,
+     "end": 69.964
+    },
+    {
+     "word": "pabrik.",
+     "start": 69.964,
+     "end": 70.437
+    }
+   ]
+  },
+  {
+   "index": 14,
+   "text": "Malam itu, Sawa berbisik pada mereka semua, kita tidak boleh diam di sini.",
+   "start": 70.567,
+   "end": 76.421,
+   "words": [
+    {
+     "word": "Malam",
+     "start": 70.617,
+     "end": 71.075
+    },
+    {
+     "word": "itu,",
+     "start": 71.075,
+     "end": 71.467
+    },
+    {
+     "word": "Sawa",
+     "start": 71.467,
+     "end": 71.859
+    },
+    {
+     "word": "berbisik",
+     "start": 71.859,
+     "end": 72.513
+    },
+    {
+     "word": "pada",
+     "start": 72.513,
+     "end": 72.906
+    },
+    {
+     "word": "mereka",
+     "start": 72.906,
+     "end": 73.429
+    },
+    {
+     "word": "semua,",
+     "start": 73.429,
+     "end": 73.952
+    },
+    {
+     "word": "kita",
+     "start": 73.952,
+     "end": 74.344
+    },
+    {
+     "word": "tidak",
+     "start": 74.344,
+     "end": 74.802
+    },
+    {
+     "word": "boleh",
+     "start": 74.802,
+     "end": 75.259
+    },
+    {
+     "word": "diam",
+     "start": 75.259,
+     "end": 75.652
+    },
+    {
+     "word": "di",
+     "start": 75.652,
+     "end": 75.913
+    },
+    {
+     "word": "sini.",
+     "start": 75.913,
+     "end": 76.371
+    }
+   ]
+  },
+  {
+   "index": 15,
+   "text": "Lalu semua manusia sawit memberontak bersama, mereka mendorong pintu keluar.",
+   "start": 76.501,
+   "end": 81.018,
+   "words": [
+    {
+     "word": "Lalu",
+     "start": 76.551,
+     "end": 76.856
+    },
+    {
+     "word": "semua",
+     "start": 76.856,
+     "end": 77.211
+    },
+    {
+     "word": "manusia",
+     "start": 77.211,
+     "end": 77.668
+    },
+    {
+     "word": "sawit",
+     "start": 77.668,
+     "end": 78.023
+    },
+    {
+     "word": "memberontak",
+     "start": 78.023,
+     "end": 78.683
+    },
+    {
+     "word": "bersama,",
+     "start": 78.683,
+     "end": 79.191
+    },
+    {
+     "word": "mereka",
+     "start": 79.191,
+     "end": 79.597
+    },
+    {
+     "word": "mendorong",
+     "start": 79.597,
+     "end": 80.156
+    },
+    {
+     "word": "pintu",
+     "start": 80.156,
+     "end": 80.511
+    },
+    {
+     "word": "keluar.",
+     "start": 80.511,
+     "end": 80.968
+    }
+   ]
+  },
+  {
+   "index": 16,
+   "text": "Ratusan dari mereka berlari keluar dari pabrik, menuju cahaya di ujung pintu.",
+   "start": 81.098,
+   "end": 86.506,
+   "words": [
+    {
+     "word": "Ratusan",
+     "start": 81.148,
+     "end": 81.679
+    },
+    {
+     "word": "dari",
+     "start": 81.679,
+     "end": 82.033
+    },
+    {
+     "word": "mereka",
+     "start": 82.033,
+     "end": 82.504
+    },
+    {
+     "word": "berlari",
+     "start": 82.504,
+     "end": 83.035
+    },
+    {
+     "word": "keluar",
+     "start": 83.035,
+     "end": 83.507
+    },
+    {
+     "word": "dari",
+     "start": 83.507,
+     "end": 83.861
+    },
+    {
+     "word": "pabrik,",
+     "start": 83.861,
+     "end": 84.392
+    },
+    {
+     "word": "menuju",
+     "start": 84.392,
+     "end": 84.864
+    },
+    {
+     "word": "cahaya",
+     "start": 84.864,
+     "end": 85.335
+    },
+    {
+     "word": "di",
+     "start": 85.335,
+     "end": 85.571
+    },
+    {
+     "word": "ujung",
+     "start": 85.571,
+     "end": 85.984
+    },
+    {
+     "word": "pintu.",
+     "start": 85.984,
+     "end": 86.456
+    }
+   ]
+  },
+  {
+   "index": 17,
+   "text": "Para penjaga tidak bisa menghentikan mereka, terlalu banyak yang berlari bersama.",
+   "start": 86.586,
+   "end": 91.549,
+   "words": [
+    {
+     "word": "Para",
+     "start": 86.636,
+     "end": 86.95
+    },
+    {
+     "word": "penjaga",
+     "start": 86.95,
+     "end": 87.42
+    },
+    {
+     "word": "tidak",
+     "start": 87.42,
+     "end": 87.786
+    },
+    {
+     "word": "bisa",
+     "start": 87.786,
+     "end": 88.1
+    },
+    {
+     "word": "menghentikan",
+     "start": 88.1,
+     "end": 88.832
+    },
+    {
+     "word": "mereka,",
+     "start": 88.832,
+     "end": 89.303
+    },
+    {
+     "word": "terlalu",
+     "start": 89.303,
+     "end": 89.773
+    },
+    {
+     "word": "banyak",
+     "start": 89.773,
+     "end": 90.192
+    },
+    {
+     "word": "yang",
+     "start": 90.192,
+     "end": 90.505
+    },
+    {
+     "word": "berlari",
+     "start": 90.505,
+     "end": 90.976
+    },
+    {
+     "word": "bersama.",
+     "start": 90.976,
+     "end": 91.499
+    }
+   ]
+  },
+  {
+   "index": 18,
+   "text": "Di belakang mereka, asap pabrik makin jauh, dan langit mulai terang.",
+   "start": 91.629,
+   "end": 96.592,
+   "words": [
+    {
+     "word": "Di",
+     "start": 91.679,
+     "end": 91.922
+    },
+    {
+     "word": "belakang",
+     "start": 91.922,
+     "end": 92.53
+    },
+    {
+     "word": "mereka,",
+     "start": 92.53,
+     "end": 93.077
+    },
+    {
+     "word": "asap",
+     "start": 93.077,
+     "end": 93.442
+    },
+    {
+     "word": "pabrik",
+     "start": 93.442,
+     "end": 93.928
+    },
+    {
+     "word": "makin",
+     "start": 93.928,
+     "end": 94.354
+    },
+    {
+     "word": "jauh,",
+     "start": 94.354,
+     "end": 94.779
+    },
+    {
+     "word": "dan",
+     "start": 94.779,
+     "end": 95.083
+    },
+    {
+     "word": "langit",
+     "start": 95.083,
+     "end": 95.569
+    },
+    {
+     "word": "mulai",
+     "start": 95.569,
+     "end": 95.995
+    },
+    {
+     "word": "terang.",
+     "start": 95.995,
+     "end": 96.542
+    }
+   ]
+  },
+  {
+   "index": 19,
+   "text": "Mereka berlari kembali ke hutan, ke rumah mereka yang sebenarnya.",
+   "start": 96.672,
+   "end": 101.189,
+   "words": [
+    {
+     "word": "Mereka",
+     "start": 96.722,
+     "end": 97.187
+    },
+    {
+     "word": "berlari",
+     "start": 97.187,
+     "end": 97.71
+    },
+    {
+     "word": "kembali",
+     "start": 97.71,
+     "end": 98.233
+    },
+    {
+     "word": "ke",
+     "start": 98.233,
+     "end": 98.466
+    },
+    {
+     "word": "hutan,",
+     "start": 98.466,
+     "end": 98.93
+    },
+    {
+     "word": "ke",
+     "start": 98.93,
+     "end": 99.163
+    },
+    {
+     "word": "rumah",
+     "start": 99.163,
+     "end": 99.57
+    },
+    {
+     "word": "mereka",
+     "start": 99.57,
+     "end": 100.035
+    },
+    {
+     "word": "yang",
+     "start": 100.035,
+     "end": 100.383
+    },
+    {
+     "word": "sebenarnya.",
+     "start": 100.383,
+     "end": 101.139
+    }
+   ]
+  },
+  {
+   "index": 20,
+   "text": "Di hutan itu, Sawa dan Nara akhirnya bebas, bersama semua yang mereka sayang.",
+   "start": 101.269,
+   "end": 107.123,
+   "words": [
+    {
+     "word": "Di",
+     "start": 101.319,
+     "end": 101.572
+    },
+    {
+     "word": "hutan",
+     "start": 101.572,
+     "end": 102.015
+    },
+    {
+     "word": "itu,",
+     "start": 102.015,
+     "end": 102.394
+    },
+    {
+     "word": "Sawa",
+     "start": 102.394,
+     "end": 102.773
+    },
+    {
+     "word": "dan",
+     "start": 102.773,
+     "end": 103.089
+    },
+    {
+     "word": "Nara",
+     "start": 103.089,
+     "end": 103.469
+    },
+    {
+     "word": "akhirnya",
+     "start": 103.469,
+     "end": 104.101
+    },
+    {
+     "word": "bebas,",
+     "start": 104.101,
+     "end": 104.607
+    },
+    {
+     "word": "bersama",
+     "start": 104.607,
+     "end": 105.176
+    },
+    {
+     "word": "semua",
+     "start": 105.176,
+     "end": 105.619
+    },
+    {
+     "word": "yang",
+     "start": 105.619,
+     "end": 105.998
+    },
+    {
+     "word": "mereka",
+     "start": 105.998,
+     "end": 106.504
+    },
+    {
+     "word": "sayang.",
+     "start": 106.504,
+     "end": 107.073
+    }
+   ]
+  },
+  {
+   "index": 21,
+   "text": "Sejak hari itu, tidak ada lagi pohon sawit yang takut menjadi manusia.",
+   "start": 107.203,
+   "end": 112.581,
+   "words": [
+    {
+     "word": "Sejak",
+     "start": 107.253,
+     "end": 107.698
+    },
+    {
+     "word": "hari",
+     "start": 107.698,
+     "end": 108.08
+    },
+    {
+     "word": "itu,",
+     "start": 108.08,
+     "end": 108.461
+    },
+    {
+     "word": "tidak",
+     "start": 108.461,
+     "end": 108.906
+    },
+    {
+     "word": "ada",
+     "start": 108.906,
+     "end": 109.224
+    },
+    {
+     "word": "lagi",
+     "start": 109.224,
+     "end": 109.606
+    },
+    {
+     "word": "pohon",
+     "start": 109.606,
+     "end": 110.051
+    },
+    {
+     "word": "sawit",
+     "start": 110.051,
+     "end": 110.496
+    },
+    {
+     "word": "yang",
+     "start": 110.496,
+     "end": 110.878
+    },
+    {
+     "word": "takut",
+     "start": 110.878,
+     "end": 111.323
+    },
+    {
+     "word": "menjadi",
+     "start": 111.323,
+     "end": 111.895
+    },
+    {
+     "word": "manusia.",
+     "start": 111.895,
+     "end": 112.531
+    }
+   ]
+  }
+ ]
+}
