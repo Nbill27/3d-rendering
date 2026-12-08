@@ -143,25 +143,30 @@ def inside(p, x0=0, x1=100, y0=0, y1=100):
 
 # Camera start/end pairs copied from story.ts CAMS (one near-hold camera per shot).
 CAMS = {
-    1: (((-0.2, 1.6, 3.2), (0.4, 1.2, 0), 50), ((-0.2, 1.6, 3.0), (0.4, 1.2, 0), 50)),
+    1: (((-0.2, 1.6, 2.2), (0.4, 1.6, 0), 42), ((-0.2, 1.6, 2.0), (0.4, 1.6, 0), 42)),
     2: (((0, 1.1, 3.4), (0, 1.0, 0.5), 48), ((0, 1.1, 3.2), (0, 1.0, 0.5), 48)),
-    5: (((-3.5, 1.4, 5.5), (-2, 1.0, 0), 52), ((0.5, 1.4, 5.5), (1.5, 1.0, 0), 52)),
-    6: (((-0.5, 1.5, 4.8), (0, 1.1, 0), 52), ((-0.4, 1.5, 4.4), (0, 1.1, 0), 52)),
-    9: (((-0.8, 1.4, 5.0), (-0.4, 1.0, 0), 54), ((-0.7, 1.4, 4.6), (-0.4, 1.0, 0), 54)),
-    18: (((3.5, 1.4, 5.5), (2, 1.0, 0), 52), ((-0.5, 1.4, 5.5), (-1.5, 1.0, 0), 52)),
-    21: (((-0.5, 1.5, 6.5), (0, 1.1, 0), 54), ((-0.4, 1.5, 6.2), (0, 1.1, 0), 54)),
-    22: (((0.6, 1.6, 3.4), (1.2, 1.2, 0), 50), ((0.6, 1.6, 3.1), (1.2, 1.2, 0), 50)),
-    28: (((-0.5, 1.5, 5.0), (0.5, 1.1, 0), 52), ((-0.4, 1.5, 4.6), (0.5, 1.1, 0), 52)),
-    32: (((0, 1.6, 4.5), (0, 1.1, 0), 52), ((0, 2.2, 9.0), (0, 1.2, -1), 56)),
-    35: (((0, 1.8, 6.0), (0, 1.1, 0), 52), ((0, 1.8, 6.0), (0, 1.1, 0), 52)),
+    5: (((-3.5, 1.2, 5.5), (-2, 0.9, 0), 52), ((0.5, 1.2, 5.5), (1.5, 0.9, 0), 52)),
+    6: (((-0.5, 1.2, 4.8), (0, 0.9, 0), 52), ((-0.4, 1.2, 4.4), (0, 0.9, 0), 52)),
+    9: (((-0.8, 1.2, 5.0), (-0.4, 0.9, 0), 54), ((-0.7, 1.2, 4.6), (-0.4, 0.9, 0), 54)),
+    18: (((3.5, 1.2, 5.5), (2, 0.9, 0), 52), ((-0.5, 1.2, 5.5), (-1.5, 0.9, 0), 52)),
+    21: (((-0.5, 1.2, 6.5), (0, 0.9, 0), 54), ((-0.4, 1.2, 6.2), (0, 0.9, 0), 54)),
+    22: (((0.6, 1.6, 2.2), (1.2, 1.6, 0), 42), ((0.6, 1.6, 2.0), (1.2, 1.6, 0), 42)),
+    25: (((-0.4, 1.2, 4.6), (0.3, 0.9, 0), 54), ((-0.3, 1.2, 4.3), (0.3, 0.9, 0), 54)),
+    28: (((-0.5, 1.2, 5.0), (0.5, 0.9, 0), 52), ((-0.4, 1.2, 4.6), (0.5, 0.9, 0), 52)),
+    32: (((0, 1.4, 4.5), (0, 1.0, 0), 52), ((0, 1.9, 7.0), (0, 1.1, -1), 56)),
+    35: (((0, 1.5, 6.0), (0, 1.0, 0), 52), ((0, 1.5, 6.0), (0, 1.0, 0), 52)),
 }
 
 # S01 mid f43: hook face close-up, Ujangkeju head (0.4, 1.85, 0) in frame, upper half.
+# Fix round 1b: tightened to head + shoulders only, face ~55-65% of frame
+# height (head top y 1.85 to neck y 0.9).
 cam = mid_cam(*CAMS[1])
 head = project(cam, (0.4, 1.85, 0))
+neck = project(cam, (0.4, 0.9, 0))
 check("S01 Ujangkeju head in frame", inside(head), str(head))
 check("S01 head x 30-70%", head is not None and 30 <= head[0] <= 70, str(head))
 check("S01 head y 10-50%", head is not None and 10 <= head[1] <= 50, str(head))
+check("S01 face span 50-70% of frame height", head is not None and neck is not None and 50 <= neck[1] - head[1] <= 70, f"{head} vs {neck}")
 
 # S02 mid f121: phone card centre (0, 1.0, 0.5) near frame centre; all four
 # card corners in frame.
@@ -208,10 +213,23 @@ check("S21 Ujangkeju head in frame", inside(h1), str(h1))
 check("S21 janda head in frame", inside(h2), str(h2))
 
 # S22 mid f1752: janda close-up, head (1.2, 1.85, 0) in frame, centred.
+# Fix round 1b: tightened to head + shoulders only, face ~55-65% of frame height.
 cam = mid_cam(*CAMS[22])
 head = project(cam, (1.2, 1.85, 0))
+neck = project(cam, (1.2, 0.9, 0))
 check("S22 janda head in frame", inside(head), str(head))
 check("S22 head x 30-70%", head is not None and 30 <= head[0] <= 70, str(head))
+check("S22 face span 50-70% of frame height", head is not None and neck is not None and 50 <= neck[1] - head[1] <= 70, f"{head} vs {neck}")
+
+# S25 mid f2019: Ujangkeju at (0, 0, 0), janda moved in-frame to (1.1, 0, -0.3);
+# batch 1 cut her off at the right edge. Both heads in frame, janda right of him.
+cam = mid_cam(*CAMS[25])
+h1 = project(cam, (0, 1.85, 0))
+h2 = project(cam, (1.1, 1.85, -0.3))
+check("S25 Ujangkeju head in frame", inside(h1), str(h1))
+check("S25 janda head in frame", inside(h2), str(h2))
+check("S25 janda head x under 90%", h2 is not None and h2[0] < 90, str(h2))
+check("S25 janda right of Ujangkeju", h1 is not None and h2 is not None and h2[0] > h1[0], f"{h2} vs {h1}")
 
 # S28 mid f2284: wedding couple, both heads in frame.
 cam = mid_cam(*CAMS[28])
