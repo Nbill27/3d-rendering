@@ -1,0 +1,135 @@
+# UJANGKEJU stills batch 1g (fix round 1g): one frame per shot (35 shots)
+# plus one extra one-off still of the S23 kneel half.
+# Fix round 1g (batch 1f QA: average 80.5, 34/35 pass, fail S29 only at 58;
+# see SCORES.md "FIX LIST BATCH 1f"): S29 flash peak moved OFF the mid
+# still frame + foto phone raised (worker A pose, worker B flash), S20 dusk,
+# S32 trees/smoke/golden hour, S12 phone eye, S16 wave, S24 hair, S23 joined
+# hands, shirt occlusions, S25 phone on face, framing (story.ts, worker C:
+# S01 true close-up like S03, S04 medium-close), world + pipeline (worker B).
+# See SCORES.md for the per-worker fix record; this file only stages the
+# stills run.
+# Re-renders ALL 35 stills, because the 1g fixes touch passing shots too
+# (S01/S04 cameras, S20/S32 world, S12/S16/S24/S25 poses).
+# Frame table LOCKED 2026-12-08 from wowo's Kira VO Whisper timings
+# (story.ts, 2910 frames, 97.00 s). Push this workflow file LAST so it
+# triggers the run. Re-run needs a comment-only edit (Majapahit lesson:
+# no Run button for workflows not on the default branch). A new batch
+# means a NEW workflow file, not an edit to this one.
+# Mid-shot still frames (story.ts): S01 f43, S02 f121, S03 f182, S04 f263,
+# S05 f370, S06 f452, S07 f530, S08 f625, S09 f711, S10 f803, S11 f912,
+# S12 f1015, S13 f1093, S14 f1165, S15 f1235, S16 f1297, S17 f1354,
+# S18 f1429, S19 f1521, S20 f1598, S21 f1680, S22 f1752, S23 f1836,
+# S24 f1935, S25 f2019, S26 f2111, S27 f2205, S28 f2284, S29 f2354,
+# S30 f2426, S31 f2482, S32 f2581, S33 f2691, S34 f2770, S35 f2864.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+# S35 DEVIATION (workflow only, the locked table is NOT changed): the S35
+# still is rendered at f2905, not the mid f2864, because the end card CTA
+# fades in only at f2895 and cannot be verified from the mid still. The
+# locked S35 mid stays f2864 in story.ts and STORYBOARD.md.
+# CAPTION DEVIATIONS (workflow only, coordinator addendum, same precedent):
+# the locked mids of S04/S10/S11/S12/S21/S26/S27 land in Whisper inter-word
+# gaps, so no caption word is visible in the still (diagnosed by worker B: NOT a
+# layering problem, WordSub is DOM after ThreeCanvas). Each still is nudged
+# to the nearest frame where a word is displayed, verified against
+# the locked words.ts. KEPT from 1f (unchanged): S04 f263 to f267 ("besok"
+# 8.90-9.16 s, "sekarang," ends f259, "besok" starts f267), S12 f1015 to
+# f1014 (inside "dong," 33.58-33.82 s, f1007-1015), S11 f912 to f918
+# ("tiba-tiba" 30.60-30.98 s; +6, not the nearest word frame, because the
+# compact call banner still covers tile row 2 at f908, while at f918 the
+# banner is at its final position, callPhase clamps at 1 after f917),
+# S10 f803 to f806 ("bentar" 26.84-27.04 s), S21 f1680 to f1681 ("dia"
+# 56.02-56.14 s), S26 f2111 to f2110 ("dong," 70.16-70.36 s), S27 f2205 to
+# f2201 ("ditransfer," 72.80-73.38 s). All nudges stay inside their shots.
+# The locked mids stay unchanged in story.ts and STORYBOARD.md.
+# S23 KNEEL EXTRA (workflow only, fix round 1g): the S23 mid still f1836
+# shows the wedding half (both standing); the kneel half reads f1779-1835
+# only (u < 0.5, switch at f1836 where glide(0.5) = 0.5, pose flips to
+# wedding). Best kneel frame f1807 (midpoint of the kneel half,
+# u = glide(0.246) = 0.099). This batch adds ONE extra still at f1807
+# (artifact ujangkeju-still1g-shot-23kneel, file shot-23kneel.jpg) so the
+# kneel is finally covered. The 35-shot stills stay exactly as before;
+# the S23 mid still remains f1836.
+# Batch-1g watch items for QA: S01 true close-up (face ~50%, like S03,
+# crossed arms at the bottom edge); S04 medium-close (face ~28%, finger
+# jab + phone at ear in frame, distinct from S03's 50%); S29 mid still
+# CLEAN (flash peaks off-mid now) + phone raised, aimed up at the house;
+# S20 real golden-hour dusk (sun disc in frame); S32 banana trees readable
+# + sideways smoke plume + sun disc; S12 phone clear of the left eye;
+# S23 kneel at f1807 + joined hands at f1836; S25 phone clear of the face;
+# S24 hair clear of the face; S16 wave swung sideways; shirt text clear
+# in S06/S07/S09; motion table in SCORES.md (reeds, water, clouds, road,
+# trees, light keep moving from the first second).
+name: Render Ujangkeju stills batch1g
+
+on:
+  push:
+    branches: [remotion-ujangkeju]
+    paths: [.github/workflows/render-ujangkeju-stills-batch1g.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 43 }
+          - { shot: "02", frame: 121 }
+          - { shot: "03", frame: 182 }
+          - { shot: "04", frame: 267 }
+          - { shot: "05", frame: 370 }
+          - { shot: "06", frame: 452 }
+          - { shot: "07", frame: 530 }
+          - { shot: "08", frame: 625 }
+          - { shot: "09", frame: 711 }
+          - { shot: "10", frame: 806 }
+          - { shot: "11", frame: 918 }
+          - { shot: "12", frame: 1014 }
+          - { shot: "13", frame: 1093 }
+          - { shot: "14", frame: 1165 }
+          - { shot: "15", frame: 1235 }
+          - { shot: "16", frame: 1297 }
+          - { shot: "17", frame: 1354 }
+          - { shot: "18", frame: 1429 }
+          - { shot: "19", frame: 1521 }
+          - { shot: "20", frame: 1598 }
+          - { shot: "21", frame: 1681 }
+          - { shot: "22", frame: 1752 }
+          - { shot: "23", frame: 1836 }
+          - { shot: "23kneel", frame: 1807 }
+          - { shot: "24", frame: 1935 }
+          - { shot: "25", frame: 2019 }
+          - { shot: "26", frame: 2110 }
+          - { shot: "27", frame: 2201 }
+          - { shot: "28", frame: 2284 }
+          - { shot: "29", frame: 2354 }
+          - { shot: "30", frame: 2426 }
+          - { shot: "31", frame: 2482 }
+          - { shot: "32", frame: 2581 }
+          - { shot: "33", frame: 2691 }
+          - { shot: "34", frame: 2770 }
+          - { shot: "35", frame: 2905 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-ujangkeju }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: ujangkeju
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: ujangkeju
+      - run: npx remotion browser install
+        working-directory: ujangkeju
+      - run: |
+          mkdir -p stills/batch1g
+          npx remotion still src/index.ts UjangkejuShort stills/batch1g/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: ujangkeju
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ujangkeju-still1g-shot-${{ matrix.shot }}
+          path: ujangkeju/stills/batch1g/shot-${{ matrix.shot }}.jpg
+          retention-days: 30

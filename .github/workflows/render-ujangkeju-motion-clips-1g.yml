@@ -1,0 +1,80 @@
+# UJANGKEJU motion clips batch 1g: environment-motion re-proof after fix round 1g.
+# MOTION QA BATCH 1f VERDICT (run 48135448604, SCORES.md "MOTION QA BATCH 1f"):
+# NOT PROVEN. In all three 1f clips the visible motion was the CAMERA, not the
+# environment: reed/tuft sway, water scroll, float bob, palm sway, light
+# shimmer were all below the visibility threshold, geometrically invisible
+# (cone sway), off-frame (clouds, sign board, fronds, cloths), or absent
+# (sun disc in S18/S32). The world still read as a frozen diorama with a
+# moving camera. Fix round 1g (worker B) raises the amplitudes on large,
+# distinct, in-frame elements and reworks S32 (trees, smoke, golden hour);
+# the raised amplitudes are recorded in SCORES.md (fix round 1g record).
+# Four clips, one per shot type: S05 river tracking, S18 road tracking,
+# S32 slow pull-out (all three re-proved after the amplitude raise), plus
+# S21 yard as a NEW static-camera clip. --frames ranges are INCLUSIVE on
+# both ends, so each range ends one frame before the next shot starts.
+# --muted renders video with no audio track. Judged on motion only
+# (pass/fail): the background and props must keep moving from the first
+# second, and the clip must not read as a still image. Amplitudes are
+# judged on screen in px, not in code units.
+# S21 STATIC-CAMERA CLIP (new in 1g): S21 is a near-hold yard shot, no
+# tracking move (camera pos x drifts 0.1 m, z pushes in 0.3 m over the
+# shot), so environment motion (grass tufts, banana fronds, cloths, clouds,
+# light) can be judged WITHOUT camera parallax as a confound. Full shot
+# f1634-1725 (92 frames, 3.07 s). Judge every element against a world-fixed
+# reference in the same frame (tuft tip vs its own base, frond tip vs the
+# trunk), not against screen position. This clip is the cleanest motion
+# proof in the batch: if the yard does not visibly move here, motion is
+# still not proven.
+# What each clip proves: S05 reeds sway, water scrolls, clouds drift while
+# the camera tracks right along the riverbank; S18 road tufts, palms, sign
+# and dusk light move past while the camera tracks left along the village
+# road; S32 slow pull-out plus chimney smoke as a sideways plume and banana
+# fronds moving while the camera pulls back from the porch; S21 yard
+# motion with a near-static camera. WOWO CORRECTION 2026-12-09: "kaku"
+# means the ENVIRONMENT being static, not the character, so these clips
+# are the proof that the world is alive. Do NOT claim motion works from
+# stills or from code values; no motion claim stands until a clip shows it.
+# Push this workflow file LAST, with the stills batch-1g workflow, after
+# the code is in the branch. Re-run needs a comment-only edit (Majapahit
+# lesson: no Run button for workflows not on the default branch).
+name: Render Ujangkeju motion clips batch1g
+
+on:
+  push:
+    branches: [remotion-ujangkeju]
+    paths: [.github/workflows/render-ujangkeju-motion-clips-1g.yml]
+  workflow_dispatch:
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { clip: "s05", frames: "318-422" }
+          - { clip: "s18", frames: "1379-1479" }
+          - { clip: "s32", frames: "2501-2660" }
+          - { clip: "s21", frames: "1634-1725" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-ujangkeju }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: ujangkeju
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: ujangkeju
+      - run: npx remotion browser install
+        working-directory: ujangkeju
+      - run: |
+          mkdir -p clips/motion-clips-1g
+          npx remotion render src/index.ts UjangkejuShort clips/motion-clips-1g/clip-${{ matrix.clip }}.mp4 --frames=${{ matrix.frames }} --muted --timeout=600000
+        working-directory: ujangkeju
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ujangkeju-clip1g-${{ matrix.clip }}
+          path: ujangkeju/clips/motion-clips-1g/clip-${{ matrix.clip }}.mp4
+          retention-days: 30
