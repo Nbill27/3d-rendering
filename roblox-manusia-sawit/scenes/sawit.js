@@ -211,10 +211,11 @@ export default {
     // ---- forest (dawn) at x=-200: pines, ball trees, path, huts, smoke in the distance ----
     const fo = new T.Group(); fo.position.set(-200, 0, 0); scene.add(fo)
     box(fo, 5, 0.2, 46, '#8a6f4d', 0, -0.09, 0) // dirt path, top at 0.01
-    const pineSpots = [[-14, -18, 1.2], [-12, 8, 1.0], [-10, -8, 1.3], [-14, 18, 0.9], [10, -16, 1.1], [12, 6, 1.2], [14, -6, 1.0], [15, 20, 1.3], [-16, -2, 1.1], [16, 14, 0.9], [-7, -22, 1.2], [7, -24, 1.0], [-18, 14, 1.2], [18, -20, 1.1]] // FIX R5: (-8,18) to -14 and (9,20) to 15: both sat 2-3 from the k=21 crowd lanes at z 19.3, clearSpot shoved palm4/5/7 sideways and "palm3: armL in palm4" clipped at t110.50/111.50
+    const pineSpots = [[-14, -18, 1.2], [-12, 8, 1.0], [-15, -8, 1.3], [-14, 18, 0.9], [15, -16, 1.1], [14, 2, 1.2], [14, -6, 1.0], [15, 20, 1.3], [-16, -2, 1.1], [16, 14, 0.9], [-14, -22, 1.2], [7, -24, 1.0], [-18, 14, 1.2], [18, -20, 1.1]] // FIX R11: (-10,-8) moved to -15 and (10,-16) moved to 15: their cone AABBs (8.8 wide) sat ON the west/east run lanes (x -6/+6) and clearSpot shoved the runners backward to one spot (-206.5,-2.5), where palm5/palm8 piled up and clipped (Run #1: t095.63/t096.53-096.70). (12,6) moved to (14,2): its AABB edge (7.92) touched the east lane's swinging arm (7.93). FIX R11b: (-7,-22) moved to -14: its AABB (z -26..-18) sat on the west lane and shoved palm8 north into palm5 (t096.53-096.87, still clipping after the first pine move).
     for (const [px, pz, ps] of pineSpots) pine(fo, px, pz, ps)
     fo.add(tree(-11, -14, 1.1)); fo.add(tree(11, 10, 1.0)); fo.add(tree(-13, 20, 1.2)); fo.add(tree(13, -12, 0.9))
-    for (const [hx, hz] of [[-10, -10], [12, 12]]) { // FIX R4: east hut moved out to x 12 (was 8): its west edge (x 5) sat exactly on the east run lane (local x +5) for z 9.5..14.5, so east-lane runners were MOVED 7 studs into the next lane ("palm3: armL in palm4" at t106/108.5/110.5). West hut stays at -10 so it still reads in the k=19 "rumah" shot.
+    for (const [hx, hz] of [[-11, -10], [12, 12]]) { // FIX R4: east hut moved out to x 12 (was 8): its west edge (x 5) sat exactly on the east run lane (local x +5) for z 9.5..14.5, so east-lane runners were MOVED 7 studs into the next lane ("palm3: armL in palm4" at t106/108.5/110.5). West hut stays at -10 so it still reads in the k=19 "rumah" shot.
+      // FIX R11b: west hut moved to -11 (was -10): its roof panels (6.6 wide) overhung to local x -6.7, 0.25 onto the west run lane (x -6), so clearSpot jogged west-lane runners 0.4 east at z -12.5..-7.5. Now clear by 0.75; still reads in the "rumah" shot.
       const h = new T.Group(); h.position.set(hx, 0, hz); fo.add(h)
       box(h, 6, 3.5, 5, '#8a6f4d', 0, 1.75, 0)
       const r1 = new T.Mesh(new T.BoxGeometry(6.6, 0.25, 3.2), mat('#6b4a34', 0.9)); r1.position.set(0, 4.4, -1.4); r1.rotation.x = 0.6; h.add(r1)
@@ -256,7 +257,7 @@ export default {
       for (const [c, x, z0] of list) {
         const z = z0 + dir * speed * Math.max(0, t - tStart)
         show(c, x, 0, z, dir > 0 ? 0 : 180, face)
-        c.walk(t * 3.6 * speed, amp)
+        if (t > tStart) c.walk(t * 3.6 * speed, amp) // FIX R11: no walk on the first frame of a run that starts mid-sub-shot (t == tStart): walking with zero displacement is "walks on the spot" (Run #1: t078.00/t082.50/t097.17)
       }
     }
     const runIn = lanes([sawa, nara, ...crowd], 200, 2)
@@ -316,12 +317,13 @@ export default {
       // The walk heads for the bench (ry 180, toward -z) and lands exactly on the sit spots at the cut.
       const n = cut('duduk', 'manusia')
       if (n === 0) {
-        d.walk(sawa, -6, 0, 63.5, 180, 'smile', 2.4)
-        d.walk(nara, -6, 0, 67.5, 180, 'smile', 3.2)
+        // FIX R11: walk lane x -8 (was -6): the bench at (-6,58) + the fountain Box3 (x -5.4..5.4, z to 60.4) blocked the x -6 lane, clearSpot shoved Sawa back toward Nara (gap 1.4) and his swinging leg clipped her (Run #1: "sawa: legL in nara" t009.93). x -8 is clear of bench (0.5), fountain (1.65) and flowers; the pair steps 2 east onto the bench at the cut.
+        d.walk(sawa, -8, 0, 63.5, 180, 'smile', 2.4)
+        d.walk(nara, -8, 0, 67.5, 180, 'smile', 3.2)
         // FIX R4: single-file walk: Nara starts 4 behind (was 2) and walks faster (3.2, 8 studs in 2.5s) so the gap only closes 4 to 2;
         // amp 10 (was 20, still clipped at t009.67: the arm box diagonal reaches further than the 0.9 estimate). Same phase per character so legs stay in step.
         sawa.walk(t * 3.6 * 2.4, 10); nara.walk(t * 3.6 * 3.2, 10)
-        d.camFree([0, 4.5, 72], [-6, 2.5, 60], 50) // FIX R1b: look-at was (0,58), the walkers at x -6 were 35 deg off-axis
+        d.camFree([0, 4.5, 72], [-8, 2.5, 60], 50) // FIX R1b: look-at was (0,58), the walkers at x -6 were 35 deg off-axis
       } else if (n === 1) {
         // sitting on the bench (profile): sole geometry forces per-character root/leg angles
         // Sawa scale 1.0: root -0.58, legs 60 deg -> sole min.y 0.03, butt on the seat (1.42)
@@ -372,7 +374,7 @@ export default {
       // n=2 back to the two-shot (was 'medium' on Sawa alone, Nara 20 deg off-axis, out of frame). Spots (-2,62)/(2,62), clear of the blanket.
       const n = cut('bertanya', 'tersenyum')
       if (n === 0) {
-        show(nara, 2, 0, 62, 0, 'oh'); nara.pose({ armR: [60, 30], head: [-10, 0, 0] })
+        show(nara, 2, 0, 62, 0, 'oh'); nara.pose({ armR: [60, -15], head: [-10, 0, 0] }) // FIX R11: tilt -15 (was +30): the +30 tilt swung her raised arm across the 4-stud gap into Sawa's hanging armL (Run #1: "sawa: armL in nara" t024.77, 15 frames); -15 tilts it away like n=1's [85,-15], same asking gesture
         show(sawa, -2, 0, 62, 0, 'smile')
         d.shot('medium', nara, { side: -10 })
       } else if (n === 1) {
@@ -422,7 +424,7 @@ export default {
         d.camFree([10.5, 3, -110], [10.5, 2, -80], 50) // head-on: the truck approaches, riders face the camera
       } else {
         riders('scared', 'worried')
-        d.camFree([2, 3, -80], [10.5, 2, -95], 50)
+        d.camFree([7, 3, tz + 38], [10.5, 2, tz], 50) // FIX R11: tracking shot (was static (2,3,-80) look (10.5,2,-95)): the truck was still behind the camera at the sub-shot start, so the frame was empty 42.27-44.44 (Run #1: "nobody is in this shot", 65 frames). Camera stays 38 behind the truck on the clear x 7 lane, riders centred throughout.
       }
     } else if (k === 9) {
       // L10 "Nara bertanya, ayah, ke mana mereka pergi? Sawa tidak bisa menjawab." backs to camera, truck receding
@@ -450,10 +452,10 @@ export default {
       const n = cut('pabrik', 'minyak')
       if (n === 0) {
         riders('scared', 'worried')
-        d.camFree([2, 4, -135], [10, 3, -160], 50)
+        d.camFree([10.5, 3, tz - 14], [10.5, 2, tz], 50) // FIX R11: head-on tracking (was static (2,4,-135) look (10,3,-160)): the truck was behind the camera at the beat start, frame empty 50.40-51.00 (Run #1, 18 frames). Camera stays 14 ahead of the truck, riders face it.
       } else {
         riders('scared', 'worried')
-        d.camFree([5, 5, -118], [10, 4, -165], 50) // FIX R4: offset west to x 5 (was 10, dead behind the truck): the rider sat on the sign axis and blocked "PABRIK PENGOLAHAN SAWIT" (t051.52); from x 5 the sign is centred and the rider is at the right edge
+        d.camFree([5, 5, tz + 20], [10, 4, -165], 50) // FIX R11: camera tracks 20 behind the truck (was static (5,5,-118)): the rider sat 15 deg off-axis at the sub-shot start, just outside the 14.7 deg half-FOV (Run #1: empty 51.00-51.57, 17 frames). Now the rider holds 10.1 deg off-axis, sign stays centred (R4 composition kept).
       }
     } else if (k === 11) {
       // L12 "Di dalam pabrik, Sawa menggenggam tangan Nara erat-erat, dia tidak akan menyerah."
@@ -553,7 +555,7 @@ export default {
       // walk speed back to 5.7 (was 8.2 for the +13 surge).
       place = [200, 0, 0]
       const spots15 = [[192, -6], [196, -6], [200, -6], [204, -6], [208, -6], [192, -10], [196, -10], [200, -10], [204, -10], [208, -10]]
-      const surgeK = Math.min(1, Math.max(0, (t - 78.02) / 1.58))
+      const surgeK = Math.min(1, Math.max(0, (t - 77.96) / 1.58)) // FIX R11: surge starts at the sub-shot start (was 78.02, the word time): the first 2 frames had walking=true with zero displacement, "palm1..palm10 walk on the spot" (Run #1: t078.00)
       const surgeZ = (z0) => z0 + 9 * surgeK // FIX R3: uniform +9 (was +13)
       const n = cut('memberontak', 'mendorong')
       if (n === 0) {
@@ -566,7 +568,7 @@ export default {
         // the rebellion: the whole crowd rushes the door from the word "memberontak"
         show(sawa, 198, 0, -2 + 8 * surgeK, 0, 'determined'); sawa.pose({ armL: [60, 15], armR: [60, 15] })
         show(nara, 202, 0, -2 + 8 * surgeK, 0, 'determined'); nara.pose({ armL: [60, 15], armR: [60, 15] })
-        for (let i = 0; i < 10; i++) { show(crowd[i], spots15[i][0], 0, surgeZ(spots15[i][1]), 0, 'determined'); crowd[i].walk(t * 3.6 * 5.7) }
+        for (let i = 0; i < 10; i++) { show(crowd[i], spots15[i][0], 0, surgeZ(spots15[i][1]), 0, 'determined'); if (surgeK > 0) crowd[i].walk(t * 3.6 * 5.7) } // FIX R11: no walk while surgeK == 0 (first frame): walking with zero displacement is "walks on the spot"
         show(guard1, 186.5, 0, 6, 180, 'angry'); guard1.pose({ armL: [10, 5], armR: [10, 5] })
         show(guard2, 213.5, 0, 6, 180, 'angry'); guard2.pose({ armL: [10, 5], armR: [10, 5] })
         d.camFree([200, 8, -14], [200, 2.5, 0], 50) // FIX R6: high north (was northeast (208,5,-10): it sat exactly on palm10's lane (208,-10) and one member's hat/frond filled the frame, t078.20; was low north (200,4,-14): the back row sat 4 away and one giant back filled the frame). From y 8 the camera looks down over the pack, no single member fills it.
@@ -590,29 +592,30 @@ export default {
         for (const [c, x, z0] of runIn) show(c, x, 0, z0, 0, 'determined')
         d.camFree([188, 5, -18], [202, 3, 6], 50) // FIX R4: pulled back to z -18 and raised to y 5 (was (188,4,-12): the runners' backs filled the frame, t082.50)
       } else if (n === 1) {
-        runCrowd(runIn, 82.50, 4, 1, 'determined')
+        runCrowd(runIn, 82.44, 4, 1, 'determined') // FIX R11: run starts at the sub-shot start (was 82.50, the word time): 1 frame of walking with zero displacement (Run #1: t082.50)
         d.sfx('whoosh', 'berlari')
         d.camFree([188, 5, -18], [202, 3, 6], 50) // backs running toward the bright gate
       } else {
-        runCrowd(runIn, 82.50, 4, 1, 'happy')
+        runCrowd(runIn, 82.44, 4, 1, 'happy')
         d.camFree([200, 5, 26], [200, 2.5, 14], 50) // from outside: they pour out of the lit gate
       }
     } else if (k === 17) {
       // L18 "Para penjaga tidak bisa menghentikan mereka, terlalu banyak yang berlari bersama."
       // FIX R2: guards moved to the gate sides at x 192/208, arms DOWN [10,5] (was x 196/204 with arms raised [90,30]:
       // the raised arms reached into the runners passing the gate and the camera at (188,18) sat 4 from the swung-open door, which filled the frame).
+      // FIX R11: guards to (189,11)/(211,11) outside the hall (was (192,8)/(208,8)): they sat INSIDE the front wall stubs (x 188..193/207..212, z 8), clearSpot shoved them to z 6.5, 2 from the run lanes, and the runners' swinging arms clipped them (Run #1: "palm8 in guard1; palm10 in guard2" t086.60-087.03, 14 frames). Now 5 from the outer lanes, clear of stubs (z 1.8), crates, side walls and the open door panel (x 0.83).
       // Camera moved to the east side (216,4,20), clear of the door's swing arc on the west.
       place = [200, 0, 0]
       const n = cut('berlari')
       if (n === 0) {
-        show(guard1, 192, 0, 8, 180, 'angry'); guard1.pose({ armL: [10, 5], armR: [10, 5] })
-        show(guard2, 208, 0, 8, 180, 'angry'); guard2.pose({ armL: [10, 5], armR: [10, 5] })
-        runCrowd(runIn, 82.50, 4, 1, 'happy')
+        show(guard1, 189, 0, 11, 180, 'angry'); guard1.pose({ armL: [10, 5], armR: [10, 5] })
+        show(guard2, 211, 0, 11, 180, 'angry'); guard2.pose({ armL: [10, 5], armR: [10, 5] })
+        runCrowd(runIn, 82.44, 4, 1, 'happy')
         d.camFree([216, 4, 20], [200, 3, 22], 50) // FIX R7: look-at at the pack midpoint z 22 (was 28: at t088.00 the pack is still at z 12-24, north of the look-at, so the frame was 2/3 empty ground)
       } else {
-        show(guard1, 192, 0, 8, 180, 'sad'); guard1.pose({ armL: [10, 5], armR: [10, 5] })
-        show(guard2, 208, 0, 8, 180, 'worried'); guard2.pose({ armL: [10, 5], armR: [10, 5] })
-        runCrowd(runIn, 82.50, 4, 1, 'happy')
+        show(guard1, 189, 0, 11, 180, 'sad'); guard1.pose({ armL: [10, 5], armR: [10, 5] })
+        show(guard2, 211, 0, 11, 180, 'worried'); guard2.pose({ armL: [10, 5], armR: [10, 5] })
+        runCrowd(runIn, 82.44, 4, 1, 'happy')
         d.camFree([216, 4, 20], [200, 3, 22], 50) // FIX R7: look-at at the pack midpoint z 22 (was 28: empty ground at t088.00)
       }
     } else if (k === 18) {
@@ -634,14 +637,14 @@ export default {
     } else if (k === 19) {
       // L20 "Mereka berlari kembali ke hutan, ke rumah mereka yang sebenarnya." run in, then walk
       place = [-200, 0, 0]
-      const runStep = runFo.map(([c, x, z0]) => [c, x, z0 + 1.25]) // run starts where the n=0 walk left them
+      const runStep = runFo.map(([c, x, z0]) => [c, x, z0 + 1.10]) // FIX R11: run starts where the n=0 walk left them (was +1.25): n=0 covers 2.4*(97.13-96.67) = 1.10 by the n=1 start (97.13, was 97.19: 1 frame of walking with zero displacement, Run #1: t097.17)
       const walkStep = runFo.map(([c, x, z0]) => [c, x, z0 + 6.37]) // walk starts where the run ended
       const n = cut('berlari', 'hutan', 'rumah')
       if (n === 0) {
         runCrowd(runFo, 96.67, 2.4, 1, 'happy', 18)
         d.camFree([-200, 4, 20], [-200, 2.5, -5], 50)
       } else if (n === 1) {
-        runCrowd(runStep, 97.19, 4, 1, 'happy')
+        runCrowd(runStep, 97.13, 4, 1, 'happy')
         d.camFree([-200, 4, 20], [-200, 2.5, -5], 50)
       } else {
         runCrowd(walkStep, 98.47, 2.4, 1, 'happy', 18)
@@ -668,6 +671,9 @@ export default {
       // L22 "Sejak hari itu, tidak ada lagi pohon sawit yang takut menjadi manusia." slow walk, then wave
       place = [-200, 0, 0]
       const crowdSlow = runFo.slice(2).map(([c, x, z0]) => [c, x, z0 + 27.32])
+      crowdSlow[1][1] = -208 // FIX R11: palm2 (west lane) moved 2 west (was -206): he walked into Sawa's waving armR and his own swinging armL reached Sawa's torso (Run #1: "sawa: armR/torso in palm2" t112.87-112.90, 9 frames). Now 4 from Sawa in x, clear of the west hut (z -12.5..-7.5) and plants (nearest 8 in z).
+      crowdSlow[1][2] -= 3 // FIX R11c: palm2 delayed 3 north: Batch 2 sweep found "sawa: armR in palm2" still at t113.100 (the -208 x-move fixed t112.87-112.90 but he keeps walking south into the wave and clips in the last 3 frames). Now his end z is ~19.4, 3.9 from Sawa, clear of Sawa's waving armR. He stays in the west lane, clear of the pine at (-214,18) and plants (nearest ~0.5 in x).
+      crowdSlow[4][2] -= 3; crowdSlow[7][2] -= 3 // FIX R11d: whole west column (palm5, palm8) delayed 3 too: delaying only palm2 left him 1.0 ahead of palm5 in z, 2 apart in x, and their swinging arms clipped ("palm2: armL/torso in palm5", 58 frames). The column keeps its 4-stud z stagger, just 3 north.
       const n = cut('takut')
       if (n === 0) {
         d.walk(sawa, -204, 0, 19.13, 0, 'happy', 1.2)
