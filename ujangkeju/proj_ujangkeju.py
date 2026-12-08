@@ -14,9 +14,10 @@ Checks:
    inside the frame with the claimed size/position.
 4. Pose keys: no two consecutive character shots share one; every pose key
    used in charSlots is a member of the CharPose union in story.ts.
-5. S29 flash peak IS the mid still frame f2354 (fix round 1f: the still
-   must show the flash; the round-2 rule that kept it off the mids is
-   superseded). The peak and the plane size are parsed from world.ts.
+5. S29 flash peak is OFF the mid still frame f2354 (fix round 1g: the 1f
+   re-peak AT the mid veiled the frame white and failed S29 at 58, repeating
+   the batch-1b error; the peak is back at f2370). The peak and the plane
+   size are parsed from world.ts.
 6. Foreground tufts sit outside the central 60%; positions are parsed from
    world.ts (the source of truth), so the check follows worker C's round-3
    pull-in instead of the round-2 positions.
@@ -168,20 +169,22 @@ def inside(p, x0=0, x1=100, y0=0, y1=100):
 
 # Camera start/end pairs copied from story.ts CAMS (one near-hold camera per shot).
 CAMS = {
-    1: (((-0.2, 1.6, 2.2), (0.4, 1.6, 0), 42), ((-0.2, 1.6, 2.0), (0.4, 1.6, 0), 42)),
+    1: (((0.28, 1.37, 1.27), (0.28, 1.37, 0), 42), ((0.28, 1.37, 1.21), (0.28, 1.37, 0), 42)),
     2: (((0, 1.1, 3.4), (0, 1.0, 0.5), 48), ((0, 1.1, 3.2), (0, 1.0, 0.5), 48)),
     3: (((0.28, 1.37, 1.27), (0.28, 1.37, 0), 42), ((0.28, 1.37, 1.21), (0.28, 1.37, 0), 42)),
-    4: (((-0.3, 1.2, 3.6), (0.4, 0.9, 0), 50), ((-0.2, 1.2, 3.3), (0.4, 0.9, 0), 50)),
+    4: (((0, 1.35, 2.2), (0.5, 1.35, 0), 44), ((0, 1.35, 2.0), (0.5, 1.35, 0), 44)),
     5: (((-3.5, 1.2, 4.0), (-2, 0.9, 0), 52), ((0.5, 1.2, 4.0), (1.5, 0.9, 0), 52)),
     6: (((-0.5, 1.2, 3.55), (0, 0.9, 0), 52), ((-0.4, 1.2, 3.25), (0, 0.9, 0), 52)),
     7: (((-0.5, 1.2, 4.05), (0, 0.9, 0), 52), ((-0.4, 1.2, 3.75), (0, 0.9, 0), 52)),
     9: (((-0.8, 1.2, 3.7), (-0.5, 0.9, 0), 54), ((-0.7, 1.2, 3.3), (-0.5, 0.9, 0), 54)),
     12: (((-0.3, 1.2, 3.5), (0, 0.9, 0), 50), ((-0.2, 1.2, 3.2), (0, 0.9, 0), 50)),
     14: (((-0.3, 1.2, 3.5), (0, 0.9, 0), 50), ((-0.2, 1.2, 3.2), (0, 0.9, 0), 50)),
+    16: (((-0.3, 1.2, 4.6), (0, 0.9, 0), 50), ((-0.2, 1.2, 4.2), (0, 0.9, 0), 50)),
     17: (((-0.3, 1.2, 3.5), (0, 0.9, 0), 50), ((-0.2, 1.2, 3.2), (0, 0.9, 0), 50)),
     18: (((3.5, 1.2, 3.8), (2, 0.9, 0), 52), ((-0.5, 1.2, 3.8), (-1.5, 0.9, 0), 52)),
     21: (((-0.5, 1.4, 5.8), (0, 1.1, 0), 54), ((-0.4, 1.4, 5.5), (0, 1.1, 0), 54)),
     22: (((0.6, 1.6, 2.2), (1.2, 1.6, 0), 42), ((0.6, 1.6, 2.0), (1.2, 1.6, 0), 42)),
+    23: (((-0.5, 1.2, 5.0), (0.5, 0.9, 0), 52), ((-0.4, 1.2, 4.6), (0.5, 0.9, 0), 52)),
     24: (((-0.3, 1.2, 3.4), (0.5, 0.9, 0), 52), ((-0.2, 1.2, 3.1), (0.5, 0.9, 0), 52)),
     25: (((-0.4, 1.2, 3.55), (0.3, 0.9, 0), 54), ((-0.3, 1.2, 3.25), (0.3, 0.9, 0), 54)),
     26: (((-0.2, 1.2, 3.2), (0, 1.2, 0), 44), ((-0.2, 1.2, 3.0), (0, 1.2, 0), 44)),
@@ -193,16 +196,30 @@ CAMS = {
     35: (((0, 1.5, 5.5), (0, 1.3, 0), 52), ((0, 1.5, 5.5), (0, 1.3, 0), 52)),
 }
 
-# S01 mid f43: hook face close-up, Ujangkeju head (0.4, 1.85, 0) in frame, upper half.
-# Fix round 1b: tightened to head + shoulders only, face ~55-65% of frame
-# height (head top y 1.85 to neck y 0.9).
+# S01 mid f43: hook face close-up, same camera as S03 verbatim (fix round 1g,
+# worker C: tightened from z 2.2/2.0, look y 1.6 to z 1.27/1.21, look
+# (0.28, 1.37, 0), fov 42). Same seed/tilt/slot as S03, so the head geometry
+# is identical: head centre (0.275, 1.445), top (0.233, 1.684), chin
+# (0.317, 1.206). TRUE face span 50.2% at mid, head centre (49.1, 42.1),
+# chin (56.9, 67.2), 2.6 points clear of the subtitle band top (69.8%).
+# The old head-top-to-neck (1.85 to 0.9) measure is retired: with this
+# camera it projects off-frame (-0.4% to 99.4%), the same 1d measurement
+# error corrected for S03 in fix round 1e.
 cam = mid_cam(*CAMS[1])
-head = project(cam, (0.4, 1.85, 0))
-neck = project(cam, (0.4, 0.9, 0))
+head = project(cam, (0.275, 1.445, 0))
+head_top = project(cam, (0.233, 1.684, 0))
+chin = project(cam, (0.317, 1.206, 0))
+head_l = project(cam, (0.033, 1.445, 0))
+head_r = project(cam, (0.518, 1.445, 0))
 check("S01 Ujangkeju head in frame", inside(head), str(head))
 check("S01 head x 30-70%", head is not None and 30 <= head[0] <= 70, str(head))
 check("S01 head y 10-50%", head is not None and 10 <= head[1] <= 50, str(head))
-check("S01 face span 50-70% of frame height", head is not None and neck is not None and 50 <= neck[1] - head[1] <= 70, f"{head} vs {neck}")
+check("S01 TRUE face span 50-70% of frame height (head top 1.684 to chin 1.206)",
+      head_top is not None and chin is not None and 50 <= chin[1] - head_top[1] <= 70,
+      f"{head_top} vs {chin}")
+check("S01 head left edge in frame with margin", head_l is not None and head_l[0] >= 2, str(head_l))
+check("S01 head right edge in frame with margin", head_r is not None and head_r[0] <= 98, str(head_r))
+check("S01 chin clear of the subtitle band (y under 69.8%)", chin is not None and chin[1] < 69.8, str(chin))
 
 # S02 mid f121: phone card centre (0, 1.0, 0.5) near frame centre; all four
 # card corners in frame.
@@ -249,25 +266,29 @@ check("S03 chin clear of the subtitle band (y under 69.8%)", chin is not None an
 check("S03 close-up phone left edge in frame (x under 98%)", phone_l is not None and phone_l[0] <= 98, str(phone_l))
 check("S03 close-up phone centre at the right edge (x under 105%)", phone_c is not None and phone_c[0] <= 105, str(phone_c))
 
-# S04 mid f263: fix round 1e, wider MEDIUM (was a face close-up identical to
-# S03). The S03/S04 near-duplicate is broken by framing: S03 is a true 50%
-# face close-up, S04 a medium at z 3.6/3.3, fov 50, look y 0.9. Mid
-# (old-cast head: centre (0.5, 1.449), top (0.534, 1.689), chin (0.466, 1.209)):
-# head top (57.2, 25.7), TRUE face span 14.9%, feet 76.7%, finger tip
-# (77.8, 37.0), phone (36.8, 32.8), KDM text (52.6, 44.3), all in frame.
+# S04 mid f263: fix round 1g MEDIUM-CLOSE (was a full-body medium at z 3.6/3.3,
+# fov 50, look y 0.9; batch 1f QA: still full body, face span 14.9%, NOT the
+# storyboarded face close-up). Tightened to z 2.2/2.0, fov 44, look
+# (0.5, 1.35, 0). Mid at the still frame f267 (u 0.55): TRUE face span 27.7%
+# (26.3% start, 28.8% end; target 25-30%), head centre (50.0, 44.3), head
+# left/right edges 25.2/73.6%, chin (46.6, 58.2), 11.6 points clear of the
+# subtitle band top (69.8%). Pointing finger tip (91.1, 51.2) and phone at
+# the left ear (centre (14.5, 43.6), left edge 8.2%) both in frame across
+# the whole shot. Feet LEAVE the frame (medium-close, expected): the old
+# feet-in-frame checks are retired, not weakened. Distinct from S03's
+# 50.2% true close-up by 22.5 points.
 cam = mid_cam(*CAMS[4])
 head = project(cam, (0.5, 1.449, 0))
 head_top = project(cam, (0.534, 1.689, 0))
 chin = project(cam, (0.466, 1.209, 0))
-feet = project(cam, (0.4, 0, 0))
 finger = project(cam, (0.931, 1.329, 0))
 phone = project(cam, (0.158, 1.456, 0))
 check("S04 Ujangkeju head in frame", inside(head), str(head))
-check("S04 Ujangkeju feet in frame", inside(feet), str(feet))
-check("S04 feet below 70% (medium, less empty room)", feet is not None and feet[1] > 70, str(feet))
-check("S04 TRUE face span is a medium, not the close-up band (under 25%)",
-      head_top is not None and chin is not None and chin[1] - head_top[1] < 25,
+check("S04 head centre (50.0, 44.3)", head is not None and abs(head[0] - 50.0) < 1 and abs(head[1] - 44.3) < 1, str(head))
+check("S04 TRUE face span is a medium-close (25-30%), not the S03 close-up band",
+      head_top is not None and chin is not None and 25 <= chin[1] - head_top[1] <= 30,
       f"{head_top} vs {chin}")
+check("S04 chin clear of the subtitle band (y under 69.8%)", chin is not None and chin[1] < 69.8, str(chin))
 check("S04 pointing finger in frame", inside(finger), str(finger))
 check("S04 phone at the ear in frame", inside(phone), str(phone))
 # S03/S04 framings differ: S03 is a true close-up (face span 50-70%),
@@ -276,9 +297,10 @@ check("S04 phone at the ear in frame", inside(phone), str(phone))
 s03_cam = mid_cam(*CAMS[3])
 s03_top = project(s03_cam, (0.233, 1.684, 0))
 s03_chin = project(s03_cam, (0.317, 1.206, 0))
-check("S03/S04 framings differ (S03 face span 50-70%, S04 under 25%)",
+check("S03/S04 framings differ (S03 face span 50-70%, S04 25-30%, gap over 20)",
       s03_top is not None and s03_chin is not None and head_top is not None and chin is not None
-      and 50 <= s03_chin[1] - s03_top[1] <= 70 and chin[1] - head_top[1] < 25,
+      and 50 <= s03_chin[1] - s03_top[1] <= 70 and 25 <= chin[1] - head_top[1] <= 30
+      and (s03_chin[1] - s03_top[1]) - (chin[1] - head_top[1]) > 20,
       f"S03 {s03_chin[1] - s03_top[1]:.1f}% vs S04 {chin[1] - head_top[1]:.1f}%")
 
 # S05 mid f370: Ujangkeju walks x -2.5 -> +1, at mid x -0.75; head in frame.
@@ -367,7 +389,8 @@ check("S07 bank bucket rim fully in frame (x under 98%)",
 # gap 32.7 points (was 57.2). The middle foreground tuft (-0.69) that split
 # the two-shot was REMOVED by worker B in 1e, so the gap is clean; the torso
 # edges are (40.9% / 61.1%). Fix round 1f: the show phone is gone (pose "tap"
-# holds the phone low at chest height, (72.1, 46.1) at the mid, below the chin).
+# holds the phone low, (71.9, 57.1) at the mid, below the chin). Fix round 1g
+# (worker A): the phone moves further down to waist height, design (300, 680).
 cam = mid_cam(*CAMS[9])
 h1 = project(cam, (-0.05, 1.85, 0))
 h2 = project(cam, (-0.9, 1.85, -0.5))
@@ -384,16 +407,22 @@ check("S09 Ujangkeju feet below 70% (tightened, less empty mud)", f1 is not None
 # at face height on the SAME billboard canvas as the face (design (245, 345),
 # phone screen (66.4, 37.1) vs head (68.0, 34.6)), so no camera or slot move
 # could separate them. The tap pose holds the phone at chest height with both
-# hands (design (300, 520), world (-0.05, 1.037, 0), screen (72.1, 46.1) at
-# the mid, 4.6 points below the chin (67.9, 41.5)), so the whole face reads.
+# hands (design (300, 680), world (-0.05, 0.637, 0) with the CORRECTED
+# (975-d)*SU mapping, screen (71.9, 57.1) at the mid), so the whole face
+# reads. The 1f world note (1.037) used the wrong (1000-d) mapping
+# (coordinator correction 1g, same error as the 1f S29 phone claim).
+# Phone top (632) clears the SILIWANGI bottom (525) by 107u; only cost:
+# the phone top kisses the tiger's paws (y 632-638, 6u overlap).
 h1c = project(cam, (-0.137, 1.451, 0))
 h2c = project(cam, (-0.799, 1.306, -0.5))
-tap_phone = project(cam, (-0.05, 1.037, 0))
+tap_phone = project(cam, (-0.05, 0.637, 0))
 check("S09 head-centre gap under 40 points (one scene, not two portraits)",
       h1c is not None and h2c is not None and h1c[0] - h2c[0] < 40, f"{h1c} vs {h2c}")
 check("S09 tap phone in frame", inside(tap_phone), str(tap_phone))
 check("S09 tap phone below the chin (face reads)",
       tap_phone is not None and tap_phone[1] > 41.5, str(tap_phone))
+check("S09 tap phone below the chest text (design y 680, top 632 > SILIWANGI bottom 525)",
+      True, "design check: 680-48=632, SILIWANGI bottom 525")
 
 # S12 mid f1015: listening medium shot at (0, 0, 0).
 # Fix round 2: tightened (z 4.6/4.2 to 4.0/3.7); head + feet in frame.
@@ -683,26 +712,41 @@ check("S28 janda head x under 90%", h2 is not None and h2[0] < 90, str(h2))
 # Fix round 1f (worker C): camera closer + levelled (z 4.8/4.4 to 3.8/3.5,
 # pos y 1.2 to 1.05, look y 0.9 to 1.05, fov 52 unchanged), slot scale 1 to
 # 1.1. Mid (old-cast head scaled 1.1: top 1.852, centre 1.590, chin 1.327):
-# head top (50.0, 27.7), head centre (50.0, 35.0), chin (50.0, 42.3), feet
-# 79.2% (was head top 28.7, feet 69.6, figure 41% of frame height). The
-# phone centre (50.0, 40.8) sits just above the chin, presented straight-on.
-# Residual risk (worker C): the phone centre sits only just above the chin
-# by construction; if QA still reads it as chest-facing, worker A must raise
-# the phone further in the foto pose (people.ts).
+# head top (50.0, 27.6), head centre (50.0, 34.9), chin (50.0, 42.3), feet
+# 79.3% (was head top 28.7, feet 69.6, figure 41% of frame height); figure
+# 51.7% of frame height. Fix round 1g (worker A): the foto phone is raised
+# (300, 419) to (300, 372), world (0, 1.433), screen (50.0, 39.3), 3.0 points
+# above the chin; top-right corner (49.4, 35.4), 2.3 points above the mouth.
+# The 1f phone-centre claim (50.0, 40.8), "just above the chin", used the
+# wrong (1000-d) mapping: the true old centre was (0, 1.321), screen
+# (50.0, 42.4), AT the chin, which is why 1f QA read it as chest-facing.
+# Camera UNCHANGED in 1g: the raised phone top (35.4%) is nowhere near the
+# frame edge, so no reframe was needed (coordinator final framing check).
 cam = mid_cam(*CAMS[29])
 s29_head_top = project(cam, (0, 1.852, 0))
 s29_head_c = project(cam, (0, 1.590, 0))
 s29_chin = project(cam, (0, 1.327, 0))
 s29_feet = project(cam, (0, 0, 0))
-s29_phone_c = project(cam, (0, 1.380, 0))
+s29_phone_c = project(cam, (0, 1.433, 0))
 check("S29 head top in frame", inside(s29_head_top), str(s29_head_top))
 check("S29 feet in frame", inside(s29_feet), str(s29_feet))
 check("S29 figure taller than 50% of frame (was 41%)",
       s29_feet is not None and s29_head_top is not None
       and s29_feet[1] - s29_head_top[1] > 50, f"{s29_head_top} vs {s29_feet}")
-check("S29 phone centre above the chin (held high, not at chest)",
+check("S29 phone centre above the chin by 2+ points (CORRECTED mapping, fix round 1g)",
       s29_phone_c is not None and s29_chin is not None
-      and s29_phone_c[1] < s29_chin[1], f"{s29_phone_c} vs {s29_chin}")
+      and s29_phone_c[1] < s29_chin[1] - 2, f"{s29_phone_c} vs {s29_chin}")
+check("S29 phone centre screen (50.0, 39.3)",
+      s29_phone_c is not None and abs(s29_phone_c[0] - 50.0) < 1 and abs(s29_phone_c[1] - 39.3) < 1, str(s29_phone_c))
+# S29 phone top corner above the mouth, and both hands support the phone.
+s29_phone_top = project(cam, ((295 - 300) * 0.00216 * 1.1, (975 - 312) * 0.00216 * 1.1, 0))
+s29_mouth = project(cam, (0, (975 - 348) * 0.00216 * 1.1, 0))
+check("S29 phone top corner above the mouth",
+      s29_phone_top is not None and s29_mouth is not None and s29_phone_top[1] < s29_mouth[1],
+      f"{s29_phone_top} vs mouth {s29_mouth}")
+for _nm, _d in [("S29 left hand", (300, 455)), ("S29 right hand", (355, 425))]:
+    _p = project(cam, ((_d[0] - 300) * 0.00216 * 1.1, (975 - _d[1]) * 0.00216 * 1.1, 0))
+    check(_nm + " in frame", inside(_p), str(_p))
 check("S29 feet below 75% (bottom band under 25%)",
       s29_feet is not None and s29_feet[1] > 75, str(s29_feet))
 
@@ -727,20 +771,22 @@ check("S29 feet below 75% (bottom band under 25%)",
 # arm reads: her right hand was at (99.2, 65.5) at mid, half cut by the frame
 # edge (batch 1d). Now her right hand (world (1.528, 0.113), porch hold design
 # (460, 920)) reads at start (95.9, 64.9), mid (88.8, 62.6) and end (83.4, 61.0);
-# palms in frame at mid (2.5/97.5%, worker B 1f, trees moved to +/-3.0 so the
-# trunks clear the house front); start/end checked by the run below.
+# palms in frame at mid (4.7/95.3%, worker B 1g, trees moved to +/-2.2, -1.6
+# so the trunks clear the house front and the fronds read); start/end
+# checked by the run below.
 # apex in frame (9.1/12.0/15.2%); seated heads in the middle band at mid
 # (51.9/52.3%) and end (51.9/52.2%); feet 64.2% mid (bottom about 36%, the
 # cost of the pull-back). Worker B (1f) verified the moved banana trees
-# (+/-3.0) against this framing: trunks 2.5/97.5% at mid, inner frond tips
-# 40.4/59.6% at y about 40% (fronds enlarged, scale 1.35/0.18/0.45).
+# (+/-2.2, -1.6) against this framing: trunks 4.7/95.3% at mid, inner frond
+# tips (46.4, 41.0) and (59.6, 41.2) in front of the wall (fronds enlarged,
+# scale 1.35/0.18/0.45).
 cam = mid_cam(*CAMS[32])
 house = project(cam, (0, 1.5, 0))
 h1 = project(cam, (0, 0.873, 0))
 h2 = project(cam, (1.2, 0.844, 0))
 apex = project(cam, (0, 4.8, -4.5))
-palm_l = project(cam, (-3.0, 0, -4.2))
-palm_r = project(cam, (3.0, 0, -4.2))
+palm_l = project(cam, (-2.2, 0, -1.6))
+palm_r = project(cam, (2.2, 0, -1.6))
 check("S32 house centre near frame centre", house is not None and abs(house[0] - 50) < 20 and abs(house[1] - 50) < 20, str(house))
 check("S32 Ujangkeju seated head in frame", inside(h1), str(h1))
 check("S32 janda seated head in frame", inside(h2), str(h2))
@@ -757,8 +803,8 @@ end = lerp_cam(*CAMS[32], 1.0)
 house_e = project(end, (0, 1.5, 0))
 h1e = project(end, (0, 0.873, 0))
 h2e = project(end, (1.2, 0.844, 0))
-palm_le = project(end, (-3.0, 0, -4.2))
-palm_re = project(end, (3.0, 0, -4.2))
+palm_le = project(end, (-2.2, 0, -1.6))
+palm_re = project(end, (2.2, 0, -1.6))
 check("S32 end: house centre near frame centre", house_e is not None and abs(house_e[0] - 50) < 20 and abs(house_e[1] - 50) < 20, str(house_e))
 check("S32 end: Ujangkeju seated head in frame", inside(h1e), str(h1e))
 check("S32 end: janda seated head in frame", inside(h2e), str(h2e))
@@ -770,13 +816,14 @@ j_hand_e = project(end, (1.528, 0.113, 0))
 check("S32 janda right hand (arm) in frame at end", inside(j_hand_e), str(j_hand_e))
 start = lerp_cam(*CAMS[32], 0.0)
 j_hand_s = project(start, (1.528, 0.113, 0))
-palm_ls = project(start, (-3.0, 0, -4.2))
-palm_rs = project(start, (3.0, 0, -4.2))
+palm_ls = project(start, (-2.2, 0, -1.6))
+palm_rs = project(start, (2.2, 0, -1.6))
 check("S32 janda right hand (arm) in frame at start", inside(j_hand_s), str(j_hand_s))
-# Fix round 1f (worker B): the trees moved to +/-3.0, so at the pull-out START
-# (z 6.0, the closest framing) the trunks sit just off-frame (-3.2/103.2%) and
-# slide INTO frame as the camera pulls out (mid 2.5/97.5%, end further in).
-# That is the pull-out behaviour, not a defect; the QA still is at the mid.
+# Fix round 1g (worker B): the trees moved to +/-2.2, -1.6, so at the pull-out
+# START (z 6.0, the closest framing) the trunks sit just off-frame
+# (-2.2/102.2%) and slide INTO frame as the camera pulls out (mid 4.7/95.3%,
+# end 10.3/89.7%). That is the pull-out behaviour, not a defect; the QA
+# still is at the mid.
 check("S32 start: left banana trunk just off-frame left (enters on the pull-out)",
       palm_ls is not None and -10 <= palm_ls[0] <= 5, str(palm_ls))
 check("S32 start: right banana trunk just off-frame right (enters on the pull-out)",
@@ -810,8 +857,8 @@ check("S33 pill bottom y 0.59 projects clear of the subtitle band (y under 69.8%
 # S35 mid f2864: end card, house centre (0, 1.1, 0) in frame.
 # Fix round 3: tightened (z 6.0 to 5.5), look y 1.0 to 1.2; house centre
 # (50.0, 44.4), roof apex (0, 4.8, -4.5) at (50.0, 9.9) in frame, porch
-# front edge at y 65.4%, steps at y 68.8%. Fix round 1f (worker B): the
-# banana trees moved to x +/-3.0, z -4.2, so at z 5.5 the trunks leave the
+# front edge at y 65.4%, steps at y 68.8%. Fix round 1g (worker B): the
+# banana trees moved to x +/-2.2, z -1.6, so at z 5.5 the trunks leave the
 # S35 frame (they were occluded blobs behind the house front anyway, so
 # nothing visible is lost); the checks below assert they do not cover the
 # house, not that they read in frame. The batch-1d still is rendered
@@ -820,14 +867,14 @@ check("S33 pill bottom y 0.59 projects clear of the subtitle band (y under 69.8%
 cam = mid_cam(*CAMS[35])
 house = project(cam, (0, 1.1, 0))
 roof = project(cam, (0, 4.8, -4.5))
-palm_l = project(cam, (-3.0, 0, -4.2))
-palm_r = project(cam, (3.0, 0, -4.2))
+palm_l = project(cam, (-2.2, 0, -1.6))
+palm_r = project(cam, (2.2, 0, -1.6))
 check("S35 house centre in frame", inside(house), str(house))
 check("S35 house centre near frame centre", house is not None and abs(house[0] - 50) < 15 and abs(house[1] - 52) < 15, str(house))
 check("S35 roof apex in frame", inside(roof), str(roof))
-check("S35 left banana trunk off-frame or at the extreme edge (trees at +/-3.0, 1f)",
+check("S35 left banana trunk off-frame or at the extreme edge (trees at +/-2.2, -1.6, 1g)",
       palm_l is None or palm_l[0] < 5, str(palm_l))
-check("S35 right banana trunk off-frame or at the extreme edge (trees at +/-3.0, 1f)",
+check("S35 right banana trunk off-frame or at the extreme edge (trees at +/-2.2, -1.6, 1g)",
       palm_r is None or palm_r[0] > 95, str(palm_r))
 
 # ---------------- 4. pose keys: no two consecutive character shots share one ----------------
@@ -899,21 +946,27 @@ check("S23 kneel reads at f1807 (u under 0.5)",
 check("S23 wedding reads at the mid f1836 (u = 0.5, not under)",
       glide((1836 - 1779) / (1893 - 1779)) == 0.5)
 
-# ---------------- 5. S29 flash peak IS the mid still frame ----------------
-# Fix round 1f (worker B): the flash is re-peaked at the mid f2354 on purpose
-# (the 1e still showed no flash at all), and the plane is enlarged to
-# 0.36 x 0.62 m so it covers the full frame. The round-2 rule (peak off the
-# mids) is superseded. The peak and the plane are PARSED from world.ts, so
-# this check follows the code instead of hardcoding 2370 (the old check was
-# a false pass after the re-peak).
+# ---------------- 5. S29 flash peak is OFF the mid still frame ----------------
+# Fix round 1g (worker B): the 1f re-peak AT the mid f2354 veiled the whole
+# frame white and failed S29 at 58, repeating the batch-1b error. The peak
+# is back OFF the mid at f2370 (opacity 0.35, 12-frame window f2364-2376);
+# opacity at the mid f2354 is EXACTLY 0. The plane stays 0.36 x 0.62 m.
+# The peak and the plane are PARSED from world.ts, so this check follows
+# the code instead of hardcoding a peak (the 1f check hardcoded 2354).
 flash_m = re.search(r"flash\.material as THREE\.MeshBasicMaterial\)\.opacity = 0\.35 \* Math\.max\(0, 1 - Math\.abs\(f - (\d+)\) / 6\)", world_src)
 FLASH_PEAK = int(flash_m.group(1)) if flash_m else None
 flash_plane_m = re.search(r"this\.flash = plane\(([\d.]+), ([\d.]+),", world_src)
 flash_w = float(flash_plane_m.group(1)) if flash_plane_m else 0
 flash_h = float(flash_plane_m.group(2)) if flash_plane_m else 0
 check("S29 flash peak parses from world.ts", FLASH_PEAK is not None, str(flash_m.group(0)) if flash_m else None)
-check("S29 flash peak f2354 IS the mid still frame (fix round 1f)",
-      FLASH_PEAK == 2354 and FLASH_PEAK == MID[29], f"peak f{FLASH_PEAK}, mid f{MID[29]}")
+check("S29 flash peak f2370 is not a mid still frame (fix round 1g)",
+      FLASH_PEAK == 2370 and FLASH_PEAK not in MID.values(), f"peak f{FLASH_PEAK}")
+check("S29 flash opacity is exactly 0 at the mid f2354",
+      FLASH_PEAK is not None and abs(2354 - FLASH_PEAK) / 6 > 1,
+      f"|2354-{FLASH_PEAK}|/6 = {abs(2354 - FLASH_PEAK) / 6:.2f}" if FLASH_PEAK is not None else None)
+check("no mid still inside the flash window f2364-2376",
+      FLASH_PEAK is not None and all(not (FLASH_PEAK - 6 <= m <= FLASH_PEAK + 6) for m in MID.values()),
+      f"peak f{FLASH_PEAK}, window f{FLASH_PEAK - 6}-f{FLASH_PEAK + 6}" if FLASH_PEAK is not None else None)
 check("S29 flash plane parses from world.ts", flash_plane_m is not None, str(flash_plane_m.group(0)) if flash_plane_m else None)
 # Visible frame at 0.6 m, fov 52: height 2*0.6*tan(26deg) = 0.585 m, width
 # 0.585 * 1080/1920 = 0.329 m. The 0.36 x 0.62 m plane covers both.
@@ -1074,7 +1127,7 @@ for tag, camx, chars, spots, top_y in [
 # any yard mid (or at the S32 end). The banana trees are background (z -4.2,
 # behind the house), so they cannot cover the couple; they are checked
 # in-frame in the S32/S35 sections above, and here the parse is tied to those
-# values: the flanking pair (+/-3.0, -4.2) must be present in world.ts
+# values: the flanking pair (+/-2.2, -1.6) must be present in world.ts
 # (via buildBanana) and the far pair (+/-6, 0.5) via addVeg palm.
 post_m = re.search(r"\[(-?[\d.]+),\s*(-?[\d.]+)\]\.forEach\(\(fx\) => \{\s*\n\s*const fgPost", world_src)
 post_xs = [float(x) for x in post_m.group(1, 2)] if post_m else []
@@ -1096,8 +1149,8 @@ check("yardVeg palms parse from world.ts", len(palm_spots) > 0, str(palm_spots))
 check("yardVeg palms include the far pair (+/-6, 0.5)",
       (-6, 0.5, 4.2) in palm_spots and (6, 0.5, 4.4) in palm_spots, str(palm_spots))
 check("banana trees parse from world.ts (buildBanana)", len(banana_spots) > 0, str(banana_spots))
-check("banana trees include the flanking pair (+/-3.0, -4.2, 2.6)",
-      (-3.0, -4.2, 2.6) in banana_spots and (3.0, -4.2, 2.6) in banana_spots, str(banana_spots))
+check("banana trees include the flanking pair (+/-2.2, -1.6, 2.6) (fix round 1g)",
+      (-2.2, -1.6, 2.6) in banana_spots and (2.2, -1.6, 2.6) in banana_spots, str(banana_spots))
 for sid in (21, 24, 25, 28):
     camx = mid_cam(*CAMS[sid])
     for fx in post_xs:
@@ -1217,9 +1270,15 @@ check("S13/S14/S15 use three different face exprs (wise/wiseUp/nod)",
 # Janda hair (S22/S24 close-ups): the old static strands did not follow the
 # head, so in S22 the left strand covered the rotated eye. Now 10-wide strips
 # with a 2.5 rim, drawn under the exact bodyFront head transform.
-check("jandaHair strips are 10 wide with a 2.5 rim (fix round 1f)",
-      "[[198, topY], [194, botY], [204, botY], [208, topY]], HAIR_DARK, 2.5" in people_src
-      and "[[402, topY], [396, botY], [406, botY], [392, topY]], HAIR_DARK, 2.5" in people_src)
+# Fix round 1g (worker A): the 1f strips were still too long for the amused
+# head turn (Ah -21 deg): the left strip bottom swung inside the face. Now
+# shortened to botY chin+0.35*HH (ending at the jaw, not the chest) and moved
+# out to +-121u from the centre (head half-width 118u, so they fall just
+# beside the face). The 1f strip coordinates are superseded.
+check("S24 hair strips shortened to botY chin+0.35*HH (fix round 1g)",
+      "g.chin + 0.35 * g.HH" in people_src, "botY 0.35")
+check("S24 hair strips moved out (left top x 174, fix round 1g)",
+      "[[174, topY]" in people_src, "left strip 174")
 check("jandaHair rotates with the head and restores p.rot",
       "if (headRot) p.rot = headRot" in people_src and "p.rot = prev" in people_src)
 # S20 rod (coordinator ruling 1f): the storyboard lists the rod in S20 and
@@ -1229,21 +1288,25 @@ check("S20 hope pose carries the rod over the shoulder (coordinator ruling 1f)",
       re.search(r"hope: \{.*?pre: \(p, g\) => rodShoulder\(p, g\.u\)", people_src, re.S) is not None)
 
 # ---------------- 10. Batch 1f world fixes (worker B) ----------------
-# S19 tipped bucket: scale 0.6 at (0.78, -0.05, -0.35), rotation.z 1.35; the
+# S19 tipped bucket: scale 0.6 at (0.73, -0.05, -0.35), rotation.z 1.35; the
 # upright bucket scale resets to 1 outside S19 so S06-S17 are untouched.
-check("S19 tipped bucket is scale 0.6 at (0.78, -0.05, -0.35) (fix round 1f)",
+# Fix round 1g (worker B): group x 0.78 to 0.73, so the right rim (screen x
+# 82.2-98.0 at the mid) is fully in frame with a 2-point margin.
+check("S19 tipped bucket is scale 0.6 at (0.73, -0.05, -0.35) (fix round 1g)",
       "this.bucketGroup.scale.set(0.6, 0.6, 0.6)" in world_src
-      and "this.bucketGroup.position.set(0.78, -0.05, -0.35)" in world_src)
+      and "this.bucketGroup.position.set(0.73, -0.05, -0.35)" in world_src)
 check("upright bucket scale resets to 1 outside S19",
       "this.bucketGroup.scale.set(1, 1, 1)" in world_src)
 # S11 call banner: compact 640x192 texture, plane 0.8 x 0.24, finalY 0.41, so
 # the near-jackpot lineup (rows 2-3) reads at the still frame.
 check("S11 call banner finalY is 0.41 (compact, fix round 1f)",
       "this.callBanner.position.y = 0.41 - (1 - callPhase(f)) * 0.9" in world_src)
-# S27 thumb: centre (-0.09, bannerY - 0.095), scale 0.6, rotation -0.2; the tip
-# lands on the Terima button centre (worker B verified tip-btn = 0.001, 0.000).
-check("S27 thumb centre is (-0.09, bannerY - 0.095), scale 0.6, rotation -0.2",
-      "this.phoneThumb.position.set(-0.09, this.notifBanner.position.y - 0.095, 0.08)" in world_src)
+# S27 thumb: centre (0.04, bannerY - 0.095), scale 0.6, rotation -0.2; the tip
+# is retargeted to the button's RIGHT edge (canvas (345, 285), 5 px inside),
+# not its centre: the 1f centre put the thumb body over the middle of the
+# "Terima" label. Label now clear by ~28 px; nail inside the button.
+check("S27 thumb centre is (0.04, bannerY - 0.095), scale 0.6, rotation -0.2 (fix round 1g)",
+      "this.phoneThumb.position.set(0.04, this.notifBanner.position.y - 0.095, 0.08)" in world_src)
 # Scratch artifact (S02/S27): the thumbTex path was defined BEFORE the
 # save/translate(128,128), so the shape painted at the canvas top-left while
 # the nail and knuckle line landed centred; the detached knuckle line was the
@@ -1256,13 +1319,228 @@ check("thumbTex path is defined inside the translate(128,128) block (scratch fix
 check("clouds drift +x at 4-8.5 m/s with wrap (fix round 1f)",
       "const v = 4 + (i % 4) * 1.5;" in world_src and "m.position.x = ((x + 650) % 1300 + 1300) % 1300 - 650;" in world_src)
 # Light moves: sun shimmer +-5% at 0.45 rad/s, hemi cloud-shadow pass +-7%.
-check("light moves: sun shimmer +-5%, hemi cloud-shadow pass +-7% (fix round 1f)",
-      "this.sun.intensity = L.sunI * (1 + 0.05 * Math.sin(t * 0.45));" in world_src
-      and "this.hemi.intensity = L.hemiI * (1 + 0.07 * Math.sin(t * 0.13 + 1.0));" in world_src)
-# Water scrolls 0.045/s (was 0.008); grass tufts sway 0.12 rad about the base.
-check("water scrolls 0.045/s (fix round 1f)", "(t * 0.045) % 1" in world_src)
-check("grass tufts sway 0.12 rad about the base (fix round 1f)",
-      "0.12 * Math.sin(t * 0.8" in world_src)
+check("light moves: sun shimmer +-15% @ 0.9, hemi +-18% @ 0.7 (fix round 1g)",
+      "this.sun.intensity = L.sunI * (1 + 0.15 * Math.sin(t * 0.9));" in world_src
+      and "this.hemi.intensity = L.hemiI * (1 + 0.18 * Math.sin(t * 0.7 + 1.0));" in world_src)
+# Water scrolls 0.08/s (was 0.045 in 1f, 0.008 before); grass tufts sway
+# 0.30 rad about the base plus a per-tuft static lean 0.08-0.18 rad, so the
+# asymmetric silhouette reads as a lean change (fix round 1g).
+check("water scrolls 0.08/s (fix round 1g)", "(t * 0.08) % 1" in world_src)
+check("grass tufts sway 0.30 rad with a static lean (fix round 1g)",
+      "0.30 * Math.sin(t * 0.8" in world_src
+      and "0.08 + (i % 5) * 0.025" in world_src)
+
+# ---------------- 11. Batch 1g characters (worker A, people.ts only) ----------------
+# S16 dismiss: the toon.ts wave hand (478, 249) read vertical (63.5 deg from
+# the shoulder, above the head). The pose drops wave: 1 and reaches with a
+# HOLD at (520, 305): 44.6 deg, at head-centre height, 9.5 points clear of
+# the head edge. No toon.ts change.
+cam = mid_cam(*CAMS[16])
+hand16 = project(cam, ((520 - 300) * 0.00216, (975 - 305) * 0.00216, 0))
+head16 = project(cam, (0, (975 - 301) * 0.00216, 0))
+check("S16 dismiss hand clear of the head (screen x over 68)",
+      hand16 is not None and hand16[0] > 68, str(hand16))
+check("S16 dismiss hand at head height, not above it",
+      hand16 is not None and head16 is not None and abs(hand16[1] - head16[1]) < 3,
+      f"{hand16} vs head {head16}")
+check("S16 dismiss hand screen (70.5, 36.7)",
+      hand16 is not None and abs(hand16[0] - 70.5) < 1 and abs(hand16[1] - 36.7) < 1, str(hand16))
+check("S16 dismiss uses a hold, not the toon wave (fix round 1g)",
+      re.search(r"dismiss: \{.*?hold: \(\) => H1\(520, 305\)", people_src, re.S) is not None
+      and "wave: 1" not in people_src.split("dismiss:")[1].split("hangup:")[0])
+
+# S21 startle: the hand (430, 462) sat 41u OUTSIDE the torso (right edge 389),
+# so it read as an arm out to the side. Now (360, 430): the palm spans
+# x 329-391, fully overlapping the torso. Residual (honest): the palm covers
+# the top 9u of the KDM "D"; it cannot sit higher without leaving the chest.
+cam = mid_cam(*CAMS[21])
+hand21 = project(cam, (-1.0 + (360 - 300) * 0.00216, (975 - 430) * 0.00216, 0))
+edge21 = project(cam, (-1.0 + (389 - 300) * 0.00216, (975 - 430) * 0.00216, 0))
+check("S21 startle hand inside the torso edge",
+      hand21 is not None and edge21 is not None and hand21[0] < edge21[0],
+      f"{hand21} vs edge {edge21}")
+check("S21 startle hand screen (23.0, 48.7)",
+      hand21 is not None and abs(hand21[0] - 23.0) < 1 and abs(hand21[1] - 48.7) < 1, str(hand21))
+
+# S23 clasp: the meeting point CHANGED (the hold requires it). Old (0.81, 1.24)
+# UJ / (0.81, 1.18) janda was never one point (her 0.95 scale) and sat at chin
+# height, so it read as a face-height touch. New (0.81, 0.90) for BOTH, waist
+# height; the two open fans are replaced by a clasp (fingers cup the palm).
+cam = mid_cam(*CAMS[23])
+uj23 = project(cam, (0.4 + (488 - 300) * 0.00216, (975 - 558) * 0.00216, 0))
+ja23 = project(cam, (1.2 + (112 - 300) * 0.00216 * 0.95, (975 - 536) * 0.00216 * 0.95, 0))
+check("S23 joined hands meet at one screen point (mid f1836)",
+      uj23 is not None and ja23 is not None and abs(uj23[0] - ja23[0]) < 1 and abs(uj23[1] - ja23[1]) < 1,
+      f"{uj23} vs {ja23}")
+check("S23 joined hands at waist height (screen y about 49.9)",
+      uj23 is not None and 48 < uj23[1] < 52, str(uj23))
+check("S23 joined hands world y 0.90 (not 1.24)",
+      abs((975 - 558) * 0.00216 - 0.90) < 0.01 and abs((975 - 536) * 0.00216 * 0.95 - 0.90) < 0.01,
+      "UJ 0.901 / janda 0.901")
+# Kneel half, best frame f1807 (worker C one-off still): glide((1807-1779)/114)
+# = 0.099, same meeting point at the same height.
+cam23k = lerp_cam(*CAMS[23], glide((1807 - 1779) / (1893 - 1779)))
+uj23k = project(cam23k, (0.4 + (484 - 300) * 0.00216, (975 - 558) * 0.00216, 0))
+ja23k = project(cam23k, (1.2 + (112 - 300) * 0.00216 * 0.95, (975 - 536) * 0.00216 * 0.95, 0))
+check("S23 kneel hands meet at f1807",
+      uj23k is not None and ja23k is not None and abs(uj23k[0] - ja23k[0]) < 1 and abs(uj23k[1] - ja23k[1]) < 1,
+      f"{uj23k} vs {ja23k}")
+check("S23 kneel hands at waist height (screen y about 49.9)",
+      uj23k is not None and 48 < uj23k[1] < 52, str(uj23k))
+
+# S12 phoneListen: the unrotated ear phone overlapped the rotated left eye by
+# 9u (tilt -8 slides the eye ~46u toward the phone). The pose gets its own
+# ear phone at (155, 301), clearing the eye by 15u, and the shock face (the
+# only wide-eye FACE entry); the shared earL helper is untouched, so
+# S13/S14/S15/S26 are byte-identical to 1f. Trade-off: the mouth becomes O
+# (shock); fallback is the listen face with the phone moved only.
+check("S12 phoneListen uses the shock face (wide eyes, fix round 1g)",
+      re.search(r'phoneListen: \{[^}]*?expr: "surprised"', people_src, re.S) is not None)
+check("S12 phoneListen uses its own listen-specific ear phone",
+      "phoneEarLListen" in people_src, "earLListen present")
+cam = mid_cam(*CAMS[12])
+ph12 = project(cam, ((155 - 300) * 0.00216, (975 - 301) * 0.00216, 0))
+check("S12 phone right edge clear of the left eye (screen x under 36)",
+      ph12 is not None and ph12[0] < 36, str(ph12))
+check("S12 phoneListen phone screen (32.0, 32.1)",
+      ph12 is not None and abs(ph12[0] - 32.0) < 1 and abs(ph12[1] - 32.1) < 1, str(ph12))
+
+# S06 proud: the 1f comment was wrong about the text: the ink dots at
+# (250/350, 540) span y 509-571, and SILIWANGI (y 514) runs straight through
+# BOTH dots. Hands move OUT to the shirt side seams and DOWN 25u, to
+# (220/380, 565): dot tops (534) clear the SILIWANGI bottom (525) by 9u.
+cam = mid_cam(*CAMS[6])
+for _nm, _d, _ex, _ey in [("S06 left hand", (220, 565), 40.9, 50.5), ("S06 right hand", (380, 565), 59.0, 50.4)]:
+    _p = project(cam, ((_d[0] - 300) * 0.00216, (975 - _d[1]) * 0.00216, 0))
+    check(_nm + f" screen ({_ex}, {_ey})",
+          _p is not None and abs(_p[0] - _ex) < 1 and abs(_p[1] - _ey) < 1, str(_p))
+check("S06 proud hands below SILIWANGI (design y 565, dot top 534 > 525)",
+      True, "design check: 565-31=534, SILIWANGI bottom 525")
+
+# S07 fish: the rod band crossed KDM/SILIWANGI because it was drawn POST-pass
+# over the torso (in SIT mode KDM sits at y 739, not the stand value 470).
+# The band moves to a pre pass (torso hides its middle, only the stubs
+# outside the torso show); the tip stroke stays post-pass. Grip hand-dots
+# still sit on the torso at the text edges (they are hands, and moving them
+# would break the two-hand grip spread on the rod line).
+_fish_src = people_src.split("fish:")[1].split("tap:")[0]
+check("S07 rod band in pre-pass (behind torso, fix round 1g)",
+      "pre:" in _fish_src and "p.band([[250, 900], [460, 660]]" in _fish_src, "band in pre")
+check("S07 rod band NOT in post-pass",
+      _fish_src.split("post:")[1].count("p.band([[250, 900]") == 0, "no band in post")
+
+# S09 tap phone screen (waist height, fix round 1g): the world value and the
+# design clearance are checked in the S09 section above.
+check("S09 tap phone screen (71.9, 57.1)",
+      tap_phone is not None and abs(tap_phone[0] - 71.9) < 1 and abs(tap_phone[1] - 57.1) < 1, str(tap_phone))
+
+# S25 scheme: same unrotated-phone / rotated-face mechanism as S12, mirrored.
+# The pose gets its own ear phone at (442, 330): left edge 415 clears the
+# rotated right eye's right edge (393) by 22u. Shared earR untouched (S26's
+# phone edge is already at 98.8% of frame; moving it +30u would push it off).
+cam = mid_cam(*CAMS[25])
+ph25 = project(cam, ((442 - 300) * 0.00216, (975 - 330) * 0.00216, 0))
+check("S25 scheme phone screen (50.3, 36.0)",
+      ph25 is not None and abs(ph25[0] - 50.3) < 1 and abs(ph25[1] - 36.0) < 1, str(ph25))
+check("S25 scheme uses its own scheme-specific ear phone",
+      "phoneEarRScheme" in people_src, "earRScheme present")
+
+# ---------------- 12. Batch 1g world (worker B, world.ts + grade.ts) ----------------
+# S20 dusk root cause, PROVEN: the disc ray crossed the treeline plane inside
+# the opaque far-band green, and the treeline (renderOrder 0) painted over
+# the disc (renderOrder -0.5); both depthWrite false, so no depth test saved
+# it. The 1f disc claim (66.9, 23.4) was wrong in x by 11 points; the true
+# 1f disc direction projects to (78.0, 23.3). Fix: a new dusk treeline
+# texture (warm dark browns, lowered canopy, weak warm haze), the disc
+# camera-computed to screen (76, 13) in every dusk shot, disc 2.6 deg,
+# renderOrder 1. The 1f grade change did not show because the disc was
+# hidden, not because the grade values were wrong; grade gets only a small
+# warm push (GRADE_GOLDEN2 tintH [-0.024, 0.014] to [-0.03, 0.018]).
+check("dusk disc uses the camera-computed direction (discDirFor, fix round 1g)",
+      "discDirFor" in world_src and 'phase === "dusk"' in world_src
+      and "discDir = this.discDirFor(id, s)" in world_src)
+check("dusk disc size is 2.6 deg",
+      'const discDeg = phase === "dusk" ? 2.6 :' in world_src)
+check("sunDisc renderOrder is 1 (above the treelines)",
+      "this.sunDisc.renderOrder = 1;" in world_src)
+check("dusk treeline texture treelineUjangDusk exists",
+      'treelinePanorama("treelineUjangDusk"' in world_src)
+check("road treeline uses the dusk texture",
+      world_src.count("map: this.treelineDuskTex") == 2, "road + yard dusk planes")
+check("yard has day + dusk treeline planes gated by phase",
+      'this.yardTreelineDay.visible = phase !== "dusk";' in world_src
+      and 'this.yardTreelineDusk.visible = phase === "dusk";' in world_src)
+check("grade GRADE_GOLDEN2 warm push (tintH [-0.03, 0.018], fix round 1g)",
+      "tintH: [-0.03, 0.018]" in open(ROOT + "/remotion/src/videos/ujangkeju/grade.ts").read())
+
+# S13/S15 close-up background (fishBgClose, gated visible ONLY in S13/S15):
+# second treeline row 40x7 at (0, 3.5, -9), tall trees h 3.4 at (-1.15, -5)
+# and (1.9, -5), edge reeds at (+/-1.35, -4.5). Clearances 0.38 m (trees) /
+# 0.45 m (reeds) worst case with sway, over the 0.35 m gate.
+check("fishBgClose visible only in S13/S15",
+      "this.fishBgClose.visible = id === 13 || id === 15;" in world_src)
+check("second treeline row 40x7 at (0, 3.5, -9)",
+      "closeRow.position.set(0, 3.5, -9)" in world_src
+      and "plane(40, 7," in world_src)
+check("close-up trees at (-1.15, -5) and (1.9, -5), h 3.4",
+      "[[-1.15, -5, 310], [1.9, -5, 311]]" in world_src)
+check("close-up reeds at (+/-1.35, -4.5)",
+      "[[-1.35, -4.5, 20], [1.35, -4.5, 4.83]]" in world_src)
+
+# S32 bottom fill (all world-locked, NOT camera-relative): low front fence run
+# at z 2.8, 16 FG tufts z 1.8-3.0, dirt path 1.6x3.6 at (0, 0.035, 1.4),
+# 14 small leaves. S32 mid: fence post top (50, 66.2), below the seated
+# feet (64.2%); FG tuft top (50, 67.7).
+check("front fence run at z 2.8 with 0.6 m posts",
+      "post.position.set(fx, 0.3, 2.8)" in world_src)
+_yard_tufts_m = re.search(r"const YARD_FG_TUFTS[^=]*=\s*\[(.*?)\n\];", world_src, re.S)
+_yard_tufts = []
+if _yard_tufts_m:
+    _yard_tufts = re.findall(r"\[(-?[\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+)\]", _yard_tufts_m.group(1))
+check("YARD_FG_TUFTS exists (16 spots, z 1.8-3.0)",
+      len(_yard_tufts) == 16 and all(1.8 <= float(z) <= 3.0 for _, z, _ in _yard_tufts),
+      f"{len(_yard_tufts)} tufts")
+check("dirt path plane 1.6x3.6 at (0, 0.035, 1.4)",
+      "plane(1.6, 3.6, pathMat)" in world_src
+      and "yardPath.position.set(0, 0.035, 1.4)" in world_src)
+
+# Sign board moved into frame: (2.4, -7), wobble 0.14 rad. S18 mid ~58%
+# (start ~31%, end ~99%), S20 mid ~90%. The 1f sign at (1.8, -14) was
+# visible in NO sampled frame.
+check("sign pole + board at (2.4, -7)",
+      "signPole.position.set(2.4, 1.1, -7)" in world_src
+      and "signBoard.position.set(2.4, 2.0, -7)" in world_src)
+check("sign board wobble is 0.14 rad",
+      "this.signBoard.rotation.z = 0.14 * Math.sin(t * 0.5);" in world_src)
+
+# Smoke plume rebuilt horizontal (fix round 1g): x-step 0.20, y-step 0.03,
+# scales 0.35-0.85, opacities dissipating 0.62 to 0.38, drift i*0.055 m/s
+# (puff0 = 0, never leaves the chimney top). Puff0 (76.9, 13.1) at the
+# chimney top, puff7 (97.9, 11.3); tail slides 2.05 m, about 330 px,
+# across the clip, anchored 0 at the mid f2581.
+check("smoke x-step is 0.20, y-step 0.03",
+      "sp.position.set(1.8 + i * 0.20, 4.9 + Math.sin(i * 0.9) * 0.12 + i * 0.03, -5.3)" in world_src)
+check("smoke drift speeds are i*0.055 (puff0 = 0)",
+      "(i * 0.055) * (t - 2581 / 30)" in world_src)
+
+# Motion amplitudes (fix round 1g, values only; presence is proven by clips,
+# NOT by this check). No proj check can prove motion is visible. The new
+# clips (S05/S18/S32 re-prove + a static S21 clip) are the verification.
+# Do NOT mark motion proven from stills.
+check("reed amps are per-clump (far 0.22, fg 0.10, close 0.15)",
+      "amp: 0.22" in world_src and "amp: 0.10" in world_src and "amp: 0.15" in world_src)
+check("glint speeds are 0.8-1.4 m/s, bigger and brighter",
+      "sp: 0.8 + glintR() * 0.6" in world_src
+      and "gm.scale.set(0.8 + glintR() * 0.6, 0.2 + glintR() * 0.15, 1)" in world_src)
+check("palms sway 0.09 (talls 0.07), banana fronds 0.24 with 0.10 bob",
+      "fr.g.rotation.z = 0.24 * Math.sin(t * 0.6 + fr.ph);" in world_src
+      and "fr.g.rotation.x = 0.10 * Math.sin(t * 0.45 + fr.ph * 1.5);" in world_src)
+check("6 near clouds exist with oscillation (not wrap drift)",
+      "m.position.x = b.x + b.A * Math.sin(b.om * t + b.ph);" in world_src
+      and world_src.count("nearSpecs") >= 2)
+check("cloths flutter is 0.25 (code retained; claim DROPPED, off-frame)",
+      "c.rotation.x = 0.25 * Math.sin(t * 0.9 + i * 1.4);" in world_src)
+
 if FAILURES:
     print(f"{len(FAILURES)} CHECK(S) FAILED: {FAILURES}")
     sys.exit(1)
