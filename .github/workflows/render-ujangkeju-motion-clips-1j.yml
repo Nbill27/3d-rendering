@@ -1,0 +1,70 @@
+# UJANGKEJU motion clips batch 1j: environment-motion re-proof after fix round 1j.
+# MOTION QA BATCH 1i VERDICT (2026-12-09 06:02 WIB, SCORES.md "MOTION QA BATCH 1i"):
+# PARTIALLY PROVEN, upgraded from 1g. Sign wobble PROVEN, cloud drift PROVEN in
+# S18/S21/S32, shimmer mechanism PROVEN, S21 camera truly static, fronds and
+# tufts PROVEN in S21. NOT proven: S05 clouds (ABSENT in the render), reeds
+# sway (S05), smoke slide (S32), shimmer full cycle (structural: 7 s period
+# vs 3-5 s clips). Fix round 1j (workers A/B) diagnoses instead of re-claiming:
+# S05 clouds (fishing treeline gets its own weak-haze texture, cloud slots
+# unchanged), reeds (explicit per-clump phases so every far clump reverses
+# inside S05, narrower fan, hero clump now far5), S32 smoke (uniform rigid
+# drift 0.15 m/s, darker denser puffs, disc NOT moved). Shimmer: coordinator
+# decision to ACCEPT the proven swing as the pass (S32 rise and fall, S21
+# +15% flank, phase-consistent 0.9 rad/s sine); no longer clip staged for it.
+# Two clips only: S05 river tracking, S32 slow pull-out. S18/S21 motion code
+# is UNCHANGED in this round, so their 1i clips stand and are not re-rendered.
+# --frames ranges are INCLUSIVE on both ends, so each range ends one frame
+# before the next shot starts. --muted renders video with no audio track.
+# Judged on motion only (pass/fail): the background and props must keep
+# moving from the first second, and the clip must not read as a still image.
+# Amplitudes are judged on screen in px, not in code units.
+# What each clip proves: S05 clouds actually appear in the sky band and
+# drift while the camera tracks right along the riverbank, and the reed
+# clumps sway with a visible reversal; S32 the smoke chain slides rigidly
+# sideways as distinct puffs while the camera pulls back from the porch.
+# WOWO CORRECTION 2026-12-09: "kaku" means the ENVIRONMENT being static,
+# not the character, so these clips are the proof that the world is alive.
+# Do NOT claim motion works from stills or from code values; no motion claim
+# stands until a clip shows it.
+# Push this workflow file LAST, with the stills batch-1j workflow, after
+# the code is in the branch. Re-run needs a comment-only edit (Majapahit
+# lesson: no Run button for workflows not on the default branch).
+name: Render Ujangkeju motion clips batch1j
+
+on:
+  push:
+    branches: [remotion-ujangkeju]
+    paths: [.github/workflows/render-ujangkeju-motion-clips-1j.yml]
+  workflow_dispatch:
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { clip: "s05", frames: "318-422" }
+          - { clip: "s32", frames: "2501-2660" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-ujangkeju }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: ujangkeju
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: ujangkeju
+      - run: npx remotion browser install
+        working-directory: ujangkeju
+      - run: |
+          mkdir -p clips/motion-clips-1j
+          npx remotion render src/index.ts UjangkejuShort clips/motion-clips-1j/clip-${{ matrix.clip }}.mp4 --frames=${{ matrix.frames }} --muted --timeout=600000
+        working-directory: ujangkeju
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ujangkeju-clip1j-${{ matrix.clip }}
+          path: ujangkeju/clips/motion-clips-1j/clip-${{ matrix.clip }}.mp4
+          retention-days: 30
