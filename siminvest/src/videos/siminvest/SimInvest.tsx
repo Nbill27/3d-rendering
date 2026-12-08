@@ -13,7 +13,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
-import { DownArrow, DumbbellIcon, Line, PulseLine } from "./components";
+import { CompareBars, DownArrow, DumbbellIcon, HeartbeatPulse, Line, PulseLine, UpgradeBar } from "./components";
 import {
   BOTTOM_ZONE_Y,
   DURATION_FRAMES,
@@ -105,6 +105,7 @@ const Beat1b: React.FC<{ base: number }> = ({ base }) => (
       align="center"
       rotate={1}
     />
+    <UpgradeBar fillStart={117} fillEnd={141} base={base} x={240} y={522} width={600} height={14} />
     <Line
       words={[{ text: "cuma", start: 150 }]}
       base={base}
@@ -139,6 +140,7 @@ const Beat2: React.FC<{ base: number }> = ({ base }) => (
       y={300}
       rotate={-1}
     />
+    <HeartbeatPulse starts={[220, 237, 247, 262]} base={base} y={460} />
     <Line
       words={[{ text: "FISIK", start: 220, repop: 247 }]}
       base={base}
@@ -241,6 +243,7 @@ const Beat3b: React.FC<{ base: number }> = ({ base }) => {
         y={1150}
         align="center"
       />
+      <CompareBars base={base} kayaStart={338} longevityStart={359} baselineY={1600} />
     </div>
   );
 };
