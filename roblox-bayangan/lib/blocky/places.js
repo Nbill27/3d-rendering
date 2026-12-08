@@ -92,7 +92,7 @@ function words(text, w, h, bg, fg, size = 120) { // a flat sign; the text shrink
   const lines = String(text).split('\n'), t = tex(1024, Math.round((1024 * h) / w), (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); const fits = () => { g.font = `700 ${size}px Montserrat, sans-serif`; return lines.every((l) => g.measureText(l).width <= W * 0.9) && lines.length * size * 1.2 <= H * 0.92 }; while (!fits() && size > 12) size -= 4; g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, i) => g.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * size * 1.2)) })
   return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t }))
 }
-const CAR_COLORS = ['#d8433b', '#2f7de8', '#f4f1e8', '#2e9c6a', '#f2c230', '#22242c', '#8d93a3', '#7d5bd6', '#e39a2b', '#19b6a6']
+const CAR_COLORS = ['#d8433b', '#2f7de8', '#2e9c6a', '#f2c230', '#22242c', '#8d93a3', '#7d5bd6', '#e39a2b', '#19b6a6']
 export const VEHICLES = ['sedan', 'hatch', 'pickup', 'van', 'bus', 'taxi', 'police', 'icecream', 'truck']
 /** A vehicle, front toward +z, wheels on y 0. kind: one of VEHICLES; color: the body colour (taxi, police, bus and icecream have their own). */
 export function vehicle(kind = 'sedan', color = '#d8433b') {
