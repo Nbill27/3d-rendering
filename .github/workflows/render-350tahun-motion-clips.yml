@@ -1,0 +1,52 @@
+# 350 TAHUN motion clips: camera proof before any full render.
+# Four clips, one per camera-move type: S04 push-in (sea + ship),
+# S05 tracking right (harbor landing), S11 slow pan (palaces),
+# S22 pull-out (crowd + sunrise). --frames ranges are INCLUSIVE on
+# both ends, so each range ends one frame before the next shot starts.
+# --muted renders video with no audio track. Judged on camera motion
+# only (pass/fail): the camera must visibly move through the whole
+# clip, the characters and background must keep moving from the first
+# second, and the clip must not read as a still image.
+# Push this workflow file LAST, after the code is in the branch.
+# Re-run needs a comment-only edit (Majapahit lesson).
+name: Render 350Tahun motion clips
+
+on:
+  push:
+    branches: [remotion-350tahun]
+    paths: [.github/workflows/render-350tahun-motion-clips.yml]
+  workflow_dispatch:
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { clip: "s04", frames: "202-309" }
+          - { clip: "s05", frames: "310-430" }
+          - { clip: "s11", frames: "936-1012" }
+          - { clip: "s22", frames: "1879-1978" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-350tahun }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: tahun350
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: tahun350
+      - run: npx remotion browser install
+        working-directory: tahun350
+      - run: |
+          mkdir -p clips/motion-clips
+          npx remotion render src/index.ts Tahun350Short clips/motion-clips/clip-${{ matrix.clip }}.mp4 --frames=${{ matrix.frames }} --muted --timeout=600000
+        working-directory: tahun350
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 350tahun-clip-${{ matrix.clip }}
+          path: tahun350/clips/motion-clips/clip-${{ matrix.clip }}.mp4
+          retention-days: 30
