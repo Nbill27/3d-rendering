@@ -1,0 +1,132 @@
+---
+# Render Tirta Podcast stills: batch 1 (12 frames) - TEST ONLY video.
+#
+# Trigger: pushing this file to branch remotion-podcast-tirta. Each job renders
+# ONE frame with `npx remotion still` and uploads it as an artifact
+# (tirta-still-shot-XX). No assemble job: stills are downloaded and scored
+# locally after the run. Repo is public, so Actions minutes are free.
+# 12 jobs < 20 concurrent-job limit.
+#
+# Unlike Trulek, this composition NEEDS its audio file at still time:
+# useAudioData decodes public/audio/final_mix.wav for the waveform bars.
+# So the stills jobs decode the font AND the audio parts before rendering.
+# Fonts travel as base64 text (podcast-tirta/public/fonts/*.ttf.b64) and the
+# mix as podcast-tirta/audio/final_mix.wav.b64.part* because the push path is
+# text-only; both are decoded to the files the composition expects.
+#
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-podcast-tirta.
+#
+# Stills QA rule (wowo 2026-12-03): every still must score 8, minimum 7.5.
+# Do NOT render the full video until stills batch 1 passes.
+# Composition: TirtaPodcast, 1080x1920, 30 fps, 1725 frames (57.5 s).
+# Captions VERIFIED 2026-12-08 (captions.json: 28 segments, 143 words).
+name: Render Tirta Podcast Stills Batch 1 (12 frames)
+
+on:
+  push:
+    branches:
+      - remotion-podcast-tirta
+    paths:
+      - ".github/workflows/render-tirta-stills-batch1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    name: still shot ${{ matrix.shot }} (frame ${{ matrix.frame }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # batch 1: one frame per beat + caption checks
+          # 01 title hook 1.4s | 02 SEHAT checklist 6.4s | 03 BUGAR def 9.9s
+          # 04 symptom 1 15.0s | 05 symptom 3 18.6s | 06 question 24.3s
+          # 07 test grid grip 29.0s | 08 test grid plank 34.0s
+          # 09 quote card 46.2s | 10 stamp 47.3s | 11 rutinitas 53.5s | 12 end 56.0s
+          # (fix round 1: stills land AFTER each beat keyword pops,
+          #  never mid-pop — the batch-1 local probes caught 4 stills
+          #  0.1-1.2s too early showing only the first word.)
+          - frame: 42
+            shot: "01"
+            batch: "batch1"
+          - frame: 192
+            shot: "02"
+            batch: "batch1"
+          - frame: 297
+            shot: "03"
+            batch: "batch1"
+          - frame: 450
+            shot: "04"
+            batch: "batch1"
+          - frame: 558
+            shot: "05"
+            batch: "batch1"
+          - frame: 729
+            shot: "06"
+            batch: "batch1"
+          - frame: 870
+            shot: "07"
+            batch: "batch1"
+          - frame: 1020
+            shot: "08"
+            batch: "batch1"
+          - frame: 1386
+            shot: "09"
+            batch: "batch1"
+          - frame: 1420
+            shot: "10"
+            batch: "batch1"
+          - frame: 1605
+            shot: "11"
+            batch: "batch1"
+          - frame: 1680
+            shot: "12"
+            batch: "batch1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-podcast-tirta
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: podcast-tirta
+        run: npm ci
+      - name: Decode bundled fonts
+        working-directory: podcast-tirta
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Decode final audio mix
+        # useAudioData needs public/audio/final_mix.wav at render time.
+        working-directory: podcast-tirta
+        run: |
+          cat audio/final_mix.wav.b64.part* | base64 -d > public/audio/final_mix.wav
+          ls -l public/audio/final_mix.wav
+          ffprobe -hide_banner public/audio/final_mix.wav
+      - name: Install headless Chrome for Remotion
+        working-directory: podcast-tirta
+        run: npx remotion browser install
+      - name: Render still
+        working-directory: podcast-tirta
+        run: |
+          mkdir -p stills/${{ matrix.batch }}
+          npx remotion still src/index.ts TirtaPodcast stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+          ls -l stills/${{ matrix.batch }}/
+      - name: Upload still
+        uses: actions/upload-artifact@v4
+        with:
+          name: tirta-still-shot-${{ matrix.shot }}
+          path: podcast-tirta/stills/${{ matrix.batch }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
+---
+
+---
