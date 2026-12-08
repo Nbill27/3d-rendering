@@ -142,7 +142,7 @@ CAMS = {
     8: (((0, 1.8, 2.0), (0, 2.8, -4), 50), ((0, 2.2, 5.5), (0, 2.8, -4), 56)),
     11: (((0, 1.6, 6.5), (-3, 1.6, -4), 56), ((0, 1.6, 6.5), (3, 1.6, -4), 56)),
     15: (((0, 1.6, 3.0), (0, 1.5, -4), 50), ((0, 1.6, 2.0), (0, 1.5, -4), 48)),
-    20: (((0, 2.1, 2.0), (0, 0.9, 0), 48), ((0, 2.1, 1.8), (0, 0.9, 0), 48)),
+    20: (((0, 2.6, 4.4), (0, 0.95, 0.2), 52), ((0, 2.6, 4.0), (0, 0.95, 0.2), 52)),
     21: (((-2, 2.0, 8), (0, 2.0, -4), 54), ((-1, 1.8, 6), (0, 2.5, -4), 52)),
     24: (((-0.3, 1.5, 4.6), (0.4, 1.1, 0), 50), ((-0.3, 1.5, 4.6), (0.4, 1.1, 0), 50)),
 }
@@ -210,11 +210,17 @@ check("S15 349 in frame", inside(n349), str(n349))
 
 # S20 mid f1734: book centre (0, 0.9, 0) near frame centre; stamp lifted to
 # (0, 1.55, 0.2) after the slam, in frame.
+# Batch 1e: the whole cover must fit (the 1d title clipped at both edges);
+# all four cover corners in frame at mid-shot.
 cam = mid_cam(*CAMS[20])
 book = project(cam, (0, 0.9, 0))
 stamp = project(cam, (0, 1.55, 0.2))
 check("S20 book centre near frame centre", book is not None and abs(book[0] - 50) < 15 and abs(book[1] - 50) < 20, str(book))
 check("S20 stamp in frame", inside(stamp), str(stamp))
+for name, pt in [("cover far-left", (-0.82, 1.01, -0.37)), ("cover far-right", (0.82, 1.01, -0.37)),
+                 ("cover near-left", (-0.82, 1.01, 0.77)), ("cover near-right", (0.82, 1.01, 0.77))]:
+    p = project(cam, pt)
+    check(f"S20 {name} in frame", inside(p), str(p))
 
 # S21 end f1878: flag top (0, 4.2, -4) in frame, above the fighters.
 cam = CAMS[21][1]
