@@ -2,6 +2,7 @@
 # v2 2026-12-08: re-render trigger after outro fix (SimInvest.tsx outro text top: 1400, push-in eases to 1.0)
 # v3 2026-12-08: re-render trigger after 4-layer motion B-roll (UpgradeBar, HeartbeatPulse, CompareBars)
 # v4 2026-12-08: re-render trigger after talking head motion graphics (UpgradeBar + HeartbeatPulse + connectors removed, A/B/C plan)
+# v5 2026-12-08: re-render trigger after combined new skills (Snap Zoom beat 2, Split beat 3b, Zoom Through Cut into black card)
 # Preconditions (do NOT trigger before all hold):
 # - stills QA PASS (QA_STILLS.md, bar 8, min 7.5)
 # - transcript locked from Whisper timings (transcript/verified.json)
