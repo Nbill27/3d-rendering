@@ -217,8 +217,8 @@ export function direct(env, cast) {
     gest(c) { c.pose({ armR: [58 + Math.sin(t * 7) * 26, 16], armL: [24 + Math.sin(t * 5 + 1) * 18, 10], head: [Math.sin(t * 8) * 4, Math.sin(t * 2.3) * 8, 0] }) },
     /** A quick squash and stretch in the first 0.2 s of a sub-shot. Call it after cut(). */
     pop(c) { log.push({ kind: 'pop', key: `pop:${index}:${d.n}:${c.name}`, at: lineStart + d.t0, name: c.name }); const q = cl(d.u / 0.2), b = c.root.scale.x; c.root.scale.y = b * (1 + 0.14 * Math.sin(q * Math.PI) * (1 - q)) },
-    /** This character is the one speaking the line: their mouth follows the voice. */
-    talk(c) { c.talking = true; c.speak(speaking ? mouthAt(state.mouth, t) : null) },
+    /** This character is the one speaking the line. The mouth stays still (no lip-sync): wowo, 2026-12-08 — lips following the VO read wrong. c.talking stays true so the face-in-frame check in done() still refuses a bad framing. */
+    talk(c) { c.talking = true; c.speak(null) },
     /** Laughing body: arms out, head bobbing. */
     laugh(c, amt = 1) { c.pose({ armL: [20 * amt, 30 * amt], armR: [20 * amt, 30 * amt], head: [-10 + Math.sin(t * 18) * 5 * amt, 0, 0], torso: [-6 * amt, 0, 0] }) },
     /** A big number or word at the top of the frame for this moment (it covers the top 30 %). */
