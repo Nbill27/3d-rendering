@@ -1,0 +1,202 @@
+// Shared motion components for SimInvestShort.
+// Motion law: keyword pop 8 frames, scale 115% to 100%, opacity 0 to 1,
+// cubic-bezier(0.16, 1, 0.3, 1), then dead stop, no overshoot, no bounce.
+// Every interpolate is clamped. All motion derives from useCurrentFrame().
+// Zero em dash (U+2014) and zero en dash (U+2013) anywhere in this file.
+import React from "react";
+import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { GOLD, SIDE_MARGIN, TimedWord, WIDTH } from "./timing";
+
+const POP_EASING = Easing.bezier(0.16, 1, 0.3, 1);
+const POP_FRAMES = 8;
+
+function popProgress(abs: number, start: number): number {
+  return interpolate(abs, [start, start + POP_FRAMES], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: POP_EASING,
+  });
+}
+
+export const Word: React.FC<{
+  word: TimedWord;
+  base: number; // absolute frame offset of the enclosing Sequence
+  size: number;
+  color: string;
+}> = ({ word, base, size, color }) => {
+  const frame = useCurrentFrame();
+  const abs = frame + base;
+  const t = popProgress(abs, word.start);
+  let scale = interpolate(t, [0, 1], [1.15, 1]);
+  if (word.repop !== undefined && abs >= word.repop) {
+    const t2 = popProgress(abs, word.repop);
+    scale *= interpolate(t2, [0, 1], [1.12, 1]);
+  }
+  return (
+    <span
+      style={{
+        display: "inline-block",
+        fontFamily: "Poppins, sans-serif",
+        fontWeight: 800,
+        fontSize: size,
+        lineHeight: 1.05,
+        letterSpacing: "-0.02em",
+        color,
+        opacity: t,
+        transform: `scale(${scale})`,
+        transformOrigin: "center",
+        marginRight: size * 0.28,
+        whiteSpace: "nowrap",
+        // Dark halo so white/gold text stays readable over the bright
+        // background screen in the source footage (e.g. UNLIMITED, @sim_invest).
+        textShadow:
+          "0 2px 10px rgba(0,0,0,0.85), 0 0 4px rgba(0,0,0,0.9)",
+      }}
+    >
+      {word.text}
+    </span>
+  );
+};
+
+export const Line: React.FC<{
+  words: TimedWord[];
+  base: number;
+  size: number;
+  color: string;
+  y: number;
+  align?: "left" | "center";
+  rotate?: number;
+}> = ({ words, base, size, color, y, align = "left", rotate = 0 }) => {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: SIDE_MARGIN,
+        top: y,
+        width: WIDTH - SIDE_MARGIN * 2,
+        display: "flex",
+        flexDirection: "row",
+        flexWrap: "nowrap",
+        justifyContent: align === "center" ? "center" : "flex-start",
+        transform: rotate !== 0 ? `rotate(${rotate}deg)` : undefined,
+        transformOrigin: "center",
+      }}
+    >
+      {words.map((w, i) => (
+        <Word key={`${w.text}-${i}`} word={w} base={base} size={size} color={color} />
+      ))}
+    </div>
+  );
+};
+
+// Dumbbell icon drawn from code (SVG stroke only). Gold, pops with OLAHRAGA.
+export const DumbbellIcon: React.FC<{
+  start: number; // absolute frame
+  base: number;
+  x: number;
+  y: number;
+  size: number;
+}> = ({ start, base, x, y, size }) => {
+  const frame = useCurrentFrame();
+  const abs = frame + base;
+  const t = popProgress(abs, start);
+  const scale = interpolate(t, [0, 1], [1.15, 1]);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        width: size,
+        height: size * 0.5,
+        opacity: t,
+        transform: `scale(${scale})`,
+        transformOrigin: "center",
+      }}
+    >
+      <svg width={size} height={size * 0.5} viewBox="0 0 120 60" fill="none">
+        <rect x="34" y="26" width="52" height="8" rx="4" fill={GOLD} />
+        <rect x="8" y="12" width="10" height="36" rx="3" fill={GOLD} />
+        <rect x="20" y="18" width="9" height="24" rx="3" fill={GOLD} />
+        <rect x="91" y="18" width="9" height="24" rx="3" fill={GOLD} />
+        <rect x="102" y="12" width="10" height="36" rx="3" fill={GOLD} />
+      </svg>
+    </div>
+  );
+};
+
+// Down arrow (beat 3b, the "below" metaphor). Gold stroke, pops with LONGEVITY.
+export const DownArrow: React.FC<{
+  start: number;
+  base: number;
+  x: number;
+  y: number;
+  size: number;
+}> = ({ start, base, x, y, size }) => {
+  const frame = useCurrentFrame();
+  const abs = frame + base;
+  const t = popProgress(abs, start);
+  const scale = interpolate(t, [0, 1], [1.15, 1]);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        width: size,
+        height: size * 0.5,
+        opacity: t,
+        transform: `scale(${scale})`,
+        transformOrigin: "center",
+      }}
+    >
+      <svg width={size} height={size * 0.5} viewBox="0 0 120 60" fill="none">
+        <path
+          d="M14 12 L60 48 L106 12"
+          stroke={GOLD}
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  );
+};
+
+// Pulse line (beat 5): a thin gold ECG-style line revealed left to right
+// over 15 frames, synced to the word OLAHRAGA. Deterministic clip reveal.
+export const PulseLine: React.FC<{
+  start: number; // absolute frame
+  base: number;
+  y: number;
+}> = ({ start, base, y }) => {
+  const frame = useCurrentFrame();
+  const abs = frame + base;
+  const reveal = interpolate(abs, [start, start + 15], [100, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.16, 1, 0.3, 1),
+  });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: SIDE_MARGIN,
+        top: y,
+        width: WIDTH - SIDE_MARGIN * 2,
+        height: 40,
+        clipPath: `inset(0 ${reveal}% 0 0)`,
+      }}
+    >
+      <svg width={WIDTH - SIDE_MARGIN * 2} height={40} viewBox="0 0 952 40" fill="none">
+        <path
+          d="M0 20 H300 L330 4 L362 36 L392 20 H952"
+          stroke={GOLD}
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  );
+};
