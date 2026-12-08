@@ -107,8 +107,10 @@ jobs:
           ls -l public/fonts/
       - name: Decode final audio mix
         # useAudioData needs public/audio/final_mix.wav at render time.
+        # FIX 2026-12-08 run #1: public/audio/ is not in the repo, so create it first or base64 fails "No such file or directory".
         working-directory: podcast-tirta
         run: |
+          mkdir -p public/audio
           cat audio/final_mix.wav.b64.part* | base64 -d > public/audio/final_mix.wav
           ls -l public/audio/final_mix.wav
           ffprobe -hide_banner public/audio/final_mix.wav
