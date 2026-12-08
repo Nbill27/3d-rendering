@@ -4,7 +4,8 @@
 // 35-shot board 2026-12-08 (story.ts): mostly STATIC cameras with a slow
 // Ken Burns drift (Ricks standard: not a slideshow, not constant gliding).
 // S35 (f2818-2909) is the end card over the house exterior at dusk, with
-// the share/follow CTA and the INFOIN AJA mark fading in at f2818.
+// the share/follow CTA and the INFOIN AJA mark fading in at f2895, after the
+// last word ends (f2894), so the CTA never coexists with a subtitle word.
 // Place label "JAWA BARAT" first 4s only (f0-119), then gone.
 // in the flat-characters-in-a-3D-toon-world style (same engine as the 350 Tahun Ricks build).
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain:
@@ -142,15 +143,16 @@ const WordSub: React.FC = () => {
 };
 
 /** Closing overlay (S35, f2818-2909): the share/follow CTA and the channel
- * mark, fading in at f2818 (S35 start, while the last line is spoken), over the house
+ * mark, fading in at f2895 (after the last word "selanjutnya." ends f2894,
+ * so the CTA never coexists with a subtitle word), over the house
  * exterior end card. Layout (1080x1920): the CTA sits at ~1500, clear
- * of the subtitle word zone at 1340-1440; the channel mark sits at ~1870.
+ * of the subtitle word zone at 1340-1440; the channel mark sits at ~1820.
  * The CTA is WHITE at 46px with the same black stroke and shadow as
  * the subtitle words. No em dash. */
 const ClosingOverlay: React.FC = () => {
   const f = useCurrentFrame();
   if (f < 2818) return null;
-  const qOpacity = Math.max(0, Math.min(1, (f - 2818) / 15));
+  const qOpacity = Math.max(0, Math.min(1, (f - 2895) / 15));
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <div style={{
@@ -163,7 +165,7 @@ const ClosingOverlay: React.FC = () => {
         Share dan follow untuk kisah bahagia selanjutnya.
       </div>
       <div style={{
-        position: "absolute", top: 1870, left: 0, right: 0, textAlign: "center",
+        position: "absolute", top: 1820, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
         fontSize: 40, letterSpacing: 6, opacity: qOpacity,
       }}>
