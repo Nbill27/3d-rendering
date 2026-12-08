@@ -1,0 +1,11 @@
+/* Poppins ExtraBold (OFL, Poppins Project) - the only display face for this
+   podcast graphics video. Local file in public/fonts/ (relative URL so the
+   bundler includes it): no webfont CDN, so the GitHub Actions runners load it
+   from the bundle. Weight 800. */
+@font-face {
+  font-family: "Poppins";
+  src: url("../public/fonts/Poppins-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
