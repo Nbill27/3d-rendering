@@ -105,7 +105,11 @@ jobs:
         run: |
           for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
           ls -l public/fonts/
-      - name: Decode final audio mix
+      - name: Install ffmpeg
+        # FIX 2026-12-08 run #2: ubuntu runners have NO ffmpeg/ffprobe
+          # preinstalled; the decode step below calls ffprobe, so install first.
+            run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+            - name: Decode final audio mix
         # useAudioData needs public/audio/final_mix.wav at render time.
         # FIX 2026-12-08 run #1: public/audio/ is not in the repo, so create it first or base64 fails "No such file or directory".
         working-directory: podcast-tirta
