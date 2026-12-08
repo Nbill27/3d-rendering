@@ -1,3 +1,9 @@
+# Run #5: npc2/van CLIP fix — life.js now treats parked vehicles as solids when
+# planning walk lanes (run #4 REFUSED 3 chunks on "npc2 is inside a van" at 1.43s,
+# 11.53s, 61.53s; root cause: lane planner was blind to vehicles + a removed lamp
+# post reshuffled npc2 onto lane x=3.00 through the van at (5.30,-48)); shadows.js
+# stage circle added to keep walkers out of the town camera corridor. Stills at the
+# 3 CLIP times + 11 regression times all clean, 0 ISSUE lines, 0 allow lines.
 # Run #4: fix round — all 9 major defects fixed (blue awning beam disabled in
 # world.js, floating feet fixed via walk amp, wide cameras pulled back, shadow face
 # fill light, dog moved into frame, jump landing to the side, T-pose arms lowered,
