@@ -164,8 +164,11 @@ export const SHOTS: ShotDef[] = [
   { id: 28, a: 2249, b: 2320, light: "day", vo: "SEG25", beat: "Medium shot, the wedding arch again, Ujangkeju and the janda with joined hands raised high, both grinning and leaning in, confetti dots falling",
     chars: "UJANGKEJU, JANDA", moves: ["near-hold", "hands raised", "confetti"] },
   // ---- S29 photographs the house (f2320-2388, 2.30 s) ----
-  { id: 29, a: 2320, b: 2389, light: "day", vo: "SEG26", beat: "Medium shot, Ujangkeju holds the phone up, photographing the plain house front",
-    chars: "UJANGKEJU", moves: ["near-hold", "aims", "taps", "shutter"] },
+  // Fix round 1h: PHONE-CARD shot (was a medium shot of the character holding
+  // the phone up). The phone fills the frame, its screen shows the house
+  // through a camera viewfinder, two hands grip the card's lower edges.
+  { id: 29, a: 2320, b: 2389, light: "day", vo: "SEG26", beat: "Phone-card shot: the phone fills the frame, its screen shows the house through a camera viewfinder (mini house + corner brackets + shutter button), two hands grip the card's lower edges",
+    chars: "UJANGKEJU hands only", moves: ["near-hold", "aims", "taps", "shutter"] },
   // ---- S30 AI luxury warung (f2389-2463, 2.50 s) ----
   { id: 30, a: 2389, b: 2464, light: "day", vo: "SEG26", beat: "Phone screen close-up: the plain house photo sparkles and swaps into a glossy modern coffee shop, WARUNG KOPI in gold letters",
     chars: "UJANGKEJU hand", moves: ["near-hold", "sparkle", "photo swaps"], text: "WARUNG KOPI" },
@@ -204,7 +207,10 @@ export const charSlots = (f: number): CharSlot[] => {
   switch (s.id) {
     case 1: return [{ role: "ujangkejuPlain", pose: "ngambek", x: 0.4, y: 0, z: 0, scale: 1 }];
     case 3: return [{ role: "ujangkejuPlain", pose: "phoneHip", x: 0.4, y: 0, z: 0, scale: 1 }];
-    case 4: return [{ role: "ujangkejuPlain", pose: "shout", x: 0.4, y: 0, z: 0, scale: 1 }];
+    // Fix round 1h: slot x 0.4 to 0.31 (see CAMS[4]): the pointing finger tip
+    // was off-frame right in 1g, and the slot shift plus the camera pull-back
+    // bring it back with margin while the phone stays in frame left.
+    case 4: return [{ role: "ujangkejuPlain", pose: "shout", x: 0.31, y: 0, z: 0, scale: 1 }];
     case 5: return [{ role: "ujangkejuPlain", pose: "carry", x: -2.5 + 3.5 * u, y: 0, z: 0, scale: 1 }];
     case 6: return [{ role: "ujangkeju", pose: "proud", x: 0, y: 0, z: 0, scale: 1 }];
     case 7: return [{ role: "ujangkeju", pose: "fish", x: 0, y: 0, z: 0, scale: 1 }];
@@ -273,17 +279,13 @@ export const charSlots = (f: number): CharSlot[] => {
       { role: "ujangkeju", pose: "cheer", x: 0.4, y: 0, z: 0, scale: 1 },
       { role: "janda", pose: "cheer", x: 1.2, y: 0, z: 0, scale: 0.95 },
     ];
-    // Fix round 1f: camera brought closer and levelled (z 4.8/4.4 to 3.8/3.5, pos/look y 1.2/0.9 to
-    // 1.05/1.05) and the slot scaled 1 to 1.1, so the character reads larger: mid (old-cast head,
-    // scale 1.1) head top (50.0, 27.7), head centre (50.0, 35.0), chin (50.0, 42.3), feet 79.2%
-    // (was head top 28.7, feet 69.6, a 41% tall figure; now 51.5%). The phone centre reads at
-    // (50.0, 40.8), just above the chin, top edge (50.0, 37.4), presented straight-on instead of
-    // from above. The yard fg post at x -0.5 (z 2.6) moves to (18.9, 74.6) top, still a short
-    // fence post in the bottom third, not looming; the x -1.2 post leaves the frame. The phone
-    // aim itself (foto pose, worker A) is unchanged; if QA still reads it as chest-facing, the
-    // pose needs the phone raised further in people.ts, since the phone centre sits only just
-    // above the chin by construction. Pole removal and flash re-peak are worker B.
-    case 29: return [{ role: "ujangkeju", pose: "foto", x: 0, y: 0, z: 0, scale: 1.1 }];
+    // Fix round 1h: S29 is a PHONE-CARD shot now (see CAMS[29] and
+    // STORYBOARD.md): no character slot, the phone card fills the frame like
+    // S08/S27. The character-holding-phone staging failed three attempts
+    // (1e, 1f, 1g); the "foto" pose is retired. No case 29 here on purpose:
+    // the switch falls through to the default, which returns [].
+    // (The retired 1f note: slot scale 1.1, head top (50.0, 27.7), phone
+    // centre (50.0, 40.8) just above the chin. That staging is gone.)
     case 32: return [
       { role: "ujangkeju", pose: "porch", x: 0, y: 0, z: 0, scale: 1 },
       { role: "janda", pose: "porch", x: 1.2, y: 0, z: 0, scale: 0.95 },
@@ -421,17 +423,27 @@ const CAMS: Record<number, Key[]> = {
   // S04 MEDIUM-CLOSE (was a full-body medium at z 3.6/3.3, fov 50, look y 0.9;
   // batch 1f QA: still full body, face span 14.9%, NOT the storyboarded face
   // close-up). Fix round 1g: tightened to z 2.2/2.0, fov 44, look (0.5, 1.35, 0).
-  // Mid at the still frame f267 (u 0.55): TRUE face span 27.7% (26.3% start,
-  // 28.8% end; target 25-30%), head centre (50.0, 44.3), head left/right edges
-  // 25.2/73.6%, chin (46.6, 58.2), 11.6 points clear of the subtitle band top
-  // (69.8%). Pointing finger tip (91.1, 51.2) and phone at the left ear
-  // (centre (14.5, 43.6), left edge 8.2%) both in frame across the whole shot
-  // (finger 89.3-92.5%, phone left edge 6.5-10.4%). Feet leave the frame
-  // (medium-close, expected). Distinct from S03's 50.2% true close-up (22.5
-  // points apart); the 1e decision to break the S03/S04 duplicate stands.
-  // The old NOTE (STORYBOARD.md listed S04 as a face close-up) is resolved by
-  // this change: STORYBOARD.md S04 now says medium-close.
-  4: move(208, 318, { pos: [0, 1.35, 2.2], look: [0.5, 1.35, 0], fov: 44, roll: 0 }, { pos: [0, 1.35, 2.0], look: [0.5, 1.35, 0], fov: 44, roll: 0 }),
+  // CORRECTION, fix round 1h: the 1g check measured the WRONG point for the
+  // finger. Its world point (0.931, 1.329) is the hand dot centre (design
+  // (546, 360) after the 8 deg lean), not the finger tip. The true tip is the
+  // rotated pointHand plus pointDir * 30u, world (1.057, 1.417), which projects
+  // to (102.4, 46.4) at the still f267, off-frame across the whole shot
+  // (100.2% start, 104.1% end). Batch 1g QA was right: the finger is cropped.
+  // Fix round 1h: slot x 0.4 to 0.31 (see charSlots) and camera pulled back
+  // slightly, z 2.2/2.0 to 2.4/2.2, look (0.5, 1.35, 0) and fov 44 unchanged.
+  // At the still f267: TRUE face span 25.6% (24.4% start, 26.6% end; band
+  // 25-30%, mid_cam 25.4%), head centre (41.7, 44.7), head top (44.8, 32.0),
+  // chin (38.5, 57.6), 12.2 points clear of the subtitle band top (69.8%).
+  // Pointing finger tip (91.1, 46.6), 8.9 points of right-edge margin, and
+  // the hand dot right edge (85.1, 49.1). Phone at the left ear, centre
+  // (8.7, 44.2), left edge (3.1, 44.1). Across the whole shot the finger runs
+  // 89.5-92.4% (margin 7.6 or more) and the phone left edge 1.3-5.3%, so both
+  // stay in frame from f208 to f317. The head sits left of centre (41.7%):
+  // phone left, face centre-left, finger right is the composition now. Feet
+  // leave the frame (medium-close, expected). Distinct from S03's 50.2% true
+  // close-up by 24.8 points; the 1e decision to break the S03/S04 duplicate
+  // stands. STORYBOARD.md S04 says medium-close, face about 26%.
+  4: move(208, 318, { pos: [0, 1.35, 2.4], look: [0.5, 1.35, 0], fov: 44, roll: 0 }, { pos: [0, 1.35, 2.2], look: [0.5, 1.35, 0], fov: 44, roll: 0 }),
   // S05 riverbank wide, tracking right, Ujangkeju walks x -2.5 -> +1 at z 0.
   // Fix round 3: tightened (z 5.5 to 4.0) against the empty mud bottom (35% in batch 1c);
   // mid: head 25.9%, chest 50.3%, feet 72.6% (was 32.4/50.1/66.6). Pulled-in reeds
@@ -544,11 +556,25 @@ const CAMS: Record<number, Key[]> = {
   // arch bar (48.2, 10.5) in frame. (The janda leans toward him in the old cheer pose, so her head sits
   // further left than the round-3 numbers; both heads are fully in frame.)
   28: move(2249, 2320, { pos: [-0.5, 1.2, 3.5], look: [0.5, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 3.1], look: [0.5, 0.9, 0], fov: 52, roll: 0 }),
-  // S29 medium shot, photographing the house front at (0, 0, 0).
-  // Fix round 1f: tightened and levelled (z 4.8/4.4 to 3.8/3.5, pos y 1.2 to 1.05, look y 0.9 to 1.05)
-  // and slot scale 1 to 1.1 (see charSlots): mid head top (50.0, 27.7), feet 79.2%, figure 51.5% of
-  // frame height (was 41%). Phone centre (50.0, 40.8), just above the chin.
-  29: move(2320, 2389, { pos: [-0.5, 1.05, 3.8], look: [0, 1.05, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.05, 3.5], look: [0, 1.05, 0], fov: 52, roll: 0 }),
+  // S29 PHONE-CARD shot (fix round 1h, approach change; see STORYBOARD.md).
+  // The character-holding-phone staging failed three attempts (1e, 1f, 1g):
+  // in 1g the phone sat diagonal across the lower face/mouth, covered the
+  // mouth and the K of KDM, and read as selfie/front-facing, so the action
+  // shown was not the action scripted (critical override). The reference
+  // video stages this beat as a full-screen phone with the house inside the
+  // viewfinder, not as the character holding a phone. S29 now uses the
+  // proven phone-card pattern, camera verbatim from CAMS[8] (pos [0, 1.1, 3.4]
+  // to [0, 1.1, 3.2], look [0, 1.0, 0.5], fov 48, near-hold, not a glide).
+  // No character slot in S29 (see charSlots): the card is the whole shot.
+  // At the mid still f2354 the card centre is (50.0, 50.0), corners top-left
+  // (17.6, 13.6), top-right (82.4, 13.6), bottom-left (18.3, 85.6),
+  // bottom-right (81.7, 85.6): the card fills 64.8% of the width and 72.0%
+  // of the height, identical to S08 at its mid f625. The viewfinder content
+  // (mini house, corner brackets, shutter button, grip hands) is worker B's
+  // world.ts card geometry; this camera only frames the shared phone card.
+  // The old 1f medium-shot framing (z 3.8/3.5, fov 52, slot scale 1.1, phone
+  // centre (50.0, 40.8) just above the chin) is retired with the pose.
+  29: move(2320, 2389, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S30 phone card: plain house photo swaps to the AI luxury warung.
   30: move(2389, 2464, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S31 phone card: chat thread, photo sends with two blue ticks.
@@ -634,7 +660,7 @@ export const DOF: Dof[] = [
   { f: 2061, cInf: 6, focus: () => [0, 1.6, 0] }, // S26 Ujangkeju face
   { f: 2162, cInf: 5, focus: () => [0, 1.0, 0.5] }, // S27 phone card
   { f: 2249, cInf: 5, focus: () => [0.8, 1.1, 0] }, // S28 the couple
-  { f: 2320, cInf: 5, focus: () => [0, 1.1, 0] }, // S29 Ujangkeju
+  { f: 2320, cInf: 5, focus: () => [0, 1.0, 0.5] }, // S29 phone card (fix round 1h: was the Ujangkeju face focus, now the card like S08/S27)
   { f: 2389, cInf: 5, focus: () => [0, 1.0, 0.5] }, // S30 phone card
   { f: 2464, cInf: 5, focus: () => [0, 1.0, 0.5] }, // S31 phone card
   { f: 2501, cInf: 5, focus: () => [0, 1.1, 0] }, // S32 the house + couple

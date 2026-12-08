@@ -224,6 +224,48 @@ const housePhotoTex = () => ctex("phoneHousePhoto", 640, 1024, (g) => {
   g.fillStyle = "#1A2433"; g.font = "800 36px Poppins, sans-serif"; g.textAlign = "center";
   g.fillText("Rumah Ujangkeju", 320, 920);
 });
+// Camera viewfinder (S29, fix round 1h worker B): the house through a
+// phone camera, like the reference frame at 85s ("Supaya nggak
+// ketahuan, rumahnya difoto,"). Same house as housePhotoTex (roof apex
+// 320,240; walls 110,380,420,340; door 280,540,80,180; windows
+// 150/410,450,80,80) but NO caption (it would collide with the shutter
+// button) and a grass strip at the bottom instead of the fence. White
+// corner brackets (inset 36, arm 70) and a white shutter button at the
+// bottom centre (320,965, r 38). Verified by projection at the S29 mid
+// (card 17.6-82.4%, 13.5-85.6%): roof apex (50, 32.4), eaves (28.2 /
+// 71.8, 42.8), door (50, 51.9-63.4), windows (38.2 / 61.8, 48.7), grass
+// top (50, 63.4); shutter (50, 76.6-81.4), clear of the subtitle band
+// (69.8-75.2) by 1.4 points and of the screen bottom (82.8) by 1.4.
+const viewfinderTex = () => ctex("phoneViewfinder", 640, 1024, (g) => {
+  const sky = g.createLinearGradient(0, 0, 0, 1024);
+  sky.addColorStop(0, "#B8C8E0"); sky.addColorStop(0.5, "#D8C8A8"); sky.addColorStop(1, "#8A6A48");
+  g.fillStyle = sky; g.fillRect(0, 0, 640, 1024);
+  g.fillStyle = "#E8E0CC"; g.fillRect(110, 380, 420, 340);
+  g.fillStyle = "#8A4A30";
+  g.beginPath(); g.moveTo(80, 400); g.lineTo(320, 240); g.lineTo(560, 400); g.closePath(); g.fill();
+  g.fillStyle = "#5A4630"; g.fillRect(280, 540, 80, 180);
+  g.fillStyle = "#2E3A4A"; g.fillRect(150, 450, 80, 80); g.fillRect(410, 450, 80, 80);
+  // grass strip at the bottom, with a few tuft strokes, instead of the
+  // fence + caption of the S30 photo.
+  g.fillStyle = "#5A7A3A"; g.fillRect(0, 720, 640, 304);
+  g.strokeStyle = "rgba(40,70,25,0.7)"; g.lineWidth = 4; g.lineCap = "round";
+  for (let x = 20; x < 640; x += 46) {
+    g.beginPath(); g.moveTo(x, 760 + (x % 3) * 12); g.lineTo(x + 8, 730 + (x % 5) * 8); g.stroke();
+    g.beginPath(); g.moveTo(x + 22, 800 + (x % 4) * 10); g.lineTo(x + 30, 770 + (x % 3) * 9); g.stroke();
+  }
+  // white corner brackets (viewfinder frame), inset 36, arm 70.
+  g.strokeStyle = "rgba(255,255,255,0.95)"; g.lineWidth = 8; g.lineCap = "butt";
+  const br = (x0: number, y0: number, dx: number, dy: number) => {
+    g.beginPath(); g.moveTo(x0 + dx * 70, y0); g.lineTo(x0, y0); g.lineTo(x0, y0 + dy * 70); g.stroke();
+  };
+  br(36, 36, 1, 1); br(604, 36, -1, 1); br(36, 988, 1, -1); br(604, 988, -1, -1);
+  // white shutter button at the bottom centre, with a thin dark ring
+  // so it reads against the grass.
+  g.fillStyle = "#FFFFFF"; g.strokeStyle = "#1A140E"; g.lineWidth = 3;
+  g.beginPath(); g.arc(320, 965, 38, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = "#F5F5F5";
+  g.beginPath(); g.arc(320, 965, 28, 0, Math.PI * 2); g.fill();
+});
 // Phone screen: the AI luxury warung photo (S30, after the swap).
 // Dark wood, gold lamps, glass counter, WARUNG KOPI in gold letters.
 const warungPhotoTex = () => ctex("phoneWarungPhoto", 640, 1024, (g) => {
@@ -442,9 +484,13 @@ const smokeTex = () => ctex("smokeUjang", 256, 256, (g) => {
   // Fix round 1f (worker B): tighter falloff (stops 0, 0.45, 0.8, 1)
   // so each puff keeps a dense core and a fast edge fade; the 1e
   // 0.7 stop let neighbouring puffs bleed into one soft blob.
+  // Fix round 1h (worker B): GREY, not near-white. The 1g white puffs
+  // read as a cloud and were swallowed by the dusk sun disc glare at
+  // screen (76, 13). Grey core rgba(158,152,142) reads as chimney
+  // smoke against the bright disc and the sky.
   const puff = (cx: number, cy: number, r: number, a: number) => {
     const gr = g.createRadialGradient(cx, cy, r * 0.15, cx, cy, r);
-    gr.addColorStop(0, `rgba(235,228,218,${a})`); gr.addColorStop(0.45, `rgba(245,238,228,${a * 0.9})`); gr.addColorStop(0.8, `rgba(245,238,228,${a * 0.35})`); gr.addColorStop(1, "rgba(245,238,228,0)");
+    gr.addColorStop(0, `rgba(158,152,142,${a})`); gr.addColorStop(0.45, `rgba(170,164,154,${a * 0.9})`); gr.addColorStop(0.8, `rgba(170,164,154,${a * 0.35})`); gr.addColorStop(1, "rgba(170,164,154,0)");
     g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
   };
   puff(128, 150, 70, 0.95); puff(80, 130, 55, 0.9); puff(176, 130, 55, 0.9);
@@ -482,18 +528,27 @@ const thumbTex = () => ctex("thumbUjang", 256, 256, (g) => {
   // scratch lines (the detached knuckle line floating alone). Verified
   // by rendering this canvas in headless Chromium and pixel-scanning it.
   g.save(); g.translate(128, 128);
+  // Fix round 1h (worker B): ASYMMETRIC, not a symmetric capsule. The
+  // 1f shape was mirror-symmetric with a small stark white nail dot,
+  // so it read as a band-aid / slipper in S02. Now the left side is
+  // straighter, the right side fuller, the tip tapered and slightly
+  // right of centre, the nail a proper muted almond, and a second
+  // crease (IP joint) breaks the smooth capsule. Outer extents kept
+  // (x -64..64, y -85..85) so the 1f S08/S27 retargets still land.
   g.beginPath();
-  g.moveTo(-58, -85);
-  g.quadraticCurveTo(-64, -20, -46, 55);
-  g.quadraticCurveTo(-42, 85, 0, 85);
-  g.quadraticCurveTo(42, 85, 46, 55);
-  g.quadraticCurveTo(64, -20, 58, -85);
+  g.moveTo(-50, -85);
+  g.quadraticCurveTo(-64, -20, -56, 40);
+  g.quadraticCurveTo(-52, 72, -22, 85);
+  g.quadraticCurveTo(0, 87, 20, 83);
+  g.quadraticCurveTo(48, 68, 56, 30);
+  g.quadraticCurveTo(64, -20, 52, -85);
   g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = "#F5E0C8";
-  g.beginPath(); g.ellipse(0, 45, 18, 24, 0, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = "rgba(26,20,14,0.6)"; g.lineWidth = 3; g.stroke();
+  g.fillStyle = "#EFDCC4";
+  g.beginPath(); g.ellipse(2, 48, 14, 26, 0.08, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "rgba(26,20,14,0.5)"; g.lineWidth = 2.5; g.stroke();
   g.strokeStyle = "rgba(26,20,14,0.5)"; g.lineWidth = 4;
   g.beginPath(); g.moveTo(-50, -30); g.quadraticCurveTo(0, -22, 50, -30); g.stroke();
+  g.beginPath(); g.moveTo(-44, 14); g.quadraticCurveTo(0, 22, 44, 14); g.stroke();
   g.restore();
 });
 const fingerTex = () => ctex("fingerUjang", 256, 256, (g) => {
@@ -538,6 +593,45 @@ const thumbsUpTex = () => ctex("thumbsUpUjang", 256, 256, (g) => {
   g.moveTo(156, 150); g.lineTo(156, 200);
   g.stroke();
   g.beginPath(); g.moveTo(80, 150); g.quadraticCurveTo(128, 138, 176, 150); g.stroke();
+});
+// Grip hand (S29, fix round 1h worker B): a hand gripping the phone
+// card's lower edge, drawn for the RIGHT hand; the left hand reuses it
+// mirrored (scale.x -1, DoubleSide). Canvas 256x256, transparent. The
+// card edge sits at canvas x 166 (the 0.24 m plane spans card-local x
+// 0.29..0.53, the edge at 0.45). Four fingertips curl over the front
+// face along the edge (each with a nail), the palm and wrist extend
+// past the edge and below. Skin #D9A878, ink outline #1A140E. Verified
+// by projection at the S29 mid: the planes span x 11.4-28.9% /
+// 71.1-88.6%, y 68.6-78.3%, straddling the card edges (17.6-18.3% /
+// 81.7-82.4%), clear of the centred subtitle band (x 37-63%).
+const gripHandTex = () => ctex("gripHandUjang", 256, 256, (g) => {
+  g.clearRect(0, 0, 256, 256);
+  g.fillStyle = "#D9A878"; g.strokeStyle = "#1A140E"; g.lineWidth = 5;
+  // palm: rounded shape at the bottom-right, extending off-canvas.
+  g.beginPath();
+  g.moveTo(150, 200);
+  g.quadraticCurveTo(150, 150, 190, 140);
+  g.quadraticCurveTo(240, 130, 256, 160);
+  g.lineTo(256, 256); g.lineTo(170, 256);
+  g.quadraticCurveTo(150, 230, 150, 200);
+  g.closePath(); g.fill(); g.stroke();
+  // thumb: diagonal from the palm toward the card face.
+  g.beginPath();
+  g.moveTo(150, 210);
+  g.quadraticCurveTo(120, 200, 105, 175);
+  g.quadraticCurveTo(100, 160, 115, 155);
+  g.quadraticCurveTo(135, 155, 150, 175);
+  g.closePath(); g.fill(); g.stroke();
+  // four fingertips in a vertical row along the card edge (x 132-174),
+  // each with a pale nail, so they read as fingers, not blobs.
+  for (let i = 0; i < 4; i++) {
+    const fy = 55 + i * 38;
+    g.beginPath(); g.roundRect(132, fy, 42, 36, 16); g.fill(); g.stroke();
+    g.fillStyle = "#EFDCC4";
+    g.beginPath(); g.ellipse(153, fy + 12, 10, 13, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "rgba(26,20,14,0.5)"; g.lineWidth = 2; g.stroke();
+    g.fillStyle = "#D9A878"; g.strokeStyle = "#1A140E"; g.lineWidth = 5;
+  }
 });
 
 // Low grass tufts (fix round 1e, Papua approach): [x, z, height] in a
@@ -613,6 +707,13 @@ export class World {
   // animated props (kept as refs so update() can pose them per frame)
   private waterTex: THREE.Texture;
   private treelineTex: THREE.Texture;
+  // Fix round 1h (worker B): a dedicated BACK-ROW treeline for the
+  // S13/S15 close-up background (fishBgClose). The shared day texture
+  // (ampY 2, far top off-frame) read as one flat green wall; this one
+  // is darker, bluer and hazier with ampY 1.6, so all three canopy
+  // tops land in frame (far ~13.7%, mid ~32.5%, near ~49% at the
+  // S13/S15 mid) and read as a distinct layer.
+  private treelineBackTex: THREE.Texture;
   // Fix round 1g (worker B): warm dark dusk treeline variant (see the
   // treelineUjangDusk call); the road uses it outright (dusk-only), the
   // yard keeps both planes and gates by phase in update().
@@ -624,6 +725,11 @@ export class World {
   // Fix round 1g (worker B): S32 bottom fill (foreground tufts at
   // z 1.8-3.0) and the S13/S15 close-up background group.
   private yardFgTufts: THREE.InstancedMesh;
+  // Fix round 1h (worker B): the S32 bottom-fill front fence run
+  // (z 2.8) as its own group, so it can be gated OFF in S35 only
+  // (the rails cut through the CTA band and the centre post overlapped
+  // INFOIN AJA in the 1g S35 still). Kept in S21/S32/S34.
+  private frontFence: THREE.Group;
   private fishBgClose: THREE.Group;
   private roadFgGroup: THREE.Group;
   private floatBob: THREE.Group;
@@ -635,6 +741,8 @@ export class World {
   private photoPlain: THREE.Mesh; private photoWarung: THREE.Mesh;
   private sparkle: THREE.Mesh;
   private phoneThumb: THREE.Mesh; private phoneFinger: THREE.Mesh; private phoneThumbsUp: THREE.Mesh;
+  // Fix round 1h (worker B): grip hands for the S29 phone card.
+  private gripHandL: THREE.Mesh; private gripHandR: THREE.Mesh;
   private flash: THREE.Mesh;
   private smokePuffs: THREE.Sprite[] = [];
   private smokeBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
@@ -870,6 +978,13 @@ export class World {
       far: ["#5A7A4A", "#4A6A3E"], mid: ["#3E5A34", "#35502C"], near: ["#2E4A26", "#26401E"],
       mountain: ["#4A5A6A", "#3E4A5A"], haze: "#C8D8E8", rim: null,
     }, 8, 0, 0, 2, false, 2048, 512);
+    // Fix round 1h (worker B): the S13/S15 back-row variant (see the
+    // treelineBackTex field). Darker, bluer, hazier than the day
+    // texture, ampY 1.6 so the far canopy top lands in frame.
+    this.treelineBackTex = treelinePanorama("treelineUjangBack", {
+      far: ["#6A8A7A", "#5A7A6A"], mid: ["#46685A", "#3A584C"], near: ["#2A4A40", "#223C34"],
+      mountain: ["#4A5A6A", "#3E4A5A"], haze: "rgba(205,220,232,0.5)", rim: "#9AB8C8",
+    }, 8, 0, 0, 1.6, false, 2048, 512);
     const treeline = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineTex, transparent: true, depthWrite: false }));
     treeline.position.set(0, 5, -15); treeline.layers.set(NOINK); fish.add(treeline);
     // Fix round 1g (worker B): the DUSK treeline variant. Root cause of
@@ -902,8 +1017,16 @@ export class World {
     // mostly off-frame, inner stalks peek in). Gated to S13/S15 only
     // in update(); the character billboard occludes the row by depth
     // where they overlap. Faces/poses untouched.
+    // Fix round 1h (worker B): the row now uses the dedicated
+    // treelineUjangBack texture (darker, bluer, hazier, ampY 1.6) so
+    // it reads as a DISTINCT layer, not one flat green wall: the three
+    // canopy tops land at screen y ~13.7% (far), ~32.5% (mid), ~49%
+    // (near) at the S13/S15 mid, each with its own tone and a rim-lit
+    // top edge. The 1g day texture put the far top off-frame (screen
+    // y ~-0.1%) and the mid/near tops at ~23.5% / ~44% in near-identical
+    // greens, so no layering read.
     const fishBgClose = this.fishBgClose = new THREE.Group();
-    const closeRow = plane(40, 7, new THREE.MeshBasicMaterial({ map: this.treelineTex, transparent: true, depthWrite: false }));
+    const closeRow = plane(40, 7, new THREE.MeshBasicMaterial({ map: this.treelineBackTex, transparent: true, depthWrite: false }));
     closeRow.position.set(0, 3.5, -9); closeRow.layers.set(NOINK); fishBgClose.add(closeRow);
     [[-1.15, -5, 310], [1.9, -5, 311]].forEach(([x, z, seed], i) => {
       const b = new Batch(); addVeg(b, "tall", 0, 0, 0, 3.4, seed, 0);
@@ -1227,14 +1350,24 @@ export class World {
     // yard dirt at 0.02, no z-fight); (d) 14 small leaf planes at
     // y 0.05, z 1.2-3.2. S34 gains the same bottom fill (fence top
     // ~78% at its mid).
+    // Fix round 1h (worker B): the fence run lives in its own group
+    // (this.frontFence), gated OFF in S35 only in update(). Verified
+    // by projection at the S35 mid: the centre post top (50, 80.1)
+    // ran through the CTA band (77-84%) and INFOIN AJA (93-97%), the
+    // y 0.48 rail at screen y 84.5% cut the CTA bottom edge and the
+    // y 0.22 rail at 94.1% cut INFOIN AJA. With the fence off, the CTA
+    // band is clear of fence; two thin fg tuft tips still reach y
+    // ~78.5-78.9% (x 55.2% / 83.8%), behind the text, a watch item.
+    const frontFence = this.frontFence = new THREE.Group();
     [-2.55, -1.7, -0.85, 0, 0.85, 1.7, 2.55].forEach((fx) => {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.6, 6), bambooMat);
-      post.position.set(fx, 0.3, 2.8); post.castShadow = true; yard.add(post);
+      post.position.set(fx, 0.3, 2.8); post.castShadow = true; frontFence.add(post);
     });
     [0.22, 0.48].forEach((hy) => {
       const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 5.1, 6), bambooMat);
-      rail.rotation.z = Math.PI / 2; rail.position.set(0, hy, 2.8); yard.add(rail);
+      rail.rotation.z = Math.PI / 2; rail.position.set(0, hy, 2.8); frontFence.add(rail);
     });
+    yard.add(frontFence);
     this.yardFgTufts = this.buildTufts(yard, YARD_FG_TUFTS);
     const pathMat = dirtGround;
     const yardPath = plane(1.6, 3.6, pathMat); yardPath.rotation.x = -Math.PI / 2; yardPath.position.set(0, 0.035, 1.4); yard.add(yardPath);
@@ -1336,11 +1469,26 @@ export class World {
     // crosses the new dusk sun disc at (76, 13) in S32; the smoke is
     // semi-transparent and narrow, the HDR disc still reads, and the
     // crossing helps the plume read as smoke against the sun.
+    // Fix round 1h (worker B): a REAL plume. The 1g plume did NOT
+    // read: it ran up-right at the disc's height, so the white shape
+    // right of the disc read as a cloud and was swallowed by the disc
+    // glare. Now the plume angles DOWN-RIGHT (y-step -0.08, origin x
+    // 2.0 at the chimney's right edge so it exits the disc sooner),
+    // the puffs are GREY (smokeTex, 1h), DENSER (opacity 0.8 -> 0.55)
+    // and LARGER (scales 0.5-1.13) so they overlap into one continuous
+    // band. Verified by projection at the S32 mid: puff0 (79.9, 13.1)
+    // and puff1 (82.8, 13.2) sit on the disc (unavoidable, the chimney
+    // top is at the disc centre), puff2 (85.8, 13.8) clears the disc's
+    // right edge (85.3), the tail runs to puff7 (100.5, 17.9) at the
+    // frame edge, above the roofline (right eave ~(81.7, 26.3)). The
+    // chimney top is inside the disc, so the plume cannot fully avoid
+    // it; the grey puffs read as smoke against the bright disc. The
+    // drift in update() (i*0.055 anchored at f2581) is unchanged.
     for (let i = 0; i < 8; i++) {
-      const sc = 0.35 + i * 0.071;
-      const op = 0.62 - i * 0.035;
+      const sc = 0.5 + i * 0.09;
+      const op = 0.8 - i * 0.035;
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex(), transparent: true, opacity: op, depthWrite: false }));
-      sp.position.set(1.8 + i * 0.20, 4.9 + Math.sin(i * 0.9) * 0.12 + i * 0.03, -5.3); sp.scale.set(sc, sc, 1); sp.layers.set(NOINK);
+      sp.position.set(2.0 + i * 0.20, 4.9 + Math.sin(i * 0.9) * 0.08 - i * 0.08, -5.3); sp.scale.set(sc, sc, 1); sp.layers.set(NOINK);
       yard.add(sp); this.smokePuffs.push(sp);
       this.smokeBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: i * 0.05, sc, op });
     }
@@ -1382,13 +1530,27 @@ export class World {
     this.phoneFinger.position.z = 0.08; this.phoneFinger.visible = false; this.phoneFinger.layers.set(NOINK); phoneCard.add(this.phoneFinger);
     this.phoneThumbsUp = plane(0.3, 0.3, new THREE.MeshBasicMaterial({ map: thumbsUpTex(), transparent: true, depthWrite: false }));
     this.phoneThumbsUp.position.set(0.22, -0.55, 0.08); this.phoneThumbsUp.visible = false; this.phoneThumbsUp.layers.set(NOINK); phoneCard.add(this.phoneThumbsUp);
+    // Grip hands (S29, fix round 1h worker B): two small hands gripping
+    // the card's lower edges, so a person is visibly holding the phone
+    // card. 0.24 m planes at local (+/-0.41, -0.57, 0.08), straddling
+    // the card edges; the left hand reuses the right-hand texture
+    // mirrored (scale.x -1, DoubleSide so the mirrored face renders).
+    // Verified by projection at the S29 mid: the planes span x
+    // 11.4-28.9% / 71.1-88.6%, y 68.6-78.3%, clear of the centred
+    // subtitle band (x 37-63%).
+    this.gripHandR = plane(0.24, 0.24, new THREE.MeshBasicMaterial({ map: gripHandTex(), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    this.gripHandR.position.set(0.41, -0.57, 0.08); this.gripHandR.visible = false; this.gripHandR.layers.set(NOINK); phoneCard.add(this.gripHandR);
+    this.gripHandL = plane(0.24, 0.24, new THREE.MeshBasicMaterial({ map: gripHandTex(), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    this.gripHandL.position.set(-0.41, -0.57, 0.08); this.gripHandL.scale.x = -1; this.gripHandL.visible = false; this.gripHandL.layers.set(NOINK); phoneCard.add(this.gripHandL);
     phoneCard.position.set(0, 1.0, 0.5);
     R.add(phoneCard);
     // Shutter flash (S29 only): a white plane held in front of the
-    // camera, re-peaked at the mid f2354 in fix round 1f (worker B)
-    // so the still shows it. The plane is 0.36 x 0.62 m: the visible
-    // frame at 0.6 m with fov 52 is 0.585 m tall x 0.329 m wide, so
-    // the plane covers 109% of the width and 106% of the height.
+    // camera. Peak f2370, opacity 0.35, EXACTLY 0 at the mid f2354
+    // (fix round 1g worker B; the 1f re-peak AT the mid veiled the
+    // whole frame white and repeated the batch-1b error). The plane
+    // is 0.36 x 0.62 m: the visible frame at 0.6 m with fov 48 is
+    // 0.534 m tall x 0.301 m wide, so the plane covers 119% of the
+    // width and 116% of the height. Flash values unchanged in 1h.
     this.flash = plane(0.36, 0.62, new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
     this.flash.visible = false; this.flash.renderOrder = 100; this.flash.layers.set(NOINK); R.add(this.flash);
   }
@@ -1454,7 +1616,20 @@ export class World {
       const frond = new THREE.Group();
       frond.position.set(0, h, 0); frond.rotation.y = a;
       const blade = new THREE.Mesh(frondGeo, i % 2 ? leafA : leafB);
-      blade.scale.set(1.35, 0.18, 0.45); blade.position.set(1.15, -0.25, 0); blade.rotation.z = -0.55; blade.castShadow = true;
+      // Fix round 1h (worker B): the INNER fronds (pointing toward the
+      // house centre, -sign(x)*cos(a) > 0.25) are SHORT (scale 0.7,
+      // centre x 0.8, about 1.4 m long) instead of the full 2.7 m.
+      // The 1g full-length inner fronds dominated the top third of the
+      // yard close-ups (S21/S22/S23/S24) and the right tree's inner
+      // frond 3 crossed the S28 arch top (bar-line margin -9.3 points).
+      // Short inner fronds clear the arch (bar-line margin +2.5, mid
+      // and worst-case sway) and halve the top-third frond area, while
+      // the outer fronds stay full-size so S32 keeps readable trees at
+      // the frame edges (trunks (4.7 / 95.3, 59.7), inner tips (34.7 /
+      // 67.6, 32.4-37.1), clear of the seated heads by 15+ points).
+      // Sway amps (0.24 rad z, 0.10 rad x) are untouched.
+      const inner = -Math.sign(x) * Math.cos(a) > 0.25;
+      blade.scale.set(inner ? 0.7 : 1.35, 0.18, 0.45); blade.position.set(inner ? 0.8 : 1.15, -0.25, 0); blade.rotation.z = -0.55; blade.castShadow = true;
       frond.add(blade); g.add(frond);
       this.bananaFronds.push({ g: frond, ph: i * 1.1 + (x < 0 ? 0 : 2.4) });
     }
@@ -1625,7 +1800,7 @@ export class World {
     this.fish.visible = inShots([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
     this.road.visible = inShots([18, 19, 20]);
     this.yard.visible = inShots([21, 22, 23, 24, 25, 26, 27, 28, 29, 32, 33, 34, 35]); // S29 photographs the house front, so the yard stays visible there; S30/S31 are phone cards only.
-    this.phoneCard.visible = inShots([2, 8, 10, 11, 19, 27, 30, 31, 33]);
+    this.phoneCard.visible = inShots([2, 8, 10, 11, 19, 27, 29, 30, 31, 33]);
     // ---- foreground gating: the fg reeds and the low grass tufts are
     // children of their environments, so the gates above already restrict
     // them; these extra gates remove them in the phone-card shots, where
@@ -1644,6 +1819,10 @@ export class World {
     // yard is mixed: day S24-S29, dusk S21-S23/S32-S35). Both planes
     // are children of yard, so the yard gate above still applies.
     this.fishBgClose.visible = id === 13 || id === 15;
+    // Fix round 1h (worker B): the front fence is OFF in S35 only
+    // (it cut through the CTA band and INFOIN AJA in 1g); kept in
+    // S21/S32/S34.
+    this.frontFence.visible = id !== 35;
     this.yardTreelineDay.visible = phase !== "dusk";
     this.yardTreelineDusk.visible = phase === "dusk";
     this.roadFgGroup.visible = id !== 19;
@@ -1816,6 +1995,7 @@ export class World {
     // S02 transfer pending; S08 Mahjong bet 50rb; S10 Mahjong bet jumps
     // to 500rb with a gold glow; S11 Mahjong + call banner sliding in;
     // S19 saldo Rp 0; S27 home screen + transfer banner sliding in;
+    // S29 camera viewfinder (house in the viewfinder + grip hands);
     // S30 house photo swapping to the AI warung photo + sparkle;
     // S31 chat thread; S33 passive income notification.
     let screenKey = "";
@@ -1825,12 +2005,13 @@ export class World {
     else if (id === 10) screenKey = betPhase(f) > 0.5 ? "mahjong500" : "mahjong50";
     else if (id === 19) screenKey = "saldo0";
     else if (id === 27 || id === 30) screenKey = "home";
+    else if (id === 29) screenKey = "viewfinder";
     else if (id === 31) screenKey = "chat";
     else if (id === 33) screenKey = "notif33";
     if (screenKey && screenKey !== this.screenKey) {
       const texMap: Record<string, THREE.Texture> = {
         transfer: transferPendingTex(), mahjong50: mahjongTex("Rp 50.000"), mahjong500: mahjongTex("Rp 500.000"),
-        saldo0: saldoZeroTex(), home: homeTex(), chat: chatTex(), notif33: notif33Tex(),
+        saldo0: saldoZeroTex(), home: homeTex(), viewfinder: viewfinderTex(), chat: chatTex(), notif33: notif33Tex(),
       };
       this.screenMat.map = texMap[screenKey];
       this.screenMat.needsUpdate = true;
@@ -1916,14 +2097,19 @@ export class World {
     }
     this.phoneThumbsUp.visible = id === 33;
     if (id === 33) this.phoneThumbsUp.rotation.z = -0.15;
+    // S29 grip hands: visible only on the phone-card shot, holding
+    // the card's lower edges (see the gripHandTex note). The left hand
+    // is mirrored (scale.x -1, set once in the constructor).
+    this.gripHandL.visible = id === 29;
+    this.gripHandR.visible = id === 29;
     // S29 shutter flash: peak OFF the mid at f2370 in fix round 1g
     // (worker B), so the still shows NO flash (opacity EXACTLY 0 at
     // the mid f2354, 0.35 at f2370, 0 at f2364 and f2376, 12-frame
     // window). The 1f re-peak AT the mid (opacity 0.35 at f2354)
     // veiled the whole frame white and repeated the batch-1b error;
     // S29 failed at 58. The plane is 0.36 x 0.62 m, covering the full
-    // frame at 0.6 m (frame at 0.6 m is 0.585 m tall x 0.329 m wide at
-    // fov 52, so the plane covers 109% width, 106% height), so the
+    // frame at 0.6 m (frame at 0.6 m is 0.534 m tall x 0.301 m wide at
+    // fov 48, so the plane covers 119% width, 116% height), so the
     // plane is kept unchanged at the new peak. NOTE: the proj check
     // in section 5 expects the flash peak NOT on any mid still; the
     // 1f check was updated to expect the re-peak, and the coordinator

@@ -104,7 +104,9 @@ const Inner: React.FC = () => {
   // 350 Tahun S01 precedent, phone-card shots render with no bloom, and
   // the lightest cards with no grade either. S22/S25 janda face blowout
   // gets the same bypass at half grade.
-  const PHONE_CARD_SHOTS = [2, 8, 10, 11, 19, 27, 30, 31, 33];
+  // Fix round 1h: S29 joins the phone-card list (it is a phone-card shot now,
+  // same as S08); without this the bloom would veil the viewfinder card.
+  const PHONE_CARD_SHOTS = [2, 8, 10, 11, 19, 27, 29, 30, 31, 33];
   const LIGHTEST_CARD_SHOTS = [2, 27, 31, 33];
   if (PHONE_CARD_SHOTS.includes(id)) {
     fx.bloom.intensity = 0;
@@ -185,7 +187,14 @@ const WordSub: React.FC = () => {
  * Fix round 1f: the mark is still modest and low contrast at f2905, so
  * it goes bigger and heavier (84px, 6px stroke, 7px shadow, letter
  * spacing 10) while the CTA stays 60px. Top 1800 unchanged: the mark
- * spans about 1800-1900, still inside the frame. */
+ * spans about 1800-1900, still inside the frame.
+ * Fix round 1h: batch 1g QA (79, PASS min, regressed from 81) found the CTA
+ * readable but NOT bold, thin grey-white, low contrast over the fence and
+ * tufts, with the centre fence post overlapping the mark. The CTA goes
+ * bolder too: 76px, 8px stroke, 9px shadow; the mark goes to 96px, 8px
+ * stroke, 10px shadow. Tops (1480 / 1800) and the f2895 fade-in are
+ * unchanged; the mark now spans about 1800-1915, still inside the frame.
+ * Worker B gates the front fence OFF in S35, so the CTA band is clear. */
 const ClosingOverlay: React.FC = () => {
   const f = useCurrentFrame();
   if (f < 2818) return null;
@@ -195,18 +204,18 @@ const ClosingOverlay: React.FC = () => {
       <div style={{
         position: "absolute", top: 1480, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-        fontSize: 60, lineHeight: 1.2, padding: "0 40px", opacity: qOpacity,
-        WebkitTextStroke: "5px #0B0B0B", paintOrder: "stroke fill",
-        textShadow: "6px 6px 0 #0B0B0B",
+        fontSize: 76, lineHeight: 1.2, padding: "0 40px", opacity: qOpacity,
+        WebkitTextStroke: "8px #0B0B0B", paintOrder: "stroke fill",
+        textShadow: "9px 9px 0 #0B0B0B",
       }}>
         Share dan follow untuk kisah bahagia selanjutnya.
       </div>
       <div style={{
         position: "absolute", top: 1800, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-        fontSize: 84, letterSpacing: 10, opacity: qOpacity,
-        WebkitTextStroke: "6px #0B0B0B", paintOrder: "stroke fill",
-        textShadow: "7px 7px 0 #0B0B0B",
+        fontSize: 96, letterSpacing: 10, opacity: qOpacity,
+        WebkitTextStroke: "8px #0B0B0B", paintOrder: "stroke fill",
+        textShadow: "10px 10px 0 #0B0B0B",
       }}>
         INFOIN AJA
       </div>

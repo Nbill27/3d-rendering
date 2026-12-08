@@ -572,7 +572,11 @@ const eye = (p: Pen, kind: EyeK, x: number, ey: number, u: number, side: number,
     case "dash": p.stroke([[x - 8.5 * u, ey], [x + 8.5 * u, ey]], lw); break;
     case "squeeze": p.stroke([[x + 6 * u * side, ey - 5 * u], [x - 6 * u * side, ey], [x + 6 * u * side, ey + 5 * u]], lw); break;
     case "shock": case "shockHalf":
-      p.ell(x, ey, 11 * u, 11 * u, WHITE, 2.6 * u); p.dot(lx - side * 1.5 * u, ey + 1.5 * u, 3 * u);
+      // Batch 1h (S12 pupils): the pupil sat at lx - side*1.5u, i.e. 1.5u toward
+      // the midline for BOTH eyes, so the pupils read slightly cross-eyed. Now
+      // lx + side*0.5u: essentially centred, a hair outward. Shared by S12
+      // (phoneListen) and S21 (startle); both use the shock FACE entry.
+      p.ell(x, ey, 11 * u, 11 * u, WHITE, 2.6 * u); p.dot(lx + side * 0.5 * u, ey + 1.5 * u, 3 * u);
       if (kind === "shockHalf") { p.ell(x, ey, 11 * u, 11 * u, skin, 0, 180, 360); p.stroke([[x - 11 * u, ey], [x + 11 * u, ey]], 2.6 * u); }
       break;
     default: {
@@ -963,7 +967,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   // body bob 5 % (march) / 3 % (stroll) of the height, lowest at contact (phase 0 and 0.5); run bounces harder (7 %)
   const bob = (mode === "march" ? 0.025 : mode === "run" ? 0.035 : mode === "stroll" ? 0.015 : 0) * tall * Math.cos(2 * two * phase);
-  const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
+  // Batch 1h (S23 kneel): the kneel mode lowers the torso to sole - 0.5*Bd.legs*HH
+  // (hips drop about half a leg length, the physically correct kneel). The 1e/1g
+  // value was the stand value (sole - Bd.legs*HH), so the figure stood at full
+  // height in a wide-legged lunge. The kneel legs branch below is redrawn to match.
+  const torsoBot = mode === "sit" ? sole - 0.2 * HH : mode === "kneel" ? sole - 0.5 * Bd.legs * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
   const legCol = mix(o.pants, INK, 0.35), armCol = mix(o.jacket, INK, 0.35), footCol = o.boots; // thick filled tubes (TikTok spec), not thin dark lines
@@ -986,12 +994,19 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       footStroke(p, f, [f[0] + (i ? 14 : -14) * u, f[1] + (i ? -6 : 4) * u], footW, footCol);
     });
   } else if (mode === "kneel") {
-    // Ujangkeju batch 1e (S23): one knee down on the ground, one knee up with the foot
-    // planted. Same curve + 20u stroke + footStroke pattern as the other leg modes.
-    p.stroke(curve([300 - 15 * u, hipY], [300 - 30 * u, sole - 30 * u], [300 - 72 * u, sole - 4 * u]), legW, legCol);
-    footStroke(p, [300 - 72 * u, sole - 4 * u], [300 - 86 * u, sole - 4 * u], footW, footCol);
-    p.stroke(curve([300 + 15 * u, hipY], [300 + 45 * u, hipY + 0.42 * HH], [300 + 58 * u, sole - 4 * u]), legW, legCol);
-    footStroke(p, [300 + 58 * u - 3 * u, sole - 4 * u], [300 + 58 * u + 13 * u, sole - 4 * u + 0.5 * u], footW, footCol);
+    // Ujangkeju batch 1h (S23): REAL kneel. The 1e branch kept torsoBot at the stand
+    // value, so 1g read as a standing wide-legged lunge (knee at sole - 30u, foot
+    // kicked out sideways, head at wedding-half height). torsoBot is now
+    // sole - 0.5*Bd.legs*HH, so hipY sits at 790.8 and the legs are redrawn to
+    // match: LEFT leg kneels, knee ON the ground (knee point at sole - 10u, so
+    // the 20u stroke bottom touches the sole exactly) with the shin along the
+    // ground and the foot pointing back; RIGHT leg plants the foot flat with the
+    // knee up (hipY + 0.2*HH, well above the ground). Same curve + 20u stroke +
+    // footStroke pattern as the other leg modes.
+    p.stroke(curve([300 - 15 * u, hipY], [300 - 42 * u, sole - 10 * u], [300 - 80 * u, sole - 4 * u]), legW, legCol);
+    footStroke(p, [300 - 80 * u, sole - 4 * u], [300 - 95 * u, sole - 4 * u], footW, footCol);
+    p.stroke(curve([300 + 15 * u, hipY], [300 + 48 * u, hipY + 0.2 * HH], [300 + 62 * u, sole - 4 * u]), legW, legCol);
+    footStroke(p, [300 + 62 * u - 3 * u, sole - 4 * u], [300 + 62 * u + 13 * u, sole - 4 * u + 0.5 * u], footW, footCol);
   } else if (o.dress) {
     for (const side of [-1, 1]) {
       const fx = 300 + side * 12 * u, fy = sole - 4 * u;
@@ -1258,23 +1273,34 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         // sitting tiger, facing forward: tail curl at the right flank, haunch
         // body, head with ears above it, paws at the bottom. Bold simple shapes
         // that read at render scale; all inside the torso clip.
-        p.arc(tcx + 38, chin + 0.92 * HH, 13, 11, -90, 180, 7 * u, INK);
-        p.arc(tcx + 38, chin + 0.92 * HH, 13, 11, -90, 180, 5 * u, KDM_WHITE);
-        p.stroke([[tcx + 44, chin + 0.88 * HH], [tcx + 48, chin + 0.93 * HH]], 3 * u, KDM_ORANGE);
-        p.stroke([[tcx + 32, chin + 0.97 * HH], [tcx + 40, chin + 0.99 * HH]], 3 * u, KDM_ORANGE);
-        p.ell(tcx, chin + 0.84 * HH, 40, 26, KDM_WHITE, 2.5 * u);
-        p.stroke([[tcx - 38, chin + 0.80 * HH], [tcx - 30, chin + 0.86 * HH]], 3 * u, KDM_ORANGE);
-        p.stroke([[tcx - 39, chin + 0.90 * HH], [tcx - 31, chin + 0.95 * HH]], 3 * u, KDM_ORANGE);
-        p.stroke([[tcx + 38, chin + 0.80 * HH], [tcx + 30, chin + 0.86 * HH]], 3 * u, KDM_ORANGE);
-        p.stroke([[tcx + 39, chin + 0.90 * HH], [tcx + 31, chin + 0.95 * HH]], 3 * u, KDM_ORANGE);
-        p.poly([[tcx - 16, chin + 0.90 * HH], [tcx - 4, chin + 0.90 * HH], [tcx - 4, chin + 1.00 * HH], [tcx - 16, chin + 1.00 * HH]], KDM_WHITE, 2 * u);
-        p.poly([[tcx + 4, chin + 0.90 * HH], [tcx + 16, chin + 0.90 * HH], [tcx + 16, chin + 1.00 * HH], [tcx + 4, chin + 1.00 * HH]], KDM_WHITE, 2 * u);
-        p.ell(tcx - 14, chin + 0.65 * HH, 5, 6, KDM_WHITE, 2 * u);
-        p.ell(tcx + 14, chin + 0.65 * HH, 5, 6, KDM_WHITE, 2 * u);
-        p.ell(tcx, chin + 0.72 * HH, 15, 13.5, KDM_WHITE, 2.5 * u);
-        p.stroke([[tcx - 7, chin + 0.68 * HH], [tcx - 7, chin + 0.72 * HH]], 2.5 * u, KDM_ORANGE);
-        p.stroke([[tcx, chin + 0.67 * HH], [tcx, chin + 0.71 * HH]], 2.5 * u, KDM_ORANGE);
-        p.stroke([[tcx + 7, chin + 0.68 * HH], [tcx + 7, chin + 0.72 * HH]], 2.5 * u, KDM_ORANGE);
+        // Batch 1h (tiger legibility, wowo eye call): the 1g tiger read as a white
+        // blob / crab, because the ears were tiny (5x6), the tail a thin curl, the
+        // stripes thin (3u) and the rims thin (2-2.5u), so all the white forms
+        // merged into one mass. Now: ears bigger (8x10) with an orange inner ear,
+        // tail bigger (rx 16) and bolder (10u ink / 6.5u white) with thicker orange
+        // tip bands, body + head stripes thicker (4.5u / 3.5u), rims thicker
+        // (body/head 3.5u, paws/ears 3u) so the head, body and paws read as
+        // separate forms. KDM (y 470) and SILIWANGI (y 514) are NOT moved; the
+        // tiger stays y 549-638, ears to 549, clear of SILIWANGI by 24u.
+        p.arc(tcx + 40, chin + 0.92 * HH, 16, 13, -90, 180, 10 * u, INK);
+        p.arc(tcx + 40, chin + 0.92 * HH, 16, 13, -90, 180, 6.5 * u, KDM_WHITE);
+        p.stroke([[tcx + 46, chin + 0.88 * HH], [tcx + 50, chin + 0.93 * HH]], 4.5 * u, KDM_ORANGE);
+        p.stroke([[tcx + 34, chin + 0.97 * HH], [tcx + 42, chin + 0.99 * HH]], 4.5 * u, KDM_ORANGE);
+        p.ell(tcx, chin + 0.84 * HH, 40, 26, KDM_WHITE, 3.5 * u);
+        p.stroke([[tcx - 38, chin + 0.80 * HH], [tcx - 30, chin + 0.86 * HH]], 4.5 * u, KDM_ORANGE);
+        p.stroke([[tcx - 39, chin + 0.90 * HH], [tcx - 31, chin + 0.95 * HH]], 4.5 * u, KDM_ORANGE);
+        p.stroke([[tcx + 38, chin + 0.80 * HH], [tcx + 30, chin + 0.86 * HH]], 4.5 * u, KDM_ORANGE);
+        p.stroke([[tcx + 39, chin + 0.90 * HH], [tcx + 31, chin + 0.95 * HH]], 4.5 * u, KDM_ORANGE);
+        p.poly([[tcx - 16, chin + 0.90 * HH], [tcx - 4, chin + 0.90 * HH], [tcx - 4, chin + 1.00 * HH], [tcx - 16, chin + 1.00 * HH]], KDM_WHITE, 3 * u);
+        p.poly([[tcx + 4, chin + 0.90 * HH], [tcx + 16, chin + 0.90 * HH], [tcx + 16, chin + 1.00 * HH], [tcx + 4, chin + 1.00 * HH]], KDM_WHITE, 3 * u);
+        p.ell(tcx - 14, chin + 0.65 * HH, 8, 10, KDM_WHITE, 3 * u);
+        p.ell(tcx + 14, chin + 0.65 * HH, 8, 10, KDM_WHITE, 3 * u);
+        p.ell(tcx - 14, chin + 0.65 * HH, 3.5, 5, KDM_ORANGE, 0);
+        p.ell(tcx + 14, chin + 0.65 * HH, 3.5, 5, KDM_ORANGE, 0);
+        p.ell(tcx, chin + 0.72 * HH, 15, 13.5, KDM_WHITE, 3.5 * u);
+        p.stroke([[tcx - 7, chin + 0.68 * HH], [tcx - 7, chin + 0.72 * HH]], 3.5 * u, KDM_ORANGE);
+        p.stroke([[tcx, chin + 0.67 * HH], [tcx, chin + 0.71 * HH]], 3.5 * u, KDM_ORANGE);
+        p.stroke([[tcx + 7, chin + 0.68 * HH], [tcx + 7, chin + 0.72 * HH]], 3.5 * u, KDM_ORANGE);
         p.dot(tcx - 6, chin + 0.72 * HH, 2.2 * u);
         p.dot(tcx + 6, chin + 0.72 * HH, 2.2 * u);
         p.dot(tcx, chin + 0.755 * HH, 2 * u);

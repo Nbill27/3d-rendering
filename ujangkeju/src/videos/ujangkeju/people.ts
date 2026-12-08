@@ -71,7 +71,7 @@ const geom = (seed: number, mode: "march" | "stroll" | "stand" | "sit" | "kneel"
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, sole = 975;
   const tall = (1 + 1.1 + 1.4) * HH;
   const bob = (mode === "march" ? 0.025 : mode === "stroll" ? 0.015 : 0) * tall * Math.cos(2 * 2 * Math.PI * phase);
-  const torsoBot = (mode === "sit" ? sole - 0.2 * HH : sole - 1.4 * HH) + bob;
+  const torsoBot = (mode === "sit" ? sole - 0.2 * HH : mode === "kneel" ? sole - 0.5 * 1.4 * HH : sole - 1.4 * HH) + bob;
   const chin = torsoBot - 1.1 * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const Ta = ((0.8 / 2) * W) / 1.06, Tb = 0.5 * (torsoBot - (chin - 0.25 * HH));
   const tcx = 300 + 3 * u * facing, tcy = torsoBot - Tb;
@@ -187,6 +187,14 @@ const clasp = (p: Pen, hand: P2, side: number, u: number, skin: string = SKIN_TA
     taper(p, base, tip, 5 * u, 3.2 * u, INK);
     taper(p, base, tip, 3.6 * u, 2.2 * u, skin);
   }
+};
+
+/** cupped hand (S09 tetangga peek, batch 1h): a shading palm, no splayed fingers.
+ *  Same palm ellipse as fan(), but NO finger strokes: the 1g fan at the temple
+ *  read as a splayed starfish. A bare palm + the reaching arm reads as a hand
+ *  shading the eyes. */
+const cup = (p: Pen, hand: P2, u: number, skin: string = SKIN_TAN) => {
+  p.ell(hand[0], hand[1], 13 * u, 11 * u, skin, 2.5 * u);
 };
 
 /** a phone in the hand: dark rounded rectangle with a light screen. */
@@ -407,8 +415,8 @@ const POSE: Record<CharPose, PoseDef> = {
   // 9u / 2u. Thumbs hooked at the shirt side seams, chest out kept.
   proud: { mode: "stand", expr: "biggrin", tilt: -7, hold: () => HL(220, 565), hold2: () => H1(380, 565) },
   // S07 no bite: sitting on the bank, leaning FORWARD toward the rod, BOTH hands ON the
-  // rod (hold targets on the rod line (250, 900)-(460, 660): grips (330, 809) and
-  // (400, 729)), hands re-dotted over the rod so they read as GRIPS. Flat BORED stare.
+  // rod (hold targets on the rod line (250, 900)-(460, 660): grips (315, 826) and
+  // (446, 676)), hands re-dotted over the rod so they read as GRIPS. Flat BORED stare.
   // Batch 1g: the rod band was drawn POST-pass, OVER the torso, diagonally across
   // the chest: in SIT mode KDM sits at y 739 (chin 683 + 0.25*HH, NOT the stand
   // y 470), and the band crosses it at x 391 (band half-width ~6, so 385-397,
@@ -417,13 +425,20 @@ const POSE: Record<CharPose, PoseDef> = {
   // middle and only the stubs outside the torso show: the rod reads as passing
   // BEHIND him, hands gripping it where it passes behind. The tip stroke
   // (460, 660)-(485, 800) stays post-pass: at y 739 it is x 474, 85u right of
-  // the torso edge (389), clear of all chest art. Grips unchanged, both hands
-  // stay ON the rod line.
-  fish: { mode: "sit", expr: "bored", tilt: 10, hold: () => HL(330, 809), hold2: () => H1(400, 729),
+  // the torso edge (389), clear of all chest art.
+  // Batch 1h: the 1g grips (330, 809)/(400, 729) still covered shirt text: the
+  // (330, 809) dot overlaps the middle of SILIWANGI by 13.7u and the (400, 729)
+  // dot overlaps the KDM right edge by 15.7u. Both grips move ALONG the rod line
+  // to (315, 826)/(446, 676): grip 1 clears the SILIWANGI glyph bottom (792) by
+  // 3.3u and the KDM glyph bottom (761.5) by 33.8u; grip 2 clears the KDM right
+  // edge (385) by 30.3u in x and sits outside the torso, on the visible rod.
+  // Trade-off recorded: grip 1 sits over the tiger's head/ears (the rod crosses
+  // the tiger band for x 243-317); the task criterion is KDM/SILIWANGI only.
+  fish: { mode: "sit", expr: "bored", tilt: 10, hold: () => HL(315, 826), hold2: () => H1(446, 676),
     pre: (p, g) => { p.band([[250, 900], [460, 660]], "#5A4630", 2.5 * g.u, 1.2 * g.u, "round"); },
     post: (p, g) => {
       p.stroke([[460, 660], [485, 800]], 1.2 * g.u, INK);
-      p.dot(330, 809, 13 * g.u); p.dot(400, 729, 13 * g.u);
+      p.dot(315, 826, 13 * g.u); p.dot(446, 676, 13 * g.u);
     } },
   // S09 tap: head down, both hands holding the phone LOW at waist height.
   // Batch 1g: the 1f phone (300, 520) spans y 472-568, x 273-327, dead centre on
@@ -436,9 +451,12 @@ const POSE: Record<CharPose, PoseDef> = {
   tap: { mode: "stand", expr: "calm", tilt: 8, headTilt: 12, hold: () => HL(255, 680), hold2: () => H1(345, 680),
     post: (p) => phone(p, 300, 680) },
   // S09 tetangga peeks: leaning in, right hand shading the eyes at brow height (hold +
-  // fan), one eyebrow raised (sceptic), head tilted toward the phone.
+  // cup), one eyebrow raised (sceptic), head tilted toward the phone.
+  // Batch 1h: the 1g fan at (460, 270) read as a splayed starfish at his temple.
+  // The fan is replaced by a cupped palm (cup: palm ellipse, no splayed fingers);
+  // the point (460, 270) is unchanged.
   peek: { mode: "stand", expr: "scheming", tilt: 9, hold: () => H1(460, 270),
-    post: (p, g) => fan(p, [460, 270], 1, g.u, SKIN_WARM) },
+    post: (p, g) => cup(p, [460, 270], g.u, SKIN_WARM) },
   // S13 puts on the wise voice: right hand rises palm-out with the wise voice (phase 0
   // = down at the waist (405, 560), 1 = up beside the head (460, 250); cast.ts
   // quantizes the rise to 8 pool drawings); phone stays in the LEFT hand at the left
@@ -504,8 +522,16 @@ const POSE: Record<CharPose, PoseDef> = {
   // WORLD MEETING POINT CHANGED (hold requires it): old (0.81, 1.24) UJ /
   // (0.81, 1.18) janda, 6.2 cm apart in y (the 1e header's "one world point"
   // ignored her 0.95 scale); new (0.81, 0.90) for BOTH, x unchanged (0.806 /
-  // 0.814). Kneel half verified at f1807, wedding half at the mid f1836.
-  kneel: { mode: "kneel", expr: "grin", tilt: 8, hold: () => H1(484, 558),
+  // 0.814). Kneel half verified at f1820, wedding half at the mid f1836.
+  // Batch 1h: the kneel is now a REAL kneel (toon.ts kneel branch lowers torsoBot
+  // to sole - 0.5*Bd.legs*HH, hips drop 157u, head 7.2 screen points below the
+  // wedding-half height). BOTH arms reach UP from the lowered shoulders to the
+  // clasp: hold2 added, left hand to the same UNCHANGED meeting point (484, 558),
+  // so the hands still meet the janda's at (~61, 50) on screen. Trade-off
+  // recorded: the lowered shoulders sit at the KDM top line, so both reach arms
+  // graze the tops of the K (left arm, worst 11u) and the M (right arm, worst
+  // 10.9u); same order as the S21 startle hand's accepted 9u nick on the D.
+  kneel: { mode: "kneel", expr: "grin", tilt: 8, hold: () => H1(484, 558), hold2: () => HL(484, 558),
     post: (p, g) => clasp(p, [484, 558], 1, g.u) },
   // S23 second half / wedding: both stand, joined hands at waist height, leaning
   // toward each other, wide grins. The hands MEET at one world point (0.81, 0.90)
@@ -573,9 +599,14 @@ const POSE: Record<CharPose, PoseDef> = {
   // S28 marries the widow instead: joined hands raised HIGH above the heads and
   // actually TOUCHING at one world point (0.81, 1.85), bigger smiles (grin), lean in,
   // heads tilted together. Higher than wedding (y 120/75 vs 400).
+  // Batch 1h: the 1g fan() post drew two separate open waving palms (fingers splay
+  // up-out, a high-five). The post is now clasp() at the SAME raised points, so
+  // the fingers cup toward the partner and the two hands read as ONE joined clasp.
+  // Points unchanged: UJ (488, 120) / janda (112, 75), world (0.81, 1.85), screen
+  // (65.7, 21.8). One entry covers both roles (role-dependent hold/post).
   cheer: { mode: "stand", expr: "biggrin", tilt: 8, headTilt: 14,
     hold: (g, role) => (role === "janda" ? HL(112, 75) : H1(488, 120)),
-    post: (p, g, role) => fan(p, role === "janda" ? [112, 75] : [488, 120], role === "janda" ? -1 : 1, g.u, role === "janda" ? SKIN_PALE : SKIN_TAN) },
+    post: (p, g, role) => clasp(p, role === "janda" ? [112, 75] : [488, 120], role === "janda" ? -1 : 1, g.u, role === "janda" ? SKIN_PALE : SKIN_TAN) },
   // S26 "Buka warung kopi": phone at the ear, sweet-talk face, LEFT hand behind the
   // back with crossed fingers VISIBLE at design x about 120, clear of the torso edge
   // (torso edge is x about 205), with only a short sleeve stub crossing to it so the
