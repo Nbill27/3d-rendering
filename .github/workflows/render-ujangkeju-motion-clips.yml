@@ -1,0 +1,57 @@
+# UJANGKEJU motion clips: environment-motion proof before any full render.
+# Three clips, one per moving-camera shot type: S05 river tracking,
+# S18 road tracking, S32 slow pull-out. --frames ranges are INCLUSIVE on
+# both ends, so each range ends one frame before the next shot starts.
+# --muted renders video with no audio track. Judged on motion only
+# (pass/fail): the background and props must keep moving from the first
+# second, and the clip must not read as a still image.
+# What each clip proves (worker B motion table, SCORES.md): S05 reeds
+# sway, water scrolls, clouds drift while the camera tracks right along
+# the riverbank; S18 road bushes, banana trees and dusk light move past
+# while the camera tracks left along the village road; S32 slow pull-out
+# plus chimney smoke curling and banana fronds moving while the camera
+# pulls back from the porch. WOWO CORRECTION 2026-12-09: "kaku" means the
+# ENVIRONMENT being static, not the character, so these clips are the
+# proof that the world is alive.
+# Push this workflow file LAST, after the code is in the branch.
+# Re-run needs a comment-only edit (Majapahit lesson).
+name: Render Ujangkeju motion clips
+
+on:
+  push:
+    branches: [remotion-ujangkeju]
+    paths: [.github/workflows/render-ujangkeju-motion-clips.yml]
+  workflow_dispatch:
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { clip: "s05", frames: "318-422" }
+          - { clip: "s18", frames: "1379-1479" }
+          - { clip: "s32", frames: "2501-2660" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-ujangkeju }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: ujangkeju
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: ujangkeju
+      - run: npx remotion browser install
+        working-directory: ujangkeju
+      - run: |
+          mkdir -p clips/motion-clips
+          npx remotion render src/index.ts UjangkejuShort clips/motion-clips/clip-${{ matrix.clip }}.mp4 --frames=${{ matrix.frames }} --muted --timeout=600000
+        working-directory: ujangkeju
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ujangkeju-clip-${{ matrix.clip }}
+          path: ujangkeju/clips/motion-clips/clip-${{ matrix.clip }}.mp4
+          retention-days: 30
