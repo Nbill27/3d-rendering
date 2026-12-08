@@ -289,10 +289,18 @@ const sailTex = () => ctex("sailVOC", 512, 512, (g) => {
   const grad = g.createLinearGradient(0, 0, 0, 512);
   grad.addColorStop(0, "#F5EED8"); grad.addColorStop(0.6, "#EFE0B8"); grad.addColorStop(1, "#E8C888");
   g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+  // Batch 1e (S04): the flat cream sails read as pale rectangles. A soft
+  // bright belly in the centre (the cloth bulging toward the sun) and a
+  // dark ink border around the edge make each sail read as a cloth panel.
+  const belly = g.createRadialGradient(256, 256, 20, 256, 256, 280);
+  belly.addColorStop(0, "rgba(255,255,240,0.55)"); belly.addColorStop(1, "rgba(255,255,240,0)");
+  g.fillStyle = belly; g.fillRect(0, 0, 512, 512);
   g.strokeStyle = "#C9B890"; g.lineWidth = 4;
   for (let y = 0; y < 512; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
   g.strokeStyle = "rgba(138,42,32,0.35)"; g.lineWidth = 3;
   g.beginPath(); g.moveTo(256, 0); g.lineTo(256, 512); g.stroke();
+  g.strokeStyle = "#3A2A1E"; g.lineWidth = 12;
+  g.strokeRect(6, 6, 500, 500);
 });
 // Dutch tricolor flag (orange-white-blue, 1596 era orange).
 const dutchFlagTex = () => ctex("flagDutch", 256, 160, (g) => {
@@ -329,9 +337,9 @@ export class World {
   private crowdGround: THREE.Group;
   // animated props (kept as refs so update() can pose them per frame)
   private shipSails: THREE.Mesh[] = [];
+  private wake: THREE.Mesh;
   private mapFlags: THREE.Mesh[] = [];
   private mapPoles: THREE.Mesh[] = [];
-  private mapShades: THREE.Mesh[] = [];
   private mapShips: THREE.Mesh[] = [];
   private mapCrowns: THREE.Object3D[] = [];
   private mapGlow: THREE.Mesh[] = [];
@@ -429,6 +437,10 @@ export class World {
     // wave strokes were ~100 m long and the sea read as flat dark blue.
     // Repeat it so one tile is ~70 m and the waves read at shot scale.
     const seaMat = mat("sea350", () => ({ map: rep(water(), 10, 10), color: "#2E5A6E" }));
+    // Batch 1e: the S04 foreground sea uses a denser repeat (one tile
+    // ~35 m instead of ~70 m) so the wave strokes read at shot scale in
+    // the foreground; the harbor quay water keeps seaMat (S05 passed).
+    const seaMatS04 = mat("sea350b", () => ({ map: rep(water(), 20, 20), color: "#2E5A6E" }));
     const sailMat = mat("sail350", () => ({ map: sailTex(), color: "#EFE8D2" }));
     const hullMat = mat("hull350", () => ({ color: "#3A2A1E" }));
     const mastMat = mat("mast350", () => ({ color: "#5A4630" }));
@@ -512,30 +524,39 @@ export class World {
 
     // ================= SEA (S04) + SHIP (S04, S05) =================
     const sea = this.sea = new THREE.Group();
-    const seaPlane = plane(700, 700, seaMat); seaPlane.rotation.x = -Math.PI / 2; seaPlane.position.y = 0; sea.add(seaPlane);
-    // Batch 1 fix: the old seaGlint plane used the channel-packed
-    // waterMarks texture as a colour map, so its red crests and green
-    // troughs rendered as a pink/green line at the horizon and its black
-    // background darkened the whole sea at 25% opacity. It is deleted;
-    // the water() texture carries the waves. A warm sun path and gulls
-    // give the dawn sea its depth instead.
-    // Batch 1c fix: the sun path was 6 m wide and too faint to read in
-    // S04 (no golden streak on the sea). It is now 10 m wide, longer
-    // (reaching toward the camera so it fills the empty foreground sea),
-    // and brighter.
-    const sunPathTex = ctex("sunPath350", 256, 512, (g) => {
-      // Batch 1d fix (attempt 3, new approach): the gradient was bright
-      // at the far end (canvas y 0, z -70, hidden behind the ship) and
-      // transparent at the near end (canvas y 512, z +10, the foreground
-      // the camera actually sees), so NO sun path was visible in S04.
-      // The streak is now visible along its whole length: bright at the
-      // horizon, still clearly present in the foreground. Widened to 12 m.
+    const seaPlane = plane(700, 700, seaMatS04); seaPlane.rotation.x = -Math.PI / 2; seaPlane.position.y = 0; sea.add(seaPlane);
+    // Batch 1e approach change (S04, wowo 2026-12-08 08:57: "kapalnya
+    // kurang keliatan kapal, dan ga keliatan kaya di laut"): the 12 m
+    // additive sun-path plane IS the sand in the 1d still. It covered
+    // the whole foreground in flat beige, so the ship read as beached.
+    // It is DELETED. The foreground is now the deep blue water texture
+    // only (denser repeat, see seaMatS04). The dawn glitter survives as
+    // a narrow opaque streak on the HORIZON behind the ship (z -45 to
+    // -15, clear of the foreground), so it can never read as sand.
+    const sunGlintTex = ctex("sunGlint350", 128, 512, (g) => {
       const gr = g.createLinearGradient(0, 0, 0, 512);
-      gr.addColorStop(0, "rgba(255,220,150,0.95)"); gr.addColorStop(0.35, "rgba(255,200,120,0.7)"); gr.addColorStop(0.7, "rgba(255,190,110,0.45)"); gr.addColorStop(1, "rgba(255,180,100,0.3)");
-      g.fillStyle = gr; g.fillRect(0, 0, 256, 512);
+      gr.addColorStop(0, "rgba(255,220,150,0.95)"); gr.addColorStop(0.5, "rgba(255,200,120,0.6)"); gr.addColorStop(1, "rgba(255,190,110,0.25)");
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 512);
+      g.fillStyle = "rgba(255,255,255,0.8)";
+      for (let i = 0; i < 24; i++) { g.fillRect(20 + (i * 37) % 88, (i * 53) % 512, 14 + (i % 3) * 8, 3); }
     });
-    const sunPath = plane(12, 80, new THREE.MeshBasicMaterial({ map: sunPathTex, transparent: true, opacity: 1.0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    sunPath.rotation.x = -Math.PI / 2; sunPath.position.set(-2, 0.03, -30); sunPath.layers.set(NOINK); sea.add(sunPath);
+    const sunGlint = plane(3, 30, new THREE.MeshBasicMaterial({ map: sunGlintTex, transparent: true, opacity: 0.9, depthWrite: false }));
+    sunGlint.rotation.x = -Math.PI / 2; sunGlint.position.set(0.5, 0.03, -30); sunGlint.layers.set(NOINK); sea.add(sunGlint);
+    // the ship's foam wake: a white V trailing behind the bow. It lives
+    // in the sea group (not the ship group) so it never bobs below the
+    // water plane with the ship's swell; update() slides it along with
+    // the ship's x. Apex at the bow (right, +x), opening to the left.
+    const wakeTex = ctex("wake350", 512, 128, (g) => {
+      g.clearRect(0, 0, 512, 128);
+      g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 10; g.lineCap = "round";
+      g.beginPath(); g.moveTo(490, 64); g.lineTo(20, 14); g.stroke();
+      g.beginPath(); g.moveTo(490, 64); g.lineTo(20, 114); g.stroke();
+      g.fillStyle = "rgba(255,255,255,0.7)";
+      for (let i = 0; i < 14; i++) { g.fillRect(60 + (i * 31) % 380, 30 + (i * 17) % 68, 16, 4); }
+    });
+    const wake = plane(7, 2, new THREE.MeshBasicMaterial({ map: wakeTex, transparent: true, opacity: 0.9, depthWrite: false }));
+    wake.rotation.x = -Math.PI / 2; wake.position.set(-3.5, 0.02, -6); wake.layers.set(NOINK); sea.add(wake);
+    this.wake = wake;
     // gulls: small white V shapes in the dawn sky.
     const gullMat = new THREE.MeshBasicMaterial({ color: "#F5F2EA", side: THREE.DoubleSide });
     [[-4, 8, -14], [2, 9.5, -18], [5, 7, -10]].forEach(([x, y, z]) => {
@@ -548,13 +569,24 @@ export class World {
     // the VOC ship: hull, stern castle, three masts, square sails, Dutch flag.
     const ship = this.ship = new THREE.Group();
     const hull = box(4.2, 1.1, 1.5, hullMat); hull.position.y = 0.55; ship.add(hull);
-    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.6, 4), hullMat); bow.rotation.z = -Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.position.set(2.8, 0.55, 0); bow.castShadow = true; ship.add(bow);
+    // Batch 1e (S04): a white foam rim at the hull waterline, so the ship
+    // visibly sits IN the water instead of floating on a flat plane. It
+    // is a solid band around the hull (not a flat plane), so it reads
+    // through the ship's swell bob instead of sinking below the sea.
+    const waterline = box(4.3, 0.12, 1.55, new THREE.MeshBasicMaterial({ color: "#F5F2EA" }));
+    waterline.position.y = 0.08; ship.add(waterline);
+    // Batch 1e (S04): the old bow cone (r 0.75, 1.6 long) stuck out past
+    // the hull as a separate brown diamond and read as a wedge, not a
+    // bow. It is smaller now (r 0.6, 1.2 long) and tucked into the hull
+    // so the bow reads as one tapered hull.
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.2, 4), hullMat); bow.rotation.z = -Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.position.set(2.6, 0.5, 0); bow.castShadow = true; ship.add(bow);
     const stern = box(1.2, 1.4, 1.5, hullMat); stern.position.set(-2.2, 1.4, 0); ship.add(stern);
     const rail = box(4.2, 0.25, 1.5, mastMat); rail.position.y = 1.2; ship.add(rail);
     // bowsprit: a spar angled forward from the bow (batch 1 fix: the hull
     // read as a plain box; the bowsprit + rigging give it a ship silhouette).
-    const bowsprit = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.8, 6), mastMat);
-    bowsprit.rotation.z = Math.PI / 2 - 0.5; bowsprit.position.set(3.6, 1.3, 0); ship.add(bowsprit);
+    // Batch 1e: re-attached to the smaller bow tip (x 3.2).
+    const bowsprit = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.6, 6), mastMat);
+    bowsprit.rotation.z = Math.PI / 2 - 0.5; bowsprit.position.set(3.3, 1.3, 0); ship.add(bowsprit);
     const mastXs = [-1.4, 0.2, 1.6], mastHs = [4.6, 5.6, 4.2];
     mastXs.forEach((x, i) => {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, mastHs[i], 8), mastMat);
@@ -645,44 +677,30 @@ export class World {
       s.position.set(x, 0, z); s.rotation.y = rot; market.add(s);
     };
     stall(-2.6, -2.5, 0.3); stall(2.8, -2.8, -0.25);
-    // the scales: a table, a post, a beam, two pans, a spice pile.
-    // Batch 1 fix: the scales sat at x 0, so the left pan hung directly in
-    // front of the trader's face and the merchant was half out of frame;
-    // the whole assembly moves +0.4 in x so the pans sit between the two
-    // men, and the spice piles are bigger and visible.
-    // Batch 1c fix: the pans floated 0.2 m below the beam with no strings,
-    // the spice was a smooth gold cone overhanging the pan, and the table
-    // had no legs, so the assembly read as a street lamp. Now the beam is
-    // longer (1.6), each pan hangs from it on two strings, the spice is a
-    // flattened mound sitting IN the pan (dark brown and dark red), and
-    // the table has four legs.
+    // Batch 1e approach change (S06): the 3D balance scale is CUT
+    // entirely. Three attempts could not stop it reading as a bar across
+    // the merchant's torso with hat-like pans, so the shot is rebuilt
+    // around what the narration actually says: open baskets of spice on
+    // the table, the trader pouring from his sack. The table and its legs
+    // stay; the post, beam, pans, strings and pan mounds are deleted.
     const scaleTable = box(1.4, 0.1, 0.9, wood); scaleTable.position.set(0.4, 0.8, 0.4); market.add(scaleTable);
     [[-0.2, 0.0], [1.0, 0.0], [-0.2, 0.8], [1.0, 0.8]].forEach(([lx, lz]) => {
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6), woodDark);
       leg.position.set(lx, 0.375, lz); market.add(leg);
     });
-    // Batch 1d fix (attempt 3, new approach): the tall post (y 0.8-1.9)
-    // plus the beam at 1.85 put the pans at head height, so the right pan
-    // covered the merchant's face and the post read as a lamp post.
-    // The balance is now a LOW tabletop scale: post 0.5 m tall, beam at
-    // 1.32, pans at waist height (1.12), well below both men's faces,
-    // with the spice mounds heaped wide and flat so they overflow the
-    // pans instead of reading as hats. Three distant rooftops at z -8
-    // fill the empty sky band above the stalls.
-    const scalePost = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 6), inkMat); scalePost.position.set(0.4, 1.05, 0.4); market.add(scalePost);
-    const beam = box(1.6, 0.05, 0.05, inkMat); beam.position.set(0.4, 1.32, 0.4); market.add(beam);
-    [-0.35, 1.15].forEach((px) => {
-      const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.08, 12), goldMat);
-      pan.position.set(px, 1.12, 0.4); market.add(pan);
-      [-0.2, 0.2].forEach((dx) => {
-        const str = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 4), inkMat);
-        str.position.set(px + dx, 1.24, 0.4); market.add(str);
-      });
+    // three open baskets heaped with spice (nutmeg, clove, black pepper),
+    // each mound lumpy with small bumps so it reads as a heap, not a disc.
+    const basketCols = ["#6E3A1E", "#8A2A1E", "#2E2A26"];
+    [-0.05, 0.4, 0.85].forEach((bx, i) => {
+      const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.2, 0.22, 12), new THREE.MeshLambertMaterial({ color: "#7A5A30" }));
+      basket.position.set(bx, 0.96, 0.4); basket.castShadow = true; market.add(basket);
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), new THREE.MeshLambertMaterial({ color: basketCols[i] }));
+      mound.scale.y = 0.45; mound.position.set(bx, 1.08, 0.4); market.add(mound);
+      for (let j = 0; j < 3; j++) {
+        const bump = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), new THREE.MeshLambertMaterial({ color: basketCols[i] }));
+        bump.position.set(bx - 0.1 + j * 0.1, 1.17, 0.4 + (j % 2) * 0.08 - 0.04); market.add(bump);
+      }
     });
-    const spice = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), new THREE.MeshLambertMaterial({ color: "#6E3A1E" }));
-    spice.scale.y = 0.4; spice.position.set(-0.35, 1.18, 0.4); market.add(spice);
-    const spice2 = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), new THREE.MeshLambertMaterial({ color: "#8A2A1E" }));
-    spice2.scale.y = 0.4; spice2.position.set(1.15, 1.18, 0.4); market.add(spice2);
     // distant rooftops on the horizon, so the S06 sky band is not empty.
     [[-6, -8], [0, -8.5], [6, -8]].forEach(([hx, hz]) => {
       const walls = box(2.2, 1.6, 1.8, wood); walls.position.set(hx, 0.8, hz); market.add(walls);
@@ -737,42 +755,36 @@ export class World {
       pole.position.set(x - 0.26, y - 0.1, -3.93); mapWall.add(pole);
       this.mapPoles.push(pole);
     });
-    // Blue shading over the coastal spots the Dutch held first (S12).
-    // Batch 1 fix: the circles were r 0.9-1.1 and read as big grey soap
-    // bubbles covering whole islands; now r 0.6-0.7, a coastal tint.
-    // Batch 1c fix: the circles sat on the labels ("BANTEN" turned
-    // purple, "1602" dark blue) and never matched the island shapes, so
-    // they still read as bubbles. Now each shade is an ellipse stretched
-    // along its island (Sumatra long diagonal, Java long thin,
-    // Kalimantan round), placed clear of the year and city labels.
-    // Batch 1d fix (attempt 3, new approach): the shade ellipses were
-    // big, pale (#2E4A7A at 0.22) and sat ON the islands, so they still
-    // read as grey smears, and no Dutch ships were ever built. The shades
-    // are now smaller coastal strips in a saturated sea blue (#1E4A8A at
-    // 0.3), hugging the coastlines instead of covering the islands, and
-    // two tiny Dutch ship markers sail in the sea, visible in S12 only,
-    // so the shot reads as "the Dutch arrive by sea".
-    const shadeSpots: [number, number, number, number, number][] = [
-      [-1.46, 4.79, 0.7, 0.2, -0.5], [-0.8, 3.21, 1.0, 0.18, -0.05], [1.2, 4.39, 0.55, 0.45, 0],
-    ];
-    shadeSpots.forEach(([x, y, sx, sy, rot]) => {
-      const s = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: "#1E4A8A", transparent: true, opacity: 0, depthWrite: false }));
-      s.position.set(x, y, -3.9); s.scale.set(sx, sy, 1); s.rotation.z = rot; mapWall.add(s);
-      this.mapShades.push(s);
-    });
-    // two tiny Dutch ships in the sea (west of Sumatra, south of Java),
-    // visible in S12 only, so the Dutch arrival reads as ships, not just
-    // a shadow on the map.
-    const mapShipTex = ctex("mapShip350", 128, 128, (g) => {
-      g.clearRect(0, 0, 128, 128);
-      g.fillStyle = "#2E2A26";
-      g.fillRect(28, 88, 72, 14); // hull
-      g.fillStyle = "#3A2A1E"; g.fillRect(60, 20, 6, 70); // mast
-      g.fillStyle = "#F5F0DC"; g.fillRect(66, 28, 34, 52); // sail
-      g.fillStyle = "#A03028"; g.fillRect(66, 20, 22, 10); // flag
+    // Batch 1e approach change (S12): the shade ellipses are DELETED.
+    // Three attempts could not stop them reading as grey-blue smears on
+    // the islands. Dutch control is now shown by flag count only (six
+    // Dutch flags on the islands, none elsewhere) plus the two ship
+    // markers sailing in the sea, so the shot reads as "the Dutch arrive
+    // by sea, and only hold a few coastal spots".
+    // Two Dutch ships in the sea (west of Sumatra, south of Java),
+    // visible in S12 only. Batch 1e: the old 128px marker was a white
+    // block that read as an eraser; it is now a bold 256px ship
+    // silhouette (dark hull, two masts, two outlined sails, red flag,
+    // white wave) at 0.55 m, so it reads as a ship at a glance.
+    const mapShipTex = ctex("mapShip350", 256, 256, (g) => {
+      g.clearRect(0, 0, 256, 256);
+      g.fillStyle = "#2E2A26"; g.strokeStyle = "#140302"; g.lineWidth = 6;
+      g.beginPath();
+      g.moveTo(28, 168); g.lineTo(228, 168); g.lineTo(212, 198);
+      g.quadraticCurveTo(128, 222, 44, 198); g.closePath();
+      g.fill(); g.stroke();
+      g.fillStyle = "#2E2A26"; g.fillRect(28, 138, 34, 32);
+      g.fillStyle = "#3A2A1E";
+      g.fillRect(120, 40, 9, 130); g.fillRect(182, 70, 8, 100);
+      g.fillStyle = "#F5F0DC"; g.strokeStyle = "#3A2A1E"; g.lineWidth = 6;
+      g.fillRect(132, 52, 58, 84); g.strokeRect(132, 52, 58, 84);
+      g.fillRect(192, 80, 42, 66); g.strokeRect(192, 80, 42, 66);
+      g.fillStyle = "#A03028"; g.fillRect(129, 26, 38, 18);
+      g.strokeStyle = "rgba(255,255,255,0.9)"; g.lineWidth = 6; g.lineCap = "round";
+      g.beginPath(); g.moveTo(50, 226); g.quadraticCurveTo(128, 238, 206, 226); g.stroke();
     });
     [[-2.28, 4.47], [-0.77, 2.44]].forEach(([x, y]) => {
-      const ship = plane(0.35, 0.35, new THREE.MeshBasicMaterial({ map: mapShipTex, transparent: true, depthWrite: false }));
+      const ship = plane(0.55, 0.55, new THREE.MeshBasicMaterial({ map: mapShipTex, transparent: true, depthWrite: false }));
       ship.position.set(x, y, -3.93); ship.visible = false; mapWall.add(ship);
       this.mapShips.push(ship);
     });
@@ -836,18 +848,24 @@ export class World {
     R.add(mapWall);
 
     // ================= PALACES (S11) =================
-    // Three DIFFERENT palace types, one per region, in front of the map
-    // wall position: a Javanese pendopo (x -3), an Acehnese house on
-    // stilts with a saddle roof (x 0), a Balinese split temple gate (x 3).
-    // Batch 1 fix: all three were the same pendopo, so the shot read as
-    // one building copied three times, not "many kingdoms".
+    // Batch 1e approach change (S11): the three palaces were three
+    // separate buildings, so the side ones read as cropped edge fragments
+    // at the pan ends and the bottom was empty grass. They are now ONE
+    // continuous palace wall: a long stone platform and a long plaster
+    // back wall join the three style sections (pendopo, Acehnese house,
+    // Balinese gate) into a single facade, a stone path leads from the
+    // camera to the sultan, and bushes flank the path.
     const palaces = this.palaces = new THREE.Group();
     const pGround = plane(20, 20, grassGround); pGround.rotation.x = -Math.PI / 2; palaces.add(pGround);
+    const pPlatform = box(9.5, 0.3, 2.6, stoneWall); pPlatform.position.set(0, 0.15, -3.5); palaces.add(pPlatform);
+    const pBackWall = box(9.5, 1.8, 0.3, wallPlaster); pBackWall.position.set(0, 1.2, -4.6); palaces.add(pBackWall);
+    const pPath = plane(1.8, 4.7, stoneWall); pPath.rotation.x = -Math.PI / 2; pPath.position.set(0, 0.02, 0.15); palaces.add(pPath);
     const bannerMat = new THREE.MeshLambertMaterial({ color: "#A03028", side: THREE.DoubleSide });
     // --- Javanese pendopo (x -3): tiered roofs, gold spire, red banner.
+    // (Batch 1e: its own small platform is deleted; it stands on the
+    // long continuous platform now.)
     {
       const x = -3, z = -3.5;
-      const platform = box(2.2, 0.3, 2.2, stoneWall); platform.position.set(x, 0.15, z); palaces.add(platform);
       [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]].forEach(([dx, dz]) => {
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.6, 8), woodDark);
         post.position.set(x + dx, 1.1, z + dz); palaces.add(post);
@@ -891,8 +909,9 @@ export class World {
       });
       const lintel = box(0.6, 0.4, 1.0, goldMat); lintel.position.set(x, 3.1, z); palaces.add(lintel);
     }
-    // bushes between the palaces so the grass is not a flat green field.
-    [[-1.5, -2.5], [1.5, -2.5], [-4.5, -2.0], [4.5, -2.0]].forEach(([x, z]) => {
+    // bushes between the palaces so the grass is not a flat green field,
+    // plus two more flanking the stone path in the foreground (batch 1e).
+    [[-1.5, -2.5], [1.5, -2.5], [-4.5, -2.0], [4.5, -2.0], [-1.3, 1.2], [1.5, 1.2]].forEach(([x, z]) => {
       const bush = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), new THREE.MeshLambertMaterial({ color: "#4E7A3A" }));
       bush.scale.y = 0.7; bush.position.set(x, 0.3, z); palaces.add(bush);
     });
@@ -1116,21 +1135,14 @@ export class World {
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), new THREE.MeshBasicMaterial({ color: "#FFD878", transparent: true, opacity: 0, depthWrite: false, blending: THREE.NormalBlending }));
     glow.position.set(0, 2.4, -3.9); timeline.add(glow);
     this.timelineGlow = glow;
-    // Batch 1 fix: S16 had no scene vignettes along the timeline, only
-    // the bare line. Four small thumbnails sit on the tick line and come
-    // into view as the S16 camera pans; they are hidden in S15.
-    // Batch 1c fix: the four vignettes sat at x -3.75/-1.25/1.25/3.75 but
-    // the S16 pan camera only shows x -1.7..1.7 at mid-shot, so only the
-    // middle two were visible; and they sat centred on the tick line
-    // (y 1.07) so they covered the tick labels below it ("1800"
-    // obscured). Now they cluster inside the mid-pan frame and sit
-    // below the tick labels, as a thumbnail strip under the timeline.
-    // Batch 1d fix (attempt 3, new approach): the vignettes were raw
-    // material textures (lined paper, brick, grass) and read as material
-    // swatches, not scenes. Each now carries a bold dark silhouette of
-    // its scene (ship, charter, fort, fighter), so the strip reads as
-    // four little scenes. They sit lower (y 0.15, was 0.25) so the
-    // subtitle band at ~72% clears them.
+    // Batch 1e approach change (S16): the vignette strip sat at y 0.15,
+    // in the Full Ricks subtitle band (y 0.02-0.35), so the subtitle word
+    // sat on top of the charter vignette and hid its "VOC". The strip now
+    // hangs ABOVE the timeline line (y 1.33, spanning 1.10-1.56): clear
+    // of the subtitle band, clear of the tick labels below the line
+    // (y 0.68), and just below the caption (bottom y 1.61). Smaller
+    // (0.46 m) to fit the gap, on a warm amber backing strip so the wall
+    // reads as lit (the 1d note: "no amber glow").
     const vigShip = ctex("vigShip350", 256, 256, (g) => {
       g.fillStyle = "#EFE8D2"; g.fillRect(0, 0, 256, 256);
       g.fillStyle = "#3A2A1E";
@@ -1161,11 +1173,20 @@ export class World {
       g.save(); g.translate(168, 150); g.rotate(0.6); g.fillRect(-6, -55, 12, 110); g.restore();
       g.fillStyle = "#C9A227"; g.fillRect(102, 62, 52, 12);
     });
+    const vigBackTex = ctex("vigBack350", 512, 128, (g) => {
+      const gr = g.createLinearGradient(0, 0, 512, 0);
+      gr.addColorStop(0, "rgba(232,168,56,0)"); gr.addColorStop(0.2, "rgba(232,168,56,0.75)");
+      gr.addColorStop(0.8, "rgba(232,168,56,0.75)"); gr.addColorStop(1, "rgba(232,168,56,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 512, 128);
+    });
+    const vigBack = plane(3.4, 0.62, new THREE.MeshBasicMaterial({ map: vigBackTex, transparent: true, depthWrite: false }));
+    vigBack.position.set(0, 1.33, -3.97); vigBack.visible = false; timeline.add(vigBack);
+    this.timelineVignettes.push(vigBack);
     const vigTexes = [vigShip, vigCharter, vigFort, vigFighter];
     [-1.2, -0.4, 0.4, 1.2].forEach((x, i) => {
-      const vig = plane(0.7, 0.7, new THREE.MeshLambertMaterial({ map: vigTexes[i] }));
-      vig.position.set(x, 0.15, -3.95); vig.visible = false; timeline.add(vig);
-      const vigFrame = box(0.8, 0.8, 0.05, woodDark); vigFrame.position.set(x, 0.15, -3.98); vigFrame.visible = false; timeline.add(vigFrame);
+      const vig = plane(0.46, 0.46, new THREE.MeshLambertMaterial({ map: vigTexes[i] }));
+      vig.position.set(x, 1.33, -3.95); vig.visible = false; timeline.add(vig);
+      const vigFrame = box(0.54, 0.54, 0.05, woodDark); vigFrame.position.set(x, 1.33, -3.98); vigFrame.visible = false; timeline.add(vigFrame);
       this.timelineVignettes.push(vig, vigFrame);
     });
     R.add(timeline);
@@ -1330,9 +1351,12 @@ export class World {
     this.crowdGround.visible = inShots([22]);
     // ---- per-shot animation ----
     // S04: the ship sails x -8 -> +2 at z -6, bobbing on the swell.
+    // Batch 1e: the foam wake slides along with the ship (it lives in
+    // the sea group so it never bobs below the water plane).
     if (id === 4) {
       this.ship.position.set(-8 + 10 * u, 0.12 * Math.sin(t * 1.4), -6);
       this.ship.rotation.z = 0.02 * Math.sin(t * 0.9);
+      this.wake.position.x = -8 + 10 * u - 0.5;
       this.shipSails.forEach((sl, i) => { sl.rotation.y = 0.05 * Math.sin(t * 0.8 + i * 1.7); });
     }
     // S05: the ship rides at anchor behind the harbor, z -8.
@@ -1357,15 +1381,8 @@ export class World {
     }
     // S10: the kingdom crowns appear on the map.
     this.mapCrowns.forEach((cr) => { cr.visible = id === 10; });
-    // S12: only the coastal spots shade Dutch blue.
-    // Batch 1c fix: the shade was 0.35 and read as a grey-blue bubble
-    // tinting the labels; now 0.22, a faint shadow over the islands.
-    // Batch 1d fix: the shade is now a smaller coastal strip in a
-    // saturated sea blue (see the shadeSpots above), so it reads as a
-    // shadow on the sea at 0.3 instead of a smear on the islands.
-    if (id === 12) this.mapShades.forEach((sh) => { (sh.material as THREE.MeshBasicMaterial).opacity = 0.3 * smooth(u * 2); });
-    else this.mapShades.forEach((sh) => { (sh.material as THREE.MeshBasicMaterial).opacity = 0; });
-    // S12: the Dutch ship markers sail in the sea (batch 1d).
+    // S12: Dutch control is flag count only (batch 1e, the shade
+    // ellipses are deleted); the Dutch ship markers sail in the sea.
     this.mapShips.forEach((sh) => { sh.visible = id === 12; });
     // S11 palace banners wave gently.
     this.banners.forEach((b, i) => { b.rotation.y = 0.2 * Math.sin(t * 1.2 + i * 1.9); });

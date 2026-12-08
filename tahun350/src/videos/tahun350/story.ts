@@ -275,9 +275,12 @@ const move = (a: number, b: number, start: Cam, end: Cam): Key[] => [
 // the cameras below are framed per environment, not per world position.
 const CAMS: Record<number, Key[]> = {
   // S01 textbook close-up: the book on the desk at (0, 0.9, 0.2), "350" on the page.
-  // Steep top-down push-in (batch 1 fix: the old shallow camera foreshortened
-  // the horizontal page to a thin band and the "350" read small and faint).
-  1: move(0, 66, { pos: [0, 2.6, 2.0], look: [0, 0.95, 0.2], fov: 50, roll: 0 }, { pos: [0, 2.4, 1.3], look: [0, 0.95, 0.2], fov: 48, roll: 0 }),
+  // Batch 1e approach change (new approach, not a tweak): the hook is now
+  // a straight top-down 2D card of the open book, nearly overhead, so the
+  // frame is rug + desk + book only and the empty orange floor that filled
+  // the top 30% of the 1d still is cropped out. The "350" (0.95 m wide)
+  // spans 74% of the frame at the start and 87% at the end.
+  1: move(0, 66, { pos: [0, 3.3, 0.9], look: [0, 0.95, 0.2], fov: 50, roll: 0 }, { pos: [0, 3.1, 0.5], look: [0, 0.95, 0.2], fov: 48, roll: 0 }),
   // S02 pull back to the presenter at (0.4, 0, 0), book on the desk.
   2: move(66, 134, { pos: [0, 1.4, 2.4], look: [0, 0.9, 0], fov: 48, roll: 0 }, { pos: [-0.5, 1.6, 5.0], look: [0.4, 1.0, 0], fov: 52, roll: 0 }),
   // S03 near-hold on the presenter face, tiny push-in.
@@ -286,8 +289,11 @@ const CAMS: Record<number, Key[]> = {
   4: move(202, 310, { pos: [-6, 2.5, 10], look: [-4, 1.5, -6], fov: 56, roll: 0 }, { pos: [-2, 2.0, 7], look: [0, 1.5, -6], fov: 54, roll: 0 }),
   // S05 harbor tracking right, de Houtman walks x -2.5 -> +1 at z 0.
   5: move(310, 431, { pos: [-3.5, 1.4, 5.5], look: [-2, 1.0, 0], fov: 52, roll: 0 }, { pos: [0.5, 1.4, 5.5], look: [1.5, 1.0, 0], fov: 52, roll: 0 }),
-  // S06 market dolly-in to the scales at (0, 0.8, 0).
-  6: move(431, 522, { pos: [-2.0, 1.7, 6.5], look: [0, 0.9, 0], fov: 56, roll: 0 }, { pos: [-1.2, 1.5, 5.0], look: [0, 0.8, 0], fov: 54, roll: 0 }),
+  // S06 market dolly-in to the spice table at (0, 0.8, 0).
+  // Batch 1e approach change: the 3D scale is cut (see world.ts), so the
+  // camera moves in (end z 5.0 to 4.4) on the trader, the merchant and the
+  // spice baskets; the bottom cobble band shrinks with it.
+  6: move(431, 522, { pos: [-1.8, 1.6, 6.0], look: [0, 0.9, 0], fov: 56, roll: 0 }, { pos: [-1.0, 1.4, 4.4], look: [0, 0.9, 0], fov: 54, roll: 0 }),
   // S07 charter desk close-up, seal at (-0.45, 0.9, 0.55), VOC on the doc.
   // Steep top-down push-in (batch 1 fix: the old shallow camera foreshortened
   // the document and the merchant billboard blocked the desk; the merchant is
@@ -329,17 +335,16 @@ const CAMS: Record<number, Key[]> = {
   // S19 classroom push-in to the book on the desk.
   19: move(1586, 1691, { pos: [-0.5, 1.6, 5.0], look: [0.4, 1.0, 0], fov: 52, roll: 0 }, { pos: [0, 1.4, 3.0], look: [0, 0.9, 0], fov: 50, roll: 0 }),
   // S20 stamp near-hold on the book cover.
-  // Batch 1c fix: the stamp text was small at the old distance (z 2.8-2.6)
-  // and the cover text pale; the camera now sits closer (z 2.4-2.2) and
-  // lower, so the stamp fills the frame. The look stays on the book
-  // centre, so the proj gate (book centre near frame centre, stamp in
-  // frame) still holds.
-  // Batch 1d fix: the camera sat BELOW the lifted stamp (y 1.4 vs the
-  // stamp at y 1.55), so the red stamp base was seen from underneath and
-  // read as a lampshade. The camera now sits ABOVE the stamp (y 2.1) and
-  // a little closer (z 2.0-1.8), so the stamp reads as a stamp from above.
-  // The proj CAMS[20] entry is updated to match.
-  20: move(1691, 1777, { pos: [0, 2.1, 2.0], look: [0, 0.9, 0], fov: 48, roll: 0 }, { pos: [0, 2.1, 1.8], look: [0, 0.9, 0], fov: 48, roll: 0 }),
+  // Batch 1e approach change (new approach, not a tweak): the cover
+  // (1.64 m wide) was wider than the frame at z 2.0-1.8, so the title
+  // "SEJARAH INDONESIA" clipped at both edges. The camera now pulls back
+  // to z 4.4-4.0 at fov 52: all four cover corners project inside the
+  // frame at start, mid and end (worst case x 8.4-91.6%), the title spans
+  // x 22-78%, the stamp text spans x 19-81%, the book centre stays at
+  // (50, 49) and the lifted stamp at (50, 36). The proj CAMS[20] entry
+  // is updated to match. The camera still sits above the stamp (y 2.6
+  // vs the stamp at y 1.55), so the stamp reads from above.
+  20: move(1691, 1777, { pos: [0, 2.6, 4.4], look: [0, 0.95, 0.2], fov: 52, roll: 0 }, { pos: [0, 2.6, 4.0], look: [0, 0.95, 0.2], fov: 52, roll: 0 }),
   // S21 hill + flag at (0, 0, -4), push-in.
   21: move(1777, 1879, { pos: [-2, 2.0, 8], look: [0, 2.0, -4], fov: 54, roll: 0 }, { pos: [-1, 1.8, 6], look: [0, 2.5, -4], fov: 52, roll: 0 }),
   // S22 crowd pull-out.
@@ -375,7 +380,7 @@ export const DOF: Dof[] = [
   { f: 134, cInf: 6, focus: () => [0.4, 1.1, 0] }, // S03 the presenter face
   { f: 202, cInf: 5, focus: (f) => { const u = glide((f - 202) / 108); return [-8 + 10 * u, 1.5, -6]; } }, // S04 the ship
   { f: 310, cInf: 5, focus: (f) => { const u = glide((f - 310) / 121); return [-2.5 + 3.5 * u, 1.0, 0]; } }, // S05 de Houtman
-  { f: 431, cInf: 5, focus: () => [0, 0.8, 0] }, // S06 the scales
+  { f: 431, cInf: 5, focus: () => [0, 0.8, 0] }, // S06 the spice table (batch 1e: the scale is cut, the table is the subject)
   { f: 522, cInf: 6, focus: () => [-0.15, 0.9, 0.35] }, // S07 the charter seal
   { f: 601, cInf: 5, focus: () => [0, 2.8, -4] }, // S08 the map
   { f: 731, cInf: 5, focus: () => [0.4, 1.1, 0] }, // S09 the presenter

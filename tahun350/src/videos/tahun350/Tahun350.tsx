@@ -97,6 +97,14 @@ const Inner: React.FC = () => {
   fx.lens.cInf = d.cInf;
   const light = SHOTS[id - 1].light;
   gradeFor(fx.grade, light === "dawn" ? "morning" : light === "day" ? "day" : light === "dusk" ? "golden" : "smoke");
+  // Batch 1e approach change (S01 hook): three texture/material rounds
+  // proved the "350" washout lives downstream of the book (the grade
+  // curve lifts the ink and the bloom spills the white page onto the
+  // digits; measured 114,92,71 vs drawn #2A0805). Shot 1 is an unlit 2D
+  // card already, so it renders with NO grade and NO bloom and the ink
+  // stays as drawn. Every other shot keeps the full post chain.
+  if (id === 1) { fx.grade.amount = 0; fx.bloom.intensity = 0; }
+  else { fx.bloom.intensity = 0.85; }
   fx.grain.seed = f;
   fx.ink.debug = dbg;
   return (
