@@ -181,7 +181,11 @@ const WordSub: React.FC = () => {
  * Fix round 1e: both are now bold Full Ricks style (CTA 60px, 5px stroke,
  * 6px shadow; mark 56px with the same thick black stroke and shadow),
  * so they read against the brown yard instead of faint grey type. The
- * CTA is WHITE. No em dash. */
+ * CTA is WHITE. No em dash.
+ * Fix round 1f: the mark is still modest and low contrast at f2905, so
+ * it goes bigger and heavier (84px, 6px stroke, 7px shadow, letter
+ * spacing 10) while the CTA stays 60px. Top 1800 unchanged: the mark
+ * spans about 1800-1900, still inside the frame. */
 const ClosingOverlay: React.FC = () => {
   const f = useCurrentFrame();
   if (f < 2818) return null;
@@ -200,9 +204,9 @@ const ClosingOverlay: React.FC = () => {
       <div style={{
         position: "absolute", top: 1800, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-        fontSize: 56, letterSpacing: 8, opacity: qOpacity,
-        WebkitTextStroke: "4px #0B0B0B", paintOrder: "stroke fill",
-        textShadow: "5px 5px 0 #0B0B0B",
+        fontSize: 84, letterSpacing: 10, opacity: qOpacity,
+        WebkitTextStroke: "6px #0B0B0B", paintOrder: "stroke fill",
+        textShadow: "7px 7px 0 #0B0B0B",
       }}>
         INFOIN AJA
       </div>

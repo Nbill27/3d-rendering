@@ -30,8 +30,8 @@ const INK = "#241726";
 const SKIN_PALE = "#EFD9BE";
 const SKIN_WARM = "#C98A5A";
 const SKIN_TAN = "#D9A878";
-const SHIRT_KDM = "#7A9AC0";
-const SHIRT_KDM_DARK = "#1E2A44";
+const SHIRT_KDM = "#17181A";
+const SHIRT_PLAIN = "#9C906A";
 const PANTS_NAVY = "#2E3440";
 const KEBAYA_PINK = "#B85A7A";
 const KEBAYA_BODICE = "#A84A68";
@@ -98,13 +98,24 @@ const geom = (seed: number, mode: "march" | "stroll" | "stand" | "sit" | "kneel"
 };
 
 export type RoleCfg = { outfit: Outfit; seed: number };
-export const ROLES: Record<CharRole, RoleCfg> = {
-  // Ujangkeju: light blue KDM shirt (the story prop, "KDM" on the chest, clipped to
-  // the torso blob by toon.ts), dark navy pants, bare feet (boots in skin colour),
-  // short dark hair (old `hair` hat). Same outfit every shot.
+export const ROLES: Record<CharRole | "ujangkejuPlain", RoleCfg> = {
+  // Ujangkeju: BLACK long-sleeve KDM shirt (wowo lock 2026-12-09, reference video
+  // verified: black shirt, big orange "KDM", white "SILIWANGI", white sitting
+  // tiger with orange stripes, all drawn by toon.ts chestKdm clipped to the
+  // torso blob), dark navy pants, bare feet (boots in skin colour), short dark
+  // hair (old `hair` hat). Worn from S06 onward only.
   ujangkeju: {
     outfit: { jacket: SHIRT_KDM, pants: PANTS_NAVY, boots: SKIN_TAN, skin: SKIN_TAN, hat: "hair", hair: HAIR_SHORT,
-      noButtons: true, chestText: "KDM", chestTextCol: SHIRT_KDM_DARK },
+      noButtons: true, chestKdm: true },
+    seed: 11,
+  },
+  // Ujangkeju before he buys the shirt: the SAME person (seed 11), plain
+  // olive-khaki shirt, no text, no tiger. Worker C wires story.ts cases 1, 3,
+  // 4, 5 to this role and adds "ujangkejuPlain" to the CharRole type; cases 6
+  // onward keep "ujangkeju". S02 is phone-only (no character slot).
+  ujangkejuPlain: {
+    outfit: { jacket: SHIRT_PLAIN, pants: PANTS_NAVY, boots: SKIN_TAN, skin: SKIN_TAN, hat: "hair", hair: HAIR_SHORT,
+      noButtons: true },
     seed: 11,
   },
   // Janda: pink kebaya as the old bell dress (hem sole-0.55*HH) with a darker bodice
@@ -141,11 +152,24 @@ const EXPR: Record<PoseExpr, { expr: OldExpr; lookUp?: number }> = {
   listen: { expr: "listen", lookUp: 1 },
 };
 
-/** open palm: the Ratu Shima finger fan (shot 34), three short taper strokes fanning
- *  up-out from the hand dot. side 1 fans right, -1 fans left (S20 shading hand). */
-const fan = (p: Pen, hand: P2, side: number, u: number) => {
-  for (const [dx, dy] of [[0.75, -0.66], [0.98, -0.2], [0.4, -0.91]] as const) {
-    taper(p, hand, [hand[0] + side * dx * 20 * u, hand[1] + dy * 20 * u], 3.5 * u, 2 * u);
+/** open palm: the Ratu Shima finger fan (shot 34), rebuilt for render scale
+ *  (batch 1f). DIAGNOSIS of the 1e failure: the old fan drew 3 INK taper strokes
+ *  20u long from the hand centre, but the hand dot itself has radius 13u, so
+ *  only ~7u of each stroke showed past the dot: a dark ink ball with black
+ *  spikes, reading as a pom-pom on the head at close-up scale. The new fan
+ *  draws a SKIN palm ellipse over the dot (13u x 11u, ink rim 2.5u) and 4
+ *  separated fingers, each an INK under-stroke with a skin over-stroke, from
+ *  8u out to 26u, so ~13u of finger shows past the palm and each finger reads
+ *  as a finger. side 1 fans right, -1 fans left (S20 shading hand). skin is
+ *  the role skin: SKIN_TAN for Ujangkeju, SKIN_PALE for the janda, SKIN_WARM
+ *  for the tetangga (passed at the call site). */
+const fan = (p: Pen, hand: P2, side: number, u: number, skin: string = SKIN_TAN) => {
+  p.ell(hand[0], hand[1], 13 * u, 11 * u, skin, 2.5 * u);
+  for (const [dx, dy] of [[0.55, -0.85], [0.9, -0.45], [1.0, 0.05], [0.45, -0.95]] as const) {
+    const base: P2 = [hand[0] + side * dx * 8 * u, hand[1] + dy * 8 * u];
+    const tip: P2 = [hand[0] + side * dx * 26 * u, hand[1] + dy * 26 * u];
+    taper(p, base, tip, 5 * u, 3.2 * u, INK);
+    taper(p, base, tip, 3.6 * u, 2.2 * u, skin);
   }
 };
 
@@ -235,13 +259,27 @@ const rodShoulder = (p: Pen, u: number) => {
  *  gold earring dots. Drawn after bodyFront, before the pose post-pass, so a raised
  *  basket (S22) reads in front of the hair. Strand x follows the head edge (top offset
  *  100, bottom offset 108) and y runs crown to mid-torso, from geom so it adapts to
- *  standing (hc 290) and sitting (hc 564). */
-const jandaHair = (p: Pen, g: Geom) => {
+ *  standing (hc 290) and sitting (hc 564).
+ *  Batch 1f: TWO fixes. (1) THINNER strips: 10u wide with a 2.5u rim (was 14u + 5u
+ *  rim, ~24u visual), the S21 thin-strip treatment, so they still read as hair
+ *  framing at close-up scale instead of thick black bars. (2) The strands ROTATE
+ *  WITH THE HEAD: bodyFront draws the head under p.rot = [headAngle, 300, chin,
+ *  chin-translation], but the old post-pass drew the strands in unrotated design
+ *  space, so a tilted head slid UNDER the static strand (S22: headTilt -14 moves
+ *  the left eye to about x 201, exactly under the left strand at 192-214, so the
+ *  strand read as a bar through the face). drawPerson passes the exact head
+ *  transform (same angle, centre, translation as bodyFront) and the strands +
+ *  earrings are drawn under it, so they keep their design-space place relative
+ *  to the face in every pose. p.rot is restored to null before returning. */
+const jandaHair = (p: Pen, g: Geom, headRot: number[] | null) => {
   const topY = g.hc - 45, botY = g.chin + 0.75 * g.HH;
-  p.poly([[200, topY], [192, botY], [206, botY], [214, topY]], HAIR_DARK, 5);
-  p.poly([[400, topY], [408, botY], [394, botY], [386, topY]], HAIR_DARK, 5);
+  const prev = p.rot;
+  if (headRot) p.rot = headRot;
+  p.poly([[198, topY], [194, botY], [204, botY], [208, topY]], HAIR_DARK, 2.5);
+  p.poly([[402, topY], [396, botY], [406, botY], [392, topY]], HAIR_DARK, 2.5);
   p.dot(188, g.hc + 45, 5, GOLD);
   p.dot(412, g.hc + 45, 5, GOLD);
+  p.rot = prev;
 };
 
 type Hold = { side: -1 | 1; at: [number, number] };
@@ -282,8 +320,9 @@ const bucketL = (p: Pen, g: Geom) => { const [x, y] = g.hangHand(-1); bucketAt(p
  *  janda (112, 400) -> world (0.81, 1.24); S28 cheer UJ (488, 120) / janda (112, 75) ->
  *  world (0.81, 1.85). Round-3 janda hands sat 9 cm low (the 1d S28 defect). */
 const POSE: Record<CharPose, PoseDef> = {
-  // S01 hook, ngambek close-up: arms crossed LOW over the chest (y 570), below the KDM
-  // text (y 470), hands are ink dots (the old look), stern brows + frown.
+  // S01 hook, ngambek close-up: arms crossed LOW over the chest (y 570), hands are
+  // ink dots (the old look), stern brows + frown. S01 wears the PLAIN shirt
+  // (ujangkejuPlain, no chest art), so nothing sits above the crossed arms.
   ngambek: { mode: "stand", expr: "grumpy", tilt: -10, hold: () => H1(240, 570), hold2: () => HL(360, 570) },
   // phone to the right ear, left hand on the hip (unused pose; same staging as phoneHip).
   phone: { mode: "stand", expr: "calm", tilt: -8, hold: (g) => earR(g), hold2: () => hipL(), post: (p, g) => phoneEarR(p, g) },
@@ -323,23 +362,31 @@ const POSE: Record<CharPose, PoseDef> = {
   // S09 tetangga peeks: leaning in, right hand shading the eyes at brow height (hold +
   // fan), one eyebrow raised (sceptic), head tilted toward the phone.
   peek: { mode: "stand", expr: "scheming", tilt: 9, hold: () => H1(460, 270),
-    post: (p, g) => fan(p, [460, 270], 1, g.u) },
+    post: (p, g) => fan(p, [460, 270], 1, g.u, SKIN_WARM) },
   // S13 puts on the wise voice: right hand rises palm-out with the wise voice (phase 0
   // = down at the waist (405, 560), 1 = up beside the head (460, 250); cast.ts
   // quantizes the rise to 8 pool drawings); phone stays in the LEFT hand at the left
-  // ear, he is still on the call. The fan rides the hand at every step.
+  // ear, he is still on the call. The fan rides the hand at every step. FACE:
+  // smile_closed (happy-arc eyes + small smile, brows now visible via the
+  // batch-1f smile_closed browDrop 8), distinct from S14 hopeful and S15 half.
   wise: { mode: "stand", expr: "smile", tilt: -8,
     hold: (g, role, phase) => H1(lerp(405, 460, phase), lerp(560, 250, phase)), hold2: (g) => earL(g),
     post: (p, g, role, phase) => { phoneEarL(p, g); fan(p, [lerp(405, 460, phase), lerp(560, 250, phase)], 1, g.u); } },
   // S14 "Sabar, Nak": right hand raised HIGH palm-out STATIC, phone in the LEFT hand at
   // the left ear, torso leaning FORWARD, head level. Hand HIGHER than S15, lower than
-  // nothing: S13 rises, S14 holds high, S15 drops to the chest.
-  wiseUp: { mode: "stand", expr: "smile", tilt: 9, hold: () => H1(460, 250), hold2: (g) => earL(g),
+  // nothing: S13 rises, S14 holds high, S15 drops to the chest. FACE (batch 1f):
+  // hopeful, not the same smile_closed as S13/S15: open dot eyes looking up +
+  // wide smile + raised brows, earnest reassurance, distinct from S13's happy-arc
+  // eyes + small smile and S15's slit eyes + flat mouth.
+  wiseUp: { mode: "stand", expr: "hopeful", tilt: 9, hold: () => H1(460, 250), hold2: (g) => earL(g),
     post: (p, g) => { phoneEarL(p, g); fan(p, [460, 250], 1, g.u); } },
   // S15 "Kamu harus kuat": hand LOWER than S14 (mid chest, not raised high), head bowed
   // deep (headTilt +15, chin tucked), eyes half closed (blink 1 -> slit), small wise
-  // smile, phone at the ear.
-  nod: { mode: "stand", expr: "smile", tilt: -7, headTilt: 15, blink: 1, hold: () => H1(450, 500), hold2: (g) => earL(g),
+  // smile, phone at the ear. FACE (batch 1f): half (neutral) with the blink slit,
+  // not smile_closed: slit eyes + flat solemn mouth, distinct from S13's smile
+  // and S14's hopeful wide smile. The bowed head + slit eyes + flat mouth read
+  // as serious resolve for "kamu harus kuat".
+  nod: { mode: "stand", expr: "half", tilt: -7, headTilt: 15, blink: 1, hold: () => H1(450, 500), hold2: (g) => earL(g),
     post: (p, g) => { phoneEarL(p, g); fan(p, [450, 500], 1, g.u); } },
   // S16 "Bapak lagi sibuk": NO mirror (the KDM text must never mirror). 3/4 profile
   // facing the rod (facing 1), right arm swung OUT in a dismissive wave (old wave +
@@ -372,7 +419,7 @@ const POSE: Record<CharPose, PoseDef> = {
   // comment); the fan reads as an open palm at the join.
   wedding: { mode: "stand", expr: "biggrin", tilt: 8,
     hold: (g, role) => (role === "janda" ? HL(112, 400) : H1(488, 400)),
-    post: (p, g, role) => fan(p, role === "janda" ? [112, 400] : [488, 400], role === "janda" ? -1 : 1, g.u) },
+    post: (p, g, role) => fan(p, role === "janda" ? [112, 400] : [488, 400], role === "janda" ? -1 : 1, g.u, role === "janda" ? SKIN_PALE : SKIN_TAN) },
   // S24 no capital: hands TUCKED at the waist (hold + hold2 to the pockets), pocket
   // linings BIG and white (large visible triangles at the waist), shrug reads via the
   // tucked arms + linings + sheepish (sceptic) face; the old code has no shoulder raise.
@@ -412,13 +459,13 @@ const POSE: Record<CharPose, PoseDef> = {
   // above the brow palm down shading the eyes (hold + fan with fingers up-LEFT across
   // the brow, forearm ends at the palm centre via the hold arm), bucket in the left hand.
   hope: { mode: "march", expr: "hopeful", tilt: 7, headTilt: -8, hold: () => H1(472, 240),
-    post: (p, g) => { fan(p, [472, 240], -1, g.u); bucketL(p, g); } },
+    pre: (p, g) => rodShoulder(p, g.u), post: (p, g) => { fan(p, [472, 240], -1, g.u); bucketL(p, g); } },
   // S28 marries the widow instead: joined hands raised HIGH above the heads and
   // actually TOUCHING at one world point (0.81, 1.85), bigger smiles (grin), lean in,
   // heads tilted together. Higher than wedding (y 120/75 vs 400).
   cheer: { mode: "stand", expr: "biggrin", tilt: 8, headTilt: 14,
     hold: (g, role) => (role === "janda" ? HL(112, 75) : H1(488, 120)),
-    post: (p, g, role) => fan(p, role === "janda" ? [112, 75] : [488, 120], role === "janda" ? -1 : 1, g.u) },
+    post: (p, g, role) => fan(p, role === "janda" ? [112, 75] : [488, 120], role === "janda" ? -1 : 1, g.u, role === "janda" ? SKIN_PALE : SKIN_TAN) },
   // S26 "Buka warung kopi": phone at the ear, sweet-talk face, LEFT hand behind the
   // back with crossed fingers VISIBLE at design x about 120, clear of the torso edge
   // (torso edge is x about 205), with only a short sleeve stub crossing to it so the
@@ -512,7 +559,15 @@ export const drawPerson = (p: Pen, role: CharRole, pose: CharPose, phase = 0) =>
     facing: def.facing ?? 0, seed: cfg.seed,
   });
   // janda long hair (strands + earrings) before the pose post-pass, so a raised basket
-  // (S22) reads in front of the hair.
-  if (role === "janda") jandaHair(p, g);
+  // (S22) reads in front of the hair. The strands use the EXACT head transform
+  // bodyFront uses (head angle Ah = tilt + headTilt about the chin, plus the chin
+  // translation from the body lean about the hips; sway is 0 for the janda's
+  // stand/sit modes), so they rotate with the head instead of staying static
+  // while the face slides under them (batch 1f S22 defect).
+  if (role === "janda") {
+    const A = tilt, Ah = A + headTilt, aRad = rad(A);
+    const cpx = 300 - (g.chin - g.hipY) * Math.sin(aRad), cpy = g.hipY + (g.chin - g.hipY) * Math.cos(aRad);
+    jandaHair(p, g, [rad(Ah), 300, g.chin, cpx - 300, cpy - g.chin]);
+  }
   def.post?.(p, g, role, phase);
 };

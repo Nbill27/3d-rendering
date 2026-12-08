@@ -171,10 +171,17 @@ export const GRADE_GOLDEN2: GradeParams = {
   // bar 90, after the round 1 lift).
   // 12-shot rebuild 2026-12-07: mids lifted once more (knots .25/.5 up)
   // so the dusk arc (B08-B12, except the B11 silhouette) measures over 90.
-  ky: [0, 0.13, 0.42, 0.74, 0.9, 0.96, 1],
-  sat: [1.0, 1.12, 1.15],
-  tintS: [0.02, 0.002], tintM: [0, 0], tintH: [-0.012, 0.006],
-  vig: [0.05, 0.5],
+  // Fix round 1f (worker B, S20 dusk): the lifts overshot, the dusk arc
+  // reads as flat daylight (bright green grass, pale lavender sky, no
+  // golden-hour mood). Darks pressed (.13 -> .11 at x .1), mids pulled
+  // back (.42 -> .38 at x .25, .74 -> .68 at x .5), mids/highlights a
+  // touch more saturated, highlight tint warmer, vignette a little
+  // heavier. The dusk lum will sit below the old bar 90 on purpose:
+  // dusk is darker than day, judge the mood on the still, not the lum.
+  ky: [0, 0.11, 0.38, 0.68, 0.88, 0.96, 1],
+  sat: [1.0, 1.16, 1.18],
+  tintS: [0.02, 0.002], tintM: [-0.01, 0.004], tintH: [-0.024, 0.014],
+  vig: [0.07, 0.45],
 };
 export const GRADE_FIRE: GradeParams = {
   ky: [0, 0.09, 0.31, 0.63, 0.85, 0.95, 1],

@@ -193,7 +193,7 @@ export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? S
 // fills ~85 percent of the canvas height, about 1.85 m on screen). People
 // paths lerp with the same glide(u) as the cameras, so a tracking camera and
 // its character ease in and out together and hold a fixed relative framing.
-export type CharRole = "ujangkeju" | "janda" | "tetangga";
+export type CharRole = "ujangkeju" | "ujangkejuPlain" | "janda" | "tetangga";
 export type CharPose = "ngambek" | "phone" | "shout" | "walk" | "proud" | "fish" | "tap" | "peek" | "wise" | "hangup" | "trudge" | "stand" | "smile" | "kneel" | "wedding" | "pockets" | "foto" | "porch" | "point" | "ask" | "wiseUp" | "nod" | "dismiss" | "startle" | "hope" | "cheer" | "sweet" | "scheme" | "pointPhone" | "laugh" | "tilt" | "basket" | "carry" | "show" | "amused" | "phoneHip" | "phoneListen";
 export type CharSlot = { role: CharRole; pose: CharPose; x: number; y: number; z: number; scale?: number; mirror?: boolean };
 
@@ -202,10 +202,10 @@ export const charSlots = (f: number): CharSlot[] => {
   const s = shotAt(f);
   const u = glide((f - s.a) / (s.b - s.a));
   switch (s.id) {
-    case 1: return [{ role: "ujangkeju", pose: "ngambek", x: 0.4, y: 0, z: 0, scale: 1 }];
-    case 3: return [{ role: "ujangkeju", pose: "phoneHip", x: 0.4, y: 0, z: 0, scale: 1 }];
-    case 4: return [{ role: "ujangkeju", pose: "shout", x: 0.4, y: 0, z: 0, scale: 1 }];
-    case 5: return [{ role: "ujangkeju", pose: "carry", x: -2.5 + 3.5 * u, y: 0, z: 0, scale: 1 }];
+    case 1: return [{ role: "ujangkejuPlain", pose: "ngambek", x: 0.4, y: 0, z: 0, scale: 1 }];
+    case 3: return [{ role: "ujangkejuPlain", pose: "phoneHip", x: 0.4, y: 0, z: 0, scale: 1 }];
+    case 4: return [{ role: "ujangkejuPlain", pose: "shout", x: 0.4, y: 0, z: 0, scale: 1 }];
+    case 5: return [{ role: "ujangkejuPlain", pose: "carry", x: -2.5 + 3.5 * u, y: 0, z: 0, scale: 1 }];
     case 6: return [{ role: "ujangkeju", pose: "proud", x: 0, y: 0, z: 0, scale: 1 }];
     case 7: return [{ role: "ujangkeju", pose: "fish", x: 0, y: 0, z: 0, scale: 1 }];
     case 9: return [
@@ -214,7 +214,16 @@ export const charSlots = (f: number): CharSlot[] => {
       // (-0.69, z 2.6) that split the two-shot was REMOVED by worker B in 1e, so the gap is clean; the
       // torso edges are (40.9% / 61.1%) and the show phone (66.4, 37.1) is in frame. Camera unchanged:
       // a z tighten would widen the screen gap again, so the gap fix takes priority over the bottom.
-      { role: "ujangkeju", pose: "show", x: -0.05, y: 0, z: 0, scale: 1 },
+      // Fix round 1f: pose "show" to "tap". The show pose draws the phone at face height on the SAME
+      // billboard canvas as the face (design (245, 345), head centre design ~329), so the phone covered
+      // the lower-left half of his face at the mid (phone (66.4, 37.1) vs head (68.0, 34.6)); no camera
+      // or slot move can separate two marks on one flat billboard, so the pose itself had to change.
+      // The tap pose holds the phone low at chest height with both hands (design (300, 520), world
+      // (-0.05, 1.037, 0), screen (72.1, 46.1) at the mid, 4.6 points BELOW the chin (67.9, 41.5)),
+      // so his whole face reads while the tetangga still peeks at the screen from the left. Slots and
+      // camera unchanged. Alternative, if QA finds the bowed head wrong for the beat: worker A lowers
+      // the phone in the show pose to chest height instead, and this slot goes back to "show".
+      { role: "ujangkeju", pose: "tap", x: -0.05, y: 0, z: 0, scale: 1 },
       { role: "tetangga", pose: "peek", x: -0.9, y: 0, z: -0.5, scale: 0.95 },
     ];
     case 12: return [{ role: "ujangkeju", pose: "phoneListen", x: 0, y: 0, z: 0, scale: 1 }];
@@ -238,6 +247,11 @@ export const charSlots = (f: number): CharSlot[] => {
     case 22: return [{ role: "janda", pose: "tilt", x: 1.2, y: 0, z: 0, scale: 1 }];
     case 23: return [
       // First half he kneels, second half they stand holding hands under the arch.
+      // Fix round 1f: the kneel reads f1779-1835 only (u < 0.5, switch at f1836 where glide(0.5) = 0.5),
+      // so the mid still f1836 shows the wedding half, both standing, and 1e QA rightly saw no knee
+      // down at the mid. Best kneel frame is f1807, the midpoint of the kneel half; QA should check
+      // the kneel there, not at the mid. The switch at f1836 is a one-frame pose pop (kneel to
+      // wedding, no blend); that is the existing discrete-pose system, not a staging bug.
       { role: "ujangkeju", pose: u < 0.5 ? "kneel" : "wedding", x: 0.4, y: 0, z: 0, scale: 1 },
       { role: "janda", pose: "wedding", x: 1.2, y: 0, z: 0, scale: 0.95 },
     ];
@@ -259,7 +273,17 @@ export const charSlots = (f: number): CharSlot[] => {
       { role: "ujangkeju", pose: "cheer", x: 0.4, y: 0, z: 0, scale: 1 },
       { role: "janda", pose: "cheer", x: 1.2, y: 0, z: 0, scale: 0.95 },
     ];
-    case 29: return [{ role: "ujangkeju", pose: "foto", x: 0, y: 0, z: 0, scale: 1 }];
+    // Fix round 1f: camera brought closer and levelled (z 4.8/4.4 to 3.8/3.5, pos/look y 1.2/0.9 to
+    // 1.05/1.05) and the slot scaled 1 to 1.1, so the character reads larger: mid (old-cast head,
+    // scale 1.1) head top (50.0, 27.7), head centre (50.0, 35.0), chin (50.0, 42.3), feet 79.2%
+    // (was head top 28.7, feet 69.6, a 41% tall figure; now 51.5%). The phone centre reads at
+    // (50.0, 40.8), just above the chin, top edge (50.0, 37.4), presented straight-on instead of
+    // from above. The yard fg post at x -0.5 (z 2.6) moves to (18.9, 74.6) top, still a short
+    // fence post in the bottom third, not looming; the x -1.2 post leaves the frame. The phone
+    // aim itself (foto pose, worker A) is unchanged; if QA still reads it as chest-facing, the
+    // pose needs the phone raised further in people.ts, since the phone centre sits only just
+    // above the chin by construction. Pole removal and flash re-peak are worker B.
+    case 29: return [{ role: "ujangkeju", pose: "foto", x: 0, y: 0, z: 0, scale: 1.1 }];
     case 32: return [
       { role: "ujangkeju", pose: "porch", x: 0, y: 0, z: 0, scale: 1 },
       { role: "janda", pose: "porch", x: 1.2, y: 0, z: 0, scale: 0.95 },
@@ -469,6 +493,15 @@ const CAMS: Record<number, Key[]> = {
   // Fix round 1e: camera unchanged; DOF only (see DOF list): cInf 18, focus [0, 1.6, 0]. Mid (old-cast heads):
   // Ujangkeju head (39.9, 34.3), feet 75.3%, janda head (78.4, 38.4), head right edge 87.8%, feet 71.1%.
   // CoC at mid: Ujangkeju head 0.17 px and phone 0.68 px (sharp), janda head 2.35 px (soft), house 10.3 px.
+  // Fix round 1f: DOF MECHANISM diagnosis. The 1e numbers were computed right but the threshold was wrong:
+  // CoC = cInf * |1 - focus/depth|, and the janda sits only ~0.5 m behind the focus plane at ~3.4-3.9 m,
+  // so the depth ratio is 0.87 and even cInf 18 gives just 2.35 px of blur radius on her face, a 4.7 px
+  // disc on a ~210 px face, invisible at still scale. The lens code (lensblur.ts, Ujangkeju.tsx focus
+  // from dofAt) is correct; the cInf number was simply too small for this geometry. cInf 18 to 50:
+  // mid focus depth 3.36 m; Ujangkeju head depth 3.39 m, CoC 0.47 px (sharp, under the old 0.5 bar);
+  // his phone depth 3.49 m, CoC 1.90 px (sub-visible on a ~70 px phone, the old 1.0 bar moves to 2.5);
+  // janda head depth 3.87 m, CoC 6.52 px (a 13 px disc on her ~210 px face, clearly soft); house
+  // (depth 7.81 m) CoC 28.5 px, clamped to maxCoC 24 (very soft background, the intended shallow-focus look).
   25: move(1978, 2061, { pos: [-0.4, 1.2, 3.55], look: [0.3, 0.9, 0], fov: 54, roll: 0 }, { pos: [-0.3, 1.2, 3.25], look: [0.3, 0.9, 0], fov: 54, roll: 0 }),
   // S26 medium-close (was a face close-up), sweet talk into the phone. Fix round 2: pulled back and widened
   // (z 2.2/2.0 to 2.6/2.4, fov 42 to 46) so the crossed fingers behind the back (design x about 120,
@@ -491,7 +524,10 @@ const CAMS: Record<number, Key[]> = {
   // further left than the round-3 numbers; both heads are fully in frame.)
   28: move(2249, 2320, { pos: [-0.5, 1.2, 3.5], look: [0.5, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 3.1], look: [0.5, 0.9, 0], fov: 52, roll: 0 }),
   // S29 medium shot, photographing the house front at (0, 0, 0).
-  29: move(2320, 2389, { pos: [-0.5, 1.2, 4.8], look: [0, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 4.4], look: [0, 0.9, 0], fov: 52, roll: 0 }),
+  // Fix round 1f: tightened and levelled (z 4.8/4.4 to 3.8/3.5, pos y 1.2 to 1.05, look y 0.9 to 1.05)
+  // and slot scale 1 to 1.1 (see charSlots): mid head top (50.0, 27.7), feet 79.2%, figure 51.5% of
+  // frame height (was 41%). Phone centre (50.0, 40.8), just above the chin.
+  29: move(2320, 2389, { pos: [-0.5, 1.05, 3.8], look: [0, 1.05, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.05, 3.5], look: [0, 1.05, 0], fov: 52, roll: 0 }),
   // S30 phone card: plain house photo swaps to the AI luxury warung.
   30: move(2389, 2464, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S31 phone card: chat thread, photo sends with two blue ticks.
@@ -573,7 +609,7 @@ export const DOF: Dof[] = [
   { f: 1726, cInf: 6, focus: () => [1.2, 1.6, 0] }, // S22 janda face
   { f: 1779, cInf: 5, focus: () => [0.8, 1.1, 0] }, // S23 the couple
   { f: 1893, cInf: 5, focus: () => [0.4, 1.1, 0] }, // S24 Ujangkeju
-  { f: 1978, cInf: 18, focus: () => [0, 1.6, 0] }, // S25 Ujangkeju (fix round 1e: janda soft behind him; was cInf 5, focus [0, 1.1, 0], she read sharp)
+  { f: 1978, cInf: 50, focus: () => [0, 1.6, 0] }, // S25 Ujangkeju (fix round 1f: the 1e cInf 18 left the janda sharp because the CoC was only 2.35 px; see the S25 camera note for the mechanism)
   { f: 2061, cInf: 6, focus: () => [0, 1.6, 0] }, // S26 Ujangkeju face
   { f: 2162, cInf: 5, focus: () => [0, 1.0, 0.5] }, // S27 phone card
   { f: 2249, cInf: 5, focus: () => [0.8, 1.1, 0] }, // S28 the couple

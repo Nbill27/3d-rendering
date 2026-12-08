@@ -20,7 +20,11 @@ export type Outfit = {
   // Ujangkeju (fix round batch 1e): noButtons suppresses the 4 centre buttons where the
   // KDM text / checks go; checks draws the tetangga checkered grid clipped to the torso
   // blob; chestText draws text (KDM) on the chest, clipped to the torso blob like the buttons.
-  noButtons?: boolean; checks?: boolean; chestText?: string; chestTextCol?: string;
+  // Ujangkeju (fix round batch 1f): chestKdm draws the full KDM shirt chest (big orange
+  // "KDM", white "SILIWANGI", white sitting tiger with orange stripes), clipped to the
+  // torso blob; it replaces chestText for Ujangkeju (the single-string mechanism cannot
+  // draw three elements). chestText stays for compat, nothing sets it now.
+  noButtons?: boolean; checks?: boolean; chestText?: string; chestTextCol?: string; chestKdm?: boolean;
   build?: Build; cloth?: boolean; // cloth: white cloth held over nose + mouth (smoke protection)
   scar?: boolean; // Singhasari: red gash + stitches on the cheek (CHAR_MENGCHI, Yuan Shi record)
   beard?: string; // Majapahit: grey beard under the mouth (CHAR_GAJAHMADA, the old Mahapatih)
@@ -510,10 +514,17 @@ type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "lau
  *  black hair is invisible; dropping them 12u puts them on the skin, so the raised brow
  *  actually reads). */
 const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: MouthK; browDrop?: number }> = {
-  neutral: { eye: ["lid", "lid"], brow: [0, -1], mouth: "dash" },
-  stern: { eye: ["lid", "lid"], brow: [3, -2], mouth: "frown" },
-  grin: { eye: ["happy", "happy"], brow: [-3, -3], mouth: "grin" },
-  laugh: { eye: ["squeeze", "squeeze"], brow: [-4, -4], mouth: "laugh" },
+  // Batch 1f browDrop correction: the hair cut sits at cy - 19u (crown + 0.3*HH),
+  // so the default brow line at cy - 20u lies INSIDE the hair, where dark INK on
+  // dark hair is invisible (S13/S15 close-ups: no brows at all). browDrop 8 puts
+  // the brow centre at cy - 12u, fully on skin below the hairline (scallop dips
+  // reach cy - 15u), clear of the eye tops (cy - 7u). Same recorded pattern as
+  // sceptic 12 / hopeful 18 / listen 16, applied to every entry Ujangkeju uses
+  // that had no drop. Shock keeps its arc brows (S21 medium shot, not flagged).
+  neutral: { eye: ["lid", "lid"], brow: [0, -1], mouth: "dash", browDrop: 8 },
+  stern: { eye: ["lid", "lid"], brow: [3, -2], mouth: "frown", browDrop: 8 },
+  grin: { eye: ["happy", "happy"], brow: [-3, -3], mouth: "grin", browDrop: 8 },
+  laugh: { eye: ["squeeze", "squeeze"], brow: [-4, -4], mouth: "laugh", browDrop: 8 },
   whistle: { eye: ["dash", "dash"], brow: [-2, -4], mouth: "o" },
   nervous: { eye: ["small", "small"], brow: [-3, 2], mouth: "wave" },
   shock: { eye: ["shock", "shock"], brow: [-7, -6], mouth: "O" },
@@ -522,7 +533,7 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   dazed: { eye: ["spiral", "spiral"], brow: [-3, 2], mouth: "wave" },
   pained: { eye: ["squeeze", "lid"], brow: [-3, 2], mouth: "teeth" },
   smile: { eye: ["dot", "dot"], brow: [0, -1], mouth: "smirk" },
-  smile_closed: { eye: ["happy", "happy"], brow: [0, -1], mouth: "smile" },
+  smile_closed: { eye: ["happy", "happy"], brow: [0, -1], mouth: "smile", browDrop: 8 },
   lick: { eye: ["dot", "dot"], brow: [0, -1], mouth: "lick" },
   // Batch 4: the sceptical look for the narrator in shot 24, foreground before the
   // PROGRAM BERHASIL banner: one eyebrow raised, the other flat, a half smirk.
@@ -539,9 +550,9 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   // clear the hairline (cut = cy - 19u, lookUp puts brows at cy - 29u, in the hair):
   // hopeful 18 puts the brow centre at cy - 11u (span cy - 16u..cy - 15u, on skin),
   // listen 16 puts it at cy - 13u (on skin). 12 would leave both brows in the hair.
-  shout: { eye: ["lid", "lid"], brow: [3, -2], mouth: "O" },
-  sad: { eye: ["lid", "lid"], brow: [-3, 2], mouth: "frown" },
-  bored: { eye: ["slit", "slit"], brow: [2, 0], mouth: "dash" },
+  shout: { eye: ["lid", "lid"], brow: [3, -2], mouth: "O", browDrop: 8 },
+  sad: { eye: ["lid", "lid"], brow: [-3, 2], mouth: "frown", browDrop: 8 },
+  bored: { eye: ["slit", "slit"], brow: [2, 0], mouth: "dash", browDrop: 8 },
   hopeful: { eye: ["happy", "happy"], brow: [-5, -4], mouth: "smileWide", browDrop: 18 },
   listen: { eye: ["lid", "lid"], brow: [0, -1], mouth: "dash", browDrop: 16 },
 };
@@ -1166,8 +1177,16 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   for (const a of arms) if (!a.front) {
     drawArm(a);
     if (a === pointArm && pointHand) {
-      // pointing finger: a short tapered stroke from the hand dot along the arm direction
-      taper(p, pointHand, [pointHand[0] + pointDir[0] * 14 * u, pointHand[1] + pointDir[1] * 14 * u], 4.5 * u, 2.5 * u);
+      // pointing finger: a tapered stroke from the hand dot along the arm direction.
+      // Batch 1f DIAGNOSIS (S04/S34 read as an ink dot, no finger): the old finger
+      // ran 14u from the hand CENTRE, but the hand dot has radius 13u, so only
+      // ~1u poked past the dot. The finger now starts at 10u (inside the dot, so
+      // no gap) and runs to 30u, leaving ~17u of visible finger past the dot edge
+      // (about 40 design units, ~7 percent of the body width). The hand sits at
+      // x ~505, clear of the torso edge (~389), so the finger was never hidden
+      // behind the torso; it was swallowed by its own hand dot.
+      taper(p, [pointHand[0] + pointDir[0] * 10 * u, pointHand[1] + pointDir[1] * 10 * u],
+        [pointHand[0] + pointDir[0] * 30 * u, pointHand[1] + pointDir[1] * 30 * u], 4.5 * u, 2 * u);
     }
   }
   for (const oh of openHandList) {
@@ -1207,6 +1226,58 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         // Ujangkeju batch 1e (tetangga): checkered shirt, grid clipped to the torso blob.
         for (let x = tcx - T.a; x <= tcx + T.a; x += 34) p.stroke([[x, chin - 0.1 * HH], [x, torsoBot]], 4, "#5A4630");
         for (let y = chin - 0.1 * HH; y <= torsoBot; y += 34) p.stroke([[tcx - T.a, y], [tcx + T.a, y]], 4, "#5A4630");
+      }
+      if (o.chestKdm) {
+        // Ujangkeju batch 1f: the full KDM shirt chest, clipped to the torso blob
+        // (same clip as the buttons). Reference video verified 2026-12-09 (wowo
+        // lock): BLACK shirt, big ORANGE "KDM", white "SILIWANGI", white sitting
+        // tiger with orange stripes. Layout verified for seed 11 (HH 224.7,
+        // chin 413.3, torsoBot 660.5, torso half-width 86 at the KDM line, 89 at
+        // the SILIWANGI line, narrowing to ~47 at y 638, so the tiger tapers
+        // with the torso and the clip never cuts it): KDM bold 64px at
+        // chin+0.25*HH (y 469.5, 166 wide in DejaVu Bold, fits the 174 slot
+        // with ~4u per side; 66px measured 172 wide, too tight against the
+        // blob edge, so 64px not 66px); SILIWANGI bold
+        // 22px at chin+0.45*HH (y 514.4, ~130 wide, fits the 178 slot); tiger
+        // y chin+0.65*HH..chin+1.00*HH (about 559-638), x tcx-40..tcx+51. The
+        // proud hooked hands sit at y 540, between the SILIWANGI line (514)
+        // and the tiger ears (about 559), so no hand covers any element.
+        // White sits above the bloom threshold 0.55 and picks up some halo;
+        // accepted (white Full Ricks subtitles read fine with bloom on).
+        const KDM_ORANGE = "#F08A1E", KDM_WHITE = "#F5F0E8";
+        const kdmText = (text: string, y: number, font: string, fill: string) => {
+          const g = p.g, [tx, ty] = p.P(tcx + 2 * u * facing, y);
+          g.save(); g.font = font; g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillStyle = fill;
+          if (p.rot) { g.translate(tx, ty); g.rotate(p.rot[0]); g.fillText(text, 0, 0); }
+          else g.fillText(text, tx, ty);
+          g.restore();
+        };
+        kdmText("KDM", chin + 0.25 * HH, "bold 64px sans-serif", KDM_ORANGE);
+        kdmText("SILIWANGI", chin + 0.45 * HH, "bold 22px sans-serif", KDM_WHITE);
+        // sitting tiger, facing forward: tail curl at the right flank, haunch
+        // body, head with ears above it, paws at the bottom. Bold simple shapes
+        // that read at render scale; all inside the torso clip.
+        p.arc(tcx + 38, chin + 0.92 * HH, 13, 11, -90, 180, 7 * u, INK);
+        p.arc(tcx + 38, chin + 0.92 * HH, 13, 11, -90, 180, 5 * u, KDM_WHITE);
+        p.stroke([[tcx + 44, chin + 0.88 * HH], [tcx + 48, chin + 0.93 * HH]], 3 * u, KDM_ORANGE);
+        p.stroke([[tcx + 32, chin + 0.97 * HH], [tcx + 40, chin + 0.99 * HH]], 3 * u, KDM_ORANGE);
+        p.ell(tcx, chin + 0.84 * HH, 40, 26, KDM_WHITE, 2.5 * u);
+        p.stroke([[tcx - 38, chin + 0.80 * HH], [tcx - 30, chin + 0.86 * HH]], 3 * u, KDM_ORANGE);
+        p.stroke([[tcx - 39, chin + 0.90 * HH], [tcx - 31, chin + 0.95 * HH]], 3 * u, KDM_ORANGE);
+        p.stroke([[tcx + 38, chin + 0.80 * HH], [tcx + 30, chin + 0.86 * HH]], 3 * u, KDM_ORANGE);
+        p.stroke([[tcx + 39, chin + 0.90 * HH], [tcx + 31, chin + 0.95 * HH]], 3 * u, KDM_ORANGE);
+        p.poly([[tcx - 16, chin + 0.90 * HH], [tcx - 4, chin + 0.90 * HH], [tcx - 4, chin + 1.00 * HH], [tcx - 16, chin + 1.00 * HH]], KDM_WHITE, 2 * u);
+        p.poly([[tcx + 4, chin + 0.90 * HH], [tcx + 16, chin + 0.90 * HH], [tcx + 16, chin + 1.00 * HH], [tcx + 4, chin + 1.00 * HH]], KDM_WHITE, 2 * u);
+        p.ell(tcx - 14, chin + 0.65 * HH, 5, 6, KDM_WHITE, 2 * u);
+        p.ell(tcx + 14, chin + 0.65 * HH, 5, 6, KDM_WHITE, 2 * u);
+        p.ell(tcx, chin + 0.72 * HH, 15, 13.5, KDM_WHITE, 2.5 * u);
+        p.stroke([[tcx - 7, chin + 0.68 * HH], [tcx - 7, chin + 0.72 * HH]], 2.5 * u, KDM_ORANGE);
+        p.stroke([[tcx, chin + 0.67 * HH], [tcx, chin + 0.71 * HH]], 2.5 * u, KDM_ORANGE);
+        p.stroke([[tcx + 7, chin + 0.68 * HH], [tcx + 7, chin + 0.72 * HH]], 2.5 * u, KDM_ORANGE);
+        p.dot(tcx - 6, chin + 0.72 * HH, 2.2 * u);
+        p.dot(tcx + 6, chin + 0.72 * HH, 2.2 * u);
+        p.dot(tcx, chin + 0.755 * HH, 2 * u);
       }
       if (o.chestText) {
         // Ujangkeju batch 1e: "KDM" on the chest, clipped to the torso blob (same clip
