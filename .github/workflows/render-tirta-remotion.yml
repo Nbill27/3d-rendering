@@ -1,0 +1,145 @@
+# Render TirtaPodcast ("Sehat Belum Tentu Bugar" - dr. Tirta, TEST ONLY) - 15 parallel jobs.
+#
+# SYARAT PUSH (semua harus terpenuhi dulu):
+#
+#   1. Stills batch 1 LOLOS QA (bar 8, min 7.5).
+#
+#   2. Caption data DIKUNCI dari timing kata terukur (captions.json, 28 segmen,
+#      143 kata, VERIFIED 2026-12-08): TOTAL 1725 frame, chunk 115 (1725/15 = 115 exactly).
+#
+#   3. final_mix.wav dibuat (57.500 s, -15.96 LUFS, VO + SFX kecil)
+#      dan disimpan sebagai podcast-tirta/audio/final_mix.wav.b64.part* (4 parts).
+#
+#   4. podcast-tirta/scripts/assemble.py disiapkan (Tirta numbers, 15x115).
+#
+# Trigger: pushing this file to branch remotion-podcast-tirta, or manual Run workflow.
+#
+# Each render job renders one chunk as a JPEG sequence and uploads it as an
+# artifact (15 chunks). The assemble job downloads all 15 chunks, renames
+# frames to a global sequence, encodes with ffmpeg and muxes the final mix.
+# Repo is public, so Actions minutes are free. 15 jobs < 20 concurrent-job limit.
+#
+# NOTE: the manual Run workflow button does NOT appear for a workflow that is
+# absent from the default branch (Majapahit lesson). A re-run needs a
+# comment-only edit to this file, pushed to branch remotion-podcast-tirta.
+#
+# TEST ONLY: audio milik Deddy Corbuzier + dr. Tirta. Video ini test gaya
+# grafik podcast saja. TIDAK untuk YouTube/TikTok/Drive.
+name: Render TirtaPodcast (15 parallel)
+
+on:
+  push:
+    branches:
+      - remotion-podcast-tirta
+    paths:
+      - ".github/workflows/render-tirta-remotion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render chunk ${{ matrix.chunk }} (frames ${{ matrix.start }}-${{ matrix.end }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-podcast-tirta
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: podcast-tirta
+        run: npm ci
+      - name: Decode bundled fonts
+        # Fonts travel as base64 text (podcast-tirta/public/fonts/*.ttf.b64)
+        # because the push path is text-only; decode to the .ttf files
+        # fonts.css expects.
+        working-directory: podcast-tirta
+        run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+          ls -l public/fonts/
+      - name: Install ffmpeg
+        # FIX 2026-12-08 (same bug killed stills run #2): ubuntu runners have
+        # NO ffmpeg/ffprobe preinstalled; the decode step below calls ffprobe.
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        # useAudioData needs public/audio/final_mix.wav at render time.
+        # FIX 2026-12-08 (same bug killed stills run #1): public/audio/ is
+        # not in the repo, so create it first or base64 fails.
+        working-directory: podcast-tirta
+        run: |
+          mkdir -p public/audio
+          cat audio/final_mix.wav.b64.part* | base64 -d > public/audio/final_mix.wav
+          ls -l public/audio/final_mix.wav
+          ffprobe -hide_banner public/audio/final_mix.wav
+      - name: Install headless Chrome for Remotion
+        working-directory: podcast-tirta
+        run: npx remotion browser install
+      - name: Render chunk frames
+        working-directory: podcast-tirta
+        run: |
+          # LOCKED 2026-12-08: TOTAL 1725 frame, CHUNK 115 (1725/15).
+          # Chunk c: frames c*115 .. c*115+114 (chunk 14: 1610-1724).
+          START=$(( ${{ matrix.chunk }} * 115 ))
+          END=$(( START + 114 ))
+          EXPECTED=115
+          echo "chunk ${{ matrix.chunk }}: frames $START-$END (expected $EXPECTED)"
+          mkdir -p frames
+          npx remotion render src/index.ts TirtaPodcast frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          echo "frames rendered: $(ls frames/*.jpeg | wc -l)"
+          test "$(ls frames/*.jpeg | wc -l)" = "$EXPECTED"
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: tirta-frames-chunk-${{ matrix.chunk }}
+          path: podcast-tirta/frames/
+          retention-days: 1
+
+  assemble:
+    name: assemble final video
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: remotion-podcast-tirta
+      - name: Download all frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: tirta-frames-chunk-*
+          path: frames
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        # final_mix.wav travels as podcast-tirta/audio/final_mix.wav.b64.part*
+        # (4 parts, 57.500 s, -15.96 LUFS).
+        run: |
+          cat podcast-tirta/audio/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - name: Assemble frames + encode + mux
+        run: |
+          python3 podcast-tirta/scripts/assemble.py frames frames-seq
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_TIRTA_PODCAST.mp4
+          ffprobe -hide_banner FINAL_TIRTA_PODCAST.mp4
+          ls -lh FINAL_TIRTA_PODCAST.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_TIRTA_PODCAST
+          path: FINAL_TIRTA_PODCAST.mp4
+          retention-days: 30
