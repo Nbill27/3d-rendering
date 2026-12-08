@@ -1,0 +1,925 @@
+// The UJANGKEJU world as one three.js scene: a village house interior
+// (living room with sofa, TV, wall clock, window), a riverbank fishing
+// spot (water, mud bank, world-locked reeds, banana trees, bucket and
+// rod), a dirt village road (bamboo fences, houses, empty sign post),
+// and the house yard (exterior, porch, wedding arch, clothes line).
+// All from code (boxGeometry, cylinders, cones, canvas-painted
+// textures). NO GLB props anywhere. update(id, f, camera) poses
+// everything for shot `id` at frame f (pure function of id + f).
+// 35-shot board 2026-12-08 (story.ts). The people are staged by
+// cast.ts (stage()), never built here. Deterministic seeded layout
+// (seed 20261208 from story.ts). The reeds sway, the water scrolls,
+// the float bobs, confetti falls in S28, chimney smoke rises in S32.
+// Fixed landmarks (story.ts): house interior at (0,0,0), fishing bank
+// at (0,0,0), road at (0,0,0), house exterior at (0,0,0), phone card
+// at (0, 1.0, 0.5). The phone screen changes per shot (transfer,
+// Mahjong, call banner, transfer masuk, house photo, AI warung photo,
+// chat thread, passive income).
+import * as THREE from "three";
+import { V, lam, addVeg, Batch } from "./build";
+import { ctex, cloudHD, rng, planksHD, water, facade, grassHD, rep, roofHD, treelinePanorama } from "./paint";
+import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
+import { beatPulse } from "./beats";
+import { TONE, CHAR, untone } from "./shade";
+import { NOINK } from "./ink";
+import { Pool, Actor, Fx, stage } from "./cast";
+import { FPS, SHOTS, camAt, SEED, focusAt, betPhase, callPhase, transferPhase, photoPhase } from "./story";
+
+type Mats = Record<string, THREE.MeshLambertMaterial>;
+
+/** a Lambert box mesh, ready to place. */
+const box = (w: number, h: number, d: number, mat: THREE.Material) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+};
+/** a flat plane mesh (for walls, floors, canvas textures), double-sided. */
+const plane = (w: number, h: number, mat: THREE.Material) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  m.receiveShadow = true;
+  return m;
+};
+
+// ---------------- canvas textures (all drawn from code, no images) ----------------
+// Phone screen: transfer pending (S02). Light card, big amount, amber
+// "Menunggu" pill, and the KDM shirt listing below it.
+const transferPendingTex = () => ctex("phoneTransferPending", 640, 1024, (g) => {
+  g.fillStyle = "#F5F0DC"; g.fillRect(0, 0, 640, 1024);
+  g.fillStyle = "#1A2433"; g.font = "800 44px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("TRANSFER", 320, 110);
+  g.fillStyle = "#2E5A3A"; g.font = "800 72px Poppins, sans-serif";
+  g.fillText("Rp 2.500.000", 320, 240);
+  g.fillStyle = "#C98A1A"; g.beginPath(); g.roundRect(200, 290, 240, 70, 35); g.fill();
+  g.fillStyle = "#FFFFFF"; g.font = "800 40px Poppins, sans-serif";
+  g.fillText("Menunggu", 320, 338);
+  g.strokeStyle = "#C9C2A8"; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(60, 430); g.lineTo(580, 430); g.stroke();
+  // the KDM shirt listing: a small shirt drawing + name + price.
+  g.fillStyle = "#7A9AC0";
+  g.beginPath(); g.moveTo(150, 520); g.lineTo(110, 540); g.lineTo(130, 600); g.lineTo(160, 580); g.lineTo(160, 700); g.lineTo(260, 700); g.lineTo(260, 580); g.lineTo(290, 600); g.lineTo(310, 540); g.lineTo(270, 520); g.closePath(); g.fill();
+  g.fillStyle = "#1A2433"; g.font = "800 40px Poppins, sans-serif"; g.textAlign = "left";
+  g.fillText("Baju KDM", 350, 580);
+  g.fillStyle = "#8A2A20"; g.font = "800 48px Poppins, sans-serif";
+  g.fillText("Rp 185.000", 350, 650);
+  g.fillStyle = "#5A5348"; g.font = "400 32px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("Beli sekarang, pakai besok", 320, 800);
+  g.fillText("buat mancing.", 320, 850);
+});
+// Phone screen: Mahjong Ways (S08, S10, S11). Green-gold tiles, saldo,
+// bet line, SPIN button. The bet text is baked per variant so the S10
+// jump (Rp 50.000 to Rp 500.000) is a clean texture swap, never a
+// redrawn canvas mid-shot.
+const mahjongTex = (bet: string) => ctex(`phoneMahjong_${bet.replace(/[^0-9]/g, "")}`, 640, 1024, (g) => {
+  g.fillStyle = "#0E5A34"; g.fillRect(0, 0, 640, 1024);
+  const grad = g.createLinearGradient(0, 0, 0, 220);
+  grad.addColorStop(0, "#C9A227"); grad.addColorStop(1, "#8A6E1A");
+  g.fillStyle = grad; g.fillRect(0, 0, 640, 220);
+  g.fillStyle = "#1A140E"; g.font = "800 64px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("MAHJONG", 320, 95);
+  g.fillText("WAYS", 320, 175);
+  // tile grid: 4 columns x 3 rows, gold border, green face, gold glyph.
+  const glyphs = ["8", "M", "5", "2", "9", "3", "7", "1", "4", "6", "M", "8"];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+    const x = 50 + c * 140, y = 270 + r * 150;
+    g.fillStyle = "#F5EED8"; g.beginPath(); g.roundRect(x, y, 120, 130, 14); g.fill();
+    g.strokeStyle = "#C9A227"; g.lineWidth = 6; g.stroke();
+    g.fillStyle = "#0E5A34"; g.font = "800 64px Poppins, sans-serif";
+    g.fillText(glyphs[r * 4 + c], x + 60, y + 88);
+  }
+  g.fillStyle = "#F5F0DC"; g.font = "800 44px Poppins, sans-serif"; g.textAlign = "left";
+  g.fillText("Saldo", 50, 800);
+  g.textAlign = "right"; g.fillText("Rp 4.800.000", 590, 800);
+  g.textAlign = "left"; g.fillText("Bet", 50, 860);
+  g.textAlign = "right"; g.fillStyle = "#FFD878"; g.fillText(bet, 590, 860);
+  g.fillStyle = "#C9A227"; g.beginPath(); g.roundRect(170, 900, 300, 80, 40); g.fill();
+  g.fillStyle = "#1A140E"; g.font = "800 44px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("SPIN", 320, 952);
+});
+// Phone screen: dark home screen (S27 base, S30 base). Clock only, so the
+// sliding notification banner is the only thing that reads.
+const homeTex = () => ctex("phoneHome", 640, 1024, (g) => {
+  const grad = g.createLinearGradient(0, 0, 0, 1024);
+  grad.addColorStop(0, "#1A2433"); grad.addColorStop(1, "#0E1420");
+  g.fillStyle = grad; g.fillRect(0, 0, 640, 1024);
+  g.fillStyle = "#F5F0DC"; g.font = "800 110px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("15.20", 320, 420);
+  g.fillStyle = "#9AA4B4"; g.font = "400 36px Poppins, sans-serif";
+  g.fillText("Sore ini", 320, 480);
+  g.fillStyle = "rgba(245,240,220,0.25)";
+  for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(110 + i * 115, 900, 90, 90, 20); g.fill(); }
+});
+// Incoming-call banner (S11): slides in over the Mahjong screen.
+const callBannerTex = () => ctex("phoneCallBanner", 640, 280, (g) => {
+  g.fillStyle = "#1A2433"; g.beginPath(); g.roundRect(0, 0, 640, 280, 28); g.fill();
+  g.strokeStyle = "#3A4A5A"; g.lineWidth = 4; g.stroke();
+  g.fillStyle = "#F5F0DC"; g.font = "800 52px Poppins, sans-serif"; g.textAlign = "left";
+  g.fillText("Anak (Pondok)", 40, 95);
+  g.fillStyle = "#9AA4B4"; g.font = "400 36px Poppins, sans-serif";
+  g.fillText("Panggilan masuk", 40, 155);
+  g.fillStyle = "#2E8A4A"; g.beginPath(); g.arc(520, 200, 44, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#A03028"; g.beginPath(); g.arc(600, 200, 44, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#FFFFFF"; g.font = "800 44px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("T", 520, 216); g.fillText("X", 600, 216);
+});
+// Transfer notification banner (S27): slides in over the home screen.
+const transferBannerTex = () => ctex("phoneTransferBanner", 640, 340, (g) => {
+  g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(0, 0, 640, 340, 28); g.fill();
+  g.strokeStyle = "#C9C2A8"; g.lineWidth = 4; g.stroke();
+  g.fillStyle = "#2E8A4A"; g.beginPath(); g.arc(70, 70, 36, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#FFFFFF"; g.font = "800 44px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("Rp", 70, 84);
+  g.fillStyle = "#1A2433"; g.font = "800 52px Poppins, sans-serif"; g.textAlign = "left";
+  g.fillText("+Rp 15.000.000", 130, 90);
+  g.fillStyle = "#5A5348"; g.font = "400 36px Poppins, sans-serif";
+  g.fillText("dari Istri (Hong Kong)", 130, 145);
+  g.fillText("catatan: buka warung kopi", 130, 195);
+  g.fillStyle = "#2E8A4A"; g.beginPath(); g.roundRect(130, 230, 220, 70, 35); g.fill();
+  g.fillStyle = "#FFFFFF"; g.font = "800 40px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("Terima", 240, 278);
+});
+// Phone screen: saldo 0 (S19). Dark screen, red zero, the loss line.
+const saldoZeroTex = () => ctex("phoneSaldoZero", 640, 1024, (g) => {
+  g.fillStyle = "#14100E"; g.fillRect(0, 0, 640, 1024);
+  g.fillStyle = "#9AA4B4"; g.font = "800 44px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("SALDO JUDOL", 320, 300);
+  g.fillStyle = "#E8402A"; g.font = "800 120px Poppins, sans-serif";
+  g.fillText("Rp 0", 320, 440);
+  g.fillStyle = "#F5F0DC"; g.font = "400 44px Poppins, sans-serif";
+  g.fillText("Anda kalah. Coba lagi?", 320, 560);
+  g.strokeStyle = "#F5F0DC"; g.lineWidth = 4;
+  g.beginPath(); g.roundRect(120, 640, 400, 80, 40); g.stroke();
+  g.fillStyle = "#F5F0DC"; g.font = "800 40px Poppins, sans-serif";
+  g.fillText("Coba Lagi", 320, 692);
+  g.fillStyle = "#5A5348"; g.font = "400 36px Poppins, sans-serif";
+  g.fillText("Keluar", 320, 800);
+});
+// Phone screen: the plain house photo (S30, before the swap). A simple
+// front view of the real house: white walls, terracotta roof, door,
+// fence, dirt yard, pale sky.
+const housePhotoTex = () => ctex("phoneHousePhoto", 640, 1024, (g) => {
+  const sky = g.createLinearGradient(0, 0, 0, 1024);
+  sky.addColorStop(0, "#B8C8E0"); sky.addColorStop(0.5, "#D8C8A8"); sky.addColorStop(1, "#8A6A48");
+  g.fillStyle = sky; g.fillRect(0, 0, 640, 1024);
+  g.fillStyle = "#E8E0CC"; g.fillRect(110, 380, 420, 340);
+  g.fillStyle = "#8A4A30";
+  g.beginPath(); g.moveTo(80, 400); g.lineTo(320, 240); g.lineTo(560, 400); g.closePath(); g.fill();
+  g.fillStyle = "#5A4630"; g.fillRect(280, 540, 80, 180);
+  g.fillStyle = "#2E3A4A"; g.fillRect(150, 450, 80, 80); g.fillRect(410, 450, 80, 80);
+  g.strokeStyle = "#5A4630"; g.lineWidth = 10;
+  for (let x = 60; x <= 580; x += 52) { g.beginPath(); g.moveTo(x, 720); g.lineTo(x, 820); g.stroke(); }
+  g.beginPath(); g.moveTo(40, 740); g.lineTo(600, 740); g.stroke();
+  g.beginPath(); g.moveTo(40, 800); g.lineTo(600, 800); g.stroke();
+  g.fillStyle = "#1A2433"; g.font = "800 36px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("Rumah Ujangkeju", 320, 920);
+});
+// Phone screen: the AI luxury warung photo (S30, after the swap).
+// Dark wood, gold lamps, glass counter, WARUNG KOPI in gold letters.
+const warungPhotoTex = () => ctex("phoneWarungPhoto", 640, 1024, (g) => {
+  g.fillStyle = "#2E1F16"; g.fillRect(0, 0, 640, 1024);
+  g.fillStyle = "#4A3222"; g.fillRect(0, 620, 640, 404);
+  // gold pendant lamps with glow.
+  [140, 320, 500].forEach((x) => {
+    const glow = g.createRadialGradient(x, 220, 10, x, 220, 120);
+    glow.addColorStop(0, "rgba(255,200,100,0.9)"); glow.addColorStop(1, "rgba(255,200,100,0)");
+    g.fillStyle = glow; g.beginPath(); g.arc(x, 220, 120, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#C9A227"; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(x, 60); g.lineTo(x, 180); g.stroke();
+    g.fillStyle = "#FFD878"; g.beginPath(); g.arc(x, 210, 34, 0, Math.PI * 2); g.fill();
+  });
+  // shelves with cups.
+  g.fillStyle = "#5A4228"; g.fillRect(60, 380, 520, 18); g.fillRect(60, 500, 520, 18);
+  g.fillStyle = "#F5F0DC";
+  for (let i = 0; i < 5; i++) { g.fillRect(90 + i * 100, 330, 40, 50); g.fillRect(90 + i * 100, 450, 40, 50); }
+  // glass counter.
+  g.fillStyle = "#9AB8C8"; g.fillRect(60, 700, 520, 180);
+  g.fillStyle = "rgba(255,255,255,0.5)"; g.fillRect(60, 700, 520, 30);
+  g.fillStyle = "#2E1F16"; g.fillRect(60, 880, 520, 40);
+  g.fillStyle = "#C9A227"; g.font = "800 84px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("WARUNG KOPI", 320, 130);
+});
+// Phone screen: chat thread (S31). Mama Hong Kong asks about the warung,
+// the AI warung photo sends with two blue ticks.
+const chatTex = () => ctex("phoneChat", 640, 1024, (g) => {
+  g.fillStyle = "#EFEAE2"; g.fillRect(0, 0, 640, 1024);
+  g.fillStyle = "#1A2433"; g.fillRect(0, 0, 640, 110);
+  g.fillStyle = "#F5F0DC"; g.font = "800 40px Poppins, sans-serif"; g.textAlign = "left";
+  g.fillText("Mama Hong Kong", 40, 70);
+  // her grey bubble.
+  g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(40, 160, 420, 120, 24); g.fill();
+  g.fillStyle = "#1A2433"; g.font = "400 36px Poppins, sans-serif";
+  g.fillText("...ah, warungnya", 70, 210);
+  g.fillText("gimana?", 70, 258);
+  // the sent warung photo bubble, right aligned.
+  g.fillStyle = "#2E1F16"; g.beginPath(); g.roundRect(180, 320, 420, 300, 24); g.fill();
+  g.fillStyle = "#FFD878"; g.beginPath(); g.arc(280, 420, 26, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(390, 420, 26, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(500, 420, 26, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#9AB8C8"; g.fillRect(220, 500, 340, 70);
+  g.fillStyle = "#C9A227"; g.font = "800 40px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("WARUNG KOPI", 390, 350);
+  g.fillStyle = "#5A5348"; g.font = "400 32px Poppins, sans-serif"; g.textAlign = "right";
+  g.fillText("Terkirim", 480, 665);
+  g.fillStyle = "#2E8AC8"; g.font = "800 36px Poppins, sans-serif";
+  g.fillText("✓✓", 540, 665);
+  g.fillStyle = "#5A5348"; g.font = "400 32px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("Ujangkeju mengirim foto", 320, 740);
+});
+// Phone screen: passive income notification (S33). Dark screen, white card.
+const notif33Tex = () => ctex("phoneNotif33", 640, 1024, (g) => {
+  const grad = g.createLinearGradient(0, 0, 0, 1024);
+  grad.addColorStop(0, "#1A2433"); grad.addColorStop(1, "#0E1420");
+  g.fillStyle = grad; g.fillRect(0, 0, 640, 1024);
+  g.fillStyle = "#F5F0DC"; g.font = "800 100px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("15.20", 320, 300);
+  g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(40, 400, 560, 300, 28); g.fill();
+  g.fillStyle = "#2E8A4A"; g.beginPath(); g.arc(100, 470, 34, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#FFFFFF"; g.font = "800 40px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("Rp", 100, 484);
+  g.fillStyle = "#1A2433"; g.font = "800 52px Poppins, sans-serif"; g.textAlign = "left";
+  g.fillText("+Rp 2.500.000", 160, 490);
+  g.fillStyle = "#5A5348"; g.font = "400 36px Poppins, sans-serif";
+  g.fillText("dari Istri (Hong Kong)", 160, 545);
+  g.fillText("Saldo bertambah", 160, 595);
+});
+// Dirt with painted wheel ruts (road) and mud bank textures.
+const dirtTex = () => ctex("dirtRoad", 512, 512, (g, r) => {
+  g.fillStyle = "#8A6A48"; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = "#6E5238";
+  g.fillRect(90, 0, 70, 512); g.fillRect(352, 0, 70, 512);
+  g.fillStyle = "#7A5C3E";
+  for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(r() * 512, r() * 512, 4 + r() * 10, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = "rgba(58,42,26,0.5)"; g.lineWidth = 3;
+  for (let i = 0; i < 24; i++) {
+    const x = r() * 512, y = r() * 512;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + 20 + r() * 30, y + 6); g.stroke();
+  }
+});
+const mudTex = () => ctex("mudBank", 512, 512, (g, r) => {
+  g.fillStyle = "#6E5A42"; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = "#5A4836";
+  for (let i = 0; i < 30; i++) { g.beginPath(); g.arc(r() * 512, r() * 512, 6 + r() * 16, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = "rgba(42,32,22,0.6)"; g.lineWidth = 3;
+  for (let i = 0; i < 12; i++) {
+    const x = r() * 512, y = r() * 512;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + 30 + r() * 40, y + 10 + r() * 20); g.stroke();
+  }
+});
+// The living-room rug: deep red, gold border, diamond row.
+const rugTex = () => ctex("rugUjang", 1024, 640, (g) => {
+  g.fillStyle = "#7A2A20"; g.fillRect(0, 0, 1024, 640);
+  g.strokeStyle = "#C9A227"; g.lineWidth = 14; g.strokeRect(28, 28, 968, 584);
+  g.strokeStyle = "#3A2E26"; g.lineWidth = 5; g.strokeRect(64, 64, 896, 512);
+  g.fillStyle = "#C9A227";
+  for (let i = 0; i < 5; i++) {
+    const cx = 172 + i * 170;
+    g.beginPath(); g.moveTo(cx, 280); g.lineTo(cx + 40, 320); g.lineTo(cx, 360); g.lineTo(cx - 40, 320); g.closePath(); g.fill();
+  }
+});
+// A four-point sparkle star (S30 photo swap), additive.
+const sparkleTex = () => ctex("sparkleStar", 256, 256, (g) => {
+  g.clearRect(0, 0, 256, 256);
+  g.fillStyle = "#FFFFFF";
+  g.beginPath();
+  g.moveTo(128, 8); g.quadraticCurveTo(140, 100, 248, 128); g.quadraticCurveTo(140, 156, 128, 248);
+  g.quadraticCurveTo(116, 156, 8, 128); g.quadraticCurveTo(116, 100, 128, 8);
+  g.closePath(); g.fill();
+});
+// Bold cartoon smoke puff (chimney, S32).
+const smokeTex = () => ctex("smokeUjang", 256, 256, (g) => {
+  g.clearRect(0, 0, 256, 256);
+  const puff = (cx: number, cy: number, r: number, a: number) => {
+    const gr = g.createRadialGradient(cx, cy, r * 0.15, cx, cy, r);
+    gr.addColorStop(0, `rgba(90,82,74,${a})`); gr.addColorStop(0.7, `rgba(110,100,90,${a * 0.85})`); gr.addColorStop(1, "rgba(110,100,90,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+  };
+  puff(128, 150, 70, 0.95); puff(80, 130, 55, 0.9); puff(176, 130, 55, 0.9);
+  puff(100, 100, 45, 0.85); puff(156, 100, 45, 0.85); puff(128, 80, 40, 0.8);
+});
+
+// ---------------- the World ----------------
+export class World {
+  root = new THREE.Group();
+  private pool = new Pool();
+  private actors: Actor[] = [];
+  private fxs: Fx[] = [];
+  private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight; private fill: THREE.DirectionalLight;
+  private rim: THREE.DirectionalLight;
+  private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
+  private fog = new THREE.Fog("#c8b8a8", 35, 450);
+  private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
+  private sunCache = new Map<number, THREE.Vector3>();
+  private cloudMaps: Record<Phase, THREE.Texture[]>;
+  private clouds: THREE.Mesh[] = [];
+  private cloudBase: { x: number; y: number; z: number; w: number; h: number; op: number }[] = [];
+  // environments (each its own group, gated visible per shot in update())
+  private houseInterior: THREE.Group; private fish: THREE.Group;
+  private road: THREE.Group; private yard: THREE.Group;
+  private phoneCard: THREE.Group;
+  // animated props (kept as refs so update() can pose them per frame)
+  private waterTex: THREE.Texture;
+  private reeds: { g: THREE.Group; ph: number }[] = [];
+  private floatBob: THREE.Group;
+  private rodGroup: THREE.Group; private bucketGroup: THREE.Group;
+  private archGroup: THREE.Group;
+  private confetti: { m: THREE.Mesh; x: number; ph: number; sp: number }[] = [];
+  private screenMat: THREE.MeshBasicMaterial; private screenKey = "";
+  private mahjongGlow: THREE.Mesh;
+  private callBanner: THREE.Mesh; private notifBanner: THREE.Mesh;
+  private photoPlain: THREE.Mesh; private photoWarung: THREE.Mesh;
+  private sparkle: THREE.Mesh;
+  private smokePuffs: THREE.Sprite[] = [];
+  private smokeBase: { x: number; y: number; z: number; ph: number; sc: number; op: number }[] = [];
+  private frustum = new THREE.Frustum();
+  private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
+
+  constructor() {
+    const R = this.root, M: Mats = {};
+    const mat = (key: string, make: () => THREE.MeshLambertMaterialParameters) => (M[key] ??= lam(key, make));
+    // ---- sky + light (same rig as Trulek: gradient sky dome, sun disc + halo, 16 clouds) ----
+    this.skyMat = new THREE.ShaderMaterial({
+      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
+        c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() } },
+      vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
+        void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
+          vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el));
+          c = mix(c, c2, smoothstep(e.x, e.y, el));
+          c = mix(c, c3, smoothstep(e.y, e.z, el));
+          c = mix(c, c4, smoothstep(e.z, e.w, el));
+          gl_FragColor = vec4(c, 1.0); }`,
+      side: THREE.BackSide, depthWrite: false, fog: false,
+    });
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 48, 24), this.skyMat);
+    this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(NOINK);
+    R.add(this.sky);
+    const discTex = () => ctex("sunDiscUjang", 128, 128, (g) => {
+      const gr = g.createRadialGradient(64, 64, 58, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    });
+    const haloTex = () => ctex("sunHaloUjang", 256, 256, (g) => {
+      const im = g.createImageData(256, 256);
+      for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+        const u = Math.hypot(x - 127.5, y - 127.5) / 128;
+        const a = (0.55 * Math.exp(-((u / 0.25) ** 2)) + 0.35 * Math.exp(-((u / 0.6) ** 2))) * (1 - Math.min(1, Math.max(0, (u - 0.8) / 0.2)));
+        const i = (y * 256 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(255 * Math.min(1, a));
+      }
+      g.putImageData(im, 0, 0);
+    });
+    this.sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(6.0, 4.8, 3.0), fog: false, depthWrite: false }));
+    this.sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: new THREE.Color(1, 1, 1), fog: false, depthWrite: false, depthTest: true,
+      transparent: true, blending: THREE.AdditiveBlending }));
+    this.sunDisc.renderOrder = -0.5; this.sunHalo.renderOrder = 5;
+    for (const m of [this.sunDisc, this.sunHalo]) { m.frustumCulled = false; m.layers.set(NOINK); R.add(m); }
+    this.hemi = new THREE.HemisphereLight("#b8c0d0", "#5a5044", 0.8);
+    this.sun = new THREE.DirectionalLight("#ffe0a8", 2.6);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.fill = new THREE.DirectionalLight("#3a4a7a", 0.2);
+    this.rim = new THREE.DirectionalLight("#ffd8b0", 0);
+    R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target, this.rim, this.rim.target);
+    this.cloudMaps = {
+      dawn: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dawn.cloud)),
+      day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)),
+      dusk: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dusk.cloud)),
+      grey: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.grey.cloud)),
+    };
+    for (let i = 0; i < 16; i++) {
+      const ring = i % 2, a = (i / 16) * Math.PI * 2 + 0.3 + ring * 0.13, d = ring === 0 ? 350 + (i % 4) * 25 : 500 + (i % 4) * 40;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.dawn[i % 4], color: new THREE.Color(0.5, 0.55, 0.7), transparent: true, depthWrite: false, fog: false, opacity: 0.4 + (i % 5) * 0.08 }));
+      const w = 120 + ((i * 37) % 4) * 35 + (i % 3) * 12;
+      const h = w * (0.28 + (i % 4) * 0.07);
+      m.position.set(Math.cos(a) * d, 90 + (i % 5) * 28 + (i % 3) * 9, Math.sin(a) * d); m.scale.set(w, h, 1);
+      m.rotation.z = ((i * 13) % 7 - 3) * 0.02;
+      m.layers.set(NOINK);
+      this.clouds.push(m); this.cloudBase.push({ x: m.position.x, y: m.position.y, z: m.position.z, w, h, op: 0.4 + (i % 5) * 0.08 }); R.add(m);
+    }
+
+    // ---- shared materials ----
+    const wood = mat("woodUjang", () => ({ map: planksHD(), color: "#8A6E4A" }));
+    const woodDark = mat("woodDarkUjang", () => ({ color: "#5A4630" }));
+    const floorWood = mat("floorUjang", () => ({ map: planksHD(), color: "#9A7A52" }));
+    const wallPlaster = mat("wallUjang", () => ({ map: facade("wallUjang", 4, 3, { wall: "#E8DCC0", shutter: "#5A4630" }), color: "#E8DCC0" }));
+    const grassGround = mat("grassUjang", () => ({ map: rep(grassHD(), 6, 6), color: "#6E8A4E" }));
+    const dirtGround = mat("dirtUjang", () => ({ map: rep(dirtTex(), 4, 4), color: "#8A6A48" }));
+    const mudGround = mat("mudUjang", () => ({ map: rep(mudTex(), 5, 3), color: "#6E5A42" }));
+    const roofMat = mat("roofUjang", () => ({ map: roofHD("#8A4A30"), color: "#8A4A30" }));
+    const bambooMat = mat("bambooUjang", () => ({ color: "#A8A06A" }));
+    const reedMat = mat("reedUjang", () => ({ color: "#4E7A3A" }));
+    const reedTipMat = mat("reedTipUjang", () => ({ color: "#8A6A3A" }));
+    const sofaMat = mat("sofaUjang", () => ({ color: "#7A3B2E" }));
+    const sofaLightMat = mat("sofaLightUjang", () => ({ color: "#8A4A3A" }));
+    const bucketMat = mat("bucketUjang", () => ({ color: "#A03028" }));
+    const trunkMat = mat("trunkUjang", () => ({ color: "#5A4630" }));
+    const whiteWallMat = mat("whiteWallUjang", () => ({ color: "#E8E0CC" }));
+    const darkMat = mat("darkUjang", () => ({ color: "#1A1A22" }));
+
+    // ---- house kit: whitewashed walls, terracotta pyramid roof, wooden
+    // door and windows, porch + steps, optional chimney. Used for the
+    // yard house (s 1) and the two small road houses (s ~0.6).
+    const buildHouse = (parent: THREE.Object3D, x: number, z: number, yaw: number, s: number, chimney: boolean) => {
+      const h = new THREE.Group();
+      const walls = box(5 * s, 3 * s, 4 * s, whiteWallMat); walls.position.y = 1.5 * s; h.add(walls);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(3.9 * s, 1.8 * s, 4), roofMat);
+      roof.position.y = 3.9 * s; roof.rotation.y = Math.PI / 4; roof.castShadow = true; h.add(roof);
+      const door = box(0.9 * s, 1.8 * s, 0.1 * s, woodDark); door.position.set(0, 0.9 * s, 2.02 * s); h.add(door);
+      [-1.6, 1.6].forEach((dx) => {
+        const winFrame = box(0.9 * s, 1.0 * s, 0.1 * s, woodDark); winFrame.position.set(dx * s, 1.7 * s, 2.02 * s); h.add(winFrame);
+        const winGlass = plane(0.7 * s, 0.8 * s, new THREE.MeshBasicMaterial({ color: "#2E3A4A" }));
+        winGlass.position.set(dx * s, 1.7 * s, 2.08 * s); h.add(winGlass);
+      });
+      const porch = box(3.2 * s, 0.25 * s, 1.4 * s, wood); porch.position.set(0, 0.12 * s, 2.6 * s); h.add(porch);
+      const step1 = box(3.2 * s, 0.14 * s, 0.5 * s, woodDark); step1.position.set(0, 0.07 * s, 3.4 * s); h.add(step1);
+      const step2 = box(3.2 * s, 0.14 * s, 0.5 * s, woodDark); step2.position.set(0, 0.02 * s, 3.85 * s); h.add(step2);
+      if (chimney) {
+        const ch = box(0.5 * s, 1.4 * s, 0.5 * s, new THREE.MeshLambertMaterial({ color: "#8A6A5A" }));
+        ch.position.set(1.8 * s, 4.2 * s, -0.8 * s); h.add(ch);
+      }
+      h.position.set(x, 0, z); h.rotation.y = yaw;
+      parent.add(h);
+      return h;
+    };
+
+    // ================= HOUSE INTERIOR (S01-S04) =================
+    // Living room, camera frames (0.4, 0, 0): cream plaster walls, wooden
+    // floor, dark red sofa behind the hero spot, small TV on a wooden
+    // stand right, wall clock, window with daylight left, rug.
+    const houseInterior = this.houseInterior = new THREE.Group();
+    const inFloor = plane(14, 12, floorWood); inFloor.rotation.x = -Math.PI / 2; inFloor.position.set(0, 0, 1); houseInterior.add(inFloor);
+    const inBack = plane(14, 5, wallPlaster); inBack.position.set(0, 2.5, -4); houseInterior.add(inBack);
+    const inLeft = plane(12, 5, wallPlaster); inLeft.rotation.y = Math.PI / 2; inLeft.position.set(-5, 2.5, 1); houseInterior.add(inLeft);
+    const inRight = plane(12, 5, wallPlaster); inRight.rotation.y = -Math.PI / 2; inRight.position.set(5, 2.5, 1); houseInterior.add(inRight);
+    // window on the back wall, left: bright daylight pane + frame + shaft.
+    const inWin = plane(2.2, 2.8, new THREE.MeshBasicMaterial({ color: "#CFE0F0" })); inWin.position.set(-3.4, 2.9, -3.98); inWin.layers.set(NOINK); houseInterior.add(inWin);
+    const inWinBarH = (y: number) => { const b = box(2.6, 0.16, 0.1, woodDark); b.position.set(-3.4, y, -3.96); houseInterior.add(b); };
+    const inWinBarV = (x: number) => { const b = box(0.16, 3.2, 0.1, woodDark); b.position.set(x, 2.9, -3.96); houseInterior.add(b); };
+    inWinBarH(4.4); inWinBarH(1.4); inWinBarV(-4.6); inWinBarV(-2.2);
+    const inShaft = plane(3.0, 5, new THREE.MeshBasicMaterial({ color: "#FFF2C8", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }));
+    inShaft.rotation.set(0.5, 0.3, 0.2); inShaft.position.set(-2.4, 2.6, -2); inShaft.layers.set(NOINK); houseInterior.add(inShaft);
+    // wall clock on the back wall, right: white face, dark rim, two hands.
+    const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.35, 24), new THREE.MeshBasicMaterial({ color: "#F5F0DC" }));
+    clockFace.position.set(2.6, 3.5, -3.97); houseInterior.add(clockFace);
+    const clockRim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.05, 8, 24), woodDark);
+    clockRim.position.set(2.6, 3.5, -3.96); houseInterior.add(clockRim);
+    const clockHandH = box(0.05, 0.22, 0.02, darkMat); clockHandH.position.set(2.6, 3.58, -3.95); clockHandH.rotation.z = -0.6; houseInterior.add(clockHandH);
+    const clockHandM = box(0.04, 0.3, 0.02, darkMat); clockHandM.position.set(2.6, 3.62, -3.95); clockHandM.rotation.z = 0.5; houseInterior.add(clockHandM);
+    // dark red sofa behind the hero spot (0.4, 0, 0), facing the camera.
+    const sofaBase = box(2.6, 0.5, 1.1, sofaMat); sofaBase.position.set(0.4, 0.25, -1.7); houseInterior.add(sofaBase);
+    const sofaBack = box(2.6, 0.9, 0.3, sofaMat); sofaBack.position.set(0.4, 0.7, -2.15); houseInterior.add(sofaBack);
+    [-1.15, 1.15].forEach((dx) => {
+      const arm = box(0.3, 0.7, 1.1, sofaMat); arm.position.set(0.4 + dx, 0.55, -1.7); houseInterior.add(arm);
+    });
+    [-0.6, 0.6].forEach((dx) => {
+      const cushion = box(1.0, 0.18, 0.9, sofaLightMat); cushion.position.set(0.4 + dx, 0.58, -1.65); houseInterior.add(cushion);
+    });
+    // small TV on a wooden stand, right of the sofa.
+    const tvStand = box(1.6, 0.5, 0.6, wood); tvStand.position.set(3.2, 0.25, -2.2); houseInterior.add(tvStand);
+    const tv = box(1.3, 0.8, 0.08, darkMat); tv.position.set(3.2, 1.0, -2.2); houseInterior.add(tv);
+    const tvScreen = plane(1.15, 0.65, new THREE.MeshBasicMaterial({ color: "#2E3A4A" })); tvScreen.position.set(3.2, 1.0, -2.15); houseInterior.add(tvScreen);
+    // rug under the hero spot, so the floor is not one flat expanse.
+    const inRug = plane(4.5, 2.8, new THREE.MeshLambertMaterial({ map: rugTex() }));
+    inRug.rotation.x = -Math.PI / 2; inRug.position.set(0.4, 0.01, 0.6); houseInterior.add(inRug);
+    R.add(houseInterior);
+
+    // ================= FISHING BANK (S05-S17) =================
+    // Riverbank at the origin: mud bank in front, blue-green water
+    // behind (z -1.5 to -16), world-locked reed clumps at both frame
+    // edges, banana trees + one big tree behind, distant treeline,
+    // bucket + rod at (0.6, 0, 0.5), float bobbing on the water.
+    const fish = this.fish = new THREE.Group();
+    const bank = plane(40, 10, mudGround); bank.rotation.x = -Math.PI / 2; bank.position.set(0, 0, 3.5); fish.add(bank);
+    this.waterTex = rep(water(), 6, 6);
+    const riverMat = mat("riverUjang", () => ({ map: this.waterTex, color: "#3E7A6A" }));
+    const river = plane(40, 15, riverMat); river.rotation.x = -Math.PI / 2; river.position.set(0, 0.02, -9); fish.add(river);
+    // distant treeline panorama across the river, so the sky band is
+    // never empty above the water.
+    const treelineTex = treelinePanorama("treelineUjang", {
+      far: ["#5A7A4A", "#4A6A3E"], mid: ["#3E5A34", "#35502C"], near: ["#2E4A26", "#26401E"],
+      mountain: ["#4A5A6A", "#3E4A5A"], haze: "#C8D8E8", rim: null,
+    }, 8, 0, 0, 2, false, 2048, 512);
+    const treeline = plane(60, 8, new THREE.MeshBasicMaterial({ map: treelineTex, transparent: true, depthWrite: false }));
+    treeline.position.set(0, 4, -15); treeline.layers.set(NOINK); fish.add(treeline);
+    // banana trees and one big tree behind the bank (addVeg Batch).
+    const vegBatch = new Batch();
+    const rv = rng(SEED);
+    const bananaSpots: [number, number, number][] = [[-4.5, -4.5, 4.2], [4.5, -4.5, 4.6], [-6.5, -6, 5.0], [6.5, -6, 4.4], [-2.5, -5.5, 3.8]];
+    bananaSpots.forEach(([x, z, h], i) => addVeg(vegBatch, "palm", x, 0, z, h, 100 + i, 0));
+    addVeg(vegBatch, "tall", -3.5, 0, -6.5, 7.5, 300, 0);
+    addVeg(vegBatch, "tall", 3.8, 0, -7, 6.5, 301, 0);
+    vegBatch.build(fish);
+    // reed clumps: world-locked at fixed positions (never camera
+    // relative). Thin tapered stalks with brown tips, in small groups
+    // so update() can sway each clump around its own base.
+    const reedSpots: [number, number][] = [[-3.6, 1.8], [3.6, 1.8], [-4.4, -1.0], [4.4, -1.0], [-2.2, -1.2], [2.4, -1.2]];
+    reedSpots.forEach(([x, z], i) => {
+      const clump = new THREE.Group();
+      const n = 5 + (i % 3);
+      for (let j = 0; j < n; j++) {
+        const h = 1.4 + rv() * 0.6;
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.035, h, 5), reedMat);
+        stalk.position.set((rv() - 0.5) * 0.5, h / 2, (rv() - 0.5) * 0.3);
+        stalk.rotation.z = (rv() - 0.5) * 0.2; stalk.castShadow = true; clump.add(stalk);
+        if (j % 2 === 0) {
+          const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.35, 6), reedTipMat);
+          tip.position.set(stalk.position.x, h + 0.1, stalk.position.z); clump.add(tip);
+        }
+      }
+      clump.position.set(x, 0, z);
+      fish.add(clump);
+      this.reeds.push({ g: clump, ph: i * 1.7 });
+    });
+    // the float on the water, in front of the fishing spot.
+    const floatBob = this.floatBob = new THREE.Group();
+    const floatBall = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshLambertMaterial({ color: "#C03028" }));
+    floatBall.position.y = 0.05; floatBob.add(floatBall);
+    const floatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 10), new THREE.MeshLambertMaterial({ color: "#F5F0DC" }));
+    floatBand.position.y = 0.05; floatBob.add(floatBand);
+    floatBob.position.set(0.2, 0.04, -2.5);
+    fish.add(floatBob);
+    // bucket (red) + fishing rod at (0.6, 0, 0.5). The rod leans toward
+    // the water; a thin line runs from its tip down to the float.
+    const bucketGroup = this.bucketGroup = new THREE.Group();
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.32, 14), bucketMat);
+    bucket.position.set(0.25, 0.16, 0.2); bucket.castShadow = true; bucketGroup.add(bucket);
+    const bucketRim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 6, 16), new THREE.MeshLambertMaterial({ color: "#7A2018" }));
+    bucketRim.rotation.x = Math.PI / 2; bucketRim.position.set(0.25, 0.32, 0.2); bucketGroup.add(bucketRim);
+    bucketGroup.position.set(0.6, 0, 0.5);
+    fish.add(bucketGroup);
+    const rodGroup = this.rodGroup = new THREE.Group();
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 2.4, 6), trunkMat);
+    rod.position.set(0, 1.1, 0); rod.rotation.x = -0.55; rodGroup.add(rod);
+    // Line from the rod tip (local (0, 2.0, -0.7)) down to the float
+    // (local (-0.4, 0.06, -3.0)): all in the rod group's local space.
+    const rodTip = new THREE.Vector3(0, 2.0, -0.7);
+    const floatLocal = new THREE.Vector3(-0.4, 0.06, -3.0);
+    const lineDir = floatLocal.clone().sub(rodTip);
+    const lineLen = lineDir.length();
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, lineLen, 4), new THREE.MeshBasicMaterial({ color: "#E8E0CC" }));
+    line.position.copy(rodTip).add(floatLocal).multiplyScalar(0.5);
+    line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lineDir.normalize());
+    rodGroup.add(line);
+    rodGroup.position.set(0.6, 0, 0.5);
+    fish.add(rodGroup);
+    R.add(fish);
+
+    // ================= VILLAGE ROAD (S18-S20) =================
+    // Dirt road running away from the camera, painted wheel ruts,
+    // bamboo fences both sides, banana trees, two small village houses
+    // in the background (same house kit as the yard), empty sign post
+    // far down the road.
+    const road = this.road = new THREE.Group();
+    const roadGround = plane(30, 30, grassGround); roadGround.rotation.x = -Math.PI / 2; road.add(roadGround);
+    const roadStrip = plane(4, 30, dirtGround); roadStrip.rotation.x = -Math.PI / 2; roadStrip.position.set(0, 0.02, -8); road.add(roadStrip);
+    // bamboo fences both sides of the road.
+    [-2.6, 2.6].forEach((fx) => {
+      for (let z = -14; z <= 6; z += 1.4) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.3, 6), bambooMat);
+        post.position.set(fx, 0.65, z); post.castShadow = true; road.add(post);
+      }
+      [0.5, 1.0].forEach((hy) => {
+        const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 21, 6), bambooMat);
+        rail.rotation.x = Math.PI / 2; rail.position.set(fx, hy, -4); road.add(rail);
+      });
+    });
+    // banana trees along the road.
+    const roadVeg = new Batch();
+    [[-4.5, -6], [4.8, -4], [-5, 2], [5.2, 3], [-4.2, -11], [4.5, -12]].forEach(([x, z], i) => addVeg(roadVeg, "palm", x, 0, z, 4 + (i % 3), 400 + i, 0));
+    roadVeg.build(road);
+    // two small village houses in the background (same kit, smaller).
+    buildHouse(road, -6.5, -13, 0.15, 0.6, false);
+    buildHouse(road, 7, -14, -0.15, 0.55, false);
+    // empty sign post far down the road: pole + blank board, no text.
+    const signPole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.2, 6), woodDark);
+    signPole.position.set(1.8, 1.1, -14); signPole.castShadow = true; road.add(signPole);
+    const signBoard = box(1.0, 0.6, 0.06, wood); signBoard.position.set(1.8, 2.0, -14); road.add(signBoard);
+    R.add(road);
+
+    // ================= HOUSE YARD (S21-S28, S32-S35) =================
+    // House exterior: whitewashed walls, terracotta tile roof, wooden
+    // door/windows, porch with steps, dirt yard, bamboo fence, banana
+    // trees left/right, clothes line. Wedding arch gated S23/S28 only.
+    const yard = this.yard = new THREE.Group();
+    const yardGround = plane(30, 30, grassGround); yardGround.rotation.x = -Math.PI / 2; yard.add(yardGround);
+    const yardDirt = plane(12, 9, dirtGround); yardDirt.rotation.x = -Math.PI / 2; yardDirt.position.set(0, 0.02, 0.5); yard.add(yardDirt);
+    buildHouse(yard, 0, -4.5, 0, 1, true);
+    // bamboo fence: side runs + front segments at the far sides, centre
+    // open so the characters at z 0 stay clear.
+    [-3.8, 3.8].forEach((fx) => {
+      for (let z = -4; z <= 1; z += 1.4) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.3, 6), bambooMat);
+        post.position.set(fx, 0.65, z); post.castShadow = true; yard.add(post);
+      }
+      [0.5, 1.0].forEach((hy) => {
+        const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 5.6, 6), bambooMat);
+        rail.rotation.x = Math.PI / 2; rail.position.set(fx, hy, -1.5); yard.add(rail);
+      });
+    });
+    [[-6, -3], [6, -3], [-6, 3], [6, 3]].forEach(([cx, cz]) => {
+      for (let x = cx - 1.4; x <= cx + 1.4; x += 1.4) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.3, 6), bambooMat);
+        post.position.set(x, 0.65, cz); yard.add(post);
+      }
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3, 6), bambooMat);
+      rail.rotation.z = Math.PI / 2; rail.position.set(cx, 1.0, cz); yard.add(rail);
+    });
+    // banana trees left and right of the house.
+    const yardVeg = new Batch();
+    [[-5, -3.5], [5, -3.5], [-6, 0.5], [6, 0.5]].forEach(([x, z], i) => addVeg(yardVeg, "palm", x, 0, z, 4.2 + (i % 2), 500 + i, 0));
+    addVeg(yardVeg, "tall", -7, 0, -6, 7, 600, 0);
+    yardVeg.build(yard);
+    // clothes line on the right: two poles, a line, three cloths.
+    [[-1.2], [-3.6]].forEach(([z]) => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.8, 6), bambooMat);
+      pole.position.set(3.4, 0.9, z); yard.add(pole);
+    });
+    const clothLine = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.6, 4), new THREE.MeshBasicMaterial({ color: "#E8E0CC" }));
+    clothLine.rotation.x = Math.PI / 2; clothLine.position.set(3.4, 1.7, -2.4); yard.add(clothLine);
+    const clothCols = ["#F5F0DC", "#E8A0B0", "#7A9AC0"];
+    clothCols.forEach((c, i) => {
+      const cloth = plane(0.5, 0.7, new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }));
+      cloth.position.set(3.4, 1.3, -1.6 - i * 0.7); yard.add(cloth);
+    });
+    // wedding arch: two bamboo poles + flower garland (painted dots),
+    // behind the couple at (0.4..1.2, 0, 0). Gated visible S23/S28 only.
+    const archGroup = this.archGroup = new THREE.Group();
+    [-0.2, 1.8].forEach((ax) => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.6, 8), bambooMat);
+      pole.position.set(ax, 1.3, -1.2); pole.castShadow = true; archGroup.add(pole);
+    });
+    const archBar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.1, 6), bambooMat);
+    archBar.rotation.z = Math.PI / 2; archBar.position.set(0.8, 2.55, -1.2); archGroup.add(archBar);
+    const garlandCols = ["#E8A0B0", "#F5F0DC", "#E8A0B0", "#C9A227", "#F5F0DC"];
+    for (let i = 0; i < 11; i++) {
+      const gx = -0.1 + i * 0.18;
+      const gy = 2.45 - Math.sin((i / 10) * Math.PI) * 0.25;
+      const flower = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshLambertMaterial({ color: garlandCols[i % garlandCols.length] }));
+      flower.position.set(gx, gy, -1.2); archGroup.add(flower);
+    }
+    yard.add(archGroup);
+    // confetti dots (small painted planes), falling in S28 only.
+    const confettiCols = ["#E8402A", "#C9A227", "#2E8AC8", "#E8A0B0", "#F5F0DC"];
+    const cr = rng(SEED + 7);
+    for (let i = 0; i < 36; i++) {
+      const m = plane(0.08, 0.12, new THREE.MeshBasicMaterial({ color: confettiCols[i % confettiCols.length], side: THREE.DoubleSide }));
+      m.layers.set(NOINK);
+      yard.add(m);
+      this.confetti.push({ m, x: -2 + cr() * 5, ph: cr(), sp: 0.7 + cr() * 0.6 });
+    }
+    // chimney smoke puffs (S32 only): a few sprite puffs above the
+    // house chimney at (1.8, 4.9, -5.3), drifting up and fading.
+    for (let i = 0; i < 5; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex(), transparent: true, opacity: 0.7, depthWrite: false }));
+      sp.position.set(1.8, 4.9 + i * 0.4, -5.3); sp.scale.set(1.2, 1.2, 1); sp.layers.set(NOINK);
+      yard.add(sp); this.smokePuffs.push(sp);
+      this.smokeBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: i * 1.3, sc: 1.2, op: 0.7 });
+    }
+    R.add(yard);
+
+    // ================= PHONE CARD (S02, S08, S10, S11, S19, S27, S30, S31, S33) =================
+    // A phone prop at (0, 1.0, 0.5), facing the camera: dark rounded
+    // body 0.9 x 1.8 m, screen plane in front. The screen texture
+    // swaps per shot in update(); the banners, photos, glow and
+    // sparkle are separate overlay planes on the same card.
+    const phoneCard = this.phoneCard = new THREE.Group();
+    const body = box(0.9, 1.8, 0.08, darkMat); phoneCard.add(body);
+    const bodyEdge = box(0.94, 1.84, 0.04, new THREE.MeshLambertMaterial({ color: "#3A3A44" }));
+    bodyEdge.position.z = -0.02; phoneCard.add(bodyEdge);
+    this.screenMat = new THREE.MeshBasicMaterial({ map: transferPendingTex() });
+    const screen = plane(0.8, 1.62, this.screenMat); screen.position.z = 0.05; screen.layers.set(NOINK); phoneCard.add(screen);
+    // Mahjong bet glow (S10): additive gold wash over the screen.
+    this.mahjongGlow = plane(0.9, 1.7, new THREE.MeshBasicMaterial({ color: "#FFD878", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.mahjongGlow.position.z = 0.055; this.mahjongGlow.visible = false; this.mahjongGlow.layers.set(NOINK); phoneCard.add(this.mahjongGlow);
+    // Incoming-call banner (S11) and transfer banner (S27): slide in
+    // from the top of the screen with their phase helpers.
+    this.callBanner = plane(0.8, 0.35, new THREE.MeshBasicMaterial({ map: callBannerTex(), transparent: true, depthWrite: false }));
+    this.callBanner.position.set(0, 0.6, 0.06); this.callBanner.visible = false; this.callBanner.layers.set(NOINK); phoneCard.add(this.callBanner);
+    this.notifBanner = plane(0.8, 0.42, new THREE.MeshBasicMaterial({ map: transferBannerTex(), transparent: true, depthWrite: false }));
+    this.notifBanner.position.set(0, 0.55, 0.06); this.notifBanner.visible = false; this.notifBanner.layers.set(NOINK); phoneCard.add(this.notifBanner);
+    // Photo swap (S30): plain house photo under, AI warung photo over,
+    // crossfaded with photoPhase(f).
+    this.photoPlain = plane(0.8, 1.62, new THREE.MeshBasicMaterial({ map: housePhotoTex(), transparent: true, depthWrite: false }));
+    this.photoPlain.position.z = 0.058; this.photoPlain.visible = false; this.photoPlain.layers.set(NOINK); phoneCard.add(this.photoPlain);
+    this.photoWarung = plane(0.8, 1.62, new THREE.MeshBasicMaterial({ map: warungPhotoTex(), transparent: true, depthWrite: false }));
+    this.photoWarung.position.z = 0.06; this.photoWarung.visible = false; this.photoWarung.layers.set(NOINK); phoneCard.add(this.photoWarung);
+    // Sparkle star (S30): scales up with photoPhase(f).
+    this.sparkle = plane(0.5, 0.5, new THREE.MeshBasicMaterial({ map: sparkleTex(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.sparkle.position.set(0.15, 0.35, 0.07); this.sparkle.visible = false; this.sparkle.layers.set(NOINK); phoneCard.add(this.sparkle);
+    phoneCard.position.set(0, 1.0, 0.5);
+    R.add(phoneCard);
+  }
+
+  private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
+  private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
+
+  /** sun direction frozen per shot: the average camera forward over the
+   *  shot, rotated by the phase azimuth/elevation from lights.ts. */
+  private shotSun(id: number, s: { a: number; b: number }, L: LightPreset) {
+    let v = this.sunCache.get(id);
+    if (v) return v;
+    let fx = 0, fz = 0;
+    for (let f = s.a; f < s.b; f += 3) {
+      const c = camAt(id, f), x = c.look[0] - c.pos[0], z = c.look[2] - c.pos[2], n = Math.hypot(x, z) || 1;
+      fx += x / n; fz += z / n;
+    }
+    const n = Math.hypot(fx, fz) || 1; fx /= n; fz /= n;
+    const az = THREE.MathUtils.degToRad(L.az), el = THREE.MathUtils.degToRad(L.el);
+    const hx = fx * Math.cos(az) - fz * Math.sin(az), hz = fz * Math.cos(az) + fx * Math.sin(az);
+    v = new THREE.Vector3(hx * Math.cos(el), Math.sin(el), hz * Math.cos(el)).normalize();
+    this.sunCache.set(id, v);
+    return v;
+  }
+
+  update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+    const t = f / FPS, s = SHOTS[id - 1], phase = s.light, L = LIGHTS[phase];
+    // ---- camera ----
+    const c = camAt(id, f);
+    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
+    cam.fov = c.fov; cam.near = 0.2; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const focus = V(...focusAt(id, f)), dist = cam.position.distanceTo(focus);
+    cam.layers.enable(NOINK);
+    // ---- light rig: camera-relative sun frozen per shot, two-tone uniforms, shadow fit ----
+    const K = LOOK[phase], sunDir = this.shotSun(id, s, L);
+    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
+    this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
+    const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 12, 95);
+    this.sun.position.copy(focus).addScaledVector(sunDir, 220); this.sun.target.position.copy(focus);
+    const sc = this.sun.shadow.camera;
+    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 480; sc.updateProjectionMatrix();
+    this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
+    this.fill.intensity = L.fillI;
+    this.fill.color.set(L.fillCol);
+    this.fill.position.copy(cam.position);
+    this.fill.target.position.copy(focus);
+    const rimI: Record<Phase, number> = { dawn: 0.9, day: 0.7, dusk: 1.1, grey: 0.5 };
+    const rimCol: Record<Phase, string> = { dawn: "#ffd8b0", day: "#fff0d8", dusk: "#ff9040", grey: "#b8c0d0" };
+    this.rim.intensity = rimI[phase];
+    this.rim.color.set(rimCol[phase]);
+    const camFwd = V(0, 0, -1).applyQuaternion(cam.quaternion);
+    this.rim.position.copy(focus).addScaledVector(camFwd, -120).add(V(0, 40, 0));
+    this.rim.target.position.copy(focus);
+    TONE.uLitCol.value.set(...L.lit);
+    TONE.uShadeCol.value.set(...L.shade);
+    TONE.uShadeLift.value.set(...L.lift);
+    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...LOOK[phase].bounce); TONE.uSat.value = LOOK[phase].sat;
+    CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
+    CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
+    // ---- sky, fog, sun disc / halo, clouds ----
+    const su = this.skyMat.uniforms;
+    K.sky.c.forEach((h, i) => untone(h, su["c" + i].value));
+    const e = K.sky.e.map((deg) => THREE.MathUtils.degToRad(deg));
+    su.e.value.set(e[1], e[2], e[3], e[4]);
+    this.sky.position.copy(cam.position);
+    untone(L.fog, this.fog.color); this.fog.near = L.fogNear; this.fog.far = L.fogFar;
+    scene.fog = this.fog; scene.background = null;
+    this.sunDisc.visible = this.sunHalo.visible = true;
+    const discCol: Record<Phase, [number, number, number]> = {
+      dawn: [6.0, 4.8, 3.0], day: [6.5, 6.2, 5.0], dusk: [7.0, 4.2, 1.8], grey: [1.2, 1.25, 1.35],
+    };
+    (this.sunDisc.material as THREE.SpriteMaterial).color.setRGB(...discCol[phase]);
+    this.sunDisc.position.copy(cam.position).addScaledVector(sunDir, 900);
+    const discDeg = phase === "dusk" ? 2.2 : phase === "grey" ? 1.2 : phase === "day" ? 1.5 : 1.7;
+    this.sunDisc.scale.setScalar(2 * 900 * Math.tan(THREE.MathUtils.degToRad(discDeg)));
+    this.sunHalo.position.copy(this.sunDisc.position);
+    const pulse = beatPulse(t);
+    this.clouds.forEach((m, i) => {
+      const b = this.cloudBase[i];
+      m.position.x = b.x + Math.sin(t * 0.02 + i) * 6;
+      (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps[phase][i % 4];
+      (m.material as THREE.MeshBasicMaterial).opacity = b.op;
+    });
+    // ---- environment gating: one environment per shot ----
+    const inShots = (list: number[]) => list.includes(id);
+    this.houseInterior.visible = inShots([1, 2, 3, 4]);
+    this.fish.visible = inShots([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    this.road.visible = inShots([18, 19, 20]);
+    this.yard.visible = inShots([21, 22, 23, 24, 25, 26, 27, 28, 29, 32, 33, 34, 35]); // S29 photographs the house front, so the yard stays visible there; S30/S31 are phone cards only.
+    this.phoneCard.visible = inShots([2, 8, 10, 11, 19, 27, 30, 31, 33]);
+    // ---- per-shot animation ----
+    // Reeds sway gently with the beat pulse; the water ripple scrolls
+    // slowly; the float bobs. All three run in every fishing shot.
+    if (id >= 5 && id <= 17) {
+      this.reeds.forEach((r) => {
+        r.g.rotation.z = 0.04 * Math.sin(t * 0.9 + r.ph) + 0.03 * pulse;
+        r.g.rotation.x = 0.02 * Math.sin(t * 0.7 + r.ph * 2);
+      });
+      this.waterTex.offset.set((t * 0.008) % 1, (t * 0.004) % 1);
+      this.floatBob.position.y = 0.04 + 0.03 * Math.sin(t * 1.3);
+    }
+    // Bucket + rod live on the bank in S05-S17. The rod never leaves
+    // the bank; the bucket is tipped over in S19 (empty, he lost).
+    this.rodGroup.visible = inShots([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    this.bucketGroup.visible = inShots([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19]);
+    if (id === 19) {
+      this.bucketGroup.rotation.z = 1.35;
+      this.bucketGroup.position.set(0.6, 0.22, 0.5);
+    } else {
+      this.bucketGroup.rotation.z = 0;
+      this.bucketGroup.position.set(0.6, 0, 0.5);
+    }
+    // Wedding arch: S23 (he kneels, then they stand under it) and S28
+    // (the wedding again, with confetti). Gone in S32 (struck after).
+    this.archGroup.visible = inShots([23, 28]);
+    // S28 confetti: dots fall from y 3.4 to the ground, looping with a
+    // per-dot phase and speed, drifting sideways as they fall.
+    this.confetti.forEach((cf) => {
+      const fall = (t * cf.sp + cf.ph * 3.4) % 3.4;
+      cf.m.visible = id === 28;
+      cf.m.position.set(cf.x + 0.15 * Math.sin(t + cf.ph * 9), 3.4 - fall, -0.5 + cf.ph * 1.5);
+      cf.m.rotation.z = cf.ph * 6 + t * 1.5;
+    });
+    // S32 chimney smoke: puffs rise from the chimney and fade as they climb.
+    this.smokePuffs.forEach((sp, i) => {
+      const b = this.smokeBase[i];
+      const rise = (t * 0.35 + b.ph) % 2.2;
+      sp.visible = id === 32;
+      sp.position.y = b.y + rise;
+      sp.position.x = b.x + 0.25 * rise + 0.15 * Math.sin(t * 0.5 + b.ph);
+      const k = 1 + rise * 0.35;
+      sp.scale.set(b.sc * k, b.sc * k, 1);
+      (sp.material as THREE.SpriteMaterial).opacity = b.op * (1 - rise / 2.2 * 0.6);
+    });
+    // ---- phone screen per shot ----
+    // S02 transfer pending; S08 Mahjong bet 50rb; S10 Mahjong bet jumps
+    // to 500rb with a gold glow; S11 Mahjong + call banner sliding in;
+    // S19 saldo Rp 0; S27 home screen + transfer banner sliding in;
+    // S30 house photo swapping to the AI warung photo + sparkle;
+    // S31 chat thread; S33 passive income notification.
+    let screenKey = "";
+    if (id === 2) screenKey = "transfer";
+    else if (id === 8 || id === 11) screenKey = "mahjong50";
+    else if (id === 10) screenKey = betPhase(f) > 0.5 ? "mahjong500" : "mahjong50";
+    else if (id === 19) screenKey = "saldo0";
+    else if (id === 27 || id === 30) screenKey = "home";
+    else if (id === 31) screenKey = "chat";
+    else if (id === 33) screenKey = "notif33";
+    if (screenKey && screenKey !== this.screenKey) {
+      const texMap: Record<string, THREE.Texture> = {
+        transfer: transferPendingTex(), mahjong50: mahjongTex("Rp 50.000"), mahjong500: mahjongTex("Rp 500.000"),
+        saldo0: saldoZeroTex(), home: homeTex(), chat: chatTex(), notif33: notif33Tex(),
+      };
+      this.screenMat.map = texMap[screenKey];
+      this.screenMat.needsUpdate = true;
+      this.screenKey = screenKey;
+    }
+    // S10: the bet glow follows the bet jump.
+    this.mahjongGlow.visible = id === 10;
+    if (id === 10) (this.mahjongGlow.material as THREE.MeshBasicMaterial).opacity = betPhase(f) * 0.55;
+    // S11: the call banner slides in from the top with callPhase(f).
+    this.callBanner.visible = id === 11;
+    if (id === 11) this.callBanner.position.y = 0.6 - (1 - callPhase(f)) * 0.9;
+    // S27: the transfer banner slides in with transferPhase(f).
+    this.notifBanner.visible = id === 27;
+    if (id === 27) this.notifBanner.position.y = 0.55 - (1 - transferPhase(f)) * 0.9;
+    // S30: the plain house photo crossfades into the AI warung photo
+    // with photoPhase(f); the sparkle star scales up with the swap.
+    this.photoPlain.visible = id === 30;
+    this.photoWarung.visible = id === 30;
+    this.sparkle.visible = id === 30;
+    if (id === 30) {
+      const k = photoPhase(f);
+      (this.photoPlain.material as THREE.MeshBasicMaterial).opacity = 1 - k;
+      (this.photoWarung.material as THREE.MeshBasicMaterial).opacity = k;
+      const sk = 0.2 + k * 1.1;
+      this.sparkle.scale.set(sk, sk, 1);
+      (this.sparkle.material as THREE.MeshBasicMaterial).opacity = k < 1 ? 0.9 : 0.25;
+    }
+    // ---- cast: people + effects, frustum-culled, pool-flushed ----
+    const st = stage(id, f, { pos: cam.position, right: new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion) });
+    this.m4.copy(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
+    this.frustum.setFromProjectionMatrix(this.m4);
+    let ai = 0;
+    const used: Actor[] = [];
+    for (const p of st.places) {
+      const sc2 = p.scale ?? 1;
+      if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y + 1.1 * sc2, p.z), 3.5))) continue;
+      const a = this.actor(ai++);
+      const [w, h, k] = p.size ?? [300, 500, 0.5];
+      a.r = this.pool.req(p.key, w, h, k, p.draw);
+      a.mesh.visible = true;
+      a.mesh.position.set(p.x, p.y, p.z);
+      a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
+      a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
+      a.mesh.castShadow = L.actorShadow;
+      used.push(a);
+    }
+    for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
+    let fi = 0;
+    const fused: Fx[] = [];
+    for (const p of st.fx) {
+      if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y, p.z), Math.max(p.w, p.h)))) continue;
+      const e = this.fx(fi++);
+      e.r = this.pool.req(p.key, p.cw, p.ch, 1, p.draw);
+      e.use(!!p.soft);
+      e.mesh.visible = true;
+      e.mesh.position.set(p.x, p.y, p.z);
+      if (p.flat) e.mesh.rotation.set(-Math.PI / 2, 0, p.rot ?? 0);
+      else { e.mesh.quaternion.copy(cam.quaternion); e.mesh.rotateZ(p.rot ?? 0); }
+      e.mesh.scale.set(p.w, p.h, 1);
+      fused.push(e);
+    }
+    for (let i = fi; i < this.fxs.length; i++) this.fxs[i].mesh.visible = false;
+    this.pool.flush();
+    for (const a of used) a.bind();
+    for (const e of fused) e.bind();
+    return focus;
+  }
+}
