@@ -1,4 +1,5 @@
 # SimInvestShort full render (641 frames, 1080x1920, 30fps)
+# v2 2026-12-08: re-render trigger after outro fix (SimInvest.tsx outro text top: 1400, push-in eases to 1.0)
 # Preconditions (do NOT trigger before all hold):
 # - stills QA PASS (QA_STILLS.md, bar 8, min 7.5)
 # - transcript locked from Whisper timings (transcript/verified.json)
