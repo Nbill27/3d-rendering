@@ -658,10 +658,13 @@ if dof_m:
 # S26 mid f2111: sweet-talk medium-close at (0, 0, 0), phone at the ear.
 # Fix round 2: pulled back and widened (z 2.2/2.0 to 2.6/2.4, fov 42 to 46)
 # so the crossed fingers behind the back read. Finger design point: the
-# crossed-finger X in people.ts "sweet" is design (122..140, 614..636),
-# centre design (131, 625), post-pass (final canvas units). Design space is
+# crossed-finger X in people.ts "sweet" is design (120..150, 610..640),
+# centre design (135, 625), post-pass (final canvas units). Fix round 1j:
+# the X was 18u by 22u (about 30 px), now 30u by 30u with 9u strokes
+# (about 50 px) at the same centre; bottom extent (135, 640) projects to
+# 69.1%, clear of the subtitle band top (69.8%). Design space is
 # 600 wide centred on the anchor, SU 0.00216 m per unit, canvas top at world
-# y 2.16: world x = (131 - 300) * 0.00216 = -0.365, world y = 2.16 - 625 * 0.00216 = 0.81.
+# y 2.16: world x = (135 - 300) * 0.00216 = -0.356, world y = 2.16 - 625 * 0.00216 = 0.81.
 # Fix round 1e: the old-cast sweet fingers are at design (131, 625) with the
 # sleeve stub, world (-0.365, 0.756) (the old y 0.81 was the round-3 value;
 # the old-cast crossed fingers sit at design y 625, world y 0.756). Pulled back
@@ -1633,10 +1636,22 @@ check("sign board wobble is 0.35 rad @ 1.1 rad/s (fix round 1i)",
 # (85.3); puff7 (100.5, 17.9) at the frame edge. Drift unchanged.
 check("smoke x-step is 0.20, y-step -0.08 down-right (fix round 1h)",
       "sp.position.set(2.0 + i * 0.20, 4.9 + Math.sin(i * 0.9) * 0.08 - i * 0.08, -5.3)" in world_src)
-check("smoke puffs are grey, denser, larger (fix round 1h)",
-      "rgba(158,152,142)" in world_src and "0.5 + i * 0.09" in world_src and "0.8 - i * 0.035" in world_src)
-check("smoke drift speeds are i*0.055 (puff0 = 0)",
-      "(i * 0.055) * (t - 2581 / 30)" in world_src)
+# Fix round 1j (worker A, fourth approach): per-puff drift stretched the
+# plume without sliding it (motion QA 1i: cross-correlation lag +12 px
+# f80 vs f120, -14 px f80 vs f159; contrast 3-4 G-R units). Drift is now
+# UNIFORM 0.15 m/s for puffs 1-7, puff0 anchored at the chimney, zero at
+# the locked mid f2581, so the chain translates rigidly. Puffs are darker
+# (core rgba(110,100,88), about 0.39 luminance vs 0.59), denser
+# (opacities alternate 0.95/0.72) and sharper (one dense core + small
+# lobe, texture key smokeUjang1j, scales 0.62+i*0.08). Verified slide:
+# puff1-puff0 +111 px start-to-end. The disc is NOT moved (60, 13).
+# Trade-off: darker plume against the dusk sky, small puff0-puff1 gap at
+# clip end. If this still does not read, accept S32 at 84.
+check("smoke puffs are darker, denser, sharper (fix round 1j)",
+      "rgba(110,100,88" in world_src and "smokeUjang1j" in world_src
+      and "0.62 + i * 0.08" in world_src and "i % 2 === 0 ? 0.95 : 0.72" in world_src)
+check("smoke drift is uniform 0.15 m/s, puff0 anchored (fix round 1j)",
+      "(i === 0 ? 0 : 0.15) * (t - 2581 / 30)" in world_src)
 
 # Motion amplitudes (fix round 1g, values only; presence is proven by clips,
 # NOT by this check). No proj check can prove motion is visible. The new
@@ -1679,14 +1694,24 @@ check("S07 fish hold arm draws behind the torso (fix round 1i)",
 # (65.9, 21.8); the fingers now cup toward the partner instead of splaying
 # up-out like two separate waving palms.
 # Fix round 1i (worker B): the 1h clasp still read as two separate splayed
-# palms (fingers point away from the shared centre). The join is now ONE
+# palms (fingers point away from the shared centre). The join was ONE
 # interlocked unit (claspUnit, drawn once on the janda canvas only); the
-# Ujangkeju post draws nothing so the unit is never doubled. S23 untouched.
-check("S28 cheer post is one interlocked clasp unit (fix round 1i)",
-      'if (role === "janda") claspUnit(p, [112, 75], g.u);' in people_src
-      and "const claspUnit" in people_src)
-check("S28 cheer Ujangkeju post draws nothing (fix round 1i)",
-      'post: (p, g, role) => { if (role === "janda") claspUnit(p, [112, 75], g.u); }' in people_src)
+# Ujangkeju post drew nothing so the unit was never doubled. S23 untouched.
+# Fix round 1j (worker B, NEW approach, not a third tweak of the same unit):
+# the 1i unit still read as one small pale hand behind Ujangkeju's dark arm
+# with a dark ball on top. Root cause, PROVEN in cast.ts: the two billboards
+# are coplanar at z 0 and Ujangkeju's plane centre is nearer the S28 camera,
+# so his billboard is drawn first in the opaque pass and wins the depth test
+# at the shared world point; no palm on the janda's canvas can ever cover
+# his hand dot. The join is now drawn as ONE two-tone shape (claspJoin) on
+# Ujangkeju's canvas only, at his hand point (488, 120), large enough to
+# cover both dots with 17u+ margin; the janda's post draws nothing. S23
+# untouched.
+check("S28 cheer post is one join on Ujangkeju's canvas (fix round 1j)",
+      'if (role === "ujangkeju") claspJoin(p, [488, 120], g.u);' in people_src
+      and "const claspJoin" in people_src)
+check("S28 cheer janda post draws nothing (fix round 1j)",
+      'post: (p, g, role) => { if (role === "ujangkeju") claspJoin(p, [488, 120], g.u); }' in people_src)
 # S12 pupils: the shock eye had both pupils 1.5u toward the midline
 # (pupil gap 49.6 vs eye-centre gap 56.6), reading cross-eyed (worker A).
 # Now centred, a hair outward (pupil gap 59.0). Shared by S12 and S21.
@@ -1821,8 +1846,13 @@ check("S35 fg mid post is gated OFF in S35 only (fix round 1i)",
 # tip right of the head). rodShoulder is thicker (2.5u to 4u) and darker
 # (#5A4630 to #3A2A18); same line, same poses (carry/trudge/hope). The 1i
 # stills must confirm it reads in S05/S18/S20 without hurting them.
-check("shoulder rod is thicker and darker (fix round 1i)",
-      'p.band([[150, 640], [540, 220]], "#3A2A18", 4 * u, 1.2 * u, "round");' in people_src)
+# Fix round 1j (worker B): the 1i rod (4u) still read thin at the S05/S18
+# tip. Thickened to 5u with a 6.5u tip section (505, 255)-(540, 220).
+# Lengthening was rejected by numbers: the S18 tip already sits at
+# (98.4, 30.1) and +15u would go off-frame.
+check("shoulder rod is 5u with a 6.5u tip (fix round 1j)",
+      'p.band([[150, 640], [540, 220]], "#3A2A18", 5 * u, 1.2 * u, "round");' in people_src
+      and 'p.band([[505, 255], [540, 220]], "#3A2A18", 6.5 * u, 1.2 * u, "round");' in people_src)
 # S21 CAMERA (worker C): CAMS[21] is now a single static key at the mid
 # framing (pos (-0.45, 1.4, 5.65), look (0, 1.1, 0), fov 54), so the S21
 # motion clip is a true static-camera control. The mid camera is identical
@@ -1833,10 +1863,61 @@ check("shoulder rod is thicker and darker (fix round 1i)",
 # clips batch1i (4 clips: S05/S18/S32/S21, all four because motion code
 # changed in all four shots). Proj does not parse workflow files; the
 # parent verifies them from the staged push list.
-# MOTION TABLE: the 1i addendum in remotion/motion_table_1f_B.md corrects
-# the 1g claims the render contradicted (shimmer mechanism, reed positions,
-# cloud counts/positions, sign position, S21 camera drift). The table must
+# ---------------- 15. Fix round 1j (2026-12-09, motion-first, after batch-1i QA: avg 83.6, 35/35 pass, STILLS BAR HOLDS; motion QA 1i: PARTIALLY PROVEN) ----------------
+# P1 S05 CLOUDS (worker A): the 1i cloud positions were RIGHT (per-frame
+# projection with the real S05 camera matches the claimed mids within
+# 0.4 pts, drifts 382/349 px), but the render shows NO clouds: every
+# in-frame cloud ray crosses the DAY treeline plane (60x10 at (0,5,-15))
+# where the baked haze (#C8D8E8 opaque) is 91-94% opaque, so cloud light
+# is attenuated to 6-9% and the cloud-vs-sky step collapses to 1-2%
+# luminance. Dusk shots show clouds because the dusk haze is only 0.35
+# alpha. The fishing treeline now uses its own texture (treelineUjangFish,
+# haze rgba(200,216,232,0.30)); the yard day plane keeps the shared
+# treelineTex, so the change is confined to S05-S17. Cloud slots unchanged.
+check("fishing treeline uses the weak-haze texture (fix round 1j)",
+      "treelineUjangFish" in world_src and 'haze: "rgba(200,216,232,0.30)"' in world_src
+      and "map: this.treelineFishTex" in world_src)
+check("yard day treeline still uses the shared texture (fix round 1j)",
+      "map: this.treelineTex" in world_src)
+# P2 REEDS (worker A): two 1i errors. (1) Motion QA tracked a stalk of
+# far5 (-0.9,-1.2), not the named far4 (0.7,-3.0): exact stalk replication
+# matches QA's head within 1.7 pts at every frame. (2) The 1i tip-vs-base
+# SIGN was backwards: positive rotation.z moves tips toward -x, so the
+# true far4 mid lean is -13.1 pts, not +10.3. The fix is readability, not
+# amplitude: explicit per-clump phases so every far clump reverses inside
+# S05 (far0 peak f386, far1 f339, far2 f350, far3 trough f332 + peak f418,
+# far4 peak f371, far5 peak f370), fan narrowed (x-spread 0.5 to 0.24,
+# static lean 0.2 to 0.1) so each clump moves as one head. Amp stays 0.22.
+# Hero clump is now far5. Verified stalk #33: lean +30.5 to -149.9 (peak
+# f370) to +24.8 px, peak-to-peak 174.7 px with reversal.
+check("reed phases are explicit per clump (fix round 1j)",
+      "const reedPhases = [0, 1.7, 7.59, 5.1, 6.8, 6.85];" in world_src
+      and "(rv() - 0.5) * 0.24" in world_src and "(rv() - 0.5) * 0.1" in world_src)
+# P4 SHIMMER (coordinator decision): accept the proven swing as the pass.
+# S32 already shows a rise and a fall (peak f70, 12.8% peak-to-trough),
+# S21 shows a clean +15% rising flank, all four clips are phase-consistent
+# with one global 0.9 rad/s sine. A dedicated 7s static clip is impossible
+# without re-framing shots (any 7s window crosses a shot boundary with a
+# different camera), so it would not prove the shipped video. Do NOT raise
+# the amplitude to chase a full cycle in a short clip.
+# P5 MOTION TABLE: the 1j addendum in remotion/motion_table_1f_B.md corrects
+# the 1i claims the render contradicted (S05 cloud mechanism = haze veil,
+# positions correct; reed hero far4 to far5, sign flipped; smoke 330 px
+# slide superseded by 0.80 m rigid slide; sign wobble peak f50-55 not f67;
+# S18 disc parallax 239 px; S32 disc eclipse f0 91% hidden, f80 69%
+# visible, f159 100%, reads as a reveal, acceptable). The table must
 # describe the render, not the intent.
+# P6 CHEAP STILLS (worker B): S03 phone screen detail, S26 X enlarged,
+# S25 sly/scheming face. SKIPPED and recorded: S03 hip hand (projects
+# off-frame below), S27 thumb shape + "15.20" unclipped (lives in world.ts,
+# not worker B's file; not briefed to worker A either, deferred to a later
+# round), S13/S15 background, outer banana fronds, S14, S30/S31/S33/S27
+# empty halves (accepted/deferred per brief).
+# WORKFLOWS (coordinator): new files, never edits. Stills batch1j (36
+# entries: 35 shots + 23kneel at f1820, S35 f2905, caption nudges kept).
+# Motion clips batch1j (2 clips: S05 + S32 only; S18/S21 motion code
+# unchanged in this round, so their 1i clips stand). Proj does not parse
+# workflow files; the parent verifies them from the staged push list.
 
 if FAILURES:
     print(f"{len(FAILURES)} CHECK(S) FAILED: {FAILURES}")
