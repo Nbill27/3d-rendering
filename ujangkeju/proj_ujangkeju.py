@@ -145,15 +145,21 @@ def inside(p, x0=0, x1=100, y0=0, y1=100):
 CAMS = {
     1: (((-0.2, 1.6, 2.2), (0.4, 1.6, 0), 42), ((-0.2, 1.6, 2.0), (0.4, 1.6, 0), 42)),
     2: (((0, 1.1, 3.4), (0, 1.0, 0.5), 48), ((0, 1.1, 3.2), (0, 1.0, 0.5), 48)),
+    3: (((-0.2, 1.6, 2.2), (0.4, 1.6, 0), 42), ((-0.2, 1.6, 2.0), (0.4, 1.6, 0), 42)),
     5: (((-3.5, 1.2, 5.5), (-2, 0.9, 0), 52), ((0.5, 1.2, 5.5), (1.5, 0.9, 0), 52)),
-    6: (((-0.5, 1.2, 4.8), (0, 0.9, 0), 52), ((-0.4, 1.2, 4.4), (0, 0.9, 0), 52)),
-    9: (((-0.8, 1.2, 5.0), (-0.4, 0.9, 0), 54), ((-0.7, 1.2, 4.6), (-0.4, 0.9, 0), 54)),
+    6: (((-0.5, 1.2, 4.2), (0, 0.9, 0), 52), ((-0.4, 1.2, 3.9), (0, 0.9, 0), 52)),
+    9: (((-0.8, 1.2, 4.6), (-0.4, 0.9, 0), 54), ((-0.7, 1.2, 4.2), (-0.4, 0.9, 0), 54)),
+    12: (((-0.3, 1.2, 4.0), (0, 0.9, 0), 50), ((-0.2, 1.2, 3.7), (0, 0.9, 0), 50)),
+    14: (((-0.3, 1.2, 4.0), (0, 0.9, 0), 50), ((-0.2, 1.2, 3.7), (0, 0.9, 0), 50)),
+    17: (((-0.3, 1.2, 4.0), (0, 0.9, 0), 50), ((-0.2, 1.2, 3.7), (0, 0.9, 0), 50)),
     18: (((3.5, 1.2, 5.5), (2, 0.9, 0), 52), ((-0.5, 1.2, 5.5), (-1.5, 0.9, 0), 52)),
-    21: (((-0.5, 1.2, 6.5), (0, 0.9, 0), 54), ((-0.4, 1.2, 6.2), (0, 0.9, 0), 54)),
+    21: (((-0.5, 1.2, 6.2), (0, 0.9, 0), 54), ((-0.4, 1.2, 5.9), (0, 0.9, 0), 54)),
     22: (((0.6, 1.6, 2.2), (1.2, 1.6, 0), 42), ((0.6, 1.6, 2.0), (1.2, 1.6, 0), 42)),
+    24: (((-0.3, 1.2, 4.2), (0.5, 0.9, 0), 52), ((-0.2, 1.2, 3.9), (0.5, 0.9, 0), 52)),
     25: (((-0.4, 1.2, 4.6), (0.3, 0.9, 0), 54), ((-0.3, 1.2, 4.3), (0.3, 0.9, 0), 54)),
+    26: (((-0.2, 1.6, 2.6), (0, 1.6, 0), 46), ((-0.2, 1.6, 2.4), (0, 1.6, 0), 46)),
     28: (((-0.5, 1.2, 5.0), (0.5, 0.9, 0), 52), ((-0.4, 1.2, 4.6), (0.5, 0.9, 0), 52)),
-    32: (((0, 1.4, 4.5), (0, 1.0, 0), 52), ((0, 1.9, 7.0), (0, 1.1, -1), 56)),
+    32: (((0, 1.4, 4.5), (0, 1.0, 0), 52), ((0, 1.9, 6.5), (0, 0.9, -1), 56)),
     35: (((0, 1.5, 6.0), (0, 1.0, 0), 52), ((0, 1.5, 6.0), (0, 1.0, 0), 52)),
 }
 
@@ -178,6 +184,16 @@ for name, pt in [("card top-left", (-0.45, 1.9, 0.5)), ("card top-right", (0.45,
     p = project(cam, pt)
     check(f"S02 {name} in frame", inside(p), str(p))
 
+# S03 mid f182: fix round 2 close-up band (same as S01/S04), Ujangkeju at (0.4, 0, 0);
+# face span 50-70% of frame height (head top y 1.85 to neck y 0.9).
+cam = mid_cam(*CAMS[3])
+head = project(cam, (0.4, 1.85, 0))
+neck = project(cam, (0.4, 0.9, 0))
+check("S03 Ujangkeju head in frame", inside(head), str(head))
+check("S03 head x 30-70%", head is not None and 30 <= head[0] <= 70, str(head))
+check("S03 head y 10-50%", head is not None and 10 <= head[1] <= 50, str(head))
+check("S03 face span 50-70% of frame height", head is not None and neck is not None and 50 <= neck[1] - head[1] <= 70, f"{head} vs {neck}")
+
 # S05 mid f370: Ujangkeju walks x -2.5 -> +1, at mid x -0.75; head in frame.
 cam = mid_cam(*CAMS[5])
 head = project(cam, (-0.75, 1.85, 0))
@@ -186,19 +202,55 @@ check("S05 Ujangkeju head in frame", inside(head), str(head))
 check("S05 Ujangkeju feet in frame", inside(feet), str(feet))
 
 # S06 mid f452: pede medium shot, head + KDM chest (0, 0.9, 0) in frame.
+# Fix round 2: tightened (z 4.8/4.4 to 4.2/3.9); feet must stay in frame.
 cam = mid_cam(*CAMS[6])
 head = project(cam, (0, 1.85, 0))
 chest = project(cam, (0, 0.9, 0))
+feet = project(cam, (0, 0, 0))
 check("S06 Ujangkeju head in frame", inside(head), str(head))
 check("S06 KDM chest in frame", inside(chest), str(chest))
+check("S06 Ujangkeju feet in frame", inside(feet), str(feet))
+check("S06 feet below 70% (tightened, less empty mud)", feet is not None and feet[1] > 70, str(feet))
 
 # S09 mid f711: two-shot, both heads in frame (Ujangkeju 0, tetangga -1.2).
+# Fix round 2: tightened (z 5.0/4.6 to 4.6/4.2); both feet in frame.
 cam = mid_cam(*CAMS[9])
 h1 = project(cam, (0, 1.85, 0))
 h2 = project(cam, (-1.2, 1.85, -0.5))
+f1 = project(cam, (0, 0, 0))
+f2 = project(cam, (-1.2, 0, -0.5))
 check("S09 Ujangkeju head in frame", inside(h1), str(h1))
 check("S09 tetangga head in frame", inside(h2), str(h2))
 check("S09 tetangga left of Ujangkeju", h1 is not None and h2 is not None and h2[0] < h1[0], f"{h2} vs {h1}")
+check("S09 Ujangkeju feet in frame", inside(f1), str(f1))
+check("S09 tetangga feet in frame", inside(f2), str(f2))
+
+# S12 mid f1015: listening medium shot at (0, 0, 0).
+# Fix round 2: tightened (z 4.6/4.2 to 4.0/3.7); head + feet in frame.
+cam = mid_cam(*CAMS[12])
+head = project(cam, (0, 1.85, 0))
+feet = project(cam, (0, 0, 0))
+check("S12 Ujangkeju head in frame", inside(head), str(head))
+check("S12 Ujangkeju feet in frame", inside(feet), str(feet))
+check("S12 feet below 70% (tightened, less empty mud)", feet is not None and feet[1] > 70, str(feet))
+
+# S14 mid f1165: wise medium shot at (0, 0, 0), hand raised.
+# Fix round 2: tightened (z 4.6/4.2 to 4.0/3.7); head + feet in frame.
+cam = mid_cam(*CAMS[14])
+head = project(cam, (0, 1.85, 0))
+feet = project(cam, (0, 0, 0))
+check("S14 Ujangkeju head in frame", inside(head), str(head))
+check("S14 Ujangkeju feet in frame", inside(feet), str(feet))
+check("S14 feet below 70% (tightened, less empty mud)", feet is not None and feet[1] > 70, str(feet))
+
+# S17 mid f1354: hang-up medium shot at (0, 0, 0).
+# Fix round 2: tightened (z 4.6/4.2 to 4.0/3.7); head + feet in frame.
+cam = mid_cam(*CAMS[17])
+head = project(cam, (0, 1.85, 0))
+feet = project(cam, (0, 0, 0))
+check("S17 Ujangkeju head in frame", inside(head), str(head))
+check("S17 Ujangkeju feet in frame", inside(feet), str(feet))
+check("S17 feet below 70% (tightened, less empty mud)", feet is not None and feet[1] > 70, str(feet))
 
 # S18 mid f1429: Ujangkeju trudges x 2.5 -> -1, at mid x 0.75; head in frame.
 cam = mid_cam(*CAMS[18])
@@ -206,11 +258,17 @@ head = project(cam, (0.75, 1.85, 0))
 check("S18 Ujangkeju head in frame", inside(head), str(head))
 
 # S21 mid f1680: wide shot, both heads in frame (Ujangkeju -1.2, janda 1.2).
+# Fix round 2: tightened (z 6.5/6.2 to 6.2/5.9); both feet in frame, heads keep side margin.
 cam = mid_cam(*CAMS[21])
 h1 = project(cam, (-1.2, 1.85, 0))
 h2 = project(cam, (1.2, 1.85, 0))
+f1 = project(cam, (-1.2, 0, 0))
+f2 = project(cam, (1.2, 0, 0))
 check("S21 Ujangkeju head in frame", inside(h1), str(h1))
 check("S21 janda head in frame", inside(h2), str(h2))
+check("S21 heads keep 10% side margin", h1 is not None and h2 is not None and h1[0] > 10 and h2[0] < 90, f"{h1} vs {h2}")
+check("S21 Ujangkeju feet in frame", inside(f1), str(f1))
+check("S21 janda feet in frame", inside(f2), str(f2))
 
 # S22 mid f1752: janda close-up, head (1.2, 1.85, 0) in frame, centred.
 # Fix round 1b: tightened to head + shoulders only, face ~55-65% of frame height.
@@ -220,6 +278,19 @@ neck = project(cam, (1.2, 0.9, 0))
 check("S22 janda head in frame", inside(head), str(head))
 check("S22 head x 30-70%", head is not None and 30 <= head[0] <= 70, str(head))
 check("S22 face span 50-70% of frame height", head is not None and neck is not None and 50 <= neck[1] - head[1] <= 70, f"{head} vs {neck}")
+
+# S24 mid f1935: pockets medium shot, couple at (0.4, 0, 0) and (1.2, 0, -0.5).
+# Fix round 2: tightened (z 4.8/4.4 to 4.2/3.9); both heads + feet in frame.
+cam = mid_cam(*CAMS[24])
+h1 = project(cam, (0.4, 1.85, 0))
+h2 = project(cam, (1.2, 1.85, -0.5))
+f1 = project(cam, (0.4, 0, 0))
+f2 = project(cam, (1.2, 0, -0.5))
+check("S24 Ujangkeju head in frame", inside(h1), str(h1))
+check("S24 janda head in frame", inside(h2), str(h2))
+check("S24 Ujangkeju feet in frame", inside(f1), str(f1))
+check("S24 janda feet in frame", inside(f2), str(f2))
+check("S24 feet below 70% (tightened, less empty dirt)", f1 is not None and f1[1] > 70, str(f1))
 
 # S25 mid f2019: Ujangkeju at (0, 0, 0), janda moved in-frame to (1.1, 0, -0.3);
 # batch 1 cut her off at the right edge. Both heads in frame, janda right of him.
@@ -231,6 +302,25 @@ check("S25 janda head in frame", inside(h2), str(h2))
 check("S25 janda head x under 90%", h2 is not None and h2[0] < 90, str(h2))
 check("S25 janda right of Ujangkeju", h1 is not None and h2 is not None and h2[0] > h1[0], f"{h2} vs {h1}")
 
+# S26 mid f2111: sweet-talk medium-close at (0, 0, 0), phone at the ear.
+# Fix round 2: pulled back and widened (z 2.2/2.0 to 2.6/2.4, fov 42 to 46)
+# so the crossed fingers behind the back read. Finger design point: the
+# crossed-finger X in people.ts "sweet" is design (122..140, 614..636) plus
+# lean 18, centre design (149, 625). Design space is 600 wide centred on the
+# anchor, SU 0.00216 m per unit, canvas top at world y 2.16:
+# world x = (149 - 300) * 0.00216 = -0.326, world y = 2.16 - 625 * 0.00216 = 0.81.
+# Old close-up put it at screen (13.8, 99.5), cropped at the bottom edge.
+cam = mid_cam(*CAMS[26])
+head = project(cam, (0, 1.85, 0))
+neck = project(cam, (0, 0.9, 0))
+fingers = project(cam, (-0.326, 0.81, 0))
+check("S26 Ujangkeju head in frame", inside(head), str(head))
+check("S26 crossed fingers inside frame", inside(fingers), str(fingers))
+check("S26 crossed fingers at left frame edge (x 5-40%)", fingers is not None and 5 <= fingers[0] <= 40, str(fingers))
+check("S26 crossed fingers above bottom edge (y under 95%)", fingers is not None and fingers[1] < 95, str(fingers))
+check("S26 face span is medium-close, not the close-up band (35-50%)",
+      head is not None and neck is not None and 35 <= neck[1] - head[1] <= 50, f"{head} vs {neck}")
+
 # S28 mid f2284: wedding couple, both heads in frame.
 cam = mid_cam(*CAMS[28])
 h1 = project(cam, (0.4, 1.85, 0))
@@ -239,19 +329,97 @@ check("S28 Ujangkeju head in frame", inside(h1), str(h1))
 check("S28 janda head in frame", inside(h2), str(h2))
 
 # S32 mid f2581: pull-out wide, house centre (0, 1.5, 0) near frame centre,
-# both heads in frame.
+# both SEATED heads in frame. Fix round 2: worker A rebuilt the sit, head
+# centre is 220 px lower than standing (220 * 0.00216 = 0.475 m): Ujangkeju
+# head centre y 1.23, head top y 1.43; janda at scale 0.95, head centre y 1.17,
+# head top y 1.36. The old standing head height (1.85) no longer applies.
+# End framing (f2660) is checked too: the pull-out must end readable.
 cam = mid_cam(*CAMS[32])
 house = project(cam, (0, 1.5, 0))
-h1 = project(cam, (0, 1.85, 0))
-h2 = project(cam, (1.2, 1.85, 0))
+h1 = project(cam, (0, 1.23, 0))
+h2 = project(cam, (1.2, 1.17, 0))
 check("S32 house centre near frame centre", house is not None and abs(house[0] - 50) < 20 and abs(house[1] - 50) < 20, str(house))
-check("S32 Ujangkeju head in frame", inside(h1), str(h1))
-check("S32 janda head in frame", inside(h2), str(h2))
+check("S32 Ujangkeju seated head in frame", inside(h1), str(h1))
+check("S32 janda seated head in frame", inside(h2), str(h2))
+end = lerp_cam(*CAMS[32], 1.0)
+house_e = project(end, (0, 1.5, 0))
+h1e = project(end, (0, 1.23, 0))
+h2e = project(end, (1.2, 1.17, 0))
+check("S32 end: house centre near frame centre", house_e is not None and abs(house_e[0] - 50) < 20 and abs(house_e[1] - 50) < 20, str(house_e))
+check("S32 end: Ujangkeju seated head in frame", inside(h1e), str(h1e))
+check("S32 end: janda seated head in frame", inside(h2e), str(h2e))
+check("S32 end: seated heads in the middle band (y 35-60%)",
+      h1e is not None and h2e is not None and 35 <= h1e[1] <= 60 and 35 <= h2e[1] <= 60, f"{h1e} vs {h2e}")
 
 # S35 mid f2864: end card, house centre (0, 1.1, 0) in frame.
 cam = mid_cam(*CAMS[35])
 house = project(cam, (0, 1.1, 0))
 check("S35 house centre in frame", inside(house), str(house))
+
+# ---------------- 4. pose keys: no two consecutive character shots share one ----------------
+# Worker A fix round 2 pose-key table (Ujangkeju primary pose per character shot).
+# S23 is "wedding" at the mid still: u = glide(0.5) = 0.5, so u < 0.5 is false.
+EXPECTED_POSE = {1: ("ujangkeju", "ngambek"), 3: ("ujangkeju", "phoneHip"), 4: ("ujangkeju", "shout"),
+                 5: ("ujangkeju", "carry"), 6: ("ujangkeju", "proud"),
+                 7: ("ujangkeju", "fish"), 9: ("ujangkeju", "show"), 12: ("ujangkeju", "phoneListen"),
+                 13: ("ujangkeju", "wise"), 14: ("ujangkeju", "wiseUp"),
+                 15: ("ujangkeju", "nod"), 16: ("ujangkeju", "dismiss"), 17: ("ujangkeju", "hangup"),
+                 18: ("ujangkeju", "trudge"), 20: ("ujangkeju", "hope"),
+                 21: ("ujangkeju", "startle"), 22: ("janda", "tilt"), 23: ("ujangkeju", "wedding"),
+                 24: ("ujangkeju", "pockets"), 25: ("ujangkeju", "scheme"),
+                 26: ("ujangkeju", "sweet"), 28: ("ujangkeju", "cheer"), 29: ("ujangkeju", "foto"),
+                 32: ("ujangkeju", "porch"), 34: ("ujangkeju", "pointPhone")}
+parsed_poses = {}
+for m in re.finditer(r"case (\d+): return \[(.*?)\];", story_src, re.DOTALL):
+    sid = int(m.group(1))
+    slots = {}
+    for sm in re.finditer(r'role:\s*"(\w+)",\s*pose:\s*([^,}\]]+)', m.group(2)):
+        names = re.findall(r'"(\w+)"', sm.group(2))
+        # Ternary pose (S23 kneel/wedding): the mid still is u = 0.5, so the else branch.
+        slots[sm.group(1)] = names[-1] if names else sm.group(2).strip()
+    if slots:
+        parsed_poses[sid] = slots
+check("charSlots parses to 25 character shots", len(parsed_poses) == 25, str(sorted(parsed_poses)))
+for sid, (role, pose) in EXPECTED_POSE.items():
+    got = parsed_poses.get(sid, {}).get(role)
+    check(f"S{sid:02d} {role} pose key is {pose}", got == pose, f"parsed {got}")
+char_shots = sorted(parsed_poses)
+for a, b in zip(char_shots, char_shots[1:]):
+    for role in parsed_poses[a]:
+        if role in parsed_poses[b]:
+            check(f"S{a:02d}/S{b:02d} {role} pose differs ({parsed_poses[a][role]} vs {parsed_poses[b][role]})",
+                  parsed_poses[a][role] != parsed_poses[b][role])
+
+# ---------------- 5. S29 flash peak is not on any mid still frame ----------------
+# Worker C fix round 2: flash peak moved f2354 to f2370, window +/-6 (f2364-2376).
+FLASH_PEAK = 2370
+FLASH_HALF = 6
+check("S29 flash peak f2370 is not a mid still frame", FLASH_PEAK not in MID.values(),
+      f"nearest mids: {sorted(v for v in MID.values() if abs(v - FLASH_PEAK) < 60)}")
+check("no mid still inside the flash window f2364-2376",
+      all(not (FLASH_PEAK - FLASH_HALF <= v <= FLASH_PEAK + FLASH_HALF) for v in MID.values()),
+      f"mids in window: {[v for v in MID.values() if FLASH_PEAK - FLASH_HALF <= v <= FLASH_PEAK + FLASH_HALF]}")
+
+# ---------------- 6. S05/S18 foreground sits outside the central 60% ----------------
+# Worker C fix round 2 positions (world.ts): S05 reeds at (+/-2.7, 2.6) and
+# (+/-2.9, 3.1), stalks 0.7-1.0 m; S18 road bushes at (+/-2.4, 2.9), height 0.5,
+# dirt mounds at (+/-2.4, 3.2). Base and top of each tuft must project outside
+# the central 60% of frame width (screen x under 20 or over 80) at the mid still.
+def outside_central(p):
+    return p is not None and (p[0] < 20 or p[0] > 80)
+
+cam05 = mid_cam(*CAMS[5])
+for x, z, top in [(-2.7, 2.6, 0.85), (2.7, 2.6, 0.85), (-2.9, 3.1, 0.85), (2.9, 3.1, 0.85)]:
+    pb = project(cam05, (x, 0, z))
+    pt = project(cam05, (x, top, z))
+    check(f"S05 reed x={x} z={z} base outside central 60%", outside_central(pb), str(pb))
+    check(f"S05 reed x={x} z={z} top outside central 60%", outside_central(pt), str(pt))
+cam18 = mid_cam(*CAMS[18])
+for x, z, top in [(-2.4, 2.9, 0.5), (2.4, 2.9, 0.5), (-2.4, 3.2, 0.3), (2.4, 3.2, 0.3)]:
+    pb = project(cam18, (x, 0, z))
+    pt = project(cam18, (x, top, z))
+    check(f"S18 bush/mound x={x} z={z} base outside central 60%", outside_central(pb), str(pb))
+    check(f"S18 bush/mound x={x} z={z} top outside central 60%", outside_central(pt), str(pt))
 
 print()
 if FAILURES:
