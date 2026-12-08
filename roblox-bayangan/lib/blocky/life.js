@@ -3,8 +3,8 @@
 //   create():  S.life = life(w, { people: 5, cars: 3, seed: 4, stage: [[0, 0, 8]] }); scene.add(S.life.root)
 //   update():  const d = direct(env, [...cast, ...S.life.people]); ... ; S.life.step(env.globalT)   (before d.done())
 // How it stays clean:
-//   - walk lanes are lines along the street; the world's own solids (hedges, lamps, fences, mailboxes, houses) are
-//     measured and a lane only keeps its clear stretches, with room for a body on both sides;
+//   - walk lanes are lines along the street; the world's own solids (hedges, lamps, fences, mailboxes, houses, parked cars)
+//     are measured and a lane only keeps its clear stretches, with room for a body on both sides;
 //   - one NPC per lane and lanes at least LANE_GAP apart, so two NPCs never meet; they turn round at a stretch's end;
 //   - `stage`: [x, z, radius] circles where the story happens: no lane enters them, so extras never walk into the shot's
 //     main characters;
@@ -50,7 +50,7 @@ export function life(w, { people = 5, cars = 3, seed = 1, stage = [], carModels,
   // the world's solids at body height (the frame check uses the same idea)
   const solids = []
   for (const a of also) a.updateMatrixWorld(true)
-  for (const top of [w.root, ...also]) top.traverse((o) => { if (!o.isMesh || o.userData.skyDome || o.userData.shell) return; for (let p = o; p; p = p.parent) { if (p.userData.photoTree || p.userData.vehicle) return }
+  for (const top of [w.root, ...also]) top.traverse((o) => { if (!o.isMesh || o.userData.skyDome || o.userData.shell) return; for (let p = o; p; p = p.parent) { if (p.userData.photoTree) return } // parked vehicles ARE solids: a lane crossing one puts the walker inside it (npc2 vs the van, run #4)
     const b = new T.Box3().setFromObject(o), sz = b.getSize(new T.Vector3()); if (sz.y > 0.4 && b.max.y > 0.3 && b.min.y < 4 && sz.x < 80 && sz.z < 80) solids.push(b) })
   // candidate lines across each strip, best-covered first, at least LANE_GAP apart
   const lanes = []
