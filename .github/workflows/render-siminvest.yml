@@ -28,7 +28,7 @@ jobs:
       - run: |
           mkdir -p out
           npx remotion render src/index.ts SimInvestShort out/SimInvestShort.mp4 --timeout=300000
-          ffprobe -hide_banner out/SimInvestShort.mp4
+          ls -lh out/SimInvestShort.mp4
         working-directory: siminvest
       - uses: actions/upload-artifact@v4
         with:
