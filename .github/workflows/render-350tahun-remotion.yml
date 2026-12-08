@@ -1,0 +1,81 @@
+# 350 TAHUN full render: 15 parallel chunks (146 frames each, 15 x 146 = 2190)
+# + assemble job that decodes the audio mix, runs assemble.py, and encodes
+# FINAL_350TAHUN.mp4 with ffmpeg.
+# Preconditions (do NOT trigger before all of these hold):
+# - stills batch 1 passes QA (MASTER v1.0 100-point scale, pass 80, min 75);
+# - VO accepted and frame table locked from Whisper timings (story.ts);
+# - final_mix.wav built (73.00 s, 48 kHz stereo, -16 LUFS) and stored as
+#   tahun350/audio/final_mix.wav.b64.part* in the branch;
+# - scripts/assemble.py has the 2190 / 15x146 numbers (it does).
+# Push this workflow file LAST, after the code and audio parts are in the
+# branch. Re-run needs a comment-only edit (Majapahit lesson).
+name: Render 350TahunShort (15 parallel)
+
+on:
+  push:
+    branches: [remotion-350tahun]
+    paths: [.github/workflows/render-350tahun-remotion.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-350tahun }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: tahun350
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: tahun350
+      - run: npx remotion browser install
+        working-directory: tahun350
+      - run: |
+          START=$(( ${{ matrix.chunk }} * 146 ))
+          END=$(( START + 145 ))
+          mkdir -p frames
+          npx remotion render src/index.ts Tahun350Short frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "146"
+        working-directory: tahun350
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tahun350-frames-chunk-${{ matrix.chunk }}
+          path: tahun350/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-350tahun }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tahun350-frames-chunk-*
+          path: frames
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat tahun350/audio/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - run: python3 tahun350/scripts/assemble.py frames frames-seq
+      - run: |
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_350TAHUN.mp4
+          ffprobe -hide_banner FINAL_350TAHUN.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_350TAHUN
+          path: FINAL_350TAHUN.mp4
+          retention-days: 30
