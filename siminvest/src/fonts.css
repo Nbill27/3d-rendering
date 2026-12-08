@@ -9,3 +9,31 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* Noto Serif Display Black Italic (OFL-1.1, Google Noto) - giant serif
+   italic keywords v6, per the 6-reference study (giant red/gold serif
+   italic keyword + small connector). Local files in public/fonts/. */
+@font-face {
+  font-family: "NotoSerifDisplay";
+  src: url("../public/fonts/NotoSerifDisplay-BlackItalic.ttf") format("truetype");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Noto Serif Italic / SemiBold Italic (OFL-1.1) - small serif italic
+   connector words v6, 25-30 percent of keyword height. */
+@font-face {
+  font-family: "NotoSerif";
+  src: url("../public/fonts/NotoSerif-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NotoSerif";
+  src: url("../public/fonts/NotoSerif-SemiBoldItalic.ttf") format("truetype");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
