@@ -47,7 +47,7 @@ export default {
     S.bara = C({ name: 'bara', skin: '#d3ab88', top: { kind: 'hoodie', color: '#2e4a6b' }, pants: { kind: 'jeans' }, hair: { style: 'messy', color: '#231d1c' }, scale: 0.9, seed: 7 })
     S.shadow = C({ name: 'shadow', skin: '#5d5d72', top: { kind: 'hoodie', color: '#2a2a38' }, pants: { kind: 'plain', color: '#2a2a38' }, hair: { style: 'messy', color: '#22222a' }, scale: 0.9, seed: 99 })
     S.all = [S.bara, S.shadow]
-    S.L = life(w, { people: 3, cars: 0, seed: 7, stage: [[0, 0, 14], [200, 0, 12]] }); scene.add(S.L.root)
+    S.L = life(w, { people: 3, cars: 0, seed: 7, stage: [[0, 0, 14], [0, 23, 10], [200, 0, 12]] }); scene.add(S.L.root) // [0,23,10] keeps walkers out of the town camera corridor (cameras sit at z 14-29, x ~0): without it the reshuffled lanes put npc2 right in front of the k=2 camera
     return S
   },
   update(env) {
