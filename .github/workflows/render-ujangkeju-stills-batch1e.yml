@@ -1,0 +1,119 @@
+# UJANGKEJU stills batch 1e (fix round 1e, approach change): one frame per shot (35 shots).
+# Fix round 1e (batch 1d QA: average 76.7, 25/35 pass, 10 fail, 1 critical override S08;
+# wowo order 2026-12-08 23:12 WIB: "pake desain lama aja, gaush desain baru, semuanya
+# pake desain lama", so the next build uses the ACTUAL old design/code as-is, not a
+# fresh reinterpretation): characters (people.ts, toon.ts, cast.ts, worker A: lift the
+# old Papua/Ratu Shima cast code as-is, call bodyFront/faceFront), framing (story.ts,
+# worker C: S03 true close-up, S04 medium, S09 gap, S21/S24/S26/S28/S32 crops and
+# tightenings, S25 DOF), world + pipeline (world.ts, Ujangkeju.tsx, worker B: S08
+# yellow block, pale pole, banana trees, smoke, S27/S02 thumbs, S19 bucket, S24
+# fence, S33 hand, S30 caption lift, S35 end card bold). See SCORES.md for the
+# per-worker fix record; this file only stages the stills run.
+# Re-renders ALL 35 stills, because the design lift touches every character shot
+# and the framing touches passing shots too.
+# Frame table LOCKED 2026-12-08 from wowo's Kira VO Whisper timings
+# (story.ts, 2910 frames, 97.00 s). Push this workflow file LAST so it
+# triggers the run. Re-run needs a comment-only edit (Majapahit lesson:
+# no Run button for workflows not on the default branch). A new batch
+# means a NEW workflow file, not an edit to this one.
+# Mid-shot still frames (story.ts): S01 f43, S02 f121, S03 f182, S04 f263,
+# S05 f370, S06 f452, S07 f530, S08 f625, S09 f711, S10 f803, S11 f912,
+# S12 f1015, S13 f1093, S14 f1165, S15 f1235, S16 f1297, S17 f1354,
+# S18 f1429, S19 f1521, S20 f1598, S21 f1680, S22 f1752, S23 f1836,
+# S24 f1935, S25 f2019, S26 f2111, S27 f2205, S28 f2284, S29 f2354,
+# S30 f2426, S31 f2482, S32 f2581, S33 f2691, S34 f2770, S35 f2864.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+# S35 DEVIATION (workflow only, the locked table is NOT changed): the S35
+# still is rendered at f2905, not the mid f2864, because the end card CTA
+# fades in only at f2895 and cannot be verified from the mid still. The
+# locked S35 mid stays f2864 in story.ts and STORYBOARD.md.
+# CAPTION DEVIATIONS (workflow only, coordinator addendum, same precedent):
+# the locked mids of S10/S11/S21/S26/S27 land in Whisper inter-word gaps, so
+# no caption word is visible in the still (diagnosed by worker B: NOT a
+# layering problem, WordSub is DOM after ThreeCanvas). Each still is nudged
+# 1-4 frames to the nearest frame where a word is displayed, verified against
+# the locked words.ts: S10 f803 to f806 ("bentar" 26.84-27.04 s), S11 f912 to
+# f908 ("jackpot," 29.84-30.28 s), S21 f1680 to f1681 ("dia" 56.02-56.14 s),
+# S26 f2111 to f2110 ("dong," 70.16-70.36 s), S27 f2205 to f2201
+# ("ditransfer," 72.80-73.38 s). All nudges stay inside their shots and inside
+# their phase windows (S11 f908 inside callPhase f887-917, S27 f2201 inside
+# transferPhase f2180-2210). The locked mids stay unchanged in story.ts and
+# STORYBOARD.md.
+# Batch-1e watch items for QA: S08 yellow block gone, S29 staging, S03 true
+# close-up + phone at the right frame edge, S21 framing, bucket fully in frame
+# (S06/S07/S12/S14/S17, world.ts bucket moved to x 0.15, centre 0.40), S27
+# thumb, S35 bold CTA, design-lift proof, caption words visible in S10/S11/
+# S21/S26/S27.
+name: Render Ujangkeju stills batch1e
+
+on:
+  push:
+    branches: [remotion-ujangkeju]
+    paths: [.github/workflows/render-ujangkeju-stills-batch1e.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 43 }
+          - { shot: "02", frame: 121 }
+          - { shot: "03", frame: 182 }
+          - { shot: "04", frame: 263 }
+          - { shot: "05", frame: 370 }
+          - { shot: "06", frame: 452 }
+          - { shot: "07", frame: 530 }
+          - { shot: "08", frame: 625 }
+          - { shot: "09", frame: 711 }
+          - { shot: "10", frame: 806 }
+          - { shot: "11", frame: 908 }
+          - { shot: "12", frame: 1015 }
+          - { shot: "13", frame: 1093 }
+          - { shot: "14", frame: 1165 }
+          - { shot: "15", frame: 1235 }
+          - { shot: "16", frame: 1297 }
+          - { shot: "17", frame: 1354 }
+          - { shot: "18", frame: 1429 }
+          - { shot: "19", frame: 1521 }
+          - { shot: "20", frame: 1598 }
+          - { shot: "21", frame: 1681 }
+          - { shot: "22", frame: 1752 }
+          - { shot: "23", frame: 1836 }
+          - { shot: "24", frame: 1935 }
+          - { shot: "25", frame: 2019 }
+          - { shot: "26", frame: 2110 }
+          - { shot: "27", frame: 2201 }
+          - { shot: "28", frame: 2284 }
+          - { shot: "29", frame: 2354 }
+          - { shot: "30", frame: 2426 }
+          - { shot: "31", frame: 2482 }
+          - { shot: "32", frame: 2581 }
+          - { shot: "33", frame: 2691 }
+          - { shot: "34", frame: 2770 }
+          - { shot: "35", frame: 2905 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-ujangkeju }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: ujangkeju
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: ujangkeju
+      - run: npx remotion browser install
+        working-directory: ujangkeju
+      - run: |
+          mkdir -p stills/batch1e
+          npx remotion still src/index.ts UjangkejuShort stills/batch1e/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: ujangkeju
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ujangkeju-still1e-shot-${{ matrix.shot }}
+          path: ujangkeju/stills/batch1e/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
