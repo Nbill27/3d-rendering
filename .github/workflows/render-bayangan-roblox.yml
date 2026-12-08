@@ -1,3 +1,13 @@
+# Run #6: choreography / VO-sync fix (wowo 2026-12-08: lips must NOT follow VO, actions
+# must match the words, places must match the narration) — direct.js talk() now
+# c.speak(null) with c.talking kept true so the face-in-frame check still REFUSEs;
+# shadows.js: fence jump over pagar timed to "lompat" 16.56s + dog reacts at "tantang"
+# 17.54s; k=10 jump retimed to peak at "melompat" 49.32s; k=5 three real places (gang
+# alley, pasar market stalls + PASAR sign, menara lonceng tower with gold bell), hard
+# cuts at 23.16/23.87/24.64; k=2 shadow stays in frame while "lari" 12.07s; k=7 two
+# distinct point poses (at Bara, at own chest); k=11 side-by-side run toward camera
+# (also fixes the double-motion teleport bug); 52s lamp pole fixed via camera. Stills
+# at exact word times + regression all pass bar 8, 0 ISSUE lines, 0 allow lines.
 # Run #5: npc2/van CLIP fix — life.js now treats parked vehicles as solids when
 # planning walk lanes (run #4 REFUSED 3 chunks on "npc2 is inside a van" at 1.43s,
 # 11.53s, 61.53s; root cause: lane planner was blind to vehicles + a removed lamp
