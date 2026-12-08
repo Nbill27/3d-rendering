@@ -1,4 +1,4 @@
-# Run #2: re-render after fixing all 12 Run #1 CLIP refusals in scenes/sawit.js.
+# Run #3: re-render after fix round 2 (R13) — 6 wowo visual defects + 16 VO mismatches fixed in scenes/sawit.js.
 # Video: 113.18s, 30fps, 3395 frames, 1080x1920. 22 narration beats, Helio VO.
 # Render in 20 parallel chunks, then assemble.
 # Trigger: push to this workflow file (it lives only on branch roblox-manusia-sawit,
