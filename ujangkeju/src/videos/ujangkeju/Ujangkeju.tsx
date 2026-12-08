@@ -95,7 +95,27 @@ const Inner: React.FC = () => {
   fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
   fx.lens.cInf = d.cInf;
   const light = SHOTS[id - 1].light;
-  gradeFor(fx.grade, light === "dawn" ? "morning" : light === "day" ? "day" : light === "dusk" ? "golden" : "smoke");
+  const gradeKey = light === "dawn" ? "morning" : light === "day" ? "day" : light === "dusk" ? "golden" : "smoke";
+  gradeFor(fx.grade, gradeKey);
+  // Fix round 2 (batch 1b): the phone ink washout is a pipeline problem,
+  // not a texture problem. The light card backgrounds sit above the bloom
+  // threshold (0.55), so the ADD bloom bleeds bright light over the dark
+  // ink and veils it pale grey, and the grade lifts the darks. Per the
+  // 350 Tahun S01 precedent, phone-card shots render with no bloom, and
+  // the lightest cards with no grade either. S22/S25 janda face blowout
+  // gets the same bypass at half grade.
+  const PHONE_CARD_SHOTS = [2, 8, 10, 11, 19, 27, 30, 31, 33];
+  const LIGHTEST_CARD_SHOTS = [2, 27, 31, 33];
+  if (PHONE_CARD_SHOTS.includes(id)) {
+    fx.bloom.intensity = 0;
+    fx.grade.amount = LIGHTEST_CARD_SHOTS.includes(id) ? 0 : GRADE_STRENGTH[gradeKey];
+  } else if (id === 22 || id === 25) {
+    fx.bloom.intensity = 0;
+    fx.grade.amount = 0.5;
+  } else {
+    fx.bloom.intensity = 0.85;
+    fx.grade.amount = GRADE_STRENGTH[gradeKey];
+  }
   fx.grain.seed = f;
   fx.ink.debug = dbg;
   return (

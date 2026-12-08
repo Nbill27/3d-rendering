@@ -194,7 +194,7 @@ export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? S
 // paths lerp with the same glide(u) as the cameras, so a tracking camera and
 // its character ease in and out together and hold a fixed relative framing.
 export type CharRole = "ujangkeju" | "janda" | "tetangga";
-export type CharPose = "ngambek" | "phone" | "shout" | "walk" | "proud" | "fish" | "tap" | "peek" | "wise" | "hangup" | "trudge" | "stand" | "smile" | "kneel" | "wedding" | "pockets" | "foto" | "porch" | "point" | "ask" | "wiseUp" | "nod" | "dismiss" | "startle" | "hope" | "cheer" | "sweet" | "scheme" | "pointPhone" | "laugh" | "tilt" | "basket" | "carry" | "show" | "amused";
+export type CharPose = "ngambek" | "phone" | "shout" | "walk" | "proud" | "fish" | "tap" | "peek" | "wise" | "hangup" | "trudge" | "stand" | "smile" | "kneel" | "wedding" | "pockets" | "foto" | "porch" | "point" | "ask" | "wiseUp" | "nod" | "dismiss" | "startle" | "hope" | "cheer" | "sweet" | "scheme" | "pointPhone" | "laugh" | "tilt" | "basket" | "carry" | "show" | "amused" | "phoneHip" | "phoneListen";
 export type CharSlot = { role: CharRole; pose: CharPose; x: number; y: number; z: number; scale?: number; mirror?: boolean };
 
 /** character slots per shot: the cast.ts stage() places exactly these. */
@@ -203,7 +203,7 @@ export const charSlots = (f: number): CharSlot[] => {
   const u = glide((f - s.a) / (s.b - s.a));
   switch (s.id) {
     case 1: return [{ role: "ujangkeju", pose: "ngambek", x: 0.4, y: 0, z: 0, scale: 1 }];
-    case 3: return [{ role: "ujangkeju", pose: "phone", x: 0.4, y: 0, z: 0, scale: 1 }];
+    case 3: return [{ role: "ujangkeju", pose: "phoneHip", x: 0.4, y: 0, z: 0, scale: 1 }];
     case 4: return [{ role: "ujangkeju", pose: "shout", x: 0.4, y: 0, z: 0, scale: 1 }];
     case 5: return [{ role: "ujangkeju", pose: "carry", x: -2.5 + 3.5 * u, y: 0, z: 0, scale: 1 }];
     case 6: return [{ role: "ujangkeju", pose: "proud", x: 0, y: 0, z: 0, scale: 1 }];
@@ -212,11 +212,11 @@ export const charSlots = (f: number): CharSlot[] => {
       { role: "ujangkeju", pose: "show", x: 0, y: 0, z: 0, scale: 1 },
       { role: "tetangga", pose: "peek", x: -1.2, y: 0, z: -0.5, scale: 0.95 },
     ];
-    case 12: return [{ role: "ujangkeju", pose: "phone", x: 0, y: 0, z: 0, scale: 1 }];
+    case 12: return [{ role: "ujangkeju", pose: "phoneListen", x: 0, y: 0, z: 0, scale: 1 }];
     case 13: return [{ role: "ujangkeju", pose: "wise", x: 0, y: 0, z: 0, scale: 1 }];
     case 14: return [{ role: "ujangkeju", pose: "wiseUp", x: 0, y: 0, z: 0, scale: 1 }];
     case 15: return [{ role: "ujangkeju", pose: "nod", x: 0, y: 0, z: 0, scale: 1 }];
-    case 16: return [{ role: "ujangkeju", pose: "dismiss", x: 0, y: 0, z: 0, scale: 1, mirror: true }];
+    case 16: return [{ role: "ujangkeju", pose: "dismiss", x: 0, y: 0, z: 0, scale: 1 }];
     case 17: return [{ role: "ujangkeju", pose: "hangup", x: 0, y: 0, z: 0, scale: 1 }];
     case 18: return [{ role: "ujangkeju", pose: "trudge", x: 2.5 - 3.5 * u, y: 0, z: 0, scale: 1 }];
     case 20: return [{ role: "ujangkeju", pose: "hope", x: -1 + 1.5 * u, y: 0, z: 0, scale: 1 }];
@@ -354,54 +354,57 @@ const CAMS: Record<number, Key[]> = {
   1: move(0, 87, { pos: [-0.2, 1.6, 2.2], look: [0.4, 1.6, 0], fov: 42, roll: 0 }, { pos: [-0.2, 1.6, 2.0], look: [0.4, 1.6, 0], fov: 42, roll: 0 }),
   // S02 phone card at (0, 1.0, 0.5): the transfer pending screen fills the frame.
   2: move(87, 156, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
-  // S03 medium shot, Ujangkeju on the sofa at (0.4, 0, 0), phone to his ear.
-  3: move(156, 208, { pos: [-0.3, 1.5, 4.6], look: [0.4, 1.1, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.5, 4.2], look: [0.4, 1.1, 0], fov: 50, roll: 0 }),
+  // S03 face close-up (head + shoulders only) like S01/S04, Ujangkeju on the sofa at (0.4, 0, 0), phone to his ear.
+  // Fix round 2: was a medium shot (fov 50, z 4.6) that rendered a tiny full body; face span 56.6% now.
+  3: move(156, 208, { pos: [-0.2, 1.6, 2.2], look: [0.4, 1.6, 0], fov: 42, roll: 0 }, { pos: [-0.2, 1.6, 2.0], look: [0.4, 1.6, 0], fov: 42, roll: 0 }),
   // S04 face close-up (head + shoulders only), shouting into the phone, finger up.
   4: move(208, 318, { pos: [-0.2, 1.6, 2.2], look: [0.4, 1.6, 0], fov: 42, roll: 0 }, { pos: [-0.2, 1.6, 2.0], look: [0.4, 1.6, 0], fov: 42, roll: 0 }),
   // S05 riverbank wide, tracking right, Ujangkeju walks x -2.5 -> +1 at z 0.
   5: move(318, 423, { pos: [-3.5, 1.2, 5.5], look: [-2, 0.9, 0], fov: 52, roll: 0 }, { pos: [0.5, 1.2, 5.5], look: [1.5, 0.9, 0], fov: 52, roll: 0 }),
-  // S06 medium shot, pede in the KDM shirt at (0, 0, 0).
-  6: move(423, 481, { pos: [-0.5, 1.2, 4.8], look: [0, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 4.4], look: [0, 0.9, 0], fov: 52, roll: 0 }),
+  // S06 medium shot, pede in the KDM shirt at (0, 0, 0). Fix round 2: tightened (z 4.8/4.4 to 4.2/3.9) against the empty mud bottom; head 25.8%, feet 72.2% at mid.
+  6: move(423, 481, { pos: [-0.5, 1.2, 4.2], look: [0, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 3.9], look: [0, 0.9, 0], fov: 52, roll: 0 }),
   // S07 medium shot, sitting on the bank at (0, 0, 0), float still.
   7: move(481, 579, { pos: [-0.5, 1.2, 4.6], look: [0, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 4.3], look: [0, 0.9, 0], fov: 52, roll: 0 }),
   // S08 phone card: Mahjong Ways screen.
   8: move(579, 672, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
-  // S09 two-shot: Ujangkeju at (0, 0, 0), tetangga peeking at (-1.2, 0, -0.5).
-  9: move(672, 751, { pos: [-0.8, 1.2, 5.0], look: [-0.4, 0.9, 0], fov: 54, roll: 0 }, { pos: [-0.7, 1.2, 4.6], look: [-0.4, 0.9, 0], fov: 54, roll: 0 }),
+  // S09 two-shot: Ujangkeju at (0, 0, 0), tetangga peeking at (-1.2, 0, -0.5). Fix round 2: tightened (z 5.0/4.6 to 4.6/4.2) against the empty mud bottom; both heads keep margin at mid.
+  9: move(672, 751, { pos: [-0.8, 1.2, 4.6], look: [-0.4, 0.9, 0], fov: 54, roll: 0 }, { pos: [-0.7, 1.2, 4.2], look: [-0.4, 0.9, 0], fov: 54, roll: 0 }),
   // S10 phone card: bet jumps, tiles glow.
   10: move(751, 855, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S11 phone card: almost jackpot, call banner slides in.
   11: move(855, 969, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
-  // S12 medium shot, listening at (0, 0, 0).
-  12: move(969, 1062, { pos: [-0.3, 1.2, 4.6], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 4.2], look: [0, 0.9, 0], fov: 50, roll: 0 }),
+  // S12 medium shot, listening at (0, 0, 0). Fix round 2: tightened (z 4.6/4.2 to 4.0/3.7) against the empty mud bottom; head 23.2%, feet 74.4% at mid.
+  12: move(969, 1062, { pos: [-0.3, 1.2, 4.0], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 3.7], look: [0, 0.9, 0], fov: 50, roll: 0 }),
   // S13 face close-up (head + shoulders only), wise face, hand rising.
   13: move(1062, 1125, { pos: [-0.2, 1.6, 2.2], look: [0, 1.6, 0], fov: 42, roll: 0 }, { pos: [-0.2, 1.6, 2.0], look: [0, 1.6, 0], fov: 42, roll: 0 }),
-  // S14 medium shot, wise, hand raised.
-  14: move(1125, 1205, { pos: [-0.3, 1.2, 4.6], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 4.2], look: [0, 0.9, 0], fov: 50, roll: 0 }),
+  // S14 medium shot, wise, hand raised. Fix round 2: tightened (z 4.6/4.2 to 4.0/3.7) against the empty mud bottom; head 23.2%, feet 74.4% at mid.
+  14: move(1125, 1205, { pos: [-0.3, 1.2, 4.0], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 3.7], look: [0, 0.9, 0], fov: 50, roll: 0 }),
   // S15 face close-up (head + shoulders only), slow nod.
   15: move(1205, 1265, { pos: [-0.2, 1.6, 2.2], look: [0, 1.6, 0], fov: 42, roll: 0 }, { pos: [-0.2, 1.6, 2.0], look: [0, 1.6, 0], fov: 42, roll: 0 }),
   // S16 medium shot, hangs up.
   16: move(1265, 1330, { pos: [-0.3, 1.2, 4.6], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 4.2], look: [0, 0.9, 0], fov: 50, roll: 0 }),
-  // S17 medium shot, dismissive wave, back to the rod.
-  17: move(1330, 1379, { pos: [-0.3, 1.2, 4.6], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 4.2], look: [0, 0.9, 0], fov: 50, roll: 0 }),
+  // S17 medium shot, dismissive wave, back to the rod. Fix round 2: tightened (z 4.6/4.2 to 4.0/3.7) against the empty mud bottom; head 23.2%, feet 74.4% at mid.
+  17: move(1330, 1379, { pos: [-0.3, 1.2, 4.0], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 3.7], look: [0, 0.9, 0], fov: 50, roll: 0 }),
   // S18 road wide, tracking left, Ujangkeju trudges x 2.5 -> -1 at z 0.
   18: move(1379, 1480, { pos: [3.5, 1.2, 5.5], look: [2, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.5, 1.2, 5.5], look: [-1.5, 0.9, 0], fov: 52, roll: 0 }),
   // S19 close-up: tipped-over empty bucket, then the phone (saldo Rp 0).
   19: move(1480, 1563, { pos: [0, 1.0, 3.0], look: [0, 0.6, 0], fov: 50, roll: 0 }, { pos: [0, 1.0, 2.7], look: [0, 0.6, 0], fov: 50, roll: 0 }),
   // S20 medium shot, hopeful walk at (0, 0, 0).
   20: move(1563, 1634, { pos: [-0.3, 1.2, 4.6], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 4.2], look: [0, 0.9, 0], fov: 50, roll: 0 }),
-  // S21 wide shot: Ujangkeju at (-1.2, 0, 0), janda at (1.2, 0, 0) by the fence.
-  21: move(1634, 1726, { pos: [-0.5, 1.2, 6.5], look: [0, 0.9, 0], fov: 54, roll: 0 }, { pos: [-0.4, 1.2, 6.2], look: [0, 0.9, 0], fov: 54, roll: 0 }),
+  // S21 wide shot: Ujangkeju at (-1.2, 0, 0), janda at (1.2, 0, 0) by the fence. Fix round 2: tightened (z 6.5/6.2 to 6.2/5.9); heads keep about 15% side margin at mid.
+  21: move(1634, 1726, { pos: [-0.5, 1.2, 6.2], look: [0, 0.9, 0], fov: 54, roll: 0 }, { pos: [-0.4, 1.2, 5.9], look: [0, 0.9, 0], fov: 54, roll: 0 }),
   // S22 face close-up (head + shoulders only) of the janda at (1.2, 0, 0).
   22: move(1726, 1779, { pos: [0.6, 1.6, 2.2], look: [1.2, 1.6, 0], fov: 42, roll: 0 }, { pos: [0.6, 1.6, 2.0], look: [1.2, 1.6, 0], fov: 42, roll: 0 }),
   // S23 medium shot in the yard, couple at (0.4..1.2, 0, 0), wedding arch behind.
   23: move(1779, 1893, { pos: [-0.5, 1.2, 5.0], look: [0.5, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 4.6], look: [0.5, 0.9, 0], fov: 52, roll: 0 }),
-  // S24 medium shot, empty pockets, couple at (0.4..1.2, 0, 0).
-  24: move(1893, 1978, { pos: [-0.3, 1.2, 4.8], look: [0.5, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.2, 1.2, 4.4], look: [0.5, 0.9, 0], fov: 52, roll: 0 }),
+  // S24 medium shot, empty pockets, couple at (0.4..1.2, 0, 0). Fix round 2: tightened (z 4.8/4.4 to 4.2/3.9) against the empty dirt bottom; Ujangkeju feet 72.1% at mid.
+  24: move(1893, 1978, { pos: [-0.3, 1.2, 4.2], look: [0.5, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.2, 1.2, 3.9], look: [0.5, 0.9, 0], fov: 52, roll: 0 }),
   // S25 medium shot on the porch steps at (0, 0, 0), janda at (1.1, 0, -0.3); widened (fov 54, look x 0.3) to keep her in frame.
   25: move(1978, 2061, { pos: [-0.4, 1.2, 4.6], look: [0.3, 0.9, 0], fov: 54, roll: 0 }, { pos: [-0.3, 1.2, 4.3], look: [0.3, 0.9, 0], fov: 54, roll: 0 }),
-  // S26 face close-up (head + shoulders only), sweet talk into the phone.
-  26: move(2061, 2162, { pos: [-0.2, 1.6, 2.2], look: [0, 1.6, 0], fov: 42, roll: 0 }, { pos: [-0.2, 1.6, 2.0], look: [0, 1.6, 0], fov: 42, roll: 0 }),
+  // S26 medium-close (was a face close-up), sweet talk into the phone. Fix round 2: pulled back and widened
+  // (z 2.2/2.0 to 2.6/2.4, fov 42 to 46) so the crossed fingers behind the back (design x about 120,
+  // world x about -0.33, y about 0.81) fall inside the frame at the left edge (screen x 22.6%, y 87.5% at mid).
+  26: move(2061, 2162, { pos: [-0.2, 1.6, 2.6], look: [0, 1.6, 0], fov: 46, roll: 0 }, { pos: [-0.2, 1.6, 2.4], look: [0, 1.6, 0], fov: 46, roll: 0 }),
   // S27 phone card: +Rp 15.000.000 transfer.
   27: move(2162, 2249, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S28 medium shot, wedding arch again, couple at (0.4..1.2, 0, 0), confetti.
@@ -412,8 +415,9 @@ const CAMS: Record<number, Key[]> = {
   30: move(2389, 2464, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S31 phone card: chat thread, photo sends with two blue ticks.
   31: move(2464, 2501, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
-  // S32 wide pull-out: house exterior at golden hour, couple on the porch steps. End closer (pos z 7.0, was 9.0) so the couple stays readable.
-  32: move(2501, 2661, { pos: [0, 1.4, 4.5], look: [0, 1.0, 0], fov: 52, roll: 0 }, { pos: [0, 1.9, 7.0], look: [0, 1.1, -1], fov: 56, roll: 0 }),
+  // S32 wide pull-out: house exterior at golden hour, couple on the porch steps. End closer (pos z 7.0 to 6.5, look y 1.1 to 0.9)
+  // so the seated couple (heads 220 px lower than standing, head centres y about 1.23/1.17) stays readable at the end framing.
+  32: move(2501, 2661, { pos: [0, 1.4, 4.5], look: [0, 1.0, 0], fov: 52, roll: 0 }, { pos: [0, 1.9, 6.5], look: [0, 0.9, -1], fov: 56, roll: 0 }),
   // S33 phone card: +Rp 2.500.000 passive income notification.
   33: move(2661, 2722, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S34 medium shot, punchline: points at the phone, then at the plain house.
@@ -437,7 +441,7 @@ export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) =
 export const DOF: Dof[] = [
   { f: 0, cInf: 5, focus: () => [0.4, 1.6, 0] }, // S01 Ujangkeju face
   { f: 87, cInf: 5, focus: () => [0, 1.0, 0.5] }, // S02 phone card
-  { f: 156, cInf: 5, focus: () => [0.4, 1.1, 0] }, // S03 Ujangkeju
+  { f: 156, cInf: 6, focus: () => [0.4, 1.6, 0] }, // S03 Ujangkeju face (fix round 2: close-up band, focus moved 1.1 to 1.6 with the camera)
   { f: 208, cInf: 6, focus: () => [0.4, 1.6, 0] }, // S04 Ujangkeju face
   { f: 318, cInf: 5, focus: (f) => { const u = glide((f - 318) / 105); return [-2.5 + 3.5 * u, 1.0, 0]; } }, // S05 Ujangkeju walking
   { f: 423, cInf: 5, focus: () => [0, 1.1, 0] }, // S06 Ujangkeju

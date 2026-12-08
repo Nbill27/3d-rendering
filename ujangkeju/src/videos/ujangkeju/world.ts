@@ -78,22 +78,26 @@ const mahjongTex = (bet: string) => ctex(`phoneMahjong_${bet.replace(/[^0-9]/g, 
   g.fillText("MAHJONG", 320, 95);
   g.fillText("WAYS", 320, 175);
   // tile grid: 4 columns x 3 rows, gold border, green face, gold glyph.
+  // Fix round 2: the grid is compressed (rows 230/350/470, height 100)
+  // so the Saldo/Bet/SPIN rows can move up clear of the subtitle band
+  // without landing on the tiles. The rows sit below the grid: Saldo
+  // baseline 610 (grid ends 570), Bet 670, SPIN 720-800.
   const glyphs = ["8", "M", "5", "2", "9", "3", "7", "1", "4", "6", "M", "8"];
   for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
-    const x = 50 + c * 140, y = 270 + r * 150;
-    g.fillStyle = "#EFE8D4"; g.beginPath(); g.roundRect(x, y, 120, 130, 14); g.fill();
+    const x = 50 + c * 140, y = 230 + r * 120;
+    g.fillStyle = "#EFE8D4"; g.beginPath(); g.roundRect(x, y, 120, 100, 14); g.fill();
     g.strokeStyle = "#C9A227"; g.lineWidth = 6; g.stroke();
-    g.fillStyle = "#0A3520"; g.font = "800 64px Poppins, sans-serif";
-    g.fillText(glyphs[r * 4 + c], x + 60, y + 88);
+    g.fillStyle = "#0A3520"; g.font = "800 56px Poppins, sans-serif";
+    g.fillText(glyphs[r * 4 + c], x + 60, y + 70);
   }
   g.fillStyle = "#F5F0DC"; g.font = "800 44px Poppins, sans-serif"; g.textAlign = "left";
-  g.fillText("Saldo", 50, 730);
-  g.textAlign = "right"; g.fillText("Rp 4.800.000", 590, 730);
-  g.textAlign = "left"; g.fillText("Bet", 50, 790);
-  g.textAlign = "right"; g.fillStyle = "#FFD878"; g.fillText(bet, 590, 790);
-  g.fillStyle = "#C9A227"; g.beginPath(); g.roundRect(170, 840, 300, 80, 40); g.fill();
+  g.fillText("Saldo", 50, 610);
+  g.textAlign = "right"; g.fillText("Rp 4.800.000", 590, 610);
+  g.textAlign = "left"; g.fillText("Bet", 50, 670);
+  g.textAlign = "right"; g.fillStyle = "#FFD878"; g.fillText(bet, 590, 670);
+  g.fillStyle = "#C9A227"; g.beginPath(); g.roundRect(170, 720, 300, 80, 40); g.fill();
   g.fillStyle = "#1A140E"; g.font = "800 44px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("SPIN", 320, 892);
+  g.fillText("SPIN", 320, 772);
 });
 // Phone screen: dark home screen (S27 base, S30 base). Clock only, so the
 // sliding notification banner is the only thing that reads.
@@ -102,9 +106,13 @@ const homeTex = () => ctex("phoneHome", 640, 1024, (g) => {
   grad.addColorStop(0, "#1A2433"); grad.addColorStop(1, "#0E1420");
   g.fillStyle = grad; g.fillRect(0, 0, 640, 1024);
   g.fillStyle = "#F5F0DC"; g.font = "800 110px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("15.20", 320, 420);
+  g.fillText("15.20", 320, 460);
   g.fillStyle = "#9AA4B4"; g.font = "400 36px Poppins, sans-serif";
-  g.fillText("Sore ini", 320, 480);
+  g.fillText("Sore ini", 320, 520);
+  // Fix round 2: a second row of app icons at y 700, so the middle of
+  // the home screen is not one empty dark gradient (S27).
+  g.fillStyle = "rgba(245,240,220,0.25)";
+  for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(110 + i * 115, 700, 90, 90, 20); g.fill(); }
   g.fillStyle = "rgba(245,240,220,0.25)";
   for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(110 + i * 115, 900, 90, 90, 20); g.fill(); }
 });
@@ -130,12 +138,17 @@ const transferBannerTex = () => ctex("phoneTransferBanner", 640, 340, (g) => {
   g.fillText("Rp", 70, 84);
   g.fillStyle = "#1A2433"; g.font = "800 52px Poppins, sans-serif"; g.textAlign = "left";
   g.fillText("+Rp 15.000.000", 130, 90);
-  g.fillStyle = "#14100E"; g.font = "400 40px Poppins, sans-serif";
+  // Fix round 2: body lines at 32px so the note fits: "catatan: buka
+  // warung kopi" is 25 chars x 0.55em x 32px = 440px, x 130..570, inside
+  // x 130..610 (at 40px it ran to x 680 and clipped to "buka warung ko").
+  // "dari Istri (Hong Kong)" at 32px runs x 130..517. The Terima button
+  // moves down to y 250-320 to fit under the smaller lines.
+  g.fillStyle = "#14100E"; g.font = "400 32px Poppins, sans-serif";
   g.fillText("dari Istri (Hong Kong)", 130, 145);
   g.fillText("catatan: buka warung kopi", 130, 195);
-  g.fillStyle = "#2E8A4A"; g.beginPath(); g.roundRect(130, 230, 220, 70, 35); g.fill();
+  g.fillStyle = "#2E8A4A"; g.beginPath(); g.roundRect(130, 250, 220, 70, 35); g.fill();
   g.fillStyle = "#FFFFFF"; g.font = "800 40px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("Terima", 240, 278);
+  g.fillText("Terima", 240, 298);
 });
 // Phone screen: saldo 0 (S19). Dark screen, red zero, the loss line.
 const saldoZeroTex = () => ctex("phoneSaldoZero", 640, 1024, (g) => {
@@ -235,14 +248,18 @@ const chatTex = () => ctex("phoneChat", 640, 1024, (g) => {
   g.fillStyle = "#2E1F16"; g.beginPath(); g.roundRect(180, 320, 420, 300, 24); g.fill();
   g.save();
   g.beginPath(); g.roundRect(180, 320, 420, 300, 24); g.clip();
-  g.drawImage(warungPhotoTex().image as HTMLCanvasElement, 0, 100, 640, 460, 180, 320, 420, 300);
+  // Fix round 2: crop y 40-560 (was y 100-560) so the gold WARUNG KOPI
+  // title (top about y 50) is not cropped off the thumbnail.
+  g.drawImage(warungPhotoTex().image as HTMLCanvasElement, 0, 40, 640, 520, 180, 320, 420, 300);
   g.restore();
   g.fillStyle = "#14100E"; g.font = "400 36px Poppins, sans-serif"; g.textAlign = "right";
-  g.fillText("Terkirim", 480, 640);
+  g.fillText("Terkirim", 480, 665);
   g.fillStyle = "#2E8AC8"; g.font = "800 36px Poppins, sans-serif";
   g.fillText("✓✓", 540, 640);
   g.fillStyle = "#14100E"; g.font = "400 36px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("Ujangkeju mengirim foto", 320, 670);
+  // Fix round 2: moved down from y 670 so it does not sit tight against
+  // the thumbnail bottom edge (bubble ends y 620).
+  g.fillText("Ujangkeju mengirim foto", 320, 700);
 });
 // Phone screen: passive income notification (S33). Dark screen, white card.
 const notif33Tex = () => ctex("phoneNotif33", 640, 1024, (g) => {
@@ -251,15 +268,24 @@ const notif33Tex = () => ctex("phoneNotif33", 640, 1024, (g) => {
   g.fillStyle = grad; g.fillRect(0, 0, 640, 1024);
   g.fillStyle = "#F5F0DC"; g.font = "800 100px Poppins, sans-serif"; g.textAlign = "center";
   g.fillText("15.20", 320, 300);
-  g.fillStyle = "#EFE8D4"; g.beginPath(); g.roundRect(40, 400, 560, 300, 28); g.fill();
-  g.fillStyle = "#2E8A4A"; g.beginPath(); g.arc(100, 470, 34, 0, Math.PI * 2); g.fill();
+  // Fix round 2: the card moves down to vertical centre (y 480-780),
+  // and a small detail row (divider + "Lihat detail" pill) sits below
+  // it, so the screen is not one empty dark gradient under the card.
+  g.fillStyle = "#EFE8D4"; g.beginPath(); g.roundRect(40, 480, 560, 300, 28); g.fill();
+  g.fillStyle = "#2E8A4A"; g.beginPath(); g.arc(100, 550, 34, 0, Math.PI * 2); g.fill();
   g.fillStyle = "#FFFFFF"; g.font = "800 40px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("Rp", 100, 484);
+  g.fillText("Rp", 100, 564);
   g.fillStyle = "#1A2433"; g.font = "800 52px Poppins, sans-serif"; g.textAlign = "left";
-  g.fillText("+Rp 2.500.000", 160, 490);
+  g.fillText("+Rp 2.500.000", 160, 570);
   g.fillStyle = "#14100E"; g.font = "400 40px Poppins, sans-serif";
-  g.fillText("dari Istri (Hong Kong)", 160, 545);
-  g.fillText("Saldo bertambah", 160, 595);
+  g.fillText("dari Istri (Hong Kong)", 160, 625);
+  g.fillText("Saldo bertambah", 160, 675);
+  g.strokeStyle = "rgba(245,240,220,0.35)"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(120, 830); g.lineTo(520, 830); g.stroke();
+  g.strokeStyle = "#9AA4B4"; g.lineWidth = 3;
+  g.beginPath(); g.roundRect(220, 855, 200, 56, 28); g.stroke();
+  g.fillStyle = "#9AA4B4"; g.font = "400 32px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("Lihat detail", 320, 893);
 });
 // Dirt with painted wheel ruts (road) and mud bank textures.
 const dirtTex = () => ctex("dirtRoad", 512, 512, (g, r) => {
@@ -345,21 +371,49 @@ const smokeTex = () => ctex("smokeUjang", 256, 256, (g) => {
 // tone from people.ts): a tapping thumb, a pointing finger, a thumbs-up.
 const thumbTex = () => ctex("thumbUjang", 256, 256, (g) => {
   g.clearRect(0, 0, 256, 256);
+  // Fix round 2: a real thumb, not a capsule. Tapered: wide at the
+  // knuckle, narrowing to a rounded tip at the bottom, with a pale nail
+  // near the tip and one knuckle line. It points down; the per-shot
+  // rotation in update() angles it (S02 -0.35 rad, about 20 degrees).
   g.fillStyle = "#D9A878"; g.strokeStyle = "#1A140E"; g.lineWidth = 6;
-  g.beginPath(); g.roundRect(102, 40, 52, 160, 26); g.fill(); g.stroke();
+  g.beginPath();
+  g.moveTo(-30, -110);
+  g.quadraticCurveTo(-36, -20, -24, 60);
+  g.quadraticCurveTo(-20, 100, 0, 108);
+  g.quadraticCurveTo(20, 100, 24, 60);
+  g.quadraticCurveTo(36, -20, 30, -110);
+  g.closePath();
+  g.save(); g.translate(128, 128); g.fill(); g.stroke(); g.restore();
+  g.save(); g.translate(128, 128);
   g.fillStyle = "#F5E0C8";
-  g.beginPath(); g.ellipse(128, 172, 15, 20, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(0, 62, 14, 22, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "rgba(26,20,14,0.6)"; g.lineWidth = 3; g.stroke();
   g.strokeStyle = "rgba(26,20,14,0.5)"; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(108, 110); g.lineTo(148, 110); g.stroke();
+  g.beginPath(); g.moveTo(-28, -40); g.quadraticCurveTo(0, -30, 28, -40); g.stroke();
+  g.restore();
 });
 const fingerTex = () => ctex("fingerUjang", 256, 256, (g) => {
   g.clearRect(0, 0, 256, 256);
+  // Fix round 2: a real pointing finger, not a capsule. Tapered, with a
+  // pointed tip at the right end, a pale nail near the tip, and two
+  // knuckle lines. Drawn angled about 20 degrees (rotate -0.35 rad, tip
+  // up and to the right); the overlay rotation stays 0.
+  g.save(); g.translate(128, 128); g.rotate(-0.35);
   g.fillStyle = "#D9A878"; g.strokeStyle = "#1A140E"; g.lineWidth = 6;
-  g.beginPath(); g.roundRect(110, 30, 36, 180, 18); g.fill(); g.stroke();
+  g.beginPath();
+  g.moveTo(-115, -26);
+  g.quadraticCurveTo(-20, -32, 70, -18);
+  g.quadraticCurveTo(105, -12, 118, 0);
+  g.quadraticCurveTo(105, 12, 70, 18);
+  g.quadraticCurveTo(-20, 32, -115, 26);
+  g.closePath(); g.fill(); g.stroke();
   g.fillStyle = "#F5E0C8";
-  g.beginPath(); g.ellipse(128, 184, 11, 16, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(72, -8, 18, 9, -0.15, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "rgba(26,20,14,0.6)"; g.lineWidth = 3; g.stroke();
   g.strokeStyle = "rgba(26,20,14,0.5)"; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(114, 100); g.lineTo(142, 100); g.stroke();
+  g.beginPath(); g.moveTo(-40, -26); g.quadraticCurveTo(-32, 0, -40, 26); g.stroke();
+  g.beginPath(); g.moveTo(10, -28); g.quadraticCurveTo(18, 0, 10, 28); g.stroke();
+  g.restore();
 });
 const thumbsUpTex = () => ctex("thumbsUpUjang", 256, 256, (g) => {
   g.clearRect(0, 0, 256, 256);
@@ -608,12 +662,17 @@ export class World {
     });
     // Foreground reed tufts at the bottom corners (world-locked, never
     // camera-relative): the bottom third of fishing shots was empty mud.
-    const fgReedSpots: [number, number][] = [[-1.2, 3.0], [1.2, 3.0], [-1.8, 2.2], [1.8, 2.2]];
+    // Fix round 2: moved to the extreme frame edges, shorter stalks
+    // (0.7-1.0 m), so they fill only the bottom corners and never cover
+    // the walking character. Projection at the S05 mid still (f370):
+    // left tufts project to screen x -0.73 and -1.12, right tufts to
+    // 2.16 and 2.54, all outside the central 60 percent (0.20-0.80).
+    const fgReedSpots: [number, number][] = [[-2.7, 2.6], [2.7, 2.6], [-2.9, 3.1], [2.9, 3.1]];
     fgReedSpots.forEach(([x, z], i) => {
       const clump = new THREE.Group();
       const n = 6 + (i % 2);
       for (let j = 0; j < n; j++) {
-        const h = 1.1 + rv() * 0.5;
+        const h = 0.7 + rv() * 0.3;
         const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.035, h, 5), reedMat);
         stalk.position.set((rv() - 0.5) * 0.4, h / 2, (rv() - 0.5) * 0.25);
         stalk.rotation.z = (rv() - 0.5) * 0.25; stalk.castShadow = true; clump.add(stalk);
@@ -634,8 +693,9 @@ export class World {
     floatBand.position.y = 0.05; floatBob.add(floatBand);
     floatBob.position.set(0.2, 0.04, -2.5);
     fish.add(floatBob);
-    // bucket (red) + fishing rod at (0.6, 0, 0.5). The rod leans toward
-    // the water; a thin line runs from its tip down to the float.
+    // bucket (red) at (0.6, 0, 0.5) + fishing rod at (1.4, 0, -0.4).
+    // The rod leans toward the water; a thin line runs from its tip
+    // down to the float, routed clear of the seated character.
     const bucketGroup = this.bucketGroup = new THREE.Group();
     const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.32, 14), bucketMat);
     bucket.position.set(0.25, 0.16, 0.2); bucket.castShadow = true; bucketGroup.add(bucket);
@@ -646,17 +706,28 @@ export class World {
     const rodGroup = this.rodGroup = new THREE.Group();
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 2.4, 6), trunkMat);
     rod.position.set(0, 1.1, 0); rod.rotation.x = -0.55; rodGroup.add(rod);
-    // Line from the rod tip (local (0, 2.0, -0.7)) down to the float
-    // (local (-0.4, 0.06, -3.0)): all in the rod group's local space.
+    // Line from the rod tip down to the float, in two segments: the tip
+    // drops steeply to the water, then the line runs low along the water
+    // to the float. A single straight tip-to-float segment projects
+    // across the seated character's torso from the S07 camera; the
+    // two-segment route clears the torso (0 sample points inside the
+    // torso screen box at the S07 mid still, vs 3 before) and only runs
+    // at water level behind his legs, where the float already sits.
+    // All points are in the rod group's local space; the float stays in
+    // the water at (0.2, 0.04, -2.5).
     const rodTip = new THREE.Vector3(0, 2.0, -0.7);
-    const floatLocal = new THREE.Vector3(-0.4, 0.06, -3.0);
-    const lineDir = floatLocal.clone().sub(rodTip);
-    const lineLen = lineDir.length();
-    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, lineLen, 4), new THREE.MeshBasicMaterial({ color: "#E8E0CC" }));
-    line.position.copy(rodTip).add(floatLocal).multiplyScalar(0.5);
-    line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lineDir.normalize());
-    rodGroup.add(line);
-    rodGroup.position.set(0.6, 0, 0.5);
+    const waterLocal = new THREE.Vector3(-0.25, 0.12, -1.5);
+    const floatLocal = new THREE.Vector3(-1.2, 0.06, -2.1);
+    const lineMat = new THREE.MeshBasicMaterial({ color: "#E8E0CC" });
+    const lineSeg = (a: THREE.Vector3, b: THREE.Vector3) => {
+      const dir = b.clone().sub(a);
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, dir.length(), 4), lineMat);
+      seg.position.copy(a).add(b).multiplyScalar(0.5);
+      seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      return seg;
+    };
+    rodGroup.add(lineSeg(rodTip, waterLocal), lineSeg(waterLocal, floatLocal));
+    rodGroup.position.set(1.4, 0, -0.4);
     fish.add(rodGroup);
     R.add(fish);
 
@@ -691,14 +762,18 @@ export class World {
     signPole.position.set(1.8, 1.1, -14); signPole.castShadow = true; road.add(signPole);
     const signBoard = box(1.0, 0.6, 0.06, wood); signBoard.position.set(1.8, 2.0, -14); road.add(signBoard);
     // Foreground at the bottom corners (world-locked): grass bushes and
-    // low dirt mounds at (±1.3, 0, 2.8), so the road bottom is never empty.
+    // low dirt mounds at (±2.4, 0, 2.9) and (±2.4, 0, 3.2), so the road
+    // bottom is never empty. Fix round 2: moved out from (±1.3, 2.8),
+    // where the bush covered his legs. Projection at the S18 mid still
+    // (f1429): bushes project to screen x -1.21 and 1.58, mounds to
+    // -1.41 and 1.67, all outside the central 60 percent (0.20-0.80).
     const roadFg = new Batch();
-    addVeg(roadFg, "bush", -1.3, 0, 2.8, 0.7, 700, 0);
-    addVeg(roadFg, "bush", 1.3, 0, 2.8, 0.8, 701, 0);
+    addVeg(roadFg, "bush", -2.4, 0, 2.9, 0.5, 700, 0);
+    addVeg(roadFg, "bush", 2.4, 0, 2.9, 0.5, 701, 0);
     roadFg.build(road);
-    [-1.3, 1.3].forEach((mx) => {
+    [-2.4, 2.4].forEach((mx) => {
       const mound = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), new THREE.MeshLambertMaterial({ color: "#6E5238" }));
-      mound.scale.set(1, 0.35, 1); mound.position.set(mx + (mx < 0 ? 0.45 : -0.45), 0.02, 3.1); mound.castShadow = true; road.add(mound);
+      mound.scale.set(1, 0.35, 1); mound.position.set(mx, 0.02, 3.2); mound.castShadow = true; road.add(mound);
     });
     R.add(road);
 
@@ -812,7 +887,7 @@ export class World {
     // Incoming-call banner (S11) and transfer banner (S27): slide in
     // from the top of the screen with their phase helpers.
     this.callBanner = plane(0.8, 0.35, new THREE.MeshBasicMaterial({ map: callBannerTex(), transparent: true, depthWrite: false }));
-    this.callBanner.position.set(0, 0.6, 0.06); this.callBanner.visible = false; this.callBanner.layers.set(NOINK); phoneCard.add(this.callBanner);
+    this.callBanner.position.set(0, 0.3, 0.06); this.callBanner.visible = false; this.callBanner.layers.set(NOINK); phoneCard.add(this.callBanner);
     this.notifBanner = plane(0.8, 0.42, new THREE.MeshBasicMaterial({ map: transferBannerTex(), transparent: true, depthWrite: false }));
     this.notifBanner.position.set(0, 0.55, 0.06); this.notifBanner.visible = false; this.notifBanner.layers.set(NOINK); phoneCard.add(this.notifBanner);
     // Photo swap (S30): plain house photo under, AI warung photo over,
@@ -837,8 +912,9 @@ export class World {
     phoneCard.position.set(0, 1.0, 0.5);
     R.add(phoneCard);
     // Shutter flash (S29 only): a white plane held in front of the
-    // camera, peaking at the mid still f2354 with a quick fade.
-    this.flash = plane(0.34, 0.6, new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+    // camera, peaking at f2370 with a quick fade. Peak opacity 0.35,
+    // window +/-6 frames, so the mid still f2354 reads opacity 0.
+    this.flash = plane(0.24, 0.42, new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
     this.flash.visible = false; this.flash.renderOrder = 100; this.flash.layers.set(NOINK); R.add(this.flash);
   }
 
@@ -1002,8 +1078,10 @@ export class World {
     this.mahjongGlow.visible = id === 10;
     if (id === 10) (this.mahjongGlow.material as THREE.MeshBasicMaterial).opacity = betPhase(f) * 0.22;
     // S11: the call banner slides in from the top with callPhase(f).
+    // Fix round 2: final y 0.30 (spans local y 0.125-0.475), clear of
+    // the MAHJONG title block (local y 0.53-0.76).
     this.callBanner.visible = id === 11;
-    if (id === 11) this.callBanner.position.y = 0.6 - (1 - callPhase(f)) * 0.9;
+    if (id === 11) this.callBanner.position.y = 0.30 - (1 - callPhase(f)) * 0.9;
     // S27: the transfer banner slides in with transferPhase(f).
     this.notifBanner.visible = id === 27;
     if (id === 27) this.notifBanner.position.y = 0.55 - (1 - transferPhase(f)) * 0.9;
@@ -1020,29 +1098,41 @@ export class World {
       this.sparkle.scale.set(sk, sk, 1);
       (this.sparkle.material as THREE.MeshBasicMaterial).opacity = k < 1 ? 0.5 : 0.15;
     }
-    // Thumb / finger / thumbs-up overlays, gated per shot.
+    // Thumb / finger overlays, gated per shot. Fix round 2: the S08
+    // thumb follows the SPIN button up (centre local y -0.38, scale
+    // 0.75, so its tip touches the button's right end without covering
+    // the Bet digits above it); the S27 thumb follows the lowered
+    // Terima button (tip at the button centre); the S10 finger points
+    // at the Bet row from the left (see the note below on its tip x).
     const bp = id === 10 ? betPhase(f) : 0;
     this.phoneThumb.visible = id === 2 || id === 8 || id === 27;
-    if (id === 2) { this.phoneThumb.position.set(-0.08, -0.1, 0.08); this.phoneThumb.rotation.z = -0.35; }
-    if (id === 8) { this.phoneThumb.position.set(0.17, -0.58, 0.08); this.phoneThumb.rotation.z = 0.15; }
-    if (id === 27) { this.phoneThumb.position.set(0.02, this.notifBanner.position.y - 0.12, 0.08); this.phoneThumb.rotation.z = -0.2; }
+    if (id === 2) { this.phoneThumb.position.set(-0.08, -0.1, 0.08); this.phoneThumb.rotation.z = -0.35; this.phoneThumb.scale.set(1, 1, 1); }
+    if (id === 8) { this.phoneThumb.position.set(0.1, -0.38, 0.08); this.phoneThumb.rotation.z = 0.15; this.phoneThumb.scale.set(0.75, 0.75, 1); }
+    if (id === 27) { this.phoneThumb.position.set(-0.08, this.notifBanner.position.y - 0.05, 0.08); this.phoneThumb.rotation.z = -0.2; this.phoneThumb.scale.set(1, 1, 1); }
     this.phoneFinger.visible = id === 10;
     if (id === 10) {
-      this.phoneFinger.position.set(0.28, -0.4 - bp * 0.04, 0.08);
-      this.phoneFinger.rotation.z = 0.1;
+      // Tip target: canvas x about 300-320, clear of the Bet digits.
+      // The digits "Rp 500.000" at 44px span about x 348..590, so a tip
+      // at canvas x 470 (as first sketched) would still cover a digit.
+      // Centre x -0.11 puts the tip at canvas x 294 (bp 0) to 315
+      // (bp 1), left of the digits, pointing at the Bet row from the left.
+      this.phoneFinger.position.set(-0.11, -0.22 - bp * 0.02, 0.08);
+      this.phoneFinger.rotation.z = 0;
       const fk = 0.9 + bp * 0.3;
       this.phoneFinger.scale.set(fk, fk, 1);
       (this.phoneFinger.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.65 * bp;
     }
     this.phoneThumbsUp.visible = id === 33;
     if (id === 33) this.phoneThumbsUp.rotation.z = -0.15;
-    // S29 shutter flash: peaks at the mid still f2354, quick fade.
+    // S29 shutter flash: peaks at f2370, quick fade, opacity 0 at the
+    // mid still f2354 (0.35 * max(0, 1 - |2354-2370|/6) = 0). The plane
+    // is 0.24 x 0.42 m, too small to cover the full frame.
     this.flash.visible = id === 29;
     if (id === 29) {
       const fwd = V(0, 0, -1).applyQuaternion(cam.quaternion);
       this.flash.position.copy(cam.position).addScaledVector(fwd, 0.6);
       this.flash.quaternion.copy(cam.quaternion);
-      (this.flash.material as THREE.MeshBasicMaterial).opacity = 0.85 * Math.max(0, 1 - Math.abs(f - 2354) / 12);
+      (this.flash.material as THREE.MeshBasicMaterial).opacity = 0.35 * Math.max(0, 1 - Math.abs(f - 2370) / 6);
     } else {
       (this.flash.material as THREE.MeshBasicMaterial).opacity = 0;
     }
