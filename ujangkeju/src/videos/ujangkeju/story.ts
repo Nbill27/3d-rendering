@@ -360,55 +360,76 @@ const CAMS: Record<number, Key[]> = {
   // S04 face close-up (head + shoulders only), shouting into the phone, finger up.
   4: move(208, 318, { pos: [-0.2, 1.6, 2.2], look: [0.4, 1.6, 0], fov: 42, roll: 0 }, { pos: [-0.2, 1.6, 2.0], look: [0.4, 1.6, 0], fov: 42, roll: 0 }),
   // S05 riverbank wide, tracking right, Ujangkeju walks x -2.5 -> +1 at z 0.
-  5: move(318, 423, { pos: [-3.5, 1.2, 5.5], look: [-2, 0.9, 0], fov: 52, roll: 0 }, { pos: [0.5, 1.2, 5.5], look: [1.5, 0.9, 0], fov: 52, roll: 0 }),
+  // Fix round 3: tightened (z 5.5 to 4.0) against the empty mud bottom (35% in batch 1c);
+  // mid: head 25.9%, chest 50.3%, feet 72.6% (was 32.4/50.1/66.6). Pulled-in reeds
+  // (worker C, x -1.7/+0.2 at z 2.6, thin tuft at -0.69) read at the corners at mid:
+  // left clump right edge (0.5, 57.8), middle tuft (85.7-95.8, 55.5), clear of the character.
+  5: move(318, 423, { pos: [-3.5, 1.2, 4.0], look: [-2, 0.9, 0], fov: 52, roll: 0 }, { pos: [0.5, 1.2, 4.0], look: [1.5, 0.9, 0], fov: 52, roll: 0 }),
   // S06 medium shot, pede in the KDM shirt at (0, 0, 0). Fix round 2: tightened (z 4.8/4.4 to 4.2/3.9) against the empty mud bottom; head 25.8%, feet 72.2% at mid.
-  6: move(423, 481, { pos: [-0.5, 1.2, 4.2], look: [0, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 3.9], look: [0, 0.9, 0], fov: 52, roll: 0 }),
+  // Fix round 3: tightened further (z 4.2/3.9 to 3.55/3.25); mid: head 21.1%, feet 76.1%, bottom band 24%.
+  6: move(423, 481, { pos: [-0.5, 1.2, 3.55], look: [0, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 3.25], look: [0, 0.9, 0], fov: 52, roll: 0 }),
   // S07 medium shot, sitting on the bank at (0, 0, 0), float still.
-  7: move(481, 579, { pos: [-0.5, 1.2, 4.6], look: [0, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 4.3], look: [0, 0.9, 0], fov: 52, roll: 0 }),
+  // Fix round 3: tightened (z 4.6/4.3 to 4.05/3.75) against the empty mud bottom; mid: seated head top 36.1%, feet 73.3%.
+  // Gentle on purpose: tighter would push the bank bucket (world (0.85, 0.16, 0.7)) off the right edge; at this framing it stays in at (99.6, 73.6).
+  7: move(481, 579, { pos: [-0.5, 1.2, 4.05], look: [0, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 3.75], look: [0, 0.9, 0], fov: 52, roll: 0 }),
   // S08 phone card: Mahjong Ways screen.
   8: move(579, 672, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S09 two-shot: Ujangkeju at (0, 0, 0), tetangga peeking at (-1.2, 0, -0.5). Fix round 2: tightened (z 5.0/4.6 to 4.6/4.2) against the empty mud bottom; both heads keep margin at mid.
-  9: move(672, 751, { pos: [-0.8, 1.2, 4.6], look: [-0.4, 0.9, 0], fov: 54, roll: 0 }, { pos: [-0.7, 1.2, 4.2], look: [-0.4, 0.9, 0], fov: 54, roll: 0 }),
+  // Fix round 3: tightened further (z 4.6/4.2 to 3.7/3.3) and look x -0.4 to -0.5 to centre the pair; mid: Ujangkeju head (75.0, 23.2), feet 74.1%, tetangga head (17.1, 25.1), feet 70.8%.
+  9: move(672, 751, { pos: [-0.8, 1.2, 3.7], look: [-0.5, 0.9, 0], fov: 54, roll: 0 }, { pos: [-0.7, 1.2, 3.3], look: [-0.5, 0.9, 0], fov: 54, roll: 0 }),
   // S10 phone card: bet jumps, tiles glow.
   10: move(751, 855, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S11 phone card: almost jackpot, call banner slides in.
   11: move(855, 969, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S12 medium shot, listening at (0, 0, 0). Fix round 2: tightened (z 4.6/4.2 to 4.0/3.7) against the empty mud bottom; head 23.2%, feet 74.4% at mid.
-  12: move(969, 1062, { pos: [-0.3, 1.2, 4.0], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 3.7], look: [0, 0.9, 0], fov: 50, roll: 0 }),
+  // Fix round 3: tightened further (z 4.0/3.7 to 3.5/3.2); mid: head 19.1%, feet 77.8%, bottom band 22%. Pulled-in right reed (worker C, x 0.0 at z 2.6) projects to (97.2, 68.0), at the right edge, clear of the character.
+  12: move(969, 1062, { pos: [-0.3, 1.2, 3.5], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 3.2], look: [0, 0.9, 0], fov: 50, roll: 0 }),
   // S13 face close-up (head + shoulders only), wise face, hand rising.
   13: move(1062, 1125, { pos: [-0.2, 1.6, 2.2], look: [0, 1.6, 0], fov: 42, roll: 0 }, { pos: [-0.2, 1.6, 2.0], look: [0, 1.6, 0], fov: 42, roll: 0 }),
   // S14 medium shot, wise, hand raised. Fix round 2: tightened (z 4.6/4.2 to 4.0/3.7) against the empty mud bottom; head 23.2%, feet 74.4% at mid.
-  14: move(1125, 1205, { pos: [-0.3, 1.2, 4.0], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 3.7], look: [0, 0.9, 0], fov: 50, roll: 0 }),
+  // Fix round 3: tightened further (z 4.0/3.7 to 3.5/3.2); mid: head 19.1%, feet 77.8%, raised hand (70.0, 22.6) in frame.
+  14: move(1125, 1205, { pos: [-0.3, 1.2, 3.5], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 3.2], look: [0, 0.9, 0], fov: 50, roll: 0 }),
   // S15 face close-up (head + shoulders only), slow nod.
   15: move(1205, 1265, { pos: [-0.2, 1.6, 2.2], look: [0, 1.6, 0], fov: 42, roll: 0 }, { pos: [-0.2, 1.6, 2.0], look: [0, 1.6, 0], fov: 42, roll: 0 }),
   // S16 medium shot, hangs up.
   16: move(1265, 1330, { pos: [-0.3, 1.2, 4.6], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 4.2], look: [0, 0.9, 0], fov: 50, roll: 0 }),
   // S17 medium shot, dismissive wave, back to the rod. Fix round 2: tightened (z 4.6/4.2 to 4.0/3.7) against the empty mud bottom; head 23.2%, feet 74.4% at mid.
-  17: move(1330, 1379, { pos: [-0.3, 1.2, 4.0], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 3.7], look: [0, 0.9, 0], fov: 50, roll: 0 }),
+  // Fix round 3: tightened further (z 4.0/3.7 to 3.5/3.2); mid: head 19.1%, feet 77.8%.
+  17: move(1330, 1379, { pos: [-0.3, 1.2, 3.5], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 3.2], look: [0, 0.9, 0], fov: 50, roll: 0 }),
   // S18 road wide, tracking left, Ujangkeju trudges x 2.5 -> -1 at z 0.
-  18: move(1379, 1480, { pos: [3.5, 1.2, 5.5], look: [2, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.5, 1.2, 5.5], look: [-1.5, 0.9, 0], fov: 52, roll: 0 }),
+  // Fix round 3: tightened (z 5.5 to 3.8) against the empty dirt bottom (30% in batch 1c);
+  // mid: head 24.7%, chest 50.3%, feet 73.8% (was 32.4/50.1/66.6). Pulled-in road bushes
+  // (worker C, x -1.7/0.0 at z 2.6) project off-frame at mid, clear of the character.
+  18: move(1379, 1480, { pos: [3.5, 1.2, 3.8], look: [2, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.5, 1.2, 3.8], look: [-1.5, 0.9, 0], fov: 52, roll: 0 }),
   // S19 close-up: tipped-over empty bucket, then the phone (saldo Rp 0).
   19: move(1480, 1563, { pos: [0, 1.0, 3.0], look: [0, 0.6, 0], fov: 50, roll: 0 }, { pos: [0, 1.0, 2.7], look: [0, 0.6, 0], fov: 50, roll: 0 }),
   // S20 medium shot, hopeful walk at (0, 0, 0).
   20: move(1563, 1634, { pos: [-0.3, 1.2, 4.6], look: [0, 0.9, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 4.2], look: [0, 0.9, 0], fov: 50, roll: 0 }),
   // S21 wide shot: Ujangkeju at (-1.2, 0, 0), janda at (1.2, 0, 0) by the fence. Fix round 2: tightened (z 6.5/6.2 to 6.2/5.9); heads keep about 15% side margin at mid.
-  21: move(1634, 1726, { pos: [-0.5, 1.2, 6.2], look: [0, 0.9, 0], fov: 54, roll: 0 }, { pos: [-0.4, 1.2, 5.9], look: [0, 0.9, 0], fov: 54, roll: 0 }),
+  // Fix round 3: gentle only (z 6.2/5.9 to 5.8/5.5) plus camera raised (pos y 1.2 to 1.4, look y 0.9 to 1.1) to shift the couple down;
+  // mid: heads (12.3, 36.8) and (86.4, 37.1), feet 69.2/68.4% (was 64.7/64.1). A wider pull would push the heads past the side margins;
+  // the dirt bottom (40% in batch 1c) depends on the bamboo fence (worker C item 9), not the camera.
+  21: move(1634, 1726, { pos: [-0.5, 1.4, 5.8], look: [0, 1.1, 0], fov: 54, roll: 0 }, { pos: [-0.4, 1.4, 5.5], look: [0, 1.1, 0], fov: 54, roll: 0 }),
   // S22 face close-up (head + shoulders only) of the janda at (1.2, 0, 0).
   22: move(1726, 1779, { pos: [0.6, 1.6, 2.2], look: [1.2, 1.6, 0], fov: 42, roll: 0 }, { pos: [0.6, 1.6, 2.0], look: [1.2, 1.6, 0], fov: 42, roll: 0 }),
   // S23 medium shot in the yard, couple at (0.4..1.2, 0, 0), wedding arch behind.
   23: move(1779, 1893, { pos: [-0.5, 1.2, 5.0], look: [0.5, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 4.6], look: [0.5, 0.9, 0], fov: 52, roll: 0 }),
   // S24 medium shot, empty pockets, couple at (0.4..1.2, 0, 0). Fix round 2: tightened (z 4.8/4.4 to 4.2/3.9) against the empty dirt bottom; Ujangkeju feet 72.1% at mid.
-  24: move(1893, 1978, { pos: [-0.3, 1.2, 4.2], look: [0.5, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.2, 1.2, 3.9], look: [0.5, 0.9, 0], fov: 52, roll: 0 }),
+  // Fix round 3: tightened further (z 4.2/3.9 to 3.6/3.3); mid: Ujangkeju head (44.8, 21.9), feet 75.6%, janda head (75.7, 25.0), feet 70.3%.
+  24: move(1893, 1978, { pos: [-0.3, 1.2, 3.6], look: [0.5, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.2, 1.2, 3.3], look: [0.5, 0.9, 0], fov: 52, roll: 0 }),
   // S25 medium shot on the porch steps at (0, 0, 0), janda at (1.1, 0, -0.3); widened (fov 54, look x 0.3) to keep her in frame.
-  25: move(1978, 2061, { pos: [-0.4, 1.2, 4.6], look: [0.3, 0.9, 0], fov: 54, roll: 0 }, { pos: [-0.3, 1.2, 4.3], look: [0.3, 0.9, 0], fov: 54, roll: 0 }),
+  // Fix round 3: tightened (z 4.6/4.3 to 3.55/3.25); mid: Ujangkeju head (34.6, 22.3), feet 75.3%, janda head (83.2, 24.8), feet 71.1%.
+  25: move(1978, 2061, { pos: [-0.4, 1.2, 3.55], look: [0.3, 0.9, 0], fov: 54, roll: 0 }, { pos: [-0.3, 1.2, 3.25], look: [0.3, 0.9, 0], fov: 54, roll: 0 }),
   // S26 medium-close (was a face close-up), sweet talk into the phone. Fix round 2: pulled back and widened
   // (z 2.2/2.0 to 2.6/2.4, fov 42 to 46) so the crossed fingers behind the back (design x about 120,
   // world x about -0.33, y about 0.81) fall inside the frame at the left edge (screen x 22.6%, y 87.5% at mid).
   26: move(2061, 2162, { pos: [-0.2, 1.6, 2.6], look: [0, 1.6, 0], fov: 46, roll: 0 }, { pos: [-0.2, 1.6, 2.4], look: [0, 1.6, 0], fov: 46, roll: 0 }),
   // S27 phone card: +Rp 15.000.000 transfer.
-  27: move(2162, 2249, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
+  // Fix round 3: tightened (z 3.4/3.2 to 3.0/2.8) against the empty dark bottom; mid: card corners (12.0, 7.3) to (88.0, 7.3), bottom (13.2, 91.4) to (86.8, 91.4), card fills 76% width, 84% height.
+  27: move(2162, 2249, { pos: [0, 1.1, 3.0], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 2.8], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S28 medium shot, wedding arch again, couple at (0.4..1.2, 0, 0), confetti.
-  28: move(2249, 2320, { pos: [-0.5, 1.2, 5.0], look: [0.5, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 4.6], look: [0.5, 0.9, 0], fov: 52, roll: 0 }),
+  // Fix round 3: tightened (z 5.0/4.6 to 3.8/3.4); mid: Ujangkeju head (45.2, 23.3), feet 74.4%, janda head (82.1, 24.3), feet 72.7%, joined hands (64.2, 22.4), arch bar (49.4, 13.0) in frame.
+  28: move(2249, 2320, { pos: [-0.5, 1.2, 3.8], look: [0.5, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 3.4], look: [0.5, 0.9, 0], fov: 52, roll: 0 }),
   // S29 medium shot, photographing the house front at (0, 0, 0).
   29: move(2320, 2389, { pos: [-0.5, 1.2, 4.8], look: [0, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.4, 1.2, 4.4], look: [0, 0.9, 0], fov: 52, roll: 0 }),
   // S30 phone card: plain house photo swaps to the AI luxury warung.
@@ -417,13 +438,29 @@ const CAMS: Record<number, Key[]> = {
   31: move(2464, 2501, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S32 wide pull-out: house exterior at golden hour, couple on the porch steps. End closer (pos z 7.0 to 6.5, look y 1.1 to 0.9)
   // so the seated couple (heads 220 px lower than standing, head centres y about 1.23/1.17) stays readable at the end framing.
+  // Fix round 3: REVERTED to the round-2 framing (start z 4.5, end z 6.5, look x 0). The tighter
+  // candidate (4.3/5.9, look x 0.2) pushed worker C's banana palms (trunks at x +/-2.6, z -4.2)
+  // off-frame at mid (left trunk -4.8%) and the roof apex to y 3.6%; at this framing both trunks
+  // read in frame at mid (3.8/96.2%) and end (10.0/90.0%), apex at y 6.0%, janda head top 88.1%
+  // (inside the 90% margin). Mid: house (50.0, 40.0), Ujangkeju head top (50.0, 42.5), janda head
+  // top (88.1, 43.8), feet 67.4%; end: house (50.0, 40.9), heads (50.0, 44.3) and (80.8, 45.3).
+  // Porch front edge projects at y about 61%, steps at y about 64%. Bottom stays about 33%: the
+  // porch, steps, yard posts and banana palms fill it, not the camera.
   32: move(2501, 2661, { pos: [0, 1.4, 4.5], look: [0, 1.0, 0], fov: 52, roll: 0 }, { pos: [0, 1.9, 6.5], look: [0, 0.9, -1], fov: 56, roll: 0 }),
   // S33 phone card: +Rp 2.500.000 passive income notification.
-  33: move(2661, 2722, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
+  // Fix round 3: tightened (z 3.4/3.2 to 3.0/2.8) against the empty dark bottom; mid: card corners (12.0, 7.3) to (88.0, 7.3), bottom (13.2, 91.4) to (86.8, 91.4).
+  // Coordination for worker C (item 13, "Lihat detail" pill): under this camera a card point at world y 0.43 projects to screen y 76.4%
+  // (inside the subtitle band), world y 0.67 to 65.3% (clear above it); put the pill centre at world y 0.67 or higher.
+  33: move(2661, 2722, { pos: [0, 1.1, 3.0], look: [0, 1.0, 0.5], fov: 48, roll: 0 }, { pos: [0, 1.1, 2.8], look: [0, 1.0, 0.5], fov: 48, roll: 0 }),
   // S34 medium shot, punchline: points at the phone, then at the plain house.
   34: move(2722, 2818, { pos: [-0.3, 1.2, 4.8], look: [0.3, 0.9, 0], fov: 52, roll: 0 }, { pos: [-0.2, 1.2, 4.4], look: [0.3, 0.9, 0], fov: 52, roll: 0 }),
   // S35 end card: static hold over the house exterior at dusk.
-  35: [{ f: 2818, s: () => ({ pos: [0, 1.5, 6.0], look: [0, 1.0, 0], fov: 52 }) }],
+  // Fix round 3: tightened (z 6.0 to 5.5) and look y 1.0 to 1.2 to shift the house down; house centre (50.0, 44.4), roof apex (50.0, 9.9)
+  // in frame, porch front edge at y 65.4%, steps at y 68.8% (was 60.1/66.1). At z 5.0 the banana palms (worker C, trunks at x +/-2.6,
+  // z -4.2) projected just off-frame (-1.1/101.1%); at z 5.5 they read in frame at the edges (1.5/98.5%). Tighter would crop the
+  // roof apex (at z 4.5 it projects to y -1.1). The yard fg post at x -0.5 (z 2.6) reads at (18.6, 47.9), the x -1.2 post is off-frame.
+  // The dirt below the steps (about 31%) is filled by the porch, steps, post and palms.
+  35: [{ f: 2818, s: () => ({ pos: [0, 1.5, 5.5], look: [0, 1.2, 0], fov: 52 }) }],
 };
 export const camAt = (id: number, f: number): Cam => run(CAMS[id], f);
 /** frame at which the current key's move has finished (for picking views per key, not per frame) */

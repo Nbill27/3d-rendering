@@ -82,6 +82,26 @@ const mahjongTex = (bet: string) => ctex(`phoneMahjong_${bet.replace(/[^0-9]/g, 
   // so the Saldo/Bet/SPIN rows can move up clear of the subtitle band
   // without landing on the tiles. The rows sit below the grid: Saldo
   // baseline 610 (grid ends 570), Bet 670, SPIN 720-800.
+  // Fix round 3 (S10 tile wash): the glow is baked BEHIND the tiles
+  // in the 500 texture only (the jump state, reached by the texture
+  // swap at betPhase > 0.5, so the glow still follows the jump). The
+  // old mahjongGlow overlay plane (gold, Normal blending, opacity
+  // 0.22 over the whole grid) was the washout: glyph #0A3520 under
+  // #FFD878 at 0.22 mixes to (0.25, 0.35, 0.20), pale olive, which
+  // is exactly the batch 1c read. S08 has no glow and the same grade
+  // and reads dark green, so the glow plane, not the tile texture
+  // and not the grade, is the cause. Baked behind the tiles, the
+  // tile faces and glyphs keep full contrast; the overlay plane is
+  // removed. S10 keeps its bloom 0 bypass; no grade change (S08
+  // proves the grade is fine).
+  if (bet === "Rp 500.000") {
+    const glow = g.createRadialGradient(320, 400, 40, 320, 400, 380);
+    glow.addColorStop(0, "rgba(255,200,90,0.5)");
+    glow.addColorStop(0.6, "rgba(255,200,90,0.28)");
+    glow.addColorStop(1, "rgba(255,200,90,0)");
+    g.fillStyle = glow;
+    g.fillRect(0, 220, 640, 400);
+  }
   const glyphs = ["8", "M", "5", "2", "9", "3", "7", "1", "4", "6", "M", "8"];
   for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
     const x = 50 + c * 140, y = 230 + r * 120;
@@ -231,6 +251,11 @@ const warungPhotoTex = () => ctex("phoneWarungPhoto", 640, 1024, (g) => {
   g.fillStyle = "#C9A227"; g.font = "800 84px Poppins, sans-serif"; g.textAlign = "center";
   g.fillText("WARUNG KOPI", 320, 130);
 });
+// (S34 phone screen: the warung photo on the small phone screen is drawn
+// in people.ts as warungThumb(), copied from this palette, because
+// people.ts importing world.ts would be a cycle (world -> cast ->
+// people -> world). The full-size warungPhotoTex above is still used by
+// the S30 photo card and the S31 chat thumbnail.)
 // Phone screen: chat thread (S31). Mama Hong Kong asks about the warung,
 // the AI warung photo sends with two blue ticks.
 const chatTex = () => ctex("phoneChat", 640, 1024, (g) => {
@@ -268,24 +293,60 @@ const notif33Tex = () => ctex("phoneNotif33", 640, 1024, (g) => {
   g.fillStyle = grad; g.fillRect(0, 0, 640, 1024);
   g.fillStyle = "#F5F0DC"; g.font = "800 100px Poppins, sans-serif"; g.textAlign = "center";
   g.fillText("15.20", 320, 300);
-  // Fix round 2: the card moves down to vertical centre (y 480-780),
-  // and a small detail row (divider + "Lihat detail" pill) sits below
-  // it, so the screen is not one empty dark gradient under the card.
-  g.fillStyle = "#EFE8D4"; g.beginPath(); g.roundRect(40, 480, 560, 300, 28); g.fill();
-  g.fillStyle = "#2E8A4A"; g.beginPath(); g.arc(100, 550, 34, 0, Math.PI * 2); g.fill();
+  // Fix round 3: the card and the "Lihat detail" pill move UP clear of
+  // the subtitle band. Screen mapping at the S33 mid (phone screen
+  // 0.8 x 1.62 m, camera f2691): canvas y 855-911 projected to screen
+  // y 72.0-75.6%, inside the subtitle band (69.8-75.2%), so the pill
+  // sat behind the word "income". Canvas y 780 is screen y 67.3%;
+  // the pill now ends at canvas y 770 (screen y about 66.7%), clear
+  // by about 3%. The card moves up to y 420-680 (contents shifted
+  // with it); the "dari" line drops to 36px so it stays inside the
+  // card (22 chars at 40px ran to canvas x 644, past the card edge
+  // at 600). A small app-icon row with glyphs fills the dark bottom
+  // below the pill (canvas y 920-1010, screen y about 76-81%, below
+  // the subtitle band).
+  g.fillStyle = "#EFE8D4"; g.beginPath(); g.roundRect(40, 420, 560, 260, 28); g.fill();
+  g.fillStyle = "#2E8A4A"; g.beginPath(); g.arc(100, 490, 34, 0, Math.PI * 2); g.fill();
   g.fillStyle = "#FFFFFF"; g.font = "800 40px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("Rp", 100, 564);
+  g.fillText("Rp", 100, 504);
   g.fillStyle = "#1A2433"; g.font = "800 52px Poppins, sans-serif"; g.textAlign = "left";
-  g.fillText("+Rp 2.500.000", 160, 570);
+  g.fillText("+Rp 2.500.000", 160, 510);
+  g.fillStyle = "#14100E"; g.font = "400 36px Poppins, sans-serif";
+  g.fillText("dari Istri (Hong Kong)", 160, 565);
   g.fillStyle = "#14100E"; g.font = "400 40px Poppins, sans-serif";
-  g.fillText("dari Istri (Hong Kong)", 160, 625);
-  g.fillText("Saldo bertambah", 160, 675);
+  g.fillText("Saldo bertambah", 160, 615);
   g.strokeStyle = "rgba(245,240,220,0.35)"; g.lineWidth = 3;
-  g.beginPath(); g.moveTo(120, 830); g.lineTo(520, 830); g.stroke();
+  g.beginPath(); g.moveTo(120, 700); g.lineTo(520, 700); g.stroke();
   g.strokeStyle = "#9AA4B4"; g.lineWidth = 3;
-  g.beginPath(); g.roundRect(220, 855, 200, 56, 28); g.stroke();
+  g.beginPath(); g.roundRect(220, 720, 200, 50, 25); g.stroke();
   g.fillStyle = "#9AA4B4"; g.font = "400 32px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("Lihat detail", 320, 893);
+  g.fillText("Lihat detail", 320, 755);
+  // app icons with a tiny glyph each, so they read as apps and not
+  // blank grey placeholders.
+  for (let i = 0; i < 4; i++) {
+    const ix = 110 + i * 115, iy = 920;
+    g.fillStyle = "rgba(245,240,220,0.25)";
+    g.beginPath(); g.roundRect(ix, iy, 90, 90, 20); g.fill();
+    g.fillStyle = "rgba(245,240,220,0.55)";
+    if (i === 0) { // chat bubble
+      g.beginPath(); g.roundRect(ix + 22, iy + 28, 46, 32, 10); g.fill();
+      g.beginPath(); g.moveTo(ix + 30, iy + 60); g.lineTo(ix + 38, iy + 74); g.lineTo(ix + 44, iy + 60); g.closePath(); g.fill();
+    } else if (i === 1) { // Rp
+      g.font = "800 34px Poppins, sans-serif"; g.textAlign = "center";
+      g.fillText("Rp", ix + 45, iy + 58);
+    } else if (i === 2) { // gear: ring plus four spokes
+      g.beginPath(); g.arc(ix + 45, iy + 45, 18, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#1A2433";
+      g.beginPath(); g.arc(ix + 45, iy + 45, 8, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgba(245,240,220,0.55)";
+      g.fillRect(ix + 43, iy + 20, 4, 12); g.fillRect(ix + 43, iy + 58, 4, 12);
+      g.fillRect(ix + 20, iy + 43, 12, 4); g.fillRect(ix + 58, iy + 43, 12, 4);
+    } else { // camera
+      g.beginPath(); g.roundRect(ix + 20, iy + 30, 50, 34, 8); g.fill();
+      g.fillStyle = "#1A2433";
+      g.beginPath(); g.arc(ix + 45, iy + 47, 10, 0, Math.PI * 2); g.fill();
+    }
+  }
 });
 // Dirt with painted wheel ruts (road) and mud bank textures.
 const dirtTex = () => ctex("dirtRoad", 512, 512, (g, r) => {
@@ -454,7 +515,6 @@ export class World {
   private archGroup: THREE.Group;
   private confetti: { m: THREE.Mesh; x: number; ph: number; sp: number }[] = [];
   private screenMat: THREE.MeshBasicMaterial; private screenKey = "";
-  private mahjongGlow: THREE.Mesh;
   private callBanner: THREE.Mesh; private notifBanner: THREE.Mesh;
   private photoPlain: THREE.Mesh; private photoWarung: THREE.Mesh;
   private sparkle: THREE.Mesh;
@@ -661,20 +721,29 @@ export class World {
       this.reeds.push({ g: clump, ph: i * 1.7 });
     });
     // Foreground reed tufts at the bottom corners (world-locked, never
-    // camera-relative): the bottom third of fishing shots was empty mud.
-    // Fix round 2: moved to the extreme frame edges, shorter stalks
-    // (0.7-1.0 m), so they fill only the bottom corners and never cover
-    // the walking character. Projection at the S05 mid still (f370):
-    // left tufts project to screen x -0.73 and -1.12, right tufts to
-    // 2.16 and 2.54, all outside the central 60 percent (0.20-0.80).
-    const fgReedSpots: [number, number][] = [[-2.7, 2.6], [2.7, 2.6], [-2.9, 3.1], [2.9, 3.1]];
-    fgReedSpots.forEach(([x, z], i) => {
+    // camera-relative). Fix round 3: pulled IN to the visible window
+    // at z 2.6 (the round-2 tufts at ±2.7/±2.9 projected fully OUT of
+    // frame at the mid stills, so the bottoms stayed empty mud). Each
+    // position below was verified by projection against the story.ts
+    // CAMS on disk at every fishing mid still (S05 f370 through S17
+    // f1354), character silhouette half-width 0.40 m, sway included:
+    // no tuft overlaps a character at any mid. x -1.7 fills the S05
+    // left corner; x +0.2 fills the right corner in S06/S07/S12/S14/
+    // S16/S17; the x -0.69 two-stalk tuft sits in the gap between the
+    // two men in S09. The brief's x 0.0 right anchor does NOT work:
+    // it covers the character in S06/S07/S12/S14/S16/S17, so the
+    // right anchor is +0.2. The z 3.1 row is a second reed bed behind
+    // the first. Widths are the full clump spread.
+    const fgReedSpots: [number, number, number, number][] = [
+      [-1.7, 2.6, 0.25, 7], [-1.7, 3.1, 0.15, 6],
+      [0.2, 2.6, 0.15, 4], [0.2, 3.1, 0.15, 4], [-0.69, 2.6, 0.05, 2],
+    ];
+    fgReedSpots.forEach(([x, z, w, n], i) => {
       const clump = new THREE.Group();
-      const n = 6 + (i % 2);
       for (let j = 0; j < n; j++) {
         const h = 0.7 + rv() * 0.3;
         const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.035, h, 5), reedMat);
-        stalk.position.set((rv() - 0.5) * 0.4, h / 2, (rv() - 0.5) * 0.25);
+        stalk.position.set((rv() - 0.5) * 2 * w, h / 2, (rv() - 0.5) * 0.25);
         stalk.rotation.z = (rv() - 0.5) * 0.25; stalk.castShadow = true; clump.add(stalk);
         if (j % 2 === 0) {
           const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.35, 6), reedTipMat);
@@ -762,16 +831,20 @@ export class World {
     signPole.position.set(1.8, 1.1, -14); signPole.castShadow = true; road.add(signPole);
     const signBoard = box(1.0, 0.6, 0.06, wood); signBoard.position.set(1.8, 2.0, -14); road.add(signBoard);
     // Foreground at the bottom corners (world-locked): grass bushes and
-    // low dirt mounds at (±2.4, 0, 2.9) and (±2.4, 0, 3.2), so the road
-    // bottom is never empty. Fix round 2: moved out from (±1.3, 2.8),
-    // where the bush covered his legs. Projection at the S18 mid still
-    // (f1429): bushes project to screen x -1.21 and 1.58, mounds to
-    // -1.41 and 1.67, all outside the central 60 percent (0.20-0.80).
+    // low dirt mounds, so the road bottom is never empty. Fix round 3:
+    // pulled IN to the visible window (the round-2 bushes and mounds
+    // at ±2.4 projected fully out of frame at the mids). Verified by
+    // projection at the S18/S20 mids: no bush or mound overlaps the
+    // character at any mid, and the x +1.2 bush is also clear at the
+    // S18 start and end frames. x -0.6 fills the S20 left corner,
+    // x +0.2 fills both mids, x +1.2 fills the S18 right corner. The
+    // x -0.6 mound fills nothing at either mid, so it is dropped.
     const roadFg = new Batch();
-    addVeg(roadFg, "bush", -2.4, 0, 2.9, 0.5, 700, 0);
-    addVeg(roadFg, "bush", 2.4, 0, 2.9, 0.5, 701, 0);
+    addVeg(roadFg, "bush", -0.6, 0, 2.9, 0.5, 700, 0);
+    addVeg(roadFg, "bush", 0.2, 0, 2.9, 0.5, 701, 0);
+    addVeg(roadFg, "bush", 1.2, 0, 2.9, 0.5, 702, 0);
     roadFg.build(road);
-    [-2.4, 2.4].forEach((mx) => {
+    [0.2, 1.2].forEach((mx) => {
       const mound = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), new THREE.MeshLambertMaterial({ color: "#6E5238" }));
       mound.scale.set(1, 0.35, 1); mound.position.set(mx, 0.02, 3.2); mound.castShadow = true; road.add(mound);
     });
@@ -805,22 +878,47 @@ export class World {
       const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3, 6), bambooMat);
       rail.rotation.z = Math.PI / 2; rail.position.set(cx, 1.0, cz); yard.add(rail);
     });
-    // banana trees left and right of the house.
+    // banana trees left and right of the house. Fix round 3: the two
+    // palms at (±5, -3.5) projected out of frame in S32 (and in S21,
+    // S23, S35), so S32 showed no banana trees. They move in to flank
+    // the house at (±2.6, -4.2), height 5.0: verified by projection,
+    // the trunks sit at screen x 2-4% and 96-98% at the S32 mid
+    // (8-10% and 90-92% at the pull-out end), crowns spreading
+    // inward, so the trees read in frame in S32.
     const yardVeg = new Batch();
-    [[-5, -3.5], [5, -3.5], [-6, 0.5], [6, 0.5]].forEach(([x, z], i) => addVeg(yardVeg, "palm", x, 0, z, 4.2 + (i % 2), 500 + i, 0));
+    [[-2.6, -4.2, 5.0], [2.6, -4.2, 5.0], [-6, 0.5, 4.2], [6, 0.5, 4.4]].forEach(([x, z, h], i) => addVeg(yardVeg, "palm", x, 0, z, h, 500 + i, 0));
     addVeg(yardVeg, "tall", -7, 0, -6, 7, 600, 0);
     yardVeg.build(yard);
-    // Foreground at the bottom corners (world-locked): a bamboo fence
-    // post and a banana-leaf palm cluster at (±1.4, 0, 2.5), so the yard
-    // bottom is never empty dirt.
-    [-1.4, 1.4].forEach((fx) => {
+    // Foreground at the bottom corners (world-locked). Fix round 3:
+    // pulled IN to the visible window at z 2.6 (the round-2 posts at
+    // ±1.4 and palms at ±1.8 projected fully out of frame at the yard
+    // mids). Verified by projection at every yard mid still (S21
+    // f1680 through S35 f2864), character silhouette half-width
+    // 0.40 m: neither post overlaps a character at any mid. The
+    // x -0.5 post fills the bottom in S23/S25/S28/S34 and sits in the
+    // gap between the two characters in S21; the x -1.2 post is a
+    // sliver at the S21 left edge. No foreground palm: a palm at
+    // z 2.6 covers a character at every position where it is visible,
+    // so the foreground palms are removed and the palm element is
+    // carried by the banana trees flanking the house (above).
+    [-1.2, -0.5].forEach((fx) => {
       const fgPost = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.4, 6), bambooMat);
-      fgPost.position.set(fx, 0.7, 2.5); fgPost.castShadow = true; yard.add(fgPost);
+      fgPost.position.set(fx, 0.7, 2.6); fgPost.castShadow = true; yard.add(fgPost);
     });
-    const yardFg = new Batch();
-    addVeg(yardFg, "palm", -1.8, 0, 2.6, 2.2, 800, 0);
-    addVeg(yardFg, "palm", 1.8, 0, 2.6, 2.0, 801, 0);
-    yardFg.build(yard);
+    // Bamboo fence the janda stands by (S21): a full run behind the
+    // characters at z -0.5, posts every 0.85 m plus two rails, so it
+    // reads as a fence, not a single post. It stands behind the
+    // characters (they occlude it where they overlap) and just in
+    // front of the porch steps, and it stays in every yard shot. The
+    // side runs at x ±3.8 and the front segments at (±6, ±3) are kept.
+    [-2.55, -1.7, -0.85, 0, 0.85, 1.7, 2.55].forEach((fx) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.3, 6), bambooMat);
+      post.position.set(fx, 0.65, -0.5); post.castShadow = true; yard.add(post);
+    });
+    [0.5, 1.0].forEach((hy) => {
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 5.1, 6), bambooMat);
+      rail.rotation.z = Math.PI / 2; rail.position.set(0, hy, -0.5); yard.add(rail);
+    });
     // clothes line on the right: two poles, a line, three cloths.
     [[-1.2], [-3.6]].forEach(([z]) => {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.8, 6), bambooMat);
@@ -859,31 +957,35 @@ export class World {
       yard.add(m);
       this.confetti.push({ m, x: -2 + cr() * 5, ph: cr(), sp: 0.7 + cr() * 0.6 });
     }
-    // chimney smoke puffs (S32 only): a few sprite puffs above the
-    // house chimney at (1.8, 4.9, -5.3), drifting up and fading.
-    for (let i = 0; i < 5; i++) {
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex(), transparent: true, opacity: 0.45, depthWrite: false }));
-      sp.position.set(1.8, 4.9 + i * 0.4, -5.3); sp.scale.set(1.45, 1.45, 1); sp.layers.set(NOINK);
+    // chimney smoke puffs (S32 only): a short curling plume above the
+    // house chimney at (1.8, 4.9, -5.3). Fix round 3: the old 5-puff
+    // column rose 2.2 m and left the frame (the chimney top already
+    // sits at screen y 7.5% at the S32 mid, and a puff at y 6.0 is off
+    // the top), so batch 1c saw no smoke at all. The new plume is 8
+    // small puffs stacked 0.05 m apart, rising only 0.4 m and
+    // drifting sideways with the wind, so the whole curl stays in
+    // frame at screen y about 1-8%, x 77-85% at the mid still. Light
+    // warm white, kept from the round-1 lightening.
+    for (let i = 0; i < 8; i++) {
+      const sc = 0.7 + (i % 3) * 0.1;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex(), transparent: true, opacity: 0.55, depthWrite: false }));
+      sp.position.set(1.8, 4.9 + i * 0.05, -5.3); sp.scale.set(sc, sc, 1); sp.layers.set(NOINK);
       yard.add(sp); this.smokePuffs.push(sp);
-      this.smokeBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: i * 1.3, sc: 1.45, op: 0.45 });
+      this.smokeBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: i * 0.05, sc, op: 0.55 });
     }
     R.add(yard);
 
     // ================= PHONE CARD (S02, S08, S10, S11, S19, S27, S30, S31, S33) =================
     // A phone prop at (0, 1.0, 0.5), facing the camera: dark rounded
     // body 0.9 x 1.8 m, screen plane in front. The screen texture
-    // swaps per shot in update(); the banners, photos, glow and
-    // sparkle are separate overlay planes on the same card.
+    // swaps per shot in update(); the banners, photos and sparkle are
+    // separate overlay planes on the same card.
     const phoneCard = this.phoneCard = new THREE.Group();
     const body = box(0.9, 1.8, 0.08, darkMat); phoneCard.add(body);
     const bodyEdge = box(0.94, 1.84, 0.04, new THREE.MeshLambertMaterial({ color: "#3A3A44" }));
     bodyEdge.position.z = -0.02; phoneCard.add(bodyEdge);
     this.screenMat = new THREE.MeshBasicMaterial({ map: transferPendingTex() });
     const screen = plane(0.8, 1.62, this.screenMat); screen.position.z = 0.05; screen.layers.set(NOINK); phoneCard.add(screen);
-    // Mahjong bet glow (S10): a soft gold wash over the tile grid only,
-    // Normal blending so it cannot bleach the tiles or the Bet row.
-    this.mahjongGlow = plane(0.8, 0.75, new THREE.MeshBasicMaterial({ color: "#FFD878", transparent: true, opacity: 0, depthWrite: false, blending: THREE.NormalBlending }));
-    this.mahjongGlow.position.set(0, 0.04, 0.055); this.mahjongGlow.visible = false; this.mahjongGlow.layers.set(NOINK); phoneCard.add(this.mahjongGlow);
     // Incoming-call banner (S11) and transfer banner (S27): slide in
     // from the top of the screen with their phase helpers.
     this.callBanner = plane(0.8, 0.35, new THREE.MeshBasicMaterial({ map: callBannerTex(), transparent: true, depthWrite: false }));
@@ -1039,16 +1141,17 @@ export class World {
       cf.m.position.set(cf.x + 0.15 * Math.sin(t + cf.ph * 9), 3.4 - fall, -0.5 + cf.ph * 1.5);
       cf.m.rotation.z = cf.ph * 6 + t * 1.5;
     });
-    // S32 chimney smoke: puffs rise from the chimney and fade as they climb.
+    // S32 chimney smoke: puffs rise only 0.4 m and drift sideways, so
+    // the curl stays inside the frame (see the creation note above).
     this.smokePuffs.forEach((sp, i) => {
       const b = this.smokeBase[i];
-      const rise = (t * 0.35 + b.ph) % 2.2;
+      const rise = (t * 0.3 + b.ph) % 0.4;
       sp.visible = id === 32;
       sp.position.y = b.y + rise;
-      sp.position.x = b.x + 0.25 * rise + 0.15 * Math.sin(t * 0.5 + b.ph);
-      const k = 1 + rise * 0.35;
+      sp.position.x = b.x + 0.9 * rise + 0.1 * Math.sin(t * 0.5 + b.ph) + (i % 2 ? 0.06 : -0.06);
+      const k = 1 + rise * 0.5;
       sp.scale.set(b.sc * k, b.sc * k, 1);
-      (sp.material as THREE.SpriteMaterial).opacity = b.op * (1 - rise / 2.2 * 0.6);
+      (sp.material as THREE.SpriteMaterial).opacity = b.op * (1 - rise / 0.4 * 0.5);
     });
     // ---- phone screen per shot ----
     // S02 transfer pending; S08 Mahjong bet 50rb; S10 Mahjong bet jumps
@@ -1074,9 +1177,9 @@ export class World {
       this.screenMat.needsUpdate = true;
       this.screenKey = screenKey;
     }
-    // S10: the bet glow follows the bet jump.
-    this.mahjongGlow.visible = id === 10;
-    if (id === 10) (this.mahjongGlow.material as THREE.MeshBasicMaterial).opacity = betPhase(f) * 0.22;
+    // S10: the bet jump is a texture swap (mahjong50 to mahjong500 at
+    // betPhase > 0.5); the glow is baked behind the tiles in the 500
+    // texture, so there is no overlay plane to veil the glyphs.
     // S11: the call banner slides in from the top with callPhase(f).
     // Fix round 2: final y 0.30 (spans local y 0.125-0.475), clear of
     // the MAHJONG title block (local y 0.53-0.76).
@@ -1101,14 +1204,25 @@ export class World {
     // Thumb / finger overlays, gated per shot. Fix round 2: the S08
     // thumb follows the SPIN button up (centre local y -0.38, scale
     // 0.75, so its tip touches the button's right end without covering
-    // the Bet digits above it); the S27 thumb follows the lowered
-    // Terima button (tip at the button centre); the S10 finger points
-    // at the Bet row from the left (see the note below on its tip x).
+    // the Bet digits above it); the S10 finger points at the Bet row
+    // from the left (see the note below on its tip x). Fix round 3:
+    // the S27 thumb is SMALLER (scale 0.45, plane 0.108 m) and its
+    // tip is retargeted to the Terima button centre. Width math
+    // (banner 640 x 340, plane 0.8 x 0.42 at bannerY): the button
+    // centre (canvas 240, 285) is world (-0.10, bannerY - 0.142); the
+    // thumb tip sits 0.0456 below its centre at scale 0.45 and 0.009
+    // right of it at rotation -0.2, so centre (-0.11, bannerY - 0.097)
+    // puts the tip on (-0.10, bannerY - 0.142), the button centre. The
+    // knuckle top (centre + 0.046) is world y bannerY - 0.051, clear
+    // of the "catatan" line bottom (0.456 at the mid) by 0.020 and of
+    // the "dari" line bottom (0.518) by 0.082, so neither line is
+    // covered. The thumb texture is unchanged (S02/S08 share it and
+    // the S02 thumb is already small); only the S27 instance shrinks.
     const bp = id === 10 ? betPhase(f) : 0;
     this.phoneThumb.visible = id === 2 || id === 8 || id === 27;
     if (id === 2) { this.phoneThumb.position.set(-0.08, -0.1, 0.08); this.phoneThumb.rotation.z = -0.35; this.phoneThumb.scale.set(1, 1, 1); }
     if (id === 8) { this.phoneThumb.position.set(0.1, -0.38, 0.08); this.phoneThumb.rotation.z = 0.15; this.phoneThumb.scale.set(0.75, 0.75, 1); }
-    if (id === 27) { this.phoneThumb.position.set(-0.08, this.notifBanner.position.y - 0.05, 0.08); this.phoneThumb.rotation.z = -0.2; this.phoneThumb.scale.set(1, 1, 1); }
+    if (id === 27) { this.phoneThumb.position.set(-0.11, this.notifBanner.position.y - 0.097, 0.08); this.phoneThumb.rotation.z = -0.2; this.phoneThumb.scale.set(0.45, 0.45, 1); }
     this.phoneFinger.visible = id === 10;
     if (id === 10) {
       // Tip target: canvas x about 300-320, clear of the Bet digits.
