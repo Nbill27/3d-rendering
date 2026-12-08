@@ -1,0 +1,79 @@
+# UJANGKEJU motion clips batch 1i: environment-motion re-proof after fix round 1i.
+# MOTION QA BATCH 1g VERDICT (2026-12-09 03:35 WIB, SCORES.md "MOTION QA BATCH 1g"):
+# PARTIALLY PROVEN. Banana fronds move (~110 px, S21), water glints move
+# (~890 px vs bank, S05), sun disc + clouds now present, smoke improved to
+# a puff-chain; cloud drift and light shimmer fail, reeds/palms/float/sign
+# not proven. Fix round 1i (workers A/B) raises the remaining amplitudes:
+# S05 reeds + shimmer + glints, S18 sign + clouds + shimmer, S32 sun disc
+# + smoke; S21 camera is now a TRUE static hold (worker C: the 1g move
+# drifted pos x 0.1 m and z 0.3 m and measured +26 px roof drift, so the
+# camera is fixed at the exact old mid values pos (-0.45, 1.4, 5.65)),
+# which removes the camera-motion confound from the yard clip entirely.
+# Four clips, one per shot: S05 river tracking, S18 road tracking, S32
+# slow pull-out, S21 yard static. --frames ranges are INCLUSIVE on both
+# ends, so each range ends one frame before the next shot starts.
+# --muted renders video with no audio track. Judged on motion only
+# (pass/fail): the background and props must keep moving from the first
+# second, and the clip must not read as a still image. Amplitudes are
+# judged on screen in px, not in code units.
+# S21 STATIC-CAMERA CLIP: S21 is now a true static hold (camera fixed at
+# pos (-0.45, 1.4, 5.65) for the whole shot), so environment motion (grass
+# tufts, banana fronds, cloths, clouds, light) can be judged WITHOUT camera
+# parallax as a confound. Full shot f1634-1725 (92 frames, 3.07 s). Judge
+# every element against a world-fixed reference in the same frame (tuft tip
+# vs its own base, frond tip vs the trunk), not against screen position.
+# This clip is the cleanest motion proof in the batch: if the yard does not
+# visibly move here, motion is still not proven.
+# What each clip proves: S05 reeds sway, water scrolls, clouds drift while
+# the camera tracks right along the riverbank; S18 road tufts, palms, sign
+# and dusk light move past while the camera tracks left along the village
+# road; S32 slow pull-out plus chimney smoke as a sideways plume and banana
+# fronds moving while the camera pulls back from the porch; S21 yard
+# motion with a truly static camera. WOWO CORRECTION 2026-12-09: "kaku"
+# means the ENVIRONMENT being static, not the character, so these clips
+# are the proof that the world is alive. Do NOT claim motion works from
+# stills or from code values; no motion claim stands until a clip shows it.
+# Push this workflow file LAST, with the stills batch-1i workflow, after
+# the code is in the branch. Re-run needs a comment-only edit (Majapahit
+# lesson: no Run button for workflows not on the default branch).
+name: Render Ujangkeju motion clips batch1i
+
+on:
+  push:
+    branches: [remotion-ujangkeju]
+    paths: [.github/workflows/render-ujangkeju-motion-clips-1i.yml]
+  workflow_dispatch:
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { clip: "s05", frames: "318-422" }
+          - { clip: "s18", frames: "1379-1479" }
+          - { clip: "s32", frames: "2501-2660" }
+          - { clip: "s21", frames: "1634-1725" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-ujangkeju }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: ujangkeju
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: ujangkeju
+      - run: npx remotion browser install
+        working-directory: ujangkeju
+      - run: |
+          mkdir -p clips/motion-clips-1i
+          npx remotion render src/index.ts UjangkejuShort clips/motion-clips-1i/clip-${{ matrix.clip }}.mp4 --frames=${{ matrix.frames }} --muted --timeout=600000
+        working-directory: ujangkeju
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ujangkeju-clip1i-${{ matrix.clip }}
+          path: ujangkeju/clips/motion-clips-1i/clip-${{ matrix.clip }}.mp4
+          retention-days: 30
