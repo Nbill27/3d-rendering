@@ -27,7 +27,9 @@ Checks:
 8. S35 late frame f2905 (batch-1d workflow deviation) is inside S35 and
    after the CTA fade start f2895; the locked mid f2864 is unchanged.
 
-Camera model: one start -> end glide per shot (smootherstep), u = (f-a)/(b-a).
+Camera model: one start -> end glide per shot (smootherstep), u = (f-a)/(b-a),
+except S35 (static hold, fix round 3) and S21 (static hold, fix round 1i:
+the S21 clip camera was not static, +26 px vertical drift, motion QA 1g).
 At mid-shot u = 0.5 and glide(0.5) = 0.5, so the mid camera is the plain
 average of start and end. Projection: forward = normalize(look - pos),
 right = normalize(cross(forward, up)), up2 = cross(right, forward);
@@ -182,7 +184,7 @@ CAMS = {
     16: (((-0.3, 1.2, 4.6), (0, 0.9, 0), 50), ((-0.2, 1.2, 4.2), (0, 0.9, 0), 50)),
     17: (((-0.3, 1.2, 3.5), (0, 0.9, 0), 50), ((-0.2, 1.2, 3.2), (0, 0.9, 0), 50)),
     18: (((3.5, 1.2, 3.8), (2, 0.9, 0), 52), ((-0.5, 1.2, 3.8), (-1.5, 0.9, 0), 52)),
-    21: (((-0.5, 1.4, 5.8), (0, 1.1, 0), 54), ((-0.4, 1.4, 5.5), (0, 1.1, 0), 54)),
+    21: (((-0.45, 1.4, 5.65), (0, 1.1, 0), 54), ((-0.45, 1.4, 5.65), (0, 1.1, 0), 54)),  # static hold (fix round 1i, was a move -0.5/5.8 to -0.4/5.5)
     22: (((0.6, 1.6, 2.2), (1.2, 1.6, 0), 42), ((0.6, 1.6, 2.0), (1.2, 1.6, 0), 42)),
     23: (((-0.5, 1.2, 5.0), (0.5, 0.9, 0), 52), ((-0.4, 1.2, 4.6), (0.5, 0.9, 0), 52)),
     24: (((-0.3, 1.2, 3.4), (0.5, 0.9, 0), 52), ((-0.2, 1.2, 3.1), (0.5, 0.9, 0), 52)),
@@ -1286,7 +1288,7 @@ check("fan() fingers run 8u to 26u with ink under-stroke and skin over-stroke",
       and "taper(p, base, tip, 5 * u, 3.2 * u, INK)" in people_src)
 check("peek cup passes SKIN_WARM (tetangga) (fix round 1h: fan read as a splayed starfish)",
       "cup(p, [460, 270], g.u, SKIN_WARM)" in people_src)
-check("wedding/cheer fan passes role-dependent skin (janda SKIN_PALE, Ujangkeju SKIN_TAN)",
+check("wedding fan passes role-dependent skin (janda SKIN_PALE, Ujangkeju SKIN_TAN) (fix round 1i: cheer no longer uses fan)",
       'role === "janda" ? SKIN_PALE : SKIN_TAN' in people_src)
 # S14/S20 raised hands sit below the crown (188.7) and above the brow (~273),
 # so the hand reads beside/above the brow, never as a pom-pom on the head.
@@ -1512,11 +1514,16 @@ check("S06 proud hands below SILIWANGI (design y 565, dot top 534 > 525)",
 # outside the torso show); the tip stroke stays post-pass. Grip hand-dots
 # still sit on the torso at the text edges (they are hands, and moving them
 # would break the two-hand grip spread on the rod line).
+# Fix round 1i (worker B): the 1h grip clearances did not survive the render
+# (the 13u dots still overlapped the glyphs), and the K/S were covered by
+# the LEFT ARM, not the dot. The hold arm now draws BEHIND the torso
+# (holdBehind) and grip 1 moves to (220, 900) with the rod band re-anchored
+# to (180, 940)-(460, 660); grip 2 stays (446, 676).
 _fish_src = people_src.split("fish:")[1].split("tap:")[0]
 check("S07 rod band in pre-pass (behind torso, fix round 1g)",
-      "pre:" in _fish_src and "p.band([[250, 900], [460, 660]]" in _fish_src, "band in pre")
+      "pre:" in _fish_src and "p.band([[180, 940], [460, 660]]" in _fish_src, "band in pre")
 check("S07 rod band NOT in post-pass",
-      _fish_src.split("post:")[1].count("p.band([[250, 900]") == 0, "no band in post")
+      _fish_src.split("post:")[1].count("p.band([[180, 940]") == 0, "no band in post")
 
 # S09 tap phone screen (waist height, fix round 1g): the world value and the
 # design clearance are checked in the S09 section above.
@@ -1545,6 +1552,9 @@ check("S25 scheme uses its own scheme-specific ear phone",
 # renderOrder 1. The 1f grade change did not show because the disc was
 # hidden, not because the grade values were wrong; grade gets only a small
 # warm push (GRADE_GOLDEN2 tintH [-0.024, 0.014] to [-0.03, 0.018]).
+# Fix round 1i (worker B2): S32 is the exception, (60, 13), so the smoke
+# plume clears the disc (see section 14); every other dusk shot keeps
+# (76, 13), including S20.
 check("dusk disc uses the camera-computed direction (discDirFor, fix round 1g)",
       "discDirFor" in world_src and 'phase === "dusk"' in world_src
       and "discDir = this.discDirFor(id, s)" in world_src)
@@ -1596,11 +1606,17 @@ check("dirt path plane 1.6x3.6 at (0, 0.035, 1.4)",
 # Sign board moved into frame: (2.4, -7), wobble 0.14 rad. S18 mid ~58%
 # (start ~31%, end ~99%), S20 mid ~90%. The 1f sign at (1.8, -14) was
 # visible in NO sampled frame.
-check("sign pole + board at (2.4, -7)",
-      "signPole.position.set(2.4, 1.1, -7)" in world_src
-      and "signBoard.position.set(2.4, 2.0, -7)" in world_src)
-check("sign board wobble is 0.14 rad",
-      "this.signBoard.rotation.z = 0.14 * Math.sin(t * 0.5);" in world_src)
+# Fix round 1i (worker A): the 1g sign was off-frame at the S18 mid (about
+# 24 deg off-axis vs 15.4 deg half-fov); motion QA 1g saw it only as a
+# sliver in the first ~20-30 frames. The sign moves along the road to
+# (-1.4, -5); board centre x 25.6 -> 49.4 -> 78.8% across the S18 clip,
+# S20 mid 15.3% fully in frame. Wobble 0.35 rad @ 1.1 rad/s (42 px
+# peak-to-peak at the S18 mid, reverses inside the clip).
+check("sign pole + board at (-1.4, -5) (fix round 1i)",
+      "signPole.position.set(-1.4, 1.1, -5)" in world_src
+      and "signBoard.position.set(-1.4, 2.0, -5)" in world_src)
+check("sign board wobble is 0.35 rad @ 1.1 rad/s (fix round 1i)",
+      "this.signBoard.rotation.z = 0.35 * Math.sin(t * 1.1);" in world_src)
 
 # Smoke plume rebuilt horizontal (fix round 1g): x-step 0.20, y-step 0.03,
 # scales 0.35-0.85, opacities dissipating 0.62 to 0.38, drift i*0.055 m/s
@@ -1634,8 +1650,8 @@ check("glint speeds are 0.8-1.4 m/s, bigger and brighter",
 check("palms sway 0.09 (talls 0.07), banana fronds 0.24 with 0.10 bob",
       "fr.g.rotation.z = 0.24 * Math.sin(t * 0.6 + fr.ph);" in world_src
       and "fr.g.rotation.x = 0.10 * Math.sin(t * 0.45 + fr.ph * 1.5);" in world_src)
-check("6 near clouds exist with oscillation (not wrap drift)",
-      "m.position.x = b.x + b.A * Math.sin(b.om * t + b.ph);" in world_src
+check("6 near clouds drift linearly +x with wrap (fix round 1i)",
+      "m.position.x = (((b.x + b.v * t + 300) % 600) + 600) % 600 - 300;" in world_src
       and world_src.count("nearSpecs") >= 2)
 check("cloths flutter is 0.25 (code retained; claim DROPPED, off-frame)",
       "c.rotation.x = 0.25 * Math.sin(t * 0.9 + i * 1.4);" in world_src)
@@ -1647,16 +1663,30 @@ check("cloths flutter is 0.25 (code retained; claim DROPPED, off-frame)",
 # SILIWANGI glyph bottom by 3.3u and the KDM glyph bottom by 33.8u; grip 2
 # clears the KDM right edge by 30.3u in x. Trade-off: grip 1 sits over the
 # tiger's head/ears (the rod crosses the tiger band for x 243-317).
-check("S07 fish grips are HL(315, 826) and H1(446, 676) (fix round 1h)",
-      "HL(315, 826)" in people_src and "H1(446, 676)" in people_src)
-check("S07 fish grip dots match the holds (fix round 1h)",
-      "p.dot(315, 826, 13 * g.u)" in people_src and "p.dot(446, 676, 13 * g.u)" in people_src)
+# Fix round 1i (worker B): the 1h clearances did not survive the render;
+# the K and S were covered by the LEFT ARM, not the dot. Grip 1 moves to
+# (220, 900) with the hold arm behind the torso (holdBehind); clearances
+# past the dot edge: KDM 100, SILIWANGI 74, tiger head/ears 40, tiger body 9.
+check("S07 fish grips are HL(220, 900) and H1(446, 676) (fix round 1i)",
+      "HL(220, 900)" in people_src and "H1(446, 676)" in people_src)
+check("S07 fish grip dots match the holds (fix round 1i)",
+      "p.dot(220, 900, 13 * g.u)" in people_src and "p.dot(446, 676, 13 * g.u)" in people_src)
+check("S07 fish hold arm draws behind the torso (fix round 1i)",
+      "holdBehind: true" in _fish_src and "holdBehind" in toon_src
+      and "front: holdBehind ? false : true" in toon_src)
 # S28 cheer: the post changes from fan() to a real clasp at the same raised
 # points (worker A). The hands meet at the same screen point (65.5, 21.7) /
 # (65.9, 21.8); the fingers now cup toward the partner instead of splaying
 # up-out like two separate waving palms.
-check("S28 cheer post is a clasp, not a fan (fix round 1h)",
-      'clasp(p, role === "janda" ? [112, 75] : [488, 120]' in people_src)
+# Fix round 1i (worker B): the 1h clasp still read as two separate splayed
+# palms (fingers point away from the shared centre). The join is now ONE
+# interlocked unit (claspUnit, drawn once on the janda canvas only); the
+# Ujangkeju post draws nothing so the unit is never doubled. S23 untouched.
+check("S28 cheer post is one interlocked clasp unit (fix round 1i)",
+      'if (role === "janda") claspUnit(p, [112, 75], g.u);' in people_src
+      and "const claspUnit" in people_src)
+check("S28 cheer Ujangkeju post draws nothing (fix round 1i)",
+      'post: (p, g, role) => { if (role === "janda") claspUnit(p, [112, 75], g.u); }' in people_src)
 # S12 pupils: the shock eye had both pupils 1.5u toward the midline
 # (pupil gap 49.6 vs eye-centre gap 56.6), reading cross-eyed (worker A).
 # Now centred, a hair outward (pupil gap 59.0). Shared by S12 and S21.
@@ -1685,14 +1715,128 @@ check("S13/S15 closeRow plane maps the back texture (fix round 1h)",
 # and crossed the arch top in S28. Inner fronds are now short (0.7 scale,
 # about 1.4 m); outer fronds unchanged (1.35) to keep S32's edge trees
 # readable. S28 arch bar-line margin +2.5 at mid and worst-case sway.
-check("banana inner fronds are shortened, outer fronds unchanged (fix round 1h)",
+# Fix round 1i (worker B2): the outer fronds still over-crowd S22/S24/S28
+# (top ~35% of S22). Outer scale 1.35 to 1.15, centre 1.15 to 1.0 (about
+# 2.7 m to 2.3 m); inner fronds unchanged. S32 verified still reads
+# (outer tips in frame at the mid: left (20.0, 39.6), right (95.0, 39.6)).
+check("banana inner fronds are shortened, outer fronds trimmed (fix round 1i)",
       "-Math.sign(x) * Math.cos(a) > 0.25" in world_src
-      and "blade.scale.set(inner ? 0.7 : 1.35, 0.18, 0.45)" in world_src
-      and "blade.position.set(inner ? 0.8 : 1.15, -0.25, 0)" in world_src)
+      and "blade.scale.set(inner ? 0.7 : 1.15, 0.18, 0.45)" in world_src
+      and "blade.position.set(inner ? 0.8 : 1.0, -0.25, 0)" in world_src)
 # Motion: fix round 1h keeps the 1g motion values untouched (motion QA 1g is
 # separate; stills cannot prove motion). The S32 clip must be re-rendered
 # after 1h because the smoke changed (motion QA 1g, 2026-12-09 03:35 WIB:
 # PARTIALLY PROVEN).
+
+# ---------------- 14. Fix round 1i (2026-12-09, motion-first, after batch-1h QA: avg 83.3, 35/35 pass, STILLS BAR MET; motion QA 1g: PARTIALLY PROVEN) ----------------
+# SHIMMER ROOT CAUSE, PROVEN by code reading (coordinator): the shimmer drove
+# sun/hemi light INTENSITIES, but every world material is twoTone Lambert
+# (build.ts lam() wraps with shade.ts twoTone()), and the twoTone shader
+# overwrites directDiffuse from the TONE uniforms and sets indirectDiffuse
+# to zero, so it never reads light intensity. The wall moved 1.1% where the
+# 1g table claimed 10%+. Fix (worker A): modulate the TONE uniforms
+# themselves per frame by shim = 1 + 0.15*sin(t*0.9), so a fixed wall's
+# luminance scales by shim almost exactly (worst-case 3 s window swing
+# 11.72%). The sun/hemi intensity lines stay (they feed plain-Lambert
+# props and the shadow path).
+check("shimmer modulates the TONE uniforms, not just light intensity (fix round 1i)",
+      "const shim = 1 + 0.15 * Math.sin(t * 0.9);" in world_src
+      and "TONE.uLitCol.value.set(...L.lit).multiplyScalar(shim);" in world_src
+      and "TONE.uShadeCol.value.set(...L.shade).multiplyScalar(shim);" in world_src
+      and "TONE.uShadeLift.value.set(...L.lift).multiplyScalar(shim);" in world_src
+      and "TONE.uBounce.value.set(...LOOK[phase].bounce).multiplyScalar(shim);" in world_src)
+# S32 SMOKE, approach change (worker B2, MASTER max-3-attempts rule): the
+# chimney top sits at the sun disc centre by geometry, so puffs 0-1 were
+# painted over by the disc and the tail washed by disc bloom + halo. No
+# fourth opacity/size nudge. The S32 DISC moves instead: discDirFor uses
+# a per-shot target, S32 (60, 13), every other dusk shot (76, 13). The
+# plume (puff0 left edge 76.1) clears the disc right edge (68.5) by 7.7 pts
+# at mid (10.1 start, 5.5 end); canopy clearance 8.4 pts conservative
+# (1g was 8.7). Cost: the disc sits over the roof peak, its lower-left
+# wedge (about 15% of disc area) eclipsed by the roof slope; the sun reads
+# as setting just behind the roof peak. Smoke puffs, chimney, house untouched.
+check("S32 disc target is (60, 13), other dusk shots (76, 13) (fix round 1i)",
+      "const tx = id === 32 ? 0.20 : 0.52, ty = 0.74;" in world_src)
+# REEDS (worker A): the 1g far clumps at z -1.2 (x +/-2.2 to +/-4.4) sat
+# mostly OFF-FRAME at the S05 mid, so the in-frame reeds were the fg ones
+# (amp 0.10, ~30 px), matching motion QA 1g's 40 px with no reversal. The
+# far clumps move INTO the S05 frame: (0.7, -3.0) crosses the whole clip
+# (base x 83.2 -> 50.9 -> 10.3%), tip swing ~150 px peak-to-peak with a
+# clear reversal; (-1.3, -1.2) covers the first half, (1.6, -1.2) the second.
+check("far reed clumps are inside the S05 frame (fix round 1i)",
+      "const reedSpots: [number, number][] = [[-3.6, 1.8], [3.6, 1.8], [-1.3, -1.2], [1.6, -1.2], [0.7, -3.0], [-0.9, -1.2]];" in world_src)
+# CLOUDS (worker A): the near clouds sat at el 15-18 deg behind the treeline
+# planes (to el ~22 deg), veiled by treeline haze at low contrast; S21 had
+# NO distinct clouds despite the 1g table claiming 4. The clouds rise above
+# the treeline top, brighten toward white (0.9, 0.92, 0.98) with opacity
+# 0.75-0.9, and drift linearly +x (8.2-11.3 m/s, wrap over [-300, 300]) so
+# every clip window shows >= 50 px of drift. Full-window drifts: S05
+# 383/350 px, S18 100/90/77 px, S21 152 px, S32 224/286 px; disc overlap 0.0.
+check("near clouds are bright, high, linear drift (fix round 1i)",
+      "(0.9, 0.92, 0.98)" in world_src
+      and "[-157, 148, -400, 51, 9.8, 0.85]" in world_src
+      and "[243, 152, -400, 60, 11.3, 0.85]" in world_src)
+# PALMS (worker A): DROPPED from the motion table. Motion QA 1g could not
+# discern any palm sway in S05/S18/S21/S32 (in-frame palms are symmetric
+# blobs against a tracking camera; no palms entry is visible at all in
+# S21/S32). Sway code kept, amps unchanged, claim dropped. The 1g check
+# below still asserts the code exists; the table no longer claims it moves.
+# FLOAT (worker A): bob now 0.08 @ 2.2 rad/s with x sway 0.15 @ 1.1 rad/s,
+# so both y (45 px) and x (73 px) reverse inside the S05 clip; the ball top
+# stays 0.03 m above the water at the lowest point.
+check("float bob is faster with reversal inside S05 (fix round 1i)",
+      "position.y = 0.04 + 0.08 * Math.sin(t * 2.2);" in world_src
+      and "position.x = 0.2 + 0.15 * Math.sin(t * 1.1);" in world_src)
+# TUFTS (worker A + B2): the sway axis now composes in world space (sway
+# before yaw/lean), so tuft tips move in screen x (~85 px one-way at S05,
+# ~56 px at S21). The blades are flattened (ConeGeometry 0.07 with z-scale
+# 0.4) so they read as grass blades, not cones. Six new FISH_TUFTS spots
+# fill the S05 mud bottom (42 total, was 36); tips stay below the character
+# waist at every fishing mid.
+check("tuft sway axis is world z (fix round 1i)",
+      "qF.copy(qSway).multiply(qYaw).multiply(qLean);" in world_src)
+check("tufts are flattened grass blades (fix round 1i)",
+      "const geo = new THREE.ConeGeometry(0.07, 0.6, 4);" in world_src
+      and "geo.scale(1, 1, 0.4);" in world_src)
+check("FISH_TUFTS has 42 spots including the 6 mud-fill spots (fix round 1i)",
+      len(fish_tufts) == 42, f"{len(fish_tufts)} tufts")
+# S13/S15 LAYERING (worker B2): the back-row palette steps much further
+# apart (far pale near-haze sage #93AC9C, near dark #1C352C, haze 0.65)
+# so the second treeline row reads as a distinct layer. Geometry unchanged
+# (ampY 1.6), canopy tops stay ~13.7/32.5/49%. If the 1i stills still read
+# flat, accept the flat field (both shots pass 81/80).
+check("S13/S15 back treeline palette is stepped for layering (fix round 1i)",
+      'far: ["#93AC9C", "#82A08E"]' in world_src
+      and 'near: ["#1C352C", "#142A22"]' in world_src)
+# S35 POST (worker B2): the yellow bamboo post segment at the bottom left
+# (x 15-22%, y 83-97%) is the x -0.5 fg post; it now lives in its own group
+# (fgPostMid) gated OFF in S35 only, next to the frontFence gate. The green
+# fg tuft at the same spot stays, so the corner keeps its fill. The two thin
+# tuft tips in the CTA band are accepted as-is (shortening would land them
+# on the second CTA line; only removal clears the text, which would thin
+# S32's bottom fill).
+check("S35 fg mid post is gated OFF in S35 only (fix round 1i)",
+      "this.fgPostMid.visible = id !== 35;" in world_src)
+# S05 ROD (merge coordinator): the rod barely read in S05 (only a short pale
+# tip right of the head). rodShoulder is thicker (2.5u to 4u) and darker
+# (#5A4630 to #3A2A18); same line, same poses (carry/trudge/hope). The 1i
+# stills must confirm it reads in S05/S18/S20 without hurting them.
+check("shoulder rod is thicker and darker (fix round 1i)",
+      'p.band([[150, 640], [540, 220]], "#3A2A18", 4 * u, 1.2 * u, "round");' in people_src)
+# S21 CAMERA (worker C): CAMS[21] is now a single static key at the mid
+# framing (pos (-0.45, 1.4, 5.65), look (0, 1.1, 0), fov 54), so the S21
+# motion clip is a true static-camera control. The mid camera is identical
+# to the old move's mid by construction, so all S21 mid checks keep their
+# values (S21 mid checks, yard-foreground loop, startle-hand check).
+# WORKFLOWS (worker C): new files, never edits. Stills batch1i (36 entries:
+# 35 shots + 23kneel at f1820, S35 f2905, caption nudges kept). Motion
+# clips batch1i (4 clips: S05/S18/S32/S21, all four because motion code
+# changed in all four shots). Proj does not parse workflow files; the
+# parent verifies them from the staged push list.
+# MOTION TABLE: the 1i addendum in remotion/motion_table_1f_B.md corrects
+# the 1g claims the render contradicted (shimmer mechanism, reed positions,
+# cloud counts/positions, sign position, S21 camera drift). The table must
+# describe the render, not the intent.
 
 if FAILURES:
     print(f"{len(FAILURES)} CHECK(S) FAILED: {FAILURES}")
