@@ -357,6 +357,11 @@ const Beat6: React.FC<{ base: number }> = ({ base }) => (
 
 // Outro: 19.74-21.37s (f592-641). Wide shot continues; calm loop-back line.
 // Calm entrance: fade/slide over 20 frames, NOT a pop.
+// Text sits at y1400-1501: below the face in the close-up (face ends ~y1085,
+// mouth ~y1012) and below both faces in the wide shot (faces end ~y979).
+// Background there is the black sweater in close-up and cabinet/floor in
+// wide shot, so white 96px text stays readable in both framings.
+// Previous position (top 900) put the text over the mouth/chin in close-up.
 const Outro: React.FC = () => {
   const frame = useCurrentFrame();
   const opacity = interpolate(frame, [0, 20], [0, 1], {
@@ -374,7 +379,7 @@ const Outro: React.FC = () => {
       style={{
         position: "absolute",
         left: 64,
-        top: 900,
+        top: 1400,
         width: 952,
         textAlign: "center",
         fontFamily: "Poppins, sans-serif",
@@ -393,12 +398,26 @@ const Outro: React.FC = () => {
 
 export const SimInvest: React.FC = () => {
   const frame = useCurrentFrame();
-  // Continuous slow push-in on the footage: 1.00 to 1.07 over the whole clip.
+  // Continuous slow push-in on the footage: 1.00 to 1.07 over the clip.
   // One continuous move (no per-beat reset) so the continuous footage never jumps.
-  const push = interpolate(frame, [0, DURATION_FRAMES], [1, 1.07], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  // Outro exception (f592-641): ease the scale back to 1.0 over the first 20
+  // outro frames (same window as the outro text fade) and hold 1.0 after, so
+  // the wide shot is never cropped. A hard set to 1.0 at f592 would be a
+  // visible 6.5 percent zoom-out jump on the same close-up shot (scale at
+  // f592 is 1.0646); the 20-frame ease avoids that. Wide-shot frames
+  // (f616-641) sit at exactly 1.0.
+  const OUTRO_START = 592;
+  const pushAtOutroStart = 1 + (0.07 * OUTRO_START) / DURATION_FRAMES;
+  const push =
+    frame < OUTRO_START
+      ? interpolate(frame, [0, DURATION_FRAMES], [1, 1.07], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : interpolate(frame, [OUTRO_START, OUTRO_START + 20], [pushAtOutroStart, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        });
   return (
     <AbsoluteFill style={{ backgroundColor: "#000000" }}>
       <div
