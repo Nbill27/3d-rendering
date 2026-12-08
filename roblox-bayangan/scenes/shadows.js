@@ -207,13 +207,16 @@ export default {
       // point at Bara reads with Bara in frame; Bara only steps back in n=2 (the face shot).
       const pb = Math.min(1, Math.max(0, (raw - d.at('menunjuk')) / 0.25))
       const pc = Math.min(1, Math.max(0, (raw - d.at('dadanya')) / 0.25))
-      // the chest point must come from the FRONT: the old end [45,-38] swung the arm forward only
-      // 45 deg and 38 deg inward, so the arm box crossed the torso's front-left corner —
-      // "shadow: armR in torso" for the whole sub-shot in run #6 (31 frames). The new end [85,-36]
-      // keeps the arm ~85 deg forward (hand over the left chest, 0.7 in front of it) while the
-      // inward angle brings the hand onto the chest; the whole interpolated path stays in front
-      // of the torso. The [88,28] point at Bara is unchanged (it was clean in run #6).
-      const armR = pc > 0 ? [88 + (85 - 88) * pc, 28 + (-36 - 28) * pc] : [88 * pb, 28 * pb]
+      // the chest point must come from the FRONT, but not too far inward: the run #7 end
+      // [85,-36] itself clipped — a dense 0.1s sweep proved it: clean at 35.5s (pc=0.80,
+      // out=-23 deg) and CLIP "shadow: armR in torso" from 35.6s (pc=1.0, out=-36) through
+      // 36.4s, the rest of the beat (run #7: 29 frames, first CLIP 35.53s). Past ~-24..-31 deg
+      // inward, the arm box's inner edge crosses the torso's front-right corner while its z is
+      // still inside the torso's depth. The new end [85,-15] keeps the hand just outside the
+      // torso's right edge, in front of the chest at chest height, with the head nodding down
+      // at it; the whole path stays at out >= -15, well clear of the threshold. The [88,28]
+      // point at Bara is unchanged (clean in runs #6 and #7).
+      const armR = pc > 0 ? [88 + (85 - 88) * pc, 28 + (-15 - 28) * pc] : [88 * pb, 28 * pb]
       const head = pc > 0 ? [20 * pc, -28 * (1 - pc), 0] : [0, -28 * pb, 0]
       shadow.pose({ armR, head })
       show(bara, n === 2 ? 195 : 197, 0, n === 2 ? 4 : 0, 0, 'oh'); if (n === 0) talk(bara) // n=2: Bara steps back out of the face shot, his blue arm intruded bottom-left
