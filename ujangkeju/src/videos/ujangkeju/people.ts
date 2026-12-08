@@ -189,6 +189,38 @@ const clasp = (p: Pen, hand: P2, side: number, u: number, skin: string = SKIN_TA
   }
 };
 
+/** ONE clasped-hands unit (S28 cheer, batch 1i): the two raised hands must read
+ *  as ONE joined clasp, not two palms placed at one point. The 1h clasp() drew
+ *  two palm ellipses with fingers splaying out in opposite directions (each
+ *  set points toward its own partner's body, i.e. away from the shared centre),
+ *  so the join read as two waving hands with a dark notch under the point, even
+ *  though the palm centres coincide. This draws ONE unit: a single shared palm
+ *  ellipse (18u round, wider than one hand, big enough to cover Ujangkeju's
+ *  hand dot where the unit is drawn on the janda's canvas last) with 4 tan
+ *  fingers crossing from the right edge to past the centre and 4 pale fingers
+ *  crossing from the left edge to past the centre; the two sets interleave at
+ *  the centre line (tan/pale alternating about every 3u), so the fingers read
+ *  as interlocked, not splayed. Drawn ONCE, on the janda's canvas (she draws
+ *  last), from her hand point; Ujangkeju's cheer post draws nothing. */
+const claspUnit = (p: Pen, hand: P2, u: number) => {
+  p.ell(hand[0], hand[1], 18 * u, 18 * u, SKIN_TAN, 2.5 * u);
+  // Ujangkeju's fingers: from the right edge, across the palm to the left.
+  for (const [bx, by, tx, ty] of [[15, -7, -11, 1], [16, -1, -10, 7], [15, 5, -11, 13], [13, 10, -9, 18]] as const) {
+    const base: P2 = [hand[0] + bx * u, hand[1] + by * u];
+    const tip: P2 = [hand[0] + tx * u, hand[1] + ty * u];
+    taper(p, base, tip, 4 * u, 2.8 * u, INK);
+    taper(p, base, tip, 2.8 * u, 1.8 * u, SKIN_TAN);
+  }
+  // the janda's fingers: from the left edge, across the palm to the right,
+  // interleaving with the tan fingers at the centre line.
+  for (const [bx, by, tx, ty] of [[-15, -4, 11, 4], [-16, 2, 10, 10], [-15, 8, 11, 16], [-13, 13, 9, 20]] as const) {
+    const base: P2 = [hand[0] + bx * u, hand[1] + by * u];
+    const tip: P2 = [hand[0] + tx * u, hand[1] + ty * u];
+    taper(p, base, tip, 4 * u, 2.8 * u, INK);
+    taper(p, base, tip, 2.8 * u, 1.8 * u, SKIN_PALE);
+  }
+};
+
 /** cupped hand (S09 tetangga peek, batch 1h): a shading palm, no splayed fingers.
  *  Same palm ellipse as fan(), but NO finger strokes: the 1g fan at the temple
  *  read as a splayed starfish. A bare palm + the reaching arm reads as a hand
@@ -273,9 +305,12 @@ const basketAt = (p: Pen, x: number, y: number, u: number) => {
 /** fishing rod carried over the shoulder: drawn BEFORE the body (pre-pass) so the
  *  middle hides behind the torso and only the ends show. Line (150, 640)-(540, 220):
  *  at x 390 it is y 382, just above the right shoulder (376, 440), so the grip hand
- *  at (420, 349) sits ON the visible segment. p.band, the old rifle pattern. */
+ *  at (420, 349) sits ON the visible segment. p.band, the old rifle pattern.
+ *  Fix round 1i (merge): the rod barely read in S05 (only a short pale tip
+ *  right of the head), so the band is thicker (2.5u to 4u) and darker
+ *  (#5A4630 to #3A2A18). Same line, same poses (carry/trudge/hope). */
 const rodShoulder = (p: Pen, u: number) => {
-  p.band([[150, 640], [540, 220]], "#5A4630", 2.5 * u, 1.2 * u, "round");
+  p.band([[150, 640], [540, 220]], "#3A2A18", 4 * u, 1.2 * u, "round");
 };
 
 /** janda long hair: the old `hair` hat draws only the crown cap, so the length comes
@@ -323,6 +358,10 @@ type PoseDef = {
   wave?: number; point?: number; openHands?: number; prop?: Prop;
   hold?: (g: Geom, role: CharRole, phase: number) => Hold | undefined;
   hold2?: (g: Geom, role: CharRole, phase: number) => Hold | undefined;
+  /** holdBehind (S07 fish, batch 1i): draw the hold reach arm BEHIND the torso
+   *  (front: false in the toon.ts SIT branch) instead of over it, so the arm
+   *  cannot cover chest art. Only the hold arm; hold2 stays in front. */
+  holdBehind?: boolean;
   pre?: (p: Pen, g: Geom) => void;
   post?: (p: Pen, g: Geom, role: CharRole, phase: number) => void;
 };
@@ -415,7 +454,7 @@ const POSE: Record<CharPose, PoseDef> = {
   // 9u / 2u. Thumbs hooked at the shirt side seams, chest out kept.
   proud: { mode: "stand", expr: "biggrin", tilt: -7, hold: () => HL(220, 565), hold2: () => H1(380, 565) },
   // S07 no bite: sitting on the bank, leaning FORWARD toward the rod, BOTH hands ON the
-  // rod (hold targets on the rod line (250, 900)-(460, 660): grips (315, 826) and
+  // rod (hold targets on the rod line (180, 940)-(460, 660): grips (220, 900) and
   // (446, 676)), hands re-dotted over the rod so they read as GRIPS. Flat BORED stare.
   // Batch 1g: the rod band was drawn POST-pass, OVER the torso, diagonally across
   // the chest: in SIT mode KDM sits at y 739 (chin 683 + 0.25*HH, NOT the stand
@@ -434,11 +473,31 @@ const POSE: Record<CharPose, PoseDef> = {
   // edge (385) by 30.3u in x and sits outside the torso, on the visible rod.
   // Trade-off recorded: grip 1 sits over the tiger's head/ears (the rod crosses
   // the tiger band for x 243-317); the task criterion is KDM/SILIWANGI only.
-  fish: { mode: "sit", expr: "bored", tilt: 10, hold: () => HL(315, 826), hold2: () => H1(446, 676),
-    pre: (p, g) => { p.band([[250, 900], [460, 660]], "#5A4630", 2.5 * g.u, 1.2 * g.u, "round"); },
+  // Batch 1i: the 1h grips still failed (KDM reads "<DM", S of SILIWANGI partly
+  // clipped, grip1 over the tiger's head/ears). ROOT CAUSE, measured in the 1h
+  // still: the K and the S are covered by the LEFT ARM, not the dot (the arm
+  // from the left shoulder (259, 700) to the grip runs straight down the K and
+  // the S; the dot at (315, 826) only covers the tiger). Moving the dot along
+  // the rod cannot fix the arm: any arm from that shoulder to a grip below the
+  // text rows crosses the K/S column, and on the 1g rod the only dot position
+  // clearing KDM/SILIWANGI/tiger-head-ears is the bottom end (250, 900), where
+  // the dot still grazes the tiger body and has no visible rod under it. So:
+  // (1) the left (hold) arm draws BEHIND the torso (holdBehind, toon.ts SIT
+  // branch; the right arm stays in front, S32 porch is untouched), so no arm
+  // crosses the chest art; (2) the rod line moves to (180, 940)-(460, 660) and
+  // grip1 to (220, 900), on the rod's visible lower-left stub: the dot clears
+  // KDM by 100u, SILIWANGI by 74u, the tiger head/ears by 40u and the tiger
+  // body by 9u of clear space past the dot edge, and 25u of rod shows
+  // below-left of the dot, so the hand reads as gripping it. Grip2 (446, 676)
+  // is unchanged; the new rod passes 2u from its centre, inside the dot.
+  // Trade-off recorded: the dot overlaps the top of the left thigh (dark on
+  // dark, about 22u) and sits at the torso's left edge; the left arm itself is
+  // not visible (it passes behind the torso, as the rod does).
+  fish: { mode: "sit", expr: "bored", tilt: 10, holdBehind: true, hold: () => HL(220, 900), hold2: () => H1(446, 676),
+    pre: (p, g) => { p.band([[180, 940], [460, 660]], "#5A4630", 2.5 * g.u, 1.2 * g.u, "round"); },
     post: (p, g) => {
       p.stroke([[460, 660], [485, 800]], 1.2 * g.u, INK);
-      p.dot(315, 826, 13 * g.u); p.dot(446, 676, 13 * g.u);
+      p.dot(220, 900, 13 * g.u); p.dot(446, 676, 13 * g.u);
     } },
   // S09 tap: head down, both hands holding the phone LOW at waist height.
   // Batch 1g: the 1f phone (300, 520) spans y 472-568, x 273-327, dead centre on
@@ -604,9 +663,18 @@ const POSE: Record<CharPose, PoseDef> = {
   // the fingers cup toward the partner and the two hands read as ONE joined clasp.
   // Points unchanged: UJ (488, 120) / janda (112, 75), world (0.81, 1.85), screen
   // (65.7, 21.8). One entry covers both roles (role-dependent hold/post).
+  // Batch 1i: the 1h clasp STILL read as two separate splayed palms (the two palm
+  // centres coincide, but each set of fingers points away from the shared centre
+  // toward its own partner's body, with a dark notch under the point). The post
+  // now draws ONE clasped-hands unit (claspUnit: single shared palm, fingers
+  // crossing over it and interleaving) on the janda's canvas only, from her
+  // hand point (112, 75); Ujangkeju's post draws nothing, so the unit is never
+  // doubled, and his hand dot is covered by the unit palm (18u round, sized to
+  // cover the dot across the two canvases' breathe offset at the still frame).
+  // The hold arms are unchanged (both still reach the clasp). S23 is untouched.
   cheer: { mode: "stand", expr: "biggrin", tilt: 8, headTilt: 14,
     hold: (g, role) => (role === "janda" ? HL(112, 75) : H1(488, 120)),
-    post: (p, g, role) => clasp(p, role === "janda" ? [112, 75] : [488, 120], role === "janda" ? -1 : 1, g.u, role === "janda" ? SKIN_PALE : SKIN_TAN) },
+    post: (p, g, role) => { if (role === "janda") claspUnit(p, [112, 75], g.u); } },
   // S26 "Buka warung kopi": phone at the ear, sweet-talk face, LEFT hand behind the
   // back with crossed fingers VISIBLE at design x about 120, clear of the torso edge
   // (torso edge is x about 205), with only a short sleeve stub crossing to it so the
@@ -701,7 +769,7 @@ export const drawPerson = (p: Pen, role: CharRole, pose: CharPose, phase = 0) =>
   bodyFront(p, cfg.outfit, {
     phase, expr: ex.expr, mode: def.mode, lookUp: ex.lookUp ?? 0, blink: def.blink ?? false,
     tilt, headTilt, wave: def.wave, point: def.point, openHands: def.openHands, prop: def.prop ?? null,
-    hold: def.hold?.(g, role, phase), hold2: def.hold2?.(g, role, phase),
+    hold: def.hold?.(g, role, phase), hold2: def.hold2?.(g, role, phase), holdBehind: def.holdBehind,
     facing: def.facing ?? 0, seed: cfg.seed,
   });
   // janda long hair (strands + earrings) before the pose post-pass, so a raised basket

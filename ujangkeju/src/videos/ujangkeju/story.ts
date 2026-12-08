@@ -510,7 +510,11 @@ const CAMS: Record<number, Key[]> = {
   // the dirt bottom (40% in batch 1c) depends on the bamboo fence (worker C item 9), not the camera.
   // Fix round 1e: Ujangkeju slot -1.2 to -1.0 (see charSlots); mid (old-cast heads, centres 1.448/1.401):
   // Ujangkeju head left edge 7.8%, hand 11.4%, feet 69.1%; janda head right edge 90.0%, feet 68.4%.
-  21: move(1634, 1726, { pos: [-0.5, 1.4, 5.8], look: [0, 1.1, 0], fov: 54, roll: 0 }, { pos: [-0.4, 1.4, 5.5], look: [0, 1.1, 0], fov: 54, roll: 0 }),
+  // Fix round 1i (motion QA 1g): STATIC hold, no drift. The 1g move drifted
+  // pos x 0.1 m and z 0.3 m and measured +26 px roof drift in the clip, so
+  // the camera is now a single static key at the exact mid values of the
+  // old move (pos (-0.45, 1.4, 5.65)), so the f1680 mid framing is unchanged.
+  21: [{ f: 1634, s: () => ({ pos: [-0.45, 1.4, 5.65], look: [0, 1.1, 0], fov: 54 }) }],
   // S22 face close-up (head + shoulders only) of the janda at (1.2, 0, 0).
   22: move(1726, 1779, { pos: [0.6, 1.6, 2.2], look: [1.2, 1.6, 0], fov: 42, roll: 0 }, { pos: [0.6, 1.6, 2.0], look: [1.2, 1.6, 0], fov: 42, roll: 0 }),
   // S23 medium shot in the yard, couple at (0.4..1.2, 0, 0), wedding arch behind.

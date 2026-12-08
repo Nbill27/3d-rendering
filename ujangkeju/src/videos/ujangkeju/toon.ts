@@ -947,6 +947,12 @@ export type FrontOpts = {
   /** second reaching arm (Ujangkeju batch 1e): same pattern as hold, for poses that need BOTH
    *  arms to reach (crossed arms, phone + hip hand, foto, pockets, porch, wise + phone). */
   hold2?: { side: -1 | 1; at: [number, number] };
+  /** holdBehind (Ujangkeju batch 1i, S07 fish only): draw the hold reach arm BEHIND
+   *  the torso (SIT branch) instead of over it, so a reaching arm cannot cover chest
+   *  art (the S07 left arm ran straight down the KDM K and the SILIWANGI S). Only
+   *  the hold arm goes behind; hold2 stays in front. Poses that do not set it are
+   *  unchanged (S32 porch keeps both arms in front). */
+  holdBehind?: boolean;
   /** draw the map in the reaching hand (Keumalahayati Cornelius). Ujangkeju never holds a map,
    *  so this is opt-in; without it a hold hand stays an empty ink dot. */
   holdMap?: boolean;
@@ -960,7 +966,7 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 };
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
-  const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave, swordUp, hold, hold2, holdMap,
+  const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave, swordUp, hold, hold2, holdMap, holdBehind,
     lookUp = 0, point, openHands, light = DEF_LIGHT, facing = 0, seed = 1 } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
@@ -1070,7 +1076,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   // Ujangkeju batch 1e: a reaching arm wins over the resting sit arm, so S07 (fish) and
   // S32 (porch) can reach while seated; otherwise the sit arm rests on the thigh.
   if (mode === "sit") for (const side of [-1, 1] as const) {
-    if (hold?.side === side) arms.push({ pts: reachArm(side), front: true });
+    if (hold?.side === side) arms.push({ pts: reachArm(side), front: holdBehind ? false : true });
     else if (hold2?.side === side) arms.push({ pts: reachArm2(side), front: true });
     else arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   }
