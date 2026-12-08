@@ -187,8 +187,12 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     const wStep = (slot.pose === "walk" || slot.pose === "trudge") ? Math.round(walkPhase(f) * 4) % 4 : 0;
     // The S13 wise-hand raise is quantized to 8 steps so the pool caches 8 drawings.
     const wStep2 = slot.pose === "wise" ? Math.round(wisePhase(f) * 8) : 0;
+    // Fix round batch 1e: carry (S05), hope (S20) and startle (S21) are frozen mid-stride
+    // poses, not walking shots, so they use a fixed phase 0.25 (old march legs: one foot
+    // planted, one at peak lift) instead of phase 0 (feet together, standing still).
+    const frozen = slot.pose === "carry" || slot.pose === "hope" || slot.pose === "startle";
     const key = `PPL|${slot.role}|${slot.pose}|${wStep}|${wStep2}`;
-    const phase = (slot.pose === "walk" || slot.pose === "trudge") ? wStep / 4 : wStep2 / 8;
+    const phase = frozen ? 0.25 : (slot.pose === "walk" || slot.pose === "trudge") ? wStep / 4 : wStep2 / 8;
     out.places.push(personPlace(slot.x, slot.y, slot.z, key, (p) => drawPerson(p, slot.role, slot.pose, phase), sc, slot.mirror ?? false));
     blob(out, slot.x, slot.y, slot.z, slot.scale ?? 1);
   });

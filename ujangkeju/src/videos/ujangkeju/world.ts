@@ -183,8 +183,19 @@ const saldoZeroTex = () => ctex("phoneSaldoZero", 640, 1024, (g) => {
   g.beginPath(); g.roundRect(120, 640, 400, 80, 40); g.stroke();
   g.fillStyle = "#F5F0DC"; g.font = "800 40px Poppins, sans-serif";
   g.fillText("Coba Lagi", 320, 692);
-  g.fillStyle = "#14100E"; g.font = "400 40px Poppins, sans-serif";
-  g.fillText("Keluar", 320, 800);
+  // Fix round 1e: "Keluar" was drawn in #14100E on a #14100E background,
+  // invisible. Now an outlined button like "Coba Lagi". Below it, the
+  // beat summary from the locked story values only (S08 saldo, S10 bet):
+  // what was lost. No invented amounts or text.
+  g.strokeStyle = "#9AA4B4"; g.lineWidth = 3;
+  g.beginPath(); g.roundRect(120, 760, 400, 80, 40); g.stroke();
+  g.fillStyle = "#F5F0DC"; g.font = "800 40px Poppins, sans-serif";
+  g.fillText("Keluar", 320, 812);
+  g.strokeStyle = "rgba(154,164,180,0.4)"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(120, 880); g.lineTo(520, 880); g.stroke();
+  g.fillStyle = "#9AA4B4"; g.font = "400 36px Poppins, sans-serif";
+  g.fillText("Saldo awal Rp 4.800.000", 320, 932);
+  g.fillText("Bet terakhir Rp 500.000", 320, 982);
 });
 // Phone screen: the plain house photo (S30, before the swap). A simple
 // front view of the real house: white walls, terracotta roof, door,
@@ -435,22 +446,27 @@ const thumbTex = () => ctex("thumbUjang", 256, 256, (g) => {
   // Fix round 2: a real thumb, not a capsule. Tapered: wide at the
   // knuckle, narrowing to a rounded tip at the bottom, with a pale nail
   // near the tip and one knuckle line. It points down; the per-shot
-  // rotation in update() angles it (S02 -0.35 rad, about 20 degrees).
+  // rotation in update() angles it (S02 -0.25 rad, about 14 degrees).
+  // Fix round 1e: WIDER and squatter. The round-2 shape was only 72 of
+  // 256 px wide (28% of the plane, about 0.03 m at S27 scale 0.45), so
+  // it read as a tiny tan sliver even when its tip sat on the button
+  // centre. Now 128 px wide (50%) and 170 tall, so at S27 scale 0.6 it
+  // is about 0.072 m wide on the Terima button and reads as a thumb.
   g.fillStyle = "#D9A878"; g.strokeStyle = "#1A140E"; g.lineWidth = 6;
   g.beginPath();
-  g.moveTo(-30, -110);
-  g.quadraticCurveTo(-36, -20, -24, 60);
-  g.quadraticCurveTo(-20, 100, 0, 108);
-  g.quadraticCurveTo(20, 100, 24, 60);
-  g.quadraticCurveTo(36, -20, 30, -110);
+  g.moveTo(-58, -85);
+  g.quadraticCurveTo(-64, -20, -46, 55);
+  g.quadraticCurveTo(-42, 85, 0, 85);
+  g.quadraticCurveTo(42, 85, 46, 55);
+  g.quadraticCurveTo(64, -20, 58, -85);
   g.closePath();
   g.save(); g.translate(128, 128); g.fill(); g.stroke(); g.restore();
   g.save(); g.translate(128, 128);
   g.fillStyle = "#F5E0C8";
-  g.beginPath(); g.ellipse(0, 62, 14, 22, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(0, 45, 18, 24, 0, 0, Math.PI * 2); g.fill();
   g.strokeStyle = "rgba(26,20,14,0.6)"; g.lineWidth = 3; g.stroke();
   g.strokeStyle = "rgba(26,20,14,0.5)"; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(-28, -40); g.quadraticCurveTo(0, -30, 28, -40); g.stroke();
+  g.beginPath(); g.moveTo(-50, -30); g.quadraticCurveTo(0, -22, 50, -30); g.stroke();
   g.restore();
 });
 const fingerTex = () => ctex("fingerUjang", 256, 256, (g) => {
@@ -478,15 +494,52 @@ const fingerTex = () => ctex("fingerUjang", 256, 256, (g) => {
 });
 const thumbsUpTex = () => ctex("thumbsUpUjang", 256, 256, (g) => {
   g.clearRect(0, 0, 256, 256);
+  // Fix round 1e: a clearer hand. The thumb column keeps its nail; the
+  // fist now has three finger lines plus a knuckle arc, so it reads as
+  // a hand, not a flat shape. Drawn pointing up; per-shot rotation -0.15.
   g.fillStyle = "#D9A878"; g.strokeStyle = "#1A140E"; g.lineWidth = 6;
   g.beginPath(); g.roundRect(118, 28, 46, 120, 23); g.fill(); g.stroke();
   g.fillStyle = "#F5E0C8";
   g.beginPath(); g.ellipse(141, 56, 13, 18, 0, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#D9A878";
+  g.strokeStyle = "rgba(26,20,14,0.6)"; g.lineWidth = 3; g.stroke();
+  g.fillStyle = "#D9A878"; g.strokeStyle = "#1A140E"; g.lineWidth = 6;
   g.beginPath(); g.roundRect(66, 128, 124, 96, 24); g.fill(); g.stroke();
   g.strokeStyle = "rgba(26,20,14,0.5)"; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(96, 150); g.lineTo(96, 200); g.moveTo(126, 150); g.lineTo(126, 200); g.stroke();
+  g.beginPath();
+  g.moveTo(96, 150); g.lineTo(96, 200);
+  g.moveTo(126, 150); g.lineTo(126, 200);
+  g.moveTo(156, 150); g.lineTo(156, 200);
+  g.stroke();
+  g.beginPath(); g.moveTo(80, 150); g.quadraticCurveTo(128, 138, 176, 150); g.stroke();
 });
+
+// Low grass tufts (fix round 1e, Papua approach): [x, z, height] in a
+// band z 0.7-1.7, so they project into the bottom corners at the mid
+// stills. Positions were verified by projection against the story.ts
+// CAMS at every mid still: 3-11 tufts land in the lower sides per shot,
+// none covers a character upper body. Seeded scatter, deterministic.
+const FISH_TUFTS: [number, number, number][] = [
+  [0.06, 1.37, 0.36], [0.91, 1.02, 0.37], [-1.38, 1.22, 0.37], [0.75, 1.32, 0.36], [-0.32, 1.29, 0.38], [-0.68, 0.76, 0.29],
+  [-1.93, 1.03, 0.42], [-2.23, 1.48, 0.37], [0.82, 0.76, 0.26], [-0.84, 1.43, 0.42], [-2.15, 0.87, 0.33], [-1.32, 1.64, 0.38],
+  [2.2, 1.03, 0.44], [-1.85, 0.98, 0.4], [-2.29, 0.72, 0.31], [-1.54, 1.54, 0.28], [2.03, 0.97, 0.33], [1.62, 0.92, 0.37],
+  [-0.81, 0.85, 0.34], [0.46, 1.44, 0.4], [-0.03, 1.27, 0.4], [0.11, 1.36, 0.38], [-1.85, 0.84, 0.44], [-1.45, 0.7, 0.27],
+  [-0.9, 1.18, 0.25], [2.44, 0.78, 0.31], [-0.94, 1.61, 0.43], [-2.0, 0.84, 0.33], [-2.55, 0.84, 0.41], [-0.89, 1.3, 0.39],
+  [0.12, 0.86, 0.26], [1.51, 1.28, 0.38], [-1.19, 0.93, 0.28], [-2.01, 1.3, 0.27], [0.21, 0.79, 0.29], [1.4, 1.05, 0.32],
+];
+const ROAD_TUFTS: [number, number, number][] = [
+  [-1.02, 1.47, 0.32], [2.28, 1.24, 0.31], [0.64, 1.47, 0.32], [1.42, 1.47, 0.42], [-1.47, 0.89, 0.43], [-1.64, 1.61, 0.4],
+  [-0.34, 1.33, 0.31], [0.31, 1.14, 0.3], [-1.1, 0.94, 0.41], [-1.68, 1.45, 0.37], [0.43, 1.59, 0.43], [-0.59, 0.74, 0.37],
+  [1.41, 1.2, 0.37], [-1.5, 1.04, 0.29], [0.39, 0.78, 0.4], [-0.52, 1.63, 0.43], [-1.78, 1.41, 0.44], [-0.02, 1.33, 0.45],
+  [1.38, 0.81, 0.29], [-0.55, 1.48, 0.26], [1.3, 1.06, 0.32], [1.76, 0.83, 0.4], [0.56, 1.28, 0.31], [2.18, 1.16, 0.38],
+];
+const YARD_TUFTS: [number, number, number][] = [
+  [1.73, 1.0, 0.34], [0.97, 1.12, 0.31], [1.57, 1.24, 0.28], [2.31, 1.42, 0.28], [0.24, 1.28, 0.35], [1.79, 1.35, 0.3],
+  [-0.17, 1.04, 0.35], [-2.57, 1.27, 0.31], [-1.16, 1.02, 0.33], [-2.42, 1.49, 0.37], [-1.44, 0.9, 0.27], [-1.21, 1.05, 0.3],
+  [1.96, 0.72, 0.34], [-0.46, 0.9, 0.25], [1.23, 1.19, 0.27], [-2.0, 1.03, 0.44], [-2.31, 1.64, 0.38], [-1.52, 1.26, 0.4],
+  [2.09, 1.53, 0.3], [-1.39, 1.39, 0.35], [-1.86, 1.32, 0.34], [1.11, 0.9, 0.3], [1.02, 1.64, 0.29], [-0.68, 1.1, 0.33],
+  [2.58, 1.0, 0.32], [0.22, 0.87, 0.28], [-2.34, 1.62, 0.44], [1.34, 1.09, 0.42], [-0.6, 1.05, 0.37], [-1.13, 1.01, 0.3],
+  [1.31, 1.5, 0.27], [-0.95, 1.46, 0.26], [-0.28, 1.52, 0.33], [2.31, 1.1, 0.4], [1.75, 1.4, 0.26], [-0.12, 1.27, 0.31],
+];
 
 // ---------------- the World ----------------
 export class World {
@@ -509,7 +562,11 @@ export class World {
   private phoneCard: THREE.Group;
   // animated props (kept as refs so update() can pose them per frame)
   private waterTex: THREE.Texture;
+  private treelineTex: THREE.Texture;
   private reeds: { g: THREE.Group; ph: number }[] = [];
+  private fgReeds: THREE.Group[] = [];
+  private fishTufts: THREE.InstancedMesh; private roadTufts: THREE.InstancedMesh; private yardTufts: THREE.InstancedMesh;
+  private roadFgGroup: THREE.Group;
   private floatBob: THREE.Group;
   private rodGroup: THREE.Group; private bucketGroup: THREE.Group;
   private archGroup: THREE.Group;
@@ -598,7 +655,7 @@ export class World {
     const roofMat = mat("roofUjang", () => ({ map: roofHD("#8A4A30"), color: "#8A4A30" }));
     const bambooMat = mat("bambooUjang", () => ({ color: "#A8A06A" }));
     const reedMat = mat("reedUjang", () => ({ color: "#4E7A3A" }));
-    const reedTipMat = mat("reedTipUjang", () => ({ color: "#8A6A3A" }));
+    const reedTipMat = mat("reedTipUjang", () => ({ color: "#6A5A28" })); // Fix round 1e: dark olive-brown, not gold; the #8A6A3A tips read as a solid gold mass when a clump sits close to the lens (S08).
     const sofaMat = mat("sofaUjang", () => ({ color: "#7A3B2E" }));
     const sofaLightMat = mat("sofaLightUjang", () => ({ color: "#8A4A3A" }));
     const bucketMat = mat("bucketUjang", () => ({ color: "#A03028" }));
@@ -677,20 +734,23 @@ export class World {
     // Riverbank at the origin: mud bank in front, blue-green water
     // behind (z -1.5 to -16), world-locked reed clumps at both frame
     // edges, banana trees + one big tree behind, distant treeline,
-    // bucket + rod at (0.6, 0, 0.5), float bobbing on the water.
+    // bucket + rod at (0.15, 0, 0.5), float bobbing on the water.
     const fish = this.fish = new THREE.Group();
     const bank = plane(40, 10, mudGround); bank.rotation.x = -Math.PI / 2; bank.position.set(0, 0, 3.5); fish.add(bank);
     this.waterTex = rep(water(), 6, 6);
     const riverMat = mat("riverUjang", () => ({ map: this.waterTex, color: "#3E7A6A" }));
     const river = plane(40, 15, riverMat); river.rotation.x = -Math.PI / 2; river.position.set(0, 0.02, -9); fish.add(river);
     // distant treeline panorama across the river, so the sky band is
-    // never empty above the water.
-    const treelineTex = treelinePanorama("treelineUjang", {
+    // never empty above the water. Fix round 1e: the plane is 60x10 at
+    // y 5 (was 60x8 at y 4), so the far canopy top stretches up and the
+    // white sky band above it shrinks; the road and yard reuse this
+    // same panorama (stored on the class) for their sky bands.
+    this.treelineTex = treelinePanorama("treelineUjang", {
       far: ["#5A7A4A", "#4A6A3E"], mid: ["#3E5A34", "#35502C"], near: ["#2E4A26", "#26401E"],
       mountain: ["#4A5A6A", "#3E4A5A"], haze: "#C8D8E8", rim: null,
     }, 8, 0, 0, 2, false, 2048, 512);
-    const treeline = plane(60, 8, new THREE.MeshBasicMaterial({ map: treelineTex, transparent: true, depthWrite: false }));
-    treeline.position.set(0, 4, -15); treeline.layers.set(NOINK); fish.add(treeline);
+    const treeline = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineTex, transparent: true, depthWrite: false }));
+    treeline.position.set(0, 5, -15); treeline.layers.set(NOINK); fish.add(treeline);
     // banana trees and one big tree behind the bank (addVeg Batch).
     const vegBatch = new Batch();
     const rv = rng(SEED);
@@ -721,39 +781,46 @@ export class World {
       this.reeds.push({ g: clump, ph: i * 1.7 });
     });
     // Foreground reed tufts at the bottom corners (world-locked, never
-    // camera-relative). Fix round 3: pulled IN to the visible window
-    // at z 2.6 (the round-2 tufts at ±2.7/±2.9 projected fully OUT of
-    // frame at the mid stills, so the bottoms stayed empty mud). Each
-    // position below was verified by projection against the story.ts
-    // CAMS on disk at every fishing mid still (S05 f370 through S17
-    // f1354), character silhouette half-width 0.40 m, sway included:
-    // no tuft overlaps a character at any mid. x -1.7 fills the S05
-    // left corner; x +0.2 fills the right corner in S06/S07/S12/S14/
-    // S16/S17; the x -0.69 two-stalk tuft sits in the gap between the
-    // two men in S09. The brief's x 0.0 right anchor does NOT work:
-    // it covers the character in S06/S07/S12/S14/S16/S17, so the
-    // right anchor is +0.2. The z 3.1 row is a second reed bed behind
-    // the first. Widths are the full clump spread.
+    // camera-relative). Fix round 1e (S08 CRITICAL): the round-3 tufts
+    // were pulled in to z 2.6, only 0.7 m from the phone-card lens, and
+    // their tips were 3-4x wider than the stalks (r 0.05-0.07, h 0.35,
+    // gold #8A6A3A). At that distance each reed spans the full frame
+    // height and the DOF blur (focus at the phone, 2.8 m) smears the few
+    // stalks into one continuous soft mass, so the oversized gold tips
+    // read as a solid yellow block covering the phone's right third
+    // (Saldo/Bet amounts, 4th tile column, SPIN thumb), not as reeds.
+    // The fix: (a) the fg reeds are gated OFF in the phone-card fishing
+    // shots S08/S10/S11 (update()); (b) the tips are small (r 0.028,
+    // h 0.18) and dark olive-brown, so they read as seed heads, never a
+    // gold mass; (c) the stalks are shorter (0.6-0.85 m); (d) the
+    // x -0.69 two-stalk tuft is REMOVED: it projected to screen x 49%
+    // at all heights in S09, a full-height vertical band dead centre
+    // splitting the two-shot. The z 3.1 row is a second reed bed behind
+    // the first; it projects off-frame in the character shots.
     const fgReedSpots: [number, number, number, number][] = [
       [-1.7, 2.6, 0.25, 7], [-1.7, 3.1, 0.15, 6],
-      [0.2, 2.6, 0.15, 4], [0.2, 3.1, 0.15, 4], [-0.69, 2.6, 0.05, 2],
+      [0.2, 2.6, 0.15, 4], [0.2, 3.1, 0.15, 4],
     ];
     fgReedSpots.forEach(([x, z, w, n], i) => {
       const clump = new THREE.Group();
       for (let j = 0; j < n; j++) {
-        const h = 0.7 + rv() * 0.3;
+        const h = 0.6 + rv() * 0.25;
         const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.035, h, 5), reedMat);
         stalk.position.set((rv() - 0.5) * 2 * w, h / 2, (rv() - 0.5) * 0.25);
         stalk.rotation.z = (rv() - 0.5) * 0.25; stalk.castShadow = true; clump.add(stalk);
         if (j % 2 === 0) {
-          const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.35, 6), reedTipMat);
-          tip.position.set(stalk.position.x, h + 0.1, stalk.position.z); clump.add(tip);
+          const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.035, 0.18, 6), reedTipMat);
+          tip.position.set(stalk.position.x, h + 0.05, stalk.position.z); clump.add(tip);
         }
       }
       clump.position.set(x, 0, z);
       fish.add(clump);
       this.reeds.push({ g: clump, ph: 10 + i * 1.7 });
+      this.fgReeds.push(clump);
     });
+    // Low grass tufts along the bank (fix round 1e): the Papua approach,
+    // verified by projection at every fishing mid still.
+    this.fishTufts = this.buildTufts(fish, FISH_TUFTS);
     // the float on the water, in front of the fishing spot.
     const floatBob = this.floatBob = new THREE.Group();
     const floatBall = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshLambertMaterial({ color: "#C03028" }));
@@ -762,16 +829,24 @@ export class World {
     floatBand.position.y = 0.05; floatBob.add(floatBand);
     floatBob.position.set(0.2, 0.04, -2.5);
     fish.add(floatBob);
-    // bucket (red) at (0.6, 0, 0.5) + fishing rod at (1.4, 0, -0.4).
-    // The rod leans toward the water; a thin line runs from its tip
-    // down to the float, routed clear of the seated character.
+    // bucket (red) at (0.15, 0, 0.5) + fishing rod at (1.4, 0, -0.4).
+    // Fix round 1e coordinator addendum: group x 0.6 put the bucket centre at
+    // world x 0.85 (mesh offset 0.25), right edge 1.07, cropped at the right frame
+    // edge in S06/S07/S12/S14/S17. Group x 0.15 puts the centre at 0.40, right edge
+    // 0.62, fully in frame. The rod leans toward the water; a thin line runs from
+    // its tip down to the float, routed clear of the seated character.
     const bucketGroup = this.bucketGroup = new THREE.Group();
     const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.32, 14), bucketMat);
     bucket.position.set(0.25, 0.16, 0.2); bucket.castShadow = true; bucketGroup.add(bucket);
     const bucketRim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 6, 16), new THREE.MeshLambertMaterial({ color: "#7A2018" }));
     bucketRim.rotation.x = Math.PI / 2; bucketRim.position.set(0.25, 0.32, 0.2); bucketGroup.add(bucketRim);
-    bucketGroup.position.set(0.6, 0, 0.5);
-    fish.add(bucketGroup);
+    bucketGroup.position.set(0.15, 0, 0.5);
+    // Fix round 1e: the bucket is a child of the ROOT, not of fish. It
+    // must show in S19 (a road shot, fish invisible) tipped over beside
+    // the phone card; parented to fish it was invisible there no matter
+    // what update() set. Its own visible flag in update() still gates
+    // it per shot, so it never doubles with the carried bucket in S05.
+    R.add(bucketGroup);
     const rodGroup = this.rodGroup = new THREE.Group();
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 2.4, 6), trunkMat);
     rod.position.set(0, 1.1, 0); rod.rotation.x = -0.55; rodGroup.add(rod);
@@ -831,19 +906,26 @@ export class World {
     signPole.position.set(1.8, 1.1, -14); signPole.castShadow = true; road.add(signPole);
     const signBoard = box(1.0, 0.6, 0.06, wood); signBoard.position.set(1.8, 2.0, -14); road.add(signBoard);
     // Foreground at the bottom corners (world-locked): grass bushes and
-    // low dirt mounds, so the road bottom is never empty. Fix round 3:
-    // pulled IN to the visible window (the round-2 bushes and mounds
-    // at ±2.4 projected fully out of frame at the mids). Verified by
-    // projection at the S18/S20 mids: no bush or mound overlaps the
-    // character at any mid, and the x +1.2 bush is also clear at the
-    // S18 start and end frames. x -0.6 fills the S20 left corner,
-    // x +0.2 fills both mids, x +1.2 fills the S18 right corner. The
-    // x -0.6 mound fills nothing at either mid, so it is dropped.
+    // low dirt mounds, so the road bottom is never empty. Fix round 1e:
+    // the round-3 bushes at z 2.9 projected below the frame at the S18
+    // mid (worker B round 3). Now at z 1.6-1.9, verified by projection
+    // at the S18/S20 mids: (-0.6, 1.6) fills the S20 left corner,
+    // (0.2, 1.9) the S20 right corner, (1.2, 1.6) the S18 right corner,
+    // none overlaps a character. The bushes are built into their own
+    // group so update() can gate them off in S19 (phone card), where
+    // they would sit on the phone screen.
     const roadFg = new Batch();
-    addVeg(roadFg, "bush", -0.6, 0, 2.9, 0.5, 700, 0);
-    addVeg(roadFg, "bush", 0.2, 0, 2.9, 0.5, 701, 0);
-    addVeg(roadFg, "bush", 1.2, 0, 2.9, 0.5, 702, 0);
-    roadFg.build(road);
+    addVeg(roadFg, "bush", -0.6, 0, 1.6, 0.5, 700, 0);
+    addVeg(roadFg, "bush", 0.2, 0, 1.9, 0.5, 701, 0);
+    addVeg(roadFg, "bush", 1.2, 0, 1.6, 0.5, 702, 0);
+    const roadFgGroup = this.roadFgGroup = new THREE.Group(); roadFg.build(roadFgGroup); road.add(roadFgGroup);
+    // Low grass tufts along the road (fix round 1e): verified by
+    // projection at the S18/S20 mids, 7-9 tufts in the lower sides.
+    this.roadTufts = this.buildTufts(road, ROAD_TUFTS);
+    // Distant treeline at the end of the road, so the sky band above
+    // the houses is never empty (same panorama as the river treeline).
+    const roadTreeline = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineTex, transparent: true, depthWrite: false }));
+    roadTreeline.position.set(0, 5, -15); roadTreeline.layers.set(NOINK); road.add(roadTreeline);
     [0.2, 1.2].forEach((mx) => {
       const mound = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), new THREE.MeshLambertMaterial({ color: "#6E5238" }));
       mound.scale.set(1, 0.35, 1); mound.position.set(mx, 0.02, 3.2); mound.castShadow = true; road.add(mound);
@@ -878,46 +960,64 @@ export class World {
       const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3, 6), bambooMat);
       rail.rotation.z = Math.PI / 2; rail.position.set(cx, 1.0, cz); yard.add(rail);
     });
-    // banana trees left and right of the house. Fix round 3: the two
-    // palms at (±5, -3.5) projected out of frame in S32 (and in S21,
-    // S23, S35), so S32 showed no banana trees. They move in to flank
-    // the house at (±2.6, -4.2), height 5.0: verified by projection,
-    // the trunks sit at screen x 2-4% and 96-98% at the S32 mid
-    // (8-10% and 90-92% at the pull-out end), crowns spreading
-    // inward, so the trees read in frame in S32.
+    // banana trees left and right of the house. Fix round 1e: the two
+    // flanking trees are REAL banana trees now (buildBanana: thick
+    // pseudostem trunk, six broad drooping fronds). The addVeg palm at
+    // (±2.6, -4.2) read as round green blobs in S32: only 1-2 round
+    // lobes showed at the frame edges. The banana fronds spread inward
+    // from the trunks (verified by projection against the 1e CAMS: S32
+    // mid trunks at screen x 9% and 91%, inner frond tips at 40% and
+    // 60%, y about 40%), so the trees read in frame in S32/S35/S21.
+    // The far pair at (±6, 0.5) stays addVeg palm (background).
     const yardVeg = new Batch();
-    [[-2.6, -4.2, 5.0], [2.6, -4.2, 5.0], [-6, 0.5, 4.2], [6, 0.5, 4.4]].forEach(([x, z, h], i) => addVeg(yardVeg, "palm", x, 0, z, h, 500 + i, 0));
+    [[-6, 0.5, 4.2], [6, 0.5, 4.4]].forEach(([x, z, h], i) => addVeg(yardVeg, "palm", x, 0, z, h, 500 + i, 0));
     addVeg(yardVeg, "tall", -7, 0, -6, 7, 600, 0);
     yardVeg.build(yard);
-    // Foreground at the bottom corners (world-locked). Fix round 3:
-    // pulled IN to the visible window at z 2.6 (the round-2 posts at
-    // ±1.4 and palms at ±1.8 projected fully out of frame at the yard
-    // mids). Verified by projection at every yard mid still (S21
-    // f1680 through S35 f2864), character silhouette half-width
-    // 0.40 m: neither post overlaps a character at any mid. The
-    // x -0.5 post fills the bottom in S23/S25/S28/S34 and sits in the
-    // gap between the two characters in S21; the x -1.2 post is a
-    // sliver at the S21 left edge. No foreground palm: a palm at
-    // z 2.6 covers a character at every position where it is visible,
-    // so the foreground palms are removed and the palm element is
-    // carried by the banana trees flanking the house (above).
+    this.buildBanana(yard, -2.6, -4.2, 2.6);
+    this.buildBanana(yard, 2.6, -4.2, 2.6);
+    // Distant treeline behind the house, so the sky band above the
+    // roofline is never empty (same panorama as the river treeline).
+    const yardTreeline = plane(60, 10, new THREE.MeshBasicMaterial({ map: this.treelineTex, transparent: true, depthWrite: false }));
+    yardTreeline.position.set(0, 5, -14); yardTreeline.layers.set(NOINK); yard.add(yardTreeline);
+    // Low grass tufts across the yard (fix round 1e): verified by
+    // projection at every yard mid still, 3-11 tufts in the lower sides.
+    this.yardTufts = this.buildTufts(yard, YARD_TUFTS);
+    // Foreground at the bottom corners (world-locked). Fix round 1e:
+    // SHORT bamboo posts with node rings. The round-3 1.4 m pale posts
+    // read as huge pale poles looming at the left edge in S21/S23/S29/
+    // S32/S34/S35 (the x -0.5 post sat near the cameras' optical axis
+    // and ran the full frame height). At 0.8 m they read as fence posts
+    // in the bottom third (verified by projection against the 1e CAMS:
+    // tops at screen y 60-71% at the yard mids) and never dominate an edge.
+    // The x -1.2 post is a sliver at the S21 left edge, as before.
+    const fgNodeMat = new THREE.MeshLambertMaterial({ color: "#5A4A2A" });
     [-1.2, -0.5].forEach((fx) => {
-      const fgPost = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.4, 6), bambooMat);
-      fgPost.position.set(fx, 0.7, 2.6); fgPost.castShadow = true; yard.add(fgPost);
+      const fgPost = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.8, 6), bambooMat);
+      fgPost.position.set(fx, 0.4, 2.6); fgPost.castShadow = true; yard.add(fgPost);
+      [0.25, 0.55].forEach((ry) => {
+        const node = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 6), fgNodeMat);
+        node.position.set(fx, ry, 2.6); yard.add(node);
+      });
     });
     // Bamboo fence the janda stands by (S21): a full run behind the
-    // characters at z -0.5, posts every 0.85 m plus two rails, so it
-    // reads as a fence, not a single post. It stands behind the
-    // characters (they occlude it where they overlap) and just in
-    // front of the porch steps, and it stays in every yard shot. The
-    // side runs at x ±3.8 and the front segments at (±6, ±3) are kept.
+    // characters at z -1.2, posts every 0.85 m plus two rails, so it
+    // reads as a fence, not a single post. Fix round 1e: the run was at
+    // z -0.5, the SAME depth as the characters' slots (janda S24/S34 at
+    // z -0.5), so its front surface sat in front of the character
+    // billboards and a post read as cutting across her (S24: the post
+    // at x 1.7 projected to screen x 95%, at her right edge). At z -1.2
+    // the run is 1.2 m behind them, in front of the porch front edge,
+    // and the characters occlude it where they overlap (verified by
+    // projection: the posts land inside the characters' figure spans).
+    // It stays in every yard shot. The side runs at x ±3.8 and the front
+    // segments at (±6, ±3) are kept.
     [-2.55, -1.7, -0.85, 0, 0.85, 1.7, 2.55].forEach((fx) => {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.3, 6), bambooMat);
-      post.position.set(fx, 0.65, -0.5); post.castShadow = true; yard.add(post);
+      post.position.set(fx, 0.65, -1.2); post.castShadow = true; yard.add(post);
     });
     [0.5, 1.0].forEach((hy) => {
       const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 5.1, 6), bambooMat);
-      rail.rotation.z = Math.PI / 2; rail.position.set(0, hy, -0.5); yard.add(rail);
+      rail.rotation.z = Math.PI / 2; rail.position.set(0, hy, -1.2); yard.add(rail);
     });
     // clothes line on the right: two poles, a line, three cloths.
     [[-1.2], [-3.6]].forEach(([z]) => {
@@ -957,21 +1057,24 @@ export class World {
       yard.add(m);
       this.confetti.push({ m, x: -2 + cr() * 5, ph: cr(), sp: 0.7 + cr() * 0.6 });
     }
-    // chimney smoke puffs (S32 only): a short curling plume above the
-    // house chimney at (1.8, 4.9, -5.3). Fix round 3: the old 5-puff
-    // column rose 2.2 m and left the frame (the chimney top already
-    // sits at screen y 7.5% at the S32 mid, and a puff at y 6.0 is off
-    // the top), so batch 1c saw no smoke at all. The new plume is 8
-    // small puffs stacked 0.05 m apart, rising only 0.4 m and
-    // drifting sideways with the wind, so the whole curl stays in
-    // frame at screen y about 1-8%, x 77-85% at the mid still. Light
+    // chimney smoke puffs (S32 only): a sideways curling plume above
+    // the house chimney at (1.8, 4.9, -5.3). Fix round 1e: the round-3
+    // 8 puffs stacked 0.05 m apart read as one soft blob (and the 1c
+    // column left the frame). Now 8 puffs drift sideways with the wind,
+    // growing and thinning as they go, so the plume reads as a curl at
+    // screen x about 77-91%, y 9-13% at the S32 mid (verified by
+    // projection against the 1e CAMS). The spread is capped
+    // at x 2.71: a wider spread (x to 4.0) goes off-frame right at the
+    // mid (verified by projection), and the update() animation below
+    // only bobs the plume so its shape holds at the mid still. Light
     // warm white, kept from the round-1 lightening.
     for (let i = 0; i < 8; i++) {
-      const sc = 0.7 + (i % 3) * 0.1;
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex(), transparent: true, opacity: 0.55, depthWrite: false }));
-      sp.position.set(1.8, 4.9 + i * 0.05, -5.3); sp.scale.set(sc, sc, 1); sp.layers.set(NOINK);
+      const sc = 0.55 + i * 0.07;
+      const op = 0.55 - i * 0.03;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex(), transparent: true, opacity: op, depthWrite: false }));
+      sp.position.set(1.8 + i * 0.13, 4.9 + Math.sin(i * 0.9) * 0.2 + i * 0.05, -5.3); sp.scale.set(sc, sc, 1); sp.layers.set(NOINK);
       yard.add(sp); this.smokePuffs.push(sp);
-      this.smokeBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: i * 0.05, sc, op: 0.55 });
+      this.smokeBase.push({ x: sp.position.x, y: sp.position.y, z: sp.position.z, ph: i * 0.05, sc, op });
     }
     R.add(yard);
 
@@ -1010,7 +1113,7 @@ export class World {
     this.phoneFinger = plane(0.2, 0.2, new THREE.MeshBasicMaterial({ map: fingerTex(), transparent: true, depthWrite: false }));
     this.phoneFinger.position.z = 0.08; this.phoneFinger.visible = false; this.phoneFinger.layers.set(NOINK); phoneCard.add(this.phoneFinger);
     this.phoneThumbsUp = plane(0.3, 0.3, new THREE.MeshBasicMaterial({ map: thumbsUpTex(), transparent: true, depthWrite: false }));
-    this.phoneThumbsUp.position.set(0.34, -0.55, 0.08); this.phoneThumbsUp.visible = false; this.phoneThumbsUp.layers.set(NOINK); phoneCard.add(this.phoneThumbsUp);
+    this.phoneThumbsUp.position.set(0.22, -0.55, 0.08); this.phoneThumbsUp.visible = false; this.phoneThumbsUp.layers.set(NOINK); phoneCard.add(this.phoneThumbsUp);
     phoneCard.position.set(0, 1.0, 0.5);
     R.add(phoneCard);
     // Shutter flash (S29 only): a white plane held in front of the
@@ -1022,6 +1125,62 @@ export class World {
 
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
+
+  /** Low grass tufts (fix round 1e, Papua approach): instanced small
+   *  cones, 0.25-0.45 m tall, in the verified band, so the bottoms fill
+   *  with plants at the mid stills. Colours alternate green and dry,
+   *  like the Papua foreground. Static; the reeds already sway. */
+  private buildTufts(parent: THREE.Group, spots: [number, number, number][]): THREE.InstancedMesh {
+    const geo = new THREE.ConeGeometry(0.09, 0.6, 4);
+    geo.translate(0, 0.3, 0);
+    const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: "#FFFFFF" }), spots.length);
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0);
+    const cols = ["#6FA84E", "#7AB85A", "#6FA84E", "#C8A85A"];
+    spots.forEach(([x, z, h], i) => {
+      Q.setFromAxisAngle(up, (i * 2.39996) % (Math.PI * 2));
+      S.set(0.8 + (i % 5) * 0.1, h / 0.6, 0.8 + (i % 3) * 0.15);
+      P.set(x, 0, z);
+      M.compose(P, Q, S);
+      m.setMatrixAt(i, M);
+      m.setColorAt(i, new THREE.Color(cols[i % 4]));
+    });
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; m.layers.set(NOINK);
+    parent.add(m);
+    return m;
+  }
+
+  /** Banana tree (fix round 1e): a thick pseudostem trunk with node
+   *  rings and six broad drooping paddle fronds, so it reads as a
+   *  banana tree, not the round-lobe palm blobs of addVeg. Trunk height
+   *  h, fronds 1.6-2.4 m long, drooping about 30-40 degrees. */
+  private buildBanana(parent: THREE.Group, x: number, z: number, h: number) {
+    const g = new THREE.Group();
+    const trunkMat = new THREE.MeshLambertMaterial({ color: "#6E8A4E" });
+    const ringMat = new THREE.MeshLambertMaterial({ color: "#4E6A3A" });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.19, h, 8), trunkMat);
+    trunk.position.y = h / 2; trunk.castShadow = true; g.add(trunk);
+    [0.8, 1.5, 2.2].forEach((ry) => {
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.05, 8), ringMat);
+      ring.position.y = ry; g.add(ring);
+    });
+    const leafA = new THREE.MeshLambertMaterial({ color: "#4E7A3A" });
+    const leafB = new THREE.MeshLambertMaterial({ color: "#5E8A42" });
+    const frondGeo = new THREE.SphereGeometry(1, 12, 8);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.3;
+      const frond = new THREE.Group();
+      frond.position.set(0, h, 0); frond.rotation.y = a;
+      const blade = new THREE.Mesh(frondGeo, i % 2 ? leafA : leafB);
+      blade.scale.set(1.1, 0.12, 0.30); blade.position.set(0.95, -0.25, 0); blade.rotation.z = -0.45; blade.castShadow = true;
+      frond.add(blade); g.add(frond);
+    }
+    const tuft = new THREE.Mesh(frondGeo, leafA);
+    tuft.scale.set(0.28, 0.5, 0.28); tuft.position.y = h + 0.15; g.add(tuft);
+    g.position.set(x, 0, z); parent.add(g);
+  }
 
   /** sun direction frozen per shot: the average camera forward over the
    *  shot, rotated by the phase azimuth/elevation from lights.ts. */
@@ -1106,6 +1265,19 @@ export class World {
     this.road.visible = inShots([18, 19, 20]);
     this.yard.visible = inShots([21, 22, 23, 24, 25, 26, 27, 28, 29, 32, 33, 34, 35]); // S29 photographs the house front, so the yard stays visible there; S30/S31 are phone cards only.
     this.phoneCard.visible = inShots([2, 8, 10, 11, 19, 27, 30, 31, 33]);
+    // ---- foreground gating: the fg reeds and the low grass tufts are
+    // children of their environments, so the gates above already restrict
+    // them; these extra gates remove them in the phone-card shots, where
+    // they would project onto the phone screen (S08: 7 tufts in-frame on
+    // the card; S19: 4 tufts, one on the screen). The fg reeds are gated
+    // off in S08/S10/S11 (the S08 yellow block); the tufts in S08/S10/
+    // S11 (fishing), S19 (road) and S27/S33 (yard). The road bushes are
+    // gated off in S19 for the same reason.
+    this.fgReeds.forEach((g) => { g.visible = !(id === 8 || id === 10 || id === 11); });
+    this.fishTufts.visible = inShots([5, 6, 7, 9, 12, 13, 14, 15, 16, 17]);
+    this.roadTufts.visible = inShots([18, 20]);
+    this.yardTufts.visible = inShots([21, 22, 23, 24, 25, 26, 28, 29, 32, 34, 35]);
+    this.roadFgGroup.visible = id !== 19;
     // ---- per-shot animation ----
     // Reeds sway gently with the beat pulse; the water ripple scrolls
     // slowly; the float bobs. All three run in every fishing shot.
@@ -1120,15 +1292,23 @@ export class World {
     // Bucket + rod live on the bank in S06-S17 only. In S05 they are in
     // his hands via the carry pose in people.ts, so they must not also
     // sit at the bank. The rod never leaves the bank; the bucket is
-    // tipped over in S19 (empty, he lost).
+    // tipped over in S19 (empty, he lost). Fix round 1e: the S19 bucket
+    // was parented to fish (invisible in a road shot) AND at (0.6, 0.5),
+    // off-frame right, so the still showed no bucket at all. Now a root
+    // child (see the constructor note) at (0.7, -0.5): verified by
+    // projection at the S19 mid, centre screen (88.9, 59.6), beside the
+    // phone card (right edge 84.9%), not behind it.
     this.rodGroup.visible = inShots([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
     this.bucketGroup.visible = inShots([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19]);
     if (id === 19) {
       this.bucketGroup.rotation.z = 1.35;
-      this.bucketGroup.position.set(0.6, 0.22, 0.5);
+      this.bucketGroup.position.set(0.7, 0.22, -0.5);
     } else {
       this.bucketGroup.rotation.z = 0;
-      this.bucketGroup.position.set(0.6, 0, 0.5);
+      // Fix round 1e coordinator addendum: group x 0.15 (centre world x 0.40),
+      // not 0.6 (centre 0.85, right edge 1.07, cropped at the right frame edge
+      // in S06/S07/S12/S14/S17). S19 keeps its own tipped position above.
+      this.bucketGroup.position.set(0.15, 0, 0.5);
     }
     // Wedding arch: S23 (he kneels, then they stand under it) and S28
     // (the wedding again, with confetti). Gone in S32 (struck after).
@@ -1141,17 +1321,18 @@ export class World {
       cf.m.position.set(cf.x + 0.15 * Math.sin(t + cf.ph * 9), 3.4 - fall, -0.5 + cf.ph * 1.5);
       cf.m.rotation.z = cf.ph * 6 + t * 1.5;
     });
-    // S32 chimney smoke: puffs rise only 0.4 m and drift sideways, so
-    // the curl stays inside the frame (see the creation note above).
+    // S32 chimney smoke: the plume holds its sideways curl shape and
+    // only bobs and breathes gently, so the mid still reads a curling
+    // plume (fix round 1e; the round-3 rise animation moved the puffs
+    // up and sideways each frame, so the plume shape never held).
     this.smokePuffs.forEach((sp, i) => {
       const b = this.smokeBase[i];
-      const rise = (t * 0.3 + b.ph) % 0.4;
       sp.visible = id === 32;
-      sp.position.y = b.y + rise;
-      sp.position.x = b.x + 0.9 * rise + 0.1 * Math.sin(t * 0.5 + b.ph) + (i % 2 ? 0.06 : -0.06);
-      const k = 1 + rise * 0.5;
+      sp.position.y = b.y + 0.06 * Math.sin(t * 0.5 + i * 1.3);
+      sp.position.x = b.x + 0.05 * Math.sin(t * 0.3 + i * 1.1);
+      const k = 1 + 0.05 * Math.sin(t * 0.4 + i * 0.9);
       sp.scale.set(b.sc * k, b.sc * k, 1);
-      (sp.material as THREE.SpriteMaterial).opacity = b.op * (1 - rise / 0.4 * 0.5);
+      (sp.material as THREE.SpriteMaterial).opacity = b.op * (0.9 + 0.1 * Math.sin(t * 0.6 + i * 1.7));
     });
     // ---- phone screen per shot ----
     // S02 transfer pending; S08 Mahjong bet 50rb; S10 Mahjong bet jumps
@@ -1201,28 +1382,33 @@ export class World {
       this.sparkle.scale.set(sk, sk, 1);
       (this.sparkle.material as THREE.MeshBasicMaterial).opacity = k < 1 ? 0.5 : 0.15;
     }
-    // Thumb / finger overlays, gated per shot. Fix round 2: the S08
-    // thumb follows the SPIN button up (centre local y -0.38, scale
-    // 0.75, so its tip touches the button's right end without covering
-    // the Bet digits above it); the S10 finger points at the Bet row
-    // from the left (see the note below on its tip x). Fix round 3:
-    // the S27 thumb is SMALLER (scale 0.45, plane 0.108 m) and its
-    // tip is retargeted to the Terima button centre. Width math
-    // (banner 640 x 340, plane 0.8 x 0.42 at bannerY): the button
-    // centre (canvas 240, 285) is world (-0.10, bannerY - 0.142); the
-    // thumb tip sits 0.0456 below its centre at scale 0.45 and 0.009
-    // right of it at rotation -0.2, so centre (-0.11, bannerY - 0.097)
-    // puts the tip on (-0.10, bannerY - 0.142), the button centre. The
-    // knuckle top (centre + 0.046) is world y bannerY - 0.051, clear
-    // of the "catatan" line bottom (0.456 at the mid) by 0.020 and of
-    // the "dari" line bottom (0.518) by 0.082, so neither line is
-    // covered. The thumb texture is unchanged (S02/S08 share it and
-    // the S02 thumb is already small); only the S27 instance shrinks.
+    // Thumb / finger overlays, gated per shot. Fix round 1e: the thumb
+    // texture is WIDER now (128 of 256 px, was 72), so the retargets
+    // below are recomputed from the new shape (tip offset 0.332 of the
+    // plane side below centre, top 0.332 above). S02: the old thumb at
+    // (-0.08, -0.1) sat ON the KDM shirt drawing (canvas y 520-700),
+    // reading as a tan slash; now at (0.0, 0.12), scale 0.9, rotation
+    // -0.25, tip at canvas (334, 481), hovering just above the shirt
+    // (top 520) and clear of the Menunggu pill (bottom 360). S08: the
+    // tip lands on the SPIN button centre (local y -0.392, canvas 760),
+    // centre (0.12, -0.336), scale 0.75, rotation 0.15; thumb top at
+    // canvas 686, clear of the Bet digits (baseline 670). S27: scale
+    // 0.6 (was 0.45), centre (-0.10, bannerY - 0.097), rotation -0.2;
+    // the tip lands on the Terima button centre (canvas 240, 285) and
+    // the thumb top (canvas 210) clears the catatan line bottom (195)
+    // by about 15 px. The round-3 arithmetic already put the tip on
+    // the button, but the old 72 px shape was only 0.03 m wide, so it
+    // read as a sliver; the wider shape is the real fix. The S10
+    // finger points at the Bet row from the left (see the note below
+    // on its tip x). The S33 thumbs-up moves to x 0.22 (was 0.34):
+    // centre screen (68.7, 76.4), right edge 81.5%, fully inside the
+    // phone (12.1-86.8%), clear of the Lihat detail pill (local x
+    // -0.125..0.125) except a 1% corner touch.
     const bp = id === 10 ? betPhase(f) : 0;
     this.phoneThumb.visible = id === 2 || id === 8 || id === 27;
-    if (id === 2) { this.phoneThumb.position.set(-0.08, -0.1, 0.08); this.phoneThumb.rotation.z = -0.35; this.phoneThumb.scale.set(1, 1, 1); }
-    if (id === 8) { this.phoneThumb.position.set(0.1, -0.38, 0.08); this.phoneThumb.rotation.z = 0.15; this.phoneThumb.scale.set(0.75, 0.75, 1); }
-    if (id === 27) { this.phoneThumb.position.set(-0.11, this.notifBanner.position.y - 0.097, 0.08); this.phoneThumb.rotation.z = -0.2; this.phoneThumb.scale.set(0.45, 0.45, 1); }
+    if (id === 2) { this.phoneThumb.position.set(0.0, 0.12, 0.08); this.phoneThumb.rotation.z = -0.25; this.phoneThumb.scale.set(0.9, 0.9, 1); }
+    if (id === 8) { this.phoneThumb.position.set(0.12, -0.336, 0.08); this.phoneThumb.rotation.z = 0.15; this.phoneThumb.scale.set(0.75, 0.75, 1); }
+    if (id === 27) { this.phoneThumb.position.set(-0.10, this.notifBanner.position.y - 0.097, 0.08); this.phoneThumb.rotation.z = -0.2; this.phoneThumb.scale.set(0.6, 0.6, 1); }
     this.phoneFinger.visible = id === 10;
     if (id === 10) {
       // Tip target: canvas x about 300-320, clear of the Bet digits.

@@ -17,6 +17,10 @@ export type Build = "adult" | "stout" | "kid";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
+  // Ujangkeju (fix round batch 1e): noButtons suppresses the 4 centre buttons where the
+  // KDM text / checks go; checks draws the tetangga checkered grid clipped to the torso
+  // blob; chestText draws text (KDM) on the chest, clipped to the torso blob like the buttons.
+  noButtons?: boolean; checks?: boolean; chestText?: string; chestTextCol?: string;
   build?: Build; cloth?: boolean; // cloth: white cloth held over nose + mouth (smoke protection)
   scar?: boolean; // Singhasari: red gash + stitches on the cheek (CHAR_MENGCHI, Yuan Shi record)
   beard?: string; // Majapahit: grey beard under the mouth (CHAR_GAJAHMADA, the old Mahapatih)
@@ -497,7 +501,7 @@ const DEF_LIGHT = rad(-120);
 
 // ---------------- faces ----------------
 export type Expr = "neutral" | "stern" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
-  | "pained" | "smile" | "smile_closed" | "lick" | "sceptic";
+  | "pained" | "smile" | "smile_closed" | "lick" | "sceptic" | "shout" | "sad" | "bored" | "hopeful" | "listen";
 type EyeK = "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "shockHalf" | "spiral";
 type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick";
 /** eyes [back, front], brows [inner, outer] offsets in u (+ = down), mouth kind.
@@ -529,6 +533,17 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   // face is drawn after the hair, but dark-on-dark). browDrop 12 puts both brows on the
   // skin, so the raised brow finally reads.)
   sceptic: { eye: ["lid", "lid"], brow: [-9, 2], mouth: "smirk", browDrop: 12 },
+  // Ujangkeju (fix round batch 1e): new expressions built ONLY from old EyeK/MouthK kinds.
+  // shout: stern brows + open O mouth (S04). sad: lid eyes + nervous brow + frown (S18).
+  // bored: slit eyes + flat mouth (S07/S17). hopeful/listen use lookUp, so browDrop must
+  // clear the hairline (cut = cy - 19u, lookUp puts brows at cy - 29u, in the hair):
+  // hopeful 18 puts the brow centre at cy - 11u (span cy - 16u..cy - 15u, on skin),
+  // listen 16 puts it at cy - 13u (on skin). 12 would leave both brows in the hair.
+  shout: { eye: ["lid", "lid"], brow: [3, -2], mouth: "O" },
+  sad: { eye: ["lid", "lid"], brow: [-3, 2], mouth: "frown" },
+  bored: { eye: ["slit", "slit"], brow: [2, 0], mouth: "dash" },
+  hopeful: { eye: ["happy", "happy"], brow: [-5, -4], mouth: "smileWide", browDrop: 18 },
+  listen: { eye: ["lid", "lid"], brow: [0, -1], mouth: "dash", browDrop: 16 },
 };
 const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k);
 const eyeKind = (k: EyeK, lid: number): EyeK =>
@@ -893,7 +908,7 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
 };
 
 export type FrontOpts = {
-  phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall" | "run"; look?: number; blink?: boolean | number; lift?: number;
+  phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall" | "run" | "kneel"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
   /** swordUp: 0..1 - the right arm raises HIGH gripping the sword, so the blade
    *  (drawn from the raised hand in the sword pass below) reads as a raised sword
@@ -914,6 +929,12 @@ export type FrontOpts = {
   /** reaching arm: which side reaches + the hand's target in final canvas units (600x1000 design
    *  space, 300 = centre, 975 = sole). Batch 3 (shot 11): the mother holds the child's hand. */
   hold?: { side: -1 | 1; at: [number, number] };
+  /** second reaching arm (Ujangkeju batch 1e): same pattern as hold, for poses that need BOTH
+   *  arms to reach (crossed arms, phone + hip hand, foto, pockets, porch, wise + phone). */
+  hold2?: { side: -1 | 1; at: [number, number] };
+  /** draw the map in the reaching hand (Keumalahayati Cornelius). Ujangkeju never holds a map,
+   *  so this is opt-in; without it a hold hand stays an empty ink dot. */
+  holdMap?: boolean;
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
 };
@@ -924,7 +945,7 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 };
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
-  const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave, swordUp, hold,
+  const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave, swordUp, hold, hold2, holdMap,
     lookUp = 0, point, openHands, light = DEF_LIGHT, facing = 0, seed = 1 } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
@@ -953,6 +974,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.stroke(curve(h, k, f), legW, legCol);
       footStroke(p, f, [f[0] + (i ? 14 : -14) * u, f[1] + (i ? -6 : 4) * u], footW, footCol);
     });
+  } else if (mode === "kneel") {
+    // Ujangkeju batch 1e (S23): one knee down on the ground, one knee up with the foot
+    // planted. Same curve + 20u stroke + footStroke pattern as the other leg modes.
+    p.stroke(curve([300 - 15 * u, hipY], [300 - 30 * u, sole - 30 * u], [300 - 72 * u, sole - 4 * u]), legW, legCol);
+    footStroke(p, [300 - 72 * u, sole - 4 * u], [300 - 86 * u, sole - 4 * u], footW, footCol);
+    p.stroke(curve([300 + 15 * u, hipY], [300 + 45 * u, hipY + 0.42 * HH], [300 + 58 * u, sole - 4 * u]), legW, legCol);
+    footStroke(p, [300 + 58 * u - 3 * u, sole - 4 * u], [300 + 58 * u + 13 * u, sole - 4 * u + 0.5 * u], footW, footCol);
   } else if (o.dress) {
     for (const side of [-1, 1]) {
       const fx = 300 + side * 12 * u, fy = sole - 4 * u;
@@ -1008,7 +1036,18 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const S = sh(side), H = unrot(hold!.at);
     return [S, [(S[0] + H[0]) / 2 + side * 0.2 * T.a, (S[1] + H[1]) / 2 + 0.08 * HH], H];
   };
-  if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+  // second reaching arm (Ujangkeju batch 1e): same pattern as reachArm, for hold2.
+  const reachArm2 = (side: -1 | 1): [P2, P2, P2] => {
+    const S = sh(side), H = unrot(hold2!.at);
+    return [S, [(S[0] + H[0]) / 2 + side * 0.2 * T.a, (S[1] + H[1]) / 2 + 0.08 * HH], H];
+  };
+  // Ujangkeju batch 1e: a reaching arm wins over the resting sit arm, so S07 (fish) and
+  // S32 (porch) can reach while seated; otherwise the sit arm rests on the thigh.
+  if (mode === "sit") for (const side of [-1, 1] as const) {
+    if (hold?.side === side) arms.push({ pts: reachArm(side), front: true });
+    else if (hold2?.side === side) arms.push({ pts: reachArm2(side), front: true });
+    else arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+  }
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   else if (openHands !== undefined) {
     // shot 34 "Hasilnya mana?": both hands open, spread wide at shoulder height.
@@ -1021,12 +1060,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       openHandList.push({ hand: Hh, side });
     }
   } else {
-    arms.push({ pts: hold?.side === -1 ? reachArm(-1) : prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: hold?.side === -1 || prop === "bags" });
+    arms.push({ pts: hold?.side === -1 ? reachArm(-1) : hold2?.side === -1 ? reachArm2(-1) : prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: hold?.side === -1 || hold2?.side === -1 || prop === "bags" });
     if (rifle) {
       const G = lerp2(R0, R1, 0.1);
       arms.push({ pts: [sh(1), [tcx + 1.12 * T.a + 5 * u, sh(1)[1] + 0.45 * HH], G], front: false });
     } else if (hold?.side === 1) {
       arms.push({ pts: reachArm(1), front: true });
+    } else if (hold2?.side === 1) {
+      arms.push({ pts: reachArm2(1), front: true });
     } else if (point !== undefined) {
     // Polish pass (shot 9): the raised arm read as a wave (hand beside the head, mostly vertical).
     // The point arm extends diagonally up-out from the shoulder (hand 38u out, 0.5*HH above the
@@ -1157,10 +1198,26 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.poly([[xc - 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc + 3.5 * u], [xc - 3.5 * u, yc + 3.5 * u]], "#d9dde0", 1.5 * u);
       }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
-      for (let i = 0; i < 4; i++) {
+      if (!o.noButtons) for (let i = 0; i < 4; i++) {
         const y = chin + 0.12 * HH + i * 0.2 * HH;
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
         p.dot(tcx + 2 * u * facing, y, 2.2 * u + 0.8 * u, INK); p.dot(tcx + 2 * u * facing, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
+      }
+      if (o.checks) {
+        // Ujangkeju batch 1e (tetangga): checkered shirt, grid clipped to the torso blob.
+        for (let x = tcx - T.a; x <= tcx + T.a; x += 34) p.stroke([[x, chin - 0.1 * HH], [x, torsoBot]], 4, "#5A4630");
+        for (let y = chin - 0.1 * HH; y <= torsoBot; y += 34) p.stroke([[tcx - T.a, y], [tcx + T.a, y]], 4, "#5A4630");
+      }
+      if (o.chestText) {
+        // Ujangkeju batch 1e: "KDM" on the chest, clipped to the torso blob (same clip
+        // pattern as the buttons). y chin + 0.25*HH sits above the crossed-arms line.
+        // The text follows the body rotation like the buttons do (p.P + g.rotate).
+        const g = p.g, [tx, ty] = p.P(tcx + 2 * u * facing, chin + 0.25 * HH);
+        g.save(); g.font = "bold 46px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillStyle = o.chestTextCol ?? "#1E2A44";
+        if (p.rot) { g.translate(tx, ty); g.rotate(p.rot[0]); g.fillText(o.chestText, 0, 0); }
+        else g.fillText(o.chestText, tx, ty);
+        g.restore();
       }
     });
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
@@ -1246,13 +1303,15 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.stroke([[hx - 8 * u, hy - 10 * u], [hx + 8 * u, hy - 10 * u]], 2 * u, "#8A8A8A");
       p.stroke([[hx - 8 * u, hy], [hx + 2 * u, hy]], 2 * u, "#8A8A8A");
       p.dot(hx, hy, 5.5 * u);
-    } else if (hold) {
+    } else if (hold && holdMap) {
       // a map held in the reaching hand, gripped at its left edge and held
       // out to the right. The "hold" mechanism only moves the arm to the
       // target, it never draws the object, so the map is drawn here.
       // FIX ROUND 2: Cornelius held nothing in the batch 2 still and
       // Raffles pointed at empty air. A prop branch always wins over hold
       // (this branch is last), so a character with a real prop is unaffected.
+      // Ujangkeju batch 1e: gated on holdMap (opt-in); without it a hold hand
+      // stays an empty ink dot, so phone/hip/crossed-arm poses draw no map.
       p.poly([[hx - 30 * u, hy - 55 * u], [hx + 130 * u, hy - 55 * u], [hx + 130 * u, hy + 55 * u], [hx - 30 * u, hy + 55 * u]], "#F5EED8", 2.2 * u);
       p.stroke([[hx - 15 * u, hy - 35 * u], [hx + 25 * u, hy - 22 * u], [hx + 65 * u, hy - 32 * u], [hx + 110 * u, hy - 15 * u]], 2 * u, "#3A5A6A");
       p.stroke([[hx - 10 * u, hy + 12 * u], [hx + 35 * u, hy + 28 * u], [hx + 80 * u, hy + 10 * u], [hx + 115 * u, hy + 25 * u]], 2 * u, "#3A5A6A");

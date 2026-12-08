@@ -147,8 +147,19 @@ const WordSub: React.FC = () => {
   const stroke = Math.max(4, Math.round(size * 0.055));
   const drop = Math.max(5, Math.round(size * 0.075));
   // paddingTop 1340: top edge 69.8%, bottom edge ~75.2%, centre ~72.5% of 1920.
+  // Fix round 1e: the caption layer is a DOM overlay rendered after the
+  // ThreeCanvas, so it was never behind the phone plane; the missing words
+  // in S10/S11/S26/S27 are Whisper inter-word gaps at the locked mids
+  // (S10 f803: 26.58-26.84; S11 f912: 30.28-30.60; S26 f2111: 70.36-70.68;
+  // S27 f2205: 73.38-73.68), not a layering bug. The explicit zIndex below
+  // makes the stacking bulletproof, and the S30 lift moves the word off the
+  // counter art: at paddingTop 1100 the word spans screen y 57.3-62.7%,
+  // over the dark wood band (50.6-62.3%), clear of the counter art
+  // (62.3-73.9%) and the shelves above it. Wording and timing unchanged.
+  const id = shotAt(f).id;
+  const padTop = id === 30 ? 1100 : 1340;
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1340, pointerEvents: "none" }}>
+    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: padTop, pointerEvents: "none", zIndex: 10 }}>
       <div style={{
         color: "#FFFFFF", textAlign: "center", maxWidth: 1020, padding: "0 16px", whiteSpace: "nowrap",
         fontFamily: '"Poppins", sans-serif', fontWeight: 800, fontSize: size, lineHeight: 1.08, letterSpacing: 1,
@@ -165,29 +176,33 @@ const WordSub: React.FC = () => {
 /** Closing overlay (S35, f2818-2909): the share/follow CTA and the channel
  * mark, fading in at f2895 (after the last word "selanjutnya." ends f2894,
  * so the CTA never coexists with a subtitle word), over the house
- * exterior end card. Layout (1080x1920): the CTA sits at ~1500, clear
- * of the subtitle word zone at 1340-1440; the channel mark sits at ~1820.
- * The CTA is WHITE at 46px with the same black stroke and shadow as
- * the subtitle words. No em dash. */
+ * exterior end card. Layout (1080x1920): the CTA sits at ~1480, clear
+ * of the subtitle word zone at 1340-1440; the channel mark sits at ~1800.
+ * Fix round 1e: both are now bold Full Ricks style (CTA 60px, 5px stroke,
+ * 6px shadow; mark 56px with the same thick black stroke and shadow),
+ * so they read against the brown yard instead of faint grey type. The
+ * CTA is WHITE. No em dash. */
 const ClosingOverlay: React.FC = () => {
   const f = useCurrentFrame();
   if (f < 2818) return null;
   const qOpacity = Math.max(0, Math.min(1, (f - 2895) / 15));
   return (
-    <AbsoluteFill style={{ pointerEvents: "none" }}>
+    <AbsoluteFill style={{ pointerEvents: "none", zIndex: 11 }}>
       <div style={{
-        position: "absolute", top: 1500, left: 0, right: 0, textAlign: "center",
+        position: "absolute", top: 1480, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-        fontSize: 46, lineHeight: 1.2, padding: "0 40px", opacity: qOpacity,
-        WebkitTextStroke: "3px #0B0B0B", paintOrder: "stroke fill",
-        textShadow: "4px 4px 0 #0B0B0B",
+        fontSize: 60, lineHeight: 1.2, padding: "0 40px", opacity: qOpacity,
+        WebkitTextStroke: "5px #0B0B0B", paintOrder: "stroke fill",
+        textShadow: "6px 6px 0 #0B0B0B",
       }}>
         Share dan follow untuk kisah bahagia selanjutnya.
       </div>
       <div style={{
-        position: "absolute", top: 1820, left: 0, right: 0, textAlign: "center",
+        position: "absolute", top: 1800, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-        fontSize: 40, letterSpacing: 6, opacity: qOpacity,
+        fontSize: 56, letterSpacing: 8, opacity: qOpacity,
+        WebkitTextStroke: "4px #0B0B0B", paintOrder: "stroke fill",
+        textShadow: "5px 5px 0 #0B0B0B",
       }}>
         INFOIN AJA
       </div>
@@ -201,7 +216,7 @@ const PlaceLabel: React.FC = () => {
   const f = useCurrentFrame();
   if (f > 119) return null;
   return (
-    <AbsoluteFill style={{ pointerEvents: "none" }}>
+    <AbsoluteFill style={{ pointerEvents: "none", zIndex: 10 }}>
       <div style={{
         position: "absolute", top: 90, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
