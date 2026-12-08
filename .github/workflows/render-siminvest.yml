@@ -1,0 +1,37 @@
+# SimInvestShort full render (641 frames, 1080x1920, 30fps)
+# Preconditions (do NOT trigger before all hold):
+# - stills QA PASS (QA_STILLS.md, bar 8, min 7.5)
+# - transcript locked from Whisper timings (transcript/verified.json)
+# - source.mp4 + source.mp3 in siminvest/public (user-provided, TEST-ONLY)
+# Push this workflow file LAST, after the code and assets are in the branch.
+name: Render SimInvestShort
+
+on:
+  push:
+    branches: [remotion-siminvest]
+    paths: [.github/workflows/render-siminvest.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-siminvest }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: siminvest
+      - run: npx remotion browser install
+        working-directory: siminvest
+      - run: |
+          mkdir -p out
+          npx remotion render src/index.ts SimInvestShort out/SimInvestShort.mp4 --timeout=300000
+          ffprobe -hide_banner out/SimInvestShort.mp4
+        working-directory: siminvest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SimInvestShort
+          path: siminvest/out/SimInvestShort.mp4
+          retention-days: 30
