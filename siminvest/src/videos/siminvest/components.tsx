@@ -4,7 +4,7 @@
 // Every interpolate is clamped. All motion derives from useCurrentFrame().
 // Zero em dash (U+2014) and zero en dash (U+2013) anywhere in this file.
 import React from "react";
-import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { Easing, interpolate, spring, useCurrentFrame } from "remotion";
 import { GOLD, SIDE_MARGIN, TimedWord, WIDTH } from "./timing";
 
 const POP_EASING = Easing.bezier(0.16, 1, 0.3, 1);
@@ -167,13 +167,18 @@ export const DownArrow: React.FC<{
 // numbers anywhere. KAYA is taller than LONGEVITY, the picture of
 // "longevity-nya di bawahmu". Bars grow from the baseline with the 8-frame
 // pop easing: KAYA grows when "longevity-nya" is spoken, LONGEVITY grows
-// when "di bawahmu" is spoken. Labels sit below the baseline.
+// when "di bawahmu" is spoken. Labels sit below the baseline. Heights and
+// label size are props so the Split panel in v5 can use a shorter version
+// (180/108/32) while the defaults keep the v3/v4 full cutaway (300/180/36).
 export const CompareBars: React.FC<{
   base: number;
   kayaStart: number; // absolute frame
   longevityStart: number; // absolute frame
   baselineY: number; // absolute y of the shared baseline
-}> = ({ base, kayaStart, longevityStart, baselineY }) => {
+  kayaH?: number;
+  longH?: number;
+  labelSize?: number;
+}> = ({ base, kayaStart, longevityStart, baselineY, kayaH = 300, longH = 180, labelSize = 36 }) => {
   const frame = useCurrentFrame();
   const abs = frame + base;
   const kayaT = popProgress(abs, kayaStart);
@@ -190,7 +195,7 @@ export const CompareBars: React.FC<{
     textAlign: "center",
     fontFamily: "Poppins, sans-serif",
     fontWeight: 800,
-    fontSize: 36,
+    fontSize: labelSize,
     lineHeight: 1.05,
     letterSpacing: "-0.02em",
     color,
@@ -203,9 +208,9 @@ export const CompareBars: React.FC<{
         style={{
           position: "absolute",
           left: 250,
-          top: baselineY - 300,
+          top: baselineY - kayaH,
           width: 260,
-          height: 300,
+          height: kayaH,
           backgroundColor: GOLD,
           transform: `scaleY(${kayaT})`,
           transformOrigin: "bottom",
@@ -215,9 +220,9 @@ export const CompareBars: React.FC<{
         style={{
           position: "absolute",
           left: 570,
-          top: baselineY - 180,
+          top: baselineY - longH,
           width: 260,
-          height: 180,
+          height: longH,
           backgroundColor: "rgba(255,255,255,0.45)",
           transform: `scaleY(${longT})`,
           transformOrigin: "bottom",
@@ -266,3 +271,74 @@ export const PulseLine: React.FC<{
     </div>
   );
 };
+
+// Snap Zoom adapted from video-effects-skill SnapZoom.tsx (04).
+// Source: creep +0.03 over 12 frames, then a critically damped spring snap
+// (stiffness 2700, damping 104, no overshoot) with PUNCH 0.62, then a
+// continuing push, zooming about a point between the eyes and the mouth,
+// blur from the per-frame zoom change, white bloom on impact.
+// Adapted for this close-up: PUNCH 0.62 -> 0.12 (62 percent would cut the
+// face out of frame), no white bloom (no flashes in this project), and the
+// snap is transient (eases back to 1.0 by f289) instead of holding. Peak is
+// about 1.17x relative to the continuous push, in line with the 130 percent
+// punch-in of talking-head-editor. Cue is the second "fisik" (f247); the
+// effect starts 2 frames before it, as the skill advises.
+const SNAP_START = 245;
+const SNAP_FRAME = 257;
+const SNAP_HOLD_END = 273;
+const SNAP_END = 289;
+const SNAP_PEAK = 1.17;
+
+function snapScale(frame: number): number {
+  if (frame < SNAP_START) {
+    return 1;
+  }
+  if (frame < SNAP_FRAME) {
+    return 1 + 0.03 * ((frame - SNAP_START) / (SNAP_FRAME - SNAP_START));
+  }
+  if (frame < SNAP_HOLD_END) {
+    const s = spring({
+      frame: frame - SNAP_FRAME,
+      fps: 30,
+      config: { stiffness: 2700, damping: 104, mass: 1 },
+    });
+    const push = 0.02 * Math.min(1, Math.max(0, (frame - 261) / 12));
+    return 1 + 0.03 + 0.12 * s + push;
+  }
+  if (frame < SNAP_END) {
+    const t = (frame - SNAP_HOLD_END) / (SNAP_END - SNAP_HOLD_END);
+    const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    return interpolate(e, [0, 1], [SNAP_PEAK, 1]);
+  }
+  return 1;
+}
+
+export function snapZoomAt(frame: number): { scale: number; blur: number } {
+  const scale = snapScale(frame);
+  const prev = snapScale(frame - 1);
+  const blur = Math.min(4, Math.abs(scale - prev) * 16);
+  return { scale, blur };
+}
+
+// Zoom Through Cut adapted from video-effects-skill ZoomThroughCut.tsx (13).
+// Source: zoom in 1x to 4.2x with a radial streak blur over 16 frames, cut
+// on the blur peak to another moment of the take, zoom out, white bloom on
+// the cut. Adapted: only the zoom-in half is used (6 frames f401-407, cut
+// to the black card at the peak); scale only +5 percent and plain gaussian
+// blur (4px at peak) instead of 4.2x and a radial streak canvas; no white
+// bloom; no 12-second jump (audio must stay in sync, and the source itself
+// notes a continuous source cuts on the same moment).
+// FIX ronde 1: the first version ran 12 frames f395-407 with 10px peak blur
+// and read as out of focus (still f404 scored 6.0). A uniform gaussian blur
+// blurs the face too, unlike the source's masked radial streak that keeps
+// the face sharp, so the ramp is now half as long and less than half as
+// strong: the last visible frame (f406) carries about 2.8px.
+export function zoomThroughAt(frame: number): { scale: number; blur: number } {
+  const START = 401;
+  const CUT = 407;
+  if (frame < START || frame >= CUT) {
+    return { scale: 1, blur: 0 };
+  }
+  const t = (frame - START) / (CUT - START);
+  return { scale: 1 + 0.05 * t * t * t, blur: 4 * t * t };
+}
