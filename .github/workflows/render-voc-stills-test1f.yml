@@ -1,0 +1,96 @@
+# VOC stills TEST 1f: ONLY the approach-change shots S15, S19, S14, plus
+# S17 (gold-dot isolation). Round 1f is the fix round after batch 1e QA
+# (avg 72.7, 5/21 pass, 0 critical overrides, 2026-12-09 ~15:30 WIB).
+# The 1e gain shrank (+9.4 then +2.0): scattering props over a flat field
+# reached its limit, so 1f changes THE FIELDS and the staging approach.
+# FASE 1 GLOBAL (all shots): grassHD patch texture rebuilt (30 large
+# blotches alpha 0.5 in 3 tones + 24 smaller, flowers 12 -> 6 smaller);
+# water() rebuilt (170 bold crests lineWidth 4-9 + 50 glints, speckles
+# REMOVED, they read as dark dots); sea material #2E5A6A -> #6A8A9A and
+# repeat 24 -> 16 (tile 25 m, crests survive the multiply); day sky
+# gradient warmed at the horizon (#e8d8b8); sails rebuilt (belly 0.30 ->
+# 0.42 + 16% taper, edge shading 0.28 -> 0.45, seams 0.6 -> 0.35);
+# makeCloud3D puffs stacked vertically + varied sizes (no more flat
+# discs); grass tuft flowers DELETED (they read as white balls on the
+# "PALA" label and the "VOC" chest); fgGrass moved back (z 1.5-4 ->
+# 0.6-1.8) and shrunk (1.0-1.8 -> 0.6-1.0), so no more giant blades
+# crossing the frame; fgWaves removed from S13 (waves on land).
+# FASE 2 APPROACH CHANGE (tested here): S15/S19 panels no longer float
+# over an empty sea. Each panel/card now stands on a wooden EASEL on a
+# wooden DOCK over the sea (makeDockStage + makeEasel), with real
+# physical props at the base: S15 a real chest with a big 3D padlock
+# (-0.85, 0, 0.35) + 2 tied sacks; S19 a real 3D balance scale (-0.95)
+# + a real 3D cannon (0.95), both below the card's bottom edge (0.475).
+# The panels lean back (rotation.x -0.08) onto the easel's back strut;
+# the diagonal dotted line is gone (faint rectangles removed from the
+# panel textures). S14: counter board now stands on 2 wooden posts
+# (x +-0.7, y 0..1.5), village foreground props (2 barrels, 2 crates,
+# 1 sack at z 2.2-3.0), houses get a real 3D window opposite the door,
+# volcano shrunk (11,8 -> 8,6) and moved (-4.5,-20 -> -6,-26).
+# DEVIATION FROM THE BRIEF (flagged): the brief says TEST 1f is ONLY
+# S15, S19, S14 (3 shots), but FASE 4 explicitly orders the S17 gold-dot
+# isolation, which needs a test still. S17 (f1797) is included as a 4th
+# shot for that reason: the left dot matches the main mast tip by
+# projection (16.1%L/42.1%T vs observed 17%L/40%T) and a small red
+# pennant was added at the mast tip so it reads as a pennant, not a
+# stray dot; the right dot (93%L/41%T) is still UNIDENTIFIED. If the dots
+# persist in this test, the next round isolates by hiding skyLife
+# elements one by one. The parent may drop S17 from this test if it
+# disagrees. PASS for this test: S15/S19 no longer read as flat cards in
+# empty space (dock + easel + props visible, panel on the easel); S14
+# counter reads as a standing signboard and the field is filled; S17
+# gold dots identified or gone. Parent pushes THIS workflow first; only
+# after these shots pass QA does the parent push the full batch 1f
+# (already staged).
+# STYLE (wowo 2026-12-09 10:37): GAYA LAMA for everything, subtitle stays
+# Full Ricks (Voc.tsx untouched in 1f). Frame table LOCKED 2026-12-09
+# (story.ts, 2280 frames, 76.00 s). Mids unchanged: S14 f1457, S15 f1579,
+# S17 f1797, S19 f2068.
+# Preconditions: the VocShort composition is pushed to branch
+# remotion-voc (code + fonts + audio parts). Push this workflow file
+# LAST so it triggers the run. Re-run needs a comment-only edit
+# (Majapahit lesson: no Run button for workflows not on the default
+# branch). A new batch means a NEW workflow file, not an edit to this one.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Voc stills test1f
+
+on:
+  push:
+    branches: [remotion-voc]
+    paths: [.github/workflows/render-voc-stills-test1f.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - { shot: "14", frame: 1457 }
+          - { shot: "15", frame: 1579 }
+          - { shot: "17", frame: 1797 }
+          - { shot: "19", frame: 2068 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-voc }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: voc
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: voc
+      - run: npx remotion browser install
+        working-directory: voc
+      - run: |
+          mkdir -p stills/test1f
+          npx remotion still src/index.ts VocShort stills/test1f/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: voc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voc-still-shot-${{ matrix.shot }}-test1f
+          path: voc/stills/test1f/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
