@@ -1,0 +1,76 @@
+# VOC stills batch 1: one mid-shot frame per shot (21 shots).
+# Frame table LOCKED 2026-12-09 from wowo's Kira VO Whisper timings
+# (story.ts, 2280 frames, 76.00 s). VO received and verified; hook
+# line 1 is the Contrarian Flip version; lines play in script order
+# (no swap). Banda line 8 is the wowo-approved safe rewording
+# (15.000 to 1.000, not "lebih dari sepuluh ribu tewas").
+# Preconditions: the VocShort composition is pushed to branch
+# remotion-voc (code + fonts + audio parts); VO accepted, frame
+# table locked from Whisper timings (story.ts). Push this workflow file
+# LAST so it triggers the run. Re-run needs a comment-only edit
+# (Majapahit lesson: no Run button for workflows not on the default
+# branch). A new batch means a NEW workflow file, not an edit to this one.
+# Mid-shot still frames (story.ts): S01 f42, S02 f131, S03 f252,
+# S04 f398, S05 f527, S06 f643, S07 f729, S08 f821, S09 f912,
+# S10 f1021, S11 f1169, S12 f1262, S13 f1328, S14 f1457, S15 f1579,
+# S16 f1664, S17 f1797, S18 f1949, S19 f2068, S20 f2173, S21 f2255.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Voc stills batch1
+
+on:
+  push:
+    branches: [remotion-voc]
+    paths: [.github/workflows/render-voc-stills-batch1.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 42 }
+          - { shot: "02", frame: 131 }
+          - { shot: "03", frame: 252 }
+          - { shot: "04", frame: 398 }
+          - { shot: "05", frame: 527 }
+          - { shot: "06", frame: 643 }
+          - { shot: "07", frame: 729 }
+          - { shot: "08", frame: 821 }
+          - { shot: "09", frame: 912 }
+          - { shot: "10", frame: 1021 }
+          - { shot: "11", frame: 1169 }
+          - { shot: "12", frame: 1262 }
+          - { shot: "13", frame: 1328 }
+          - { shot: "14", frame: 1457 }
+          - { shot: "15", frame: 1579 }
+          - { shot: "16", frame: 1664 }
+          - { shot: "17", frame: 1797 }
+          - { shot: "18", frame: 1949 }
+          - { shot: "19", frame: 2068 }
+          - { shot: "20", frame: 2173 }
+          - { shot: "21", frame: 2255 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-voc }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: voc
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: voc
+      - run: npx remotion browser install
+        working-directory: voc
+      - run: |
+          mkdir -p stills/batch1
+          npx remotion still src/index.ts VocShort stills/batch1/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: voc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voc-still-shot-${{ matrix.shot }}
+          path: voc/stills/batch1/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
