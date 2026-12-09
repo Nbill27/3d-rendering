@@ -9,7 +9,7 @@
 // Only N04, N06, N13, N30 are built. Any other shot id renders a dark
 // painted backdrop only; that is a placeholder, not a built shot.
 import React, { useMemo } from "react";
-import { charCard, fanBlades, phoneScreen, roomBackdrop, softDot, warungBackdrop } from "./textures";
+import { charCard, fanBlades, motorBike, phoneScreen, roomBackdrop, softDot, thumbTexture, warungBackdrop } from "./textures";
 import { kenBurns, shotAt, type ShotDef } from "./story";
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -28,7 +28,14 @@ const Backdrop: React.FC<{ shot: ShotDef }> = ({ shot }) => {
   );
   return (
     <mesh position={[0, 0, -3.2]}>
-      <planeGeometry args={[6.4, 11.4]} />
+      {/* FIX1: plane was 6.4x11.4, smaller than the camera frustum at
+          this depth (fov 40, cam z 14, distance 17.2: visible 7.04 wide
+          x 12.52 high), so dark AbsoluteFill bars showed top, bottom
+          and sides, about a quarter of the frame. Now 7.8x13.9, larger
+          than the frustum plus the 0.04 Ken Burns drift, so the painted
+          backdrop covers the whole frame. Aspect 0.561 matches the
+          1080x1920 texture, so painted elements keep their fractions. */}
+      <planeGeometry args={[7.8, 13.9]} />
       <meshBasicMaterial map={tex} toneMapped={false} />
     </mesh>
   );
@@ -36,7 +43,7 @@ const Backdrop: React.FC<{ shot: ShotDef }> = ({ shot }) => {
 
 const Floor: React.FC<{ color: string }> = ({ color }) => (
   <mesh position={[0, -4.6, -0.5]} rotation={[-Math.PI / 2.35, 0, 0]}>
-    <planeGeometry args={[7, 5]} />
+    <planeGeometry args={[8, 5.5]} />
     <meshLambertMaterial color={color} />
   </mesh>
 );
@@ -102,10 +109,13 @@ const Phone: React.FC<{ f: number; state: "wait" | "feed" | "win100"; tapAt: num
         <planeGeometry args={[1.8, 2.9]} />
         <meshBasicMaterial color="#FFFFFF" transparent opacity={0.05 + 0.03 * Math.sin(f * 0.3)} depthWrite={false} />
       </mesh>
-      {/* Thumb, tapping on the tap word. */}
-      <mesh position={[0.55, -1.05 + tap * 0.22, 0.22]} rotation={[0, 0, -0.5]}>
-        <boxGeometry args={[0.34, 0.9, 0.12]} />
-        <meshLambertMaterial color="#D9A878" />
+      {/* FIX1: thumb was a plain tan box, read as a wooden plank. Now
+          a code-drawn thumb card (oval, rounded tip, nail, crease),
+          at the bottom-right corner of the screen so it never covers
+          the centred SALDO / 100.000 / MENANG text. */}
+      <mesh position={[0.66, -1.28 + tap * 0.18, 0.22]} rotation={[0, 0, -0.3]}>
+        <planeGeometry args={[0.42, 0.84]} />
+        <meshBasicMaterial map={thumbTexture()} transparent toneMapped={false} />
       </mesh>
     </group>
   );
@@ -176,22 +186,27 @@ const ShotN13: React.FC<{ f: number; shot: ShotDef }> = ({ f, shot }) => {
     <group>
       <Backdrop shot={shot} />
       <Floor color="#3A2A18" />
-      {/* Warung table. */}
-      <mesh position={[0, -2.6, -0.6]}>
+      {/* FIX1: warung table. Was top at y -2.49 while the characters
+          stood at y -1.1, so their sandals landed on the table top in
+          screen space and they read as standing ON the table. Now the
+          table top is at waist height (y -2.10) and the characters
+          stand at y -2.2 with feet at about y -3.9 on the floor in
+          front of the table, the table in front of their lower legs. */}
+      <mesh position={[0, -2.21, -0.6]}>
         <boxGeometry args={[4.6, 0.22, 1.6]} />
         <meshLambertMaterial color="#7A5A3A" />
       </mesh>
-      <mesh position={[-1.8, -3.6, -0.6]}>
+      <mesh position={[-1.8, -3.21, -0.6]}>
         <boxGeometry args={[0.22, 2.0, 0.22]} />
         <meshLambertMaterial color="#5A3A22" />
       </mesh>
-      <mesh position={[1.8, -3.6, -0.6]}>
+      <mesh position={[1.8, -3.21, -0.6]}>
         <boxGeometry args={[0.22, 2.0, 0.22]} />
         <meshLambertMaterial color="#5A3A22" />
       </mesh>
       {/* Two coffee glasses, steam rising from each. */}
       {[-0.9, 0.9].map((x) => (
-        <group key={x} position={[x, -2.3, -0.2]}>
+        <group key={x} position={[x, -1.85, -0.2]}>
           <mesh>
             <cylinderGeometry args={[0.22, 0.18, 0.5, 20]} />
             <meshLambertMaterial color="#3A2412" />
@@ -203,33 +218,40 @@ const ShotN13: React.FC<{ f: number; shot: ShotDef }> = ({ f, shot }) => {
         </group>
       ))}
       <Motes f={f} count={50} warm />
-      {/* Wallet and pay slip on the table. */}
-      <mesh position={[1.1, -2.44, -0.1]} rotation={[0, 0, 0.2]}>
+      {/* Wallet and pay slip ON the table, not floating. The slip lies
+          flat on the table top in front of Teman; the wallet sits on
+          the table next to it. */}
+      <mesh position={[1.1, -2.02, -0.1]} rotation={[0, 0, 0.2]}>
         <boxGeometry args={[0.7, 0.08, 0.45]} />
         <meshLambertMaterial color="#5A3A22" />
       </mesh>
-      <mesh position={[0.4, -2.44, -0.1]} rotation={[0, 0, -0.12]}>
+      <mesh position={[0.4, -2.06, -0.1]} rotation={[-Math.PI / 2.3, 0, -0.12]}>
         <planeGeometry args={[0.8, 0.5]} />
         <meshBasicMaterial color="#F5F0E8" toneMapped={false} />
       </mesh>
-      {/* Motor passing far down the road, blurred by distance. */}
-      <mesh position={[motorX, -1.2, -2.6]}>
-        <planeGeometry args={[0.7, 0.28]} />
-        <meshBasicMaterial color="#F5C86A" toneMapped={false} />
+      {/* FIX1: motor was a featureless yellow plane at y -1.2 in the
+          middle of the frame, read as a floating yellow slip. Now a
+          code-drawn motorbike silhouette riding on the road at y -3.4,
+          far down the road behind the table. */}
+      <mesh position={[motorX, -3.4, -2.6]}>
+        <planeGeometry args={[0.9, 0.45]} />
+        <meshBasicMaterial map={motorBike()} transparent toneMapped={false} />
       </mesh>
-      {/* Hanging warung lamp, swaying. */}
+      {/* Hanging warung lamp, swaying. FIX1: cord lengthened so it
+          reaches the bulb (was a gap between cord end and bulb top),
+          bulb shrunk from r0.30 to r0.22. */}
       <group position={[0, 3.4, -1.6]} rotation={[0, 0, Math.sin(f * 0.05) * 0.04]}>
-        <mesh position={[0, -0.7, 0]}>
-          <cylinderGeometry args={[0.02, 0.02, 1.4, 8]} />
+        <mesh position={[0, -0.9, 0]}>
+          <cylinderGeometry args={[0.02, 0.02, 1.8, 8]} />
           <meshBasicMaterial color="#0B0B0B" toneMapped={false} />
         </mesh>
-        <mesh position={[0, -1.5, 0]}>
-          <sphereGeometry args={[0.3, 16, 12]} />
+        <mesh position={[0, -1.85, 0]}>
+          <sphereGeometry args={[0.22, 16, 12]} />
           <meshBasicMaterial color="#F5C86A" toneMapped={false} />
         </mesh>
       </group>
-      <TemanCard f={f} x={1.35} y={-1.1} />
-      <UjangkejuCard f={f} shirt="kdm" x={-1.35} y={-1.1} lean={lean} />
+      <TemanCard f={f} x={1.35} y={-2.2} />
+      <UjangkejuCard f={f} shirt="kdm" x={-1.35} y={-2.2} lean={lean} />
     </group>
   );
 };
@@ -243,10 +265,17 @@ const ShotN30: React.FC<{ f: number; shot: ShotDef }> = ({ f, shot }) => {
       <Backdrop shot={shot} />
       <Floor color="#3A2A18" />
       <Motes f={f} count={60} warm />
-      {/* Warung lamp swaying, leaves outside the warung. */}
+      {/* Warung lamp swaying, leaves outside the warung. FIX1: was a
+          bare sphere with no cord, read as a floating yellow ball.
+          Now a cord from above down to the bulb, bulb shrunk r0.26
+          to r0.20. */}
       <group position={[1.8, 3.2, -1.8]} rotation={[0, 0, Math.sin(f * 0.05 + 0.8) * 0.05]}>
+        <mesh position={[0, -0.55, 0]}>
+          <cylinderGeometry args={[0.02, 0.02, 1.1, 8]} />
+          <meshBasicMaterial color="#0B0B0B" toneMapped={false} />
+        </mesh>
         <mesh position={[0, -1.2, 0]}>
-          <sphereGeometry args={[0.26, 16, 12]} />
+          <sphereGeometry args={[0.2, 16, 12]} />
           <meshBasicMaterial color="#F5C86A" toneMapped={false} />
         </mesh>
       </group>
