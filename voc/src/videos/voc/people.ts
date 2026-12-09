@@ -147,12 +147,14 @@ const coinAt = (p: Pen, x: number, y: number, u: number) => {
 
 /** big iron key in the hand (S12): bow + shaft + two teeth, gold-dark.
  *  Batch 1b: kunci dibuat EMAS (dulu abu gelap #3A3A3A, tidak terbaca
- *  di atas jas biru gelap pejabat). */
+ *  di atas jas biru gelap pejabat).
+ *  Round 1c: kunci diperbesar (bow 12 ke 15, shaft 52 ke 65) supaya
+ *  terbaca sebagai kunci, bukan blob oranye. */
 const keyAt = (p: Pen, x: number, y: number, u: number) => {
-  p.ell(x, y, 12 * u, 12 * u, GOLD, 3 * u);
-  p.stroke([[x + 10 * u, y + 4 * u], [x + 52 * u, y + 18 * u]], 7 * u, GOLD);
-  p.stroke([[x + 42 * u, y + 14 * u], [x + 42 * u, y + 26 * u]], 5 * u, GOLD);
-  p.stroke([[x + 50 * u, y + 17 * u], [x + 50 * u, y + 28 * u]], 5 * u, GOLD);
+  p.ell(x, y, 15 * u, 15 * u, GOLD, 3 * u);
+  p.stroke([[x + 12 * u, y + 5 * u], [x + 65 * u, y + 22 * u]], 7 * u, GOLD);
+  p.stroke([[x + 52 * u, y + 17 * u], [x + 52 * u, y + 32 * u]], 5 * u, GOLD);
+  p.stroke([[x + 62 * u, y + 20 * u], [x + 62 * u, y + 34 * u]], 5 * u, GOLD);
 };
 
 const POSE: Record<CharPose, PoseDef> = {
@@ -169,9 +171,16 @@ const POSE: Record<CharPose, PoseDef> = {
   // S09 pejabat holds a gold VOC coin up in his open palm, sly smile.
   coin: { mode: "stand", expr: "sly", tilt: 3, headTilt: -4, hold: H1(330, 560),
     post: (p, g) => coinAt(p, 330, 560, g.u) },
-  // S12 pejabat locks the spice chest, pleased, big key in hand.
-  lock: { mode: "stand", expr: "pleased", tilt: 5, headTilt: -4, hold: H1(360, 600),
-    post: (p, g) => keyAt(p, 360, 600, g.u) },
+  // S12 pejabat locks the spice chest, sly, big key in hand.
+  // Round 1c: tangan + kunci dinaikkan (hold (360,600) ke (360,540))
+  // supaya kunci emas terbaca DI ATAS peti, bukan tersembunyi di balik
+  // tutup peti (dulu garis pandang dari kamera ke tangan nyaris
+  // menyentuh tepi atas peti, kunci hilang). Ekspresi "pleased" diganti
+  // "sly": "pleased" menggambar mata "dot" (dua titik bulat), sedangkan
+  // "sly" menggambar mata "lid" setengah tertutup sesuai hukum lama
+  // (toon.ts FACE: smile -> dot, scheming -> lid).
+  lock: { mode: "stand", expr: "sly", tilt: 5, headTilt: -4, hold: H1(360, 540),
+    post: (p, g) => keyAt(p, 360, 540, g.u) },
   // S18 pejabat presses the 1800 government stamp, stern and focused.
   // Tangan terangkat ke depan (hold di 330,560); stempel 3D di world.ts
   // diposisikan di tangan ini (update S18), bukan di tengah meja.

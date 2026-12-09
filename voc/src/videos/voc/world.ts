@@ -12,15 +12,44 @@
 // Fixed landmarks (story.ts): every environment is its own group at the
 // origin, gated visible per shot in update(). The sea, sky and clouds are
 // the shared backdrop of every shot, so no shot is ever a flat empty frame.
+//
+// Round 1c (ASSETS FIRST, wowo 2026-12-09 11:20 WIB): the environment
+// assets live in assets.ts (fluyt ship, nutmeg tree, village house,
+// volumetric cloud, volcano with rising smoke, spice piles, grass tufts,
+// birds, distant islands, sun halo, S15 panel images, trade table, coin
+// stacks, capsized boat). This file only places them per shot. The old
+// makeShip (box hull, flat square sail), makePalm (botanically wrong
+// "nutmeg palms") and makeHouse (clone boxes) are deleted; the assets
+// replace them. Occluder fixes in this round are proven by geometry
+// traces in SCORES.md, never claimed from code intent.
 import * as THREE from "three";
 import { V, lam } from "./build";
-import { ctex, cloudHD, water, grassHD, planksHD } from "./paint";
+import { ctex, cloudHD, water, grassHD, planksHD, cobbleHD, rep, CLOUD_GOLD } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { beatPulse } from "./beats";
 import { TONE, CHAR } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { FPS, SHOTS, camAt, SEED, focusAt, sealPhase, counterPhase, cannonPhase, stampPhase, glide, smooth } from "./story";
+import {
+  makeFluytShip,
+  makeNutmegTree,
+  makeVillageHouse,
+  makeCloud3D,
+  makeVolcano,
+  makeSpicePile,
+  makeGrassTuft,
+  makeBirds,
+  makeDistantIsland,
+  makeSunHalo,
+  panelScalesTex,
+  panelLockTex,
+  panelMapTex,
+  makeTradeTable,
+  makeCoinStacks,
+  makeCapsizedBoat,
+  type Asset,
+} from "./assets";
 
 /** a Lambert box mesh, ready to place. */
 const box = (w: number, h: number, d: number, mat: THREE.Material) => {
@@ -44,24 +73,17 @@ const cyl = (rt: number, rb: number, h: number, mat: THREE.Material, seg = 10) =
 // VOC flag: orange-white-blue horizontal stripes with the VOC monogram
 // (big V, O left, C right) in the centre white band. One design everywhere.
 const flagTex = () => ctex("vocFlag", 256, 160, (g) => {
-  g.fillStyle = "#E86A1A"; g.fillRect(0, 0, 256, 54);
+  g.fillStyle = "#E86A20"; g.fillRect(0, 0, 256, 54);
   g.fillStyle = "#F2EEE2"; g.fillRect(0, 54, 256, 52);
   g.fillStyle = "#2A4A7A"; g.fillRect(0, 106, 256, 54);
-  g.fillStyle = "#1A1A1A"; g.font = "800 58px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("VOC", 128, 96);
+  g.fillStyle = "#1A2433"; g.font = "800 56px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillText("VOC", 128, 92);
 });
-// Dutch flag (S18 swap): red-white-blue, no monogram.
+// Dutch tricolour (red-white-blue, no monogram) for the S18 flag swap.
 const dutchFlagTex = () => ctex("dutchFlag", 256, 160, (g) => {
   g.fillStyle = "#A03028"; g.fillRect(0, 0, 256, 54);
   g.fillStyle = "#F2EEE2"; g.fillRect(0, 54, 256, 52);
   g.fillStyle = "#2A4A7A"; g.fillRect(0, 106, 256, 54);
-});
-// Cream sail with seams and a faint sun stain.
-const sailTex = () => ctex("vocSail", 256, 256, (g) => {
-  g.fillStyle = "#F2E8CE"; g.fillRect(0, 0, 256, 256);
-  g.strokeStyle = "#C8B898"; g.lineWidth = 3;
-  for (let y = 32; y < 256; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
-  g.fillStyle = "rgba(200,160,90,0.25)"; g.beginPath(); g.ellipse(128, 90, 70, 50, 0, 0, Math.PI * 2); g.fill();
 });
 // Old paper sea map: parchment, coastline blobs, gold route Maluku to Europe, compass.
 const mapTex = () => ctex("vocMap", 1024, 640, (g) => {
@@ -104,25 +126,23 @@ const sealTex = () => ctex("vocSeal21", 256, 256, (g) => {
   g.fillStyle = "#F2E8CE"; g.font = "800 52px Poppins, sans-serif"; g.textAlign = "center";
   g.fillText("21", 128, 122); g.font = "800 40px Poppins, sans-serif"; g.fillText("TAHUN", 128, 172);
 });
-// Gold VOC coin face.
-const coinTex = () => ctex("vocCoin", 256, 256, (g) => {
-  g.fillStyle = "#C9A227"; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#E8C85A"; g.beginPath(); g.arc(128, 128, 100, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = "#7A5A10"; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 88, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = "#5A3A08"; g.font = "800 64px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("VOC", 128, 150);
-});
 // Question card (S19): dark blue, DAGANG gold left, MENJAJAH? dark red right, big ? centre.
 // Batch 1b: ikon timbangan (kiri bawah, emas) dan meriam (kanan bawah, merah)
 // digambar di kartu, sesuai storyboard (DAGANG = timbangan, MENJAJAH? = meriam).
+// Round 1c: "DAGANG" dan "MENJAJAH?" dulu menempel tanpa spasi dan "?"
+// terpotong di tepi kanan (font 96 px terlalu besar, MENJAJAH? meluber
+// ke x 1040 pada kanvas 1024). Font dikecilkan ke 72 px dan kedua kata
+// dipusatkan di x 250 / 774 dengan jarak 201 px. Meriam digambar ulang
+// sebagai meriam sungguhan (laras miring + kereta + roda berjari-jari),
+// bukan balok merah dengan dua lingkaran (dulu terbaca seperti gerobak).
 const questionTex = () => ctex("vocQuestion", 1024, 640, (g) => {
   g.fillStyle = "#1E2A44"; g.fillRect(0, 0, 1024, 640);
   g.fillStyle = "rgba(255,255,255,0.05)";
   for (let i = 0; i < 30; i++) { g.fillRect((i * 131) % 1024, (i * 97) % 640, 40, 24); }
   g.textAlign = "center";
-  g.fillStyle = "#C9A227"; g.font = "800 96px Poppins, sans-serif"; g.fillText("DAGANG", 260, 300);
-  g.fillStyle = "#A02820"; g.fillText("MENJAJAH?", 780, 300);
-  g.fillStyle = "#F2EEE2"; g.font = "800 220px Poppins, sans-serif"; g.fillText("?", 512, 520);
+  g.fillStyle = "#C9A227"; g.font = "800 72px Poppins, sans-serif"; g.fillText("DAGANG", 250, 290);
+  g.fillStyle = "#A02820"; g.fillText("MENJAJAH?", 774, 290);
+  g.fillStyle = "#F2EEE2"; g.font = "800 200px Poppins, sans-serif"; g.fillText("?", 512, 500);
   // timbangan: tiang + balok + dua piringan, emas
   g.strokeStyle = "#C9A227"; g.lineWidth = 10;
   g.beginPath(); g.moveTo(150, 400); g.lineTo(150, 540); g.moveTo(80, 420); g.lineTo(220, 420); g.stroke();
@@ -131,25 +151,42 @@ const questionTex = () => ctex("vocQuestion", 1024, 640, (g) => {
   g.fillStyle = "#C9A227";
   g.beginPath(); g.arc(80, 490, 26, 0, Math.PI); g.fill();
   g.beginPath(); g.arc(220, 490, 26, 0, Math.PI); g.fill();
-  // meriam: laras + dua roda, merah gelap
-  g.fillStyle = "#A02820"; g.fillRect(800, 440, 140, 34);
-  g.beginPath(); g.arc(810, 500, 26, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(900, 500, 26, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#5A1A14"; g.beginPath(); g.arc(810, 500, 10, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(900, 500, 10, 0, Math.PI * 2); g.fill();
+  // meriam: laras miring + kereta + dua roda berjari-jari, merah gelap
+  g.save(); g.translate(870, 460); g.rotate(-0.35);
+  g.fillStyle = "#A02820"; g.fillRect(-70, -14, 140, 28); // barrel
+  g.fillStyle = "#7A1A14"; g.fillRect(60, -18, 18, 36); // muzzle ring
+  g.restore();
+  g.fillStyle = "#5A1A14";
+  g.beginPath(); g.moveTo(800, 480); g.lineTo(940, 480); g.lineTo(920, 520); g.lineTo(820, 520); g.closePath(); g.fill(); // carriage
+  for (const wx of [830, 910]) {
+    g.fillStyle = "#A02820"; g.beginPath(); g.arc(wx, 520, 26, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#F2E8CE"; g.lineWidth = 3;
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 4;
+      g.beginPath(); g.moveTo(wx, 520); g.lineTo(wx + Math.cos(a) * 22, 520 + Math.sin(a) * 22); g.stroke();
+    }
+    g.fillStyle = "#5A1A14"; g.beginPath(); g.arc(wx, 520, 8, 0, Math.PI * 2); g.fill();
+  }
 });
 // Timeline plate (S17): 1602 to 1799 with ticks.
+// Round 1c: tick terakhir dulu dihitung 1602 + i*50 = "1802" (salah);
+// sekarang tahun ditulis eksplisit, tick terakhir "1799" merah besar.
 const timelineTex = () => ctex("vocTimeline", 1024, 256, (g) => {
   g.fillStyle = "#2A2418"; g.fillRect(0, 0, 1024, 256);
   g.strokeStyle = "#C9A227"; g.lineWidth = 10;
   g.beginPath(); g.moveTo(60, 128); g.lineTo(964, 128); g.stroke();
-  g.fillStyle = "#F2E8CE"; g.font = "800 56px Poppins, sans-serif"; g.textAlign = "center";
-  for (let i = 0; i <= 4; i++) {
-    const x = 60 + i * 226, y = 1602 + i * 50;
+  g.textAlign = "center";
+  const years = [1602, 1652, 1702, 1752, 1799];
+  for (let i = 0; i < 5; i++) {
+    const x = 60 + i * 226;
     g.beginPath(); g.moveTo(x, 100); g.lineTo(x, 156); g.stroke();
-    g.fillText(String(y), x, 220);
+    if (i === 4) {
+      g.fillStyle = "#A02820"; g.font = "800 64px Poppins, sans-serif";
+    } else {
+      g.fillStyle = "#F2E8CE"; g.font = "800 56px Poppins, sans-serif";
+    }
+    g.fillText(String(years[i]), x, 220);
   }
-  g.fillStyle = "#A02820"; g.font = "800 64px Poppins, sans-serif"; g.fillText("1799", 964, 80);
 });
 // Soft white disc for smoke puffs and the sun.
 const softDiscTex = () => ctex("vocSoftDisc", 128, 128, (g) => {
@@ -158,73 +195,42 @@ const softDiscTex = () => ctex("vocSoftDisc", 128, 128, (g) => {
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
 });
 
+// ---------------- per-shot sun (round 1c) ----------------
+// The same big white sun in every day shot was a 1b QA fail. Each shot
+// now gets its own sun: screen position (ndc x/y), disc scale, colour,
+// opacity. Dawn/dusk = big low orange; day = smaller, varied side;
+// grey = small pale dim sun behind the clouds.
+const SUN_SPOT: Record<number, { x: number; y: number; s: number; c: string; o: number }> = {
+  1: { x: 0.55, y: 0.78, s: 42, c: "#FFE8B0", o: 1 },
+  2: { x: -0.45, y: 0.7, s: 38, c: "#FFE0A0", o: 1 },
+  3: { x: 0.3, y: 0.6, s: 46, c: "#FFE8B0", o: 1 },
+  4: { x: 0.6, y: 0.65, s: 36, c: "#FFD890", o: 1 },
+  5: { x: -0.35, y: 0.55, s: 60, c: "#FFB060", o: 1 },
+  6: { x: 0.15, y: 0.8, s: 34, c: "#FFF0C0", o: 1 },
+  7: { x: 0.5, y: 0.72, s: 40, c: "#FFE8B0", o: 1 },
+  8: { x: -0.5, y: 0.68, s: 44, c: "#FFE8B0", o: 1 },
+  9: { x: 0.45, y: 0.75, s: 30, c: "#FFE8B0", o: 1 },
+  10: { x: -0.55, y: 0.5, s: 75, c: "#FF9040", o: 1 },
+  11: { x: 0.35, y: 0.78, s: 36, c: "#FFF0C0", o: 1 },
+  12: { x: -0.4, y: 0.72, s: 34, c: "#FFE8B0", o: 1 },
+  13: { x: 0.2, y: 0.7, s: 26, c: "#D8D8D8", o: 0.5 },
+  14: { x: -0.3, y: 0.65, s: 24, c: "#D8D8D8", o: 0.5 },
+  15: { x: 0.55, y: 0.7, s: 40, c: "#FFE8B0", o: 1 },
+  16: { x: -0.45, y: 0.75, s: 42, c: "#FFE8B0", o: 1 },
+  17: { x: 0.55, y: 0.6, s: 80, c: "#FF8030", o: 1 },
+  18: { x: 0.1, y: 0.7, s: 22, c: "#D8D8D8", o: 0.5 },
+  19: { x: -0.2, y: 0.68, s: 26, c: "#D8D8D8", o: 0.5 },
+  20: { x: 0.5, y: 0.7, s: 38, c: "#FFE8B0", o: 1 },
+  21: { x: -0.5, y: 0.55, s: 70, c: "#FF9040", o: 1 },
+};
+
 // ---------------- builders ----------------
 type Ship = { g: THREE.Group; flag: THREE.Mesh; sails: THREE.Mesh[] };
-const makeShip = (scale: number, big: boolean): Ship => {
-  const g = new THREE.Group();
-  const hullMat = lam("vocHull", () => ({ color: "#4A3220" }));
-  const deckMat = lam("vocDeck", () => ({ color: "#6B4A2A" }));
-  const mastMat = lam("vocMast", () => ({ color: "#3A2A1A" }));
-  const hull = box(1.1 * scale, 0.5 * scale, 2.6 * scale, hullMat);
-  hull.position.y = 0.25 * scale; g.add(hull);
-  const bow = new THREE.Mesh(new THREE.ConeGeometry(0.55 * scale, 0.9 * scale, 4), hullMat);
-  bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.position.set(0, 0.3 * scale, 1.7 * scale);
-  bow.castShadow = true; g.add(bow);
-  const deck = box(1.0 * scale, 0.08 * scale, 2.4 * scale, deckMat);
-  deck.position.y = 0.52 * scale; g.add(deck);
-  const sails: THREE.Mesh[] = [];
-  const sailMat = new THREE.MeshLambertMaterial({ map: sailTex(), side: THREE.DoubleSide });
-  const mastZ: number[] = [-0.7, 0.6];
-  if (big) mastZ.push(0.0);
-  mastZ.forEach((mz, i) => {
-    const mast = cyl(0.05 * scale, 0.07 * scale, (big ? 2.6 : 2.0) * scale, mastMat, 8);
-    mast.position.set(0, 1.6 * scale, mz * scale); g.add(mast);
-    const sail = plane(1.1 * scale, 1.2 * scale, sailMat);
-    sail.position.set(0, (1.7 + (i % 2) * 0.1) * scale, mz * scale + 0.12 * scale);
-    sail.layers.set(NOINK); g.add(sail); sails.push(sail);
-  });
-  const flag = plane(0.5 * scale, 0.32 * scale, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
-  flag.position.set(0.28 * scale, 2.9 * scale, 0.6 * scale); flag.layers.set(NOINK); g.add(flag);
-  return { g, flag, sails };
-};
 
-const makePalm = (h: number): { g: THREE.Group; fronds: THREE.Mesh[] } => {
-  const g = new THREE.Group();
-  const trunk = cyl(0.09, 0.14, h, lam("vocPalmTrunk", () => ({ color: "#6B4A2A" })), 8);
-  trunk.position.y = h / 2; trunk.rotation.z = 0.06; g.add(trunk);
-  const fronds: THREE.Mesh[] = [];
-  const leafA = lam("vocLeafA", () => ({ color: "#2E5A2E" }));
-  const leafB = lam("vocLeafB", () => ({ color: "#4A7A3A" }));
-  const geo = new THREE.SphereGeometry(1, 10, 6);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + 0.3;
-    const blade = new THREE.Mesh(geo, i % 2 ? leafA : leafB);
-    blade.scale.set(1.1, 0.14, 0.4); blade.position.set(Math.cos(a) * 0.9, h + 0.1, Math.sin(a) * 0.9);
-    blade.rotation.y = -a; blade.rotation.z = -0.4; blade.castShadow = true;
-    g.add(blade); fronds.push(blade);
-  }
-  return { g, fronds };
-};
-
-const makeHouse = (w: number, h: number, d: number, wall: string, roofCol: string): THREE.Group => {
-  const g = new THREE.Group();
-  const walls = box(w, h, d, lam(`vocHouse_${wall}`, () => ({ color: wall })));
-  walls.position.y = h / 2; g.add(walls);
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.72, h * 0.7, 4), lam(`vocRoof_${roofCol}`, () => ({ color: roofCol })));
-  roof.position.y = h + h * 0.35; roof.rotation.y = Math.PI / 4; roof.castShadow = true; g.add(roof);
-  // Batch 1b: pintu terbuka + jendela supaya rumah terbaca sebagai rumah,
-  // bukan kotak polos (S13/S14: "rumah terbaca kotak"). Pintu gelap
-  // (lubang pintu) + daun pintu kayu terbuka 70 derajat di sisi engsel.
-  const doorway = box(0.45, 0.75, 0.06, lam("vocDoorway", () => ({ color: "#1A120A" })));
-  doorway.position.set(-0.15, 0.38, d / 2 + 0.01); g.add(doorway);
-  const door = box(0.42, 0.72, 0.04, lam("vocDoor", () => ({ color: "#4A3220" })));
-  door.position.set(-0.36, 0.37, d / 2 + 0.22); door.rotation.y = 1.2; g.add(door);
-  const win = box(0.3, 0.3, 0.05, lam("vocWindow", () => ({ color: "#2A3444" })));
-  win.position.set(0.42, 0.75, d / 2 + 0.01); g.add(win);
-  return g;
-};
-
-const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; southWall: THREE.Mesh } => {
+// Fort, now exposing the pole and the gate too (round 1c occluder fixes
+// need to move/hide them per shot; the 1b fix hid only the south wall
+// and the gate stayed, still blocking S08/S16).
+const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; southWall: THREE.Mesh; pole: THREE.Mesh; gate: THREE.Mesh } => {
   const g = new THREE.Group();
   const stone = lam("vocFortStone", () => ({ color: "#8A7A64" }));
   const dark = lam("vocFortDark", () => ({ color: "#5A4A3A" }));
@@ -245,7 +251,7 @@ const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; 
   pole.position.set(0, 3.2, 0); g.add(pole);
   const flag = plane(1.0, 0.62, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
   flag.position.set(0.55, 4.5, 0); flag.layers.set(NOINK); g.add(flag);
-  return { g, flag, cannons, southWall };
+  return { g, flag, cannons, southWall, pole, gate };
 };
 
 export class World {
@@ -258,7 +264,7 @@ export class World {
   private sky: THREE.Mesh; private skyMat: THREE.MeshBasicMaterial;
   private skyTex: Record<Phase, THREE.Texture>;
   private fog = new THREE.Fog("#c8b8a8", 35, 450);
-  private sunDisc: THREE.Sprite;
+  private sunHalo: ReturnType<typeof makeSunHalo>;
   private sunCache = new Map<number, THREE.Vector3>();
   private discCache = new Map<number, THREE.Vector3>();
   private cloudMaps: Record<Phase, THREE.Texture[]>;
@@ -267,16 +273,21 @@ export class World {
   private sea: THREE.Mesh; private seaTex: THREE.Texture;
   private maluku: THREE.Group; private laut: THREE.Group; private benteng: THREE.Group;
   private banda: THREE.Group; private props: THREE.Group;
+  private skyLife: THREE.Group;
   private flags: THREE.Mesh[] = [];
   private sails: THREE.Mesh[] = [];
-  private smoke: THREE.Mesh[] = [];
-  private fronds: THREE.Mesh[] = [];
+  private assetUpdates: ((t: number) => void)[] = [];
   private mainShip: Ship; private smallShips: Ship[] = []; private fleetShips: Ship[] = []; private farShip: Ship;
-  private fort!: { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; southWall: THREE.Mesh };
-  private flagPole!: THREE.Mesh; private lautCannon!: THREE.Mesh;
+  private fort!: { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; southWall: THREE.Mesh; pole: THREE.Mesh; gate: THREE.Mesh };
+  private flagPole!: THREE.Mesh; private lautCannon!: THREE.Mesh; private lautCannonCarriage!: THREE.Mesh;
+  private s02FlagPole!: THREE.Mesh; private s02Flag!: THREE.Mesh;
+  private pierGroup!: THREE.Group;
   private fgPier!: THREE.Group; private fgPierS05!: THREE.Group;
   private map17x!: THREE.Mesh; private deskGroup!: THREE.Group;
   private deskFlagVoc!: THREE.Mesh; private deskFlagDutch!: THREE.Mesh;
+  private spiceTable!: THREE.Group; private tradeTable!: THREE.Group;
+  private fgGrass!: THREE.Group; private fgTown!: THREE.Group;
+  private mapTable!: THREE.Group;
   private nusantaraMap!: THREE.Mesh; private fortMarkers: THREE.Mesh[] = [];
   private spiceSacks!: THREE.Group; private townFlags: THREE.Texture[] = [];
   private deskPole!: THREE.Mesh;
@@ -286,6 +297,7 @@ export class World {
   private stamp!: THREE.Mesh; private dutchFlag!: THREE.Mesh; private vocFlagPole!: THREE.Mesh;
   private bataviaSign!: THREE.Mesh; private year1621!: THREE.Mesh; private big17x!: THREE.Mesh;
   private chestLid!: THREE.Mesh; private cannonPuff!: THREE.Mesh; private fallingTree!: THREE.Group;
+  private fallingTreeAsset!: Asset;
   private panelScales!: THREE.Mesh; private panelLock!: THREE.Mesh; private panelMap!: THREE.Mesh;
   private dagangPlane!: THREE.Mesh; private menjajahPlane!: THREE.Mesh;
   private coinPile!: THREE.Group; private chest!: THREE.Group; private timelinePlane!: THREE.Mesh; private qcard!: THREE.Mesh;
@@ -301,7 +313,7 @@ export class World {
     R.add(this.sun); R.add(this.sun.target);
     this.fill = new THREE.DirectionalLight("#5a6a9a", 0.5); R.add(this.fill); R.add(this.fill.target);
     this.rim = new THREE.DirectionalLight("#fff0d8", 0.7); R.add(this.rim); R.add(this.rim.target);
-    // ---- sky dome (gradient per phase) + sun disc ----
+    // ---- sky dome (gradient per phase) + sun halo (core + 2 glow halos) ----
     this.skyTex = {
       dawn: ctex("vocSky_dawn", 64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#5a6a98"); gr.addColorStop(0.55, "#7a90b8"); gr.addColorStop(0.8, "#e8b890"); gr.addColorStop(1, "#e8b890"); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); }),
       day: ctex("vocSky_day", 64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#4a648e"); gr.addColorStop(0.55, "#6a8ac0"); gr.addColorStop(0.8, "#b8c8e0"); gr.addColorStop(1, "#c8d8e8"); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); }),
@@ -311,8 +323,10 @@ export class World {
     this.skyMat = new THREE.MeshBasicMaterial({ map: this.skyTex.day, side: THREE.BackSide, fog: false });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(380, 16, 12), this.skyMat);
     this.sky.layers.set(NOINK); R.add(this.sky);
-    const discMat = new THREE.SpriteMaterial({ map: softDiscTex(), color: "#ffe0b0", transparent: true, fog: false, depthWrite: false });
-    this.sunDisc = new THREE.Sprite(discMat); this.sunDisc.scale.set(60, 60, 1); this.sunDisc.layers.set(NOINK); R.add(this.sunDisc);
+    // Round 1c: sun is now the makeSunHalo asset (core + 2 halos, pulsing),
+    // positioned per shot from SUN_SPOT. Replaces the single white disc.
+    this.sunHalo = makeSunHalo();
+    R.add(this.sunHalo.g);
     // ---- clouds (six, drifting +x) ----
     this.cloudMaps = {
       dawn: [cloudHD(SEED + 1)], day: [cloudHD(SEED + 2)], dusk: [cloudHD(SEED + 3)], grey: [cloudHD(SEED + 4)],
@@ -327,6 +341,17 @@ export class World {
     this.seaTex = water(); this.seaTex.wrapS = this.seaTex.wrapT = THREE.RepeatWrapping; this.seaTex.repeat.set(24, 24);
     this.sea = plane(400, 400, lam("vocSea", () => ({ color: "#2E5A6A", map: this.seaTex })));
     this.sea.rotation.x = -Math.PI / 2; this.sea.position.y = -0.05; R.add(this.sea);
+    // ---- sky life (round 1c): volumetric 3D clouds + distant islands +
+    // birds, for the wide sea/sky shots (S02, S03, S05, S06, S07, S13,
+    // S17, S19, S21). Gated per shot in update(); the islands sit far
+    // enough (z -35) to read as horizon, never as foreground blobs.
+    this.skyLife = new THREE.Group(); R.add(this.skyLife);
+    const cloudA = makeCloud3D(21); cloudA.g.position.set(-10, 16, -28); this.skyLife.add(cloudA.g); this.assetUpdates.push(cloudA.update);
+    const cloudB = makeCloud3D(33, CLOUD_GOLD, 1.3); cloudB.g.position.set(12, 18, -32); this.skyLife.add(cloudB.g); this.assetUpdates.push(cloudB.update);
+    const cloudC = makeCloud3D(47, CLOUD_GOLD, 0.9); cloudC.g.position.set(2, 14, -26); this.skyLife.add(cloudC.g); this.assetUpdates.push(cloudC.update);
+    const isl1 = makeDistantIsland(7, 1.1); isl1.g.position.set(-13, 0, -36); this.skyLife.add(isl1.g);
+    const isl2 = makeDistantIsland(5, 0.8); isl2.g.position.set(15, 0, -40); this.skyLife.add(isl2.g);
+    const birds = makeBirds(5); birds.g.position.set(0, 9, -18); this.skyLife.add(birds.g); this.assetUpdates.push(birds.update);
     // ---- environment groups ----
     this.maluku = new THREE.Group(); this.laut = new THREE.Group(); this.benteng = new THREE.Group();
     this.banda = new THREE.Group(); this.props = new THREE.Group();
@@ -347,58 +372,78 @@ export class World {
         g.fillText(code, 128, 104);
       }));
     });
-    // ---- ships ----
-    this.mainShip = makeShip(1.4, true); this.mainShip.g.layers.set(NOINK);
+    // ---- ships (round 1c: fluyt rebuild from assets.ts) ----
+    // Default flag texture (VOC) on every ship at creation; the S06
+    // branch overrides it per ship with the town flags.
+    const setDefaultFlag = (sh: Ship) => {
+      const m = sh.flag.material as THREE.MeshLambertMaterial;
+      m.map = flagTex(); m.needsUpdate = true;
+    };
+    this.mainShip = makeFluytShip(1.4, true); this.mainShip.g.layers.set(NOINK);
+    this.mainShip.sails.forEach((s) => s.layers.set(NOINK));
+    setDefaultFlag(this.mainShip);
     this.flags.push(this.mainShip.flag); this.sails.push(...this.mainShip.sails); this.laut.add(this.mainShip.g);
     for (let i = 0; i < 6; i++) {
-      const s = makeShip(0.7, false); this.flags.push(s.flag); this.sails.push(...s.sails);
+      const s = makeFluytShip(0.7, false); s.sails.forEach((sa) => sa.layers.set(NOINK));
+      setDefaultFlag(s);
+      this.flags.push(s.flag); this.sails.push(...s.sails);
       this.smallShips.push(s); this.laut.add(s.g);
     }
     for (let i = 0; i < 13; i++) {
-      const s = makeShip(0.7, false); this.flags.push(s.flag); this.sails.push(...s.sails);
+      const s = makeFluytShip(0.7, false); s.sails.forEach((sa) => sa.layers.set(NOINK));
+      setDefaultFlag(s);
+      this.flags.push(s.flag); this.sails.push(...s.sails);
       this.fleetShips.push(s); this.laut.add(s.g);
     }
-    this.farShip = makeShip(0.8, false); this.flags.push(this.farShip.flag); this.sails.push(...this.farShip.sails);
+    this.farShip = makeFluytShip(0.8, false); this.farShip.sails.forEach((sa) => sa.layers.set(NOINK));
+    setDefaultFlag(this.farShip);
+    this.flags.push(this.farShip.flag); this.sails.push(...this.farShip.sails);
     this.laut.add(this.farShip.g);
     // fort flag waves too
     this.flags.push(this.fort.flag);
   }
 
-  // ---- ENV_MALUKU: island, palms, volcano, spice table, trade table ----
+  // ---- ENV_MALUKU: island, nutmeg trees, volcano, spice table, trade table ----
   private buildMaluku() {
     const g = this.maluku;
     const island = new THREE.Mesh(new THREE.CircleGeometry(26, 24), lam("vocIsland", () => ({ color: "#4A6A3A", map: grassHD() })));
     island.rotation.x = -Math.PI / 2; island.position.y = 0.01; island.receiveShadow = true; g.add(island);
     const sand = new THREE.Mesh(new THREE.CircleGeometry(30, 24), lam("vocSand", () => ({ color: "#C8B088" })));
     sand.rotation.x = -Math.PI / 2; sand.position.y = -0.02; g.add(sand);
-    // volcano (Gunung Api) in the distance
-    const volcano = new THREE.Mesh(new THREE.ConeGeometry(7, 9, 12), lam("vocVolcano", () => ({ color: "#4A3A34" })));
-    volcano.position.set(-14, 4.5, -22); volcano.castShadow = true; g.add(volcano);
-    const crater = cyl(1.2, 1.8, 0.8, lam("vocCrater", () => ({ color: "#2A201C" })), 10);
-    crater.position.set(-14, 9, -22); g.add(crater);
-    for (let i = 0; i < 4; i++) {
-      const puff = plane(2.2, 1.4, new THREE.MeshBasicMaterial({ map: softDiscTex(), transparent: true, opacity: 0.5, depthWrite: false }));
-      puff.position.set(-14, 10 + i * 1.2, -22); puff.layers.set(NOINK); g.add(puff); this.smoke.push(puff);
-    }
-    // nutmeg palms
-    const palmSpots: [number, number, number][] = [[-6, -4, 3.2], [6.5, -5, 3.6], [-8, 2, 2.8], [8, 3, 3.0], [-3, -8, 3.4]];
-    palmSpots.forEach(([x, z, h]) => { const p = makePalm(h); p.g.position.set(x, 0, z); g.add(p.g); this.fronds.push(...p.fronds); });
-    // falling nutmeg tree (S12 only, posed in update)
-    this.fallingTree = makePalm(3.0).g; this.fallingTree.position.set(2.2, 0, -2); g.add(this.fallingTree);
-    // spice table (S01, S11): dark wood table + nutmeg, mace, clove piles
+    // Volcano (Gunung Api) in the distance: layered cone + crater + smoke
+    // that RISES (assets.ts). Replaces the flat cone + in-place puffs.
+    const volcano = makeVolcano(9, 7);
+    volcano.g.position.set(-14, 0, -22); g.add(volcano.g); this.assetUpdates.push(volcano.update);
+    // Nutmeg trees (assets.ts, botanically correct: broad glossy leaves,
+    // hanging pale fruits, one split fruit with red mace). Replaces the
+    // old makePalm "nutmeg palms".
+    const treeSpots: [number, number, number][] = [[-6, -4, 3.2], [6.5, -5, 3.6], [-8, 2, 2.8], [8, 3, 3.0], [-3, -8, 3.4]];
+    treeSpots.forEach(([x, z, h]) => {
+      const t = makeNutmegTree(h); t.g.position.set(x, 0, z); g.add(t.g); this.assetUpdates.push(t.update);
+    });
+    // Falling nutmeg tree (S12 only, posed in update).
+    this.fallingTreeAsset = makeNutmegTree(3.0);
+    this.fallingTree = this.fallingTreeAsset.g; this.fallingTree.position.set(2.2, 0, -2);
+    g.add(this.fallingTree); this.assetUpdates.push(this.fallingTreeAsset.update);
+    // Spice table (S01, S11 ONLY, gated in update): dark wood table +
+    // readable spice piles (wrinkled nutmeg + split fruit with red mace,
+    // lacy red mace arils, dark clove buds). The old smooth blobs read as
+    // "pala tidak terbaca" (S01) and "rempah hanya blob polos" (S11).
+    // Round 1c: the table is gated OUT of S04 and S20 (the nutmeg sphere
+    // at (-0.7, 1.05, 0) hid the S04 pedagang's legs and covered the S20
+    // pejabat's chest as a brown dome).
+    const spiceTable = new THREE.Group();
     const table = box(2.6, 0.14, 1.2, lam("vocTableWood", () => ({ color: "#4A3220", map: planksHD() })));
-    table.position.set(0, 0.85, 0); g.add(table);
-    [[-0.9, 0.9], [0.9, 0.9]].forEach(([x, z]) => { const leg = box(0.12, 0.85, 0.12, lam("vocTableLeg", () => ({ color: "#3A2A1A" }))); leg.position.set(x, 0.42, z); g.add(leg); });
-    const nutmeg = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), lam("vocNutmeg", () => ({ color: "#7A5230" })));
-    nutmeg.scale.set(1, 1.3, 1); nutmeg.position.set(-0.7, 1.05, 0); nutmeg.castShadow = true; g.add(nutmeg);
-    const mace = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), lam("vocMace", () => ({ color: "#C85028" })));
-    mace.scale.set(1.2, 0.7, 1.2); mace.position.set(0, 1.02, 0); mace.castShadow = true; g.add(mace);
-    const clove = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3, 6), lam("vocClove", () => ({ color: "#3A2A1A" })));
-    clove.position.set(0.7, 1.05, 0); clove.castShadow = true; g.add(clove);
-    for (let i = 0; i < 6; i++) {
-      const c = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 6), lam("vocClove", () => ({ color: "#3A2A1A" })));
-      c.position.set(0.55 + (i % 3) * 0.16, 1.02, -0.2 + Math.floor(i / 3) * 0.3); g.add(c);
-    }
+    table.position.set(0, 0.85, 0); spiceTable.add(table);
+    [[-0.9, 0.9], [0.9, 0.9]].forEach(([x, z]) => { const leg = box(0.12, 0.85, 0.12, lam("vocTableLeg", () => ({ color: "#3A2A1A" }))); leg.position.set(x, 0.42, z); spiceTable.add(leg); });
+    const nutmeg = makeSpicePile("nutmeg", 5); nutmeg.g.position.set(-0.7, 0.92, 0); spiceTable.add(nutmeg.g);
+    const mace = makeSpicePile("mace", 5); mace.g.position.set(0, 0.92, 0); spiceTable.add(mace.g);
+    const clove = makeSpicePile("clove", 6); clove.g.position.set(0.7, 0.92, 0); spiceTable.add(clove.g);
+    this.spiceTable = spiceTable; g.add(spiceTable);
+    // S04 trade table (assets.ts): balance scales + coin stacks + sacks,
+    // at the pedagang's left so his legs stay clear of the table.
+    const tradeTable = makeTradeTable();
+    tradeTable.g.position.set(-0.6, 0, -0.5); this.tradeTable = tradeTable.g; g.add(tradeTable.g);
     // VOC flag pole + trade table (S04 ONLY, gated in update).
     // Batch 1b: tiang dan bendera digeser ke kanan (x -1.6 ke -1.2,
     // bendera -1.05 ke -0.65) supaya masuk frame S04; di shot lain
@@ -408,17 +453,23 @@ export class World {
     this.vocFlagPole = plane(1.1, 0.68, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
     this.vocFlagPole.position.set(-0.65, 3.2, -1.5); this.vocFlagPole.layers.set(NOINK); g.add(this.vocFlagPole);
     this.flags.push(this.vocFlagPole);
-    // foreground leaves, world-locked, alternating sides (bottom corners)
-    [-2.4, 2.4].forEach((x, i) => {
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), lam(`vocFgLeaf${i}`, () => ({ color: "#1E3A1E" })));
-      leaf.scale.set(0.9, 0.5, 0.4); leaf.position.set(x, 0.25, 2.2); g.add(leaf);
+    // Foreground grass tufts (assets.ts): fill the empty lower green
+    // field in S01/S04/S20 (old law max 25% empty, was 30-40%).
+    const fgGrass = new THREE.Group();
+    [[-1.2, 1.8, 31], [0.8, 2.0, 37], [1.8, 1.2, 41]].forEach(([x, z, seed]) => {
+      const tuft = makeGrassTuft(seed, 1.2); tuft.g.position.set(x, 0, z); fgGrass.add(tuft.g);
+      this.assetUpdates.push(tuft.update);
     });
+    this.fgGrass = fgGrass; g.add(fgGrass);
     // Batch 1b: karung rempah foreground S11 (lapisan depan, mengisi
     // lapangan hijau kosong di bawah meja). Gated S11 di update.
+    // Round 1c: dikecilkan (radius 0.35 ke 0.28) dan digeser ke dalam
+    // (x +-0.55 ke +-0.35, z 1.4 ke 1.2) karena dulu terpotong di tepi
+    // frame (lebar terlihat di z 1.4 hanya sekitar 0.70).
     const sacks = new THREE.Group();
-    [-0.55, 0.55].forEach((x) => {
-      const sack = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), lam("vocSack", () => ({ color: "#8A7A5A" })));
-      sack.scale.set(1, 0.8, 1); sack.position.set(x, 0.28, 1.4); sack.castShadow = true; sacks.add(sack);
+    [-0.35, 0.35].forEach((x) => {
+      const sack = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), lam("vocSack", () => ({ color: "#8A7A5A" })));
+      sack.scale.set(1, 0.8, 1); sack.position.set(x, 0.22, 1.2); sack.castShadow = true; sacks.add(sack);
     });
     this.spiceSacks = sacks; g.add(sacks);
   }
@@ -426,18 +477,23 @@ export class World {
   // ---- ENV_LAUT: harbour pier, sea map, cannon (S02) ----
   private buildLaut() {
     const g = this.laut;
-    // wooden pier (S05 Banten)
+    // Wooden pier (S05 Banten ONLY, gated in update). Round 1c: the pier
+    // used to show in every sea shot; in S21 it read as a brown dock
+    // ribbon across the frame covering the distant ship, and in S03 as
+    // a brown table behind the map.
+    const pierGroup = new THREE.Group();
     for (let i = 0; i < 6; i++) {
       const post = cyl(0.09, 0.11, 1.6, lam("vocPierPost", () => ({ color: "#4A3220" })), 8);
-      post.position.set(-4 + i * 1.6, 0.4, -2); g.add(post);
+      post.position.set(-4 + i * 1.6, 0.4, -2); pierGroup.add(post);
     }
     const pier = box(9, 0.16, 1.4, lam("vocPier", () => ({ color: "#6B4A2A", map: planksHD() })));
-    pier.position.set(0, 1.1, -2); g.add(pier);
+    pier.position.set(0, 1.1, -2); pierGroup.add(pier);
     // pepper sacks on the pier
     for (let i = 0; i < 4; i++) {
       const sack = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), lam("vocSack", () => ({ color: "#8A7A5A" })));
-      sack.scale.set(1, 0.8, 1); sack.position.set(-3 + i * 1.1, 1.35, -2); sack.castShadow = true; g.add(sack);
+      sack.scale.set(1, 0.8, 1); sack.position.set(-3 + i * 1.1, 1.35, -2); sack.castShadow = true; pierGroup.add(sack);
     }
+    this.pierGroup = pierGroup; g.add(pierGroup);
     // sea map plane (S03), flat on the water like a chart
     this.mapPlane = plane(5.2, 3.2, new THREE.MeshLambertMaterial({ map: mapTex() }));
     this.mapPlane.rotation.x = -Math.PI / 2; this.mapPlane.rotation.z = 0.15; this.mapPlane.position.set(0, 0.06, 0);
@@ -446,12 +502,25 @@ export class World {
     this.routeLine = plane(3.6, 0.1, new THREE.MeshBasicMaterial({ color: "#C9A227" }));
     this.routeLine.rotation.x = -Math.PI / 2; this.routeLine.rotation.z = 0.15;
     this.routeLine.position.set(0, 0.09, 0); this.routeLine.layers.set(NOINK); g.add(this.routeLine);
-    // cannon behind the soldiers (S02 ONLY, gated in update).
+    // Cannon behind the soldiers (S02 ONLY, gated in update).
     // Batch 1b: meriam ini dulu tidak di-gate dan muncul di tepi kanan
     // S03, S06, S13, S21.
-    const cannon = cyl(0.16, 0.2, 1.3, lam("vocCannon", () => ({ color: "#1A1A1A" })), 8);
-    cannon.rotation.x = Math.PI / 2 - 0.2; cannon.position.set(2.2, 0.5, -3); g.add(cannon);
+    // Round 1c: dipindah ke dalam frame (x 2.2 ke 1.2, z -3 ke -2.5),
+    // diperbesar (r 0.16 ke 0.2, panjang 1.3 ke 1.5) dan diberi kereta
+    // kayu supaya terbaca sebagai meriam, bukan batang hitam tipis.
+    const cannon = cyl(0.2, 0.24, 1.5, lam("vocCannon", () => ({ color: "#1A1A1A" })), 8);
+    cannon.rotation.x = Math.PI / 2 - 0.2; cannon.position.set(1.2, 0.55, -2.5); g.add(cannon);
     this.lautCannon = cannon;
+    const carriage = box(0.5, 0.22, 0.9, lam("vocCannonCarriage", () => ({ color: "#4A3220" })));
+    carriage.position.set(1.2, 0.18, -2.5); g.add(carriage); this.lautCannonCarriage = carriage;
+    // VOC flag behind the S02 soldiers (storyboard: bendera VOC di atas
+    // prajurit). The maluku flag pole is not visible in S02 (maluku is
+    // gated out), so this shot gets its own flag in the laut group.
+    const s02Pole = cyl(0.05, 0.06, 3.2, lam("vocPole", () => ({ color: "#3A2A1A" })), 8);
+    s02Pole.position.set(-1.5, 1.6, -2); g.add(s02Pole); this.s02FlagPole = s02Pole;
+    this.s02Flag = plane(1.0, 0.62, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
+    this.s02Flag.position.set(-0.95, 2.9, -2); this.s02Flag.layers.set(NOINK); g.add(this.s02Flag);
+    this.flags.push(this.s02Flag);
     // Batch 1b: foreground dermaga S02 (lapisan depan, mengisi setengah
     // bawah yang dulu laut biru kosong). Gated S02 di update.
     const fgPier = new THREE.Group();
@@ -466,8 +535,11 @@ export class World {
     this.fgPierS05 = fgPier5; g.add(fgPier5);
     // Batch 1b: papan "17x" kecil di ujung Eropa pada peta S03
     // (storyboard: 17x muncul di ujung Eropa). Gated S03 di update.
-    this.map17x = plane(0.9, 0.45, new THREE.MeshBasicMaterial({ map: textPlate("voc17xS03", "17x", "#E8C85A", "#241A10", 150), transparent: true }));
-    this.map17x.position.set(-1.26, 0.35, -2.7); this.map17x.layers.set(NOINK); g.add(this.map17x);
+    // Round 1c: dinaikkan (y 0.35 ke 0.9), digeser ke kiri (x -1.26 ke
+    // -1.8, keluar dari jalur layar kapal) dan diperbesar (0.9 ke 1.1)
+    // karena dulu tertutup layar kapal di locked mid f252.
+    this.map17x = plane(1.1, 0.55, new THREE.MeshBasicMaterial({ map: textPlate("voc17xS03", "17x", "#E8C85A", "#241A10", 150), transparent: true }));
+    this.map17x.position.set(-1.8, 0.9, -2.7); this.map17x.rotation.x = -0.3; this.map17x.layers.set(NOINK); g.add(this.map17x);
   }
 
   // ---- ENV_BENTENG: fort, Batavia town, office desk ----
@@ -476,16 +548,26 @@ export class World {
     // Batch 1b: tanah halaman benteng (tanah padat). Benteng dulu tidak
     // punya tanah sendiri, jadi lantai di dalam benteng adalah bidang
     // laut biru. Lingkaran ini memberi pijakan meja, peti, dan kota.
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(9, 24), lam("vocFortGround", () => ({ color: "#A89878" })));
+    // Round 1c: tekstur cobbleHD supaya lantai tidak terbaca sebagai
+    // bidang cokelat datar. rep() mengklon tekstur (tekstur ctex
+    // di-cache dan dipakai bersama, jadi repeat tidak boleh diubah
+    // langsung pada tekstur aslinya).
+    const groundMat = lam("vocFortGround", () => ({ color: "#A89878", map: rep(cobbleHD(), 4, 4) }));
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(9, 24), groundMat);
     ground.rotation.x = -Math.PI / 2; ground.position.y = 0.0; ground.receiveShadow = true; g.add(ground);
     this.fort = makeFort(); g.add(this.fort.g);
-    // Batavia town (S10): houses along a river
+    // Batavia town (S10): houses along a river. Round 1c: village-house
+    // asset (colonial: dinding putih, atap curam, gable) supaya rumah
+    // terbaca sebagai bangunan kolonial Batavia, bukan kotak polos.
     const town = new THREE.Group();
     const townSpots: [number, number, string, string][] = [
-      [-3.6, -6, "#C8B088", "#8A3A2A"], [-1.8, -7, "#B8A078", "#5A3A2A"], [0, -6.5, "#C8B088", "#8A3A2A"],
-      [1.8, -7, "#A89878", "#5A3A2A"], [3.6, -6, "#C8B088", "#8A3A2A"],
+      [-3.6, -6, "#E8E0D0", "#8A3A2A"], [-1.8, -7, "#D8D0C0", "#5A3A2A"], [0, -6.5, "#E8E0D0", "#8A3A2A"],
+      [1.8, -7, "#D8D0C0", "#5A3A2A"], [3.6, -6, "#E8E0D0", "#8A3A2A"],
     ];
-    townSpots.forEach(([x, z, wall, roof]) => { const h = makeHouse(1.6, 1.4, 1.6, wall, roof); h.position.set(x, 0, z); town.add(h); });
+    townSpots.forEach(([x, z, wall, roof], i) => {
+      const h = makeVillageHouse(1.6, 1.4, 1.6, { wall, roof, doorLeft: i % 2 === 0, colonial: true });
+      h.g.position.set(x, 0, z); town.add(h.g);
+    });
     const river = plane(14, 2.2, lam("vocRiver", () => ({ color: "#3A5A6A", map: water() })));
     river.rotation.x = -Math.PI / 2; river.position.set(0, 0.03, -3.5); town.add(river);
     // Batch 1b: tiang bendera VOC di kota (S10; benteng disembunyikan
@@ -509,30 +591,48 @@ export class World {
     // BATAVIA sign (S10), put up mid-shot
     this.bataviaSign = plane(2.2, 0.6, new THREE.MeshLambertMaterial({ map: textPlate("vocBatavia", "BATAVIA", "#F2EEE2", "#4A3220", 110) }));
     this.bataviaSign.position.set(0, 2.2, -5.5); this.bataviaSign.layers.set(NOINK); g.add(this.bataviaSign);
+    // Foreground for S10 (gated in update): grass tufts + crates + sacks
+    // fill the empty lower third (was flat ground, 30-40% empty).
+    const fgTown = new THREE.Group();
+    [[-1.8, 2.0, 51], [1.8, 2.2, 57]].forEach(([x, z, seed]) => {
+      const tuft = makeGrassTuft(seed, 1.3); tuft.g.position.set(x, 0, z); fgTown.add(tuft.g);
+      this.assetUpdates.push(tuft.update);
+    });
+    const crate = box(0.7, 0.7, 0.7, lam("vocCrate", () => ({ color: "#6B4A2A", map: planksHD() })));
+    crate.position.set(-1.5, 0.35, 1.5); fgTown.add(crate);
+    const crate2 = box(0.5, 0.5, 0.5, lam("vocCrate", () => ({ color: "#5A3A22", map: planksHD() })));
+    crate2.position.set(-1.45, 0.95, 1.5); crate2.rotation.y = 0.4; fgTown.add(crate2);
+    const sackT = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), lam("vocSack", () => ({ color: "#8A7A5A" })));
+    sackT.scale.set(1, 0.8, 1); sackT.position.set(1.6, 0.22, 1.8); fgTown.add(sackT);
+    this.fgTown = fgTown; g.add(fgTown);
     // office desk (S08 treaty table + S18 office desk, gated in update):
     // dark desk + a real 3D document stack. Batch 1b: dokumen dulu
     // bidang datar yang dilihat nyaris dari samping (tidak kelihatan)
     // dan meja ini bocor ke S09 sebagai garis putih terang; sekarang
     // mejanya hanya muncul di S08 dan S18.
+    // Round 1c: tumpukan dokumen dipindah ke tepi belakang meja
+    // (z -0.35..-0.22, di bawah tangan pejabat S18) supaya stempel
+    // menekan tepat di atas dokumen teratas; di S08 dokumen tetap
+    // terbaca sebagai surat perjanjian di antara kedua penandatangan.
     const deskGroup = new THREE.Group();
     const desk = box(2.4, 0.14, 1.2, lam("vocDesk", () => ({ color: "#2E2418", map: planksHD() })));
     desk.position.set(0, 0.8, 0); deskGroup.add(desk);
-    for (let i = 0; i < 3; i++) {
+    const docSpots: [number, number, number][] = [[-0.45, 0.9, -0.35], [0.1, 0.95, -0.3], [-0.1, 1.0, -0.25]];
+    docSpots.forEach(([x, y, z], i) => {
       const doc = box(0.7, 0.05, 0.9, lam("vocDoc", () => ({ color: "#E8DCC0" })));
-      doc.position.set(-0.5 + i * 0.5, 0.9 + i * 0.05, (i - 1) * 0.08);
-      doc.rotation.y = (i - 1) * 0.12; deskGroup.add(doc);
-    }
+      doc.position.set(x, y, z); doc.rotation.y = (i - 1) * 0.12; deskGroup.add(doc);
+    });
     this.deskGroup = deskGroup; g.add(deskGroup);
     // Batch 1b: tiang bendera meja S18 (bendera VOC/Belanda bertukar
     // saat stampPhase 0.5). Tiang benteng terlalu tinggi untuk frame
     // close-up S18, jadi bendera di sini yang terlihat. Gated S18
     // di update (tiang + kedua bendera).
     const deskPole = cyl(0.04, 0.05, 2.4, lam("vocPole", () => ({ color: "#3A2A1A" })), 8);
-    deskPole.position.set(0.6, 1.2, -0.8); g.add(deskPole); this.deskPole = deskPole;
+    deskPole.position.set(0.5, 1.2, -0.8); g.add(deskPole); this.deskPole = deskPole;
     this.deskFlagVoc = plane(0.6, 0.38, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
-    this.deskFlagVoc.position.set(0.85, 2.1, -0.8); this.deskFlagVoc.layers.set(NOINK); g.add(this.deskFlagVoc);
+    this.deskFlagVoc.position.set(0.75, 2.1, -0.8); this.deskFlagVoc.layers.set(NOINK); g.add(this.deskFlagVoc);
     this.deskFlagDutch = plane(0.6, 0.38, new THREE.MeshLambertMaterial({ map: dutchFlagTex(), side: THREE.DoubleSide }));
-    this.deskFlagDutch.position.set(0.85, 2.1, -0.8); this.deskFlagDutch.layers.set(NOINK); g.add(this.deskFlagDutch);
+    this.deskFlagDutch.position.set(0.75, 2.1, -0.8); this.deskFlagDutch.layers.set(NOINK); g.add(this.deskFlagDutch);
     this.flags.push(this.deskFlagVoc, this.deskFlagDutch);
     // Dutch flag on the Batavia pole (S18 swap, posed in update)
     this.dutchFlag = plane(1.0, 0.62, new THREE.MeshLambertMaterial({ map: dutchFlagTex(), side: THREE.DoubleSide }));
@@ -545,29 +645,42 @@ export class World {
     const g = this.banda;
     const island = new THREE.Mesh(new THREE.CircleGeometry(24, 24), lam("vocBandaIsland", () => ({ color: "#3A5A3A", map: grassHD() })));
     island.rotation.x = -Math.PI / 2; island.position.y = 0.01; island.receiveShadow = true; g.add(island);
-    const volcano = new THREE.Mesh(new THREE.ConeGeometry(8, 11, 12), lam("vocVolcano", () => ({ color: "#4A3A34" })));
-    volcano.position.set(-6, 5.5, -20); volcano.castShadow = true; g.add(volcano);
-    for (let i = 0; i < 4; i++) {
-      const puff = plane(2.6, 1.6, new THREE.MeshBasicMaterial({ map: softDiscTex(), transparent: true, opacity: 0.55, depthWrite: false }));
-      puff.position.set(-6, 12 + i * 1.4, -20); puff.layers.set(NOINK); g.add(puff); this.smoke.push(puff);
-    }
-    // empty village (S14): leaf-roofed houses, doors open, no people.
+    // Volcano (Gunung Api) with rising smoke (assets.ts). Replaces the
+    // flat cone + in-place puffs (smoke never read as rising).
+    const volcano = makeVolcano(11, 8);
+    volcano.g.position.set(-6, 0, -20); g.add(volcano.g); this.assetUpdates.push(volcano.update);
+    // Empty village (S14): leaf-roofed houses, doors open, no people.
     // Batch 1b: posisi dirapatkan ke tengah supaya masuk frustum S14
     // (dulu x -4..4 di z -4.5..1.8, sebagian besar di luar frame);
     // dua rumah mengapit penghitung di z -1.8, tiga di baris belakang.
-    const villageSpots: [number, number][] = [[-2, -4.2], [0, -4.2], [2, -4.2], [-1.3, -1.8], [1.3, -1.8]];
-    villageSpots.forEach(([x, z]) => { const h = makeHouse(1.5, 1.2, 1.5, "#8A7A5A", "#5A6A3A"); h.position.set(x, 0, z); g.add(h); });
-    // overturned boat on the beach. Batch 1b: dari (3.5, 0.15, 4.5)
-    // (di belakang kamera S14) ke (1.6, 0.15, -2.5) supaya terbaca.
-    const boat = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), lam("vocBoat", () => ({ color: "#6B4A2A" })));
-    boat.scale.set(1.1, 0.28, 0.42); boat.position.set(1.6, 0.15, -2.5); boat.rotation.z = 0.2; boat.castShadow = true; g.add(boat);
-    // lone nutmeg tree. Batch 1b: dari (-1, 0, 2.5) (foreground, di
-    // luar frustum sempit) ke (-2.6, 0, -3.2) di tengah desa kosong.
-    const palm = makePalm(3.4); palm.g.position.set(-2.6, 0, -3.2); g.add(palm.g); this.fronds.push(...palm.fronds);
-    // foreground sand, world-locked
-    [-2.4, 2.4].forEach((x, i) => {
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), lam(`vocFgBanda${i}`, () => ({ color: "#2A3A24" })));
-      leaf.scale.set(0.9, 0.5, 0.4); leaf.position.set(x, 0.25, 2.2); g.add(leaf);
+    // Round 1c: village-house asset dengan varian (dinding/atap/pintu/
+    // tiang beda-beda) supaya kelima rumah tidak terbaca sebagai klon.
+    const villageSpots: [number, number, string, string, boolean, number][] = [
+      [-2, -4.2, "#D8C8A8", "#8A3A2A", true, 0.25],
+      [0, -4.2, "#C8B898", "#5A6A3A", false, 0.25],
+      [2, -4.2, "#E8DCC0", "#4A6A8A", true, 0.3],
+      [-1.3, -1.8, "#D8C8A8", "#6B4A2A", false, 0.2],
+      [1.3, -1.8, "#C8B898", "#8A3A2A", true, 0.25],
+    ];
+    villageSpots.forEach(([x, z, wall, roof, doorLeft, stilt]) => {
+      const h = makeVillageHouse(1.5, 1.2, 1.5, { wall, roof, doorLeft, stilt });
+      h.g.position.set(x, 0, z); g.add(h.g);
+    });
+    // Overturned boat on the beach (assets.ts: curved hull, not a box).
+    // Round 1c: dari (1.6, 0.15, -2.5) (tersembunyi di balik rumah
+    // depan kanan) ke (-0.9, 0.15, -0.6), di celah antara dua rumah
+    // depan, di depan garis rumah, supaya terbaca di locked mid f1579.
+    const boat = makeCapsizedBoat();
+    boat.g.position.set(-0.9, 0.15, -0.6); g.add(boat.g);
+    // Lone nutmeg tree (assets.ts, bushy canopy). Round 1c: dari
+    // (-2.6, 0, -3.2) (pangkal di luar frame kiri) ke (-1.9, 0, -3.4),
+    // di antara rumah belakang, supaya batang + tajuk masuk frame.
+    const tree = makeNutmegTree(3.4);
+    tree.g.position.set(-1.9, 0, -3.4); g.add(tree.g); this.assetUpdates.push(tree.update);
+    // Foreground grass tufts (S14 lower field was 30-40% empty).
+    [[-2.2, 2.0, 61], [2.2, 1.8, 67]].forEach(([x, z, seed]) => {
+      const tuft = makeGrassTuft(seed, 1.2); tuft.g.position.set(x, 0, z); g.add(tuft.g);
+      this.assetUpdates.push(tuft.update);
     });
   }
 
@@ -588,13 +701,16 @@ export class World {
     // S05 big 1596 (set visible per shot in update; texture shared via textPlate)
     // S07 wax seal 21 TAHUN. Batch 1b: dari (1.6, 1.4) ukuran 1.1
     // (di luar frustum, tidak kelihatan) ke (0.8, 1.4) ukuran 0.8.
+    // Round 1c: segel dipindah ke (0.85, 1.35, 0.45), DI DEPAN layar
+    // kapal (layar depan z ~0.2) dan di kanan layar depan (tepi kanan
+    // layar x 0.52), supaya "21 TAHUN" terbaca penuh, bukan "21 AHUN".
     this.seal = plane(0.8, 0.8, new THREE.MeshBasicMaterial({ map: sealTex(), transparent: true }));
-    this.seal.position.set(0.8, 1.4, 0); this.seal.layers.set(NOINK); g.add(this.seal);
-    // S09 coin pile: gold cylinders + one big coin face.
-    // Batch 1b: koin hero dikecilkan 0.7 ke 0.45 dan digeser ke kiri
-    // bawah (-0.25, 0.15) supaya wajah dan tangan pejabat kelihatan;
-    // meja koin ditambahkan (tumpukan dulu melayang karena meja S18
-    // yang bocor ke shot ini sudah di-gate keluar).
+    this.seal.position.set(0.85, 1.35, 0.45); this.seal.layers.set(NOINK); g.add(this.seal);
+    // S09 coin pile: real stacks of coins on a table (assets.ts).
+    // Round 1c: 8 koin datar 3x3 dulu terbaca sebagai batang kuning
+    // datar; sekarang 3 tumpukan (3/4/5 koin) + koin lepas. Bidang koin
+    // besar 3D DIHAPUS: bidang itu menutupi tangan + koin gambar
+    // pejabat (people.ts coinAt), itu sebabnya S09 "tidak ada tangan".
     const coinPile = new THREE.Group();
     const coinTable = box(1.6, 0.12, 1.0, lam("vocCoinTable", () => ({ color: "#4A3220", map: planksHD() })));
     coinTable.position.set(0, -0.08, 0); coinPile.add(coinTable);
@@ -602,13 +718,7 @@ export class World {
       const leg = box(0.1, 0.85, 0.1, lam("vocCoinTableLeg", () => ({ color: "#3A2A1A" })));
       leg.position.set(x, -0.5, z); coinPile.add(leg);
     });
-    for (let i = 0; i < 8; i++) {
-      const c = cyl(0.16, 0.16, 0.05, lam("vocCoinGold", () => ({ color: "#C9A227" })), 12);
-      c.position.set((i % 3) * 0.3 - 0.3, 0.03 + Math.floor(i / 3) * 0.05, (Math.floor(i / 3) % 2) * 0.3 - 0.15);
-      coinPile.add(c);
-    }
-    const bigCoin = plane(0.45, 0.45, new THREE.MeshBasicMaterial({ map: coinTex(), transparent: true }));
-    bigCoin.position.set(-0.25, 0.15, 0.25); bigCoin.layers.set(NOINK); coinPile.add(bigCoin);
+    const coinStacks = makeCoinStacks(); coinPile.add(coinStacks.g);
     coinPile.position.set(0, 0.9, 0); this.coinPile = coinPile; g.add(coinPile);
     // S12 chest + padlock + chains
     const chest = new THREE.Group();
@@ -616,13 +726,13 @@ export class World {
     chestBody.position.y = 0.3; chest.add(chestBody);
     this.chestLid = box(1.2, 0.16, 0.7, lam("vocChestLid", () => ({ color: "#6B4A2A", map: planksHD() })));
     this.chestLid.position.set(0, 0.66, -0.28); chest.add(this.chestLid);
-    // Batch 1b: gembok sungguhan (badan + lengkung torus), bukan plakat
-    // hitam berisi koin VOC yang terbaca seperti plakat. Koin di gembok
-    // dihapus; kunci emas ada di tangan pejabat (people.ts).
+    // Round 1c: gembok dinaikkan (badan y 0.55 ke 0.67, lengkung 0.7 ke
+    // 0.82) supaya keluar dari zona subtitle (dulu bagian bawah gembok
+    // di 71% tinggi frame, tepat di pita subtitle Full Ricks).
     const lock = box(0.24, 0.3, 0.1, lam("vocPadlock", () => ({ color: "#2A2A2A" })));
-    lock.position.set(0, 0.55, 0.38); chest.add(lock);
+    lock.position.set(0, 0.67, 0.38); chest.add(lock);
     const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.035, 8, 12, Math.PI), lam("vocShackle", () => ({ color: "#8A8A8A" })));
-    shackle.position.set(0, 0.7, 0.38); chest.add(shackle);
+    shackle.position.set(0, 0.82, 0.38); chest.add(shackle);
     // Batch 1b: peti maju ke z 0.5 supaya tangan + kunci emas pejabat
     // (di belakang peti) terbaca di atas peti, dan gembok naik dari
     // zona subtitle.
@@ -640,22 +750,38 @@ export class World {
     // S15 three panels: scales / padlock / sealed map (wiped in update).
     // Batch 1b: dari lebar 2.2 (panelMap 2.6) ke 1.5 (panelMap 1.7)
     // supaya teks muat dalam lebar terlihat di z 3.5/fov 48 (sekitar 1.75).
-    this.panelScales = plane(1.5, 0.95, new THREE.MeshBasicMaterial({ map: textPlate("vocPanelScales", "DAGANG", "#C9A227", "#2A2418", 110), transparent: true }));
+    // Round 1c: panel bukan lagi kartu teks polos; tiap panel membawa
+    // GAMBAR (timbangan emas, gembok kuningan besar, peta + segel lilin
+    // VOC merah) dari assets.ts, kata di bawah gambar.
+    this.panelScales = plane(1.5, 0.95, new THREE.MeshBasicMaterial({ map: panelScalesTex(), transparent: true }));
     this.panelScales.position.set(0, 1.1, 0); this.panelScales.layers.set(NOINK); g.add(this.panelScales);
-    this.panelLock = plane(1.5, 0.95, new THREE.MeshBasicMaterial({ map: textPlate("vocPanelLock", "MONOPOLI", "#E8E8E8", "#3A1A1A", 100), transparent: true }));
+    this.panelLock = plane(1.5, 0.95, new THREE.MeshBasicMaterial({ map: panelLockTex(), transparent: true }));
     this.panelLock.position.set(0, 1.1, 0); this.panelLock.layers.set(NOINK); g.add(this.panelLock);
-    this.panelMap = plane(1.7, 1.06, new THREE.MeshLambertMaterial({ map: mapTex() }));
+    this.panelMap = plane(1.7, 1.06, new THREE.MeshLambertMaterial({ map: panelMapTex() }));
     this.panelMap.position.set(0, 1.1, 0); this.panelMap.layers.set(NOINK); g.add(this.panelMap);
     // S16 Nusantara map + small VOC forts (posed in update, muncul satu
-    // per satu). Batch 1b: peta ini tidak ada di batch 1, padahal
-    // storyboard S16 minta peta Nusantara dengan benteng kecil di bawah
-    // benteng. Peta terhampar di depan benteng (z 2.4).
+    // per satu). Round 1c: peta dulu terhampar datar di tanah (y 0.12),
+    // dari kamera rendah (y 1.1) terbaca sebagai garis tipis. Sekarang
+    // peta disandarkan di meja (miring 0.5 rad, y 1.05) supaya menghadap
+    // kamera; benteng kecil dihitung ulang di atas permukaan miring.
+    const mapTable = new THREE.Group();
+    const mapTop = box(2.4, 0.1, 1.2, lam("vocMapTable", () => ({ color: "#4A3220", map: planksHD() })));
+    mapTop.position.set(0, 0.45, 2.4); mapTable.add(mapTop);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      const leg = box(0.09, 0.45, 0.09, lam("vocMapTableLeg", () => ({ color: "#3A2A1A" })));
+      leg.position.set(sx * 1.05, 0.22, 2.4 + sz * 0.5); mapTable.add(leg);
+    });
+    this.mapTable = mapTable; g.add(mapTable);
     this.nusantaraMap = plane(2.2, 1.35, new THREE.MeshLambertMaterial({ map: mapTex() }));
-    this.nusantaraMap.rotation.x = -Math.PI / 2; this.nusantaraMap.rotation.z = 0.1;
-    this.nusantaraMap.position.set(0, 0.12, 2.4); this.nusantaraMap.layers.set(NOINK); g.add(this.nusantaraMap);
-    [[-0.7, 2.0], [-0.2, 2.8], [0.4, 2.2], [0.8, 2.9]].forEach(([x, z]) => {
+    this.nusantaraMap.rotation.x = -0.5; this.nusantaraMap.rotation.z = 0.1;
+    this.nusantaraMap.position.set(0, 1.05, 2.4); this.nusantaraMap.layers.set(NOINK); g.add(this.nusantaraMap);
+    // Marker positions recomputed for the tilted map (local ly 0.4/-0.4/
+    // 0.2/-0.5 -> world y 1.40/0.70/1.23/0.61, z 2.31/2.69/2.40/2.74,
+    // tilted -0.5 to sit flush on the map surface).
+    const markerSpots: [number, number, number][] = [[-0.7, 1.4, 2.31], [-0.2, 0.7, 2.69], [0.4, 1.23, 2.4], [0.8, 0.61, 2.74]];
+    markerSpots.forEach(([x, y, z]) => {
       const mk = box(0.16, 0.22, 0.16, lam("vocMiniFort", () => ({ color: "#2A2A2A" })));
-      mk.position.set(x, 0.23, z); mk.layers.set(NOINK); this.fortMarkers.push(mk); g.add(mk);
+      mk.position.set(x, y, z); mk.rotation.x = -0.5; mk.layers.set(NOINK); this.fortMarkers.push(mk); g.add(mk);
     });
     // S16 cannon smoke puff (posed in update)
     this.cannonPuff = plane(1.6, 1.0, new THREE.MeshBasicMaterial({ map: softDiscTex(), transparent: true, opacity: 0, depthWrite: false }));
@@ -667,7 +793,7 @@ export class World {
     // S18 stamp (presses down in update; posisi diatur di update S18
     // supaya menempel di tangan pejabat, bukan di tengah meja).
     this.stamp = plane(0.9, 0.5, new THREE.MeshBasicMaterial({ map: textPlate("vocStamp1800", "1800", "#F2EEE2", "#A02820", 130), transparent: true }));
-    this.stamp.position.set(-0.02, 1.18, 0.3); this.stamp.rotation.x = -0.4; this.stamp.layers.set(NOINK); g.add(this.stamp);
+    this.stamp.position.set(-0.08, 1.2, -0.25); this.stamp.rotation.x = -0.4; this.stamp.layers.set(NOINK); g.add(this.stamp);
     // S19 question card. Batch 1b: dari 3.4x2.1 ke 2.0x1.25 supaya
     // "DAGANG / MENJAJAH?" muat penuh dalam lebar terlihat di z 5.0.
     const qcard = plane(2.0, 1.25, new THREE.MeshBasicMaterial({ map: questionTex() }));
@@ -708,7 +834,8 @@ export class World {
   }
 
   /** Sun-disc direction, computed from the shot's MID camera so the disc
-   *  sits at screen (76%, 13%): ndc (0.52, 0.74). Cached per shot. */
+   *  sits at the per-shot screen spot (SUN_SPOT table, round 1c: the sun
+   *  is never the same big white disc in every day shot). Cached per shot. */
   private discDirFor(id: number, s: { a: number; b: number }) {
     let v = this.discCache.get(id);
     if (v) return v;
@@ -720,7 +847,8 @@ export class World {
     const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
     const up = new THREE.Vector3().crossVectors(right, fwd);
     const th = Math.tan(THREE.MathUtils.degToRad(mc.fov / 2));
-    v = fwd.clone().addScaledVector(right, 0.52 * th * (1080 / 1920)).addScaledVector(up, 0.74 * th).normalize();
+    const spot = SUN_SPOT[id] ?? { x: 0.52, y: 0.74 };
+    v = fwd.clone().addScaledVector(right, spot.x * th * (1080 / 1920)).addScaledVector(up, spot.y * th).normalize();
     this.discCache.set(id, v);
     return v;
   }
@@ -764,16 +892,19 @@ export class World {
     TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...LOOK[phase].bounce).multiplyScalar(shim); TONE.uSat.value = LOOK[phase].sat;
     CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
     CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
-    // ---- sky, fog, sun disc, clouds ----
+    // ---- sky, fog, sun halo, clouds ----
     this.skyMat.map = this.skyTex[phase];
     this.sky.position.copy(cam.position);
     scene.fog = this.fog; this.fog.color.set(L.fog); this.fog.near = L.fogNear; this.fog.far = L.fogFar;
-    const discVisible = phase === "dawn" || phase === "day" || phase === "dusk";
-    this.sunDisc.visible = discVisible;
-    if (discVisible) {
+    // Round 1c: sun halo (core + 2 glow halos, pulsing) at the per-shot
+    // SUN_SPOT position/scale/colour. Grey shots get a small pale dim
+    // sun behind the clouds (opacity 0.5), never the big white disc.
+    {
+      const spot = SUN_SPOT[id] ?? { x: 0.52, y: 0.74, s: 40, c: "#FFE8B0", o: 1 };
       const dir = this.discDirFor(id, s);
-      this.sunDisc.position.copy(cam.position).addScaledVector(dir, 300);
-      (this.sunDisc.material as THREE.SpriteMaterial).color.set(L.sunDisc);
+      this.sunHalo.g.position.copy(cam.position).addScaledVector(dir, 300);
+      this.sunHalo.set(spot.s, spot.c, spot.o);
+      this.sunHalo.update(t);
     }
     this.clouds.forEach((m, i) => {
       const b = this.cloudBase[i];
@@ -783,36 +914,52 @@ export class World {
     });
     // ---- sea scroll (waves roll from the first second) ----
     this.seaTex.offset.x = (t * 0.008) % 1; this.seaTex.offset.y = (t * 0.005) % 1;
-    // ---- flags wave, sails billow, palms sway, smoke rises ----
+    // ---- flags wave, sails billow, asset motion (leaves, clouds, smoke,
+    // grass, birds all animate inside their own asset update) ----
     const pulse = beatPulse(t);
     this.flags.forEach((fl, i) => { fl.rotation.y = Math.sin(t * 2.2 + i * 1.3) * 0.22; });
     this.sails.forEach((sa, i) => { const k = 1 + 0.06 * Math.sin(t * 1.8 + i); sa.scale.set(k, 1, 1); });
-    this.fronds.forEach((fr, i) => { fr.rotation.z = -0.4 + Math.sin(t * 1.1 + i * 0.9) * 0.05; });
-    this.smoke.forEach((pu, i) => {
-      const cyc = ((t * 0.12 + i * 0.25) % 1);
-      const k = 0.8 + cyc * 0.7;
-      pu.scale.set(k, k, 1);
-      (pu.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - cyc * 0.7);
-      pu.position.x += Math.sin(t * 0.5 + i) * 0.001;
-    });
+    this.assetUpdates.forEach((fn) => fn(t));
+    // ---- sky life (volumetric clouds, distant islands, birds): only the
+    // wide sea/sky shots, never the close-ups or fort interiors.
+    this.skyLife.visible = id === 2 || id === 3 || id === 5 || id === 6 || id === 7 || id === 13 || id === 17 || id === 19 || id === 21;
     // ---- environment gating ----
     this.maluku.visible = id === 1 || id === 4 || id === 11 || id === 12 || id === 20;
-    this.laut.visible = id === 2 || id === 3 || id === 5 || id === 6 || id === 7 || id === 10 || id === 13 || id === 21;
+    // Round 1c: id 17 ditambahkan. Dulu laut.visible tidak memuat 17,
+    // jadi seluruh grup laut (termasuk kapal utama S17) tersembunyi dan
+    // kapal tidak ada sama sekali di locked mid f1797.
+    this.laut.visible = id === 2 || id === 3 || id === 5 || id === 6 || id === 7 || id === 10 || id === 13 || id === 17 || id === 21;
     this.benteng.visible = id === 8 || id === 9 || id === 10 || id === 16 || id === 18;
     this.banda.visible = id === 13 || id === 14;
     this.props.visible = true;
-    // Batch 1b: dinding selatan benteng disembunyikan di S08/S10/S16.
-    // Kamera batch 1 menempel 0.2-1.2 unit di depan dinding ini, jadi
-    // frame penuh permukaan cokelat datar (S08 skor 8, S10 25, S16 20).
-    // Dinding utara, menara, gerbang, dan bendera tetap terlihat.
-    this.fort.southWall.visible = !(id === 8 || id === 10 || id === 16);
+    // ---- fort occluders (round 1c, geometry traces in SCORES.md) ----
+    // Batch 1b hid only the south wall; the GATE (1.4 x 1.6 x 0.3 dark
+    // brown box at (0, 0.8, 3.1)) stayed dead centre in the S08/S16
+    // sightline and kept covering both frames. The gate is now hidden
+    // for S08/S16/S18, and the south wall for S08/S10/S16/S18.
+    this.fort.southWall.visible = !(id === 8 || id === 10 || id === 16 || id === 18);
+    this.fort.gate.visible = !(id === 8 || id === 16 || id === 18);
     // Batch 1b: seluruh benteng disembunyikan di S10 (dinding utaranya
     // menutupi badan rumah kota; yang tampil kota + benteng baru kecil).
     this.fort.g.visible = id !== 10;
+    // Fort pole + flag: visible ONLY in S16 (the flag above the map is
+    // part of that beat). In S08/S09/S18 the pole at (0, 3.2, 0) sat
+    // dead centre behind the subject (S09: through the pejabat's
+    // forehead; S08/S16: through the frame centre). The S18 VOC-to-
+    // Dutch swap is carried by the desk flags, not the fort pole, so
+    // the big dutch flag on the pole is never shown.
+    this.fort.pole.visible = id === 16;
+    this.fort.flag.visible = id === 16;
+    this.dutchFlag.visible = false;
     // Batch 1b: tiang + bendera VOC Maluku hanya di S04 (di shot lain
     // hanya selipan di pojok). Meriam ENV_LAUT hanya di S02.
     this.flagPole.visible = id === 4; this.vocFlagPole.visible = id === 4;
-    this.lautCannon.visible = id === 2;
+    this.lautCannon.visible = id === 2; this.lautCannonCarriage.visible = id === 2;
+    this.s02FlagPole.visible = id === 2; this.s02Flag.visible = id === 2;
+    // Round 1c: dermaga kayu hanya di S05 (dulu bocor ke semua shot
+    // laut; di S21 terbaca sebagai pita cokelat menutupi kapal jauh,
+    // di S03 sebagai meja di belakang peta).
+    this.pierGroup.visible = id === 5;
     // Batch 1b: foreground dermaga S02/S05, papan 17x di peta S03,
     // karung rempah foreground S11, meja + tiang bendera meja S18.
     this.fgPier.visible = id === 2; this.fgPierS05.visible = id === 5;
@@ -821,6 +968,14 @@ export class World {
     this.deskPole.visible = id === 18;
     this.deskFlagVoc.visible = id === 18 && stampPhase(f) <= 0.5;
     this.deskFlagDutch.visible = id === 18 && stampPhase(f) > 0.5;
+    // Round 1c: meja rempah hanya S01/S11 (dulu bocor ke S04/S20);
+    // meja dagang hanya S04; rumput foreground S01/S04/S20; foreground
+    // kota hanya S10; meja peta hanya S16.
+    this.spiceTable.visible = id === 1 || id === 11;
+    this.tradeTable.visible = id === 4;
+    this.fgGrass.visible = id === 1 || id === 4 || id === 20;
+    this.fgTown.visible = id === 10;
+    this.mapTable.visible = id === 16;
     // Batch 1b: peta Nusantara + benteng kecil hanya di S16.
     this.nusantaraMap.visible = id === 16;
     this.fortMarkers.forEach((mk, i) => { mk.visible = id === 16 && u > 0.1 + i * 0.2; });
@@ -833,28 +988,33 @@ export class World {
     this.mainShip.g.visible = false; this.smallShips.forEach((sh) => { sh.g.visible = false; });
     this.fleetShips.forEach((sh) => { sh.g.visible = false; }); this.farShip.g.visible = false;
     if (id === 3) {
-      // Batch 1b: kapal dikecilkan (skala grup 0.55) dan maju ke z 0.5,
-      // peta di z -2: kapal tidak lagi menutupi peta, keduanya terbaca.
+      // Round 1c: fluyt rebuild (lambung melengkung, layar menggembung)
+      // pada skala 0.8, maju ke z 0.5, peta di z -2: kapal tidak lagi
+      // menutupi peta, keduanya terbaca.
       this.mainShip.g.visible = true;
       this.mainShip.g.position.set(-2.5 + 4 * glide(u), bob(0), 0.5);
       this.mainShip.g.rotation.z = Math.sin(t * 1.2) * 0.02;
-      this.mainShip.g.scale.setScalar(0.55);
+      this.mainShip.g.scale.setScalar(0.8);
     } else if (id === 5) {
       // Batch 1b: empat kapal dirapatkan (x -1.8..1.9, z berjenjang)
       // dan diperbesar (skala 1.3) supaya terbaca sebagai kapal layar,
       // bukan peti; bendera VOC (kapal Belanda yang datang).
+      // Round 1c: x dirapatkan sedikit (-1.6..1.6) supaya kapal keempat
+      // tidak terpotong di tepi kanan frame.
       this.smallShips.slice(0, 4).forEach((sh, i) => {
         sh.g.visible = true; sh.g.scale.setScalar(1.3); setFlag(sh, flagTex());
-        const xs = [-1.8, -0.5, 0.8, 1.9], zs = [-1.0, -1.6, -2.2, -2.8];
+        const xs = [-1.6, -0.4, 0.7, 1.6], zs = [-1.0, -1.6, -2.2, -2.8];
         sh.g.position.set(xs[i], bob(i), zs[i]);
       });
     } else if (id === 6) {
       // Batch 1b: enam kapal dirapatkan ke x -2.6..2.6 (dulu -5..5,
       // sebagian besar di luar frustum) dan diperbesar (skala 1.3);
       // tiap kapal berbendera kotanya sendiri, bukan semua VOC.
+      // Round 1c: x -2.2..2.2 (kapal keenam dulu terpotong di tepi
+      // kanan) + kamera ditarik mundur (story.ts CAMS[6]).
       this.smallShips.forEach((sh, i) => {
         sh.g.visible = true; sh.g.scale.setScalar(1.3); setFlag(sh, this.townFlags[i]);
-        sh.g.position.set(-2.6 + i * 1.04 + glide(u) * 0.8, bob(i), -1 - (i % 2));
+        sh.g.position.set(-2.2 + i * 0.88 + glide(u) * 0.8, bob(i), -1 - (i % 2));
       });
     } else if (id === 7) {
       // Batch 1b: kapal besar dikecilkan (skala grup 0.8, dulu 1.15)
@@ -869,25 +1029,39 @@ export class World {
         sh.g.position.set(1.1 + i * 1.1, bob(i + 2), -2);
       });
     } else if (id === 13) {
-      // Batch 1b: armada dipindah ke x -3.2..3.2 (dulu -14..-2.6,
-      // sebagian besar di luar frustum kiri) supaya 13 kapal terbaca
-      // mendekati Banda; baris z -6/-8/-10 memberi kedalaman.
+      // Round 1c: armada dipindah KE DEPAN desa (z 3.0 / 1.0 / -1.0,
+      // dulu z -6/-8/-10 di BELAKANG rumah, jadi tertutup atap rumah
+      // dari kamera rendah) + kamera ditarik mundur dan dinaikkan
+      // (story.ts CAMS[13]) supaya 13 kapal terbaca mendekati Banda
+      // dengan gunung di kiri dan desa di kanan.
       this.fleetShips.forEach((sh, i) => {
-        sh.g.visible = true;
-        sh.g.position.set(-3.2 + (i % 5) * 1.6 + (glide(u) - 0.5) * 4, bob(i), -6 - Math.floor(i / 5) * 2);
+        sh.g.visible = true; sh.g.scale.setScalar(0.85); setFlag(sh, flagTex());
+        // Rows of 5 / 4 / 4 ships (13 total), in front of the village.
+        const row = i < 5 ? 0 : i < 9 ? 1 : 2;
+        const col = i < 5 ? i : i < 9 ? i - 5 : i - 9;
+        const rowZ = [3.0, 1.0, -1.0][row];
+        const rowXs = [
+          [-1.4, -0.7, 0, 0.7, 1.4],
+          [-1.35, -0.45, 0.45, 1.35],
+          [-1.8, -0.6, 0.6, 1.8],
+        ];
+        sh.g.position.set(rowXs[row][col] + (glide(u) - 0.5) * 1.5, bob(i), rowZ);
       });
     } else if (id === 17) {
       // Batch 1b: kapal maju ke z 2.0 (dulu z 0, sama dengan pita garis
       // waktu, jadi tersembunyi di balik pita). Kapal kini di depan
       // pita dan terbaca saat berlayar lalu tenggelam.
+      // Round 1c: laut.visible kini memuat 17 (dulu kapal tidak ada
+      // sama sekali); skala 0.7 supaya tiang + bendera muat di frame.
       this.mainShip.g.visible = true;
       const sink = Math.max(0, u - 0.7) / 0.3;
       this.mainShip.g.position.set(-6 + 12 * u, bob(0) - sink * 1.2, 2.0);
       this.mainShip.g.rotation.z = sink * 0.5;
+      this.mainShip.g.scale.setScalar(0.7);
     } else if (id === 21) {
       this.farShip.g.visible = true; this.farShip.g.position.set(-2, bob(0), -8);
     }
-    if (id !== 7 && id !== 3) this.mainShip.g.scale.setScalar(1);
+    if (id !== 7 && id !== 3 && id !== 17) this.mainShip.g.scale.setScalar(1);
     if (id !== 17) this.mainShip.g.rotation.z = 0;
     // ---- per-shot props ----
     this.mapPlane.visible = id === 3;
@@ -955,13 +1129,13 @@ export class World {
       this.cannonPuff.position.x = Math.sin(t * 0.8) * 0.3;
     }
     this.stamp.visible = id === 18;
-    // Batch 1b: stempel menempel di tangan pejabat (pose stamp, tangan
-    // di dunia sekitar (-0.02, 0.81, -0.4)) dan menekan ke tumpukan
-    // dokumen (puncak tumpukan y 1.005); dulu stempel melayang di
-    // tengah meja tanpa tangan.
-    if (id === 18) this.stamp.position.set(-0.02, 1.18 - stampPhase(f) * 0.15, 0.3);
-    this.dutchFlag.visible = id === 18 && stampPhase(f) > 0.5;
-    this.fort.flag.visible = id !== 18 || stampPhase(f) <= 0.5;
+    // Round 1c: stempel di tangan pejabat. Tangan pose stamp di kanvas
+    // (330, 560) = dunia sekitar (-0.08, 0.9, -0.4) (pejabat di
+    // (-0.15, 0, -0.4)); stempel di (-0.08, 1.20, -0.25), menekan ke
+    // 1.05, tepat di atas dokumen teratas (-0.1, 1.0, -0.25). Klaim 1b
+    // (stempel di (-0.02, 1.18, 0.3)) salah: 0.7 di depan tangan dan
+    // 0.28 di atasnya, melayang di tengah meja tanpa tangan.
+    if (id === 18) this.stamp.position.set(-0.08, 1.2 - stampPhase(f) * 0.15, -0.25);
     // named prop meshes (1596 plate, spice labels): gate by name
     this.props.children.forEach((ch) => {
       if (ch.name === "y1596") ch.visible = id === 5;

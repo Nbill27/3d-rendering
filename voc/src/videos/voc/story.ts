@@ -154,7 +154,7 @@ export const charSlots = (f: number): CharSlot[] => {
       { role: "tentara", pose: "march", x: 0, y: 0, z: -0.7, scale: 0.95 },
       { role: "tentara", pose: "march", x: 1.2, y: 0, z: -0.5, scale: 0.95 },
     ];
-    case 4: return [{ role: "pedagang", pose: "point", x: 0.2, y: 0, z: 0, scale: 1 }];
+    case 4: return [{ role: "pedagang", pose: "point", x: 0.2, y: 0, z: 0, scale: 1.12 }];
     case 5: return [
       { role: "pedagang", pose: "greet", x: -0.6, y: 0, z: 0, scale: 1 },
       { role: "pelaut", pose: "haul", x: 1.1, y: 0, z: -0.5, scale: 0.9 },
@@ -276,7 +276,10 @@ const CAMS: Record<number, Key[]> = {
   // S04 flag + pedagang: slow push-in + drift kanan.
   // Batch 1b: kamera mundur z 3.6 ke 4.6 mid, look geser kiri
   // supaya bendera VOC dan pedagang sama-sama masuk frame.
-  4: move(326, 470, { pos: [-0.7, 1.25, 4.8], look: [-0.3, 1.0, 0], fov: 50, roll: 0 }, { pos: [-0.3, 1.15, 4.4], look: [-0.3, 1.0, 0], fov: 50, roll: 0 }),
+  // Round 1c: kamera maju lagi (z 4.6 ke 4.2 mid) + pedagang skala 1.12
+  // supaya pedagang jelas di atas 40% tinggi frame (dulu kepala jauh
+  // di bawah 40%); meja rempah diganti meja dagang (world.ts).
+  4: move(326, 470, { pos: [-0.7, 1.25, 4.4], look: [-0.3, 1.05, 0], fov: 50, roll: 0 }, { pos: [-0.3, 1.15, 4.0], look: [-0.3, 1.05, 0], fov: 50, roll: 0 }),
   // S05 harbour: slow tracking right following the ships in.
   // Batch 1b: kamera mundur ke z 6.5 mid supaya keempat kapal muat;
   // papan 1596 pindah ke tengah-kiri dan dikecilkan (world.ts).
@@ -284,12 +287,17 @@ const CAMS: Record<number, Key[]> = {
   // S06 six ships: wide slow push-in.
   // Batch 1b: kamera mundur ke z 10 mid supaya keenam kapal muat
   // dalam frustum; kapal dirapatkan dan diperbesar (world.ts).
-  6: move(585, 702, { pos: [0, 1.7, 10.5], look: [0, 1.0, 0], fov: 52, roll: 0 }, { pos: [0, 1.6, 9.5], look: [0, 1.0, 0], fov: 52, roll: 0 }),
+  // Round 1c: kamera mundur lagi (z 10 ke 10.5 mid) + kapal keenam
+  // digeser ke dalam (x 2.6 ke 2.2) supaya tidak terpotong di tepi kanan.
+  6: move(585, 702, { pos: [0, 1.75, 11], look: [0, 1.0, 0], fov: 52, roll: 0 }, { pos: [0, 1.65, 10], look: [0, 1.0, 0], fov: 52, roll: 0 }),
   // S07 one big ship + seal: slow push-in + drift kiri.
   // Batch 1b: kamera mundur z 3.2 ke 5.2 mid, look naik y 1.3;
   // kapal dikecilkan (skala grup 0.8) supaya bentuk kapal terbaca,
   // segel pindah ke x 0.8 ukuran 0.8 (world.ts).
-  7: move(702, 756, { pos: [0.4, 1.35, 5.5], look: [0, 1.3, 0], fov: 48, roll: 0 }, { pos: [-0.3, 1.3, 4.9], look: [0, 1.3, 0], fov: 48, roll: 0 }),
+  // Round 1c: kamera mundur lagi (z 5.2 ke 5.6 mid, look y 1.35)
+  // supaya segel di (0.85, 1.35, 0.45) muat penuh tanpa terpotong
+  // dan bendera kapal tidak terpotong di atas frame.
+  7: move(702, 756, { pos: [0.4, 1.35, 5.9], look: [0, 1.35, 0], fov: 48, roll: 0 }, { pos: [-0.3, 1.3, 5.3], look: [0, 1.35, 0], fov: 48, roll: 0 }),
   // S08 fort + treaty table: slow push-in dari atas dinding.
   // Batch 1b: dinding selatan benteng disembunyikan untuk shot ini
   // (world.ts) karena kamera batch 1 menempel di dinding dan frame
@@ -318,7 +326,10 @@ const CAMS: Record<number, Key[]> = {
   // S13 Banda: slow push-in toward the approaching fleet.
   // Batch 1b: armada dipindah ke x -3.2..3.2 (world.ts) supaya masuk
   // frustum; Gunung Api dipindah ke x -6 supaya kelihatan.
-  13: move(1289, 1368, { pos: [0, 1.9, 8.0], look: [0, 1.2, 0], fov: 52, roll: 0 }, { pos: [0, 1.8, 6.5], look: [0, 1.2, 0], fov: 52, roll: 0 }),
+  // Round 1c: kamera ditarik mundur (z 7.25 ke 10.1 mid) dan dinaikkan
+  // (y 1.85 ke 2.58) supaya 13 kapal di 3 baris DI DEPAN desa terbaca
+  // penuh dengan gunung di kiri dan desa di kanan (world.ts).
+  13: move(1289, 1368, { pos: [0, 2.7, 11], look: [0, 1.3, -1], fov: 52, roll: 0 }, { pos: [0, 2.5, 9.5], look: [0, 1.3, -1], fov: 52, roll: 0 }),
   // S14 empty village: slow push-in on the counter.
   // Batch 1b: kamera mundur z 5.0 ke 6.25 mid; penghitung dikecilkan
   // ke 1.6 dan naik ke y 1.9 supaya desa kosong di sekelilingnya
@@ -332,7 +343,10 @@ const CAMS: Record<number, Key[]> = {
   // Batch 1b: dinding selatan benteng disembunyikan untuk shot ini
   // (world.ts); peta Nusantara + benteng kecil ditambahkan di depan
   // benteng supaya terbaca (world.ts).
-  16: move(1613, 1716, { pos: [0, 2.0, 6.0], look: [0, 1.2, -1], fov: 54, roll: 0 }, { pos: [0, 2.6, 8.5], look: [0, 1.0, -1], fov: 54, roll: 0 }),
+  // Round 1c: gerbang benteng juga disembunyikan (world.ts); peta
+  // disandarkan di meja miring; look naik y 1.2 ke 1.35 supaya bendera
+  // benteng (puncak y 4.81) tidak terpotong di atas frame.
+  16: move(1613, 1716, { pos: [0, 2.0, 6.0], look: [0, 1.35, -1], fov: 54, roll: 0 }, { pos: [0, 2.6, 8.5], look: [0, 1.15, -1], fov: 54, roll: 0 }),
   // S17 timeline: slow tracking right following the timeline.
   // Batch 1b: kamera mundur ke z 7.0 dan pita dikecilkan ke 3.6
   // supaya "1602" dan "1799" sempat kelihatan; kapal maju ke z 2.0
@@ -343,7 +357,12 @@ const CAMS: Record<number, Key[]> = {
   // dokumen, dan bendera meja masuk frame; pejabat ditambahkan ke
   // shot ini (pose stamp, world.ts + people.ts); dokumen dibuat
   // tumpukan 3D; bendera VOC/Belanda di tiang meja (world.ts).
-  18: move(1878, 2021, { pos: [0.2, 1.15, 4.3], look: [0, 1.0, 0], fov: 46, roll: 0 }, { pos: [-0.2, 1.1, 3.9], look: [0, 1.0, 0], fov: 46, roll: 0 }),
+  // Round 1c: kamera 1b mundur ke z 4.1 menempatkannya DI LUAR benteng
+  // (gerbang di z 3.1, dinding selatan di z 3) sehingga frame penuh
+  // permukaan krem dinding (regresi 60 ke 10). Kamera kembali KE DALAM
+  // benteng (z 2.9 ke 2.6 mid, fov 58) + gerbang/dinding selatan
+  // disembunyikan untuk shot ini (world.ts).
+  18: move(1878, 2021, { pos: [0.25, 1.25, 2.9], look: [0, 0.95, -0.2], fov: 58, roll: 0 }, { pos: [-0.25, 1.2, 2.6], look: [0, 0.95, -0.2], fov: 58, roll: 0 }),
   // S19 question card: slow push-in.
   // Batch 1b: kamera mundur z 3.4 ke 5.0 mid; kartu dikecilkan ke
   // 2.0 supaya "DAGANG / MENJAJAH?" muat penuh; ikon timbangan dan
