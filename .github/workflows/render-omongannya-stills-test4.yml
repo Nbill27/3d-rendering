@@ -1,3 +1,15 @@
+# FIX-MEJA (2026-12-10): re-run after the warung table front panel
+# (characters' legs showed under the tabletop, sliced by the thin
+# shelf, because the table had no front panel; run #4 N13 and N30
+# both showed legs through the table). Comment-only change to this
+# file so the push triggers a fresh run (path filter only matches
+# this workflow file; pushing code alone does not trigger it).
+# FIX-N13 (2026-12-09): re-run after the N13 framing fix
+# (pair moved in to x +/-0.60, camera centred push-in instead of a
+# lateral track, glasses moved to the table ends; run #4 N13 had both
+# characters half out of frame). Comment-only change to this file so
+# the push triggers a fresh run (path filter only matches this workflow
+# file; pushing code alone does not trigger it).
 # FIX-BLANK (2026-12-09): re-run after the blank-render fix
 # (Omongannya.tsx Inner now mounts <primitive object={world.root} />;
 # run #3 stills were solid background only because the world was
