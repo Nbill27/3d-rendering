@@ -1,0 +1,70 @@
+# VOC stills TEST 1e: ONLY S18 (f1949) before any full batch. Round 1e is
+# the fix round after batch 1c QA (avg 70.7, 3/21 pass, 0 critical
+# overrides, 2026-12-09 ~13:30 WIB). S18 is on round 4 and gets a CHANGE
+# OF APPROACH, not another nudge: the old stamp carried the "1800" ON its
+# own plate, and its handle (rising from the plate centre, held by the
+# pejabat) covered the middle digits: "18[handle]0". Now the "1800" is a
+# SEPARATE plaque standing on the desk (left, behind the pejabat's
+# document, dark red #7A1A1A, cream text, nothing ever in front of it),
+# and the stamp is a PLAIN standing stamp (no text) on the bare desk
+# front-right. The desk front is smaller (apron 0.72 -> 0.55, camera
+# pulled back z 2.75 -> 3.0 mid), the documents are dimmed (#E8DCC0 ->
+# #C8B898, no more blown-out white), the brass bead is muted, and the
+# courtyard dust is thinner (22 -> 15, was reading as snow). Geometry
+# trace in SCORES.md: plaque 0.75x0.42 at (-0.45, 1.10, -0.35), spans y
+# 0.89..1.31, x -0.825..-0.075, left of the pejabat (x -0.15, chin 1.20),
+# so it never covers the face; stamp at (0.6, 0.87, 0.35), clear of all
+# three documents; pejabat's raised hand is now empty, gesturing at the
+# plaque. PASS: all four "1800" digits fully readable AND not
+# overexposed, dark desk front smaller, document glow lower, pejabat body
+# not fully hidden. Parent pushes THIS workflow first; only after S18
+# passes QA does the parent push the full batch 1e (already staged).
+# STYLE (wowo 2026-12-09 10:37): GAYA LAMA for everything, subtitle stays
+# Full Ricks (Voc.tsx WordSub untouched; only the S21 ClosingOverlay mark
+# moved top 1800 -> 1750, the explicit 1e exception). Frame table LOCKED
+# 2026-12-09 (story.ts, 2280 frames, 76.00 s). Mid unchanged: S18 f1949.
+# Preconditions: the VocShort composition is pushed to branch
+# remotion-voc (code + fonts + audio parts). Push this workflow file
+# LAST so it triggers the run. Re-run needs a comment-only edit
+# (Majapahit lesson: no Run button for workflows not on the default
+# branch). A new batch means a NEW workflow file, not an edit to this one.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Voc stills test1e
+
+on:
+  push:
+    branches: [remotion-voc]
+    paths: [.github/workflows/render-voc-stills-test1e.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - { shot: "18", frame: 1949 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-voc }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: voc
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: voc
+      - run: npx remotion browser install
+        working-directory: voc
+      - run: |
+          mkdir -p stills/test1e
+          npx remotion still src/index.ts VocShort stills/test1e/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: voc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voc-still-shot-${{ matrix.shot }}-test1e
+          path: voc/stills/test1e/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
