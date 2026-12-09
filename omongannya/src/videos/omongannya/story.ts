@@ -233,8 +233,11 @@ const bedMedB = (f: number, f0: number) => dolly([-0.15, 1.4, 3.7], [0, 1.3, -0.
 // fill the bottom 35% and left the character at ~20% of frame
 // height. Closer (z 3.9) and a touch right, so the slab is ~23% and
 // the character ~26%.
-const bedWideA = (f: number, f0: number) => dolly([-0.1, 1.45, 4.4], [-1.0, 0.7, -1.1], pushK(f, f0, 0.001), { fov: 54 });
-const bedWideB = (f: number, f0: number) => dolly([0.1, 1.35, 3.9], [-1.1, 0.65, -1.0], pushK(f, f0, 0.001), { fov: 52 });
+const bedWideA = (f: number, f0: number) => dolly([-0.1, 1.45, 4.1], [-1.0, 0.7, -1.1], pushK(f, f0, 0.001), { fov: 52 });
+// FIX-BLOKKAMAR: tightened (was pos [0.1, 1.35, 3.9], fov 52) so the
+// sitting character fills more of the frame and the lowered
+// foreground slab stays ~15% of the bottom.
+const bedWideB = (f: number, f0: number) => dolly([0.1, 1.35, 3.6], [-1.1, 0.65, -1.0], pushK(f, f0, 0.001), { fov: 50 });
 // N05 close-up sitting up in bed: angled from the left so the
 // bathroom door and the towel chair read in the background right,
 // while the face stays large.
@@ -260,8 +263,10 @@ const bedCUrB = (f: number, f0: number) => dolly([0.15, 1.5, 2.4], [0, 1.5, -0.6
 const bedSitMedA = (f: number, f0: number) => dolly([0, 1.85, 3.6], [-1.0, 0.5, -0.4], pushK(f, f0, 0.001), { fov: 52 });
 const bedSitMedB = (f: number, f0: number) => dolly([0, 1.8, 3.2], [-1.0, 0.4, -0.3], pushK(f, f0, 0.001), { fov: 50 });
 // N34 medium sitting, night: same bed as N08, a touch closer.
-const bedNightMedA = (f: number, f0: number) => dolly([-0.5, 1.3, 3.5], [-1.0, 0.7, -0.5], pushK(f, f0, 0.001), { fov: 52 });
-const bedNightMedB = (f: number, f0: number) => dolly([-0.7, 1.25, 3.0], [-1.0, 0.65, -0.4], pushK(f, f0, 0.001), { fov: 50 });
+const bedNightMedA = (f: number, f0: number) => dolly([-0.5, 1.3, 3.3], [-1.0, 0.7, -0.5], pushK(f, f0, 0.001), { fov: 52 });
+// FIX-BLOKKAMAR: modest tighten (was pos [-0.7, 1.25, 3.0], fov 50)
+// so the shrug and the "0" phone fill the frame better.
+const bedNightMedB = (f: number, f0: number) => dolly([-0.6, 1.25, 2.8], [-1.0, 0.65, -0.4], pushK(f, f0, 0.001), { fov: 50 });
 // N35 medium sitting, phone on the mattress: look down a touch more
 // so the flat phone on the bed reads beside the pointing hand.
 // Same closer treatment as N08/N34 (diag round 2).
@@ -279,8 +284,12 @@ const bedDropB = (f: number, f0: number) => dolly([-0.6, 1.2, 2.9], [-1.0, 0.6, 
 // FIX (diag round 3): the look sat too low (y 0.85), so the bottom
 // ~30% was empty wood floor. Look raised to y 1.0: the character
 // centres vertically and the floor band shrinks.
-const bedRingWideA = (f: number, f0: number) => dolly([0.4, 1.5, 5.0], [0.2, 1.0, -1.2], pushK(f, f0, 0.001), { fov: 60 });
-const bedRingWideB = (f: number, f0: number) => dolly([0.3, 1.45, 4.7], [0.1, 1.0, -1.1], pushK(f, f0, 0.001), { fov: 60 });
+const bedRingWideA = (f: number, f0: number) => dolly([0.4, 1.5, 4.7], [0.2, 1.0, -1.2], pushK(f, f0, 0.001), { fov: 58 });
+// FIX-BLOKKAMAR: brought closer and narrower (was pos [0.3, 1.45,
+// 4.7], fov 60): the character was a small figure at the left edge
+// with a third of empty floor below. The slot moved to x -0.45 and
+// the floor phone is now big and leaning, so the wide holds both.
+const bedRingWideB = (f: number, f0: number) => dolly([0.25, 1.45, 4.4], [-0.15, 0.95, -1.0], pushK(f, f0, 0.001), { fov: 58 });
 // N46 close-up standing, dusk: from the left, mirroring N07's right.
 const bedCUlA = (f: number, f0: number) => dolly([-0.3, 1.55, 2.6], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });
 const bedCUlB = (f: number, f0: number) => dolly([-0.1, 1.5, 2.3], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
@@ -291,8 +300,11 @@ const bedCUlB = (f: number, f0: number) => dolly([-0.1, 1.5, 2.3], [0, 1.5, -0.6
 // look x 1.0, and his slot moved to x 0.7 (still in front of the
 // desk's left end): his left edge sits ~0.31 m inside the frame and
 // the big stack's right edge ~0.23 m inside it.
-const bedDeskA = (f: number, f0: number) => dolly([0.9, 1.4, 4.5], [1.0, 1.0, -0.9], pushK(f, f0, 0.001), { fov: 52 });
-const bedDeskB = (f: number, f0: number) => dolly([0.9, 1.35, 4.2], [1.0, 1.0, -0.9], pushK(f, f0, 0.001), { fov: 52 });
+const bedDeskA = (f: number, f0: number) => dolly([0.9, 1.4, 4.2], [1.0, 1.1, -0.9], pushK(f, f0, 0.001), { fov: 52 });
+// FIX-BLOKKAMAR: pulled in (was pos [0.9, 1.35, 4.2], look y 1.0)
+// so the layered receipt stacks on the desk fill the frame with
+// the character, instead of reading as white cubes at the edge.
+const bedDeskB = (f: number, f0: number) => dolly([0.9, 1.3, 3.9], [1.0, 1.15, -0.9], pushK(f, f0, 0.001), { fov: 52 });
 // N48 close-up standing, loop: straight-on like N01, so the loop
 // back to the hook reads as the same face.
 const bedLoopA = (f: number, f0: number) => dolly([0, 1.55, 2.5], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });

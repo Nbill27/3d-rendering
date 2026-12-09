@@ -228,6 +228,88 @@ export const glintTex = () =>
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   });
 
+/** Wall clock face (bedroom, all shots): a warm white face with a
+ *  dark rim, 12 tick marks, 12/3/6/9 numerals and fixed hour/minute
+ *  hands at 10:10. The old face was a plain Lambert disc: under the
+ *  dusk preset the camera-facing side fell to the cool purple fill
+ *  and read as a plain purple blob with one tick (the 3D second
+ *  hand). A painted face on a Basic material reads as a clock in
+ *  any light, morning or dusk. The 3D second hand in world.tsx
+ *  keeps moving over it. */
+export const clockFace = () =>
+  ctex("clock-face", 256, 256, (g) => {
+    g.fillStyle = "#F5F0E8";
+    g.beginPath();
+    g.arc(128, 128, 126, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#1A1A22";
+    g.lineWidth = 10;
+    g.beginPath();
+    g.arc(128, 128, 120, 0, Math.PI * 2);
+    g.stroke();
+    // 12 tick marks, longer at the quarters.
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const r0 = i % 3 === 0 ? 92 : 102, r1 = 114;
+      g.strokeStyle = "#1A1A22";
+      g.lineWidth = i % 3 === 0 ? 8 : 5;
+      g.beginPath();
+      g.moveTo(128 + Math.sin(a) * r0, 128 - Math.cos(a) * r0);
+      g.lineTo(128 + Math.sin(a) * r1, 128 - Math.cos(a) * r1);
+      g.stroke();
+    }
+    // Numerals at the quarters.
+    g.fillStyle = "#1A1A22";
+    g.font = "800 34px Poppins, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("12", 128, 52);
+    g.fillText("3", 206, 130);
+    g.fillText("6", 128, 208);
+    g.fillText("9", 50, 130);
+    // Fixed hour/minute hands at 10:10 (the 3D second hand moves).
+    const hand = (ang: number, len: number, w: number) => {
+      g.strokeStyle = "#1A1A22";
+      g.lineWidth = w;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(128, 128);
+      g.lineTo(128 + Math.sin(ang) * len, 128 - Math.cos(ang) * len);
+      g.stroke();
+    };
+    hand((-50 * Math.PI) / 180, 58, 10);
+    hand((60 * Math.PI) / 180, 84, 8);
+    g.fillStyle = "#1A1A22";
+    g.beginPath();
+    g.arc(128, 128, 9, 0, Math.PI * 2);
+    g.fill();
+  });
+
+/** Receipt top sheet (N47 stacks, N08 loose receipts): white paper
+ *  with printed lines, like a shop receipt. Lines only, no numbers,
+ *  no brand, no total: the paper must read as a receipt, not as a
+ *  blank white box. */
+export const receiptSheet = () =>
+  ctex("receipt-sheet", 256, 256, (g) => {
+    g.fillStyle = "#FFFFFF";
+    g.fillRect(0, 0, 256, 256);
+    // Header bar.
+    g.fillStyle = "#2A2A2E";
+    g.fillRect(48, 22, 160, 14);
+    // Printed text lines, varying lengths, like receipt rows.
+    g.fillStyle = "#4A4A4E";
+    const rows: [number, number][] = [
+      [28, 130], [28, 96], [28, 150], [28, 112], [28, 138],
+      [28, 88], [28, 122], [28, 104], [28, 142], [28, 76],
+    ];
+    rows.forEach(([y, w], i) => {
+      g.fillRect(28 + (i % 3) * 8, y + 44, w, 7);
+    });
+    // Dashed separator near the bottom.
+    g.fillStyle = "#4A4A4E";
+    for (let x = 28; x < 228; x += 16) g.fillRect(x, 224, 9, 6);
+  });
+
 /** Fan blades, drawn from code, on a transparent card. */
 export const fanBlades = () =>
   ctex("fan", 256, 256, (g) => {

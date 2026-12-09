@@ -828,13 +828,18 @@ const POSE: Record<CharPose, PoseDef> = {
   // Right arm reaches down-right (440, 780) toward the phone lying
   // on the mattress beside the pillow (a 3D prop in world.tsx).
   wake: { mode: "sit", expr: "yawn", tilt: 6, headTilt: 12, hold: () => HL(250, 590), hold2: () => H1(440, 780),
-    post: (p, g) => fan(p, [250, 590], -1, g.u) },
+    // FIX-BLOKKAMAR: the rubbing hand used fan() (4 thin fingers),
+    // which rendered as 3 chopsticks at the eye. cup() is the old
+    // cast's round mitten palm (same ellipse, no finger strokes).
+    post: (p, g) => cup(p, [250, 590], g.u) },
   // N07 feeling bagus, jackpot besar: plain shirt only (no chest art
   // to cover), so the right hand can sit ON the chest (330, 470)
   // pointing at himself, big grin, left palm open wide (210, 600)
   // with the fan, the "jackpot besar" gesture.
   chest: { mode: "stand", expr: "biggrin", tilt: -7, hold: () => H1(330, 470), hold2: () => HL(210, 600),
-    post: (p, g) => fan(p, [210, 600], -1, g.u) },
+    // FIX-BLOKKAMAR: the waist palm used fan() (claw fingers);
+    // now a round mitten hand.
+    post: (p, g) => cup(p, [210, 600], g.u) },
   // N08 kalah dua juta, kalah tiga juta: sitting on the mattress,
   // sad face, phone in the right hand at the side (430, 700): its
   // left edge (403) clears the torso right edge (389) by 14u, so no
@@ -850,7 +855,9 @@ const POSE: Record<CharPose, PoseDef> = {
   // (210, 580) the fan overlapped the face edge). Half-closed eyes,
   // small nod.
   shrugPhone: { mode: "sit", expr: "half", tilt: -7, headTilt: 5, hold: () => H1(430, 700), hold2: () => HL(170, 620),
-    post: (p, g) => { phoneZero(p, 430, 700); fan(p, [170, 620], -1, g.u); } },
+    // FIX-BLOKKAMAR: the shrug palm used fan() (claw, fingers near
+    // the cheek read as chopsticks); now a round mitten hand.
+    post: (p, g) => { phoneZero(p, 430, 700); cup(p, [170, 620], g.u); } },
   // N35 ujung-ujungnya habis lagi: sitting on the mattress, sad,
   // head bowed (headTilt 10), right hand reaching down toward the
   // phone lying on the mattress (400, 760, just right of the torso
@@ -860,22 +867,24 @@ const POSE: Record<CharPose, PoseDef> = {
   // lying flat on the mattress in front of him.
   dropPhone: { mode: "sit", expr: "sad", tilt: 8, headTilt: 10, hold: () => H1(400, 760), hold2: () => HL(220, 850) },
   // N43 pinjol menelepon: sitting on the mattress, staring at the
-  // ringing phone on the side table, not picking up. Surprised face,
-  // torso turned toward the table (tilt 5), head up (headTilt -5).
-  // Both hands rest on the mattress at the sides (150, 900) and
-  // (450, 900), the porch pattern: outside the torso, so no shirt
-  // art is covered and the hands read as planted on the bed.
+  // ringing phone leaning on the mattress foot in front of him (a
+  // second phone rings on the side table), not picking up.
+  // Surprised face, torso turned toward the phone (tilt 5), head up
+  // (headTilt -5). Both hands rest on the mattress at the sides
+  // (150, 900) and (450, 900), the porch pattern: outside the torso,
+  // so no shirt art is covered and the hands read as planted on
+  // the bed.
   watch: { mode: "sit", expr: "surprised", tilt: 5, headTilt: -5, hold: () => HL(150, 900), hold2: () => H1(450, 900) },
   // N47 utang sedikit jadi utang banyak: standing in front of the
   // bedroom desk, sceptic forced smile, both hands low toward the
   // receipt stacks: right hand to the big stack (440, 640), left
   // hand to the small stack (180, 640). Both hands sit outside the
   // torso (211-389), so KDM/SILIWANGI/tiger stay fully readable.
-  // Open palms (fan) at both hands so the gesture reads as
-  // presenting the stacks, not just standing with arms at his sides
-  // (diag round 2).
+  // Open palms (cup: round mitten hands) at both hands so the
+  // gesture reads as presenting the stacks. FIX-BLOKKAMAR: the old
+  // fan() palms rendered as two claw hands with 3 thin fingers each.
   pointTable: { mode: "stand", expr: "sheepish", tilt: -7, hold: () => H1(440, 640), hold2: () => HL(180, 640),
-    post: (p, g) => { fan(p, [440, 640], 1, g.u); fan(p, [180, 640], -1, g.u); } },
+    post: (p, g) => { cup(p, [440, 640], g.u); cup(p, [180, 640], g.u); } },
   // N48 loop, tulis di komentar: standing close-up, pointing at the
   // camera (old point arm), one eyebrow raised (sceptic), phone
   // showing 0 in the left hand low (255, 700): its top (652) only
