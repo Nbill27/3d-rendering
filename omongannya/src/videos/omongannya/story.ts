@@ -4,11 +4,13 @@
 // VO 143.7 s file, 24 kHz, decoded to 16 kHz for Whisper; first word
 // Kalian 0.00 s, last word komentar. ends 143.48 s. Subtitle words in
 // words.ts (340 script words, DP-aligned to Whisper).
-// Test build: only N04, N06, N13, N30 are fully built in world.tsx.
-// Every other shot renders the bedroom set only as a placeholder
-// (see world.tsx); those shots are NOT claimed as built. The full
-// 51-shot table is here so the composition addresses every locked
-// frame and the stills workflow can target any mid frame.
+// Test build: N04, N06, N13, N30 are fully built in world.tsx, and
+// BLOK KAMAR (2026-12-10) built N01, N02, N03, N05, N07, N08, N34,
+// N35, N43, N46, N47, N48. Every other shot still renders the
+// bedroom set only as a placeholder (see world.tsx); those shots are
+// NOT claimed as built. The full 51-shot table is here so the
+// composition addresses every locked frame and the stills workflow
+// can target any mid frame.
 // REBUILD-OLD 2026-12-09 (wowo 22:02 WIB): visuals = OLD cartoon-3D
 // style, whole look (world, characters, camera, movement per the old
 // production law); subtitles stay Full Ricks (see Omongannya.tsx).
@@ -114,6 +116,31 @@ export const TEST_SHOTS: TestShot[] = [
   { id: "N30", midFrame: 2541, midSeconds: 84.7, subtitleWordAtMid: "curang", subject: "Close-up Ujangkeju, HP layar menang seratus ribu" },
 ];
 
+/** BLOK KAMAR (built 2026-12-10, wowo "gas kelarin semuanya" phase 1):
+ *  the 12 bedroom shots that were still placeholders: N01, N02, N03,
+ *  N05, N07, N08, N34, N35, N43, N46, N47, N48. Mid frame = (a + b) / 2
+ *  from LOCKED_TIMING.md v3. Subtitle word at the mid, from words.ts
+ *  (script words, Whisper times); a null means the mid lands in a
+ *  Whisper inter-word gap, not a layering bug. N07 f654: gap between
+ *  "bagus," (ends 21.52 s) and "bakal" (starts 21.88 s). N08 f755:
+ *  gap between "juta," (ends 25.02 s) and "minggu" (starts 25.36 s).
+ *  N47 f4011: gap between "sedikit," (ends 133.50 s) and "jadi"
+ *  (starts 133.76 s). */
+export const BLOK_KAMAR_SHOTS: TestShot[] = [
+  { id: "N01", midFrame: 58, midSeconds: 1.93, subtitleWordAtMid: "kerja", subject: "Close-up Ujangkeju kaos polos, hook, geleng, telapak tangan terbuka" },
+  { id: "N02", midFrame: 174, midSeconds: 5.8, subtitleWordAtMid: "sudah", subject: "Medium Ujangkeju kaos polos, tunjuk ke udara, telapak tangan pemilik perusahaan" },
+  { id: "N03", midFrame: 290, midSeconds: 9.67, subtitleWordAtMid: "Kerjaannya", subject: "Wide Ujangkeju rebahan di kasur lantai, angkat HP, main HP" },
+  { id: "N05", midFrame: 478, midSeconds: 15.93, subtitleWordAtMid: "mandi", subject: "Close-up Ujangkeju baru bangun, menguap, gosok mata, raih HP di samping bantal" },
+  { id: "N07", midFrame: 654, midSeconds: 21.8, subtitleWordAtMid: null, subject: "Close-up Ujangkeju kaos polos, tunjuk dada, angguk yakin, telapak tangan jackpot" },
+  { id: "N08", midFrame: 755, midSeconds: 25.17, subtitleWordAtMid: null, subject: "Medium Ujangkeju kaos KDM duduk di kasur, dompet kosong, struk kalah" },
+  { id: "N34", midFrame: 2875, midSeconds: 95.83, subtitleWordAtMid: "harus", subject: "Medium malam Ujangkeju duduk di kasur, HP saldo nol, angkat bahu" },
+  { id: "N35", midFrame: 2938, midSeconds: 97.93, subtitleWordAtMid: "lagi.", subject: "Medium malam Ujangkeju tunjuk layar saldo nol, HP jatuh ke kasur" },
+  { id: "N43", midFrame: 3570, midSeconds: 119.0, subtitleWordAtMid: "utangnya", subject: "Wide malam Ujangkeju duduk di kasur, HP berdering Pinjol menelepon, HP kedua di lantai" },
+  { id: "N46", midFrame: 3895, midSeconds: 129.83, subtitleWordAtMid: "berubah.", subject: "Close-up Ujangkeju kaos KDM, angguk yakin, tunjuk ke depan" },
+  { id: "N47", midFrame: 4011, midSeconds: 133.7, subtitleWordAtMid: null, subject: "Medium Ujangkeju di depan meja, tunjuk struk sedikit kiri dan struk banyak kanan" },
+  { id: "N48", midFrame: 4125, midSeconds: 137.5, subtitleWordAtMid: "juga", subject: "Close-up Ujangkeju tunjuk kamera, HP saldo nol di tangan, loop ke N01" },
+];
+
 // ---------------- camera (old style) ----------------
 // Grammar (cartoon_3d_short bible/camera.md, Majapahit / Konda
 // story.ts): every move is a symmetric smootherstep glide of 18-40 f;
@@ -179,11 +206,115 @@ const warungB = (f: number, f0: number) => dolly([0, 1.35, 3.8], [0, 1.05, -0.6]
 const winA = (f: number, f0: number) => dolly([0.65, 1.5, 4.6], [-0.1, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 52 });
 const winB = (f: number, f0: number) => dolly([0.25, 1.3, 4.1], [-0.2, 1.15, -0.3], pushK(f, f0, 0.001), { fov: 50 });
 
+// ---- BLOK KAMAR cameras (2026-12-10) ----
+// Bedroom geometry the framings are built on: the floor mattress
+// (kasur lantai) sits back-left, head at the wall, foot toward the
+// camera (x -2.15..-0.45, z -2.5..-0.3, top y 0.18); a sitting
+// figure on it is only ~1.10 m tall (crown at slot y + 1.10), so
+// sitting shots use closer cameras than the same framing standing
+// (standing figure 1.85 m). Standing shots put Ujangkeju at
+// (0, 0, -0.6) like the warung pair; sitting shots put him at the
+// mattress foot edge (-1.1, 0, -0.28), his legs hanging over the
+// edge toward the camera, never inside the mattress. The desk with
+// the receipt stacks (N47) is right of centre (x 1.7, z -1.0).
+// Glide keys start 20 f before the mid still frame (Konda rule),
+// dur 20, so the still shows the intended second framing.
+// N01 close-up standing, hook: straight-on, eye level.
+const bedCUA = (f: number, f0: number) => dolly([0, 1.55, 2.7], [0, 1.55, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+const bedCUB = (f: number, f0: number) => dolly([0.1, 1.5, 2.4], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+// N02 medium standing: a slow arc left to right, so the hook close-up
+// and this medium read as different framings, not the same frame.
+const bedMedA = (f: number, f0: number) => dolly([0.2, 1.45, 4.1], [0, 1.3, -0.6], pushK(f, f0, 0.001), { fov: 52 });
+const bedMedB = (f: number, f0: number) => dolly([-0.15, 1.4, 3.7], [0, 1.3, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+// N03 wide, lounging on the mattress: the camera sits low and pulls
+// in slowly so the whole mattress (head to foot) reads with the
+// room around it, pillow, blanket, window and fan. FIX (diag round
+// 2): the first wide (z 4.7, fov 56) let the foreground bed corner
+// fill the bottom 35% and left the character at ~20% of frame
+// height. Closer (z 3.9) and a touch right, so the slab is ~23% and
+// the character ~26%.
+const bedWideA = (f: number, f0: number) => dolly([-0.1, 1.45, 4.4], [-1.0, 0.7, -1.1], pushK(f, f0, 0.001), { fov: 54 });
+const bedWideB = (f: number, f0: number) => dolly([0.1, 1.35, 3.9], [-1.1, 0.65, -1.0], pushK(f, f0, 0.001), { fov: 52 });
+// N05 close-up sitting up in bed: angled from the left so the
+// bathroom door and the towel chair read in the background right,
+// while the face stays large.
+const bedWakeA = (f: number, f0: number) => dolly([-1.7, 1.2, 2.3], [-0.8, 0.9, -0.9], pushK(f, f0, 0.001), { fov: 50 });
+const bedWakeB = (f: number, f0: number) => dolly([-1.5, 1.15, 2.0], [-0.9, 0.9, -0.8], pushK(f, f0, 0.001), { fov: 48 });
+// N07 close-up standing, jackpot: same distance as N01 but from the
+// right, so the cut from N06 (macro) lands on a new angle.
+const bedCUrA = (f: number, f0: number) => dolly([0.35, 1.55, 2.7], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+const bedCUrB = (f: number, f0: number) => dolly([0.15, 1.5, 2.4], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+// N08 medium sitting, wallet + receipts on the floor in front of the
+// mattress: look low enough that the floor props read at the bottom.
+// FIX (diag round 2): the first medium (z 3.9) let the foreground
+// bed corner fill the bottom 30% and hid the wallet/receipts behind
+// its far edge. Closer (z 3.0): the slab's near edge drops below the
+// frame, its far edge sits ~15 deg below the look axis, and the
+// receipts at his feet land ~21 deg below it, in frame.
+// FIX (diag round 3): even at z 3.0 the flat receipts were unreadable
+// (a floor plane seen at ~15 deg is a thin sliver) and the slab still
+// took ~25%. High angle instead (camera y 1.8, look down at the
+// floor): the receipts read as white rectangles from above, the slab
+// shrinks to a thin band at the bottom edge, and the character stays
+// ~32% of frame height. A high angle fits the defeated mood.
+const bedSitMedA = (f: number, f0: number) => dolly([0, 1.85, 3.6], [-1.0, 0.5, -0.4], pushK(f, f0, 0.001), { fov: 52 });
+const bedSitMedB = (f: number, f0: number) => dolly([0, 1.8, 3.2], [-1.0, 0.4, -0.3], pushK(f, f0, 0.001), { fov: 50 });
+// N34 medium sitting, night: same bed as N08, a touch closer.
+const bedNightMedA = (f: number, f0: number) => dolly([-0.5, 1.3, 3.5], [-1.0, 0.7, -0.5], pushK(f, f0, 0.001), { fov: 52 });
+const bedNightMedB = (f: number, f0: number) => dolly([-0.7, 1.25, 3.0], [-1.0, 0.65, -0.4], pushK(f, f0, 0.001), { fov: 50 });
+// N35 medium sitting, phone on the mattress: look down a touch more
+// so the flat phone on the bed reads beside the pointing hand.
+// Same closer treatment as N08/N34 (diag round 2).
+const bedDropA = (f: number, f0: number) => dolly([-0.4, 1.25, 3.4], [-1.0, 0.65, -0.8], pushK(f, f0, 0.001), { fov: 52 });
+const bedDropB = (f: number, f0: number) => dolly([-0.6, 1.2, 2.9], [-1.0, 0.6, -0.7], pushK(f, f0, 0.001), { fov: 50 });
+// N43 wide night, ringing phones: wide enough to hold the mattress
+// (left) and the side table with the ringing phone (right) in one
+// frame; the look point sits right of centre to keep the table in.
+// FIX (diag round 2): the first wide (z 5.0, look x 0.5, fov 58)
+// put Ujangkeju's centre exactly on the left frame edge, so only a
+// sliver of him showed. Wider (fov 60), look recentered to x 0.1,
+// and his slot moved to x -0.7 (still on the mattress): his left
+// edge now sits ~0.17 m inside the frame and the table phone ~0.11 m
+// inside the right edge.
+// FIX (diag round 3): the look sat too low (y 0.85), so the bottom
+// ~30% was empty wood floor. Look raised to y 1.0: the character
+// centres vertically and the floor band shrinks.
+const bedRingWideA = (f: number, f0: number) => dolly([0.4, 1.5, 5.0], [0.2, 1.0, -1.2], pushK(f, f0, 0.001), { fov: 60 });
+const bedRingWideB = (f: number, f0: number) => dolly([0.3, 1.45, 4.7], [0.1, 1.0, -1.1], pushK(f, f0, 0.001), { fov: 60 });
+// N46 close-up standing, dusk: from the left, mirroring N07's right.
+const bedCUlA = (f: number, f0: number) => dolly([-0.3, 1.55, 2.6], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+const bedCUlB = (f: number, f0: number) => dolly([-0.1, 1.5, 2.3], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+// N47 medium at the desk: character left of centre, desk with the two
+// receipt stacks right of him, both in frame.
+// FIX (diag round 2): the first medium (z 3.7, look x 1.05) cut the
+// big stack in half at the right frame edge. Pulled back (z 4.2),
+// look x 1.0, and his slot moved to x 0.7 (still in front of the
+// desk's left end): his left edge sits ~0.31 m inside the frame and
+// the big stack's right edge ~0.23 m inside it.
+const bedDeskA = (f: number, f0: number) => dolly([0.9, 1.4, 4.5], [1.0, 1.0, -0.9], pushK(f, f0, 0.001), { fov: 52 });
+const bedDeskB = (f: number, f0: number) => dolly([0.9, 1.35, 4.2], [1.0, 1.0, -0.9], pushK(f, f0, 0.001), { fov: 52 });
+// N48 close-up standing, loop: straight-on like N01, so the loop
+// back to the hook reads as the same face.
+const bedLoopA = (f: number, f0: number) => dolly([0, 1.55, 2.5], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+const bedLoopB = (f: number, f0: number) => dolly([0.05, 1.5, 2.25], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+
 const CAMS: Record<string, Key[]> = {
+  N01: [{ f: 0, s: (f) => bedCUA(f, 0) }, { f: 38, dur: 20, s: (f) => bedCUB(f, 38) }],
+  N02: [{ f: 117, s: (f) => bedMedA(f, 117) }, { f: 154, dur: 20, s: (f) => bedMedB(f, 154) }],
+  N03: [{ f: 233, s: (f) => bedWideA(f, 233) }, { f: 270, dur: 20, s: (f) => bedWideB(f, 270) }],
   N04: [{ f: 349, s: (f) => phoneA(f, 349) }, { f: 372, dur: 20, s: (f) => phoneB(f, 372) }],
+  N05: [{ f: 436, s: (f) => bedWakeA(f, 436) }, { f: 458, dur: 20, s: (f) => bedWakeB(f, 458) }],
   N06: [{ f: 521, s: (f) => phoneOpenA(f, 521) }, { f: 541, dur: 20, s: (f) => phoneOpenB(f, 541) }],
+  N07: [{ f: 602, s: (f) => bedCUrA(f, 602) }, { f: 634, dur: 20, s: (f) => bedCUrB(f, 634) }],
+  N08: [{ f: 707, s: (f) => bedSitMedA(f, 707) }, { f: 735, dur: 20, s: (f) => bedSitMedB(f, 735) }],
   N13: [{ f: 1147, s: (f) => warungA(f, 1147) }, { f: 1159, dur: 20, s: (f) => warungB(f, 1159) }],
   N30: [{ f: 2486, s: (f) => winA(f, 2486) }, { f: 2521, dur: 20, s: (f) => winB(f, 2521) }],
+  N34: [{ f: 2842, s: (f) => bedNightMedA(f, 2842) }, { f: 2855, dur: 20, s: (f) => bedNightMedB(f, 2855) }],
+  N35: [{ f: 2909, s: (f) => bedDropA(f, 2909) }, { f: 2918, dur: 20, s: (f) => bedDropB(f, 2918) }],
+  N43: [{ f: 3536, s: (f) => bedRingWideA(f, 3536) }, { f: 3550, dur: 20, s: (f) => bedRingWideB(f, 3550) }],
+  N46: [{ f: 3839, s: (f) => bedCUlA(f, 3839) }, { f: 3875, dur: 20, s: (f) => bedCUlB(f, 3875) }],
+  N47: [{ f: 3952, s: (f) => bedDeskA(f, 3952) }, { f: 3991, dur: 20, s: (f) => bedDeskB(f, 3991) }],
+  N48: [{ f: 4072, s: (f) => bedLoopA(f, 4072) }, { f: 4105, dur: 20, s: (f) => bedLoopB(f, 4105) }],
 };
 // Placeholder framing for shots not built yet: a slow push-in on the
 // bedroom set. Never claimed as a built shot.
@@ -220,7 +351,8 @@ export type CharPose =
   | "ngambek" | "phone" | "shout" | "walk" | "proud" | "fish" | "tap" | "peek" | "wise" | "hangup"
   | "trudge" | "stand" | "smile" | "kneel" | "wedding" | "pockets" | "foto" | "porch" | "point"
   | "ask" | "wiseUp" | "nod" | "dismiss" | "startle" | "hope" | "cheer" | "sweet" | "scheme"
-  | "pointPhone" | "laugh" | "tilt" | "basket" | "carry" | "show" | "amused" | "phoneHip" | "phoneListen";
+  | "pointPhone" | "laugh" | "tilt" | "basket" | "carry" | "show" | "amused" | "phoneHip" | "phoneListen"
+  | "lounge" | "wake" | "chest" | "sitPhone" | "shrugPhone" | "dropPhone" | "watch" | "pointTable" | "pointZero";
 
 /** DOF focus per shot (cInf = blur-disc radius in px at 1080x1920
  *  for things at infinity; 0 = all sharp). Values follow the shipped
@@ -228,19 +360,29 @@ export type CharPose =
  *  (the painted bible table lists 12-14 for CU, but the shipped old
  *  code that passed QA uses 5-6, so 5-6 is what this build uses).
  *  Entries without a focus fall back to the world target (the shot
- *  look point) in Omongannya.tsx. Only the four test shots carry a
- *  fixed focus; the rest of the 51-shot board resolves to the
- *  default phone focus until their own cameras are built. */
+ *  look point) in Omongannya.tsx. The four test shots plus the 12
+ *  blok kamar shots carry a fixed focus; the rest of the 51-shot
+ *  board resolves to the default phone focus until their own
+ *  cameras are built. */
 const DOF: { f: number; cInf: number; dur?: number; focus?: () => [number, number, number] }[] = [
-  { f: 0, cInf: 5, focus: () => [0, 1.0, 0.5] },
+  { f: 0, cInf: 5, focus: () => [0, 1.55, -0.6] }, // N01 close-up head
+  { f: 117, cInf: 5, focus: () => [0, 1.3, -0.6] }, // N02 medium
+  { f: 233, cInf: 0, focus: () => [-1.1, 0.7, -0.5] }, // N03 wide, all sharp
   { f: 349, cInf: 5, focus: () => [0, 1.0, 0.5] }, // N04 macro phone
-  { f: 436, cInf: 5 },
+  { f: 436, cInf: 5, focus: () => [-1.1, 0.95, -0.4] }, // N05 close-up in bed
   { f: 521, cInf: 5, focus: () => [0, 1.0, 0.5] }, // N06 macro phone
-  { f: 602, cInf: 5 },
+  { f: 602, cInf: 5, focus: () => [0, 1.5, -0.6] }, // N07 close-up head
+  { f: 707, cInf: 5, focus: () => [-1.1, 0.75, -0.4] }, // N08 sitting on mattress
   { f: 1147, cInf: 5, focus: () => [0, 1.1, -0.6] }, // N13 warung pair
   { f: 1212, cInf: 5 },
   { f: 2486, cInf: 6, focus: () => [-0.75, 1.65, -0.4] }, // N30 Ujangkeju head
   { f: 2597, cInf: 5 },
+  { f: 2842, cInf: 5, focus: () => [-1.1, 0.75, -0.4] }, // N34 sitting, night
+  { f: 2909, cInf: 5, focus: () => [-0.8, 0.5, -0.9] }, // N35 phone on mattress
+  { f: 3536, cInf: 0, focus: () => [-1.1, 0.7, -0.5] }, // N43 wide night, all sharp
+  { f: 3839, cInf: 5, focus: () => [0, 1.5, -0.6] }, // N46 close-up head
+  { f: 3952, cInf: 5, focus: () => [1.0, 1.0, -0.8] }, // N47 desk + stacks
+  { f: 4072, cInf: 5, focus: () => [0, 1.5, -0.6] }, // N48 close-up head
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;

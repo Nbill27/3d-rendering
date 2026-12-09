@@ -142,7 +142,7 @@ export const ROLES: Record<CharRole | "ujangkejuPlain", RoleCfg> = {
  *  teeth band, never a red oval), laugh->laugh, half->neutral, amused->smile_closed,
  *  sad->sad, bored->bored, shout->shout, hopeful->hopeful (+lookUp 1), listen->listen
  *  (+lookUp 1), surprised->shock. */
-type PoseExpr = "calm" | "raised" | "stern" | "smile" | "sad" | "shout" | "grumpy" | "surprised" | "half" | "grin" | "sheepish" | "sweet" | "scheming" | "sly" | "laugh" | "hopeful" | "amused" | "bored" | "biggrin" | "listen";
+type PoseExpr = "calm" | "raised" | "stern" | "smile" | "sad" | "shout" | "grumpy" | "surprised" | "half" | "grin" | "sheepish" | "sweet" | "scheming" | "sly" | "laugh" | "hopeful" | "amused" | "bored" | "biggrin" | "listen" | "yawn";
 const EXPR: Record<PoseExpr, { expr: OldExpr; lookUp?: number }> = {
   calm: { expr: "neutral" }, raised: { expr: "sceptic" }, stern: { expr: "stern" },
   smile: { expr: "smile_closed" }, sad: { expr: "sad" }, shout: { expr: "shout" },
@@ -151,6 +151,11 @@ const EXPR: Record<PoseExpr, { expr: OldExpr; lookUp?: number }> = {
   scheming: { expr: "sceptic" }, sly: { expr: "scheming" }, laugh: { expr: "laugh" }, hopeful: { expr: "hopeful", lookUp: 1 },
   amused: { expr: "smile_closed" }, bored: { expr: "bored" }, biggrin: { expr: "grin" },
   listen: { expr: "listen", lookUp: 1 },
+  // BLOK KAMAR (N05): just woke up, yawning. The old "whistle" FACE
+  // entry (dash/closed eyes + small "o" mouth) is the closest yawn in
+  // the old engine: eyes shut, mouth open in a small O. No new FACE
+  // entry, only this alias, so every other pose is untouched.
+  yawn: { expr: "whistle" },
 };
 
 /** open palm: the Ratu Shima finger fan (shot 34), rebuilt for render scale
@@ -240,6 +245,16 @@ const cup = (p: Pen, hand: P2, u: number, skin: string = SKIN_TAN) => {
 const phone = (p: Pen, x: number, y: number, w = 54, h = 96) => {
   p.poly([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]], "#20242A", 8);
   p.poly([[x - w / 2 + 6, y - h / 2 + 6], [x + w / 2 - 6, y - h / 2 + 6], [x + w / 2 - 6, y + h / 2 - 6], [x - w / 2 + 6, y + h / 2 - 6]], "#2E4A3A", 4);
+};
+
+/** BLOK KAMAR (N34/N48): the same drawn phone, but its screen shows a
+ *  flat "0": the balance is gone. The "0" is light on the dark-green
+ *  screen, centred, so it reads at close-up/medium scale. Used only
+ *  by the shrugPhone and pointZero poses; the shared phone() helper
+ *  is untouched. */
+const phoneZero = (p: Pen, x: number, y: number) => {
+  phone(p, x, y);
+  rotText(p, "0", x, y, "800 44px Poppins, sans-serif", "#E8F5E8");
 };
 
 /** text that follows the current Pen.rot (the phone is tilted in the foto/show/
@@ -786,6 +801,87 @@ const POSE: Record<CharPose, PoseDef> = {
   // tilt, smiling eyes; basket in the left hand (post-pass at the hang hand).
   amused: { mode: "stand", expr: "smile", tilt: -7, headTilt: -14, hold: () => H1(335, 330),
     post: (p, g) => { const [x, y] = g.hangHand(-1); basketAt(p, x, y, g.u); } },
+
+  // ================= BLOK KAMAR (Judol N01-N08, N34-N35, N43, N46-N48) =================
+  // All coordinates are design units, verified against geom() like the
+  // older poses: stand torso x 211-389, y 365-664, KDM text y ~470,
+  // SILIWANGI y ~514, tiger y ~540-620; sit torso x 211-389,
+  // y 632-930, KDM y ~739, SILIWANGI y ~784, tiger y ~800-880;
+  // sit hips at design y 904 (world slot y + 0.15 m), feet at 967
+  // (slot y + 0.02 m), so a sit figure on a floor mattress (top
+  // 0.18 m) at slot y 0 sits with its seat at mattress height and
+  // its stretched legs on the mattress edge. Hands and phones are
+  // kept clear of the KDM/SILIWANGI/tiger rows unless the pose is
+  // only ever used on the plain shirt (chest, N07).
+  // N03 rebahan, main HP: sitting up on the floor mattress, leaning
+  // back against the pillow (tilt -12, head back), lazy bored face,
+  // phone held up in the right hand at (455, 490): its left edge
+  // (428) clears the face right edge (418) by 10u, hand dot at the
+  // phone's bottom edge (455, 538). Left hand rests on the mattress
+  // at (180, 900), outside the torso (211).
+  lounge: { mode: "sit", expr: "bored", tilt: -12, headTilt: -10, hold: () => H1(455, 538), hold2: () => HL(180, 900),
+    post: (p) => phone(p, 455, 490) },
+  // N05 baru bangun: sitting up in bed, yawning (whistle face: shut
+  // eyes, small O mouth), head bowed (headTilt 12). Left hand rubs
+  // the left eye (250, 590): the hold dot lands on the eye on
+  // purpose, and the fan palm over it reads as a rubbing hand.
+  // Right arm reaches down-right (440, 780) toward the phone lying
+  // on the mattress beside the pillow (a 3D prop in world.tsx).
+  wake: { mode: "sit", expr: "yawn", tilt: 6, headTilt: 12, hold: () => HL(250, 590), hold2: () => H1(440, 780),
+    post: (p, g) => fan(p, [250, 590], -1, g.u) },
+  // N07 feeling bagus, jackpot besar: plain shirt only (no chest art
+  // to cover), so the right hand can sit ON the chest (330, 470)
+  // pointing at himself, big grin, left palm open wide (210, 600)
+  // with the fan, the "jackpot besar" gesture.
+  chest: { mode: "stand", expr: "biggrin", tilt: -7, hold: () => H1(330, 470), hold2: () => HL(210, 600),
+    post: (p, g) => fan(p, [210, 600], -1, g.u) },
+  // N08 kalah dua juta, kalah tiga juta: sitting on the mattress,
+  // sad face, phone in the right hand at the side (430, 700): its
+  // left edge (403) clears the torso right edge (389) by 14u, so no
+  // chest art is covered. Left hand points at the empty wallet on
+  // the floor (230, 640), above the KDM row (717).
+  sitPhone: { mode: "sit", expr: "sad", tilt: 8, hold: () => H1(430, 700), hold2: () => HL(230, 640),
+    post: (p) => phone(p, 430, 700) },
+  // N34 modal harus dikembangkan: sitting on the mattress, phone
+  // showing 0 in the right hand at the side (430, 700, same clear
+  // spot as sitPhone), left palm open in a shrug (170, 620): left of
+  // the torso (211) and below the face (which ends around y 650 at
+  // x 230+), so the fan fingers clear his cheek (diag round 2: at
+  // (210, 580) the fan overlapped the face edge). Half-closed eyes,
+  // small nod.
+  shrugPhone: { mode: "sit", expr: "half", tilt: -7, headTilt: 5, hold: () => H1(430, 700), hold2: () => HL(170, 620),
+    post: (p, g) => { phoneZero(p, 430, 700); fan(p, [170, 620], -1, g.u); } },
+  // N35 ujung-ujungnya habis lagi: sitting on the mattress, sad,
+  // head bowed (headTilt 10), right hand reaching down toward the
+  // phone lying on the mattress (400, 760, just right of the torso
+  // at 389). Left hand rests on the mattress at (220, 850): on the
+  // shirt's lower-left edge, left of the tiger (260), clear of it.
+  // The phone itself is the 3D phoneCard in world.tsx (zero state),
+  // lying flat on the mattress in front of him.
+  dropPhone: { mode: "sit", expr: "sad", tilt: 8, headTilt: 10, hold: () => H1(400, 760), hold2: () => HL(220, 850) },
+  // N43 pinjol menelepon: sitting on the mattress, staring at the
+  // ringing phone on the side table, not picking up. Surprised face,
+  // torso turned toward the table (tilt 5), head up (headTilt -5).
+  // Both hands rest on the mattress at the sides (150, 900) and
+  // (450, 900), the porch pattern: outside the torso, so no shirt
+  // art is covered and the hands read as planted on the bed.
+  watch: { mode: "sit", expr: "surprised", tilt: 5, headTilt: -5, hold: () => HL(150, 900), hold2: () => H1(450, 900) },
+  // N47 utang sedikit jadi utang banyak: standing in front of the
+  // bedroom desk, sceptic forced smile, both hands low toward the
+  // receipt stacks: right hand to the big stack (440, 640), left
+  // hand to the small stack (180, 640). Both hands sit outside the
+  // torso (211-389), so KDM/SILIWANGI/tiger stay fully readable.
+  // Open palms (fan) at both hands so the gesture reads as
+  // presenting the stacks, not just standing with arms at his sides
+  // (diag round 2).
+  pointTable: { mode: "stand", expr: "sheepish", tilt: -7, hold: () => H1(440, 640), hold2: () => HL(180, 640),
+    post: (p, g) => { fan(p, [440, 640], 1, g.u); fan(p, [180, 640], -1, g.u); } },
+  // N48 loop, tulis di komentar: standing close-up, pointing at the
+  // camera (old point arm), one eyebrow raised (sceptic), phone
+  // showing 0 in the left hand low (255, 700): its top (652) only
+  // kisses the torso bottom edge (664) by 12u, clear of the tiger.
+  pointZero: { mode: "stand", expr: "raised", point: 1, hold2: () => HL(255, 700),
+    post: (p) => phoneZero(p, 255, 700) },
 };
 
 /** one person: role + pose + phase. Design space 600 x 1000, feet y 975.

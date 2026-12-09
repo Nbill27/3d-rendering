@@ -17,14 +17,16 @@
 // No images, no GLB, no AI art, no external URLs. No em dash.
 import { ctex } from "./paint";
 
-export type PhoneState = "wait" | "feed" | "win100";
+export type PhoneState = "wait" | "feed" | "win100" | "zero";
 /** Generic Kakek Zeus phone screen, 640x1024.
  *  Layout discipline (old mahjongTex): the Kakek figure ends at
  *  y 700; the dark balance panel runs y 740-990, so SALDO, the number
  *  and MENANG are never on the white toga and never clipped by the
  *  screen edge. The toga is a draped shoulder shape with fold lines,
  *  not a giant white oval (the old oval read as an egg and swallowed
- *  the SALDO baseline). */
+ *  the SALDO baseline). The "zero" state is the same screen with the
+ *  balance at 0 (N34/N35/N48: the money is gone again, no win, no
+ *  feed animation, the old man just stares). */
 export const phoneScreen = (state: PhoneState) =>
   ctex(`phone-${state}-rebuild`, 640, 1024, (g) => {
     const bg = g.createLinearGradient(0, 0, 0, 1024);
@@ -118,6 +120,11 @@ export const phoneScreen = (state: PhoneState) =>
       g.fillStyle = "#FFFFFF";
       g.font = "800 52px Poppins, sans-serif";
       g.fillText("MENANG", 320, 965);
+    } else if (state === "zero") {
+      // Saldo nol: the number is a flat white 0, no gold, no MENANG.
+      // The old man keeps his closed mouth from the wait state.
+      g.fillStyle = "#FFFFFF";
+      g.fillText("0", 320, 890);
     } else {
       g.fillText("12.500", 320, 890);
     }
@@ -130,6 +137,55 @@ export const phoneScreen = (state: PhoneState) =>
       g.arc(320, 480, 230, -0.6, 1.4);
       g.stroke();
     }
+  });
+
+/** Ringing pinjol call screen (N43): a generic incoming-call screen,
+ *  320x512. No brand, no app name, no logo, no URL: just the generic
+ *  word PINJOL and "menelepon...", a generic avatar circle, and the
+ *  green accept / red decline buttons. Used on the 3D ringing phones
+ *  in the bedroom (side table + floor), never on the hero phoneCard. */
+export const pinjolCallScreen = () =>
+  ctex("pinjol-call", 320, 512, (g) => {
+    g.fillStyle = "#141A2E";
+    g.fillRect(0, 0, 320, 512);
+    // Generic avatar: dark circle with a pale head-and-shoulders.
+    g.fillStyle = "#2E3A5A";
+    g.beginPath();
+    g.arc(160, 140, 62, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#D9A878";
+    g.beginPath();
+    g.arc(160, 128, 26, 0, Math.PI * 2);
+    g.fill();
+    g.beginPath();
+    g.arc(160, 190, 34, Math.PI, 0);
+    g.fill();
+    g.fillStyle = "#F5F0E8";
+    g.font = "800 40px Poppins, sans-serif";
+    g.textAlign = "center";
+    g.fillText("PINJOL", 160, 268);
+    g.fillStyle = "#B8C0D0";
+    g.font = "400 26px Poppins, sans-serif";
+    g.fillText("menelepon...", 160, 306);
+    // Green accept (left) / red decline (right).
+    g.fillStyle = "#2E8A4A";
+    g.beginPath();
+    g.arc(96, 420, 34, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#C03A2E";
+    g.beginPath();
+    g.arc(224, 420, 34, 0, Math.PI * 2);
+    g.fill();
+    // Phone handset glyphs, drawn from code (no emoji, no icon font).
+    g.strokeStyle = "#FFFFFF";
+    g.lineWidth = 6;
+    g.lineCap = "round";
+    g.beginPath();
+    g.arc(96, 420, 16, Math.PI * 0.15, Math.PI * 0.85);
+    g.stroke();
+    g.beginPath();
+    g.arc(224, 420, 16, Math.PI * 1.15, Math.PI * 1.85);
+    g.stroke();
   });
 
 /** The old thumb (thumbTex, fix rounds 2/1e/1f/1h):

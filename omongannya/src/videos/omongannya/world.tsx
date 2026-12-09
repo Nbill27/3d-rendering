@@ -11,9 +11,11 @@
 // contact blobs). update(shotId, f, camera, scene) poses everything
 // for a shot at frame f (pure function of shot + f). Camera comes
 // from story.ts camAt (Majapahit grammar: smootherstep glides,
-// holds creep push-in, framing changes only via hard cut). Only
-// N04, N06, N13, N30 are built; any other shot renders the bedroom
-// set only as a placeholder, never claimed as built.
+// holds creep push-in, framing changes only via hard cut). N04,
+// N06, N13, N30 are built, and BLOK KAMAR (2026-12-10) built N01,
+// N02, N03, N05, N07, N08, N34, N35, N43, N46, N47, N48; any other
+// shot renders the bedroom set only as a placeholder, never claimed
+// as built.
 // Every shot has 3 layers: foreground (near the lens, DOF-blurred),
 // midground (where the action happens), background (sky, treeline,
 // wall). Shadows are on, the rim light separates characters from
@@ -29,7 +31,7 @@ import { TONE, CHAR, untone, twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage, type Slot } from "./cast";
 import { FPS, shotAt, camAt, focusAt, type Light } from "./story";
-import { phoneScreen, thumbTexture, fanBlades, motorBike, glintTex } from "./textures";
+import { phoneScreen, pinjolCallScreen, thumbTexture, fanBlades, motorBike, glintTex } from "./textures";
 
 type Mats = Record<string, THREE.MeshLambertMaterial>;
 
@@ -108,8 +110,25 @@ const WARUNG_SHOTS = new Set(["N13", "N14", "N22", "N23", "N24", "N25", "N26", "
  *  Ujangkeju clears 40 percent of frame height at the close-up
  *  camera distance. */
 const SLOTS: Record<string, Slot[]> = {
+  // BLOK KAMAR (2026-12-10): plain shirt N01-N07, KDM from N08.
+  // Sitting shots put Ujangkeju at the mattress foot edge
+  // (-1.1, 0, -0.28): a sit-mode figure's seat is at slot y + 0.15 m
+  // and its feet at slot y + 0.02 m, so at slot y 0 he sits on the
+  // 0.18 m floor mattress with his stretched legs over the edge
+  // toward the camera, never inside the mattress. Standing shots
+  // put him at (0, 0, -0.6), the same spot as the warung pair.
+  // Exceptions (diag round 2): N43 sits at x -0.7 (still on the
+  // mattress) so the wide holds both him and the side-table phone;
+  // N47 stands at x 0.7 (in front of the desk's left end) so the
+  // wide holds both him and the big receipt stack.
+  N01: [{ role: "ujangkejuPlain", pose: "ask", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N02: [{ role: "ujangkejuPlain", pose: "point", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N03: [{ role: "ujangkejuPlain", pose: "lounge", x: -1.1, y: 0, z: -0.28, scale: 1 }],
   N04: [],
+  N05: [{ role: "ujangkejuPlain", pose: "wake", x: -1.1, y: 0, z: -0.28, scale: 1 }],
   N06: [],
+  N07: [{ role: "ujangkejuPlain", pose: "chest", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N08: [{ role: "ujangkeju", pose: "sitPhone", x: -1.1, y: 0, z: -0.28, scale: 1 }],
   N13: [
     // FIX-N13 round 2: pair pulled in a touch more, +/-0.65 to
     // +/-0.60. The "ask" pose spreads Ujangkeju's arms ~0.5 m each
@@ -121,6 +140,12 @@ const SLOTS: Record<string, Slot[]> = {
     { role: "tetangga", pose: "stand", x: 0.6, y: 0, z: -0.6, scale: 0.98 },
   ],
   N30: [{ role: "ujangkeju", pose: "proud", x: -0.75, y: 0, z: -0.4, scale: 1.05 }],
+  N34: [{ role: "ujangkeju", pose: "shrugPhone", x: -1.1, y: 0, z: -0.28, scale: 1 }],
+  N35: [{ role: "ujangkeju", pose: "dropPhone", x: -1.1, y: 0, z: -0.28, scale: 1 }],
+  N43: [{ role: "ujangkeju", pose: "watch", x: -0.7, y: 0, z: -0.28, scale: 1 }],
+  N46: [{ role: "ujangkeju", pose: "point", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N47: [{ role: "ujangkeju", pose: "pointTable", x: 0.7, y: 0, z: -0.4, scale: 1 }],
+  N48: [{ role: "ujangkeju", pose: "pointZero", x: 0, y: 0, z: -0.6, scale: 1 }],
 };
 
 export class World {
@@ -153,6 +178,14 @@ export class World {
   private bananaFronds: { g: THREE.Group; ph: number }[] = [];
   private tuftBase: { mesh: THREE.InstancedMesh; spots: [number, number, number][] }[] = [];
   private treelineDusk: THREE.Mesh;
+  // BLOK KAMAR gated props (visible only in their shot, see update):
+  // receiptFloor = open wallet + lost receipts on the floor (N08);
+  // receiptStacks = two receipt stacks on the desk (N47);
+  // ringPhones = the two ringing pinjol phones (N43);
+  // bedPhone = the phone lying on the mattress by the pillow (N05).
+  private receiptFloor: THREE.Group; private receiptStacks: THREE.Group;
+  private ringPhones: THREE.Group; private ringPhoneA: THREE.Group; private ringGlow: THREE.Sprite;
+  private bedPhone: THREE.Group;
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
@@ -301,6 +334,127 @@ export class World {
       this.dustMotes.push({ m, x: -2.2 + (i % 4) * 0.35, y: 0.4 + (i % 5) * 0.5, z: -2.2 + (i % 3) * 0.5, ph: i * 1.7, sp: 0.05 + (i % 3) * 0.02 });
       bed.add(m);
     }
+    // ================= BLOK KAMAR bedroom furniture =================
+    // Floor mattress (kasur lantai, kampung style): head at the back
+    // wall, foot toward the camera, top y 0.18. A sit-mode figure's
+    // seat is at slot y + 0.15 m, so at slot y 0 he sits on this
+    // mattress with his stretched legs over the foot edge (see SLOTS).
+    // The old foreground bed corner near the lens (above) is a second
+    // floor mattress in the same room; it stays the foreground layer
+    // for the phone macros and is never moved.
+    const floorMattressMat = mat("floorMattress", () => ({ color: "#7A3B2E" }));
+    const blanketMat = mat("blanket", () => ({ color: "#5A6A4A" }));
+    const towelMat = mat("towel", () => ({ color: "#E8E0D0" }));
+    const floorMattress = box(1.7, 0.18, 2.2, floorMattressMat); floorMattress.position.set(-1.3, 0.09, -1.4); bed.add(floorMattress);
+    const bedPillow = box(0.7, 0.15, 0.45, pillowMat); bedPillow.position.set(-1.3, 0.25, -2.25); bedPillow.rotation.y = 0.05; bed.add(bedPillow);
+    // Rumpled blanket (selimut kusut): a slightly skewed slab on the
+    // lower half of the mattress, plus two fold ridges.
+    const blanket = box(1.5, 0.08, 1.2, blanketMat); blanket.position.set(-1.3, 0.22, -0.85); blanket.rotation.y = 0.12; bed.add(blanket);
+    const fold1 = box(1.3, 0.05, 0.12, blanketMat); fold1.position.set(-1.3, 0.27, -0.5); fold1.rotation.y = 0.2; bed.add(fold1);
+    const fold2 = box(1.2, 0.05, 0.1, blanketMat); fold2.position.set(-1.25, 0.27, -1.15); fold2.rotation.y = -0.15; bed.add(fold2);
+    // Chair with an untouched towel (N05: handuk tidak tersentuh).
+    // FIX (diag round 2): the chair stood at (2.0, 0, -1.6), between
+    // the N43 camera and the side table, so its back occluded the
+    // ringing phone. Moved to the left wall (-2.35, 0, -1.2): it
+    // still reads in the N03 wide and the N43 wide, and the sight
+    // line to the side table is clear.
+    const chair = new THREE.Group();
+    const chairSeat = box(0.5, 0.06, 0.5, woodDark); chairSeat.position.y = 0.45; chair.add(chairSeat);
+    const chairBack = box(0.5, 0.6, 0.05, woodDark); chairBack.position.set(0, 0.78, -0.23); chair.add(chairBack);
+    [[-0.21, -0.21], [0.21, -0.21], [-0.21, 0.21], [0.21, 0.21]].forEach(([x, z]) => {
+      const l = box(0.05, 0.45, 0.05, woodDark); l.position.set(x, 0.22, z); chair.add(l);
+    });
+    const towel = box(0.46, 0.03, 0.5, towelMat); towel.position.set(0, 1.08, -0.2); towel.rotation.x = 0.12; chair.add(towel);
+    chair.position.set(-2.35, 0, -1.2); chair.rotation.y = 0.5; bed.add(chair);
+    // Bathroom door, closed, on the back wall right (N05).
+    const doorFrame = box(1.06, 2.3, 0.1, woodDark); doorFrame.position.set(1.3, 1.15, -2.84); bed.add(doorFrame);
+    const door = box(0.9, 2.2, 0.06, mat("doorWood", () => ({ color: "#6A4A2E" }))); door.position.set(1.3, 1.1, -2.8); bed.add(door);
+    const doorKnob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), new THREE.MeshLambertMaterial({ color: "#C9A227" }));
+    doorKnob.position.set(0.95, 1.05, -2.75); bed.add(doorKnob);
+    // Mess on the floor (the room stays messy from N01 to N43, the
+    // prop-state ledger): a clothes pile and a small book stack.
+    const clothesMat = mat("clothes", () => ({ color: "#4A5A6A" }));
+    const clothes = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), clothesMat);
+    clothes.scale.set(1, 0.45, 1); clothes.position.set(-0.15, 0.12, -0.45); clothes.castShadow = true; bed.add(clothes);
+    const clothes2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), mat("clothes2", () => ({ color: "#8A5A3A" })));
+    clothes2.scale.set(1, 0.4, 1); clothes2.position.set(0.1, 0.08, -0.3); clothes2.castShadow = true; bed.add(clothes2);
+    for (let i = 0; i < 3; i++) {
+      const book = box(0.3, 0.05, 0.22, mat(`book${i}`, () => ({ color: ["#8A3A2E", "#3A5A8A", "#5A7A3A"][i] })));
+      book.position.set(1.6 + i * 0.02, 0.03 + i * 0.05, -1.9); book.rotation.y = (i - 1) * 0.15; bed.add(book);
+    }
+    // Desk (N47): top + legs, right of centre. The receipt stacks on
+    // it are a gated group, visible only in N47.
+    const deskTop = box(1.4, 0.06, 0.7, wood); deskTop.position.set(1.7, 0.75, -1.0); bed.add(deskTop);
+    [[1.05, -1.3], [2.35, -1.3], [1.05, -0.7], [2.35, -0.7]].forEach(([x, z]) => {
+      const l = box(0.06, 0.75, 0.06, woodDark); l.position.set(x, 0.37, z); bed.add(l);
+    });
+    // Gated: open wallet + lost receipts on the floor (N08 only).
+    // The wallet lies open (two thin slabs), two receipts flat beside
+    // it, right at his feet in front of the mattress foot edge.
+    // FIX (diag round 2): the first receipts (0.3 x 0.14, dark wallet)
+    // were unreadable at 3 m. Bigger (0.35 x 0.18), wallet brown so it
+    // reads against the wood floor, moved toward his feet.
+    this.receiptFloor = new THREE.Group();
+    const walletMat = mat("walletBrown", () => ({ color: "#7A4A22" }));
+    const walletHalf1 = box(0.2, 0.02, 0.14, walletMat); walletHalf1.position.set(-0.75, 0.03, 0.3); walletHalf1.rotation.y = 0.3; this.receiptFloor.add(walletHalf1);
+    const walletHalf2 = box(0.2, 0.02, 0.14, walletMat); walletHalf2.position.set(-0.62, 0.03, 0.37); walletHalf2.rotation.y = 0.9; this.receiptFloor.add(walletHalf2);
+    const lost1 = plane(0.35, 0.18, new THREE.MeshBasicMaterial({ color: "#FFFFFF", side: THREE.DoubleSide }));
+    lost1.rotation.x = -Math.PI / 2; lost1.rotation.z = 0.4; lost1.position.set(-0.45, 0.025, 0.5); lost1.layers.set(NOINK); this.receiptFloor.add(lost1);
+    const lost2 = plane(0.35, 0.18, new THREE.MeshBasicMaterial({ color: "#FFFFFF", side: THREE.DoubleSide }));
+    lost2.rotation.x = -Math.PI / 2; lost2.rotation.z = -0.3; lost2.position.set(-0.25, 0.025, 0.65); lost2.layers.set(NOINK); this.receiptFloor.add(lost2);
+    this.receiptFloor.visible = false; bed.add(this.receiptFloor);
+    // Gated: two receipt stacks on the desk (N47 only). Small stack
+    // left (few receipts), big stack right (many): the twist of the
+    // video, little debt vs big debt.
+    // FIX (diag round 3): the first stacks read as purple boxes: the
+    // dusk sun sits behind the set, so the camera-facing sides of
+    // Lambert boxes fall to the cool purple fill. Paper stacks are
+    // MeshBasicMaterial (unlit white), like the loose receipt planes
+    // on the floor: they read as paper in any light. The big stack
+    // is taller (0.28 vs 0.06) so "banyak" is obvious against
+    // "sedikit".
+    this.receiptStacks = new THREE.Group();
+    const stackSmall = box(0.25, 0.06, 0.35, new THREE.MeshBasicMaterial({ color: "#FFFFFF" }));
+    stackSmall.position.set(1.25, 0.81, -1.0); stackSmall.rotation.y = 0.1; this.receiptStacks.add(stackSmall);
+    const stackBig = box(0.3, 0.28, 0.4, new THREE.MeshBasicMaterial({ color: "#F5F0E8" }));
+    stackBig.position.set(2.05, 0.92, -1.0); stackBig.rotation.y = -0.08; this.receiptStacks.add(stackBig);
+    const looseTop = plane(0.28, 0.18, new THREE.MeshBasicMaterial({ color: "#FFFFFF", side: THREE.DoubleSide }));
+    looseTop.rotation.x = -Math.PI / 2; looseTop.rotation.z = 0.2; looseTop.position.set(2.05, 1.07, -1.0); looseTop.layers.set(NOINK); this.receiptStacks.add(looseTop);
+    const looseTopSmall = plane(0.23, 0.16, new THREE.MeshBasicMaterial({ color: "#FFFFFF", side: THREE.DoubleSide }));
+    looseTopSmall.rotation.x = -Math.PI / 2; looseTopSmall.rotation.z = -0.15; looseTopSmall.position.set(1.25, 0.85, -1.0); looseTopSmall.layers.set(NOINK); this.receiptStacks.add(looseTopSmall);
+    this.receiptStacks.visible = false; bed.add(this.receiptStacks);
+    // Gated: the two ringing pinjol phones (N43 only). Phone A stands
+    // on the side table, screen lit with the generic call screen;
+    // phone B lies flat on the floor, screen up, also lit. No brand,
+    // no app name, no logo: just PINJOL + "menelepon...".
+    this.ringPhones = new THREE.Group();
+    this.ringPhoneA = new THREE.Group();
+    const ringBodyA = box(0.1, 0.19, 0.015, darkMat); this.ringPhoneA.add(ringBodyA);
+    const ringScreenA = plane(0.09, 0.17, new THREE.MeshBasicMaterial({ map: pinjolCallScreen() }));
+    ringScreenA.position.z = 0.009; ringScreenA.layers.set(NOINK); this.ringPhoneA.add(ringScreenA);
+    this.ringPhoneA.position.set(2.3, 0.88, -2.4); this.ringPhoneA.rotation.set(-0.25, 0, 0.08);
+    this.ringPhones.add(this.ringPhoneA);
+    const ringGlowA = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(0.6, 0.9, 1), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+    ringGlowA.scale.setScalar(0.7); ringGlowA.position.set(2.3, 0.88, -2.35); ringGlowA.layers.set(NOINK); this.ringPhones.add(ringGlowA);
+    this.ringGlow = ringGlowA;
+    const ringBodyB = box(0.1, 0.015, 0.19, darkMat); ringBodyB.position.set(0.3, 0.03, 0.5); this.ringPhones.add(ringBodyB);
+    const ringScreenB = plane(0.09, 0.17, new THREE.MeshBasicMaterial({ map: pinjolCallScreen() }));
+    ringScreenB.rotation.x = -Math.PI / 2; ringScreenB.position.set(0.3, 0.04, 0.5); ringScreenB.layers.set(NOINK); this.ringPhones.add(ringScreenB);
+    const ringGlowB = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(0.6, 0.9, 1), transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }));
+    ringGlowB.scale.setScalar(0.4); ringGlowB.position.set(0.3, 0.1, 0.5); ringGlowB.layers.set(NOINK); this.ringPhones.add(ringGlowB);
+    this.ringPhones.visible = false; bed.add(this.ringPhones);
+    // Gated: the phone lying on the mattress by the pillow (N05 only).
+    // Screen dark: he has not picked it up yet, he is reaching for it.
+    // FIX (diag round 2): the first phone (0.09 x 0.18 at (-0.5, 0.2,
+    // -0.6)) was unreadable at 2.6 m, behind his reaching hand. Moved
+    // to where the wake pose reaches ((-0.55, 0.2, -0.05)), slightly
+    // bigger, screen a lighter dark blue so it reads as a phone.
+    this.bedPhone = new THREE.Group();
+    const bedPhoneBody = box(0.11, 0.015, 0.2, darkMat); this.bedPhone.add(bedPhoneBody);
+    const bedPhoneScreen = plane(0.1, 0.18, new THREE.MeshBasicMaterial({ color: "#2A3A60" }));
+    bedPhoneScreen.rotation.x = -Math.PI / 2; bedPhoneScreen.position.y = 0.009; bedPhoneScreen.layers.set(NOINK); this.bedPhone.add(bedPhoneScreen);
+    this.bedPhone.position.set(-0.55, 0.2, -0.05); this.bedPhone.rotation.y = 0.3;
+    this.bedPhone.visible = false; bed.add(this.bedPhone);
     R.add(bed);
 
     // ================= WARUNG (N13, N30) =================
@@ -594,8 +748,20 @@ export class World {
     const isWarung = WARUNG_SHOTS.has(id);
     this.bedroom.visible = !isWarung;
     this.warung.visible = isWarung;
-    const isPhoneShot = id === "N04" || id === "N06" || id === "N30";
+    const isPhoneShot = id === "N04" || id === "N06" || id === "N30" || id === "N35";
     this.phoneCard.visible = isPhoneShot;
+    // BLOK KAMAR gated props: each only in its own shot.
+    this.receiptFloor.visible = id === "N08";
+    this.receiptStacks.visible = id === "N47";
+    this.ringPhones.visible = id === "N43";
+    this.bedPhone.visible = id === "N05";
+    // N43: the table phone vibrates while it rings, and its glow
+    // pulses, so the ringing reads in the motion clip, not only in
+    // the still.
+    if (id === "N43") {
+      this.ringPhoneA.position.x = 2.3 + Math.sin(f * 2.5) * 0.008;
+      (this.ringGlow.material as THREE.SpriteMaterial).opacity = 0.4 + 0.2 * Math.sin(f / 8);
+    }
     // ---- environment motion (min 3 purposeful movements per shot,
     // moving from the first second; "kaku" is dead environment) ----
     this.fanGroup.rotation.z = f * 0.35;
@@ -620,10 +786,10 @@ export class World {
     } else this.motor.visible = false;
     // ---- hero phone per shot ----
     if (isPhoneShot) {
-      const key = id === "N04" ? "wait" : id === "N06" ? "feed" : "win100";
+      const key = id === "N04" ? "wait" : id === "N06" ? "feed" : id === "N30" ? "win100" : "zero";
       if (this.screenKey !== key) {
         const old = this.screenMat.map;
-        const tex = phoneScreen(key as "wait" | "feed" | "win100");
+        const tex = phoneScreen(key as "wait" | "feed" | "win100" | "zero");
         this.screenMat.map = tex; this.screenMat.needsUpdate = true;
         if (old) old.dispose();
         this.screenKey = key;
@@ -632,6 +798,19 @@ export class World {
         this.phoneCard.position.set(0.75, 1.35 + 0.02 * Math.sin(f / 18), 0.3);
         this.phoneCard.rotation.set(0, 0.15, -0.35 + 0.02 * Math.sin(f / 22));
         this.phoneCard.scale.setScalar(0.85);
+        this.phoneThumb.visible = false;
+      } else if (id === "N35") {
+        // BLOK KAMAR: the phone has dropped onto the mattress, screen
+        // up, SALDO 0. FIX (diag round 3): at scale 1 the hero
+        // phoneCard (0.55 x 0.95 m, a near-lens macro prop) filled
+        // half the frame and its SALDO panel hid behind the blanket.
+        // At scale 0.45 it is a 0.25 x 0.43 m phone, propped on the
+        // blanket at (-0.4, 0.36, -0.45), tilted ~31 deg toward the
+        // lens so the SALDO 0 panel faces the camera. No thumb:
+        // nobody is holding it.
+        this.phoneCard.position.set(-0.4, 0.36, -0.45);
+        this.phoneCard.rotation.set(-Math.PI / 2 + 0.55, 0, 0.25);
+        this.phoneCard.scale.setScalar(0.45);
         this.phoneThumb.visible = false;
       } else {
         // Phone raised to y 1.2 (was 1.0): the SALDO panel bottom
