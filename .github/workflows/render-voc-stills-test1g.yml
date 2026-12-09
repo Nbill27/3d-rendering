@@ -1,0 +1,110 @@
+# VOC stills TEST 1g: ONLY the occlusion shots S14, S15, S17, S19.
+# Round 1g is a TARGETED round after test 1f (parent scores S14 ~71,
+# S15 ~72, S17 ~74, S19 ~71, none passes the 75 bar, run 48260313935).
+# The 1f approach works (wave texture, easel + dock, windowed houses)
+# but 1f introduced a NEW occlusion family, found by code + projection
+# (probe /tmp/proj_1g.py, verified again by /tmp/proj_1g_verify.py):
+# the S14 counter posts (two 0.09 x 1.5 boxes at x +-0.7, y 0..1.5, z 0)
+# were ANONYMOUS and UNGATED: counterPlane.visible = id === 14 gated
+# only the board, props.visible is always true, so the posts appeared
+# in EVERY shot facing the origin. In test 1f they read as "easel
+# posts" covering the "A" in "DAGANG" and the second "A" in "MENJAJAH?"
+# (S19), the "5" in "1652" and the "2" in "1752" (S17), and the S15
+# panel edges. FIX 1g: posts are stored (this.counterPosts) and gated
+# to S14 only, world.ts update(). S19 easel legs were PROVEN innocent
+# (tops at 13.5%/86.5%L, 63.9%T, below the text band 46.9-50.3%T).
+# FIX S17: the main mast ALSO crossed "1602" (16.1%L at the digit
+# band). The ship now sails BEHIND the opaque timeline board (z 0.8 ->
+# -1.5, scale 0.65 -> 0.75): mast tops (main 1.775, fore 1.55, mizzen
+# 1.40) sit inside the board span (y 1.2..2.0, x -1.7..1.5), lower
+# sails (top 1.02) stay below the board bottom edge, hull + lower
+# sails visible below the ribbon. Verified at u=0/0.5/1: mid u=0.5 all
+# 3 mast tops project INSIDE the board quad; at u=0/1 the ship is
+# entering/exiting off-frame, masts outside the board span (no digit
+# there). Trade, honest: the VOC flag + red pennant (world y 1.74) sit
+# behind the board and are hidden; the ship reads by hull + lower
+# sails. FIX S15/S19 props reframed inside the frame (probe-verified):
+# S15 chest -0.85 -> -0.42 (3.9..40.9%L), sacks 0.85 -> 0.52 and 1.05
+# -> 0.65 (70.4..95.9%L); S19 scale -0.95 -> -0.70 (2.8..33.0%L),
+# cannon 0.95 -> 0.60 (59.9..95.1%L); tops stay below the card bottom
+# edge (y 0.475). FIX S15/S19 sky: all 9 drifting clouds lowered by 4
+# for these two shots only (probe: 3 clouds land in-frame at 16-19%T
+# in S15 at mid), filling the empty band above the panel; other shots
+# keep base heights. FIX S14: 6 ground patch discs (same grassHD
+# texture, one tile per disc, varied tints, gated S14 only) fill the
+# lower field; Banda volcano shrunk (8,6 -> 6.5,5) and moved
+# (-6,-26 -> -7,-28), green cone brightened (#4A7A48 -> #558854).
+# GOLD DOTS (S17/S20): NOT fixed in 1g, and the 1f pennant did NOT fix
+# them: the 1f claim "left dot = mast tip (16.1%L/42.1%T)" was a WRONG
+# measurement; the real dots are at (16.8%L, 30.7%T) and (93.2%L,
+# 33.4%T), ~16 px, gold centre + dark rim, IDENTICAL pixel positions
+# in batch 1c, batch 1e and test 1f. Eliminated by projection/pixels:
+# cloud puffs (nearest centres 13-15%T, and dots unchanged when the
+# cloud layout changed 1c -> 1e), birds (off-frame left in S17),
+# ship mast/flag/pennant (~41%T), sun (77.5%L/20%T, no fixed offset),
+# timeline board (top edge ~38%T), islands (horizon), nails (dark,
+# on wood), grain (OFF). A batch-history test shows the dots appeared
+# in 1c and never moved since: prime suspects are the 1c sun-halo
+# sprites (screen-space, unchanged since 1c) and a bloom/ink post
+# interaction with the bright dusk sun; the S20 dot is a DIFFERENT,
+# soft brown blob, suspect a DOF-blurred nutmeg fruit/tree element
+# (cInf 18). Isolation plan for the next round (recorded in SCORES.md):
+# S17 variants with sun halo hidden, then skyLife hidden, then bloom
+# off, then ink off, one variable at a time. Do NOT claim the dots are
+# gone until a still proves it. PASS for this test: S19 text fully
+# clear, S17 all five years fully readable, S15 chest + padlock +
+# sacks whole in frame, S14 field filled. Parent pushes THIS workflow
+# first; only after these shots pass QA does the parent push the full
+# batch 1g (already staged).
+# STYLE (wowo 2026-12-09 10:37): GAYA LAMA for everything, subtitle stays
+# Full Ricks (Voc.tsx untouched in 1g). Frame table LOCKED 2026-12-09
+# (story.ts, 2280 frames, 76.00 s). Mids unchanged: S14 f1457, S15 f1579,
+# S17 f1797, S19 f2068.
+# Preconditions: the VocShort composition is pushed to branch
+# remotion-voc (code + fonts + audio parts). Push this workflow file
+# LAST so it triggers the run. Re-run needs a comment-only edit
+# (Majapahit lesson: no Run button for workflows not on the default
+# branch). A new batch means a NEW workflow file, not an edit to this one.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Voc stills test1g
+
+on:
+  push:
+    branches: [remotion-voc]
+    paths: [.github/workflows/render-voc-stills-test1g.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - { shot: "14", frame: 1457 }
+          - { shot: "15", frame: 1579 }
+          - { shot: "17", frame: 1797 }
+          - { shot: "19", frame: 2068 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-voc }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: voc
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: voc
+      - run: npx remotion browser install
+        working-directory: voc
+      - run: |
+          mkdir -p stills/test1g
+          npx remotion still src/index.ts VocShort stills/test1g/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: voc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voc-still-shot-${{ matrix.shot }}-test1g
+          path: voc/stills/test1g/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
