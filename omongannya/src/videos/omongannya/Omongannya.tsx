@@ -104,7 +104,19 @@ const Inner: React.FC = () => {
   gradeFor(fx.grade, gradeKey);
   fx.grade.amount = GRADE_STRENGTH[gradeKey];
   void dbg;
-  return <>{post}</>;
+  // FIX-BLANK (2026-12-09): the rebuild dropped the one line that
+  // mounts the world into the R3F scene. Inner returned only the
+  // post chain, so the renderer drew an empty scene: every still
+  // was solid DOM background #0A0F1E with only the DOM subtitle
+  // on top. The shipped Ujangkeju.tsx Inner returns
+  // <><primitive object={world.root} />{post}</>; this restores
+  // exactly that line. Nothing else changes.
+  return (
+    <>
+      <primitive object={world.root} />
+      {post}
+    </>
+  );
 };
 
 /** One narration word at a time, Full Ricks. Word lookup is half-open
