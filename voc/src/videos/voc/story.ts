@@ -175,7 +175,7 @@ export const charSlots = (f: number): CharSlot[] => {
     case 9: return [{ role: "pejabat", pose: "coin", x: 0, y: 0, z: 0, scale: 1 }];
     case 10: return [{ role: "pelaut", pose: "stand", x: 1.4, y: 0, z: -0.6, scale: 0.9 }];
     case 12: return [{ role: "pejabat", pose: "lock", x: 0, y: 0, z: 0, scale: 1 }];
-    case 18: return [{ role: "pejabat", pose: "stamp", x: -0.15, y: 0, z: -0.4, scale: 1 }];
+    case 18: return [{ role: "pejabat", pose: "stamp", x: 0.1, y: 0, z: -0.4, scale: 1 }];
     case 20: return [
       { role: "pejabat", pose: "stand", x: -0.7, y: 0, z: -0.3, scale: 1 },
       { role: "tentara", pose: "march", x: -1.4, y: 0, z: -1.0, scale: 0.9 },
@@ -307,7 +307,11 @@ const CAMS: Record<number, Key[]> = {
   // dan bendera kapal tidak terpotong di atas frame.
   // Round 1e: look turun y 1.35 -> 1.2 supaya lambung kapal naik di
   // frame, keluar dari zona subtitle ("puluh" dulu menutupi lambung).
-  7: move(702, 756, { pos: [0.4, 1.35, 5.9], look: [0, 1.2, 0], fov: 48, roll: 0 }, { pos: [-0.3, 1.3, 5.3], look: [0, 1.2, 0], fov: 48, roll: 0 }),
+  // Round 1f: look y 1.2 -> 1.1 (both keys). Together with the ship
+  // moving to z -2.0 and scale 0.68 (world.ts), the hull bottom lands at
+  // 67.6% from top, clear of the subtitle "puluh" (top edge 72%).
+  // Projection probe (proj_1f.py, option C).
+  7: move(702, 756, { pos: [0.4, 1.35, 5.9], look: [0, 1.1, 0], fov: 48, roll: 0 }, { pos: [-0.3, 1.3, 5.3], look: [0, 1.1, 0], fov: 48, roll: 0 }),
   // S08 fort + treaty table: slow push-in dari atas dinding.
   // Batch 1b: dinding selatan benteng disembunyikan untuk shot ini
   // (world.ts) karena kamera batch 1 menempel di dinding dan frame

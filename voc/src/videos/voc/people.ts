@@ -142,11 +142,20 @@ const H1 = (x: number, y: number) => () => ({ side: 1 as const, at: [x, y] as [n
  *  Round 1e: the old inner ellipse had a NULL fill, so the 3D coin stack
  *  behind the billboard showed through the coin's centre. Now the inner
  *  disc is solid darker gold, so the coin is opaque. Shrunk 26u -> 16u
- *  so it reads as a coin in the palm, not a dinner plate. */
+ *  so it reads as a coin in the palm, not a dinner plate.
+ *  Round 1f: the coin sat 45 canvas px ABOVE the hold hand (coinAt
+ *  (380,515) vs hold (380,560)), so it floated on the chest with a dark
+ *  blob behind it and no hand read as holding it (S09 QA). Now the coin
+ *  is centred on the hand (380,545) with three fingertips (skin pale,
+ *  ink outline) curving over its lower edge, so it reads as GRIPPED. */
 const coinAt = (p: Pen, x: number, y: number, u: number) => {
   p.ell(x, y, 16 * u, 16 * u, GOLD, 3 * u);
   p.ell(x, y, 11 * u, 11 * u, "#B8901A", 2 * u);
   p.dot(x, y, 3 * u, "#7A5A10");
+  // Three fingertips gripping the coin's lower edge (skin pale, ink rim).
+  p.ell(x - 10 * u, y + 11 * u, 4 * u, 6 * u, SKIN_PALE, 2 * u);
+  p.ell(x, y + 13 * u, 4 * u, 6 * u, SKIN_PALE, 2 * u);
+  p.ell(x + 10 * u, y + 11 * u, 4 * u, 6 * u, SKIN_PALE, 2 * u);
 };
 
 /** big iron key in the hand (S12): bow + shaft + two teeth, gold-dark.
@@ -177,7 +186,7 @@ const POSE: Record<CharPose, PoseDef> = {
   // the table sits at waist level. Hold raised (360,660) -> (360,490):
   // hand world y 0.68 -> 1.05, resting ON the top document (top y 1.025)
   // instead of hidden behind the slab / inside the paper stack.
-  sign: { mode: "stand", expr: "stern", tilt: 8, headTilt: 10, hold: H1(360, 490), prop: "form" },
+  sign: { mode: "stand", expr: "stern", tilt: 8, headTilt: 10, hold: H1(430, 520), prop: "form" },
   // S08 raja signs the treaty, STANDING behind the table, calm and
   // diplomatic. Same 1d re-stage as "sign": sit -> stand, hold
   // (250,660) -> (250,490) so his hand rests on his document.
@@ -188,7 +197,7 @@ const POSE: Record<CharPose, PoseDef> = {
   // (hold (380,560), coin (380,515)) so the coin sits above the hand,
   // clear of both 3D stacks (now at +-0.45, world.ts).
   coin: { mode: "stand", expr: "sly", tilt: 3, headTilt: -4, hold: H1(380, 560),
-    post: (p, g) => coinAt(p, 380, 515, g.u) },
+    post: (p, g) => coinAt(p, 380, 545, g.u) },
   // S12 pejabat locks the spice chest, sly, big key in hand.
   // Round 1e: the old keyAt (360,540) put the key's BOW exactly on the
   // hold hand (360,540), so the bow hid the hand and the key floated

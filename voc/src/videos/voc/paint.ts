@@ -108,14 +108,22 @@ export const water = () => ctex("water", 512, 512, (g, r) => {
   const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#3d92da"); gr.addColorStop(0.5, "#3487d0"); gr.addColorStop(1, "#3d92da");
   g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
   g.lineCap = "round";
-  for (let i = 0; i < 90; i++) {
-    const x = r() * 512, y = r() * 512, l = 30 + r() * 70;
-    g.strokeStyle = pick(r, ["rgba(140,205,245,.55)", "rgba(110,185,240,.5)", "rgba(220,245,255,.55)"]); g.lineWidth = 3 + r() * 3;
-    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 6, x + l, y); g.stroke();
+  // Round 1f (FASE 1, global sea): the 1e sea still read as a flat blue
+  // band because the crests were thin (lineWidth 3-6, alpha ~0.5) and the
+  // sea material colour (#2E5A6A) multiplied them dark. Now 170 long
+  // bold crests (lineWidth 4-9, alpha 0.55-0.75) + 50 bright glints, so
+  // the wave texture reads at still distance. The 30 soft-blue speckles
+  // are REMOVED: they read as dark dots floating on the sea (S03 QA).
+  for (let i = 0; i < 170; i++) {
+    const x = r() * 512, y = r() * 512, l = 40 + r() * 110;
+    g.strokeStyle = pick(r, ["rgba(150,210,248,.75)", "rgba(120,190,242,.7)", "rgba(225,246,255,.75)"]); g.lineWidth = 4 + r() * 5;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 8, x + l, y); g.stroke();
   }
-  // Round 1e: white specks read as gold dots on the sea under the warm
-  // sun (twoTone shader). Soft blue, fewer, so the sea reads as water.
-  for (let i = 0; i < 30; i++) { g.fillStyle = "rgba(160,200,240,.5)"; g.fillRect(r() * 512, r() * 512, 6 + r() * 8, 2); }
+  for (let i = 0; i < 50; i++) {
+    const x = r() * 512, y = r() * 512, l = 20 + r() * 40;
+    g.strokeStyle = "rgba(235,248,255,.8)"; g.lineWidth = 2 + r() * 1.5;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y - 2); g.stroke();
+  }
 });
 
 export const bed = () => ctex("bed", 512, 512, (g, r) => {
@@ -513,9 +521,19 @@ export const grassHD = () => ctex("grassHD", 1024, 1024, (g, r) => {
   // Differentiation pass: Sulawesi laterite forest floor, not Papua's bright lime savanna lawn.
   // Olive-brown base with red-brown laterite blotches and deep-green patches, grass tufts on top.
   g.fillStyle = "#7d8a3a"; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 16; i++) {
-    const x = U(r, 0, S), y = U(r, 0, S), rad = U(r, 120, 320), light = r() > 0.5;
-    wrap2(S, S, x, y, rad * 1.4, (xx, yy) => blotch(g, xx, yy, rad, 1.4, light ? "168,118,62" : "88,110,44", 0.35));
+  // Round 1f (FASE 1, global ground): the 1e field still read as one
+  // flat green because 16 blotches at alpha 0.35 were too few and too
+  // faint at camera distance. Now 30 large blotches at alpha 0.5 in
+  // three tones (laterite light, deep green, dry grass) + 24 smaller
+  // ones, so the ground reads as patchy terrain, not a flat lawn.
+  const patchCols = ["168,118,62", "88,110,44", "150,130,70"];
+  for (let i = 0; i < 30; i++) {
+    const x = U(r, 0, S), y = U(r, 0, S), rad = U(r, 90, 280);
+    wrap2(S, S, x, y, rad * 1.4, (xx, yy) => blotch(g, xx, yy, rad, 1.4, patchCols[i % 3], 0.5));
+  }
+  for (let i = 0; i < 24; i++) {
+    const x = U(r, 0, S), y = U(r, 0, S), rad = U(r, 40, 120);
+    wrap2(S, S, x, y, rad * 1.4, (xx, yy) => blotch(g, xx, yy, rad, 1.4, patchCols[(i + 1) % 3], 0.3));
   }
   g.lineWidth = 2; g.lineCap = "round"; g.lineJoin = "round";
   for (let i = 0; i < 1400; i++) { // tufts ~90 per m2
@@ -525,15 +543,42 @@ export const grassHD = () => ctex("grassHD", 1024, 1024, (g, r) => {
       g.beginPath(); g.moveTo(xx - 3 + lean, yy - h); g.lineTo(xx, yy); g.lineTo(xx + 3 + lean, yy - h * 0.8); g.stroke();
     });
   }
-  for (let i = 0; i < 12; i++) { // flowers ~0.75 per m2
+  for (let i = 0; i < 6; i++) { // flowers ~0.4 per m2, smaller (r 2.5)
     // Round 1e: the yellow flowers (#f4d24a) with a gold centre read as
     // floating gold dots on land. Now white/pink only, soft green centre.
+    // Round 1f: fewer + smaller, so they never read as white balls.
     const x = U(r, 0, S), y = U(r, 0, S), c = pick(r, ["#f7f3e8", "#f7f3e8", "#f3a9bb", "#f7f3e8"]);
     wrap2(S, S, x, y, 8, (xx, yy) => {
-      g.fillStyle = c; g.beginPath(); g.arc(xx, yy, 3.5, 0, TAU); g.fill();
-      g.fillStyle = "rgba(120,160,80,0.9)"; g.beginPath(); g.arc(xx, yy, 1.3, 0, TAU); g.fill();
+      g.fillStyle = c; g.beginPath(); g.arc(xx, yy, 2.5, 0, TAU); g.fill();
+      g.fillStyle = "rgba(120,160,80,0.9)"; g.beginPath(); g.arc(xx, yy, 1.0, 0, TAU); g.fill();
     });
   }
+});
+
+/** Written document (S18): cream paper with dark ruled text lines, a red
+ *  wax seal and a signature squiggle, so the treaty papers read as
+ *  WRITTEN documents, not blank white slabs. Round 1f (FASE 3): the 1e
+ *  colour-only dim (#E8DCC0 -> #C8B898) was invisible under the TONE lit
+ *  multiplier; the fix is a darker, busier TEXTURE at the source, so the
+ *  average luminance drops and the paper stops blowing out white. */
+export const docTex = () => ctex("vocDoc", 256, 256, (g, r) => {
+  g.fillStyle = "#B8A888"; g.fillRect(0, 0, 256, 256);
+  // Parchment mottling: darker edges, lighter centre.
+  const gr = g.createRadialGradient(128, 128, 20, 128, 128, 180);
+  gr.addColorStop(0, "rgba(220,205,170,0.55)"); gr.addColorStop(1, "rgba(120,100,70,0.35)");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  // Ruled text lines: dark, uneven lengths, so the paper reads as written.
+  g.fillStyle = "rgba(60,45,30,0.75)";
+  for (let i = 0; i < 10; i++) {
+    const y = 28 + i * 20, w = 150 + r() * 60;
+    g.fillRect(28, y, w, 5);
+  }
+  // Red wax seal, bottom right.
+  g.fillStyle = "#A02820"; g.beginPath(); g.arc(200, 210, 22, 0, TAU); g.fill();
+  g.fillStyle = "#7A1010"; g.beginPath(); g.arc(200, 210, 14, 0, TAU); g.fill();
+  // Signature squiggle, bottom left.
+  g.strokeStyle = "rgba(60,45,30,0.8)"; g.lineWidth = 3; g.beginPath();
+  g.moveTo(30, 215); g.bezierCurveTo(50, 195, 70, 225, 95, 205); g.stroke();
 });
 
 /** Plaster / timber / brick facade at 96 px/m (2x the old 48, capped at 2048 px a side). Windows as in the ref:

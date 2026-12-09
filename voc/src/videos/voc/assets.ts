@@ -104,12 +104,16 @@ export const sailCleanTex = () =>
     // Round 1e: baked radial belly shading (bright centre, warm shadow
     // at the edges) so the sail reads as a curved volume, not a flat
     // grid. The 3D belly does the shape; this does the light on it.
+    // Round 1f: the 1e shading (edge 0.28) was still too subtle at still
+    // distance and the horizontal seams (alpha 0.6) read as a grid.
+    // Edge shadow 0.28 -> 0.45, centre 0.55 -> 0.65, seams 0.6 -> 0.35
+    // and sparser, so the sail reads as a curved belly, not a rectangle.
     const gr = g.createRadialGradient(128, 128, 20, 128, 128, 180);
-    gr.addColorStop(0, "rgba(255,250,235,0.55)"); gr.addColorStop(0.7, "rgba(255,250,235,0)");
-    gr.addColorStop(1, "rgba(150,120,70,0.28)");
+    gr.addColorStop(0, "rgba(255,250,235,0.65)"); gr.addColorStop(0.7, "rgba(255,250,235,0)");
+    gr.addColorStop(1, "rgba(150,120,70,0.45)");
     g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = "rgba(200,184,152,0.6)"; g.lineWidth = 2;
-    for (let y = 32; y < 256; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
+    g.strokeStyle = "rgba(200,184,152,0.35)"; g.lineWidth = 2;
+    for (let y = 32; y < 256; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
     // faint vertical seams, no circle, no stain
     g.strokeStyle = "rgba(160,140,100,0.25)"; g.lineWidth = 2;
     for (let x = 64; x < 256; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
@@ -120,7 +124,12 @@ export const sailCleanTex = () =>
 // Round 1e: belly 0.16 -> 0.30 of width and 24x18 segments (was 10x8,
 // too coarse to read as curved from the front); the bottom edge arches
 // up at the corners (curved foot), so the sail is a belly, not a rectangle.
-export const billowSail = (w: number, h: number, mat: THREE.Material, belly = 0.3) => {
+// Round 1f: belly 0.30 -> 0.42 + the silhouette tapers (16% narrower at
+// top/bottom, widest at mid-height), so the curve reads FACE-ON through
+// the outline, not only through shading. A belly bulging toward the
+// camera is invisible from a face-on camera; the taper + the stronger
+// radial shading in sailCleanTex are what read.
+export const billowSail = (w: number, h: number, mat: THREE.Material, belly = 0.42) => {
   const geo = new THREE.PlaneGeometry(w, h, 24, 18);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
@@ -131,6 +140,10 @@ export const billowSail = (w: number, h: number, mat: THREE.Material, belly = 0.
     // curved foot: the bottom edge arches up toward the corners
     if (y < -0.6) z += (Math.abs(x) ** 2) * 0.06 * h;
     pos.setZ(i, z);
+    // taper: narrow the top and bottom edges so the sail is barrel-shaped
+    // (widest at mid-height), like a real sail under wind.
+    const taper = 1 - 0.16 * Math.pow(Math.abs(y), 3);
+    pos.setX(i, pos.getX(i) * taper);
   }
   geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, mat);
@@ -228,6 +241,14 @@ export const makeFluytShip = (scale: number, big: boolean): { g: THREE.Group; sa
   // Flag on the main mast top (texture set by world.ts via setFlag).
   const flag = plane(0.5, 0.32, new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }));
   flag.position.set(0.28, 2.32, 0); g.add(flag);
+  // Round 1f: small red pennant streaming back from the main mast tip.
+  // The bare mast tip caught the dusk rim light and read as a stray gold
+  // dot in the sky (S17 QA, left dot at 17%L/40%T = mast tip 16.1%L/42.1%T
+  // by projection). A pennant makes the tip read as part of the ship.
+  const pen = new THREE.Shape();
+  pen.moveTo(0, 0); pen.lineTo(-0.24, -0.04); pen.lineTo(0, -0.1); pen.closePath();
+  const pennant = new THREE.Mesh(new THREE.ShapeGeometry(pen, 4), new THREE.MeshLambertMaterial({ color: "#A02820", side: THREE.DoubleSide }));
+  pennant.position.set(0, 2.32, 0); g.add(pennant);
 
   g.scale.setScalar(scale);
   return { g, sails, flag };
@@ -342,6 +363,20 @@ export const makeVillageHouse = (w: number, h: number, d: number, v: HouseVarian
   const door = plane(0.34, 0.62, lam("#2A1A0E", { side: THREE.DoubleSide }));
   door.position.set(v.doorLeft ? -w * 0.28 : w * 0.28, stilt + 0.31, d / 2 + 0.18);
   door.rotation.y = v.doorLeft ? 0.9 : -0.9; g.add(door);
+  // Round 1f: a 3D window on the OPPOSITE side from the door. The
+  // facadeHD texture only draws one window slot for a 1.8 m house and
+  // the door takes it, so the S14 houses read as flat brown boxes with
+  // a black door hole. A light-blue glass window with a white crossbar
+  // gives each house a second readable opening.
+  const winX = v.doorLeft ? w * 0.28 : -w * 0.28;
+  const winGlass = plane(0.42, 0.5, new THREE.MeshLambertMaterial({ color: "#8D9CDB" }));
+  winGlass.position.set(winX, stilt + h * 0.55, d / 2 + 0.01); g.add(winGlass);
+  const winBarV = box(0.04, 0.5, 0.02, lam("#F7F2E8"));
+  winBarV.position.set(winX, stilt + h * 0.55, d / 2 + 0.02); g.add(winBarV);
+  const winBarH = box(0.42, 0.04, 0.02, lam("#F7F2E8"));
+  winBarH.position.set(winX, stilt + h * 0.55, d / 2 + 0.02); g.add(winBarH);
+  const winFrame = box(0.5, 0.58, 0.01, lam("#E8E0D0"));
+  winFrame.position.set(winX, stilt + h * 0.55, d / 2 + 0.002); g.add(winFrame);
   // Stilts (rumah panggung) for village houses.
   if (stilt > 0) {
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
@@ -371,13 +406,20 @@ export const makeCloud3D = (seed: number, pal = CLOUD_DAY, s = 1): Asset => {
   const mats = [lam(pal.lit), lam(pal.mid), lam(pal.shade)];
   const puffs: { m: THREE.Mesh; base: number; ph: number }[] = [];
   const n = 6 + Math.floor(r() * 3);
+  // Round 1f: the 1e clusters still read as flat grey discs (S02/S05/S14/
+  // S17/S20 QA) because the puffs sat in one flat ring (y +-0.25) at
+  // similar sizes, so the silhouette was a pancake with an ink outline.
+  // Now the puffs STACK vertically (y +-0.45), vary more in size
+  // (0.5-1.5), and the centre puff is the biggest, so the cluster reads
+  // as a piled cumulus, not a disc.
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
     const rad = r() * 1.6;
-    const pr = 0.7 + r() * 0.8;
+    const pr = 0.5 + r() * 1.0;
     const m = sph(pr, mats[i % 3], 12, 10);
     m.scale.y = 0.45;
-    m.position.set(Math.cos(a) * rad, (r() - 0.5) * 0.5, (r() - 0.5) * 0.8);
+    const cy = (r() - 0.5) * 0.9 + (i === 0 ? 0.25 : 0);
+    m.position.set(Math.cos(a) * rad, cy, (r() - 0.5) * 0.8);
     g.add(m);
     puffs.push({ m, base: m.scale.y, ph: r() * Math.PI * 2 });
   }
@@ -543,12 +585,11 @@ export const makeGrassTuft = (seed: number, s = 1): Asset => {
     g.add(b);
     blades.push({ m: b, base: b.rotation.z, ph: r() * Math.PI * 2, amp: 0.05 + r() * 0.04 });
   }
-  // A few tiny white flowers so the tuft never reads as plain spikes.
-  for (let i = 0; i < 3; i++) {
-    const f = sph(0.03, lam("#F2EEDC"), 6, 5);
-    f.position.set((r() - 0.5) * 0.4, 0.5 + r() * 0.3, (r() - 0.5) * 0.4);
-    g.add(f);
-  }
+  // Round 1f: the 3 tiny white flower spheres (r 0.03 at y 0.5-0.8) read
+  // as FLOATING WHITE BALLS at frame scale, covering the "PALA" label
+  // (S11) and the "VOC" chest text (S20). REMOVED entirely: a tuft of
+  // plain blades never reads as a ball. The grassHD texture keeps a few
+  // small flat flowers (r 2.5 px) for the ground itself.
   g.scale.setScalar(s);
   const update = (t: number) => {
     for (const b of blades) b.m.rotation.z = b.base + Math.sin(t * 1.2 + b.ph) * b.amp;
@@ -652,8 +693,9 @@ export const makeSunHalo = (): { g: THREE.Group; set: (scale: number, color: str
 export const panelScalesTex = () =>
   ctex("vocPanelScales", 512, 320, (g) => {
     g.fillStyle = "#1A2433"; g.fillRect(0, 0, 512, 320);
-    g.fillStyle = "rgba(255,255,255,0.05)";
-    for (let i = 0; i < 30; i++) { g.fillRect((i * 97) % 512, (i * 61) % 320, 30, 18); }
+    // Round 1f: the 30 faint white rectangles (i*97, i*61) stepped
+    // diagonally across the panel and read as a dotted diagonal line
+    // crossing the padlock (S15 QA). REMOVED: the panel is plain navy.
     // Balance scale, gold.
     g.strokeStyle = "#C9A227"; g.fillStyle = "#C9A227"; g.lineWidth = 6;
     g.beginPath(); g.moveTo(256, 40); g.lineTo(256, 220); g.stroke(); // post
@@ -675,8 +717,8 @@ export const panelScalesTex = () =>
 export const panelLockTex = () =>
   ctex("vocPanelLock", 512, 320, (g) => {
     g.fillStyle = "#1A2433"; g.fillRect(0, 0, 512, 320);
-    g.fillStyle = "rgba(255,255,255,0.05)";
-    for (let i = 0; i < 30; i++) { g.fillRect((i * 97) % 512, (i * 61) % 320, 30, 18); }
+    // Round 1f: same diagonal-rectangle removal as panelScalesTex (the
+    // faint rectangles read as a dotted diagonal line across the panel).
     // Big brass padlock.
     g.strokeStyle = "#8A8A8A"; g.lineWidth = 14;
     g.beginPath(); g.arc(256, 140, 62, Math.PI, 0); g.stroke(); // shackle
@@ -825,5 +867,105 @@ export const makeCapsizedBoat = (): Asset => {
     const p = box(0.5, 0.03, 0.12, lam("#7A5A38", { map: planksHD() }));
     p.position.set(x, 0.03, z); p.rotation.y = a; g.add(p);
   }
+  return staticAsset(g);
+};
+
+// ---------------------------------------------------------------------------
+// Round 1f (FASE 2): S15/S19 in-scene staging. The flat card/panel
+// floating over an empty sea was the approach itself failing (+1 in 1e
+// from clouds/waves). Now the panel/card is mounted on a wooden EASEL
+// standing on a wooden DOCK over the sea, with real physical props at its
+// base (S15: a real chest with a big 3D padlock + tied sacks; S19: a real
+// 3D balance scale + a real 3D cannon). The dock deck fills the empty sea
+// at the bottom of the frame with wood; the easel + props give the card
+// a place in a real 3D scene instead of floating in the sky.
+// ---------------------------------------------------------------------------
+
+/** Wooden dock platform over the sea: plank deck (top y 0) + 4 posts
+ *  down into the water + a front beam, so the lower frame reads as wood,
+ *  not empty sea. */
+export const makeDockStage = (w: number, d: number): Asset => {
+  const g = new THREE.Group();
+  const wood = lam("#5A3A1A", { map: planksHD() });
+  const deck = box(w, 0.16, d, wood); deck.position.y = -0.08; g.add(deck);
+  const beam = box(w, 0.2, 0.08, lam("#3A2A1A")); beam.position.set(0, -0.06, d / 2 - 0.04); g.add(beam);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+    const post = cyl(0.07, 0.08, 0.7, lam("#4A3220"), 8);
+    post.position.set(sx * (w / 2 - 0.15), -0.35, sz * (d / 2 - 0.15)); g.add(post);
+  }
+  return staticAsset(g);
+};
+
+/** Wooden easel holding a panel/card of size (w x h) centred at y 1.1:
+ *  two front legs angling back, a ledge under the panel's bottom edge,
+ *  and a back strut the panel leans on (panel rotation.x -0.08). */
+export const makeEasel = (w: number, h: number): Asset => {
+  const g = new THREE.Group();
+  const wood = lam("#4A3220");
+  const bottomY = 1.1 - h / 2;
+  const legX = w / 2 - 0.15;
+  for (const sx of [-1, 1] as const) {
+    g.add(strut(new THREE.Vector3(sx * legX, 0, 0.3), new THREE.Vector3(sx * legX, bottomY + 0.05, 0.06), 0.035, wood));
+  }
+  const ledge = box(w - 0.1, 0.06, 0.09, lam("#6B4A2A", { map: planksHD() }));
+  ledge.position.set(0, bottomY - 0.01, 0.1); g.add(ledge);
+  g.add(strut(new THREE.Vector3(0, 0, -0.35), new THREE.Vector3(0, 1.0, -0.14), 0.03, wood));
+  const cross = box(w - 0.3, 0.05, 0.04, wood);
+  cross.position.set(0, bottomY * 0.55, 0.18); g.add(cross);
+  return staticAsset(g);
+};
+
+/** Freestanding balance scale (S19): post + beam + 2 hanging pans on a
+ *  round base. Short (top y 0.42) so it stands BELOW the question card's
+ *  bottom edge (y 0.475) and never covers the card text. */
+export const makeScale3D = (): Asset => {
+  const g = new THREE.Group();
+  const gold = lam("#C9A227");
+  const base = cyl(0.16, 0.2, 0.05, lam("#3A2A1A"), 12); base.position.y = 0.025; g.add(base);
+  const post = cyl(0.02, 0.03, 0.38, gold, 8); post.position.y = 0.24; g.add(post);
+  const beam = box(0.5, 0.025, 0.025, gold); beam.position.y = 0.42; g.add(beam);
+  for (const px of [-0.22, 0.22]) {
+    const pan = cyl(0.11, 0.05, 0.04, gold, 10); pan.position.set(px, 0.3, 0); g.add(pan);
+    g.add(strut(new THREE.Vector3(px - 0.08, 0.42, 0), new THREE.Vector3(px, 0.32, 0), 0.006, lam("#2A2018")));
+    g.add(strut(new THREE.Vector3(px + 0.08, 0.42, 0), new THREE.Vector3(px, 0.32, 0), 0.006, lam("#2A2018")));
+  }
+  return staticAsset(g);
+};
+
+/** Small cannon in profile (S19): barrel along X + wooden carriage +
+ *  2 spoked wheels. Short (top y 0.4) so it stands BELOW the question
+ *  card's bottom edge, like the scale. */
+export const makeCannon3D = (): Asset => {
+  const g = new THREE.Group();
+  const barrel = cyl(0.09, 0.11, 0.7, lam("#3A3A40"), 12);
+  barrel.rotation.z = Math.PI / 2; barrel.position.set(0, 0.32, 0); g.add(barrel);
+  const muzzle = cyl(0.12, 0.12, 0.08, lam("#2A2A2E"), 12);
+  muzzle.rotation.z = Math.PI / 2; muzzle.position.set(0.38, 0.32, 0); g.add(muzzle);
+  const carriage = box(0.4, 0.14, 0.22, lam("#4A3220")); carriage.position.set(-0.05, 0.14, 0); g.add(carriage);
+  for (const wz of [-0.13, 0.13]) {
+    const wheel = cyl(0.13, 0.13, 0.05, lam("#3A2A1A"), 12);
+    wheel.rotation.x = Math.PI / 2; wheel.position.set(-0.05, 0.13, wz); g.add(wheel);
+    const hub = cyl(0.03, 0.03, 0.07, lam("#C9A227"), 8);
+    hub.rotation.x = Math.PI / 2; hub.position.set(-0.05, 0.13, wz); g.add(hub);
+  }
+  return staticAsset(g);
+};
+
+/** Small wooden chest with a big brass padlock on its front (S15): the
+ *  physical echo of the MONOPOLI padlock panel. The padlock (brass body
+ *  0.22 + shackle) is the biggest single prop on the dock, so the
+ *  monopoly beat reads in 3D, not only on the flat panel. */
+export const makeChest3D = (w: number, h: number): Asset => {
+  const g = new THREE.Group();
+  const body = box(w, h, w * 0.6, lam("#5A3A1A", { map: planksHD() }));
+  body.position.y = h / 2; g.add(body);
+  const lid = box(w, h * 0.25, w * 0.6, lam("#6B4A2A", { map: planksHD() }));
+  lid.position.set(0, h + h * 0.12, -w * 0.03); g.add(lid);
+  const lock = box(0.2, 0.24, 0.07, lam("#C9A227"));
+  lock.position.set(0, h * 0.55, w * 0.32); g.add(lock);
+  const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 12, Math.PI), lam("#8A8A8A"));
+  shackle.position.set(0, h * 0.55 + 0.13, w * 0.32); g.add(shackle);
+  const keyhole = cyl(0.03, 0.03, 0.02, lam("#6B4A1A"), 8);
+  keyhole.rotation.x = Math.PI / 2; keyhole.position.set(0, h * 0.55, w * 0.32 + 0.04); g.add(keyhole);
   return staticAsset(g);
 };

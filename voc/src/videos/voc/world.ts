@@ -24,7 +24,7 @@
 // traces in SCORES.md, never claimed from code intent.
 import * as THREE from "three";
 import { V, lam } from "./build";
-import { ctex, water, grassHD, planksHD, cobbleHD, rep, CLOUD_DAY, CLOUD_GOLD } from "./paint";
+import { ctex, water, grassHD, planksHD, cobbleHD, rep, CLOUD_DAY, CLOUD_GOLD, docTex } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { beatPulse } from "./beats";
 import { TONE, CHAR } from "./shade";
@@ -50,6 +50,11 @@ import {
   makeCoinStacks,
   makeCapsizedBoat,
   makeSack,
+  makeDockStage,
+  makeEasel,
+  makeScale3D,
+  makeCannon3D,
+  makeChest3D,
   type Asset,
 } from "./assets";
 
@@ -176,11 +181,15 @@ const questionTex = () => ctex("vocQuestion", 1024, 640, (g) => {
 const timelineTex = () => ctex("vocTimeline", 1024, 256, (g) => {
   g.fillStyle = "#2A2418"; g.fillRect(0, 0, 1024, 256);
   g.strokeStyle = "#C9A227"; g.lineWidth = 10;
-  g.beginPath(); g.moveTo(60, 128); g.lineTo(964, 128); g.stroke();
+  g.beginPath(); g.moveTo(90, 128); g.lineTo(910, 128); g.stroke();
   g.textAlign = "center";
   const years = [1602, 1652, 1702, 1752, 1799];
   for (let i = 0; i < 5; i++) {
-    const x = 60 + i * 226;
+    // Round 1f: the old spacing (60 + i*226) put "1799" at x 964, so it
+    // was clipped at the canvas edge (1034 > 1024) and read tight against
+    // the board's right edge. New spacing (90 + i*205) keeps every year
+    // inside the canvas with margin on both sides.
+    const x = 90 + i * 205;
     g.beginPath(); g.moveTo(x, 100); g.lineTo(x, 156); g.stroke();
     if (i === 4) {
       g.fillStyle = "#A02820"; g.font = "800 64px Poppins, sans-serif";
@@ -208,7 +217,11 @@ const SUN_SPOT: Record<number, { x: number; y: number; s: number; c: string; o: 
   // (s22-28), warmer and more varied in colour, spread across the sky.
   // Dusk/grey suns (S05/S10/S13/S14/S16/S17/S18/S21) already read well
   // and are unchanged.
-  1: { x: 0.55, y: 0.6, s: 26, c: "#FFD890", o: 1 },
+  // Round 1f: S01 sun (0.55, 0.6) peeked from behind the "17x" board's
+  // top-right corner. Moved to (0.75, 0.7), clear of the board.
+  // S15/S19 suns shrunk (22 -> 18, 20 -> 16): in the 1e stills they
+  // still read as big white blobs next to the flat cards.
+  1: { x: 0.75, y: 0.7, s: 26, c: "#FFD890", o: 1 },
   2: { x: -0.45, y: 0.7, s: 26, c: "#FFE0A0", o: 1 },
   3: { x: -0.3, y: 0.75, s: 24, c: "#FFE0A0", o: 1 },
   4: { x: 0.6, y: 0.55, s: 26, c: "#FFC870", o: 1 },
@@ -222,11 +235,11 @@ const SUN_SPOT: Record<number, { x: number; y: number; s: number; c: string; o: 
   12: { x: -0.4, y: 0.7, s: 26, c: "#FFE0A0", o: 1 },
   13: { x: 0.2, y: 0.7, s: 26, c: "#D8D8D8", o: 0.5 },
   14: { x: -0.3, y: 0.65, s: 24, c: "#D8D8D8", o: 0.5 },
-  15: { x: 0.6, y: 0.55, s: 22, c: "#FFE8B0", o: 1 },
+  15: { x: 0.6, y: 0.55, s: 18, c: "#FFE8B0", o: 1 },
   16: { x: -0.45, y: 0.75, s: 42, c: "#FFE8B0", o: 1 },
   17: { x: 0.55, y: 0.6, s: 80, c: "#FF8030", o: 1 },
   18: { x: 0.1, y: 0.7, s: 22, c: "#D8D8D8", o: 0.5 },
-  19: { x: 0.5, y: 0.6, s: 20, c: "#D8D8D8", o: 0.5 },
+  19: { x: 0.5, y: 0.6, s: 16, c: "#D8D8D8", o: 0.5 },
   20: { x: -0.55, y: 0.6, s: 26, c: "#FFD890", o: 1 },
   21: { x: -0.5, y: 0.55, s: 70, c: "#FF9040", o: 1 },
 };
@@ -259,10 +272,14 @@ const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; 
   // Tiang + bendera hanya tampil di S16 (update), jadi posisi baru ini
   // aman untuk semua shot. Bendera ikut ke x 1.55 (tepi kanan 2.05,
   // muat dalam setengah lebar terlihat di z 0 / mid S16: 2.08).
+  // Round 1f: the flag STILL clipped at the right edge in S16 (1e QA):
+  // the flag waves (rotation.y +-0.22) and its right edge swung to
+  // 2.16 > 2.08. Pole 1.0 -> 0.8, flag 1.55 -> 1.35 (right edge 1.85 +
+  // wave 0.11 = 1.96 < 2.08, clear).
   const pole = cyl(0.05, 0.06, 3.4, lam("vocPole", () => ({ color: "#3A2A1A" })), 8);
-  pole.position.set(1.0, 3.2, 0); g.add(pole);
+  pole.position.set(0.8, 3.2, 0); g.add(pole);
   const flag = plane(1.0, 0.62, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
-  flag.position.set(1.55, 4.5, 0); flag.layers.set(NOINK); g.add(flag);
+  flag.position.set(1.35, 4.5, 0); flag.layers.set(NOINK); g.add(flag);
   return { g, flag, cannons, southWall, pole, gate };
 };
 
@@ -312,6 +329,7 @@ export class World {
   private chestLid!: THREE.Mesh; private cannonPuff!: THREE.Mesh; private fallingTree!: THREE.Group;
   private fallingTreeAsset!: Asset;
   private panelScales!: THREE.Mesh; private panelLock!: THREE.Mesh; private panelMap!: THREE.Mesh;
+  private stage15!: THREE.Group; private stage19!: THREE.Group;
   private dagangPlane!: THREE.Mesh; private menjajahPlane!: THREE.Mesh;
   private coinPile!: THREE.Group; private chest!: THREE.Group; private timelinePlane!: THREE.Mesh; private qcard!: THREE.Mesh;
   private m4 = new THREE.Matrix4(); private frustum = new THREE.Frustum();
@@ -329,7 +347,7 @@ export class World {
     // ---- sky dome (gradient per phase) + sun halo (core + 2 glow halos) ----
     this.skyTex = {
       dawn: ctex("vocSky_dawn", 64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#5a6a98"); gr.addColorStop(0.55, "#7a90b8"); gr.addColorStop(0.8, "#e8b890"); gr.addColorStop(1, "#e8b890"); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); }),
-      day: ctex("vocSky_day", 64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#4a648e"); gr.addColorStop(0.55, "#6a8ac0"); gr.addColorStop(0.8, "#b8c8e0"); gr.addColorStop(1, "#c8d8e8"); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); }),
+      day: ctex("vocSky_day", 64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#3a5480"); gr.addColorStop(0.55, "#5a7ab0"); gr.addColorStop(0.8, "#a8c0d8"); gr.addColorStop(1, "#e8d8b8"); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); }),
       dusk: ctex("vocSky_dusk", 64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#3a3458"); gr.addColorStop(0.55, "#5a4a78"); gr.addColorStop(0.8, "#d87858"); gr.addColorStop(1, "#f09048"); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); }),
       grey: ctex("vocSky_grey", 64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#454e60"); gr.addColorStop(0.55, "#5f6a7e"); gr.addColorStop(0.8, "#8a94a4"); gr.addColorStop(1, "#9aa4b4"); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); }),
     };
@@ -355,8 +373,12 @@ export class World {
       c.g.position.set(x, y, z); R.add(c.g); this.assetUpdates.push(c.update);
     });
     // ---- sea (shared backdrop, scrolling) ----
-    this.seaTex = water(); this.seaTex.wrapS = this.seaTex.wrapT = THREE.RepeatWrapping; this.seaTex.repeat.set(24, 24);
-    this.sea = plane(400, 400, lam("vocSea", () => ({ color: "#2E5A6A", map: this.seaTex })));
+    // Round 1f (FASE 1): repeat 24 -> 16 (tile 25 m, so each wave crest
+    // is ~4-6 m and reads at still distance) and the material colour
+    // #2E5A6A -> #6A8A9A (the dark multiply crushed the light crest
+    // strokes; the lighter tint lets the wave texture survive).
+    this.seaTex = water(); this.seaTex.wrapS = this.seaTex.wrapT = THREE.RepeatWrapping; this.seaTex.repeat.set(16, 16);
+    this.sea = plane(400, 400, lam("vocSea", () => ({ color: "#6A8A9A", map: this.seaTex })));
     this.sea.rotation.x = -Math.PI / 2; this.sea.position.y = -0.05; R.add(this.sea);
     // ---- foreground waves (round 1e): 5 elongated foam streaks in the
     // near sea (z 2.5-5, y 0.02-0.05), drifting slowly, so the sea shots
@@ -493,11 +515,17 @@ export class World {
     // Foreground grass tufts (fill the empty lower field). Round 1e:
     // 3 tufts -> 9, spread x -3..3 at z 1.5-4, scales 1.0-1.8, so the
     // land shots have a living foreground instead of a flat green band.
+    // Round 1f: MOVED BACK (z 1.5-4 -> 0.6-1.8) and SHRUNK (1.0-1.8 ->
+    // 0.6-1.0). The 1e tufts sat 0-1.5 m from the cameras (S01 z 4.2,
+    // S20 z 5.6) and rendered as GIANT blades crossing 40% of the frame
+    // with white balls on the chest/text. Now they sit at the bottom edge
+    // of the frame, 1.7+ m from the nearest camera (S12 z 3.5), as a
+    // foreground grass fringe, not a wall.
     const fgGrass = new THREE.Group();
     const fgTufts: [number, number, number, number][] = [
-      [-2.8, 2.2, 61, 1.4], [-1.4, 1.6, 63, 1.0], [-0.2, 2.8, 65, 1.6],
-      [1.2, 1.8, 67, 1.2], [2.6, 2.4, 69, 1.5], [-2.0, 3.6, 71, 1.8],
-      [0.4, 3.8, 73, 1.1], [2.0, 3.4, 75, 1.3], [-0.9, 3.2, 77, 1.0],
+      [-2.8, 1.2, 61, 0.9], [-1.4, 0.8, 63, 0.7], [-0.2, 1.5, 65, 1.0],
+      [1.2, 0.9, 67, 0.8], [2.6, 1.3, 69, 0.9], [-2.0, 1.8, 71, 1.0],
+      [0.4, 1.7, 73, 0.7], [2.0, 1.6, 75, 0.8], [-0.9, 1.1, 77, 0.7],
     ];
     fgTufts.forEach(([x, z, seed, sc]) => {
       const tuft = makeGrassTuft(seed, sc); tuft.g.position.set(x, 0, z); fgGrass.add(tuft.g);
@@ -603,6 +631,15 @@ export class World {
       const post = cyl(0.08, 0.09, 0.5, lam("vocDockPost", () => ({ color: "#3A2A1A" })), 8);
       post.position.set(px, 0.25, 0.6); dockS02.add(post);
     });
+    // Round 1f: the 1e dock deck was a bare empty band (30% of the frame
+    // is repetitive dock boards, S02 QA). Crates, a sack and a rope coil
+    // on the front edge (z 0.35-0.45, x clear of the soldiers at
+    // -1.2/0/1.2), so the dock reads as a working harbour, not a floor.
+    const dockCrate = box(0.42, 0.42, 0.42, lam("vocDockCrate", () => ({ color: "#6B4A2A", map: planksHD() })));
+    dockCrate.position.set(-2.0, 0.21, 0.4); dockS02.add(dockCrate);
+    const dockSack = makeSack(0.22); dockSack.g.position.set(2.2, 0, 0.4); dockS02.add(dockSack.g);
+    const dockRope = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.05, 8, 16), lam("vocDockRope", () => ({ color: "#8A7A3A" })));
+    dockRope.rotation.x = -Math.PI / 2; dockRope.position.set(-0.3, 0.05, 0.45); dockS02.add(dockRope);
     this.dockS02 = dockS02; g.add(dockS02);
     // Batch 1b: foreground dermaga S05 (lapisan depan pelabuhan Banten).
     // Gated S05 di update.
@@ -707,18 +744,27 @@ export class World {
     // segel lilin merah + pita di doc1 (beat storyboard: "red wax seal");
     // tempat tinta + pena bulu di pojok kanan meja.
     const deskGroup = new THREE.Group();
-    const desk = box(1.8, 0.14, 1.2, lam("vocDesk", () => ({ color: "#2E2418", map: planksHD() })));
+    // Round 1f (FASE 3): the desk narrowed 1.8 -> 1.6 (desk, apron,
+    // bead; legs +-0.8 -> +-0.7) and the apron shortened 0.55 -> 0.4
+    // (now y 0.3..0.7, bead at y 0.7). The 1e desk front filled ~45% of
+    // the S18 frame; the narrower, shorter front plus the S18-only
+    // z -0.25 move in update() shrinks it for real, not just the apron.
+    const desk = box(1.6, 0.14, 1.2, lam("vocDesk", () => ({ color: "#2E2418", map: planksHD() })));
     desk.position.set(0, 0.8, 0); deskGroup.add(desk);
     // Round 1e: apron 0.72 -> 0.55 (the dark front filled ~45% of the
     // S18 frame). Shorter apron + the pulled-back camera (story.ts)
     // shrink the dark front; the turned legs show below it.
-    const apron = box(1.8, 0.55, 0.06, lam("vocDeskApron", () => ({ color: "#241A10", map: planksHD() })));
-    apron.position.set(0, 0.455, 0.52); deskGroup.add(apron);
+    // Round 1f: apron 0.55 -> 0.4 (y 0.3..0.7). The pejabat's legs stay
+    // hidden behind the desk even with the shorter apron: the sightline
+    // from the S18 mid camera to his legs passes through the desk front
+    // (ray-trace, proj_1f.py).
+    const apron = box(1.6, 0.4, 0.06, lam("vocDeskApron", () => ({ color: "#241A10", map: planksHD() })));
+    apron.position.set(0, 0.5, 0.52); deskGroup.add(apron);
     // Round 1e: the brass bead (#C9A227) read as a bright yellow line
     // across the desk front. Muted to #8A7A3A.
-    const bead = box(1.8, 0.03, 0.02, lam("vocDeskBead", () => ({ color: "#8A7A3A" })));
-    bead.position.set(0, 0.72, 0.56); deskGroup.add(bead);
-    [[-0.8, -0.5], [0.8, -0.5], [-0.8, 0.5], [0.8, 0.5]].forEach(([x, z]) => {
+    const bead = box(1.6, 0.03, 0.02, lam("vocDeskBead", () => ({ color: "#8A7A3A" })));
+    bead.position.set(0, 0.7, 0.56); deskGroup.add(bead);
+    [[-0.7, -0.5], [0.7, -0.5], [-0.7, 0.5], [0.7, 0.5]].forEach(([x, z]) => {
       const leg = cyl(0.05, 0.06, 0.73, lam("vocDeskLeg", () => ({ color: "#2E2418" })), 8);
       leg.position.set(x, 0.365, z); deskGroup.add(leg);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 8, 16), lam("vocDeskRing", () => ({ color: "#C9A227" })));
@@ -728,7 +774,13 @@ export class World {
     docSpots.forEach(([x, y, z], i) => {
       // Round 1e: the documents (#E8DCC0) blew out white in S18.
       // Dimmed to #C8B898 (still reads as paper, in S08 and S18).
-      const doc = box(0.7, 0.05, 0.9, lam("vocDoc", () => ({ color: "#C8B898" })));
+      // Round 1f: the 1e colour dim was invisible in the still: the
+      // TONE lit multiplier (~1.8x) still blew the flat colour out.
+      // Now the documents carry the docTex texture (paint.ts): ruled
+      // text lines + red seal + signature on a darker parchment base,
+      // so the average luminance drops and the paper reads as WRITTEN,
+      // not a blank glowing slab. The texture is the fix, not the colour.
+      const doc = box(0.7, 0.05, 0.9, lam("vocDocTex", () => ({ color: "#C8B898", map: docTex() })));
       doc.position.set(x, y, z); doc.rotation.y = (i - 1) * 0.12; deskGroup.add(doc);
     });
     // Red wax seal + ribbon on the pejabat's document (doc1).
@@ -756,25 +808,32 @@ export class World {
     // half-width, just inside the frame.
     const bannerMat = new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide });
     const rodMat = lam("vocBannerRod", () => ({ color: "#3A2A1A" }));
+    // Round 1f: the banners at x +-1.7 were cut at both frame edges in
+    // S08 (the S08 mid camera sees only 1.73 m half-width at the wall).
+    // Moved inward to +-1.25 (outer edge 1.525 = 88% of half-width).
     const bannerL = plane(0.55, 0.95, bannerMat);
-    bannerL.position.set(-1.7, 1.15, -2.68); bannerL.layers.set(NOINK); g.add(bannerL);
+    bannerL.position.set(-1.25, 1.15, -2.68); bannerL.layers.set(NOINK); g.add(bannerL);
     const rodL = cyl(0.02, 0.02, 0.6, rodMat, 8);
-    rodL.position.set(-1.7, 1.65, -2.68); rodL.rotation.z = Math.PI / 2; g.add(rodL);
+    rodL.position.set(-1.25, 1.65, -2.68); rodL.rotation.z = Math.PI / 2; g.add(rodL);
     const bannerR = plane(0.55, 0.95, bannerMat);
-    bannerR.position.set(1.7, 1.15, -2.68); bannerR.layers.set(NOINK); g.add(bannerR);
+    bannerR.position.set(1.25, 1.15, -2.68); bannerR.layers.set(NOINK); g.add(bannerR);
     const rodR = cyl(0.02, 0.02, 0.6, rodMat, 8);
-    rodR.position.set(1.7, 1.65, -2.68); rodR.rotation.z = Math.PI / 2; g.add(rodR);
+    rodR.position.set(1.25, 1.65, -2.68); rodR.rotation.z = Math.PI / 2; g.add(rodR);
     this.bannerL = bannerL; this.bannerR = bannerR;
     // Batch 1b: tiang bendera meja S18 (bendera VOC/Belanda bertukar
     // saat stampPhase 0.5). Tiang benteng terlalu tinggi untuk frame
     // close-up S18, jadi bendera di sini yang terlihat. Gated S18
     // di update (tiang + kedua bendera).
+    // Round 1f: the desk pole (x 0.5) split the S18 frame and the VOC
+    // flag (x 0.75) was cut at the right edge. Pole moved to x 0.4, flags
+    // to x 0.55 (flag spans 0.25..0.85; visible half-width at z -0.8 is
+    // 1.185 m, so the flag clears the right edge by 0.34 m).
     const deskPole = cyl(0.04, 0.05, 2.4, lam("vocPole", () => ({ color: "#3A2A1A" })), 8);
-    deskPole.position.set(0.5, 1.2, -0.8); g.add(deskPole); this.deskPole = deskPole;
+    deskPole.position.set(0.4, 1.2, -0.8); g.add(deskPole); this.deskPole = deskPole;
     this.deskFlagVoc = plane(0.6, 0.38, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
-    this.deskFlagVoc.position.set(0.75, 2.1, -0.8); this.deskFlagVoc.layers.set(NOINK); g.add(this.deskFlagVoc);
+    this.deskFlagVoc.position.set(0.55, 2.1, -0.8); this.deskFlagVoc.layers.set(NOINK); g.add(this.deskFlagVoc);
     this.deskFlagDutch = plane(0.6, 0.38, new THREE.MeshLambertMaterial({ map: dutchFlagTex(), side: THREE.DoubleSide }));
-    this.deskFlagDutch.position.set(0.75, 2.1, -0.8); this.deskFlagDutch.layers.set(NOINK); g.add(this.deskFlagDutch);
+    this.deskFlagDutch.position.set(0.55, 2.1, -0.8); this.deskFlagDutch.layers.set(NOINK); g.add(this.deskFlagDutch);
     this.flags.push(this.deskFlagVoc, this.deskFlagDutch);
     // Dutch flag on the Batavia pole (S18 swap, posed in update)
     this.dutchFlag = plane(1.0, 0.62, new THREE.MeshLambertMaterial({ map: dutchFlagTex(), side: THREE.DoubleSide }));
@@ -791,8 +850,11 @@ export class World {
     // flat cone + in-place puffs (smoke never read as rising).
     // Round 1e: moved right (x -6 -> -4.5) so more of the cone is in
     // frame (was half cut at the left edge, reading as a black triangle).
-    const volcano = makeVolcano(11, 8);
-    volcano.g.position.set(-4.5, 0, -20); g.add(volcano.g); this.assetUpdates.push(volcano.update);
+    // Round 1f: the Banda volcano (11 m tall at (-4.5, -20)) still
+    // dominated the top-left quarter of S13/S14. Shrunk to (8, 6) and
+    // moved to (-6, -26): still a landmark, no longer the subject.
+    const volcano = makeVolcano(8, 6);
+    volcano.g.position.set(-6, 0, -26); g.add(volcano.g); this.assetUpdates.push(volcano.update);
     // Empty village (S14): leaf-roofed houses, doors open, no people.
     // Batch 1b: posisi dirapatkan ke tengah supaya masuk frustum S14
     // (dulu x -4..4 di z -4.5..1.8, sebagian besar di luar frame);
@@ -831,13 +893,35 @@ export class World {
     tree.g.position.set(-1.9, 0, -3.4); g.add(tree.g); this.assetUpdates.push(tree.update);
     // Foreground grass tufts (S14 lower field was 30-40% empty).
     // Round 1e: 2 tufts -> 6, spread across the lower field.
+    // Round 1f: moved to z 1.0-2.0 (in front of the new village
+    // foreground props at z 2.2-3.0), so the tufts fringe the bottom edge
+    // and the props fill the field behind them, not a tuft wall.
     const bandaTufts: [number, number, number, number][] = [
-      [-2.2, 2.0, 61, 1.2], [2.2, 1.8, 67, 1.2], [-0.8, 2.6, 71, 1.4],
-      [0.9, 2.2, 73, 1.1], [-1.6, 3.2, 79, 1.6], [1.7, 3.0, 83, 1.2],
+      [-2.2, 1.2, 61, 0.9], [2.2, 1.0, 67, 0.9], [-0.8, 1.6, 71, 1.0],
+      [0.9, 1.4, 73, 0.8], [-1.6, 2.0, 79, 1.0], [1.7, 1.8, 83, 0.9],
     ];
     bandaTufts.forEach(([x, z, seed, sc]) => {
       const tuft = makeGrassTuft(seed, sc); tuft.g.position.set(x, 0, z); g.add(tuft.g);
       this.assetUpdates.push(tuft.update);
+    });
+    // Round 1f: village foreground props filling the empty green field
+    // (S14 QA, 40% empty). 2 barrels, 2 crates, 1 sack at z 2.2-3.0,
+    // x -1.5..1.5, in front of the counter (z 0) and clear of the
+    // capsized boat (-0.9, -0.6). They sit in the lower frame below the
+    // counter board, so the field reads as a village square, not a lawn.
+    const bandaProps: [number, number, number][] = [
+      [-1.2, 2.5, 0], [1.3, 2.8, 0], [-0.3, 2.6, 1], [0.6, 2.4, 1], [0.0, 2.9, 2],
+    ];
+    bandaProps.forEach(([x, z, kind]) => {
+      if (kind === 0) {
+        const barrel = cyl(0.22, 0.24, 0.5, lam("vocBarrel", () => ({ color: "#6B4A2A", map: planksHD() })), 12);
+        barrel.position.set(x, 0.25, z); g.add(barrel);
+      } else if (kind === 1) {
+        const crate = box(0.42, 0.42, 0.42, lam("vocBandaCrate", () => ({ color: "#6B4A2A", map: planksHD() })));
+        crate.position.set(x, 0.21, z); crate.rotation.y = 0.3; g.add(crate);
+      } else {
+        const sack = makeSack(0.22); sack.g.position.set(x, 0, z); g.add(sack.g);
+      }
     });
   }
 
@@ -875,6 +959,12 @@ export class World {
       const leg = box(0.1, 0.85, 0.1, lam("vocCoinTableLeg", () => ({ color: "#3A2A1A" })));
       leg.position.set(x, -0.5, z); coinPile.add(leg);
     });
+    // Round 1f: a front apron (dark wood panel, local y -0.6..-0.1 =
+    // world y 0.3..0.8) hiding the pejabat's white trousers, which read
+    // as two white columns under the table (S09 QA). The apron sits at
+    // the table's front edge (z 0.52), in front of the trousers.
+    const coinApron = box(1.6, 0.5, 0.05, lam("vocCoinApron", () => ({ color: "#3A2A1A", map: planksHD() })));
+    coinApron.position.set(0, -0.35, 0.52); coinPile.add(coinApron);
     const coinStacks = makeCoinStacks(); coinPile.add(coinStacks.g);
     coinPile.position.set(0, 0.9, 0); this.coinPile = coinPile; g.add(coinPile);
     // S12 chest + padlock + chains. Round 1e: the old chest (1.2 wide,
@@ -906,6 +996,13 @@ export class World {
     this.counterTex = new THREE.CanvasTexture(this.counterCv); this.counterTex.colorSpace = THREE.SRGBColorSpace;
     this.counterPlane = plane(1.6, 0.8, new THREE.MeshBasicMaterial({ map: this.counterTex, transparent: true }));
     this.counterPlane.position.set(0, 1.9, 0); this.counterPlane.layers.set(NOINK); g.add(this.counterPlane);
+    // Round 1f: the counter read as a floating brown billboard (S14 QA).
+    // Two wooden posts (x +-0.7, y 0..1.5) under the board's bottom edge
+    // (y 1.5), so it reads as a standing signboard, not a floating card.
+    for (const px of [-0.7, 0.7]) {
+      const post = box(0.09, 1.5, 0.09, lam("vocCounterPost", () => ({ color: "#4A3220", map: planksHD() })));
+      post.position.set(px, 0.75, 0); g.add(post);
+    }
     // S15 three panels: scales / padlock / sealed map (wiped in update).
     // Batch 1b: dari lebar 2.2 (panelMap 2.6) ke 1.5 (panelMap 1.7)
     // supaya teks muat dalam lebar terlihat di z 3.5/fov 48 (sekitar 1.75).
@@ -918,6 +1015,27 @@ export class World {
     this.panelLock.position.set(0, 1.1, 0); this.panelLock.layers.set(NOINK); g.add(this.panelLock);
     this.panelMap = plane(1.7, 1.06, new THREE.MeshLambertMaterial({ map: panelMapTex() }));
     this.panelMap.position.set(0, 1.1, 0); this.panelMap.layers.set(NOINK); g.add(this.panelMap);
+    // Round 1f (FASE 2): S15/S19 in-scene staging. The panels floated
+    // over an empty sea; now they stand on a wooden EASEL on a wooden
+    // DOCK over the sea, with real physical props at the base, so the
+    // card reads as a presentation in a real place, not a floating card.
+    // The panels lean back slightly (rotation.x -0.08) onto the easel's
+    // back strut. Gated per shot in update() (stage15 visible only S15,
+    // stage19 only S19).
+    this.panelScales.rotation.x = -0.08; this.panelLock.rotation.x = -0.08; this.panelMap.rotation.x = -0.08;
+    const stage15 = new THREE.Group();
+    const dock15 = makeDockStage(2.6, 1.8); stage15.add(dock15.g);
+    const easel15 = makeEasel(1.5, 0.95); stage15.add(easel15.g);
+    const chest15 = makeChest3D(0.55, 0.4); chest15.g.position.set(-0.85, 0, 0.35); stage15.add(chest15.g);
+    const sack15a = makeSack(0.2); sack15a.g.position.set(0.85, 0, 0.4); stage15.add(sack15a.g);
+    const sack15b = makeSack(0.18); sack15b.g.position.set(1.05, 0, -0.1); stage15.add(sack15b.g);
+    this.stage15 = stage15; g.add(stage15);
+    const stage19 = new THREE.Group();
+    const dock19 = makeDockStage(3.0, 1.8); stage19.add(dock19.g);
+    const easel19 = makeEasel(2.0, 1.25); stage19.add(easel19.g);
+    const scale19 = makeScale3D(); scale19.g.position.set(-0.95, 0, 0.35); stage19.add(scale19.g);
+    const cannon19 = makeCannon3D(); cannon19.g.position.set(0.95, 0, 0.35); stage19.add(cannon19.g);
+    this.stage19 = stage19; g.add(stage19);
     // S16 Nusantara map + small VOC forts (posed in update, muncul satu
     // per satu). Round 1c: peta dulu terhampar datar di tanah (y 0.12),
     // dari kamera rendah (y 1.1) terbaca sebagai garis tipis. Sekarang
@@ -1014,7 +1132,7 @@ export class World {
     stampHandle.position.y = 0.14; stampGroup.add(stampHandle);
     const stampCap = cyl(0.05, 0.05, 0.02, lam("vocStampCap", () => ({ color: "#C9A227" })), 12);
     stampCap.position.y = 0.22; stampGroup.add(stampCap);
-    stampGroup.position.set(0.6, 0.87, 0.35); g.add(stampGroup);
+    stampGroup.position.set(0.75, 0.87, 0.1); g.add(stampGroup);
     this.stamp = stampGroup;
     // S19 question card. Batch 1b: dari 3.4x2.1 ke 2.0x1.25 supaya
     // "DAGANG / MENJAJAH?" muat penuh dalam lebar terlihat di z 5.0.
@@ -1151,7 +1269,10 @@ export class World {
     // Round 1e: foreground waves (foam streaks) in the sea shots and
     // the two card shots (S15/S19), drifting slowly so the sea moves
     // from the first second.
-    this.fgWaves.visible = id === 2 || id === 3 || id === 5 || id === 6 || id === 7 || id === 13 || id === 15 || id === 17 || id === 19 || id === 21;
+    // Round 1f: id 13 REMOVED. S13 is a LAND shot (Banda village); the
+    // streaks at z 2.5-5 sat on the green field and read as waves on
+    // land (S13 QA). fgWaves is now sea shots only.
+    this.fgWaves.visible = id === 2 || id === 3 || id === 5 || id === 6 || id === 7 || id === 15 || id === 17 || id === 19 || id === 21;
     this.fgWaves.children.forEach((m, i) => { m.position.x = (m.userData.bx as number) + Math.sin(t * 0.4 + i * 1.3) * 0.15; });
     // ---- environment gating ----
     this.maluku.visible = id === 1 || id === 4 || id === 11 || id === 12 || id === 20;
@@ -1203,9 +1324,20 @@ export class World {
     this.fgPier.visible = id === 2; this.fgPierS05.visible = id === 5;
     this.map17x.visible = id === 3; this.spiceSacks.visible = id === 11;
     this.deskGroup.visible = id === 8 || id === 18;
+    // Round 1f (FASE 3): the whole desk group moves back z -0.25 in S18
+    // only (desk front z 0.52 -> 0.27), shrinking the dark desk front in
+    // the frame. S08 keeps the desk at z 0 (its camera is different and
+    // the desk reads well there). The plaque (z -0.35) stays on the desk
+    // after the move (desk now spans z -0.85..0.35); the stamp was moved
+    // to z 0.1 in buildProps so it also stays fully on the desk top.
+    this.deskGroup.position.z = id === 18 ? -0.25 : 0;
     this.deskPole.visible = id === 18;
     this.deskFlagVoc.visible = id === 18 && stampPhase(f) <= 0.5;
     this.deskFlagDutch.visible = id === 18 && stampPhase(f) > 0.5;
+    // Round 1f (FASE 2): the dock+easel staging is visible only in its
+    // own shot (stage15 in S15, stage19 in S19).
+    this.stage15.visible = id === 15;
+    this.stage19.visible = id === 19;
     // Round 1c: meja rempah hanya S01/S11 (dulu bocor ke S04/S20);
     // meja dagang hanya S04; rumput foreground S01/S04/S20; foreground
     // kota hanya S10; meja peta hanya S16.
@@ -1266,8 +1398,14 @@ export class World {
       // Batch 1b: kapal besar dikecilkan (skala grup 0.8, dulu 1.15)
       // supaya bentuk kapal + layar + bendera terbaca penuh, bukan
       // hanya tiang dan lambung raksasa.
+      // Round 1f: subtitle "puluh" STILL covered the hull bottom in 1e
+      // (the 1e look-y change 1.35 -> 1.2 was not enough). Projection
+      // probe (proj_1f.py, option C): ship z 0 -> -2.0, scale 0.8 ->
+      // 0.68, look y 1.2 -> 1.1 (story.ts) puts the hull bottom at 67.6%
+      // from top, clear of the subtitle top edge (72%) by 4.4%, even
+      // allowing the +-0.05 m ship bob. Seal centre stays at 36.7%.
       this.mainShip.g.visible = true;
-      this.mainShip.g.position.set(0, bob(0), 0); this.mainShip.g.scale.setScalar(0.8);
+      this.mainShip.g.position.set(0, bob(0), -2.0); this.mainShip.g.scale.setScalar(0.68);
     } else if (id === 10) {
       this.mainShip.g.visible = true; this.mainShip.g.position.set(-2, bob(0), -1);
       this.smallShips.slice(0, 2).forEach((sh, i) => {
@@ -1284,16 +1422,20 @@ export class World {
       // merged into a sail wall. Now scale 0.7, rows 3/5/5 at z
       // 3.5/1.0/-1.5 with wider gaps (1.0/0.9/1.1 vs sails 0.5 wide),
       // so each ship reads alone and the rows separate in depth.
+      // Round 1f: the 1e fleet still read as a dense wall of masts/sails
+      // (S13 QA, hard to count 13). Rows spread further apart in depth
+      // (z 4.0/1.0/-2.0), wider x gaps (1.2/1.0/1.2), row 1 staggered
+      // +0.5 so the ships do not line up in columns, scale 0.7 -> 0.65.
       this.fleetShips.forEach((sh, i) => {
-        sh.g.visible = true; sh.g.scale.setScalar(0.7); setFlag(sh, flagTex());
+        sh.g.visible = true; sh.g.scale.setScalar(0.65); setFlag(sh, flagTex());
         // Rows of 3 / 5 / 5 ships (13 total), in front of the village.
         const row = i < 3 ? 0 : i < 8 ? 1 : 2;
         const col = i < 3 ? i : i < 8 ? i - 3 : i - 8;
-        const rowZ = [3.5, 1.0, -1.5][row];
+        const rowZ = [4.0, 1.0, -2.0][row];
         const rowXs = [
-          [-1.0, 0, 1.0],
-          [-1.8, -0.9, 0, 0.9, 1.8],
-          [-2.2, -1.1, 0, 1.1, 2.2],
+          [-1.2, 0, 1.2],
+          [-1.5, -0.5, 0.5, 1.5, 2.5],
+          [-2.4, -1.2, 0, 1.2, 2.4],
         ];
         sh.g.position.set(rowXs[row][col] + (glide(u) - 0.5) * 1.5, bob(i), rowZ);
       });
@@ -1319,8 +1461,11 @@ export class World {
       // Round 1e: the far ship (scale 0.8 at (-2, -8)) was a speck at
       // the left edge. Brought closer (-1.2, -5.5) and enlarged to
       // scale 1.0 so it reads as a ship, not a dot.
-      this.farShip.g.visible = true; this.farShip.g.position.set(-1.2, bob(0), -5.5);
-      this.farShip.g.scale.setScalar(1.0);
+      // Round 1f: still small at the left edge in 1e (S21 QA). Enlarged
+      // to 1.25 and moved to (-0.9, -4.8), so it is bigger and more
+      // central in the frame.
+      this.farShip.g.visible = true; this.farShip.g.position.set(-0.9, bob(0), -4.8);
+      this.farShip.g.scale.setScalar(1.25);
     }
     if (id !== 7 && id !== 3 && id !== 17) this.mainShip.g.scale.setScalar(1);
     if (id !== 17) this.mainShip.g.rotation.z = 0;

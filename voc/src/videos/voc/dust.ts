@@ -112,24 +112,28 @@ function makeCourtyardDust(): ParticleSystem {
     shape: new SphereEmitter({ radius: 2.0, mode: EmitterMode.Random }),
     // Round 1e: 22 read as snow in S08/S18 (too dense). 15 keeps the
     // courtyard dust visible without snowing.
-    emissionOverTime: new ConstantValue(15),
+    // Round 1f: 15 STILL read as snow in S18 (1e QA, white dots over
+    // the sky and the dark desk). 7/s, smaller motes (0.012-0.028 m),
+    // warmer colour (more amber, less white) and lower alpha peak
+    // (0.10), so the motes read as dust in a sunbeam, not snowfall.
+    emissionOverTime: new ConstantValue(7),
     startLife: new IntervalValue(5, 8),
     startSpeed: new IntervalValue(0.02, 0.08),
-    startSize: new IntervalValue(0.02, 0.05),
+    startSize: new IntervalValue(0.012, 0.028),
     startColor: new ColorRange(
-      new QVector4(1.0, 0.95, 0.8, 1),
-      new QVector4(0.9, 0.85, 0.7, 1),
+      new QVector4(1.0, 0.88, 0.65, 1),
+      new QVector4(0.9, 0.78, 0.55, 1),
     ),
     behaviors: [
       new ColorOverLife(
         new Gradient(
           [
-            [new QVector3(1.0, 0.95, 0.8), 0],
-            [new QVector3(1.0, 0.95, 0.8), 1],
+            [new QVector3(1.0, 0.88, 0.65), 0],
+            [new QVector3(1.0, 0.88, 0.65), 1],
           ],
           [
             [0, 0],
-            [0.5, 0.15],
+            [0.5, 0.1],
             [0.5, 0.7],
             [0, 1],
           ],
@@ -235,7 +239,7 @@ export class Dust {
       if (!this.batched || !this.courtyard || !this.spice) return;
       const courtyardOn = id === 8 || id === 16 || id === 18;
       const spiceOn = id === 8;
-      this.courtyard.emissionOverTime = new ConstantValue(courtyardOn ? 15 : 0);
+      this.courtyard.emissionOverTime = new ConstantValue(courtyardOn ? 7 : 0);
       this.spice.emissionOverTime = new ConstantValue(spiceOn ? 10 : 0);
       this.courtyard.restart();
       this.spice.restart();
