@@ -1,0 +1,62 @@
+# VOC stills TEST 1c: ONLY the 3 occluder shots (S08, S16, S18) before any
+# full batch. Batch 1b QA (avg 61.3, 0/21 pass): S08/S16 still covered by
+# the giant brown box, S18 REGRESSED 60 to 10 (empty cream frame). The
+# 1b fix claimed the south wall was hidden, but the FORT GATE stayed and
+# the S18 camera had moved OUTSIDE the fort (z 4.1, behind the wall at
+# z 3). Round 1c is ASSETS FIRST (wowo 2026-12-09 11:20 WIB) + occluder
+# fixes proven by geometry traces in SCORES.md: fort gate hidden for
+# S08/S16/S18, south wall hidden for S08/S10/S16/S18, fort pole/flag only
+# in S16 (was dead centre in S08/S09/S18), S18 camera back INSIDE the
+# fort (z 2.9 to 2.6, fov 58). Parent pushes THIS workflow first; only
+# after these 3 test stills pass QA does the parent push the full batch 1c.
+# STYLE (wowo 2026-12-09 10:37): GAYA LAMA for everything, subtitle stays
+# Full Ricks (Voc.tsx WordSub untouched). Frame table LOCKED 2026-12-09
+# (story.ts, 2280 frames, 76.00 s). Mids unchanged from batch 1b:
+# S08 f825, S16 f1664, S18 f1949.
+# Preconditions: the VocShort composition is pushed to branch
+# remotion-voc (code + fonts + audio parts). Push this workflow file
+# LAST so it triggers the run. Re-run needs a comment-only edit
+# (Majapahit lesson: no Run button for workflows not on the default
+# branch). A new batch means a NEW workflow file, not an edit to this one.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Voc stills test1c
+
+on:
+  push:
+    branches: [remotion-voc]
+    paths: [.github/workflows/render-voc-stills-test1c.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - { shot: "08", frame: 825 }
+          - { shot: "16", frame: 1664 }
+          - { shot: "18", frame: 1949 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-voc }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: voc
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: voc
+      - run: npx remotion browser install
+        working-directory: voc
+      - run: |
+          mkdir -p stills/test1c
+          npx remotion still src/index.ts VocShort stills/test1c/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: voc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voc-still-shot-${{ matrix.shot }}-test1c
+          path: voc/stills/test1c/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
