@@ -1,3 +1,10 @@
+# FIX-MEJA2 (2026-12-10): re-run after the warung table moved forward
+# 0.9 m toward the camera (wowo: "karakter masih menembus meja, buat
+# meja agak maju lagi"; the front panel alone did not fix it because
+# the tabletop still ran behind the characters, so they read as
+# standing IN the table). Comment-only change to this file so the
+# push triggers a fresh run (path filter only matches this workflow
+# file; pushing code alone does not trigger it).
 # FIX-MEJA (2026-12-10): re-run after the warung table front panel
 # (characters' legs showed under the tabletop, sliced by the thin
 # shelf, because the table had no front panel; run #4 N13 and N30
