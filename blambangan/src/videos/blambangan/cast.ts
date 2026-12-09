@@ -174,7 +174,7 @@ const breatheAt = (f: number, seed: number) => breathe(f, seed);
  *  (march pose, frozen by the quantizer at phase 0.25 below). */
 export const walkPhase = (f: number): number => {
   const s = shotAt(f);
-  if (s.id === 2 || s.id === 5 || s.id === 20) return ((f - s.a) / 30) % 1;
+  if (s.id === 2 || s.id === 5 || s.id === 11 || s.id === 20) return ((f - s.a) / 30) % 1;
   return 0;
 };
 

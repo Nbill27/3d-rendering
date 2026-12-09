@@ -237,7 +237,11 @@ export class Dust {
     try {
       this.ensure(scene);
       if (!this.batched || !this.courtyard || !this.spice) return;
-      const courtyardOn = id === 8 || id === 16 || id === 18;
+      // Fix 1b: the courtyard dust is OFF in S18. The white motes read
+      // as snow over the grey sky in the S18 still (the comment at
+      // lines 113-119 already records that 15 and 22 read as snow there);
+      // S08/S16 keep it (battle dust).
+      const courtyardOn = id === 8 || id === 16;
       const spiceOn = id === 8;
       this.courtyard.emissionOverTime = new ConstantValue(courtyardOn ? 7 : 0);
       this.spice.emissionOverTime = new ConstantValue(spiceOn ? 10 : 0);

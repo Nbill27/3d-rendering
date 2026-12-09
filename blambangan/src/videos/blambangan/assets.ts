@@ -873,6 +873,54 @@ export const makeCapsizedBoat = (): Asset => {
 };
 
 // ---------------------------------------------------------------------------
+// makeFishingBoat -- Blambangan fix 1b (S24, Continuity Bible: "perahu
+// nelayan kecil HANYA di S24", fluyt locked to S14/S15/S21). A small
+// Javanese jukung: one curved wooden hull, ONE mast, ONE small triangular
+// lateen sail, a bamboo outrigger on one side, NO flag, NO VOC mark, NO
+// second mast. Reads as a local fishing boat at a distance, never a fluyt.
+// ---------------------------------------------------------------------------
+
+export const makeFishingBoat = (): { g: THREE.Group; sails: THREE.Mesh[] } => {
+  const g = new THREE.Group();
+  const sails: THREE.Mesh[] = [];
+  const wood = lam("#6B4A2A", { map: planksHD() });
+  const woodDark = lam("#3A2818");
+  // Hull: curved ellipsoid, long low, bow +X, sits low in the water.
+  const hull = sph(1, wood, 18, 12);
+  hull.scale.set(0.55, 0.2, 0.2); hull.position.y = 0.1; g.add(hull);
+  // Deck plank + gunwale rim.
+  const deck = box(0.9, 0.04, 0.3, lam("#7A5A38", { map: planksHD() }));
+  deck.position.y = 0.26; g.add(deck);
+  const rim = box(1.0, 0.04, 0.05, woodDark);
+  rim.position.set(0, 0.3, 0.17); g.add(rim);
+  const rim2 = box(1.0, 0.04, 0.05, woodDark);
+  rim2.position.set(0, 0.3, -0.17); g.add(rim2);
+  // One mast only, slightly raked forward, with a small triangular sail.
+  const mast = cyl(0.025, 0.035, 1.15, woodDark, 8);
+  mast.position.set(-0.05, 0.85, 0); mast.rotation.z = 0.12; g.add(mast);
+  const sailShape = new THREE.Shape();
+  sailShape.moveTo(0, 0); sailShape.lineTo(0.62, 0.35); sailShape.lineTo(0, 1.05); sailShape.closePath();
+  const sail = new THREE.Mesh(
+    new THREE.ShapeGeometry(sailShape),
+    new THREE.MeshLambertMaterial({ color: "#E8DCC0", side: THREE.DoubleSide }),
+  );
+  sail.position.set(-0.02, 0.35, 0); g.add(sail); sails.push(sail);
+  // Bamboo outrigger on the port side: one thin float + two cross poles.
+  const float = cyl(0.04, 0.04, 0.9, lam("#8A7A4A"), 8);
+  float.rotation.z = Math.PI / 2; float.position.set(0, 0.02, 0.55); g.add(float);
+  for (const x of [-0.3, 0.3]) {
+    const pole = cyl(0.02, 0.02, 0.5, lam("#7A6A3A"), 6);
+    pole.rotation.x = Math.PI / 2; pole.position.set(x, 0.12, 0.32); g.add(pole);
+  }
+  // A coiled rope + a small fish basket in the stern.
+  const rope = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 12), lam("#C8B898"));
+  rope.rotation.x = Math.PI / 2; rope.position.set(-0.35, 0.3, 0); g.add(rope);
+  const basket = cyl(0.09, 0.07, 0.12, lam("#8A6A3A"), 8);
+  basket.position.set(0.3, 0.34, 0); g.add(basket);
+  return { g, sails };
+};
+
+// ---------------------------------------------------------------------------
 // Round 1f (FASE 2): S15/S19 in-scene staging. The flat card/panel
 // floating over an empty sea was the approach itself failing (+1 in 1e
 // from clouds/waves). Now the panel/card is mounted on a wooden EASEL

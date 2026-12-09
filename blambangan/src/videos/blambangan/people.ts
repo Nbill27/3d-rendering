@@ -112,6 +112,23 @@ export const ROLES: Record<CharRole, RoleCfg> = {
       hair: HAIR_DARK, rifle: true, noButtons: true },
     seed: 71,
   },
+  // PANGERAN BLAMBANGAN (fix 1b, S11): the young crown prince, taken
+  // captive by Mataram. He must NOT read as another prajurit: no helm
+  // (dark hair, hat "hair"), no sword, ochre-gold jacket, gold sash,
+  // slimmer build than the stout raja. Seed 37.
+  pangeran: {
+    outfit: { jacket: "#8A5A1A", pants: "#2E2A26", boots: "#2A1A10", skin: SKIN_JAWA, hat: "hair",
+      hair: HAIR_DARK, sash: GOLD, noButtons: true },
+    seed: 37,
+  },
+  // PENJAGA BALI (fix 1b, S07): the Balinese guard pressing from the
+  // east. Cream-white jacket, gold udeng, red sash, no sword (a guard's
+  // spear is a 3D prop, not drawn). Seed 29.
+  bali: {
+    outfit: { jacket: "#C8B898", pants: "#3A2A1A", boots: "#2A1A10", skin: SKIN_JAWA, hat: "udeng", hatCol: "#C9A227",
+      sash: "#A03028", noButtons: true },
+    seed: 29,
+  },
   // RAKYAT BANYUWANGI (CHARACTER_BIBLE.md): a villager of the east tip,
   // warm brown skin, green udeng headcloth, green-brown sarong, bare feet,
   // red selendang over a brown jacket. Seed 31.
@@ -159,6 +176,10 @@ const POSE: Record<CharPose, PoseDef> = {
   // The spear itself is a 3D prop in world.ts, positioned at the
   // pointing hand, so it reads as held, not pasted.
   fight: { mode: "stand", expr: "stern", tilt: 4, headTilt: -6, point: 1 },
+  // S13 SULTAN MATARAM sits stern on the throne (fix 1b): mode "sit"
+  // draws real seated legs (toon.ts sit branch, feet at the sole), the
+  // arms rest on the thighs, the sword is hidden while seated.
+  sit: { mode: "sit", expr: "stern", tilt: 0, headTilt: 0 },
 };
 
 /** three-point tricorne fold over the pejabat widebrim hat (see the header

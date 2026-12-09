@@ -29,9 +29,10 @@ import { TONE, CHAR } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { Dust } from "./dust";
-import { FPS, SHOTS, camAt, focusAt, counterPhase, clashPhase, glide } from "./story";
+import { FPS, SHOTS, camAt, focusAt, counterPhase, clashPhase, glide, smooth } from "./story";
 import {
   makeFluytShip,
+  makeFishingBoat,
   makeNutmegTree,
   makeVillageHouse,
   makeCloud3D,
@@ -41,6 +42,9 @@ import {
   makeDistantIsland,
   makeSunHalo,
   makeTradeTable,
+  makeSpicePile,
+  makeSack,
+  makeCannon3D,
   makeCapsizedBoat,
   type Asset,
 } from "./assets";
@@ -84,7 +88,7 @@ const bannerTex = () => ctex("blamBanner", 256, 320, (g) => {
     g.beginPath(); g.moveTo(128 + Math.cos(a) * 62, 120 + Math.sin(a) * 62);
     g.lineTo(128 + Math.cos(a) * 84, 120 + Math.sin(a) * 84); g.stroke();
   }
-  g.fillStyle = "#F2EEE2"; g.font = "800 40px Poppins, sans-serif"; g.textAlign = "center";
+  g.fillStyle = "#F2EEE2"; g.font = "800 28px Poppins, sans-serif"; g.textAlign = "center";
   g.fillText("BLAMBANGAN", 128, 260);
 });
 // Old paper map of Java: parchment, the long island shape, the east tip
@@ -138,7 +142,7 @@ const SUN_SPOT: Record<number, { x: number; y: number; s: number; c: string; o: 
   8: { x: -0.5, y: 0.7, s: 24, c: "#D8D8D8", o: 0.5 },
   9: { x: 0.45, y: 0.75, s: 24, c: "#D8D8D8", o: 0.5 },
   10: { x: -0.55, y: 0.5, s: 75, c: "#FF9040", o: 1 },
-  11: { x: -0.35, y: 0.72, s: 26, c: "#FFD890", o: 1 },
+  11: { x: -0.35, y: 0.72, s: 75, c: "#FF9040", o: 1 },
   12: { x: -0.4, y: 0.7, s: 26, c: "#FFE0A0", o: 1 },
   13: { x: 0.2, y: 0.7, s: 26, c: "#FFE0A0", o: 1 },
   14: { x: -0.3, y: 0.65, s: 24, c: "#FFE0A0", o: 1 },
@@ -160,9 +164,14 @@ type Ship = { g: THREE.Group; flag: THREE.Mesh; sails: THREE.Mesh[] };
 // Fort (copied from the VOC build): stone walls, corner towers, cannons
 // on the north wall, gate in the south wall, flag pole at the right
 // third (x 0.8) so it never splits the frame centre.
-const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; southWall: THREE.Mesh; pole: THREE.Mesh; gate: THREE.Mesh } => {
+// Fix 1b: the wall stone carries a cobble texture (batch 1 read as flat
+// cream); the three black blob cannons are real makeCannon3D barrels +
+// carriages + wheels, pointing north (away from the camera), so the
+// middle one no longer reads as a black silhouette behind the PANARUKAN
+// sign in S08.
+const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Group[]; southWall: THREE.Mesh; pole: THREE.Mesh; gate: THREE.Mesh } => {
   const g = new THREE.Group();
-  const stone = lam("blamFortStone", () => ({ color: "#8A7A64" }));
+  const stone = lam("blamFortStone", () => ({ color: "#8A7A64", map: rep(cobbleHD(), 2, 2) }));
   const dark = lam("blamFortDark", () => ({ color: "#5A4A3A" }));
   const walls: [number, number, number, number, number, number][] = [
     [0, 0.9, -3, 7, 1.8, 0.6], [0, 0.9, 3, 7, 1.8, 0.6], [-3.4, 0.9, 0, 0.6, 1.8, 6], [3.4, 0.9, 0, 0.6, 1.8, 6],
@@ -171,10 +180,9 @@ const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; 
   walls.forEach(([x, y, z, w, h, d], i) => { const m = box(w, h, d, stone); m.position.set(x, y, z); g.add(m); if (i === 1) southWall = m; });
   const towers: [number, number][] = [[-3.4, -3], [3.4, -3], [-3.4, 3], [3.4, 3]];
   towers.forEach(([x, z]) => { const t = cyl(0.7, 0.8, 2.6, stone, 10); t.position.set(x, 1.3, z); g.add(t); });
-  const cannons: THREE.Mesh[] = [];
+  const cannons: THREE.Group[] = [];
   [-2, 0, 2].forEach((x) => {
-    const c = cyl(0.14, 0.18, 1.1, lam("blamCannon", () => ({ color: "#1A1A1A" })), 8);
-    c.rotation.x = Math.PI / 2 - 0.25; c.position.set(x, 2.0, -3); g.add(c); cannons.push(c);
+    const c = makeCannon3D(); c.g.position.set(x, 1.8, -3); c.g.rotation.y = Math.PI / 2; g.add(c.g); cannons.push(c.g);
   });
   const gate = box(1.4, 1.6, 0.3, dark); gate.position.set(0, 0.8, 3.1); g.add(gate);
   const pole = cyl(0.05, 0.06, 3.4, lam("blamPole", () => ({ color: "#3A2A1A" })), 8);
@@ -188,25 +196,37 @@ const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; 
 // towers facing each other, red-gold banners between them. Built from
 // code; the shape follows the real Banyuwangi gate form (two mirrored
 // stepped towers), not a copied photo.
-const makeCandiBentar = (s = 1): { g: THREE.Group; banners: THREE.Mesh[] } => {
+// Fix 1b: the stone is darker with a cobble texture (batch 1 read as
+// cream cardboard boxes), each tower has a clear 3-step staircase at its
+// front and a pyramid capstone, and the banners sit at x +-0.5, clear of
+// the towers (batch 1: the tower occluded the outer 0.15 m of each banner
+// and cut "BLA" from BLAMBANGAN). The stone materials are returned so
+// update() can darken the small candi in S22 (the fall).
+const makeCandiBentar = (s = 1): { g: THREE.Group; banners: THREE.Mesh[]; stone: THREE.Material; stoneDark: THREE.Material } => {
   const g = new THREE.Group();
-  const stone = lam("blamCandiStone", () => ({ color: "#9A8A72" }));
-  const stoneDark = lam("blamCandiDark", () => ({ color: "#6A5A44" }));
+  const stone = lam("blamCandiStone", () => ({ color: "#8A7A64", map: rep(cobbleHD(), 1, 1) }));
+  const stoneDark = lam("blamCandiDark", () => ({ color: "#5A4A38", map: rep(cobbleHD(), 1, 1) }));
   const banners: THREE.Mesh[] = [];
   [-1, 1].forEach((side) => {
     const tower = new THREE.Group();
     const base = box(1.0, 0.5, 0.9, stone); base.position.y = 0.25; tower.add(base);
     const mid = box(0.8, 0.7, 0.75, stone); mid.position.y = 0.85; tower.add(mid);
     const top = box(0.55, 0.6, 0.55, stoneDark); top.position.y = 1.5; tower.add(top);
-    const cap = box(0.4, 0.25, 0.4, stone); cap.position.y = 1.92; tower.add(cap);
+    // Pyramid capstone on the tower top.
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.4, 4), stoneDark);
+    cap.position.y = 2.0; cap.rotation.y = Math.PI / 4; cap.castShadow = true; tower.add(cap);
+    // Three-step staircase at the front of the tower (facing the camera).
+    [[0.9, 0.12, 0.55], [0.7, 0.24, 0.45], [0.5, 0.36, 0.35]].forEach(([w, y, d]) => {
+      const step = box(w, 0.12, d, stoneDark); step.position.set(0, y, 0.55); tower.add(step);
+    });
     tower.position.set(side * 1.3, 0, 0);
     tower.scale.setScalar(s);
     g.add(tower);
     const banner = plane(0.5, 1.4, new THREE.MeshLambertMaterial({ map: bannerTex(), side: THREE.DoubleSide }));
-    banner.position.set(side * 0.7, 1.2, 0.1); banner.layers.set(NOINK);
+    banner.position.set(side * 0.5, 1.2, 0.1); banner.layers.set(NOINK);
     g.add(banner); banners.push(banner);
   });
-  return { g, banners };
+  return { g, banners, stone, stoneDark };
 };
 
 // Alas Purwo forest tree: a tall dark-green canopy on a straight trunk,
@@ -262,10 +282,10 @@ export class World {
   private flags: THREE.Mesh[] = [];
   private sails: THREE.Mesh[] = [];
   private assetUpdates: ((t: number) => void)[] = [];
-  private mainShip: Ship; private smallShips: Ship[] = []; private farShip: Ship;
-  private fort!: { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; southWall: THREE.Mesh; pole: THREE.Mesh; gate: THREE.Mesh };
-  private candi!: { g: THREE.Group; banners: THREE.Mesh[] };
-  private candiSmall!: { g: THREE.Group; banners: THREE.Mesh[] };
+  private mainShip: Ship; private smallShips: Ship[] = []; private fishBoat: { g: THREE.Group; sails: THREE.Mesh[] };
+  private fort!: { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Group[]; southWall: THREE.Mesh; pole: THREE.Mesh; gate: THREE.Mesh };
+  private candi!: { g: THREE.Group; banners: THREE.Mesh[]; stone: THREE.Material; stoneDark: THREE.Material };
+  private candiSmall!: { g: THREE.Group; banners: THREE.Mesh[]; stone: THREE.Material; stoneDark: THREE.Material };
   private dust = new Dust();
   private cloudGroups: { g: THREE.Group; baseY: number }[] = [];
   private counterCv!: HTMLCanvasElement; private counterTex!: THREE.CanvasTexture;
@@ -277,6 +297,13 @@ export class World {
   private panarukanSign!: THREE.Mesh; private hari100!: THREE.Mesh;
   private puputanBanner!: THREE.Mesh; private qcard!: THREE.Mesh;
   private blamSign!: THREE.Mesh; private timelinePlane!: THREE.Mesh;
+  // Fix 1b refs: map re-stage, KENAPA? card, S13 throne + panji, fort
+  // corner towers, S21/S22 timeline segments + falling banner.
+  private mapMesh!: THREE.Mesh; private mapGlow!: THREE.Mesh; private fadeVeil!: THREE.Mesh;
+  private kenapaCard!: THREE.Mesh; private throne!: THREE.Group; private panji!: THREE.Group;
+  private fortTowers: THREE.Mesh[] = [];
+  private timelineLeft!: THREE.Mesh; private timelineRight!: THREE.Mesh;
+  private year1478b!: THREE.Mesh; private year1771b!: THREE.Mesh; private fallBanner!: THREE.Group;
   private spears: THREE.Group[] = [];
   private m4 = new THREE.Matrix4(); private frustum = new THREE.Frustum();
   private sph = new THREE.Sphere(); private v = new THREE.Vector3();
@@ -359,10 +386,12 @@ export class World {
       this.flags.push(s.flag); this.sails.push(...s.sails);
       this.smallShips.push(s); this.props.add(s.g);
     }
-    this.farShip = makeFluytShip(0.8, false); this.farShip.sails.forEach((sa) => sa.layers.set(NOINK));
-    setDefaultFlag(this.farShip);
-    this.flags.push(this.farShip.flag); this.sails.push(...this.farShip.sails);
-    this.props.add(this.farShip.g);
+    // S24 (fix 1b): a SMALL fishing boat (jukung, one mast, one small
+    // triangular sail, outrigger, no flag) instead of the VOC fluyt,
+    // per the Continuity Bible (fluyt locked to S14/S15/S21).
+    this.fishBoat = makeFishingBoat(); this.fishBoat.sails.forEach((sa) => sa.layers.set(NOINK));
+    this.sails.push(...this.fishBoat.sails);
+    this.props.add(this.fishBoat.g);
     // fort flag waves too
     this.flags.push(this.fort.flag);
   }
@@ -374,12 +403,25 @@ export class World {
     const ground = plane(30, 20, lam("blamMapGround", () => ({ color: "#2A2418" })));
     ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.02, -1); g.add(ground);
     // The Java map, flat on the table, tilted slightly toward the camera.
-    const map = plane(8, 5, new THREE.MeshLambertMaterial({ map: javaMapTex() }));
-    map.rotation.x = -Math.PI / 2 + 0.12; map.position.set(0, 0.06, -1.5); g.add(map);
+    // Fix 1b: scale 0.8 (6.4 m wide, fits the portrait frustum) and raised
+    // to y 0.26 so the south edge (JAWA text) clears the table ground
+    // (batch 1: the south third of the map was buried under the ground
+    // plane and the island read as a thin strip). The per-shot x is set
+    // in update(): S01 -1.2 (east tip + numbers in frame), S02/S03/S19 -0.5.
+    this.mapMesh = plane(8, 5, new THREE.MeshLambertMaterial({ map: javaMapTex() }));
+    this.mapMesh.rotation.x = -Math.PI / 2 + 0.12; this.mapMesh.position.set(-0.5, 0.26, -1.5);
+    this.mapMesh.scale.setScalar(0.8); g.add(this.mapMesh);
     // Gold glow at the east tip (Blambangan): a soft disc on the map.
-    const glow = plane(1.6, 1.0, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#E8C85A", transparent: true, opacity: 0.7, depthWrite: false }));
-    glow.rotation.x = -Math.PI / 2 + 0.12; glow.position.set(2.6, 0.09, -1.5); glow.layers.set(NOINK); g.add(glow);
+    // Positioned per shot in update() (the gold tip sits at map x + 2.18).
+    this.mapGlow = plane(1.6, 1.0, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#E8C85A", transparent: true, opacity: 0.7, depthWrite: false }));
+    this.mapGlow.rotation.x = -Math.PI / 2 + 0.12; this.mapGlow.position.set(1.68, 0.29, -1.5); this.mapGlow.layers.set(NOINK); g.add(this.mapGlow);
+    // Grey fade veil over the east tip (S19 only): the gold tip greys out
+    // across the shot, driven in update() (opacity 0 -> 0.6).
+    this.fadeVeil = plane(1.6, 1.0, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#8A8A8A", transparent: true, opacity: 0, depthWrite: false }));
+    this.fadeVeil.rotation.x = -Math.PI / 2 + 0.12; this.fadeVeil.position.set(1.68, 0.3, -1.5); this.fadeVeil.layers.set(NOINK); g.add(this.fadeVeil);
     // Big numbers for S01: one canvas, "80.000" gold, "JADI" small, "8.000" pale.
+    // Fix 1b: shifted left (x -0.4) so the left edge of the plane is not
+    // cut by the portrait frame at the new high camera.
     this.bigNumbers = plane(2.6, 1.3, new THREE.MeshBasicMaterial({ map: ctex("blamBigNumbers", 1024, 512, (c) => {
       c.fillStyle = "#241A10"; c.fillRect(0, 0, 1024, 512);
       c.fillStyle = "rgba(255,255,255,0.06)";
@@ -389,12 +431,21 @@ export class World {
       c.fillStyle = "#F2EEE2"; c.font = "800 60px Poppins, sans-serif"; c.fillText("JADI", 512, 280);
       c.fillStyle = "#E8E0D0"; c.font = "800 150px Poppins, sans-serif"; c.fillText("8.000", 512, 450);
     }), transparent: true }));
-    this.bigNumbers.position.set(0, 1.9, 0.3); this.bigNumbers.layers.set(NOINK); g.add(this.bigNumbers);
-    // JAWA label for S02.
+    this.bigNumbers.position.set(-0.4, 1.9, 0.3); this.bigNumbers.layers.set(NOINK); g.add(this.bigNumbers);
+    // JAWA label for S02 (kept, hidden): the map texture already says
+    // JAWA at its south edge, and the floating plane read as a card in
+    // the sky in batch 1. update() keeps it hidden in every shot.
     this.jawaLabel = plane(1.8, 0.9, new THREE.MeshBasicMaterial({ map: textPlate("blamJawa", "JAWA", "#F2EEE2", "#241A10"), transparent: true }));
     this.jawaLabel.position.set(0, 2.3, -1); this.jawaLabel.layers.set(NOINK); g.add(this.jawaLabel);
+    // KENAPA? card for S03 (fix 1b): it never existed in batch 1, which
+    // is why the shot had no card. Rises behind the warrior, driven in
+    // update() (y 2.2 -> 2.7 across the first third of the shot).
+    this.kenapaCard = plane(2.2, 1.1, new THREE.MeshBasicMaterial({ map: textPlate("blamKenapa", "KENAPA?", "#F2EEE2", "#241A10", 130), transparent: true }));
+    this.kenapaCard.position.set(-0.4, 2.7, -1.6); this.kenapaCard.layers.set(NOINK); g.add(this.kenapaCard);
     // Grass tufts at the table edge so the map shot is not a bare board.
-    [[-3.4, 2.2], [3.4, 2.4], [-3.0, -3.4]].forEach(([x, z], i) => {
+    // Fix 1b: moved outside the shrunken map's edges (map now spans
+    // x -3.7..2.7 at cx -0.5).
+    [[-4.0, 1.5], [3.6, 1.8], [-4.2, -3.2]].forEach(([x, z], i) => {
       const tuft = makeGrassTuft(31 + i * 5, 1.2); tuft.g.position.set(x, 0, z); g.add(tuft.g); this.assetUpdates.push(tuft.update);
     });
   }
@@ -420,17 +471,51 @@ export class World {
     roof.position.y = 2.2; roof.rotation.y = Math.PI / 4; roof.castShadow = true; pav.add(roof);
     pav.position.set(2.6, 0, -2.6); g.add(pav);
     // Majapahit temple for S06: a dark stepped pyramid behind the court.
+    // Fix 1b: darker stone (batch 1 read as flat brown/cream boxes), one
+    // more tier, a clear staircase at the front, a pyramid capstone.
     const temple = new THREE.Group();
-    const stone = lam("blamTempleStone", () => ({ color: "#5A4A3A" }));
-    const stoneDark = lam("blamTempleDark", () => ({ color: "#3A2A22" }));
-    [[3.4, 0.5, 3.0], [2.6, 1.1, 2.2], [1.8, 1.7, 1.5]].forEach(([w, y, d], i) => {
-      const b = box(w, 0.6, d, i === 2 ? stoneDark : stone); b.position.y = y; temple.add(b);
+    const stone = lam("blamTempleStone", () => ({ color: "#4A3828", map: rep(cobbleHD(), 1, 1) }));
+    const stoneDark = lam("blamTempleDark", () => ({ color: "#2E2118", map: rep(cobbleHD(), 1, 1) }));
+    [[3.4, 0.5, 3.0], [2.6, 1.1, 2.2], [1.8, 1.7, 1.5], [1.1, 2.2, 1.0]].forEach(([w, y, d], i) => {
+      const b = box(w, 0.6, d, i >= 2 ? stoneDark : stone); b.position.y = y; temple.add(b);
     });
-    const top = box(1.0, 0.5, 0.9, stoneDark); top.position.y = 2.25; temple.add(top);
+    const top = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.5, 4), stoneDark);
+    top.position.y = 2.75; top.rotation.y = Math.PI / 4; top.castShadow = true; temple.add(top);
+    [[2.6, 0.12, 0.5], [2.0, 0.24, 0.4], [1.4, 0.36, 0.3]].forEach(([w, y, d]) => {
+      const step = box(w, 0.12, d, stoneDark); step.position.set(0, y, 1.7); temple.add(step);
+    });
     temple.position.set(-2.8, 0, -4.5); g.add(temple);
-    // 1478 plate for S06.
+    // 1478 plate for S06 (fix 1b: raised 2.0 to 2.8 so its bottom edge
+    // clears the raja's crown).
     this.year1478 = plane(1.8, 0.9, new THREE.MeshBasicMaterial({ map: textPlate("blam1478", "1478", "#E8C85A", "#241A10"), transparent: true }));
-    this.year1478.position.set(0, 2.0, 0); this.year1478.layers.set(NOINK); g.add(this.year1478);
+    this.year1478.position.set(0, 2.8, 0); this.year1478.layers.set(NOINK); g.add(this.year1478);
+    // Throne dais for S13 (fix 1b, Istana Mataram): a raised dais, a tall
+    // backed throne with gold trim and a red cushion. The sultan's slot
+    // y 0.35 is the dais top; his seated butt sits at the seat top 0.48.
+    this.throne = new THREE.Group();
+    const throneWood = lam("blamThroneWood", () => ({ color: "#4A2A1A" }));
+    const throneGold = lam("blamThroneGold", () => ({ color: "#C9A227" }));
+    const throneRed = lam("blamThroneRed", () => ({ color: "#7A2A2A" }));
+    const dais = box(1.6, 0.35, 1.2, lam("blamDais", () => ({ color: "#5A4A3A", map: rep(cobbleHD(), 1, 1) })));
+    dais.position.set(0, 0.175, 0); this.throne.add(dais);
+    const seat = box(0.75, 0.14, 0.6, throneWood); seat.position.set(0, 0.41, 0); this.throne.add(seat);
+    const cushion = box(0.7, 0.08, 0.55, throneRed); cushion.position.set(0, 0.5, 0); this.throne.add(cushion);
+    const back = box(0.75, 1.15, 0.1, throneWood); back.position.set(0, 1.05, -0.3); this.throne.add(back);
+    const backTrim = box(0.8, 0.08, 0.12, throneGold); backTrim.position.set(0, 1.65, -0.3); this.throne.add(backTrim);
+    const backCloth = box(0.6, 0.9, 0.04, throneRed); backCloth.position.set(0, 1.0, -0.24); this.throne.add(backCloth);
+    [-0.4, 0.4].forEach((x) => {
+      const arm = box(0.08, 0.3, 0.5, throneWood); arm.position.set(x, 0.75, 0); this.throne.add(arm);
+    });
+    this.throne.position.set(0.6, 0, -0.9); g.add(this.throne);
+    // Blambangan panji behind the raja for S13 (fix 1b): a pole + the
+    // red-gold sun banner at x -1.25, clear of the raja's crown.
+    this.panji = new THREE.Group();
+    const panjiPole = cyl(0.05, 0.06, 2.6, lam("blamPanjiPole", () => ({ color: "#3A2A1A" })), 8);
+    panjiPole.position.set(0, 1.3, 0); this.panji.add(panjiPole);
+    const panjiBanner = plane(0.9, 1.4, new THREE.MeshLambertMaterial({ map: bannerTex(), side: THREE.DoubleSide }));
+    panjiBanner.position.set(0, 1.5, 0); panjiBanner.layers.set(NOINK); this.panji.add(panjiBanner);
+    this.flags.push(panjiBanner);
+    this.panji.position.set(-1.25, 0, -1.2); g.add(this.panji);
     // Grass tufts + a nutmeg tree so the court is not a bare field.
     [[-3.2, 1.5], [3.2, 1.8]].forEach(([x, z], i) => {
       const tuft = makeGrassTuft(41 + i * 5, 1.1); tuft.g.position.set(x, 0, z); g.add(tuft.g); this.assetUpdates.push(tuft.update);
@@ -444,16 +529,30 @@ export class World {
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; g.add(ground);
     this.fort = makeFort();
     g.add(this.fort.g);
+    // Corner towers that read in the close fort shots (fix 1b): the
+    // makeFort towers at x +-3.4 are outside the frame in S08/S09/S15,
+    // so a second pair sits at x +-2.0, z -2.9, gated in update().
+    [-2.0, 2.0].forEach((x) => {
+      const t = cyl(0.55, 0.65, 3.2, lam("blamFortStone", () => ({ color: "#8A7A64", map: rep(cobbleHD(), 2, 2) })), 10);
+      t.position.set(x, 1.6, -2.9); g.add(t); this.fortTowers.push(t);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.5, 10), lam("blamFortDark", () => ({ color: "#5A4A3A" })));
+      cap.position.set(x, 3.45, -2.9); cap.castShadow = true; g.add(cap); this.fortTowers.push(cap);
+    });
     // Siege tents outside the wall (S09): two canvas tents + a war drum.
+    // Fix 1b: the tents move from z 4.6/4.8 (behind the camera) to
+    // z 3.2/3.5, x +-2.0, so they read in the lower frame.
     const tentMat = lam("blamTent", () => ({ color: "#8A7A5A" }));
-    [[-2.2, 4.6], [2.4, 4.8]].forEach(([x, z]) => {
+    [[-2.0, 3.2], [2.0, 3.5]].forEach(([x, z]) => {
       const tent = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.2, 6), tentMat);
       tent.position.set(x, 0.6, z); tent.castShadow = true; g.add(tent);
     });
+    // Fix 1b: the drum moves from (-1.2, 0.35, 2.2), where it was cut at
+    // the bottom-left corner, to (-0.5, 0.4, 1.5), fully in frame.
     const drum = cyl(0.35, 0.35, 0.5, lam("blamDrum", () => ({ color: "#7A2A2A" })), 10);
-    drum.rotation.z = Math.PI / 2; drum.position.set(-1.2, 0.35, 2.2); g.add(drum);
-    // Siege ladders leaning on the north wall.
-    [-1.5, 1.5].forEach((x) => {
+    drum.rotation.z = Math.PI / 2; drum.position.set(-0.5, 0.4, 1.5); g.add(drum);
+    // Siege ladders leaning on the north wall (fix 1b: x +-1.5 to +-1.2,
+    // so they are not cut at the frame edges in S08).
+    [-1.2, 1.2].forEach((x) => {
       const ladder = new THREE.Group();
       const wood = lam("blamLadder", () => ({ color: "#6A4A2A" }));
       [-0.15, 0.15].forEach((dx) => {
@@ -468,7 +567,7 @@ export class World {
     this.panarukanSign = plane(2.4, 1.2, new THREE.MeshBasicMaterial({ map: textPlate("blamPanarukan", "PANARUKAN", "#F2EEE2", "#241A10"), transparent: true }));
     this.panarukanSign.position.set(0, 2.6, -2.6); this.panarukanSign.layers.set(NOINK); g.add(this.panarukanSign);
     this.hari100 = plane(1.8, 0.9, new THREE.MeshBasicMaterial({ map: textPlate("blam100", "100 HARI", "#E8C85A", "#241A10"), transparent: true }));
-    this.hari100.position.set(0, 2.0, 0); this.hari100.layers.set(NOINK); g.add(this.hari100);
+    this.hari100.position.set(0, 2.6, 0); this.hari100.layers.set(NOINK); g.add(this.hari100);
   }
 
   private buildHutan() {
@@ -483,12 +582,22 @@ export class World {
     treeSpots.forEach(([x, z, h], i) => {
       const tree = makeForestTree(11 + i * 7, h); tree.g.position.set(x, 0, z); g.add(tree.g); this.assetUpdates.push(tree.update);
     });
-    const path = plane(1.6, 14, lam("blamPath", () => ({ color: "#8A7A5A", map: rep(cobbleHD(), 8, 8) })));
+    // Backdrop row (fix 1b, S10): big trees at z -12 block the sea band
+    // behind the forest, so the horizon reads as forest, not sea.
+    [[-6, -12, 6.5], [-3, -12.5, 7.0], [0, -12, 6.0], [3, -12.5, 7.0], [6, -12, 6.5]].forEach(([x, z, h], i) => {
+      const tree = makeForestTree(91 + i * 7, h); tree.g.position.set(x, 0, z); g.add(tree.g); this.assetUpdates.push(tree.update);
+    });
+    // The path (fix 1b): narrowed 1.6 to 1.1 m so it stops dominating
+    // the lower frame in S10/S11.
+    const path = plane(1.1, 14, lam("blamPath", () => ({ color: "#8A7A5A", map: rep(cobbleHD(), 8, 8) })));
     path.rotation.x = -Math.PI / 2; path.position.set(0, 0.01, -1); g.add(path);
     // The mountain to the east (Gunung Raung/Ijen): a volcano silhouette.
-    const mountain = makeVolcano(6, 4); mountain.g.position.set(-6, 0, -9); g.add(mountain.g); this.assetUpdates.push(mountain.update);
-    // Grass tufts along the path.
-    [[-1.2, 2.5], [1.3, 3.0], [-1.0, -3.5]].forEach(([x, z], i) => {
+    // Fix 1b: moved from (-6, 0, -9), where it was out of frame, to
+    // (-2.5, 0, -10) and enlarged, so it reads at the left in S10.
+    const mountain = makeVolcano(8, 5); mountain.g.position.set(-2.5, 0, -10); g.add(mountain.g); this.assetUpdates.push(mountain.update);
+    // Grass tufts along the path (fix 1b: two more, so the path edges
+    // are not bare yellow in S11).
+    [[-1.2, 2.5], [1.3, 3.0], [-1.0, -3.5], [-1.4, 0.5], [1.5, -1.0]].forEach(([x, z], i) => {
       const tuft = makeGrassTuft(51 + i * 5, 1.1); tuft.g.position.set(x, 0, z); g.add(tuft.g); this.assetUpdates.push(tuft.update);
     });
   }
@@ -498,24 +607,35 @@ export class World {
     const ground = plane(30, 30, lam("blamFieldGround", () => ({ color: "#7A6A4A", map: rep(grassHD(), 8, 8) })));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; g.add(ground);
     // Spears stuck in the ground + round shields, the battlefield litter.
-    [[-1.8, -1.5, 0.2], [-0.9, -2.2, -0.3], [1.4, -1.8, 0.4], [2.2, 0.5, -0.2]].forEach(([x, z, tilt], i) => {
+    // Fix 1b: the outer spears move inward so the shields (at spear x
+    // + 0.4) are not cut at the frame edges in S16/S17.
+    [[-1.5, -1.5, 0.2], [-0.9, -2.2, -0.3], [1.2, -1.8, 0.4], [1.9, 0.5, -0.2]].forEach(([x, z, tilt], i) => {
       const spear = makeSpear(); spear.position.set(x, 0, z); spear.rotation.z = tilt; g.add(spear);
       if (i % 2 === 0) {
         const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.06, 12), lam("blamShield", () => ({ color: "#7A2A2A" })));
         shield.rotation.x = Math.PI / 2 - 0.3; shield.position.set(x + 0.4, 0.35, z + 0.3); shield.castShadow = true; g.add(shield);
       }
     });
+    // Hill + tree backdrop (fix 1b, S16/S17): blocks the sea band behind
+    // the inland battlefield.
+    [[-4, -12, 5.5], [0, -12.5, 6.0], [4, -12, 5.5]].forEach(([x, z, h], i) => {
+      const tree = makeForestTree(101 + i * 7, h); tree.g.position.set(x, 0, z); g.add(tree.g); this.assetUpdates.push(tree.update);
+    });
     // Clash dust puff (clashPhase drives it in update()).
     this.clashPuff = plane(1.6, 1.0, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#D8C8A8", transparent: true, opacity: 0, depthWrite: false }));
     this.clashPuff.position.set(0, 0.8, 0); this.clashPuff.layers.set(NOINK); g.add(this.clashPuff);
-    // PUPUTAN BAYU banner + 1771 plate.
+    // PUPUTAN BAYU banner + 1771 plate (fix 1b: banner raised 2.5 to 3.0
+    // and 1771 raised 2.0 to 2.9, so neither is crossed by a spear or a
+    // helm; the S16 spear is also lowered in update()).
     this.puputanBanner = plane(2.6, 1.3, new THREE.MeshBasicMaterial({ map: textPlate("blamPuputan", "PUPUTAN BAYU", "#E8C85A", "#241A10"), transparent: true }));
-    this.puputanBanner.position.set(0, 2.5, -1.5); this.puputanBanner.layers.set(NOINK); g.add(this.puputanBanner);
+    this.puputanBanner.position.set(0, 3.0, -1.5); this.puputanBanner.layers.set(NOINK); g.add(this.puputanBanner);
     this.year1771 = plane(1.8, 0.9, new THREE.MeshBasicMaterial({ map: textPlate("blam1771", "1771", "#E8C85A", "#241A10"), transparent: true }));
-    this.year1771.position.set(0, 2.0, 0); this.year1771.layers.set(NOINK); g.add(this.year1771);
-    // The VOC fort below the hill (small, far).
+    this.year1771.position.set(0, 2.9, 0); this.year1771.layers.set(NOINK); g.add(this.year1771);
+    // The VOC fort below the hill (small, far). Fix 1b: moved from
+    // (1.5, 0, -6) scale 0.5, where it read as a flat cream wall with a
+    // tiny flag, to (0.5, 0, -5) scale 0.65, so it reads as a fort.
     const smallFort = makeFort();
-    smallFort.g.scale.setScalar(0.5); smallFort.g.position.set(1.5, 0, -6); g.add(smallFort.g);
+    smallFort.g.scale.setScalar(0.65); smallFort.g.position.set(0.5, 0, -5); g.add(smallFort.g);
   }
 
   private buildDesa() {
@@ -523,9 +643,11 @@ export class World {
     const ground = plane(30, 30, lam("blamVillageGround", () => ({ color: "#7A8A5A", map: rep(grassHD(), 8, 8) })));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; g.add(ground);
     // Leaf-roofed village houses, empty in S18, alive in S05.
+    // Fix 1b: moved inward (x +-2.6..3.1 to +-2.2..2.6) so the outer
+    // houses are not cut at the frame edges in S05/S18.
     const houseSpots: [number, number, number, string, string][] = [
-      [-2.6, -2.5, 0.9, "#C8B898", "#5A6A3A"], [2.7, -2.8, 1.0, "#E8DCC0", "#6B4A2A"],
-      [-3.0, 1.2, 0.8, "#D8C8A8", "#5A6A3A"], [3.1, 0.8, 0.85, "#C8B898", "#6B4A2A"],
+      [-2.2, -2.5, 0.9, "#C8B898", "#5A6A3A"], [2.3, -2.8, 1.0, "#E8DCC0", "#6B4A2A"],
+      [-2.5, 1.2, 0.8, "#D8C8A8", "#5A6A3A"], [2.6, 0.8, 0.85, "#C8B898", "#6B4A2A"],
     ];
     houseSpots.forEach(([x, z, s, wall, roof], i) => {
       const house = makeVillageHouse(2.2 * s, 1.8 * s, 2.0 * s, { wall, roof, doorLeft: i % 2 === 0 });
@@ -533,14 +655,23 @@ export class World {
       g.add(house.g); this.assetUpdates.push(house.update);
     });
     // One waringin tree alone in the middle of the empty village.
-    const waringin = makeNutmegTree(5.0); waringin.g.position.set(-2.2, 0, -1.5); g.add(waringin.g); this.assetUpdates.push(waringin.update);
+    // Fix 1b: moved from (-2.2, 0, -1.5), where it was cut at the
+    // top-left corner, to (-1.6, 0, -2.0).
+    const waringin = makeNutmegTree(5.0); waringin.g.position.set(-1.6, 0, -2.0); g.add(waringin.g); this.assetUpdates.push(waringin.update);
     // Overturned boat on the beach (S18 only, gated in update()).
-    const boat = makeCapsizedBoat(); boat.g.position.set(2.4, 0, 2.2); boat.g.rotation.y = 0.6; g.add(boat.g);
+    // Fix 1b: moved from (2.4, 0, 2.2), outside the frame, to
+    // (0.7, 0, 2.4) turned toward the camera, so it reads in the
+    // lower-right foreground.
+    const boat = makeCapsizedBoat(); boat.g.position.set(0.7, 0, 2.4); boat.g.rotation.y = 1.1; g.add(boat.g);
     boat.g.name = "capsizedBoat";
     // Population counter board + posts (S18 only, gated in update()).
     this.counterCv = document.createElement("canvas");
     this.counterCv.width = 512; this.counterCv.height = 256;
     this.counterTex = new THREE.CanvasTexture(this.counterCv);
+    // Fix 1b: the counter texture never set colorSpace, so the dark
+    // #241A10 board rendered washed-out light tan (paint.ts ctex sets
+    // SRGBColorSpace). The counter value logic is untouched.
+    this.counterTex.colorSpace = THREE.SRGBColorSpace;
     this.counterPlane = plane(2.2, 1.1, new THREE.MeshBasicMaterial({ map: this.counterTex, transparent: true }));
     this.counterPlane.position.set(0, 1.35, 0); this.counterPlane.layers.set(NOINK); g.add(this.counterPlane);
     [-1.2, 1.2].forEach((x) => {
@@ -548,8 +679,9 @@ export class World {
       post.position.set(x, 0.7, 0); g.add(post); this.counterPosts.push(post);
     });
     // Grass tufts so the empty village is not a bare field.
-    [[-1.5, 2.8], [1.6, 3.0]].forEach(([x, z], i) => {
-      const tuft = makeGrassTuft(61 + i * 5, 1.1); tuft.g.position.set(x, 0, z); g.add(tuft.g); this.assetUpdates.push(tuft.update);
+    // Fix 1b: two more, bigger, at the bottom of the frame (S05 fg).
+    [[-1.5, 2.8], [1.6, 3.0], [-0.8, 3.0], [1.0, 3.2]].forEach(([x, z], i) => {
+      const tuft = makeGrassTuft(61 + i * 5, i >= 2 ? 1.4 : 1.1); tuft.g.position.set(x, 0, z); g.add(tuft.g); this.assetUpdates.push(tuft.update);
     });
   }
 
@@ -557,7 +689,11 @@ export class World {
     const g = this.timeline;
     const ground = plane(30, 20, lam("blamTimelineGround", () => ({ color: "#2A2418" })));
     ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.02, -1); g.add(ground);
-    // Timeline ribbon 1478 -> 1771.
+    // Dark backdrop behind the timeline (fix 1b): a large dark plane at
+    // z -11 blocks the sea band that showed behind the ribbon in S21/S22.
+    const backdrop = plane(24, 10, new THREE.MeshBasicMaterial({ color: "#23202A" }));
+    backdrop.position.set(0, 4, -11); backdrop.layers.set(NOINK); g.add(backdrop);
+    // Timeline ribbon 1478 -> 1771 (S21 only: one whole ribbon).
     this.timelinePlane = plane(6.0, 0.5, new THREE.MeshBasicMaterial({ map: ctex("blamTimeline", 1024, 128, (c) => {
       c.fillStyle = "#C9A227"; c.fillRect(0, 54, 1024, 20);
       c.fillStyle = "#F2EEE2"; c.font = "800 56px Poppins, sans-serif"; c.textAlign = "center";
@@ -566,14 +702,48 @@ export class World {
       c.beginPath(); c.arc(934, 64, 14, 0, Math.PI * 2); c.fill();
     }), transparent: true }));
     this.timelinePlane.position.set(0, 1.0, 0); this.timelinePlane.layers.set(NOINK); g.add(this.timelinePlane);
-    // Small candi bentar at the 1478 end.
+    // S22 broken timeline (fix 1b): the ribbon is split in two. The left
+    // segment runs 1478 to ~1771 and stays level; the right piece drops
+    // down and tilts (animated in update()), leaving a visible gap at
+    // the 1771 end. The year texts lived at the ribbon ends (x +-3) in
+    // batch 1, outside the frame, so S21 also gets big year plates.
+    this.timelineLeft = plane(3.0, 0.5, new THREE.MeshBasicMaterial({ map: ctex("blamTimelineL", 512, 128, (c) => {
+      c.fillStyle = "#C9A227"; c.fillRect(0, 54, 512, 20);
+      c.fillStyle = "#E8C85A"; c.beginPath(); c.arc(60, 64, 14, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#C9A227"; c.beginPath(); c.arc(500, 64, 14, 0, Math.PI * 2); c.fill();
+    }), transparent: true }));
+    this.timelineLeft.position.set(-1.5, 1.0, 0); this.timelineLeft.layers.set(NOINK); g.add(this.timelineLeft);
+    this.timelineRight = plane(1.4, 0.5, new THREE.MeshBasicMaterial({ map: ctex("blamTimelineR", 256, 128, (c) => {
+      c.fillStyle = "#C9A227"; c.fillRect(0, 54, 256, 20);
+      c.fillStyle = "#E8C85A"; c.beginPath(); c.arc(20, 64, 14, 0, Math.PI * 2); c.fill();
+    }), transparent: true }));
+    this.timelineRight.position.set(1.8, 0.35, 0.1); this.timelineRight.rotation.z = -0.45; this.timelineRight.layers.set(NOINK); g.add(this.timelineRight);
+    // Big year plates for S21 (fix 1b): "1478" left, "1771" right, inside
+    // the frame at the mid (both visible at f2010).
+    this.year1478b = plane(1.4, 0.7, new THREE.MeshBasicMaterial({ map: textPlate("blam1478b", "1478", "#E8C85A", "#241A10", 120), transparent: true }));
+    this.year1478b.position.set(-1.6, 1.9, -0.5); this.year1478b.layers.set(NOINK); g.add(this.year1478b);
+    this.year1771b = plane(1.4, 0.7, new THREE.MeshBasicMaterial({ map: textPlate("blam1771b", "1771", "#E8C85A", "#241A10", 120), transparent: true }));
+    this.year1771b.position.set(1.6, 1.9, -0.5); this.year1771b.layers.set(NOINK); g.add(this.year1771b);
+    // Small candi bentar at the 1478 end (fix 1b: moved from (-2.6, 0,
+    // -1.2), where the ship crashed into it and its banner was cut, to
+    // (-1.0, 0, -1.2), inside the frame and clear of the ship path).
     this.candiSmall = makeCandiBentar(0.6);
-    this.candiSmall.g.position.set(-2.6, 0, -1.2); g.add(this.candiSmall.g);
+    this.candiSmall.g.position.set(-1.0, 0, -1.2); g.add(this.candiSmall.g);
+    // Falling banner for S22 (fix 1b): a pole + sun banner at the right
+    // that topples across the shot, animated in update().
+    this.fallBanner = new THREE.Group();
+    const fbPole = cyl(0.05, 0.06, 2.6, lam("blamFallPole", () => ({ color: "#3A2A1A" })), 8);
+    fbPole.position.set(0, 1.3, 0); this.fallBanner.add(fbPole);
+    const fbBanner = plane(0.9, 0.6, new THREE.MeshLambertMaterial({ map: bannerTex(), side: THREE.DoubleSide }));
+    fbBanner.position.set(0, 2.3, 0); fbBanner.layers.set(NOINK); this.fallBanner.add(fbBanner);
+    this.flags.push(fbBanner);
+    this.fallBanner.position.set(1.8, 0, -1.0); g.add(this.fallBanner);
     // 300 TAHUN plate for S22.
     this.year300 = plane(2.2, 1.1, new THREE.MeshBasicMaterial({ map: textPlate("blam300", "300 TAHUN", "#E8C85A", "#241A10"), transparent: true }));
     this.year300.position.set(0, 2.0, 0); this.year300.layers.set(NOINK); g.add(this.year300);
-    // Grass tufts at the edges.
-    [[-3.2, 2.4], [3.2, 2.6]].forEach(([x, z], i) => {
+    // Grass tufts at the edges (fix 1b: two more, so the dark ground at
+    // the bottom of S21/S22 is not bare).
+    [[-3.2, 2.4], [3.2, 2.6], [-1.0, 3.0], [1.5, 2.8]].forEach(([x, z], i) => {
       const tuft = makeGrassTuft(71 + i * 5, 1.1); tuft.g.position.set(x, 0, z); g.add(tuft.g); this.assetUpdates.push(tuft.update);
     });
   }
@@ -582,8 +752,20 @@ export class World {
     const g = this.pantai;
     const sand = plane(30, 16, lam("blamBeachSand", () => ({ color: "#C8B090" })));
     sand.rotation.x = -Math.PI / 2; sand.position.set(0, -0.01, 3); g.add(sand);
-    // A fishing boat far out on the sea (the farShip is positioned in update()).
+    // A fishing boat far out on the sea (the fishBoat is positioned in update()).
     const birds = makeBirds(9); birds.g.position.set(0, 8, -14); g.add(birds.g); this.assetUpdates.push(birds.update);
+    // Low clouds over the sea (fix 1b, S14): the skyLife clouds sit at
+    // y 12-14, too high to fill the empty sky in S14, so three big low
+    // clouds at y 6-8 hang over the bay in S14/S24.
+    const lowClouds: [number, number, number, number][] = [[-4, 7, -12, 1.2], [3, 8, -14, 1.0], [0, 6.5, -10, 0.9]];
+    lowClouds.forEach(([x, y, z, s], i) => {
+      const cl = makeCloud3D(111 + i * 7, CLOUD_DAY, s); cl.g.position.set(x, y, z); g.add(cl.g); this.assetUpdates.push(cl.update);
+    });
+    // Foreground props at the beach edge (fix 1b, S24): a fish basket
+    // and a rock, so the lower frame of the end card is not bare sand.
+    const basket = makeSack(0.28); basket.g.position.set(-1.5, 0, 2.8); g.add(basket.g);
+    const rock = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), lam("blamBeachRock", () => ({ color: "#8A8A7A" })));
+    rock.scale.set(1.2, 0.6, 1.0); rock.position.set(1.8, 0.15, 2.6); rock.castShadow = true; g.add(rock);
     // Grass tufts at the beach edge.
     [[-3.0, 2.0], [3.0, 2.2]].forEach(([x, z], i) => {
       const tuft = makeGrassTuft(81 + i * 5, 1.1); tuft.g.position.set(x, 0, z); g.add(tuft.g); this.assetUpdates.push(tuft.update);
@@ -595,19 +777,28 @@ export class World {
     const ground = plane(30, 30, lam("blamMarketGround", () => ({ color: "#8A7A5A", map: rep(cobbleHD(), 8, 8) })));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; g.add(ground);
     // Market stalls: trade tables with colourful cloth.
-    [[-2.0, -1.5, "#A03028"], [0.2, -2.2, "#2E6A4A"], [2.2, -1.2, "#C86A1A"]].forEach(([x, z, col], i) => {
+    // Fix 1b: moved inward (-2.0/0.2/2.2 to -1.6/0.2/1.8) so the outer
+    // stalls are not cut at the frame edges, and each table top is
+    // filled with goods (batch 1: the tops were empty).
+    [[-1.6, -1.5, "#A03028"], [0.2, -2.2, "#2E6A4A"], [1.8, -1.2, "#C86A1A"]].forEach(([x, z, col], i) => {
       const table = makeTradeTable(); table.g.position.set(x as number, 0, z as number); g.add(table.g); this.assetUpdates.push(table.update);
       const cloth = box(1.6, 0.08, 1.0, lam(`blamCloth${i}`, () => ({ color: col as string })));
       cloth.position.set(x as number, 0.95, z as number); g.add(cloth);
+      const kinds: ("nutmeg" | "mace" | "clove")[] = ["nutmeg", "clove", "mace"];
+      const pile = makeSpicePile(kinds[i], 6); pile.g.position.set((x as number) - 0.4, 1.0, (z as number) - 0.2); g.add(pile.g);
+      const pile2 = makeSpicePile(kinds[(i + 1) % 3], 5); pile2.g.position.set((x as number) + 0.35, 1.0, (z as number) + 0.2); g.add(pile2.g);
+      const sack = makeSack(0.22); sack.g.position.set((x as number) + 0.45, 1.0, (z as number) - 0.25); g.add(sack.g);
     });
     // Houses behind the market.
     const house = makeVillageHouse(2.4, 1.9, 2.1, { wall: "#E8DCC0", roof: "#8A3A2A", doorLeft: true }); house.g.position.set(-3.2, 0, -3.5); g.add(house.g); this.assetUpdates.push(house.update);
     const house2 = makeVillageHouse(2.2, 1.8, 2.0, { wall: "#C8B898", roof: "#5A6A3A", doorLeft: false }); house2.g.position.set(3.3, 0, -3.8); g.add(house2.g); this.assetUpdates.push(house2.update);
-    // Question card for S23.
+    // Question card for S23 (fix 1b: raised 2.2 to 2.8 so its bottom
+    // edge clears the rakyat's green hat).
     this.qcard = plane(2.4, 1.2, new THREE.MeshBasicMaterial({ map: textPlate("blamQcard", "MENANG ATAU TRAGEDI?", "#F2EEE2", "#241A10", 110), transparent: true }));
-    this.qcard.position.set(0, 2.2, -1.5); this.qcard.layers.set(NOINK); g.add(this.qcard);
-    // Banners so the market is not a bare square.
-    [-2.6, 2.6].forEach((x) => {
+    this.qcard.position.set(0, 2.8, -1.5); this.qcard.layers.set(NOINK); g.add(this.qcard);
+    // Banners so the market is not a bare square (fix 1b: x +-2.6 to
+    // +-1.7, so they are not cut at the top frame edges).
+    [-1.7, 1.7].forEach((x) => {
       const pole = cyl(0.05, 0.06, 2.6, lam("blamMarketPole", () => ({ color: "#3A2A1A" })), 8);
       pole.position.set(x, 1.3, -1.5); g.add(pole);
       const banner = plane(0.9, 0.6, new THREE.MeshLambertMaterial({ map: bannerTex(), side: THREE.DoubleSide }));
@@ -730,7 +921,10 @@ export class World {
     // ---- sky life (volumetric clouds, distant islands, birds): only the
     // wide sea/sky shots, never the close-ups or fort interiors.
     this.skyLife.visible = id === 2 || id === 5 || id === 14 || id === 15 || id === 19 || id === 20 || id === 24;
-    this.fgWaves.visible = id === 2 || id === 5 || id === 14 || id === 15 || id === 19 || id === 20 || id === 24;
+    // Fix 1b: the foam streaks sit ON the table in the map shots (they
+    // are sea foam at z 2.6-4.8, inside the table area), so they are
+    // hidden for S01/S02/S03/S19 and kept only for the real sea shots.
+    this.fgWaves.visible = id === 5 || id === 14 || id === 15 || id === 20 || id === 24;
     this.fgWaves.children.forEach((m, i) => { m.position.x = (m.userData.bx as number) + Math.sin(t * 0.4 + i * 1.3) * 0.15; });
     // ---- environment gating (one environment per shot, all at the origin) ----
     this.peta.visible = id === 1 || id === 2 || id === 3 || id === 19;
@@ -747,22 +941,75 @@ export class World {
     // fort shots, so the camera (inside the fort) never faces a flat wall.
     this.fort.southWall.visible = !(id === 8 || id === 9 || id === 15);
     this.fort.gate.visible = !(id === 8 || id === 9 || id === 15);
-    this.fort.pole.visible = id === 8 || id === 15;
-    this.fort.flag.visible = id === 8 || id === 15;
+    // Fix 1b: the fort flag pole runs through the prajurit's head in S08,
+    // so the pole + flag show only in S15 now.
+    this.fort.pole.visible = id === 15;
+    this.fort.flag.visible = id === 15;
+    // Fix 1b: the close corner towers read only in the fort shots.
+    this.fortTowers.forEach((t) => { t.visible = id === 8 || id === 9 || id === 15; });
     // ---- per-shot props ----
     this.bigNumbers.visible = id === 1;
     if (id === 1) {
       const k = 0.9 * (1 + 0.05 * pulse + 0.06 * Math.exp(-(((u - 0.3) * 6) ** 2))); this.bigNumbers.scale.set(k, k, 1);
     }
-    this.jawaLabel.visible = id === 2;
-    this.blamSign.visible = id === 4 || id === 12 || id === 13;
+    // Fix 1b map re-stage: the map shifts per shot (S01 -1.2 so the east
+    // tip + numbers fit, S02/S03/S19 -0.5 for the whole island), the gold
+    // glow follows the east tip (map x + 2.18), and in S19 the glow fades
+    // out while the grey veil fades in over the tip. The JAWA plane stays
+    // hidden (the map texture already says JAWA). The KENAPA? card rises
+    // behind the S03 warrior in the first third of the shot.
+    const mapX = id === 1 ? -1.2 : -0.5;
+    this.mapMesh.position.x = mapX;
+    const tipX = mapX + 2.18;
+    this.mapGlow.position.x = tipX;
+    this.fadeVeil.position.x = tipX;
+    const glowMat = this.mapGlow.material as THREE.MeshBasicMaterial;
+    const veilMat = this.fadeVeil.material as THREE.MeshBasicMaterial;
+    if (id === 19) {
+      glowMat.opacity = 0.7 * (1 - smooth(u));
+      veilMat.opacity = 0.6 * smooth(u);
+    } else {
+      glowMat.opacity = 0.7;
+      veilMat.opacity = 0;
+    }
+    this.jawaLabel.visible = false;
+    this.kenapaCard.visible = id === 3;
+    if (id === 3) this.kenapaCard.position.y = 2.7 - 0.5 * (1 - smooth(Math.min(1, u * 3)));
+    // Fix 1b (S13, Istana Mataram): the BLAMBANGAN sign is gone, the
+    // candi banners hide (they sat behind both heads), the throne dais
+    // and the Blambangan panji behind the raja show instead.
+    this.blamSign.visible = id === 4 || id === 12;
+    this.candi.banners.forEach((b) => { b.visible = id !== 13; });
+    this.throne.visible = id === 13;
+    this.panji.visible = id === 13;
     this.year1478.visible = id === 6;
     this.panarukanSign.visible = id === 8;
     this.hari100.visible = id === 9;
     this.puputanBanner.visible = id === 16;
     this.year1771.visible = id === 17;
     this.year300.visible = id === 22;
-    this.timelinePlane.visible = id === 21 || id === 22;
+    // Fix 1b: S21 keeps the whole ribbon + the big year plates; S22 uses
+    // the broken two-segment ribbon and the falling banner.
+    this.timelinePlane.visible = id === 21;
+    this.timelineLeft.visible = id === 22;
+    this.timelineRight.visible = id === 22;
+    this.year1478b.visible = id === 21;
+    this.year1771b.visible = id === 21;
+    this.fallBanner.visible = id === 22;
+    if (id === 22) {
+      const k = smooth(u);
+      this.timelineRight.rotation.z = -0.1 - 0.4 * k;
+      this.timelineRight.position.y = 0.9 - 0.55 * k;
+      // The banner topples toward the timeline centre (positive rotation
+      // moves the top toward -x), so the fall stays in frame.
+      this.fallBanner.rotation.z = 0.3 + 0.9 * k;
+      // The candi darkens at dusk in S22 (the fall); S21 restores it.
+      (this.candiSmall.stone as THREE.MeshLambertMaterial).color.set("#5A4A38");
+      (this.candiSmall.stoneDark as THREE.MeshLambertMaterial).color.set("#3A2A20");
+    } else {
+      (this.candiSmall.stone as THREE.MeshLambertMaterial).color.set("#8A7A64");
+      (this.candiSmall.stoneDark as THREE.MeshLambertMaterial).color.set("#5A4A38");
+    }
     this.qcard.visible = id === 23;
     // S18 counter: 80.000 counts down to 8.000 across counterPhase.
     this.counterPlane.visible = id === 18;
@@ -790,13 +1037,17 @@ export class World {
       this.clashPuff.position.x = Math.sin(t * 0.8) * 0.3;
     }
     // ---- spears at the fight poses' pointing hands ----
-    const fightSpots: { shot: number; x: number }[] = [
-      { shot: 3, x: 1.15 }, { shot: 8, x: 1.1 }, { shot: 16, x: -0.15 }, { shot: 17, x: 0.55 },
+    // Fix 1b: S03 spear 1.15 to 0.75 (the warrior moved to x 0.2, his
+    // raised hand is at ~0.68); S08 spear 1.1 to 0.85 (the prajurit moved
+    // to x 0.35, his hand is at ~0.83); S16 spear lowered to y -0.15 so
+    // its tip (2.2) stays below the raised PUPUTAN BAYU banner (2.35).
+    const fightSpots: { shot: number; x: number; y: number }[] = [
+      { shot: 3, x: 0.75, y: 0.35 }, { shot: 8, x: 0.85, y: 0.35 }, { shot: 16, x: -0.15, y: -0.15 }, { shot: 17, x: 0.55, y: 0.35 },
     ];
     this.spears.forEach((sp, i) => {
       const spot = fightSpots[i];
       sp.visible = id === spot.shot;
-      if (sp.visible) { sp.position.set(spot.x, 0.35, 0.2); sp.rotation.z = -0.15; }
+      if (sp.visible) { sp.position.set(spot.x, spot.y, 0.2); sp.rotation.z = -0.15; }
     });
     // ---- ships per shot ----
     const bob = (i: number) => Math.sin(t * 1.4 + i * 1.7) * 0.05;
@@ -804,30 +1055,39 @@ export class World {
       const m = sh.flag.material as THREE.MeshLambertMaterial;
       if (m.map !== tex) { m.map = tex; m.needsUpdate = true; }
     };
-    this.mainShip.g.visible = false; this.smallShips.forEach((sh) => { sh.g.visible = false; }); this.farShip.g.visible = false;
+    this.mainShip.g.visible = false; this.smallShips.forEach((sh) => { sh.g.visible = false; }); this.fishBoat.g.visible = false;
     if (id === 14) {
       // VOC fluyt sails into the east Java bay, docking behind the beach.
+      // Fix 1b: the path moves back to z -2.5 and stays left (x -4.5 to
+      // -1.5), so the pejabat at x -0.4 never occludes it.
       this.mainShip.g.visible = true;
-      this.mainShip.g.position.set(-2.5 + 4 * glide(u), bob(0), -1.5);
+      this.mainShip.g.position.set(-4.5 + 3 * glide(u), bob(0), -2.5);
       this.mainShip.g.rotation.z = Math.sin(t * 1.2) * 0.02;
       this.mainShip.g.scale.setScalar(0.8);
     } else if (id === 15) {
-      // Two VOC ships off the fort by the sea.
+      // Two VOC ships in the bay BEHIND the fort wall (fix 1b): the wall
+      // is at z -3, the ships at z -6/-7, so their hulls sit behind the
+      // wall and only masts and sails show above it.
       this.smallShips.forEach((sh, i) => {
         sh.g.visible = true; sh.g.scale.setScalar(1.0); setFlag(sh, flagTex());
-        sh.g.position.set(-1.5 + i * 3.0, bob(i), -2.5 - i);
+        sh.g.position.set(-3 + i * 5.0, bob(i), -6 - i);
       });
     } else if (id === 21) {
       // The VOC ship sails above the timeline, behind the ribbon.
+      // Fix 1b: the path moves back to z -3.0 (behind the candi at
+      // z -1.2), so it no longer crashes into the candi boxes.
       this.mainShip.g.visible = true;
       const sink = Math.max(0, u - 0.7) / 0.3;
-      this.mainShip.g.position.set(-6.2 + 10 * u, bob(0) - sink * 1.2, -1.5);
+      this.mainShip.g.position.set(-6.2 + 10 * u, bob(0) - sink * 1.2, -3.0);
       this.mainShip.g.rotation.z = sink * 0.5;
       this.mainShip.g.scale.setScalar(0.75);
     } else if (id === 24) {
       // A small fishing boat sails slowly in the distance (end card).
-      this.farShip.g.visible = true; this.farShip.g.position.set(-0.9, bob(0), -4.8);
-      this.farShip.g.scale.setScalar(1.25);
+      // Fix 1b: the VOC fluyt is replaced by the jukung (Continuity
+      // Bible), on the sea at z -6.5, no VOC flag, one mast, one sail.
+      this.fishBoat.g.visible = true; this.fishBoat.g.position.set(-0.9, -0.02 + bob(0), -6.5);
+      this.fishBoat.g.scale.setScalar(1.25);
+      this.fishBoat.g.rotation.z = Math.sin(t * 1.2) * 0.02;
     }
     if (id !== 14 && id !== 21) this.mainShip.g.scale.setScalar(1);
     if (id !== 21) this.mainShip.g.rotation.z = 0;

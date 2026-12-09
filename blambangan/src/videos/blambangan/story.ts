@@ -19,10 +19,13 @@
 // via hard cut at shot boundaries. Subtitle tetap Full Ricks
 // (Blambangan.tsx, tidak diubah); grafis layar besar (80.000, counter,
 // kartu pertanyaan) ikut gaya lama.
-// Mid-shot still frames: S01 f65, S02 f163, S03 f260, S04 f373, S05 f465,
-// S06 f583, S07 f688, S08 f765, S09 f854, S10 f951, S11 f1044, S12 f1139,
-// S13 f1229, S14 f1312, S15 f1402, S16 f1495, S17 f1610, S18 f1731,
+// Mid-shot still frames (fix 1b, 2026-12-10): S01 f65, S02 f163, S03 f260, S04 f360, S05 f465,
+// S06 f583, S07 f688, S08 f750, S09 f854, S10 f956, S11 f1044, S12 f1139,
+// S13 f1229, S14 f1305, S15 f1402, S16 f1506, S17 f1623, S18 f1731,
 // S19 f1841, S20 f1929, S21 f2010, S22 f2112, S23 f2222, S24 f2315.
+// (S04/S08/S10/S14/S16/S17 moved to a frame where a subtitle word is on
+// screen; S16 f1506 sits inside clashPhase f1501-1513. Extra test still
+// S24 f2345 for the CTA + INFOIN AJA mark, after the fade-in at f2335.)
 // Label "UJUNG TIMUR JAWA • 1478" first 4.47 s only (f0-134), then
 // gone. The closing CTA fades in at f2335 (after the last word ends
 // f2334), over the S24 end card; Blambangan.tsx owns that overlay.
@@ -94,7 +97,7 @@ export const SHOTS: ShotDef[] = [
     chars: "RAJA BLAMBANGAN", moves: ["slow pull-out", "temple darkens", "new court rises"], text: "1478" },
   // ---- S07 squeezed by Demak and Bali (f659-717, 1.97 s) ----
   { id: 7, a: 659, b: 718, light: "day", vo: "SEG04", beat: "The king stands in the middle, squeezed: SULTAN DEMAK presses from the west, a Balinese guard from the east, the map closes in on both sides",
-    chars: "RAJA BLAMBANGAN, SULTAN DEMAK", moves: ["near-hold", "sides close in", "king stands firm"] },
+    chars: "RAJA BLAMBANGAN, SULTAN DEMAK, PENJAGA BALI", moves: ["near-hold", "sides close in", "king stands firm"] },
   // ---- S08 Demak attacks, Trenggana falls (f718-811, 3.13 s) ----
   { id: 8, a: 718, b: 812, light: "grey", vo: "SEG05", beat: "Demak troops march on the Panarukan fort; the sultan falls before the wall, his banner drops, the Blambangan warrior holds the gate",
     chars: "SULTAN DEMAK, PRAJURIT BLAMBANGAN", moves: ["slow push-in", "banner drops", "warrior holds gate"], text: "PANARUKAN" },
@@ -106,7 +109,7 @@ export const SHOTS: ShotDef[] = [
     chars: "RAJA BLAMBANGAN, PRAJURIT BLAMBANGAN", moves: ["slow tracking right", "king flees", "forest sways"] },
   // ---- S11 the crown prince taken (f1006-1082, 2.57 s) ----
   { id: 11, a: 1006, b: 1083, light: "dusk", vo: "SEG06", beat: "A captive column marches west: the young prince walks between two guards, head bowed, the forest closes behind them",
-    chars: "PRAJURIT BLAMBANGAN", moves: ["slow tracking left", "column marches", "forest sways"] },
+    chars: "PANGERAN BLAMBANGAN, PRAJURIT BLAMBANGAN x2", moves: ["slow tracking left", "column marches", "forest sways"] },
   // ---- S12 still standing (f1083-1195, 3.77 s) ----
   { id: 12, a: 1083, b: 1196, light: "day", vo: "SEG07", beat: "The king stands tall again in the court, arms open, defiant; the candi bentar behind him, banners wave, bright morning light",
     chars: "RAJA BLAMBANGAN", moves: ["slow push-in", "king stands tall", "banners wave"] },
@@ -155,45 +158,64 @@ export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? S
 // fills ~85 percent of the canvas height, about 1.85 m on screen). People
 // paths lerp with the same glide(u) as the cameras, so a tracking camera and
 // its character ease in and out together and hold a fixed relative framing.
-export type CharRole = "raja" | "prajurit" | "sultan" | "pejabat" | "tentara" | "rakyat";
-export type CharPose = "greet" | "ask" | "stand" | "carry" | "march" | "fight";
+export type CharRole = "raja" | "prajurit" | "sultan" | "pejabat" | "tentara" | "rakyat" | "pangeran" | "bali";
+export type CharPose = "greet" | "ask" | "stand" | "carry" | "march" | "fight" | "sit";
 export type CharSlot = { role: CharRole; pose: CharPose; x: number; y: number; z: number; scale?: number; mirror?: boolean };
 
 /** character slots per shot: the cast.ts stage() places exactly these. */
 export const charSlots = (f: number): CharSlot[] => {
   const s = shotAt(f);
   switch (s.id) {
-    case 3: return [{ role: "prajurit", pose: "fight", x: 0.6, y: 0, z: 0, scale: 1.05 }];
+    case 3: return [{ role: "prajurit", pose: "fight", x: 0.2, y: 0, z: 0, scale: 1.05 }];
     case 4: return [{ role: "raja", pose: "greet", x: 0.2, y: 0, z: 0, scale: 1.12 }];
     case 5: return [
       { role: "rakyat", pose: "greet", x: -0.6, y: 0, z: 0, scale: 1 },
       { role: "prajurit", pose: "stand", x: 0.8, y: 0, z: -0.5, scale: 0.95 },
     ];
-    case 6: return [{ role: "raja", pose: "stand", x: 0, y: 0, z: 0, scale: 1.05 }];
+    // S06 (fix 1b): the raja steps forward (z 1.0) toward the camera so he
+    // reads ~40% of the frame height against the temple behind him.
+    case 6: return [{ role: "raja", pose: "stand", x: 0, y: 0, z: 1.0, scale: 1.15 }];
+    // S07 (fix 1b): the Bali guard on the east side, so the king is
+    // squeezed from both sides as the beat says.
     case 7: return [
       { role: "sultan", pose: "stand", x: -0.9, y: 0, z: -0.3, scale: 1 },
       { role: "raja", pose: "stand", x: 0, y: 0, z: 0, scale: 1.05 },
+      { role: "bali", pose: "stand", x: 1.0, y: 0, z: -0.3, scale: 1 },
     ];
+    // S08 (fix 1b): the prajurit moves left (x 0.35) so his spear (x 0.85)
+    // and his head clear the fort flag pole (now hidden in S08 anyway).
     case 8: return [
-      { role: "sultan", pose: "stand", x: -0.6, y: 0, z: -0.3, scale: 1 },
-      { role: "prajurit", pose: "fight", x: 0.55, y: 0, z: 0, scale: 1.05 },
+      { role: "sultan", pose: "stand", x: -0.7, y: 0, z: -0.3, scale: 1 },
+      { role: "prajurit", pose: "fight", x: 0.35, y: 0, z: 0, scale: 1.05 },
     ];
     case 9: return [
       { role: "prajurit", pose: "stand", x: 0.2, y: 0, z: 0, scale: 1 },
       { role: "sultan", pose: "march", x: -1.0, y: 0, z: -0.6, scale: 0.95 },
     ];
+    // S10 (fix 1b): both characters enlarged so they read >= 40% of the
+    // frame height against the forest and the mountain.
     case 10: return [
-      { role: "raja", pose: "stand", x: -0.5, y: 0, z: 0, scale: 1 },
-      { role: "prajurit", pose: "carry", x: 0.7, y: 0, z: -0.5, scale: 0.95 },
+      { role: "raja", pose: "stand", x: -0.5, y: 0, z: 0, scale: 1.25 },
+      { role: "prajurit", pose: "carry", x: 0.7, y: 0, z: -0.5, scale: 1.2 },
     ];
-    case 11: return [{ role: "prajurit", pose: "march", x: 0, y: 0, z: 0, scale: 1 }];
+    // S11 (fix 1b): the captive column of three, the prince (no helm, no
+    // sword, ochre-gold) between two helmed prajurit guards.
+    case 11: return [
+      { role: "prajurit", pose: "march", x: -0.9, y: 0, z: -0.3, scale: 1 },
+      { role: "pangeran", pose: "march", x: 0, y: 0, z: 0, scale: 1.05 },
+      { role: "prajurit", pose: "march", x: 0.9, y: 0, z: -0.3, scale: 1 },
+    ];
     case 12: return [{ role: "raja", pose: "stand", x: 0, y: 0, z: 0, scale: 1.1 }];
+    // S13 (fix 1b): Istana Mataram. The sultan SITS on the throne dais
+    // (slot y 0.35 = the dais top, scale 1.2 so his seated head clears
+    // the throne back); the raja stands on the floor before him.
     case 13: return [
       { role: "raja", pose: "stand", x: -0.5, y: 0, z: 0, scale: 1 },
-      { role: "sultan", pose: "stand", x: 0.6, y: 0, z: -0.3, scale: 1.05 },
+      { role: "sultan", pose: "sit", x: 0.6, y: 0.35, z: -0.85, scale: 1.2 },
     ];
+    // S14 (fix 1b): the pejabat enlarged so he is not dwarfed by the ship.
     case 14: return [
-      { role: "pejabat", pose: "stand", x: -0.4, y: 0, z: 0, scale: 1 },
+      { role: "pejabat", pose: "stand", x: -0.4, y: 0, z: 0, scale: 1.15 },
       { role: "tentara", pose: "march", x: 0.7, y: 0, z: -0.6, scale: 0.9 },
       { role: "tentara", pose: "march", x: 1.1, y: 0, z: -0.9, scale: 0.9 },
     ];
@@ -202,12 +224,16 @@ export const charSlots = (f: number): CharSlot[] => {
       { role: "tentara", pose: "march", x: 0.6, y: 0, z: -0.6, scale: 0.9 },
     ];
     case 16: return [
-      { role: "prajurit", pose: "fight", x: -0.7, y: 0, z: 0, scale: 1.05 },
+      { role: "prajurit", pose: "fight", x: -0.85, y: 0, z: 0, scale: 1.05 },
       { role: "tentara", pose: "march", x: 0.1, y: 0, z: -0.4, scale: 0.95 },
       { role: "prajurit", pose: "fight", x: 0.8, y: 0, z: -0.3, scale: 1.05 },
     ];
+    // S17 (fix 1b): Jagapati with two prajurit behind him, so the hill
+    // reads as a war band, not one man plus one soldier.
     case 17: return [
       { role: "prajurit", pose: "fight", x: 0, y: 0, z: 0, scale: 1.1 },
+      { role: "prajurit", pose: "fight", x: -0.8, y: 0, z: -0.8, scale: 0.95 },
+      { role: "prajurit", pose: "fight", x: 0.9, y: 0, z: -0.9, scale: 0.95 },
       { role: "tentara", pose: "march", x: -1.0, y: 0, z: -0.6, scale: 0.9 },
     ];
     case 20: return [{ role: "rakyat", pose: "greet", x: 0, y: 0, z: 0, scale: 1.05 }];
@@ -280,34 +306,45 @@ const move = (a: number, b: number, start: Cam, end: Cam): Key[] => [
 // (0, 1.8, 0), the counter at (0, 1.2, 0), the question card at (0, 1.1, 0),
 // the timeline at (0, 1.0, 0).
 const CAMS: Record<number, Key[]> = {
-  // S01 hook: slow push-in on the giant 80.000 jadi 8.000 over east Java.
-  1: move(0, 130, { pos: [0.35, 1.15, 4.5], look: [0, 1.0, 0], fov: 44, roll: 0 }, { pos: [-0.25, 1.0, 3.9], look: [0, 1.0, 0], fov: 44, roll: 0 }),
-  // S02 Java map: slow tracking following the push toward the east tip.
-  2: move(130, 197, { pos: [-2.5, 2.2, 7.5], look: [-1.0, 0.6, -0.5], fov: 52, roll: 0 }, { pos: [1.5, 2.2, 7.5], look: [1.0, 0.6, -0.5], fov: 52, roll: 0 }),
-  // S03 warrior refuses: slow push-in on the defiant warrior + KENAPA? card.
-  3: move(197, 324, { pos: [0.2, 1.25, 5.6], look: [0, 1.0, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.15, 5.0], look: [0, 1.0, 0], fov: 50, roll: 0 }),
+  // S01 hook (fix 1b): high camera looking down at the map table, the
+  // giant numbers top-left, the whole island + gold east tip in frame.
+  // Verified with the projection script (map corners x -0.36..0.93).
+  1: move(0, 130, { pos: [-0.8, 3.2, 6.0], look: [-0.5, 0.8, -1.2], fov: 48, roll: 0 }, { pos: [-0.4, 3.6, 6.4], look: [-0.1, 0.8, -1.2], fov: 48, roll: 0 }),
+  // S02 Java map (fix 1b): steep top-down view, the whole island fits
+  // (corners x 0.01..0.93), BLAMBANGAN label and gold tip inside.
+  2: move(130, 197, { pos: [-0.7, 9.5, 5.5], look: [-0.4, 0, -1.5], fov: 56, roll: 0 }, { pos: [0.3, 9.5, 5.5], look: [0, 0, -1.5], fov: 56, roll: 0 }),
+  // S03 warrior refuses (fix 1b): closer, the warrior reads ~43% of the
+  // frame height, the KENAPA? card above his head, the map behind him.
+  3: move(197, 324, { pos: [0.2, 2.0, 4.8], look: [0.2, 1.0, -1.0], fov: 50, roll: 0 }, { pos: [0.2, 2.4, 4.4], look: [0.2, 1.0, -1.0], fov: 50, roll: 0 }),
   // S04 court: slow push-in + drift right on the raja greeting.
   4: move(324, 423, { pos: [-0.7, 1.25, 4.4], look: [-0.3, 1.05, 0], fov: 50, roll: 0 }, { pos: [-0.3, 1.15, 4.0], look: [-0.3, 1.05, 0], fov: 50, roll: 0 }),
   // S05 Banyuwangi village: slow tracking right.
   5: move(423, 507, { pos: [-3.2, 1.5, 6.8], look: [-1.5, 1.0, 0], fov: 54, roll: 0 }, { pos: [0.7, 1.4, 6.2], look: [1.0, 1.0, 0], fov: 54, roll: 0 }),
-  // S06 Majapahit falls 1478: slow pull-out from the temple to the new court.
-  6: move(507, 659, { pos: [0, 1.65, 10], look: [0, 1.0, 0], fov: 52, roll: 0 }, { pos: [0, 1.75, 11], look: [0, 1.0, 0], fov: 52, roll: 0 }),
-  // S07 squeezed: slow push-in on the king between Demak and Bali.
-  7: move(659, 718, { pos: [0.4, 1.35, 5.9], look: [0, 1.1, 0], fov: 48, roll: 0 }, { pos: [-0.3, 1.3, 5.3], look: [0, 1.1, 0], fov: 48, roll: 0 }),
-  // S08 Demak attacks the fort: slow push-in from above the wall.
-  8: move(718, 812, { pos: [0.3, 1.85, 3.9], look: [0, 1.35, -0.5], fov: 52, roll: 0 }, { pos: [-0.3, 1.75, 3.4], look: [0, 1.35, -0.5], fov: 52, roll: 0 }),
+  // S06 Majapahit falls 1478 (fix 1b): closer (z 10-11 to 6.5-7.0) so the
+  // raja, stepped forward to z 1.0, reads ~40% of the frame height.
+  6: move(507, 659, { pos: [0, 1.65, 6.5], look: [0, 1.1, 0], fov: 52, roll: 0 }, { pos: [0, 1.75, 7.0], look: [0, 1.1, 0], fov: 52, roll: 0 }),
+  // S07 squeezed (fix 1b): closer so three characters fit at ~40% height.
+  7: move(659, 718, { pos: [0.4, 1.35, 5.4], look: [0, 1.1, 0], fov: 48, roll: 0 }, { pos: [-0.3, 1.3, 4.9], look: [0, 1.1, 0], fov: 48, roll: 0 }),
+  // S08 Demak attacks the fort (fix 1b): pulled back a touch so the
+  // corner towers read at the frame edges.
+  8: move(718, 812, { pos: [0.3, 1.85, 4.3], look: [0, 1.35, -0.5], fov: 52, roll: 0 }, { pos: [-0.3, 1.75, 3.8], look: [0, 1.35, -0.5], fov: 52, roll: 0 }),
   // S09 siege of a hundred days: slow push-in on the fort and the drum.
   9: move(812, 896, { pos: [0.2, 1.45, 6.5], look: [0, 1.25, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.4, 6.0], look: [0, 1.25, 0], fov: 50, roll: 0 }),
-  // S10 Mataram in the forest: slow tracking right following the flight east.
-  10: move(896, 1006, { pos: [-3.0, 2.1, 8.5], look: [-0.5, 1.0, -4], fov: 54, roll: 0 }, { pos: [0.5, 2.0, 7.5], look: [0.5, 1.0, -4], fov: 54, roll: 0 }),
-  // S11 captive column: slow tracking left following the march west.
-  11: move(1006, 1083, { pos: [0.8, 1.9, 5.8], look: [0.6, 1.5, 0], fov: 50, roll: 0 }, { pos: [-0.8, 1.9, 5.8], look: [-0.6, 1.5, 0], fov: 50, roll: 0 }),
-  // S12 still standing: slow push-in on the king, arms open.
-  12: move(1083, 1196, { pos: [0, 2.0, 6.2], look: [0, 1.6, 0], fov: 50, roll: 0 }, { pos: [0, 1.9, 5.6], look: [0, 1.6, 0], fov: 50, roll: 0 }),
-  // S13 independence before the Sultan: slow push-in on the two kings.
-  13: move(1196, 1263, { pos: [0, 1.9, 6.4], look: [0, 1.6, 0], fov: 50, roll: 0 }, { pos: [0, 1.9, 6.0], look: [0, 1.6, 0], fov: 50, roll: 0 }),
-  // S14 VOC arrives: slow push-in on the beach, ship docking behind.
-  14: move(1263, 1361, { pos: [0.2, 2.0, 7.0], look: [0, 1.6, 0], fov: 52, roll: 0 }, { pos: [0, 1.9, 6.4], look: [0, 1.6, 0], fov: 52, roll: 0 }),
+  // S10 Mataram in the forest (fix 1b): much closer (z 8.5-7.5 to 5.5-5.0)
+  // so the enlarged raja and prajurit read >= 40% of the frame height.
+  10: move(896, 1006, { pos: [-1.5, 1.8, 5.5], look: [-0.5, 1.0, -4], fov: 54, roll: 0 }, { pos: [1.0, 1.7, 5.0], look: [0.5, 1.0, -4], fov: 54, roll: 0 }),
+  // S11 captive column (fix 1b): lower angle so the yellow path stops
+  // dominating the lower frame, the column of three stays centred.
+  11: move(1006, 1083, { pos: [0.8, 1.6, 5.8], look: [0.6, 1.1, 0], fov: 50, roll: 0 }, { pos: [-0.8, 1.6, 5.8], look: [-0.6, 1.1, 0], fov: 50, roll: 0 }),
+  // S12 still standing (fix 1b): look y raised 1.6 to 1.8 so the raja's
+  // feet sit above the subtitle zone.
+  12: move(1083, 1196, { pos: [0, 2.0, 6.2], look: [0, 1.8, 0], fov: 50, roll: 0 }, { pos: [0, 1.9, 5.6], look: [0, 1.8, 0], fov: 50, roll: 0 }),
+  // S13 independence before the Sultan (fix 1b): look y 1.5 splits the
+  // standing raja and the seated sultan on his dais.
+  13: move(1196, 1263, { pos: [0, 1.9, 6.4], look: [0, 1.5, 0], fov: 50, roll: 0 }, { pos: [0, 1.9, 6.0], look: [0, 1.5, 0], fov: 50, roll: 0 }),
+  // S14 VOC arrives (fix 1b): closer (z 7.0-6.4 to 5.2-4.8), look y 1.2,
+  // so the enlarged pejabat reads ~42% and the ship stays visible.
+  14: move(1263, 1361, { pos: [0.2, 2.0, 5.2], look: [0, 1.2, 0], fov: 52, roll: 0 }, { pos: [0, 1.9, 4.8], look: [0, 1.2, 0], fov: 52, roll: 0 }),
   // S15 VOC fort by the sea: slow pull-out from the fort to the bay.
   15: move(1361, 1444, { pos: [0, 2.0, 6.0], look: [0, 1.35, -1], fov: 54, roll: 0 }, { pos: [0, 2.6, 8.5], look: [0, 1.15, -1], fov: 54, roll: 0 }),
   // S16 Puputan Bayu battle: slow push-in on the clash.
@@ -316,8 +353,9 @@ const CAMS: Record<number, Key[]> = {
   17: move(1547, 1673, { pos: [0.2, 2.2, 6.8], look: [0, 1.7, 0], fov: 50, roll: 0 }, { pos: [0, 2.0, 6.2], look: [0, 1.7, 0], fov: 50, roll: 0 }),
   // S18 counter 80.000 to 8.000: slow push-in on the empty village + counter.
   18: move(1673, 1789, { pos: [0.2, 1.45, 6.5], look: [0, 1.25, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.4, 6.0], look: [0, 1.25, 0], fov: 50, roll: 0 }),
-  // S19 gone from the map: slow tracking across the Java map as the east tip fades.
-  19: move(1789, 1894, { pos: [-2.5, 2.2, 7.5], look: [-1.0, 0.6, -0.5], fov: 52, roll: 0 }, { pos: [1.5, 2.2, 7.5], look: [1.0, 0.6, -0.5], fov: 52, roll: 0 }),
+  // S19 gone from the map (fix 1b): same steep top-down re-stage as S02,
+  // the east tip fades across the shot (world.ts drives the fade veil).
+  19: move(1789, 1894, { pos: [-0.7, 9.5, 5.5], look: [-0.4, 0, -1.5], fov: 56, roll: 0 }, { pos: [0.3, 9.5, 5.5], look: [0, 0, -1.5], fov: 56, roll: 0 }),
   // S20 Banyuwangi alive: slow tracking right through the market.
   20: move(1894, 1964, { pos: [-3.2, 1.5, 6.8], look: [-1.5, 1.0, 0], fov: 54, roll: 0 }, { pos: [0.7, 1.4, 6.2], look: [1.0, 1.0, 0], fov: 54, roll: 0 }),
   // S21 timeline 1478-1771: slow tracking right following the timeline.
@@ -345,7 +383,7 @@ export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) =
 export const DOF: Dof[] = [
   { f: 0, cInf: 5, focus: () => [0, 1.0, 0] }, // S01 big numbers
   { f: 130, cInf: 5, focus: () => [0, 0.8, 0] }, // S02 Java map
-  { f: 197, cInf: 6, focus: () => [0.6, 1.5, 0] }, // S03 warrior face
+  { f: 197, cInf: 6, focus: () => [0.2, 1.5, 0] }, // S03 warrior face (fix 1b: warrior moved x 0.6 to 0.2)
   { f: 324, cInf: 6, focus: () => [0.2, 1.6, 0] }, // S04 raja face
   { f: 423, cInf: 5, focus: () => [0, 1.0, 0] }, // S05 village
   { f: 507, cInf: 5, focus: () => [0, 1.2, 0] }, // S06 temple
@@ -355,7 +393,7 @@ export const DOF: Dof[] = [
   { f: 896, cInf: 5, focus: () => [0, 1.2, 0] }, // S10 forest flight
   { f: 1006, cInf: 5, focus: () => [0, 1.2, 0] }, // S11 captive column
   { f: 1083, cInf: 6, focus: () => [0, 1.6, 0] }, // S12 king face
-  { f: 1196, cInf: 6, focus: () => [-0.5, 1.6, 0] }, // S13 raja face
+  { f: 1196, cInf: 6, focus: () => [-0.5, 1.5, 0] }, // S13 raja face (fix 1b: look y 1.5)
   { f: 1263, cInf: 5, focus: () => [0, 1.2, 0] }, // S14 VOC beach
   { f: 1361, cInf: 5, focus: () => [0, 1.2, 0] }, // S15 VOC fort
   { f: 1444, cInf: 5, focus: () => [0, 1.2, 0] }, // S16 battle
