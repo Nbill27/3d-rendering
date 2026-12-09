@@ -1,0 +1,209 @@
+// CHARACTERS for VOC DAGANG ATAU MENJAJAH?: the people of the story, drawn from code.
+// Every person is one bodyFront() call from toon.ts (the local copy of the
+// old engine), with the pose mapped to old FrontOpts (mode / expr / tilt /
+// headTilt / lookUp / point / openHands / hold / prop) and a small post-pass
+// built ONLY from old primitives (gold coin, key, tricorne fold). Design
+// space 600 x 1000, feet at y 975, like bodyFront in toon.ts, so a drawing
+// fills ~85 percent of the canvas height and the cast.ts BODY billboard
+// (600 x 1000 units, SU 0.00216) carries it at scale 1. Roles are story
+// characters, never portraits of real people: PEJABAT VOC is GENERIC, never
+// a likeness of Jan Pieterszoon Coen or any real person, and no name is ever
+// shown on screen for him.
+// Fill colours stay below the BloomEffect luminance threshold 0.55: pale
+// skin and light blue are kept muted so nothing blooms into a glowing blob.
+// Old cast design (wowo order 2026-12-08): round bean head, half-closed
+// eyes, no nose, ink outline, volumed body, real hands. No Ujangkeju cast
+// reuse: every outfit here is new for VOC.
+// DEVIATION (engine limit, documented): toon.ts has no tricorne hat branch,
+// so PEJABAT VOC wears the old "widebrim" hat in the outfit and people.ts
+// draws the three-point tricorne fold over it in a post-pass. Stills QA
+// judges whether the fold reads as a tricorne; if it does not, the fix is
+// a tricorne branch in toon.ts, not a new outfit.
+import { Pen, bodyFront, headBlob } from "./toon";
+import type { Outfit, Expr as OldExpr, Prop } from "./toon";
+import { CharPose, CharRole } from "./story";
+
+type P2 = [number, number];
+
+const SKIN_MALUKU = "#B07A4A";
+const SKIN_RAJA = "#9A6A3A";
+const SKIN_PALE = "#E8C8A0";
+const HAIR_DARK = "#1A1A1A";
+const GOLD = "#C9A227";
+const VOC_BLUE = "#2A3A5A";
+const TRICORNE = "#1E1E24";
+
+/** bodyFront geometry, replicated exactly (same formulas, same constants), so every
+ *  post-pass coordinate lands on the body bodyFront actually drew: headBlob, torsoBot
+ *  (with the march/stroll bob), chin, hc, crown, hipY, torso blob T, shoulders, hang
+ *  hands. Verified numerically for seeds 11/23/37 in the Ujangkeju build (fix1e_workerA.md section 1d). */
+type Geom = {
+  W: number; HH: number; u: number; torsoBot: number; chin: number; hc: number; crown: number; hipY: number;
+  Ta: number; Tb: number; tcx: number; tcy: number;
+  sh: (side: number) => P2; hangHand: (side: number) => P2;
+  pointHand: (point?: number) => P2; openHand: (side: number, k?: number) => P2;
+};
+const geom = (seed: number, mode: "march" | "stroll" | "stand" | "sit" | "kneel", phase: number, facing = 0): Geom => {
+  const H = headBlob(seed, 118, facing);
+  const W = 2 * H.a, HH = 2 * H.b, u = W / 100, sole = 975;
+  const tall = (1 + 1.1 + 1.4) * HH;
+  const bob = (mode === "march" ? 0.025 : mode === "stroll" ? 0.015 : 0) * tall * Math.cos(2 * 2 * Math.PI * phase);
+  const torsoBot = (mode === "sit" ? sole - 0.2 * HH : mode === "kneel" ? sole - 0.5 * 1.4 * HH : sole - 1.4 * HH) + bob;
+  const chin = torsoBot - 1.1 * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
+  const Ta = ((0.8 / 2) * W) / 1.06, Tb = 0.5 * (torsoBot - (chin - 0.25 * HH));
+  const tcx = 300 + 3 * u * facing, tcy = torsoBot - Tb;
+  const sw = mode === "march" || mode === "stroll" ? Math.sin(2 * Math.PI * phase) : 0;
+  const sh = (side: number): P2 => [tcx + side * 0.85 * Ta, chin + 0.12 * HH];
+  const hangHand = (side: number): P2 => {
+    const ex = tcx + side * (1.12 * Ta + 4 * u);
+    const fwd = side === 1 ? sw : -sw;
+    return [ex + side * 3 * u - side * 6 * u * Math.max(0, fwd) + side * 4 * u * Math.max(0, -fwd), chin + 1.04 * HH - Math.abs(fwd) * 9 * u];
+  };
+  const pointHand = (point = 1): P2 => {
+    const S = sh(1);
+    return [tcx + 1.3 * Ta + 38 * u * point, S[1] - 0.5 * HH];
+  };
+  const openHand = (side: number, k = 1): P2 => {
+    const S = sh(side);
+    return [tcx + side * (1.4 * Ta + 20 * u * k), S[1] - 0.28 * HH * k];
+  };
+  return { W, HH, u, torsoBot, chin, hc, crown, hipY, Ta, Tb, tcx, tcy, sh, hangHand, pointHand, openHand };
+};
+
+export type RoleCfg = { outfit: Outfit; seed: number };
+export const ROLES: Record<CharRole, RoleCfg> = {
+  // PEDAGANG MALUKU (CHARACTER_BIBLE.md): warm brown skin, short black hair,
+  // red cloth headband (old udeng), brown sarong, bare feet, red selendang
+  // (old sash) over a bare chest read as brown cloth. Seed 31.
+  pedagang: {
+    outfit: { jacket: "#7A4A2A", pants: "#6B4A2A", boots: SKIN_MALUKU, skin: SKIN_MALUKU, hat: "udeng", hatCol: "#A03028",
+      hair: HAIR_DARK, sash: "#A03028", noButtons: true },
+    seed: 31,
+  },
+  // PEJABAT VOC (CHARACTER_BIBLE.md): GENERIC official, never a likeness of
+  // any real person. Pale skin, dark blue coat with small gold VOC monogram
+  // on the chest (old chestText), white trousers, black buckle shoes, black
+  // widebrim hat + tricorne fold post-pass, thin moustache. Seed 41.
+  pejabat: {
+    outfit: { jacket: VOC_BLUE, pants: "#E8E0D0", boots: "#1A1A1A", skin: SKIN_PALE, hat: "widebrim", hatCol: TRICORNE,
+      hair: "#4A3020", buttons: GOLD, chestText: "VOC", chestTextCol: GOLD, noButtons: true, moustache: "#4A3020" },
+    seed: 41,
+  },
+  // RAJA MALUKU (CHARACTER_BIBLE.md): dark red robe with gold embroidery
+  // (old sash + dress), small gold crown, gold necklace read as the sash,
+  // stout build, seated at the treaty table. Seed 53.
+  raja: {
+    outfit: { jacket: "#7A2A2A", pants: "#3A2A1A", boots: "#2A1A10", skin: SKIN_RAJA, hat: "crown", sash: GOLD,
+      dress: "#7A2A2A", moustache: HAIR_DARK, build: "stout" },
+    seed: 53,
+  },
+  // PELAUT BELANDA (CHARACTER_BIBLE.md): background crew only. Pale skin,
+  // white cloth cap, loose white shirt, brown vest (old sash), dark trousers.
+  // Seed 67.
+  pelaut: {
+    outfit: { jacket: "#E8E0D0", pants: "#2E2A26", boots: "#4A3426", skin: SKIN_PALE, hat: "cap", cap: "#FFFFFF",
+      hair: HAIR_DARK, sash: "#6B4A2A", noButtons: true },
+    seed: 67,
+  },
+  // TENTARA VOC (CHARACTER_BIBLE.md): background row only, near-silhouette.
+  // Same dark blue as the pejabat but no tricorne (cloth cap), long rifle
+  // on the shoulder (old rifle). Seed 71.
+  tentara: {
+    outfit: { jacket: VOC_BLUE, pants: "#3A3A4A", boots: "#1A1A1A", skin: SKIN_PALE, hat: "cap", cap: VOC_BLUE,
+      hair: HAIR_DARK, rifle: true, noButtons: true },
+    seed: 71,
+  },
+};
+
+type PoseExpr = "neutral" | "puzzled" | "smile" | "ask" | "stern" | "calm" | "sly" | "pleased";
+const EXPR: Record<PoseExpr, { expr: OldExpr; lookUp?: number }> = {
+  neutral: { expr: "neutral" },
+  puzzled: { expr: "sceptic" },
+  smile: { expr: "smile_closed" },
+  ask: { expr: "nervous" },
+  stern: { expr: "stern" },
+  calm: { expr: "neutral" },
+  sly: { expr: "scheming" },
+  pleased: { expr: "smile" },
+};
+
+type PoseDef = {
+  mode: "march" | "stroll" | "stand" | "sit" | "kneel";
+  expr: PoseExpr; tilt?: number; headTilt?: number; point?: number; openHands?: number;
+  hold?: (g: Geom, role: CharRole, phase: number) => { side: -1 | 1; at: [number, number] };
+  prop?: Prop; lookUp?: number; blink?: boolean;
+  post?: (p: Pen, g: Geom, role: CharRole, phase: number) => void;
+};
+
+const H1 = (x: number, y: number) => () => ({ side: 1 as const, at: [x, y] as [number, number] });
+
+/** gold VOC coin in the open palm (S09): a gold disc with a darker ring,
+ *  drawn at the hold hand. */
+const coinAt = (p: Pen, x: number, y: number, u: number) => {
+  p.ell(x, y, 26 * u, 26 * u, GOLD, 3 * u);
+  p.ell(x, y, 18 * u, 18 * u, null, 2 * u);
+  p.dot(x, y, 4 * u, "#7A5A10");
+};
+
+/** big iron key in the hand (S12): bow + shaft + two teeth, gold-dark. */
+const keyAt = (p: Pen, x: number, y: number, u: number) => {
+  p.ell(x, y, 12 * u, 12 * u, "#3A3A3A", 3 * u);
+  p.stroke([[x + 10 * u, y + 4 * u], [x + 52 * u, y + 18 * u]], 7 * u, "#3A3A3A");
+  p.stroke([[x + 42 * u, y + 14 * u], [x + 42 * u, y + 26 * u]], 5 * u, "#3A3A3A");
+  p.stroke([[x + 50 * u, y + 17 * u], [x + 50 * u, y + 28 * u]], 5 * u, "#3A3A3A");
+};
+
+const POSE: Record<CharPose, PoseDef> = {
+  // S04 pedagang points at the VOC flag, puzzled (one brow raised).
+  point: { mode: "stand", expr: "puzzled", tilt: 4, headTilt: -6, point: 1 },
+  // S05 pedagang welcomes the arriving ships, both hands open.
+  greet: { mode: "stand", expr: "smile", tilt: -3, headTilt: -6, openHands: 0.7 },
+  // S20 pedagang looks at the camera and shrugs: may a company have an army?
+  ask: { mode: "stand", expr: "ask", tilt: 0, headTilt: -10, openHands: 1 },
+  // S08 pejabat signs the treaty, seated, stern and focused.
+  sign: { mode: "sit", expr: "stern", tilt: 8, headTilt: 10, hold: H1(360, 660), prop: "form" },
+  // S08 raja signs the treaty, seated, calm and diplomatic.
+  signSit: { mode: "sit", expr: "calm", tilt: -5, headTilt: 6, hold: H1(250, 660), prop: "form" },
+  // S09 pejabat holds a gold VOC coin up in his open palm, sly smile.
+  coin: { mode: "stand", expr: "sly", tilt: 3, headTilt: -4, hold: H1(330, 560),
+    post: (p, g) => coinAt(p, 330, 560, g.u) },
+  // S12 pejabat locks the spice chest, pleased, big key in hand.
+  lock: { mode: "stand", expr: "pleased", tilt: 5, headTilt: -4, hold: H1(360, 600),
+    post: (p, g) => keyAt(p, 360, 600, g.u) },
+  // S10 pelaut stands on deck; S20 pejabat stands before his soldiers.
+  stand: { mode: "stand", expr: "stern", tilt: 0, headTilt: 0 },
+  // S05 pelaut hauls the sail rope, right arm reaching up.
+  haul: { mode: "stand", expr: "neutral", tilt: 6, headTilt: -8, hold: H1(400, 380) },
+  // S05 pelaut carries a pepper sack on his shoulder (old bags prop).
+  carry: { mode: "march", expr: "neutral", tilt: 4, prop: "bags" },
+  // S02/S20 tentara march in a row, rifle on the shoulder (outfit rifle).
+  march: { mode: "march", expr: "neutral", tilt: 0 },
+};
+
+/** three-point tricorne fold over the pejabat widebrim hat (see the header
+ *  note): a shallow M-shaped brim in tricorne black, drawn after bodyFront
+ *  with p.rot cleared, so it lands in absolute canvas units. */
+const tricorneFold = (p: Pen, g: Geom) => {
+  const cy = g.crown;
+  p.rot = null;
+  p.poly([[205, cy + 30], [240, cy - 6], [300, cy + 14], [360, cy - 6], [395, cy + 30],
+    [360, cy + 34], [300, cy + 26], [240, cy + 34]], TRICORNE, 3);
+};
+
+/** one person: role + pose + phase. Design space 600 x 1000, feet y 975.
+ *  phase 0..1 drives walk steps (legs). */
+export const drawPerson = (p: Pen, role: CharRole, pose: CharPose, phase = 0) => {
+  const cfg = ROLES[role];
+  const def = POSE[pose];
+  const ex = EXPR[def.expr];
+  const tilt = def.tilt ?? 0, headTilt = def.headTilt ?? 0;
+  const g = geom(cfg.seed, def.mode, phase, 0);
+  bodyFront(p, cfg.outfit, {
+    phase, expr: ex.expr, mode: def.mode, lookUp: ex.lookUp ?? 0, blink: def.blink ?? false,
+    tilt, headTilt, point: def.point, openHands: def.openHands, prop: def.prop ?? null,
+    hold: def.hold?.(g, role, phase), facing: 0, seed: cfg.seed,
+  });
+  p.rot = null;
+  if (role === "pejabat") tricorneFold(p, g);
+  def.post?.(p, g, role, phase);
+};
