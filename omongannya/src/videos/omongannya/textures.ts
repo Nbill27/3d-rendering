@@ -180,7 +180,7 @@ export type PhoneState = "wait" | "feed" | "win100";
  *  name, no logo, no URL, no bonus text, no invitation to play. The
  *  only text is a balance readout and a neutral state word. */
 export const phoneScreen = (state: PhoneState): THREE.CanvasTexture =>
-  tex(`phone-${state}`, 640, 1024, (g) => {
+  tex(`phone-${state}-fix1`, 640, 1024, (g) => {
     const bg = g.createLinearGradient(0, 0, 0, 1024);
     bg.addColorStop(0, "#1A2340");
     bg.addColorStop(0.6, "#2E2440");
@@ -199,13 +199,17 @@ export const phoneScreen = (state: PhoneState): THREE.CanvasTexture =>
     g.closePath();
     g.fill();
     // Old man: generic white beard and toga, no face detail, no name.
+    // FIX1: toga shrunk and moved up (was a 190x220 oval centred at
+    // y560, its bottom edge sat exactly on the SALDO baseline and the
+    // white SALDO text on the white toga was invisible). Toga now ends
+    // at y690, well above the balance panel at y740.
     g.fillStyle = "#F5F0E8";
     g.beginPath();
-    g.ellipse(320, 560, 190, 220, 0, 0, Math.PI * 2);
+    g.ellipse(320, 520, 175, 170, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = "#D9A878";
     g.beginPath();
-    g.arc(320, 380, 110, 0, Math.PI * 2);
+    g.arc(320, 360, 100, 0, Math.PI * 2);
     g.fill();
     g.strokeStyle = "#0B0B0B";
     g.lineWidth = 8;
@@ -213,52 +217,61 @@ export const phoneScreen = (state: PhoneState): THREE.CanvasTexture =>
     // Beard.
     g.fillStyle = "#FFFFFF";
     g.beginPath();
-    g.ellipse(320, 470, 120, 110, 0, 0, Math.PI);
+    g.ellipse(320, 440, 110, 95, 0, 0, Math.PI);
     g.fill();
     for (let i = 0; i < 5; i++) {
       g.beginPath();
-      g.arc(240 + i * 40, 520, 34, 0, Math.PI * 2);
+      g.arc(240 + i * 40, 490, 30, 0, Math.PI * 2);
       g.fill();
     }
     // Mouth: closed in wait, open in feed.
     g.fillStyle = "#5A2A1A";
     if (state === "feed") {
       g.beginPath();
-      g.ellipse(320, 470, 34, 44, 0, 0, Math.PI * 2);
+      g.ellipse(320, 445, 30, 38, 0, 0, Math.PI * 2);
       g.fill();
     } else {
-      g.fillRect(296, 462, 48, 10);
+      g.fillRect(298, 440, 44, 9);
     }
     // Half-closed eyes.
     g.strokeStyle = "#0B0B0B";
     g.lineWidth = 7;
     g.beginPath();
-    g.moveTo(268, 380);
-    g.lineTo(308, 380);
-    g.moveTo(332, 380);
-    g.lineTo(372, 380);
+    g.moveTo(268, 360);
+    g.lineTo(308, 360);
+    g.moveTo(332, 360);
+    g.lineTo(372, 360);
     g.stroke();
-    // Balance readout.
+    // Balance readout on a dark panel, never on the white toga.
+    // FIX1: dark rounded panel y740-990 behind SALDO + number + MENANG,
+    // number shrunk 84px to 76px so "100.000" fits inside the screen.
+    g.fillStyle = "#10182E";
+    g.beginPath();
+    g.roundRect(70, 740, 500, 250, 24);
+    g.fill();
+    g.strokeStyle = "#2E3A5A";
+    g.lineWidth = 4;
+    g.stroke();
     g.fillStyle = "#F5F0E8";
-    g.font = "800 44px Poppins, sans-serif";
+    g.font = "800 40px Poppins, sans-serif";
     g.textAlign = "center";
-    g.fillText("SALDO", 320, 780);
-    g.font = "800 84px Poppins, sans-serif";
+    g.fillText("SALDO", 320, 795);
+    g.font = "800 76px Poppins, sans-serif";
     if (state === "win100") {
       g.fillStyle = "#F5C86A";
-      g.fillText("100.000", 320, 880);
+      g.fillText("100.000", 320, 890);
       g.fillStyle = "#FFFFFF";
-      g.font = "800 56px Poppins, sans-serif";
-      g.fillText("MENANG", 320, 960);
+      g.font = "800 52px Poppins, sans-serif";
+      g.fillText("MENANG", 320, 965);
     } else {
-      g.fillText("12.500", 320, 880);
+      g.fillText("12.500", 320, 890);
     }
     // Loading ring only while feeding.
     if (state === "feed") {
       g.strokeStyle = "#F5C86A";
       g.lineWidth = 12;
       g.beginPath();
-      g.arc(320, 512, 250, -0.6, 1.4);
+      g.arc(320, 480, 230, -0.6, 1.4);
       g.stroke();
     }
   });
@@ -302,30 +315,70 @@ export const charCard = (kind: "ujangkeju", shirt: Shirt): THREE.CanvasTexture =
       g.fillStyle = "#F08A1E";
       g.font = "800 64px Poppins, sans-serif";
       g.textAlign = "center";
-      g.fillText("KDM", 256, 570);
+      g.fillText("KDM", 256, 560);
       g.fillStyle = "#F5F0E8";
-      g.font = "800 30px Poppins, sans-serif";
-      g.fillText("SILIWANGI", 256, 616);
-      // Simplified white tiger, sitting, drawn from code.
-      g.fillStyle = "#F5F0E8";
+      g.font = "800 28px Poppins, sans-serif";
+      g.fillText("SILIWANGI", 256, 600);
+      // FIX1: tiger moved below SILIWANGI with a clear gap (was head at
+      // y640 overlapping the text at y616, and a white blob body). Now
+      // an orange striped tiger: head at y660, body at y720, tail
+      // curving up on the right, black stripes, white muzzle.
+      // Tail, orange with a black tip, curving up.
+      g.strokeStyle = "#F08A1E";
+      g.lineWidth = 14;
+      g.lineCap = "round";
       g.beginPath();
-      g.ellipse(256, 690, 62, 48, 0, 0, Math.PI * 2);
-      g.fill();
+      g.moveTo(306, 724);
+      g.quadraticCurveTo(344, 706, 338, 664);
+      g.stroke();
+      g.strokeStyle = "#0B0B0B";
+      g.lineWidth = 14;
       g.beginPath();
-      g.arc(256, 640, 34, 0, Math.PI * 2);
-      g.fill();
+      g.moveTo(338, 664);
+      g.lineTo(334, 678);
+      g.stroke();
+      // Body, orange with black stripes.
       g.fillStyle = "#F08A1E";
       g.beginPath();
-      g.moveTo(228, 616);
-      g.lineTo(238, 596);
-      g.lineTo(248, 616);
+      g.ellipse(256, 720, 58, 34, 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "#0B0B0B";
+      g.lineWidth = 6;
+      g.beginPath();
+      g.moveTo(226, 700);
+      g.lineTo(226, 736);
+      g.moveTo(256, 692);
+      g.lineTo(256, 748);
+      g.moveTo(286, 700);
+      g.lineTo(286, 736);
+      g.stroke();
+      // Head, orange, with ears and a white muzzle.
+      g.fillStyle = "#F08A1E";
+      g.beginPath();
+      g.moveTo(230, 646);
+      g.lineTo(222, 622);
+      g.lineTo(244, 636);
       g.closePath();
       g.fill();
       g.beginPath();
-      g.moveTo(264, 616);
-      g.lineTo(274, 596);
-      g.lineTo(284, 616);
+      g.moveTo(282, 646);
+      g.lineTo(290, 622);
+      g.lineTo(268, 636);
       g.closePath();
+      g.fill();
+      g.beginPath();
+      g.arc(256, 660, 26, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#F5F0E8";
+      g.beginPath();
+      g.ellipse(256, 670, 16, 10, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#0B0B0B";
+      g.beginPath();
+      g.arc(246, 654, 3, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.arc(266, 654, 3, 0, Math.PI * 2);
       g.fill();
     }
     // Arms, thick, hands open.
@@ -411,6 +464,96 @@ export const softDot = (): THREE.CanvasTexture =>
     grad.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = grad;
     g.fillRect(0, 0, 64, 64);
+  });
+
+/** FIX1: a readable thumb, drawn from code on a transparent card.
+ *  Was a plain tan box in world.tsx, read as a wooden plank. Now an
+ *  elongated oval with a rounded tip, a nail, an ink outline and a
+ *  finger crease, so it reads as a thumb pressing the screen. */
+export const thumbTexture = (): THREE.CanvasTexture =>
+  tex("thumb-fix1", 256, 512, (g) => {
+    g.clearRect(0, 0, 256, 512);
+    // Thumb body: elongated capsule, skin with ink outline.
+    g.fillStyle = "#D9A878";
+    g.strokeStyle = "#0B0B0B";
+    g.lineWidth = 8;
+    g.beginPath();
+    g.roundRect(84, 70, 88, 340, 44);
+    g.fill();
+    g.stroke();
+    // Nail at the tip.
+    g.fillStyle = "#F5D9B8";
+    g.beginPath();
+    g.ellipse(128, 138, 28, 48, 0, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    // Finger crease.
+    g.strokeStyle = "#8A6E4A";
+    g.lineWidth = 6;
+    g.beginPath();
+    g.moveTo(96, 260);
+    g.quadraticCurveTo(128, 276, 160, 260);
+    g.stroke();
+    // Soft highlight down the thumb.
+    g.fillStyle = "rgba(255,255,255,0.25)";
+    g.beginPath();
+    g.ellipse(108, 240, 12, 90, 0, 0, Math.PI * 2);
+    g.fill();
+  });
+
+/** FIX1: a motorbike silhouette, drawn from code on a transparent
+ *  card. Was a featureless yellow plane at y -1.2 in the middle of the
+ *  frame in N13, read as a floating yellow slip. Now two wheels, a
+ *  body and a rider, dark, riding on the road. */
+export const motorBike = (): THREE.CanvasTexture =>
+  tex("motor-fix1", 256, 128, (g) => {
+    g.clearRect(0, 0, 256, 128);
+    const wheel = (x: number) => {
+      g.fillStyle = "#0B0B0B";
+      g.beginPath();
+      g.arc(x, 96, 26, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#F5F0E8";
+      g.beginPath();
+      g.arc(x, 96, 8, 0, Math.PI * 2);
+      g.fill();
+    };
+    wheel(56);
+    wheel(200);
+    // Body and seat.
+    g.strokeStyle = "#2E3440";
+    g.lineWidth = 12;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(56, 96);
+    g.lineTo(120, 62);
+    g.lineTo(200, 96);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(120, 62);
+    g.lineTo(150, 58);
+    g.stroke();
+    // Rider: leaning torso, head, leg to the pedal.
+    g.strokeStyle = "#17181A";
+    g.lineWidth = 14;
+    g.beginPath();
+    g.moveTo(150, 58);
+    g.lineTo(128, 18);
+    g.stroke();
+    g.fillStyle = "#17181A";
+    g.beginPath();
+    g.arc(124, 10, 12, 0, Math.PI * 2);
+    g.fill();
+    g.lineWidth = 10;
+    g.beginPath();
+    g.moveTo(140, 56);
+    g.lineTo(168, 92);
+    g.stroke();
+    // Headlight.
+    g.fillStyle = "#F5C86A";
+    g.beginPath();
+    g.arc(206, 78, 7, 0, Math.PI * 2);
+    g.fill();
   });
 
 /** Fan blades, drawn from code, on a transparent card. */
