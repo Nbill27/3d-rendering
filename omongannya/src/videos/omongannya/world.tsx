@@ -336,11 +336,26 @@ export class World {
     // Table: top at waist height 0.78 so it never cuts a character's
     // chest (fix1 defect: the table crossed both bodies). Legs at
     // the corners, a low shelf, two stools.
-    const tableTop = box(2.2, 0.08, 1.1, wood); tableTop.position.set(0, 0.78, -0.6); wr.add(tableTop);
-    [[-1.0, -1.05], [1.0, -1.05], [-1.0, -0.15], [1.0, -0.15]].forEach(([x, z]) => {
+    // FIX-MEJA2 (2026-12-10, wowo: "karakter masih menembus meja,
+    // buat meja agak maju lagi"): the front panel alone was not
+    // enough. The characters are billboards that yaw to face the
+    // camera, standing at z -0.6 (N13) and z -0.4 (N30), in the
+    // MIDDLE of the old table depth (z -1.15 to -0.05), so the
+    // tabletop surface ran behind their bodies and they read as
+    // standing IN the table, not behind it. The whole table moves
+    // forward by TABLE_DZ so its back edge (-1.15 + 0.9 = -0.25)
+    // clears the front-most drawn point of both billboards
+    // (N13 ask pose, hand at ~0.5 m, yaw ~8 deg: z ~-0.53;
+    // N30 proud pose, yaw ~15 deg: z ~-0.32). Characters, cameras
+    // and the front panel are NOT moved; only the table and
+    // everything sitting on it (legs, shelf, panel, stools,
+    // glasses, steam, slip, wallet, hanging lamp).
+    const TABLE_DZ = 0.9;
+    const tableTop = box(2.2, 0.08, 1.1, wood); tableTop.position.set(0, 0.78, -0.6 + TABLE_DZ); wr.add(tableTop);
+    [[-1.0, -1.05 + TABLE_DZ], [1.0, -1.05 + TABLE_DZ], [-1.0, -0.15 + TABLE_DZ], [1.0, -0.15 + TABLE_DZ]].forEach(([x, z]) => {
       const leg = box(0.1, 0.78, 0.1, woodDark); leg.position.set(x, 0.39, z); wr.add(leg);
     });
-    const shelf = box(2.0, 0.05, 0.9, woodDark); shelf.position.set(0, 0.18, -0.6); wr.add(shelf);
+    const shelf = box(2.0, 0.05, 0.9, woodDark); shelf.position.set(0, 0.18, -0.6 + TABLE_DZ); wr.add(shelf);
     // Front panel (FIX-MEJA 2026-12-10, wowo: "tembus meja"): the
     // characters are full-body billboards standing at z -0.6, the
     // middle of the table depth, and the table had no front panel,
@@ -352,11 +367,11 @@ export class World {
     // floor, hides every leg below the tabletop for both N13 and
     // N30. Torsos, shirts, glasses and slip sit above y 0.78 and
     // are untouched; stools stand in front of the panel.
-    const frontPanel = box(2.2, 0.72, 0.06, wood); frontPanel.position.set(0, 0.38, -0.02); wr.add(frontPanel);
+    const frontPanel = box(2.2, 0.72, 0.06, wood); frontPanel.position.set(0, 0.38, -0.02 + TABLE_DZ); wr.add(frontPanel);
     [-1.15, 1.15].forEach((x) => {
       const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 14), woodDark);
-      stool.position.set(x, 0.45, 0.35); stool.castShadow = true; wr.add(stool);
-      const stoolLeg = box(0.08, 0.45, 0.08, woodDark); stoolLeg.position.set(x, 0.22, 0.35); wr.add(stoolLeg);
+      stool.position.set(x, 0.45, 0.35 + TABLE_DZ); stool.castShadow = true; wr.add(stool);
+      const stoolLeg = box(0.08, 0.45, 0.08, woodDark); stoolLeg.position.set(x, 0.22, 0.35 + TABLE_DZ); wr.add(stoolLeg);
     });
     // Coffee glasses ON the table (y 0.95), small enough and low
     // enough that they never cover a face (fix1 defect), with
@@ -367,16 +382,16 @@ export class World {
     // they read as coffee on the table and clear both shirts.
     [-1.0, 1.0].forEach((x, i) => {
       const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.18, 12), new THREE.MeshLambertMaterial({ color: "#3A2418" }));
-      glass.position.set(x, 0.95, -0.6); glass.castShadow = true; wr.add(glass);
+      glass.position.set(x, 0.95, -0.6 + TABLE_DZ); glass.castShadow = true; wr.add(glass);
       const st = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(0.9, 0.9, 0.95), transparent: true, opacity: 0.35, depthWrite: false }));
-      st.scale.setScalar(0.3); st.position.set(x, 1.25, -0.6); st.layers.set(NOINK); this.steam.push(st); wr.add(st);
+      st.scale.setScalar(0.3); st.position.set(x, 1.25, -0.6 + TABLE_DZ); st.layers.set(NOINK); this.steam.push(st); wr.add(st);
       void i;
     });
     // Yellow pay slip laid FLAT on the table (fix1 defect: it
     // floated mid-air), wallet beside it.
     const slip = plane(0.42, 0.2, new THREE.MeshBasicMaterial({ color: "#F5D84A", side: THREE.DoubleSide }));
-    slip.rotation.x = -Math.PI / 2; slip.rotation.z = 0.15; slip.position.set(0.65, 0.83, -0.6); slip.layers.set(NOINK); wr.add(slip);
-    const wallet = box(0.22, 0.05, 0.14, darkMat); wallet.position.set(0.95, 0.85, -0.75); wallet.rotation.y = 0.4; wr.add(wallet);
+    slip.rotation.x = -Math.PI / 2; slip.rotation.z = 0.15; slip.position.set(0.65, 0.83, -0.6 + TABLE_DZ); slip.layers.set(NOINK); wr.add(slip);
+    const wallet = box(0.22, 0.05, 0.14, darkMat); wallet.position.set(0.95, 0.85, -0.75 + TABLE_DZ); wallet.rotation.y = 0.4; wr.add(wallet);
     // String lights across the front (9 bulbs), swaying gently.
     const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 6.4, 6), darkMat);
     wire.rotation.z = Math.PI / 2; wire.position.set(0, 3.0, 1.2); wr.add(wire);
@@ -394,7 +409,7 @@ export class World {
     this.lampBulb.position.y = -1.25; this.lampBulb.layers.set(NOINK); this.lampGroup.add(this.lampBulb);
     const lampGlow2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(1, 0.8, 0.4), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
     lampGlow2.scale.setScalar(1.1); lampGlow2.position.y = -1.25; lampGlow2.layers.set(NOINK); this.lampGroup.add(lampGlow2);
-    this.lampGroup.position.set(0, 3.3, -0.6); wr.add(this.lampGroup);
+    this.lampGroup.position.set(0, 3.3, -0.6 + TABLE_DZ); wr.add(this.lampGroup);
     // Banana trees + grass tufts around the warung (environment
     // life, never static).
     [[-5.5, -4.5], [5.2, -4.2], [-6.0, -1.5], [6.0, 0.5]].forEach(([x, z]) => {
