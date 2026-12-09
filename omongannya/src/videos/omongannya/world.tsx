@@ -230,6 +230,11 @@ export class World {
     const woodDark = mat("woodDark", () => ({ color: "#5A4630" }));
     const floorWood = mat("floorWood", () => ({ map: planksHD(), color: "#9A7A52" }));
     const wallPlaster = mat("wallPlaster", () => ({ map: facade("bedWall", 4, 3, { wall: "#E8DCC0", shutter: "#5A4630" }), color: "#E8DCC0" }));
+    // Bedroom wall only: same plaster, but the painted windows use
+    // warm morning glass instead of the default sky blue, so the big
+    // window behind the phone reads warm (fix-blank QA note). The
+    // warung back wall keeps the shared wallPlaster (dusk) untouched.
+    const bedWallPlaster = mat("bedWallPlaster", () => ({ map: facade("bedWallWarm", 4, 3, { wall: "#E8DCC0", shutter: "#5A4630", glass: ["#f8e2a8", "#e0a050"] }), color: "#E8DCC0" }));
     const dirtGround = mat("dirtGround", () => ({ map: rep(cobbleHD(), 6, 6), color: "#8A6A48" }));
     const roofMat = mat("roofMat", () => ({ map: roofHD("#8A4A30"), color: "#8A4A30" }));
     const bambooMat = mat("bamboo", () => ({ color: "#A8A06A" }));
@@ -245,7 +250,7 @@ export class World {
     const bed = this.bedroom = new THREE.Group();
     const floor = plane(10, 8, floorWood);
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0.5); bed.add(floor);
-    const wall = box(10, 4.2, 0.3, wallPlaster); wall.position.set(0, 2.1, -3); bed.add(wall);
+    const wall = box(10, 4.2, 0.3, bedWallPlaster); wall.position.set(0, 2.1, -3); bed.add(wall);
     // Window with real morning light: frame + glowing glass + a
     // translucent light shaft falling to the floor.
     const winFrame = box(1.5, 1.7, 0.12, woodDark); winFrame.position.set(-1.9, 2.3, -2.82); bed.add(winFrame);
@@ -388,8 +393,13 @@ export class World {
     this.screenMat = new THREE.MeshBasicMaterial({ map: phoneScreen("wait"), transparent: false });
     const screen = plane(0.64, 1.32, this.screenMat);
     screen.layers.set(NOINK); this.phoneCard.add(screen);
-    this.phoneThumb = plane(0.3, 0.45, new THREE.MeshBasicMaterial({ map: thumbTexture(), transparent: true, side: THREE.DoubleSide }));
-    this.phoneThumb.position.set(0.12, -0.42, 0.03); this.phoneThumb.rotation.z = 0.25; this.phoneThumb.layers.set(NOINK);
+    // Thumb, shrunk and parked at the right edge of the screen so it
+    // never covers the centred SALDO / number text (fix-blank QA:
+    // at 0.3 wide and x 0.12 it covered "SALDO" -> "SALD" and
+    // "12.500" -> "12.50"). Text half-widths: SALDO ~0.06, number
+    // ~0.12; the thumb at x 0.22 spans ~0.14-0.28, clear of both.
+    this.phoneThumb = plane(0.26, 0.39, new THREE.MeshBasicMaterial({ map: thumbTexture(), transparent: true, side: THREE.DoubleSide }));
+    this.phoneThumb.position.set(0.22, -0.52, 0.03); this.phoneThumb.rotation.z = 0.35; this.phoneThumb.layers.set(NOINK);
     this.phoneCard.add(this.phoneThumb);
     this.phoneCard.position.set(0, 1.0, 0.5);
     R.add(this.phoneCard);
@@ -587,12 +597,17 @@ export class World {
         this.phoneCard.scale.setScalar(0.85);
         this.phoneThumb.visible = false;
       } else {
-        this.phoneCard.position.set(id === "N06" ? 0.05 : 0, 1.0 + 0.02 * Math.sin(f / 15), 0.5);
+        // Phone raised to y 1.2 (was 1.0): the SALDO panel bottom
+        // lands ~1290 px in frame, clear of the Full Ricks subtitle
+        // at 1340 px (fix-blank QA: at y 1.0 the panel bottom sat at
+        // ~1445 px, so "dari" sat on the panel and would have covered
+        // MENANG in win100). Phone top ~245 px, still in frame.
+        this.phoneCard.position.set(id === "N06" ? 0.05 : 0, 1.2 + 0.02 * Math.sin(f / 15), 0.5);
         this.phoneCard.rotation.set(0, id === "N06" ? -0.05 : 0, 0.03 * Math.sin(f / 20));
         this.phoneCard.scale.setScalar(1);
         this.phoneThumb.visible = true;
-        this.phoneThumb.position.set(0.12, id === "N06" ? -0.5 : -0.42, 0.03);
-        this.phoneThumb.rotation.z = id === "N06" ? 0.4 : 0.25;
+        this.phoneThumb.position.set(0.22, id === "N06" ? -0.54 : -0.52, 0.03);
+        this.phoneThumb.rotation.z = id === "N06" ? 0.4 : 0.35;
       }
     }
     // ---- cast (old cast, drawPerson billboards) ----
