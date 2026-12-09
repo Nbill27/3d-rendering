@@ -1,0 +1,69 @@
+# VOC stills TEST 1d: ONLY the 3 re-staged shots (S08, S16, S18) before any
+# full batch. Test 1c QA (parent, 2026-12-09 ~11:55 WIB): S08 ~63, S16 ~65,
+# S18 ~66, all FAIL vs 75 bar. Occluders FIXED (gate hidden, S18 camera
+# inside the fort), but composition still broken: the treaty table sliced
+# both signers at neck level (wowo 2026-12-09 12:00 WIB: "ini kenapa
+# nembus meja"), the S16 flagpole split the frame dead centre, the
+# subtitle covered MALUKU, the 1800 board hid the official's face, and
+# white legs showed under the floating desk slab. Round 1d is a CHANGE OF
+# APPROACH (re-stage, not a nudge), with geometry traces in SCORES.md:
+# S08/S18 signers now STAND behind the table (table at waist level, not
+# face level), the desk got a front apron + turned legs + wax seal +
+# inkwell/quill, S16 pole moved to the right third and the map raised so
+# MALUKU clears the subtitle band, S18 stamp rebuilt as a real object in
+# the hand. Skills used (wowo 2026-12-09 12:08 WIB): three_quarks dust
+# motes (deterministic, seeded) in S08/S16/S18 + golden spice dust above
+# the S08 table; anatomy principles for the crafted desk / map table /
+# stamp. Parent pushes THIS workflow first; only after these 3 test stills
+# pass QA does the parent push the full batch 1c (already staged).
+# STYLE (wowo 2026-12-09 10:37): GAYA LAMA for everything, subtitle stays
+# Full Ricks (Voc.tsx WordSub untouched). Frame table LOCKED 2026-12-09
+# (story.ts, 2280 frames, 76.00 s). Mids unchanged: S08 f825, S16 f1664,
+# S18 f1949.
+# Preconditions: the VocShort composition is pushed to branch
+# remotion-voc (code + fonts + audio parts). Push this workflow file
+# LAST so it triggers the run. Re-run needs a comment-only edit
+# (Majapahit lesson: no Run button for workflows not on the default
+# branch). A new batch means a NEW workflow file, not an edit to this one.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Voc stills test1d
+
+on:
+  push:
+    branches: [remotion-voc]
+    paths: [.github/workflows/render-voc-stills-test1d.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - { shot: "08", frame: 825 }
+          - { shot: "16", frame: 1664 }
+          - { shot: "18", frame: 1949 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-voc }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: voc
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: voc
+      - run: npx remotion browser install
+        working-directory: voc
+      - run: |
+          mkdir -p stills/test1d
+          npx remotion still src/index.ts VocShort stills/test1d/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: voc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voc-still-shot-${{ matrix.shot }}-test1d
+          path: voc/stills/test1d/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
