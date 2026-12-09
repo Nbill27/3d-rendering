@@ -1560,7 +1560,19 @@ export class World {
     }
     this.dagangPlane.visible = id === 2;
     this.menjajahPlane.visible = id === 2;
-    if (id === 2) (this.menjajahPlane.material as THREE.MeshBasicMaterial).opacity = smooth((u - 0.5) * 2);
+    if (id === 2) {
+      // Fix spanduk S02 (2026-12-09, wowo: "Perbaiki spanduk dulu"):
+      // crossfade bersih. Dulu hanya menjajahPlane yang di-fade-in
+      // (opacity smooth((u - 0.5) * 2)) sementara dagangPlane tetap
+      // opacity 1.0 di posisi yang sama, jadi f160-f177 jadi
+      // double-exposure "DAGAJAH?" yang tidak terbaca. Sekarang
+      // dagangPlane fade-out dengan jendela yang sama persis, jadi di
+      // tengah transisi keduanya setengah transparan dan di akhir
+      // hanya MENJAJAH? yang tersisa.
+      const flip = smooth((u - 0.5) * 2);
+      (this.dagangPlane.material as THREE.MeshBasicMaterial).opacity = 1 - flip;
+      (this.menjajahPlane.material as THREE.MeshBasicMaterial).opacity = flip;
+    }
     this.seal.visible = id === 7;
     if (id === 7) {
       const k = 0.6 + 0.4 * sealPhase(f);
