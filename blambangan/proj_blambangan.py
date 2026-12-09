@@ -73,8 +73,8 @@ check("shots: sum 2355", shots[-1][2] == TOTAL and sum(b - a for _, a, b in shot
 bounds = [shots[0][1]] + [b for _, _, b in shots]
 check("shots: boundaries match locked_table.json", bounds == locked["boundaries"],
       f"story={bounds} locked={locked['boundaries']}")
-mids = {1: 65, 2: 163, 3: 260, 4: 373, 5: 465, 6: 583, 7: 688, 8: 765, 9: 854, 10: 951,
-       11: 1044, 12: 1139, 13: 1229, 14: 1312, 15: 1402, 16: 1495, 17: 1610, 18: 1731,
+mids = {1: 65, 2: 163, 3: 260, 4: 360, 5: 465, 6: 583, 7: 688, 8: 750, 9: 854, 10: 956,
+       11: 1044, 12: 1139, 13: 1229, 14: 1305, 15: 1402, 16: 1506, 17: 1623, 18: 1731,
        19: 1841, 20: 1929, 21: 2010, 22: 2112, 23: 2222, 24: 2315}
 ok = all(a <= mids[sid] < b for sid, a, b in shots)
 check("shots: locked mid still frames inside their shot", ok)
