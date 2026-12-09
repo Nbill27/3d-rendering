@@ -1,0 +1,58 @@
+# Omongannya motion clips test 4: environment-motion proof before any
+# full render. Four clips, one per test shot, full shot frame ranges
+# (--frames ranges are INCLUSIVE on both ends). --muted renders video
+# with no audio track. Judged on motion only (pass/fail): the
+# background and props must keep moving from the first second, and the
+# clip must not read as a still image. Do NOT approve environment
+# motion from stills alone (chunked_render_verification skill).
+# What each clip proves: N04 phone screen blink, dust drift, fan turn
+# while the thumb taps; N06 loading ring, screen glow change, thumb
+# tap; N13 steam rising, warung lamp swaying, motor passing far down
+# the road while Ujangkeju leans toward Teman; N30 lamp sway, dust
+# drift, phone lifting while the win screen shows 100.000.
+# WOWO CORRECTION: "kaku" means the ENVIRONMENT being static, not the
+# character, so these clips are the proof that the world is alive.
+# Push this workflow file LAST, after the code is in the branch.
+# Re-run needs a comment-only edit (Majapahit lesson: no Run button
+# for workflows not on the default branch).
+name: Render Omongannya motion clips test4
+
+on:
+  push:
+    branches: [remotion-omongannya]
+    paths: [.github/workflows/render-omongannya-motion-clips-test4.yml]
+  workflow_dispatch:
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { clip: "n04", frames: "349-435" }
+          - { clip: "n06", frames: "521-601" }
+          - { clip: "n13", frames: "1147-1211" }
+          - { clip: "n30", frames: "2486-2596" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-omongannya }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: omongannya
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: omongannya
+      - run: npx remotion browser install
+        working-directory: omongannya
+      - run: |
+          mkdir -p clips/motion-clips
+          npx remotion render src/index.ts OmongannyaShort clips/motion-clips/clip-${{ matrix.clip }}.mp4 --frames=${{ matrix.frames }} --muted --timeout=600000
+        working-directory: omongannya
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omongannya-clip-${{ matrix.clip }}
+          path: omongannya/clips/motion-clips/clip-${{ matrix.clip }}.mp4
+          retention-days: 30
