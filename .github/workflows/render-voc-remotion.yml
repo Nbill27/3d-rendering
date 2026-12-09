@@ -1,0 +1,113 @@
+# VOC full render: 15 parallel chunks (152 frames each, 15 x 152 = 2280)
+# + assemble job that decodes the audio mix, runs assemble.py, and encodes
+# FINAL_VOC.mp4 with ffmpeg.
+# Preconditions:
+# - stills batch 1g QA: average 74.5, 10/21 pass, 0 critical override,
+#   all 21 shots 71-80 (run 48269962746). The stills bar (target 80, min 75
+#   per shot) is NOT met, but wowo ACCEPTED the stills as-is and ordered
+#   the full render on 2026-12-09 16:53 WIB ("Gas, render 21 foto penuh"
+#   after the batch 1g QA fork). No more stills rounds.
+# - NOTE: unlike Ujangkeju, no motion-clips verification was run for VOC;
+#   wowo ordered the render directly from the stills decision. Motion is
+#   checked on the finished video instead (frame-by-frame verification).
+# - VO accepted and frame table locked from Whisper timings (story.ts,
+#   TOTAL 2280 frames, 76.00 s, boundaries
+#   0/85/178/326/470/585/702/756/886/939/1103/1235/1289/1368/1546/1613/
+#   1716/1878/2021/2116/2231/2280);
+# - final_mix.wav built (76.00 s, 48 kHz stereo, -16 LUFS) and stored as
+#   voc/audio/final_mix_parts/final_mix.wav.b64.part* in the branch
+#   (14 parts, reassembled sha256
+#   8f40e70ae3e49e40220a42242109bc2a2cf619d1057ba1d4f69785f0897cc7a1);
+# - remotion/scripts/assemble.py carries the 2280 / 15x152 numbers
+#   (adapted from Ujangkeju 2910 / 15x194; 152 is the only equal split
+#   of 2280 into 15 chunks);
+# - code on branch is commit ba83972 (round 1g world.ts + assets.ts).
+# Push the workflow file LAST, after assemble.py is in the branch.
+# Re-run needs a comment-only edit (Majapahit lesson: no Run button for
+# workflows not on the default branch).
+# Subtitles ARE burnt in this render: Full Ricks WordSub in Voc.tsx reads
+# words.ts (157 entries) inside the composition. Audio is never in the
+# composition; it is muxed only in the assemble job.
+# LESSONS FROM UJANGKEJU RUN 48205305942 (read before touching this file):
+# 1. The audio decode path MUST match the branch tree exactly:
+#    voc/audio/final_mix_parts/final_mix.wav.b64.part* (local audio/ maps
+#    to repo voc/audio/). A wrong path fails the decode, not the render.
+# 2. The frame-count gate MUST use `ffprobe -count_frames` and echo the
+#    value before testing it. `ffprobe stream=nb_frames` returns N/A for
+#    MP4 without decoding, which failed the Ujangkeju assemble job even
+#    though FINAL_UJANGKEJU.mp4 was already correct (2910 frames). The
+#    gate below reads nb_read_frames, the field -count_frames fills.
+name: Render VocShort (15 parallel)
+
+on:
+  push:
+    branches: [remotion-voc]
+    paths: [.github/workflows/render-voc-remotion.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-voc }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: voc
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: voc
+      - run: npx remotion browser install
+        working-directory: voc
+      - run: |
+          START=$(( ${{ matrix.chunk }} * 152 ))
+          END=$(( START + 151 ))
+          mkdir -p frames
+          npx remotion render src/index.ts VocShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "152"
+        working-directory: voc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voc-frames-chunk-${{ matrix.chunk }}
+          path: voc/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-voc }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: voc-frames-chunk-*
+          path: frames
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat voc/audio/final_mix_parts/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          echo "8f40e70ae3e49e40220a42242109bc2a2cf619d1057ba1d4f69785f0897cc7a1  final_mix.wav" | sha256sum -c -
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - run: python3 voc/scripts/assemble.py frames frames-seq
+      - run: |
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_VOC.mp4
+          ffprobe -hide_banner FINAL_VOC.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 FINAL_VOC.mp4)
+          echo "frames: $FRAMES"
+          test "$FRAMES" = "2280"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_VOC
+          path: FINAL_VOC.mp4
+          retention-days: 30
