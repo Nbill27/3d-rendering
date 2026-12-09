@@ -162,11 +162,18 @@ const phoneB = (f: number, f0: number) => dolly([0, 1.12, 3.25], [0, 1.0, 0.5], 
 // not the same frame as N04.
 const phoneOpenA = (f: number, f0: number) => dolly([-0.4, 1.3, 3.8], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 50 });
 const phoneOpenB = (f: number, f0: number) => dolly([0.18, 1.1, 3.25], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 48 });
-// N13 medium warung: a slow tracking glide to the right across the
-// warung plus a push-in toward the pair, so the table, the two
-// characters and the road behind them read in depth.
-const warungA = (f: number, f0: number) => dolly([-0.8, 1.55, 4.0], [0, 1.05, -0.6], pushK(f, f0, 0.001), { fov: 54 });
-const warungB = (f: number, f0: number) => dolly([0.4, 1.35, 3.5], [0, 1.05, -0.6], pushK(f, f0, 0.001), { fov: 52 });
+// N13 medium warung: a centred push-in toward the pair, so the
+// table, the two characters and the road behind them read in depth.
+// FIX-N13: was a lateral tracking glide to the right (warungA x -0.8
+// to warungB x 0.4) with the pair at x +/-1.15; at f1179 the camera
+// sat at x 0.4, so Ujangkeju's centre was 20.7 deg off-axis against
+// a ~15.3 deg horizontal half-FOV and he was half out of frame, and
+// at the glide start the friend was out instead. A lateral track
+// cannot keep both ends of a 2.3 m pair in a 1080x1920 frame. The
+// push-in keeps the camera on the pair's centre line and the pair
+// moved in to x +/-0.65, so both read head-to-waist above the table.
+const warungA = (f: number, f0: number) => dolly([0, 1.5, 4.3], [0, 1.05, -0.6], pushK(f, f0, 0.001), { fov: 54 });
+const warungB = (f: number, f0: number) => dolly([0, 1.35, 3.8], [0, 1.05, -0.6], pushK(f, f0, 0.001), { fov: 52 });
 // N30 close-up: dolly-in plus a slow pan left, from the raised phone
 // toward Ujangkeju, so the win and the winner share one moving shot.
 const winA = (f: number, f0: number) => dolly([0.65, 1.5, 4.6], [-0.1, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 52 });

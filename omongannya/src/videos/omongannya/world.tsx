@@ -111,8 +111,14 @@ const SLOTS: Record<string, Slot[]> = {
   N04: [],
   N06: [],
   N13: [
-    { role: "ujangkeju", pose: "ask", x: -1.15, y: 0, z: -0.6, scale: 1 },
-    { role: "tetangga", pose: "stand", x: 1.15, y: 0, z: -0.6, scale: 0.98 },
+    // FIX-N13 round 2: pair pulled in a touch more, +/-0.65 to
+    // +/-0.60. The "ask" pose spreads Ujangkeju's arms ~0.5 m each
+    // way, so at +/-0.65 his raised left hand landed at 1.15 m off
+    // centre (15.3 deg, exactly the half-FOV) and was clipped by
+    // the frame edge. At +/-0.60 the hand sits at ~1.10 m (~14 deg),
+    // inside with margin, and the friend's hanging arms stay clear.
+    { role: "ujangkeju", pose: "ask", x: -0.6, y: 0, z: -0.6, scale: 1 },
+    { role: "tetangga", pose: "stand", x: 0.6, y: 0, z: -0.6, scale: 0.98 },
   ],
   N30: [{ role: "ujangkeju", pose: "proud", x: -0.75, y: 0, z: -0.4, scale: 1.05 }],
 };
@@ -335,6 +341,18 @@ export class World {
       const leg = box(0.1, 0.78, 0.1, woodDark); leg.position.set(x, 0.39, z); wr.add(leg);
     });
     const shelf = box(2.0, 0.05, 0.9, woodDark); shelf.position.set(0, 0.18, -0.6); wr.add(shelf);
+    // Front panel (FIX-MEJA 2026-12-10, wowo: "tembus meja"): the
+    // characters are full-body billboards standing at z -0.6, the
+    // middle of the table depth, and the table had no front panel,
+    // so from the warung cameras the sight line to their feet
+    // crossed the table front edge at y ~0.2, well below the top,
+    // and the legs showed in the open space under the top, sliced
+    // by the thin shelf. A solid wood front, flush with the top
+    // front edge (z -0.05), from just under the top down to the
+    // floor, hides every leg below the tabletop for both N13 and
+    // N30. Torsos, shirts, glasses and slip sit above y 0.78 and
+    // are untouched; stools stand in front of the panel.
+    const frontPanel = box(2.2, 0.72, 0.06, wood); frontPanel.position.set(0, 0.38, -0.02); wr.add(frontPanel);
     [-1.15, 1.15].forEach((x) => {
       const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 14), woodDark);
       stool.position.set(x, 0.45, 0.35); stool.castShadow = true; wr.add(stool);
@@ -342,8 +360,12 @@ export class World {
     });
     // Coffee glasses ON the table (y 0.95), small enough and low
     // enough that they never cover a face (fix1 defect), with
-    // rising steam.
-    [-0.55, 0.55].forEach((x, i) => {
+    // rising steam. FIX-N13 round 2: glasses sit at the table ends
+    // (+/-1.0), not at +/-0.55: once the pair moved in to +/-0.60,
+    // a glass at +/-0.55 stood dead-centre in front of each torso
+    // and hid "SILIWANGI" behind a black rectangle. At the ends
+    // they read as coffee on the table and clear both shirts.
+    [-1.0, 1.0].forEach((x, i) => {
       const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.18, 12), new THREE.MeshLambertMaterial({ color: "#3A2418" }));
       glass.position.set(x, 0.95, -0.6); glass.castShadow = true; wr.add(glass);
       const st = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(0.9, 0.9, 0.95), transparent: true, opacity: 0.35, depthWrite: false }));
