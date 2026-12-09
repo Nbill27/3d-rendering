@@ -1,0 +1,78 @@
+# BLOK KAMAR (2026-12-10, wowo "gas kelarin semuanya" phase 1):
+# environment-motion proof for the 12 bedroom shots before any full
+# render. Twelve clips, one per blok kamar shot, full shot frame
+# ranges (--frames ranges are INCLUSIVE on both ends). --muted
+# renders video with no audio track. Judged on motion only
+# (pass/fail): the background and props must keep moving from the
+# first second, and the clip must not read as a still image. Do NOT
+# approve environment motion from stills alone
+# (chunked_render_verification skill).
+# What each clip proves: N01 fan turn, curtain sway, dust drift while
+# Ujangkeju shakes his head; N02 fan turn, clock tick, dust drift
+# while he points; N03 blanket fold sway, dust drift, fan turn while
+# he lounges with the phone; N05 lamp flicker, curtain sway, dust
+# drift while he yawns and reaches for the phone; N07 fan turn, clock
+# tick, dust drift while he thumps his chest; N08 lamp flicker,
+# curtain sway, dust drift while he sits with the empty wallet;
+# N34 lamp flicker, curtain sway, dust drift while he shrugs with the
+# zero-balance phone; N35 lamp flicker, curtain sway, dust drift
+# while the phone lies flat on the mattress; N43 lamp flicker,
+# curtain sway, dust drift while the pinjol phone rings and vibrates
+# on the side table; N46 fan turn, clock tick, dust drift while he
+# points; N47 fan turn, clock tick, dust drift while he points at the
+# receipt stacks; N48 fan turn, clock tick, dust drift while he points
+# at the camera with the zero-balance phone.
+# WOWO CORRECTION: "kaku" means the ENVIRONMENT being static, not the
+# character, so these clips are the proof that the world is alive.
+# Push this workflow file LAST, after the code is in the branch.
+# Re-run needs a comment-only edit (Majapahit lesson: no Run button
+# for workflows not on the default branch).
+name: Render Omongannya motion clips blok kamar
+
+on:
+  push:
+    branches: [remotion-omongannya]
+    paths: [.github/workflows/render-omongannya-motion-clips-blok-kamar.yml]
+  workflow_dispatch:
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { clip: "n01", frames: "0-116" }
+          - { clip: "n02", frames: "117-232" }
+          - { clip: "n03", frames: "233-348" }
+          - { clip: "n05", frames: "436-520" }
+          - { clip: "n07", frames: "602-706" }
+          - { clip: "n08", frames: "707-804" }
+          - { clip: "n34", frames: "2842-2908" }
+          - { clip: "n35", frames: "2909-2968" }
+          - { clip: "n43", frames: "3536-3604" }
+          - { clip: "n46", frames: "3839-3951" }
+          - { clip: "n47", frames: "3952-4071" }
+          - { clip: "n48", frames: "4072-4179" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-omongannya }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: omongannya
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: omongannya
+      - run: npx remotion browser install
+        working-directory: omongannya
+      - run: |
+          mkdir -p clips/motion-clips
+          npx remotion render src/index.ts OmongannyaShort clips/motion-clips/clip-${{ matrix.clip }}.mp4 --frames=${{ matrix.frames }} --muted --timeout=600000
+        working-directory: omongannya
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omongannya-clip-${{ matrix.clip }}
+          path: omongannya/clips/motion-clips/clip-${{ matrix.clip }}.mp4
+          retention-days: 30
