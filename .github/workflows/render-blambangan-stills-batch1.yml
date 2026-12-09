@@ -1,0 +1,92 @@
+# Blambangan stills batch 1: one mid-shot frame per shot (24 shots).
+# Frame table LOCKED 2026-12-09 from wowo's Kira VO Whisper timings
+# (story.ts, 2355 frames, 78.50 s). VO received and verified
+# (audio/whisper_vo.json, 15 segments, 155 words; 159 script words,
+# difference is number tokenisation only). Naskah v2 locked, 13 lines.
+# Style: gaya LAMA cartoon-3D (pre-Ricks law) + subtitle Full Ricks baru,
+# preseden VOC. Hook S01 = angka "80.000 jadi 8.000" raksasa 0-3 detik.
+# Preconditions: the BlambanganShort composition is pushed to branch
+# remotion-blambangan (code + fonts + audio parts); VO accepted, frame
+# table locked from Whisper timings (story.ts). Push this workflow file
+# LAST so it triggers the run. Re-run needs a comment-only edit
+# (Majapahit lesson: no Run button for workflows not on the default
+# branch). A new batch means a NEW workflow file, not an edit to this one.
+# NOTE on audio: the composition is visual-only at still-render time
+# (no <Audio> / staticFile references in src/), so this workflow does
+# NOT decode audio. The audio base64 parts are pushed in batch 2 anyway
+# so the later full-render workflow can decode blambangan/audio/
+# final_mix_parts/final_mix.wav.b64.part* into final_mix.wav.
+# Mid-shot still frames (story.ts, boundaries
+# 0/130/197/324/423/507/659/718/812/896/1006/1083/1196/1263/1361/1444/
+# 1547/1673/1789/1894/1964/2056/2169/2275/2355): S01 f65, S02 f163,
+# S03 f260, S04 f373, S05 f465, S06 f583, S07 f688, S08 f765, S09 f854,
+# S10 f951, S11 f1044, S12 f1139, S13 f1229, S14 f1312, S15 f1402,
+# S16 f1495, S17 f1610, S18 f1731, S19 f1841, S20 f1929, S21 f2010,
+# S22 f2112, S23 f2222, S24 f2315.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+# QA lesson from VOC: check transition frames INSIDE shots, not only mids
+# (VOC S02 banner defect passed because its mid was clean); S18 counter
+# must be checked at f1684-1778, not only mid f1731; S16 impact dust
+# at f1501-1513.
+name: Render Blambangan stills batch1
+
+on:
+  push:
+    branches: [remotion-blambangan]
+    paths: [.github/workflows/render-blambangan-stills-batch1.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 65 }
+          - { shot: "02", frame: 163 }
+          - { shot: "03", frame: 260 }
+          - { shot: "04", frame: 373 }
+          - { shot: "05", frame: 465 }
+          - { shot: "06", frame: 583 }
+          - { shot: "07", frame: 688 }
+          - { shot: "08", frame: 765 }
+          - { shot: "09", frame: 854 }
+          - { shot: "10", frame: 951 }
+          - { shot: "11", frame: 1044 }
+          - { shot: "12", frame: 1139 }
+          - { shot: "13", frame: 1229 }
+          - { shot: "14", frame: 1312 }
+          - { shot: "15", frame: 1402 }
+          - { shot: "16", frame: 1495 }
+          - { shot: "17", frame: 1610 }
+          - { shot: "18", frame: 1731 }
+          - { shot: "19", frame: 1841 }
+          - { shot: "20", frame: 1929 }
+          - { shot: "21", frame: 2010 }
+          - { shot: "22", frame: 2112 }
+          - { shot: "23", frame: 2222 }
+          - { shot: "24", frame: 2315 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-blambangan }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: blambangan
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: blambangan
+      - run: npx remotion browser install
+        working-directory: blambangan
+      - run: |
+          mkdir -p stills/batch1
+          npx remotion still src/index.ts BlambanganShort stills/batch1/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: blambangan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blambangan-still-shot-${{ matrix.shot }}
+          path: blambangan/stills/batch1/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
