@@ -1,311 +1,633 @@
-// The 3D world for the 4 test shots, all from code: three.js boxes,
-// planes and cylinders with canvas-painted textures. No GLB, no images,
-// no AI art. Characters are 2D bean-head cards (textures.ts) standing
-// on the ground plane, never stickers: they cast no shadow on the
-// backdrop but stand in the 3D room with a floor and foreground blur.
-// Every motion is a pure deterministic function of the frame, so a
-// still and a motion clip show the same world. Min 3 purposeful
-// environment movements per test shot, from the first second.
-// Only N04, N06, N13, N30 are built. Any other shot id renders a dark
-// painted backdrop only; that is a placeholder, not a built shot.
-import React, { useMemo } from "react";
-import { charCard, fanBlades, motorBike, phoneScreen, roomBackdrop, softDot, thumbTexture, warungBackdrop } from "./textures";
-import { kenBurns, shotAt, type ShotDef } from "./story";
+// The Omongannya world as one three.js scene, REBUILT-OLD 2026-12-09
+// (wowo 22:02 WIB: visuals = OLD cartoon-3D style, whole look;
+// subtitles stay Full Ricks, see Omongannya.tsx).
+// Structure follows Majapahit world.ts (the old cartoon-3D engine
+// that passed QA and shipped): a World class with a gradient sky
+// dome, sun disc + halo, drifting clouds, a camera-relative
+// shadow-casting sun + cool fill + warm rim, twoTone Lambert
+// materials (shade.ts), fog, layered treelines, real 3D sets built
+// from code, and the cast staged through cast.ts (drawPerson
+// billboards from people.ts, the old cast code, with cardShade +
+// contact blobs). update(shotId, f, camera, scene) poses everything
+// for a shot at frame f (pure function of shot + f). Camera comes
+// from story.ts camAt (Majapahit grammar: smootherstep glides,
+// holds creep push-in, framing changes only via hard cut). Only
+// N04, N06, N13, N30 are built; any other shot renders the bedroom
+// set only as a placeholder, never claimed as built.
+// Every shot has 3 layers: foreground (near the lens, DOF-blurred),
+// midground (where the action happens), background (sky, treeline,
+// wall). Shadows are on, the rim light separates characters from
+// the background, dark/empty area stays under 25 percent because
+// there is no flat backdrop plane at all: sky dome + ground + sets
+// fill the whole frame. All from code (boxGeometry, cylinders,
+// cones, canvas-painted textures from paint.ts). NO GLB props
+// anywhere. No em dash.
+import * as THREE from "three";
+import { ctex, cloudHD, planksHD, facade, rep, roofHD, cobbleHD } from "./paint";
+import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
+import { TONE, CHAR, untone, twoTone } from "./shade";
+import { NOINK } from "./ink";
+import { Pool, Actor, Fx, stage, type Slot } from "./cast";
+import { FPS, shotAt, camAt, focusAt, type Light } from "./story";
+import { phoneScreen, thumbTexture, fanBlades, motorBike, glintTex } from "./textures";
 
-const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-const smooth = (x: number) => {
-  const u = clamp01(x);
-  return u * u * (3 - 2 * u);
+type Mats = Record<string, THREE.MeshLambertMaterial>;
+
+/** Judol light name -> engine light phase. The engine has no night
+ *  phase; the warung night shots use the dusk preset (warm low sun,
+ *  purple sky, lamp glow), the same look as the fix1 stills. */
+export const phaseOf = (l: Light): Phase => (l === "morning" ? "dawn" : l === "day" ? "day" : "dusk");
+
+const box = (w: number, h: number, d: number, mat: THREE.Material) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+};
+const plane = (w: number, h: number, mat: THREE.Material) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  m.receiveShadow = true;
+  return m;
 };
 
-const Backdrop: React.FC<{ shot: ShotDef }> = ({ shot }) => {
-  const tex = useMemo(
-    () =>
-      shot.id === "N13" || shot.id === "N30"
-        ? warungBackdrop()
-        : roomBackdrop(shot.light === "night" ? "night" : "morning"),
-    [shot]
-  );
-  return (
-    <mesh position={[0, 0, -3.2]}>
-      {/* FIX1: plane was 6.4x11.4, smaller than the camera frustum at
-          this depth (fov 40, cam z 14, distance 17.2: visible 7.04 wide
-          x 12.52 high), so dark AbsoluteFill bars showed top, bottom
-          and sides, about a quarter of the frame. Now 7.8x13.9, larger
-          than the frustum plus the 0.04 Ken Burns drift, so the painted
-          backdrop covers the whole frame. Aspect 0.561 matches the
-          1080x1920 texture, so painted elements keep their fractions. */}
-      <planeGeometry args={[7.8, 13.9]} />
-      <meshBasicMaterial map={tex} toneMapped={false} />
-    </mesh>
-  );
+/** Dusk treeline panorama, painted from code (Majapahit world.ts
+ *  treeline pattern: layered silhouettes + warm haze, not a photo):
+ *  far hazy band, mid band, near band, and a low mountain ridge,
+ *  all as dark tree clusters on transparency so the sky dome shows
+ *  through between them. */
+const treelineTex = () =>
+  ctex("treelineUjangDusk", 2048, 512, (g) => {
+    g.clearRect(0, 0, 2048, 512);
+    // Distant mountain ridge.
+    g.fillStyle = "#5A4A6A";
+    g.beginPath();
+    g.moveTo(0, 512);
+    for (let x = 0; x <= 2048; x += 128) g.lineTo(x, 300 + Math.sin(x * 0.004) * 60 + ((x * 37) % 50));
+    g.lineTo(2048, 512);
+    g.closePath();
+    g.fill();
+    // Three tree bands, far to near: each band is a row of canopy
+    // blobs on thin trunks, darker and taller as it comes nearer.
+    const bands: { y: number; h: number; col: string; step: number }[] = [
+      { y: 400, h: 90, col: "rgba(122,90,72,0.75)", step: 90 },
+      { y: 430, h: 120, col: "#5A4034", step: 70 },
+      { y: 460, h: 150, col: "#3E2E26", step: 55 },
+    ];
+    bands.forEach((b, bi) => {
+      for (let x = -20; x < 2068; x += b.step) {
+        const w = b.step * (0.7 + ((x * 13 + bi * 29) % 10) / 25);
+        const cx = x + ((x * 7 + bi * 11) % 20) - 10;
+        g.fillStyle = b.col;
+        g.fillRect(cx - 3, b.y, 6, 512 - b.y);
+        for (let k = 0; k < 4; k++) {
+          g.beginPath();
+          g.arc(cx - w / 2 + (k * w) / 3, b.y - 10 - (k % 2) * 18, w / 3.2, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+    });
+    // Warm haze band along the bottom so the treeline melts into the
+    // ground instead of ending on a hard line.
+    const hz = g.createLinearGradient(0, 420, 0, 512);
+    hz.addColorStop(0, "rgba(232,168,120,0)");
+    hz.addColorStop(1, "rgba(232,168,120,0.35)");
+    g.fillStyle = hz;
+    g.fillRect(0, 420, 2048, 92);
+  });
+
+/** Shots set at the warung kopi (SCENE_TABLE.md: the same warung
+ *  in N13-N14, N22-N28, N44; N30 keeps the warung treatment from
+ *  the fix1 build, which passed QA at 8.5 with no location
+ *  objection). Every other shot shows the bedroom set as a
+ *  placeholder until its own set is built. */
+const WARUNG_SHOTS = new Set(["N13", "N14", "N22", "N23", "N24", "N25", "N26", "N27", "N28", "N30", "N44"]);
+/** Character slots per test shot (old cast, drawPerson billboards).
+ *  N04/N06 are phone-only. N13: Ujangkeju leans in to ask, Teman
+ *  stands with his pay. N30: Ujangkeju proud, phone held up.
+ *  Dynamic poses in 2 of the 4 test shots (ask, proud); the phone
+ *  macros have no character to pose. N30 uses scale 1.05 so
+ *  Ujangkeju clears 40 percent of frame height at the close-up
+ *  camera distance. */
+const SLOTS: Record<string, Slot[]> = {
+  N04: [],
+  N06: [],
+  N13: [
+    { role: "ujangkeju", pose: "ask", x: -1.15, y: 0, z: -0.6, scale: 1 },
+    { role: "tetangga", pose: "stand", x: 1.15, y: 0, z: -0.6, scale: 0.98 },
+  ],
+  N30: [{ role: "ujangkeju", pose: "proud", x: -0.75, y: 0, z: -0.4, scale: 1.05 }],
 };
 
-const Floor: React.FC<{ color: string }> = ({ color }) => (
-  <mesh position={[0, -4.6, -0.5]} rotation={[-Math.PI / 2.35, 0, 0]}>
-    <planeGeometry args={[8, 5.5]} />
-    <meshLambertMaterial color={color} />
-  </mesh>
-);
+export class World {
+  root = new THREE.Group();
+  private pool = new Pool();
+  private actors: Actor[] = [];
+  private fxs: Fx[] = [];
+  private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight; private fill: THREE.DirectionalLight;
+  private rim: THREE.DirectionalLight;
+  private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
+  private fog = new THREE.Fog("#c8b8a8", 35, 450);
+  private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
+  private sunCache = new Map<string, THREE.Vector3>();
+  private discCache = new Map<string, THREE.Vector3>();
+  private cloudMaps: Record<Phase, THREE.Texture[]>;
+  private clouds: THREE.Mesh[] = [];
+  private cloudBase: { x: number; y: number; z: number; w: number; h: number; op: number }[] = [];
+  private nearClouds: THREE.Mesh[] = [];
+  private nearCloudBase: { x: number; y: number; z: number; w: number; v: number; op: number }[] = [];
+  private bedroom: THREE.Group; private warung: THREE.Group;
+  private phoneCard: THREE.Group;
+  private screenMat: THREE.MeshBasicMaterial; private screenKey = "";
+  private phoneThumb: THREE.Mesh;
+  private fanGroup: THREE.Group; private clockSecond: THREE.Group;
+  private curtains: THREE.Mesh[] = [];
+  private lampGroup: THREE.Group; private lampBulb: THREE.Mesh;
+  private motor: THREE.Mesh;
+  private steam: THREE.Sprite[] = [];
+  private dustMotes: { m: THREE.Sprite; x: number; y: number; z: number; ph: number; sp: number }[] = [];
+  private bananaFronds: { g: THREE.Group; ph: number }[] = [];
+  private tuftBase: { mesh: THREE.InstancedMesh; spots: [number, number, number][] }[] = [];
+  private treelineDusk: THREE.Mesh;
+  private frustum = new THREE.Frustum();
+  private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
-/** Deterministic dust / steam points. Pure function of the frame. */
-const Motes: React.FC<{ f: number; count: number; warm: boolean }> = ({ f, count, warm }) => {
-  const { positions, dot } = useMemo(() => {
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      positions[i * 3] = ((i * 0.731) % 1) * 5.4 - 2.7;
-      positions[i * 3 + 1] = ((i * 0.417) % 1) * 9 - 4.5;
-      positions[i * 3 + 2] = -2.4 + ((i * 0.191) % 1) * 2.2;
+  constructor() {
+    const R = this.root, M: Mats = {};
+    const mat = (key: string, make: () => THREE.MeshLambertMaterialParameters) => (M[key] ??= twoTone(new THREE.MeshLambertMaterial(make())));
+    // ---- sky + light (Majapahit pattern: gradient sky dome, sun
+    // disc + halo, 16 far clouds + 6 near clouds) ----
+    this.skyMat = new THREE.ShaderMaterial({
+      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
+        c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() } },
+      vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
+        void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
+          vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el));
+          c = mix(c, c2, smoothstep(e.x, e.y, el));
+          c = mix(c, c3, smoothstep(e.y, e.z, el));
+          c = mix(c, c4, smoothstep(e.z, e.w, el));
+          gl_FragColor = vec4(c, 1.0); }`,
+      side: THREE.BackSide, depthWrite: false, fog: false,
+    });
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 48, 24), this.skyMat);
+    this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(NOINK);
+    R.add(this.sky);
+    const discTex = () => ctex("sunDiscUjang", 128, 128, (g) => {
+      const gr = g.createRadialGradient(64, 64, 58, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    });
+    const haloTex = () => ctex("sunHaloUjang", 256, 256, (g) => {
+      const im = g.createImageData(256, 256);
+      for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+        const u = Math.hypot(x - 127.5, y - 127.5) / 128;
+        const a = (0.55 * Math.exp(-((u / 0.25) ** 2)) + 0.35 * Math.exp(-((u / 0.6) ** 2))) * (1 - Math.min(1, Math.max(0, (u - 0.8) / 0.2)));
+        const i = (y * 256 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(255 * Math.min(1, a));
+      }
+      g.putImageData(im, 0, 0);
+    });
+    this.sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(6.0, 4.8, 3.0), fog: false, depthWrite: false }));
+    this.sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: new THREE.Color(1, 1, 1), fog: false, depthWrite: false, depthTest: true,
+      transparent: true, blending: THREE.AdditiveBlending }));
+    this.sunDisc.renderOrder = 1; this.sunHalo.renderOrder = 5;
+    for (const m of [this.sunDisc, this.sunHalo]) { m.frustumCulled = false; m.layers.set(NOINK); R.add(m); }
+    this.hemi = new THREE.HemisphereLight("#b8c0d0", "#5a5044", 0.8);
+    this.sun = new THREE.DirectionalLight("#ffe0a8", 2.6);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.fill = new THREE.DirectionalLight("#3a4a7a", 0.2);
+    this.rim = new THREE.DirectionalLight("#ffd8b0", 0);
+    R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target, this.rim, this.rim.target);
+    this.cloudMaps = {
+      dawn: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dawn.cloud)),
+      day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)),
+      dusk: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.dusk.cloud)),
+      grey: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.grey.cloud)),
+    };
+    for (let i = 0; i < 16; i++) {
+      const ring = i % 2, a = (i / 16) * Math.PI * 2 + 0.3 + ring * 0.13, d = ring === 0 ? 350 + (i % 4) * 25 : 500 + (i % 4) * 40;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.dawn[i % 4], color: new THREE.Color(0.5, 0.55, 0.7), transparent: true, depthWrite: false, fog: false, opacity: 0.4 + (i % 5) * 0.08 }));
+      const w = 120 + ((i * 37) % 4) * 35 + (i % 3) * 12;
+      const h = w * (0.28 + (i % 4) * 0.07);
+      m.position.set(Math.cos(a) * d, 90 + (i % 5) * 28 + (i % 3) * 9, Math.sin(a) * d); m.scale.set(w, h, 1);
+      m.rotation.z = ((i * 13) % 7 - 3) * 0.02;
+      m.layers.set(NOINK);
+      this.clouds.push(m); this.cloudBase.push({ x: m.position.x, y: m.position.y, z: m.position.z, w, h, op: 0.4 + (i % 5) * 0.08 }); R.add(m);
     }
-    return { positions, dot: softDot() };
-  }, [count]);
-  const moved = useMemo(() => {
-    const out = new Float32Array(positions.length);
-    for (let i = 0; i < count; i++) {
-      const speed = 0.006 + (i % 3) * 0.004;
-      out[i * 3] = positions[i * 3] + Math.sin(f * 0.02 + i) * 0.18;
-      out[i * 3 + 1] = -4.5 + (((positions[i * 3 + 1] + 4.5 + f * speed) % 9) + 9) % 9;
-      out[i * 3 + 2] = positions[i * 3 + 2];
+    const nearSpecs: [number, number, number, number, number, number][] = [
+      [-157, 148, -400, 51, 9.8, 0.85], [-57, 147, -400, 55, 9.5, 0.8],
+      [43, 152, -400, 59, 8.8, 0.9], [143, 150, -400, 53, 8.8, 0.75],
+      [243, 152, -400, 60, 11.3, 0.85], [-257, 144, -400, 62, 8.2, 0.8],
+    ];
+    nearSpecs.forEach(([bx, by, bz, w, v, op], i) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.dawn[i % 4], color: new THREE.Color(0.9, 0.92, 0.98), transparent: true, depthWrite: false, fog: false, opacity: op }));
+      m.position.set(bx, by, bz); m.scale.set(w, w * 0.35, 1);
+      m.rotation.z = ((i * 17) % 7 - 3) * 0.02;
+      m.layers.set(NOINK);
+      this.nearClouds.push(m); this.nearCloudBase.push({ x: bx, y: by, z: bz, w, v, op }); R.add(m);
+    });
+
+    // ---- shared materials (twoTone Lambert, one lighting model) ----
+    const wood = mat("wood", () => ({ map: planksHD(), color: "#8A6E4A" }));
+    const woodDark = mat("woodDark", () => ({ color: "#5A4630" }));
+    const floorWood = mat("floorWood", () => ({ map: planksHD(), color: "#9A7A52" }));
+    const wallPlaster = mat("wallPlaster", () => ({ map: facade("bedWall", 4, 3, { wall: "#E8DCC0", shutter: "#5A4630" }), color: "#E8DCC0" }));
+    const dirtGround = mat("dirtGround", () => ({ map: rep(cobbleHD(), 6, 6), color: "#8A6A48" }));
+    const roofMat = mat("roofMat", () => ({ map: roofHD("#8A4A30"), color: "#8A4A30" }));
+    const bambooMat = mat("bamboo", () => ({ color: "#A8A06A" }));
+    const sofaMat = mat("sofa", () => ({ color: "#7A3B2E" }));
+    const pillowMat = mat("pillow", () => ({ color: "#E8DCC0" }));
+    const darkMat = mat("dark", () => ({ color: "#1A1A22" }));
+
+    // ================= BEDROOM (N04, N06) =================
+    // 3 layers: foreground = bed corner + pillow near the lens
+    // (DOF-blurred); midground = the phone, the hero prop; background
+    // = wall, window with morning light, clock, fan. Two warm
+    // practicals: the window sun and the bedside lamp.
+    const bed = this.bedroom = new THREE.Group();
+    const floor = plane(10, 8, floorWood);
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0.5); bed.add(floor);
+    const wall = box(10, 4.2, 0.3, wallPlaster); wall.position.set(0, 2.1, -3); bed.add(wall);
+    // Window with real morning light: frame + glowing glass + a
+    // translucent light shaft falling to the floor.
+    const winFrame = box(1.5, 1.7, 0.12, woodDark); winFrame.position.set(-1.9, 2.3, -2.82); bed.add(winFrame);
+    const winGlass = plane(1.3, 1.5, new THREE.MeshBasicMaterial({ color: "#F5E6B8" }));
+    winGlass.position.set(-1.9, 2.3, -2.75); winGlass.layers.set(NOINK); bed.add(winGlass);
+    const shaft = plane(1.6, 3.4, new THREE.MeshBasicMaterial({ color: "#FFE8B0", transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending }));
+    shaft.position.set(-1.4, 1.2, -1.4); shaft.rotation.set(0.5, 0.35, 0); shaft.layers.set(NOINK); bed.add(shaft);
+    // Curtains, swaying.
+    [-2.75, -1.05].forEach((x) => {
+      const c = plane(0.45, 1.9, new THREE.MeshBasicMaterial({ color: "#C8B8A0", side: THREE.DoubleSide }));
+      c.position.set(x, 2.3, -2.7); c.layers.set(NOINK); this.curtains.push(c); bed.add(c);
+    });
+    // Wall clock with a moving second hand.
+    const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 24), new THREE.MeshLambertMaterial({ color: "#F5F0E8" }));
+    clockFace.rotation.x = Math.PI / 2; clockFace.position.set(1.9, 2.7, -2.8); clockFace.castShadow = true; bed.add(clockFace);
+    const clockHand = new THREE.Group();
+    const hand = box(0.02, 0.22, 0.01, darkMat); hand.position.y = 0.1; clockHand.add(hand);
+    clockHand.position.set(1.9, 2.7, -2.76); this.clockSecond = clockHand; bed.add(clockHand);
+    // Wall fan, always turning.
+    this.fanGroup = new THREE.Group();
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 12), darkMat);
+    hub.rotation.x = Math.PI / 2; this.fanGroup.add(hub);
+    const blades = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: fanBlades(), transparent: true, side: THREE.DoubleSide }));
+    blades.position.z = 0.04; this.fanGroup.add(blades);
+    this.fanGroup.position.set(-2.9, 2.5, -2.7); bed.add(this.fanGroup);
+    // Foreground bed corner (near the lens, blurred by DOF) so the
+    // bottom of the frame is furnished, never an empty dark band.
+    const mattress = box(2.4, 0.35, 1.5, sofaMat); mattress.position.set(-1.4, 0.3, 2.1); mattress.rotation.y = 0.15; bed.add(mattress);
+    const pillow = box(0.8, 0.18, 0.5, pillowMat); pillow.position.set(-2.1, 0.55, 2.0); pillow.rotation.y = 0.15; bed.add(pillow);
+    // Side table with a warm bedside lamp (second practical).
+    const sideTable = box(0.7, 0.7, 0.5, woodDark); sideTable.position.set(2.3, 0.35, -2.4); bed.add(sideTable);
+    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.06, 12), darkMat);
+    lampBase.position.set(2.3, 0.73, -2.4); bed.add(lampBase);
+    const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.22, 12, 1, true), new THREE.MeshBasicMaterial({ color: "#F5C86A", side: THREE.DoubleSide }));
+    lampShade.position.set(2.3, 0.86, -2.4); bed.add(lampShade);
+    const lampGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(1, 0.8, 0.4), transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
+    lampGlow.scale.setScalar(0.6); lampGlow.position.set(2.3, 0.86, -2.4); lampGlow.layers.set(NOINK); bed.add(lampGlow);
+    // Dust motes drifting in the window shaft.
+    for (let i = 0; i < 12; i++) {
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(1, 0.95, 0.8), transparent: true, opacity: 0.55, depthWrite: false }));
+      m.scale.setScalar(0.08 + (i % 3) * 0.03); m.layers.set(NOINK);
+      this.dustMotes.push({ m, x: -2.2 + (i % 4) * 0.35, y: 0.4 + (i % 5) * 0.5, z: -2.2 + (i % 3) * 0.5, ph: i * 1.7, sp: 0.05 + (i % 3) * 0.02 });
+      bed.add(m);
     }
-    return out;
-  }, [f, positions, count]);
-  return (
-    <points>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[moved, 3]} />
-      </bufferGeometry>
-      <pointsMaterial
-        size={0.14}
-        map={dot}
-        transparent
-        opacity={warm ? 0.5 : 0.35}
-        color={warm ? "#F5E6B8" : "#CFE0F5"}
-        depthWrite={false}
-        sizeAttenuation
-      />
-    </points>
-  );
-};
+    R.add(bed);
 
-/** The generic Kakek Zeus phone, held in frame. The screen is a code
- *  texture; the thumb is a code-drawn hand card that taps on the tap
- *  word. No brand, no game name, no URL, no invitation. */
-const Phone: React.FC<{ f: number; state: "wait" | "feed" | "win100"; tapAt: number; scale?: number }> = ({ f, state, tapAt, scale = 1 }) => {
-  const tex = useMemo(() => phoneScreen(state), [state]);
-  const t = f / 30;
-  const tap = smooth((t - tapAt) / 0.12) * (1 - smooth((t - tapAt - 0.18) / 0.12));
-  return (
-    <group position={[0, 0.4, 0]} scale={scale}>
-      <mesh position={[0, 0, 0]}>
-        <boxGeometry args={[2.0, 3.3, 0.16]} />
-        <meshLambertMaterial color="#17181A" />
-      </mesh>
-      <mesh position={[0, 0, 0.1]}>
-        <planeGeometry args={[1.8, 2.9]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
-      </mesh>
-      {/* Screen blink: the glow breathes, it never goes dark. */}
-      <mesh position={[0, 0, 0.11]}>
-        <planeGeometry args={[1.8, 2.9]} />
-        <meshBasicMaterial color="#FFFFFF" transparent opacity={0.05 + 0.03 * Math.sin(f * 0.3)} depthWrite={false} />
-      </mesh>
-      {/* FIX1: thumb was a plain tan box, read as a wooden plank. Now
-          a code-drawn thumb card (oval, rounded tip, nail, crease),
-          at the bottom-right corner of the screen so it never covers
-          the centred SALDO / 100.000 / MENANG text. */}
-      <mesh position={[0.66, -1.28 + tap * 0.18, 0.22]} rotation={[0, 0, -0.3]}>
-        <planeGeometry args={[0.42, 0.84]} />
-        <meshBasicMaterial map={thumbTexture()} transparent toneMapped={false} />
-      </mesh>
-    </group>
-  );
-};
+    // ================= WARUNG (N13, N30) =================
+    // 3 layers: foreground = bamboo post near the lens + grass
+    // tufts; midground = table, two characters, hanging lamp, string
+    // lights; background = dusk treeline, road, passing motor,
+    // banana trees. Four warm practicals: hanging lamp, 9 string
+    // bulbs, warung glow, sun disc low on the horizon.
+    const wr = this.warung = new THREE.Group();
+    const ground = plane(30, 20, dirtGround); ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, 2); wr.add(ground);
+    this.treelineDusk = plane(26, 6.5, new THREE.MeshBasicMaterial({ map: treelineTex(), transparent: true, fog: false }));
+    this.treelineDusk.position.set(0, 3.25, -6.4); this.treelineDusk.layers.set(NOINK); wr.add(this.treelineDusk);
+    // Road behind the warung with a passing motor (far, on the road,
+    // never a toy in the middle of the frame).
+    const road = plane(30, 2.4, new THREE.MeshLambertMaterial({ color: "#3A3A42" }));
+    road.rotation.x = -Math.PI / 2; road.position.set(0, 0.02, -5.5); wr.add(road);
+    const roadLine = plane(30, 0.12, new THREE.MeshBasicMaterial({ color: "#E8DCC0" }));
+    roadLine.rotation.x = -Math.PI / 2; roadLine.position.set(0, 0.03, -5.5); wr.add(roadLine);
+    this.motor = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: motorBike(), transparent: true, side: THREE.DoubleSide }));
+    this.motor.position.set(2.5, 0.7, -5.5); this.motor.layers.set(NOINK); wr.add(this.motor);
+    // Roof on four bamboo posts, back wall, warung glow.
+    const roof = box(7, 0.25, 4.5, roofMat); roof.position.set(0, 3.4, -0.5); roof.rotation.z = 0.03; wr.add(roof);
+    const backWall = box(7, 2.6, 0.2, wallPlaster); backWall.position.set(0, 1.3, -2.6); wr.add(backWall);
+    const glow = plane(6.5, 2.4, new THREE.MeshBasicMaterial({ color: "#F5C86A", transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glow.position.set(0, 1.4, -2.45); glow.layers.set(NOINK); wr.add(glow);
+    [[-3.2, -2.4], [3.2, -2.4], [-3.2, 1.4], [3.2, 1.4]].forEach(([x, z]) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 3.4, 10), bambooMat);
+      post.position.set(x, 1.7, z); post.castShadow = true; wr.add(post);
+    });
+    // Foreground bamboo post near the lens (left edge, DOF-blurred).
+    const fgPost = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 5, 10), bambooMat);
+    fgPost.position.set(-3.4, 2.5, 1.6); fgPost.castShadow = true; wr.add(fgPost);
+    // Table: top at waist height 0.78 so it never cuts a character's
+    // chest (fix1 defect: the table crossed both bodies). Legs at
+    // the corners, a low shelf, two stools.
+    const tableTop = box(2.2, 0.08, 1.1, wood); tableTop.position.set(0, 0.78, -0.6); wr.add(tableTop);
+    [[-1.0, -1.05], [1.0, -1.05], [-1.0, -0.15], [1.0, -0.15]].forEach(([x, z]) => {
+      const leg = box(0.1, 0.78, 0.1, woodDark); leg.position.set(x, 0.39, z); wr.add(leg);
+    });
+    const shelf = box(2.0, 0.05, 0.9, woodDark); shelf.position.set(0, 0.18, -0.6); wr.add(shelf);
+    [-1.15, 1.15].forEach((x) => {
+      const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 14), woodDark);
+      stool.position.set(x, 0.45, 0.35); stool.castShadow = true; wr.add(stool);
+      const stoolLeg = box(0.08, 0.45, 0.08, woodDark); stoolLeg.position.set(x, 0.22, 0.35); wr.add(stoolLeg);
+    });
+    // Coffee glasses ON the table (y 0.95), small enough and low
+    // enough that they never cover a face (fix1 defect), with
+    // rising steam.
+    [-0.55, 0.55].forEach((x, i) => {
+      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.18, 12), new THREE.MeshLambertMaterial({ color: "#3A2418" }));
+      glass.position.set(x, 0.95, -0.6); glass.castShadow = true; wr.add(glass);
+      const st = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(0.9, 0.9, 0.95), transparent: true, opacity: 0.35, depthWrite: false }));
+      st.scale.setScalar(0.3); st.position.set(x, 1.25, -0.6); st.layers.set(NOINK); this.steam.push(st); wr.add(st);
+      void i;
+    });
+    // Yellow pay slip laid FLAT on the table (fix1 defect: it
+    // floated mid-air), wallet beside it.
+    const slip = plane(0.42, 0.2, new THREE.MeshBasicMaterial({ color: "#F5D84A", side: THREE.DoubleSide }));
+    slip.rotation.x = -Math.PI / 2; slip.rotation.z = 0.15; slip.position.set(0.65, 0.83, -0.6); slip.layers.set(NOINK); wr.add(slip);
+    const wallet = box(0.22, 0.05, 0.14, darkMat); wallet.position.set(0.95, 0.85, -0.75); wallet.rotation.y = 0.4; wr.add(wallet);
+    // String lights across the front (9 bulbs), swaying gently.
+    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 6.4, 6), darkMat);
+    wire.rotation.z = Math.PI / 2; wire.position.set(0, 3.0, 1.2); wr.add(wire);
+    for (let i = 0; i < 9; i++) {
+      const bx = -2.8 + i * 0.7;
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: "#FFD88A" }));
+      bulb.position.set(bx, 2.95 - Math.sin((i / 8) * Math.PI) * 0.12, 1.2); bulb.layers.set(NOINK); wr.add(bulb);
+    }
+    // Hanging lamp over the table: cable CONNECTED to the bulb
+    // (fix1 defect), swaying, with a warm glow.
+    this.lampGroup = new THREE.Group();
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 6), darkMat);
+    cable.position.y = -0.6; this.lampGroup.add(cable);
+    this.lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), new THREE.MeshBasicMaterial({ color: "#FFE8B0" }));
+    this.lampBulb.position.y = -1.25; this.lampBulb.layers.set(NOINK); this.lampGroup.add(this.lampBulb);
+    const lampGlow2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(1, 0.8, 0.4), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+    lampGlow2.scale.setScalar(1.1); lampGlow2.position.y = -1.25; lampGlow2.layers.set(NOINK); this.lampGroup.add(lampGlow2);
+    this.lampGroup.position.set(0, 3.3, -0.6); wr.add(this.lampGroup);
+    // Banana trees + grass tufts around the warung (environment
+    // life, never static).
+    [[-5.5, -4.5], [5.2, -4.2], [-6.0, -1.5], [6.0, 0.5]].forEach(([x, z]) => {
+      const b = this.buildBanana(x, z);
+      this.bananaFronds.push({ g: b, ph: x * 1.3 + z });
+      wr.add(b);
+    });
+    const tuftSpots: [number, number, number][] = [];
+    for (let i = 0; i < 26; i++) tuftSpots.push([((i * 37) % 13) - 6 + (i % 3) * 0.4, 0, -1 + ((i * 53) % 9) * 0.4]);
+    this.tuftBase.push(this.buildTufts(tuftSpots));
+    this.tuftBase.forEach((t) => wr.add(t.mesh));
+    R.add(wr);
 
-const UjangkejuCard: React.FC<{ f: number; shirt: "plain" | "kdm"; x: number; y: number; lean?: number }> = ({ f, shirt, x, y, lean = 0 }) => {
-  const tex = useMemo(() => charCard("ujangkeju", shirt), [shirt]);
-  const breathe = Math.sin(f * 0.11) * 0.02;
-  return (
-    <group position={[x, y + breathe, 0]} rotation={[0, 0, lean + Math.sin(f * 0.05) * 0.01]}>
-      <mesh>
-        <planeGeometry args={[2.0, 4.0]} />
-        <meshBasicMaterial map={tex} transparent toneMapped={false} />
-      </mesh>
-    </group>
-  );
-};
+    // ---- hero phone prop (real 3D: body + screen + thumb) ----
+    this.phoneCard = new THREE.Group();
+    const phoneBody = box(0.72, 1.42, 0.06, darkMat);
+    phoneBody.position.z = -0.035; this.phoneCard.add(phoneBody);
+    this.screenMat = new THREE.MeshBasicMaterial({ map: phoneScreen("wait"), transparent: false });
+    const screen = plane(0.64, 1.32, this.screenMat);
+    screen.layers.set(NOINK); this.phoneCard.add(screen);
+    this.phoneThumb = plane(0.3, 0.45, new THREE.MeshBasicMaterial({ map: thumbTexture(), transparent: true, side: THREE.DoubleSide }));
+    this.phoneThumb.position.set(0.12, -0.42, 0.03); this.phoneThumb.rotation.z = 0.25; this.phoneThumb.layers.set(NOINK);
+    this.phoneCard.add(this.phoneThumb);
+    this.phoneCard.position.set(0, 1.0, 0.5);
+    R.add(this.phoneCard);
 
-const TemanCard: React.FC<{ f: number; x: number; y: number }> = ({ f, x, y }) => {
-  const tex = useMemo(() => charCard("ujangkeju", "teman"), []);
-  const breathe = Math.sin(f * 0.11 + 1.3) * 0.02;
-  return (
-    <group position={[x, y + breathe, -0.4]}>
-      <mesh>
-        <planeGeometry args={[1.8, 3.6]} />
-        <meshBasicMaterial map={tex} transparent toneMapped={false} />
-      </mesh>
-    </group>
-  );
-};
+    // ---- cast actors + fx (fixed pool, driven per frame by
+    // stage() in update(); hidden until a shot assigns them) ----
+    // Max live: N13 stages 2 characters + 4 contact blobs, N30
+    // stages 1 character + 2 blobs. 4 actors + 8 fx cover every
+    // test shot with room for the full board later.
+    for (let i = 0; i < 4; i++) this.actors.push(new Actor(R));
+    for (let i = 0; i < 8; i++) this.fxs.push(new Fx(R));
+  }
 
-/** N04: macro HP, Kakek Zeus waiting, saldo kecil. */
-const ShotN04: React.FC<{ f: number }> = ({ f }) => (
-  <group>
-    <Backdrop shot={shotAt(f)} />
-    <Floor color="#4A3220" />
-    <Phone f={f} state="wait" tapAt={11.85} scale={1.55} />
-    <Motes f={f} count={70} warm={false} />
-    {/* Fan, blurred in the background, always turning. */}
-    <mesh position={[-2.2, 2.6, -2.2]} rotation={[0, 0, f * 0.22]}>
-      <planeGeometry args={[1.1, 1.1]} />
-      <meshBasicMaterial map={fanBlades()} transparent toneMapped={false} opacity={0.85} />
-    </mesh>
-  </group>
-);
+  private buildBanana(x: number, z: number) {
+    const g = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 2.6, 8), new THREE.MeshLambertMaterial({ color: "#6A7A4A" }));
+    trunk.position.y = 1.3; trunk.castShadow = true; g.add(trunk);
+    for (let i = 0; i < 6; i++) {
+      const frond = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.45), new THREE.MeshLambertMaterial({ color: "#4A7A3A", side: THREE.DoubleSide }));
+      frond.position.set(Math.cos((i / 6) * Math.PI * 2) * 0.7, 2.7, Math.sin((i / 6) * Math.PI * 2) * 0.7);
+      frond.rotation.set(Math.sin((i / 6) * Math.PI * 2) * 0.5 - 0.6, (i / 6) * Math.PI * 2, Math.cos((i / 6) * Math.PI * 2) * 0.5);
+      frond.castShadow = true; g.add(frond);
+    }
+    g.position.set(x, 0, z);
+    return g;
+  }
 
-/** N06: macro HP, feeding the old man, loading ring. */
-const ShotN06: React.FC<{ f: number }> = ({ f }) => (
-  <group>
-    <Backdrop shot={shotAt(f)} />
-    <Floor color="#4A3220" />
-    <Phone f={f} state="feed" tapAt={17.85} scale={1.55} />
-    <Motes f={f} count={70} warm={false} />
-    <mesh position={[-2.2, 2.6, -2.2]} rotation={[0, 0, f * 0.22]}>
-      <planeGeometry args={[1.1, 1.1]} />
-      <meshBasicMaterial map={fanBlades()} transparent toneMapped={false} opacity={0.85} />
-    </mesh>
-  </group>
-);
+  private buildTufts(spots: [number, number, number][]) {
+    const geo = new THREE.ConeGeometry(0.06, 0.5, 5);
+    const mat = new THREE.MeshLambertMaterial({ color: "#5A8A3A" });
+    const mesh = new THREE.InstancedMesh(geo, mat, spots.length * 5);
+    mesh.castShadow = true;
+    const m = new THREE.Matrix4();
+    spots.forEach(([x, y, z], i) => {
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2 + i;
+        m.makeRotationY(a);
+        m.setPosition(x + Math.cos(a) * 0.08, y + 0.25, z + Math.sin(a) * 0.08);
+        mesh.setMatrixAt(i * 5 + k, m);
+      }
+    });
+    return { mesh, spots };
+  }
 
-/** N13: warung kopi, medium. Ujangkeju (KDM shirt, N13 >= N08) leans
- *  over the table toward Teman, who has the wallet and pay slip. */
-const ShotN13: React.FC<{ f: number; shot: ShotDef }> = ({ f, shot }) => {
-  const u = clamp01((f - shot.a) / Math.max(1, shot.b - shot.a));
-  const lean = -0.06 * smooth(u / 0.4);
-  const motorX = -3.2 + u * 6.4;
-  return (
-    <group>
-      <Backdrop shot={shot} />
-      <Floor color="#3A2A18" />
-      {/* FIX1: warung table. Was top at y -2.49 while the characters
-          stood at y -1.1, so their sandals landed on the table top in
-          screen space and they read as standing ON the table. Now the
-          table top is at waist height (y -2.10) and the characters
-          stand at y -2.2 with feet at about y -3.9 on the floor in
-          front of the table, the table in front of their lower legs. */}
-      <mesh position={[0, -2.21, -0.6]}>
-        <boxGeometry args={[4.6, 0.22, 1.6]} />
-        <meshLambertMaterial color="#7A5A3A" />
-      </mesh>
-      <mesh position={[-1.8, -3.21, -0.6]}>
-        <boxGeometry args={[0.22, 2.0, 0.22]} />
-        <meshLambertMaterial color="#5A3A22" />
-      </mesh>
-      <mesh position={[1.8, -3.21, -0.6]}>
-        <boxGeometry args={[0.22, 2.0, 0.22]} />
-        <meshLambertMaterial color="#5A3A22" />
-      </mesh>
-      {/* Two coffee glasses, steam rising from each. */}
-      {[-0.9, 0.9].map((x) => (
-        <group key={x} position={[x, -1.85, -0.2]}>
-          <mesh>
-            <cylinderGeometry args={[0.22, 0.18, 0.5, 20]} />
-            <meshLambertMaterial color="#3A2412" />
-          </mesh>
-          <mesh position={[0, 0.3, 0]}>
-            <cylinderGeometry args={[0.19, 0.19, 0.06, 20]} />
-            <meshBasicMaterial color="#2A1608" toneMapped={false} />
-          </mesh>
-        </group>
-      ))}
-      <Motes f={f} count={50} warm />
-      {/* Wallet and pay slip ON the table, not floating. The slip lies
-          flat on the table top in front of Teman; the wallet sits on
-          the table next to it. */}
-      <mesh position={[1.1, -2.02, -0.1]} rotation={[0, 0, 0.2]}>
-        <boxGeometry args={[0.7, 0.08, 0.45]} />
-        <meshLambertMaterial color="#5A3A22" />
-      </mesh>
-      <mesh position={[0.4, -2.06, -0.1]} rotation={[-Math.PI / 2.3, 0, -0.12]}>
-        <planeGeometry args={[0.8, 0.5]} />
-        <meshBasicMaterial color="#F5F0E8" toneMapped={false} />
-      </mesh>
-      {/* FIX1: motor was a featureless yellow plane at y -1.2 in the
-          middle of the frame, read as a floating yellow slip. Now a
-          code-drawn motorbike silhouette riding on the road at y -3.4,
-          far down the road behind the table. */}
-      <mesh position={[motorX, -3.4, -2.6]}>
-        <planeGeometry args={[0.9, 0.45]} />
-        <meshBasicMaterial map={motorBike()} transparent toneMapped={false} />
-      </mesh>
-      {/* Hanging warung lamp, swaying. FIX1: cord lengthened so it
-          reaches the bulb (was a gap between cord end and bulb top),
-          bulb shrunk from r0.30 to r0.22. */}
-      <group position={[0, 3.4, -1.6]} rotation={[0, 0, Math.sin(f * 0.05) * 0.04]}>
-        <mesh position={[0, -0.9, 0]}>
-          <cylinderGeometry args={[0.02, 0.02, 1.8, 8]} />
-          <meshBasicMaterial color="#0B0B0B" toneMapped={false} />
-        </mesh>
-        <mesh position={[0, -1.85, 0]}>
-          <sphereGeometry args={[0.22, 16, 12]} />
-          <meshBasicMaterial color="#F5C86A" toneMapped={false} />
-        </mesh>
-      </group>
-      <TemanCard f={f} x={1.35} y={-2.2} />
-      <UjangkejuCard f={f} shirt="kdm" x={-1.35} y={-2.2} lean={lean} />
-    </group>
-  );
-};
+  /** Sun direction from the shot's light preset (Majapahit pattern:
+   *  the sun is frozen per shot, computed once per shot id from the
+   *  preset azimuth/elevation, so the shadows never crawl while the
+   *  camera glides). */
+  private shotSun(key: string, L: LightPreset) {
+    let dir = this.sunCache.get(key);
+    if (!dir) {
+      const az = (L.az * Math.PI) / 180, el = (L.el * Math.PI) / 180;
+      dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
+      this.sunCache.set(key, dir);
+    }
+    return dir;
+  }
+  private discDirFor(phase: Phase, disc: THREE.Vector3) {
+    const key = `${phase}`;
+    const cached = this.discCache.get(key);
+    if (cached) return cached;
+    const L = LIGHTS[phase];
+    const az = (L.az * Math.PI) / 180, el = (L.el * Math.PI) / 180;
+    disc.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
+    this.discCache.set(key, disc.clone());
+    return disc;
+  }
 
-/** N30: close-up, Ujangkeju holds the phone up, screen shows 100.000. */
-const ShotN30: React.FC<{ f: number; shot: ShotDef }> = ({ f, shot }) => {
-  const u = clamp01((f - shot.a) / Math.max(1, shot.b - shot.a));
-  const lift = smooth((u - 0.55) / 0.3) * 0.5;
-  return (
-    <group>
-      <Backdrop shot={shot} />
-      <Floor color="#3A2A18" />
-      <Motes f={f} count={60} warm />
-      {/* Warung lamp swaying, leaves outside the warung. FIX1: was a
-          bare sphere with no cord, read as a floating yellow ball.
-          Now a cord from above down to the bulb, bulb shrunk r0.26
-          to r0.20. */}
-      <group position={[1.8, 3.2, -1.8]} rotation={[0, 0, Math.sin(f * 0.05 + 0.8) * 0.05]}>
-        <mesh position={[0, -0.55, 0]}>
-          <cylinderGeometry args={[0.02, 0.02, 1.1, 8]} />
-          <meshBasicMaterial color="#0B0B0B" toneMapped={false} />
-        </mesh>
-        <mesh position={[0, -1.2, 0]}>
-          <sphereGeometry args={[0.2, 16, 12]} />
-          <meshBasicMaterial color="#F5C86A" toneMapped={false} />
-        </mesh>
-      </group>
-      <UjangkejuCard f={f} shirt="kdm" x={-0.7} y={-1.0} lean={-0.03} />
-      <group position={[1.15, -0.6 + lift, 0.6]} rotation={[0, 0, -0.35 + lift * 0.2]}>
-        <Phone f={f} state="win100" tapAt={85.6} scale={0.85} />
-      </group>
-    </group>
-  );
-};
-
-export const World: React.FC<{ shot: ShotDef; f: number }> = ({ shot, f }) => {
-  const drift = kenBurns(shot, f);
-  return (
-    <group position={[drift, 0, 0]}>
-      {shot.id === "N04" ? (
-        <ShotN04 f={f} />
-      ) : shot.id === "N06" ? (
-        <ShotN06 f={f} />
-      ) : shot.id === "N13" ? (
-        <ShotN13 f={f} shot={shot} />
-      ) : shot.id === "N30" ? (
-        <ShotN30 f={f} shot={shot} />
-      ) : (
-        <group>
-          <Backdrop shot={shot} />
-          <Floor color="#3A2A18" />
-          <Motes f={f} count={40} warm={false} />
-        </group>
-      )}
-    </group>
-  );
-};
+  update(id: string, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+    const shot = shotAt(f);
+    const phase = phaseOf(shot.light);
+    const L = LIGHTS[phase];
+    const K = LOOK[phase];
+    const u = f / FPS;
+    // ---- camera (Majapahit grammar, from story.ts camAt) ----
+    const c = camAt(id, f);
+    cam.position.set(c.pos[0], c.pos[1], c.pos[2]);
+    cam.lookAt(c.look[0], c.look[1], c.look[2]);
+    if (c.roll) cam.rotateZ(c.roll);
+    cam.fov = c.fov;
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    // ---- light rig (Majapahit pattern: hemi + sun + fill + rim) ----
+    const shimmer = Math.sin(f * 0.12) * 0.5 + Math.sin(f * 0.043 + 1.7) * 0.5;
+    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
+    const sunDir = this.shotSun(id, L);
+    this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
+    this.sun.position.copy(cam.position).addScaledVector(sunDir, 25);
+    this.sun.target.position.set(c.look[0], c.look[1], c.look[2]);
+    this.sun.shadow.camera.left = -6; this.sun.shadow.camera.right = 6;
+    this.sun.shadow.camera.top = 6; this.sun.shadow.camera.bottom = -6;
+    this.sun.shadow.camera.near = 1; this.sun.shadow.camera.far = 60;
+    this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias;
+    const fillDir = new THREE.Vector3(-0.6, 0.5, 0.8).normalize();
+    this.fill.color.set(L.fillCol); this.fill.intensity = L.fillI;
+    this.fill.position.copy(cam.position).addScaledVector(fillDir, 20);
+    this.fill.target.position.set(c.look[0], c.look[1], c.look[2]);
+    // Warm rim from behind the subject so characters separate from
+    // the background (rim light 3-6 px on the card edge).
+    this.rim.color.set("#ffd8b0"); this.rim.intensity = L.sunI * 0.25;
+    this.rim.position.set(c.look[0] + (c.look[0] - c.pos[0]) * 0.5, c.look[1] + 4, c.look[2] + (c.look[2] - c.pos[2]) * 0.5);
+    this.rim.target.position.set(c.look[0], c.look[1], c.look[2]);
+    // ---- two-tone uniforms (world + character cards) ----
+    // C3 triples in lights.ts are already linear working-space
+    // values, so they go in directly (Majapahit world.ts line 1437);
+    // only hex strings get untone() (sky stops, fog).
+    TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
+    TONE.uLambert.value = L.lambert;
+    TONE.uSideK.value = L.sideK + shimmer * L.sideK * 0.5;
+    TONE.uTerm.value = L.term;
+    TONE.uBounce.value.set(K.bounce[0], K.bounce[1], K.bounce[2]);
+    TONE.uSat.value = K.sat;
+    CHAR.uCharTint.value.set(L.charTint[0], L.charTint[1], L.charTint[2]);
+    CHAR.uCharShade.value = L.charShade;
+    CHAR.uGrad.value = L.charGrad;
+    CHAR.uBodyGrad.value = L.bodyGrad;
+    CHAR.uSideTint.value.set(L.sideTint[0], L.sideTint[1], L.sideTint[2]);
+    // ---- sky, fog, sun disc, clouds ----
+    const skyU = this.skyMat.uniforms;
+    (skyU.c0.value as THREE.Color).set(untone(K.sky.c[0]));
+    (skyU.c1.value as THREE.Color).set(untone(K.sky.c[1]));
+    (skyU.c2.value as THREE.Color).set(untone(K.sky.c[2]));
+    (skyU.c3.value as THREE.Color).set(untone(K.sky.c[3]));
+    (skyU.c4.value as THREE.Color).set(untone(K.sky.c[4]));
+    const rad = (d: number) => (d * Math.PI) / 180;
+    (skyU.e.value as THREE.Vector4).set(rad(K.sky.e[1]), rad(K.sky.e[2]), rad(K.sky.e[3]), rad(K.sky.e[4]));
+    this.sky.position.copy(cam.position);
+    scene.fog = this.fog;
+    this.fog.color.set(L.fog); this.fog.near = L.fogNear; this.fog.far = L.fogFar;
+    const discDir = this.discDirFor(phase, this.v);
+    this.sunDisc.position.copy(cam.position).addScaledVector(discDir, 950);
+    this.sunDisc.scale.setScalar(90);
+    (this.sunDisc.material as THREE.SpriteMaterial).color.set(L.sunDisc);
+    this.sunHalo.position.copy(this.sunDisc.position);
+    this.sunHalo.scale.setScalar(420);
+    (this.sunHalo.material as THREE.SpriteMaterial).color.set(phase === "dusk" ? "#ff9030" : "#ffe8c0");
+    (this.sunHalo.material as THREE.SpriteMaterial).opacity = phase === "dusk" ? 0.9 : phase === "dawn" ? 0.7 : 0.5;
+    const cloudOp = phase === "dusk" ? 0.55 : phase === "dawn" ? 0.7 : 0.85;
+    this.clouds.forEach((m, i) => {
+      const b = this.cloudBase[i];
+      (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps[phase][i % 4];
+      (m.material as THREE.MeshBasicMaterial).color.set(K.cloud.mid);
+      (m.material as THREE.MeshBasicMaterial).opacity = b.op * cloudOp;
+      m.position.x = b.x + ((f * 0.05 + i * 40) % 120) - 60;
+      m.position.y = b.y + Math.sin(f * 0.01 + i) * 2;
+    });
+    this.nearClouds.forEach((m, i) => {
+      const b = this.nearCloudBase[i];
+      (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps[phase][i % 4];
+      (m.material as THREE.MeshBasicMaterial).color.set(K.cloud.lit);
+      (m.material as THREE.MeshBasicMaterial).opacity = b.op * cloudOp;
+      m.position.x = b.x + ((f * 0.02 + i * 30) % 60) - 30;
+    });
+    // ---- set gating ----
+    const isWarung = WARUNG_SHOTS.has(id);
+    this.bedroom.visible = !isWarung;
+    this.warung.visible = isWarung;
+    const isPhoneShot = id === "N04" || id === "N06" || id === "N30";
+    this.phoneCard.visible = isPhoneShot;
+    // ---- environment motion (min 3 purposeful movements per shot,
+    // moving from the first second; "kaku" is dead environment) ----
+    this.fanGroup.rotation.z = f * 0.35;
+    this.clockSecond.rotation.z = -(f * Math.PI * 2) / 1800;
+    this.curtains.forEach((c, i) => { c.rotation.y = 0.06 * Math.sin(f / 25 + i * 2); });
+    this.dustMotes.forEach((d) => {
+      d.m.position.set(d.x + Math.sin(f * d.sp + d.ph) * 0.12, d.y + Math.sin(f * d.sp * 0.7 + d.ph) * 0.15, d.z);
+    });
+    this.lampGroup.rotation.z = 0.03 * Math.sin(f / 40);
+    (this.lampBulb.material as THREE.MeshBasicMaterial).color.setHSL(0.11, 0.85, 0.82 + 0.03 * Math.sin(f / 13));
+    this.steam.forEach((s, i) => {
+      const p = ((u + i * 0.5) % 1);
+      s.position.y = 1.25 + p * 0.3;
+      (s.material as THREE.SpriteMaterial).opacity = 0.35 * (1 - p);
+      s.scale.setScalar(0.3 + p * 0.25);
+    });
+    this.bananaFronds.forEach((b) => { b.g.rotation.z = 0.04 * Math.sin(f / 35 + b.ph); });
+    this.tuftBase.forEach((t, i) => { t.mesh.rotation.z = 0.01 * Math.sin(f / 30 + i * 2); });
+    if (id === "N13") {
+      this.motor.visible = true;
+      this.motor.position.x = -8 + ((f - shot.a) / Math.max(1, shot.b - shot.a)) * 16;
+    } else this.motor.visible = false;
+    // ---- hero phone per shot ----
+    if (isPhoneShot) {
+      const key = id === "N04" ? "wait" : id === "N06" ? "feed" : "win100";
+      if (this.screenKey !== key) {
+        const old = this.screenMat.map;
+        const tex = phoneScreen(key as "wait" | "feed" | "win100");
+        this.screenMat.map = tex; this.screenMat.needsUpdate = true;
+        if (old) old.dispose();
+        this.screenKey = key;
+      }
+      if (id === "N30") {
+        this.phoneCard.position.set(0.75, 1.35 + 0.02 * Math.sin(f / 18), 0.3);
+        this.phoneCard.rotation.set(0, 0.15, -0.35 + 0.02 * Math.sin(f / 22));
+        this.phoneCard.scale.setScalar(0.85);
+        this.phoneThumb.visible = false;
+      } else {
+        this.phoneCard.position.set(id === "N06" ? 0.05 : 0, 1.0 + 0.02 * Math.sin(f / 15), 0.5);
+        this.phoneCard.rotation.set(0, id === "N06" ? -0.05 : 0, 0.03 * Math.sin(f / 20));
+        this.phoneCard.scale.setScalar(1);
+        this.phoneThumb.visible = true;
+        this.phoneThumb.position.set(0.12, id === "N06" ? -0.5 : -0.42, 0.03);
+        this.phoneThumb.rotation.z = id === "N06" ? 0.4 : 0.25;
+      }
+    }
+    // ---- cast (old cast, drawPerson billboards) ----
+    const camInfo = { pos: cam.position, right: new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(new THREE.Vector3(c.look[0], c.look[1], c.look[2]), cam.position).normalize(), new THREE.Vector3(0, 1, 0)).normalize(), sun: sunDir };
+    const st = stage(SLOTS[id] ?? [], phase, f, camInfo);
+    this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    this.frustum.setFromProjectionMatrix(this.m4);
+    st.places.forEach((p, i) => {
+      const a = this.actors[i];
+      if (!a) return;
+      a.r = this.pool.req(p.key, p.size![0], p.size![1], p.size![2], p.draw);
+      const sc = p.scale ?? 1;
+      a.mesh.position.set(p.x, p.y, p.z);
+      a.mesh.rotation.y = Math.atan2(cam.position.x - p.x, cam.position.z - p.z) + (p.yaw ?? 0);
+      a.mesh.scale.set(p.mirror ? -sc : sc, sc, sc);
+      this.sph.center.set(p.x, p.y + 1.0 * sc, p.z);
+      this.sph.radius = 1.3 * sc;
+      a.mesh.visible = this.frustum.intersectsSphere(this.sph);
+    });
+    for (let i = st.places.length; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
+    st.fx.forEach((p, i) => {
+      const fx = this.fxs[i];
+      if (!fx) return;
+      fx.r = this.pool.req(p.key, p.cw, p.ch, 1, p.draw);
+      fx.use(p.soft ?? false);
+      fx.mesh.position.set(p.x, p.y, p.z);
+      if (p.flat) { fx.mesh.rotation.set(-Math.PI / 2, 0, p.rot ?? 0); }
+      else fx.mesh.rotation.set(0, Math.atan2(cam.position.x - p.x, cam.position.z - p.z), 0);
+      fx.mesh.scale.set(p.w, p.h, 1);
+      fx.mesh.visible = true;
+    });
+    for (let i = st.fx.length; i < this.fxs.length; i++) this.fxs[i].mesh.visible = false;
+    this.pool.flush();
+    this.actors.forEach((a) => a.bind());
+    this.fxs.forEach((x) => x.bind());
+    return focusAt(id, f);
+  }
+}

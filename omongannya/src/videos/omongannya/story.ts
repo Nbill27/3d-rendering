@@ -5,10 +5,17 @@
 // Kalian 0.00 s, last word komentar. ends 143.48 s. Subtitle words in
 // words.ts (340 script words, DP-aligned to Whisper).
 // Test build: only N04, N06, N13, N30 are fully built in world.tsx.
-// Every other shot renders a dark painted backdrop only (see world.tsx);
-// those shots are NOT claimed as built. The full 51-shot table is here
-// so the composition addresses every locked frame and the stills
-// workflow can target any mid frame. No em dash.
+// Every other shot renders the bedroom set only as a placeholder
+// (see world.tsx); those shots are NOT claimed as built. The full
+// 51-shot table is here so the composition addresses every locked
+// frame and the stills workflow can target any mid frame.
+// REBUILD-OLD 2026-12-09 (wowo 22:02 WIB): visuals = OLD cartoon-3D
+// style, whole look (world, characters, camera, movement per the old
+// production law); subtitles stay Full Ricks (see Omongannya.tsx).
+// Camera grammar below follows Majapahit / Konda story.ts: every move
+// is a symmetric smootherstep glide of 18-40 f, every hold creeps
+// push-in (never a static hold of 4 f or more), framing changes ONLY
+// via hard cut, one narrative beat = one cut. No em dash.
 export const FPS = 30;
 export const TOTAL = 4424;
 
@@ -107,9 +114,134 @@ export const TEST_SHOTS: TestShot[] = [
   { id: "N30", midFrame: 2541, midSeconds: 84.7, subtitleWordAtMid: "curang", subject: "Close-up Ujangkeju, HP layar menang seratus ribu" },
 ];
 
-/** Slow Ken Burns drift inside a shot, mostly STATIC camera. u is the
- *  shot-local progress 0..1. Drift is at most ~2% of frame width. */
-export const kenBurns = (shot: ShotDef, f: number): number => {
-  const u = Math.max(0, Math.min(1, (f - shot.a) / Math.max(1, shot.b - shot.a)));
-  return (u - 0.5) * 0.04;
+// ---------------- camera (old style) ----------------
+// Grammar (cartoon_3d_short bible/camera.md, Majapahit / Konda
+// story.ts): every move is a symmetric smootherstep glide of 18-40 f;
+// a reframe bigger than about half a frame width or 40 percent zoom
+// is a hard cut on its key frame. Holds push in (dolly toward the
+// look point): 0.15-0.35 percent per frame. Rolls of 4-5 deg max,
+// only on emphasis. No hand-held float. No static hold of 4 f or
+// more: the camera glides in 90 percent of the frames.
+// Konda/4K rule: a glide key starts 20 f BEFORE the mid-shot still
+// frame (dur 20), so the still shows the intended second framing.
+// Mid-shot still frames: N04 f392, N06 f561, N13 f1179, N30 f2541.
+export type V3 = [number, number, number];
+export type Cam = { pos: V3; look: V3; fov: number; roll: number };
+type Shot = Partial<Cam> & { pos: V3; look: V3 };
+type Key = { f: number; dur?: number; cut?: boolean; s: (f: number) => Shot };
+const mix = (a: Cam, b: Cam, k: number): Cam => ({
+  pos: a.pos.map((v, i) => v + (b.pos[i] - v) * k) as V3,
+  look: a.look.map((v, i) => v + (b.look[i] - v) * k) as V3,
+  fov: a.fov + (b.fov - a.fov) * k,
+  roll: a.roll + (b.roll - a.roll) * k,
+});
+const full = (c: Shot): Cam => ({ fov: 40, roll: 0, ...c });
+const run = (keys: Key[], f: number) => {
+  let cur = full(keys[0].s(f));
+  for (let i = 1; i < keys.length; i++) {
+    const k = keys[i];
+    if (f < k.f) break;
+    cur = k.cut ? full(k.s(f)) : mix(cur, full(k.s(f)), glide((f - k.f) / (k.dur ?? 24)));
+  }
+  return cur;
+};
+/** push-in factor since f0: the subject grows ~rate per frame */
+const pushK = (f: number, f0: number, rate: number) => Math.exp(-rate * Math.max(0, f - f0));
+/** dolly push: camera slides toward the look point by factor k */
+const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
+  ({ pos: [look[0] + (pos[0] - look[0]) * k, look[1] + (pos[1] - look[1]) * k, look[2] + (pos[2] - look[2]) * k], look, ...rest });
+
+// ---- shared framings (f, f0) -> Shot; f0 is the key's start frame ----
+// N04 macro phone: wide room first, then a slow push-in so the phone
+// fills ~70 percent of frame height while the bedroom still reads
+// around it (window, clock, fan, bed corner).
+const phoneA = (f: number, f0: number) => dolly([0, 1.35, 3.9], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 50 });
+const phoneB = (f: number, f0: number) => dolly([0, 1.12, 3.25], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 48 });
+// N06 macro phone, app opens: the camera arcs across the phone from
+// the left while pushing in, so the feed state reads as a new beat,
+// not the same frame as N04.
+const phoneOpenA = (f: number, f0: number) => dolly([-0.4, 1.3, 3.8], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 50 });
+const phoneOpenB = (f: number, f0: number) => dolly([0.18, 1.1, 3.25], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 48 });
+// N13 medium warung: a slow tracking glide to the right across the
+// warung plus a push-in toward the pair, so the table, the two
+// characters and the road behind them read in depth.
+const warungA = (f: number, f0: number) => dolly([-0.8, 1.55, 4.0], [0, 1.05, -0.6], pushK(f, f0, 0.001), { fov: 54 });
+const warungB = (f: number, f0: number) => dolly([0.4, 1.35, 3.5], [0, 1.05, -0.6], pushK(f, f0, 0.001), { fov: 52 });
+// N30 close-up: dolly-in plus a slow pan left, from the raised phone
+// toward Ujangkeju, so the win and the winner share one moving shot.
+const winA = (f: number, f0: number) => dolly([0.65, 1.5, 4.6], [-0.1, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 52 });
+const winB = (f: number, f0: number) => dolly([0.25, 1.3, 4.1], [-0.2, 1.15, -0.3], pushK(f, f0, 0.001), { fov: 50 });
+
+const CAMS: Record<string, Key[]> = {
+  N04: [{ f: 349, s: (f) => phoneA(f, 349) }, { f: 372, dur: 20, s: (f) => phoneB(f, 372) }],
+  N06: [{ f: 521, s: (f) => phoneOpenA(f, 521) }, { f: 541, dur: 20, s: (f) => phoneOpenB(f, 541) }],
+  N13: [{ f: 1147, s: (f) => warungA(f, 1147) }, { f: 1159, dur: 20, s: (f) => warungB(f, 1159) }],
+  N30: [{ f: 2486, s: (f) => winA(f, 2486) }, { f: 2521, dur: 20, s: (f) => winB(f, 2521) }],
+};
+// Placeholder framing for shots not built yet: a slow push-in on the
+// bedroom set. Never claimed as a built shot.
+const DEFAULT_KEYS: Key[] = [
+  { f: 0, s: (f) => dolly([0, 1.3, 3.6], [0, 1.0, 0], pushK(f, 0, 0.001), { fov: 50 }) },
+];
+export const camAt = (id: string, f: number): Cam => run(CAMS[id] ?? DEFAULT_KEYS, f);
+/** frame at which the current key's move has finished (for picking views per key, not per frame) */
+export const keyEnd = (id: string, f: number) => {
+  let e = 0;
+  for (const k of CAMS[id] ?? DEFAULT_KEYS) if (f >= k.f) e = k.f + (k.cut ? 0 : k.dur ?? 24);
+  return Math.max(f, e);
+};
+export const D0 = 0; // ground plane y
+export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+export const smooth = (x: number) => {
+  const u = clamp01(x);
+  return u * u * (3 - 2 * u);
+};
+/** Symmetric smootherstep (6t^5 - 15t^4 + 10t^3) for camera glides:
+ *  zero velocity at both ends, so a glide starts and lands softly. */
+export const glide = (x: number) => {
+  const u = clamp01(x);
+  return u * u * u * (u * (u * 6 - 15) + 10);
+};
+/** Idle breathing: a slow scale pulse, 3 s period, amplitude 0.8%. */
+export const breathe = (f: number, seed: number) => 1 + 0.008 * Math.sin((f / 30) * (Math.PI * 2 / 3) + seed);
+/** Roles and poses of the original cast (people.ts ROLES / POSE).
+ *  ujangkeju = black long-sleeve KDM shirt from N08; ujangkejuPlain =
+ *  the same person, plain olive-khaki shirt, N01-N07; tetangga = the
+ *  friend in the checkered shirt and brown cap. */
+export type CharRole = "ujangkeju" | "ujangkejuPlain" | "janda" | "tetangga";
+export type CharPose =
+  | "ngambek" | "phone" | "shout" | "walk" | "proud" | "fish" | "tap" | "peek" | "wise" | "hangup"
+  | "trudge" | "stand" | "smile" | "kneel" | "wedding" | "pockets" | "foto" | "porch" | "point"
+  | "ask" | "wiseUp" | "nod" | "dismiss" | "startle" | "hope" | "cheer" | "sweet" | "scheme"
+  | "pointPhone" | "laugh" | "tilt" | "basket" | "carry" | "show" | "amused" | "phoneHip" | "phoneListen";
+
+/** DOF focus per shot (cInf = blur-disc radius in px at 1080x1920
+ *  for things at infinity; 0 = all sharp). Values follow the shipped
+ *  Majapahit story.ts: cInf 6 on close-ups, 0 on wides and maps
+ *  (the painted bible table lists 12-14 for CU, but the shipped old
+ *  code that passed QA uses 5-6, so 5-6 is what this build uses).
+ *  Entries without a focus fall back to the world target (the shot
+ *  look point) in Omongannya.tsx. Only the four test shots carry a
+ *  fixed focus; the rest of the 51-shot board resolves to the
+ *  default phone focus until their own cameras are built. */
+const DOF: { f: number; cInf: number; dur?: number; focus?: () => [number, number, number] }[] = [
+  { f: 0, cInf: 5, focus: () => [0, 1.0, 0.5] },
+  { f: 349, cInf: 5, focus: () => [0, 1.0, 0.5] }, // N04 macro phone
+  { f: 436, cInf: 5 },
+  { f: 521, cInf: 5, focus: () => [0, 1.0, 0.5] }, // N06 macro phone
+  { f: 602, cInf: 5 },
+  { f: 1147, cInf: 5, focus: () => [0, 1.1, -0.6] }, // N13 warung pair
+  { f: 1212, cInf: 5 },
+  { f: 2486, cInf: 6, focus: () => [-0.75, 1.65, -0.4] }, // N30 Ujangkeju head
+  { f: 2597, cInf: 5 },
+];
+export const dofAt = (f: number) => {
+  let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
+  const d = DOF[i], p = DOF[Math.max(0, i - 1)];
+  const k = d.dur ? Math.min(1, (f - d.f) / d.dur) : 1;
+  return { cInf: p.cInf + (d.cInf - p.cInf) * k, focus: d.focus };
+};
+export const focusAt = (id: string, f: number): V3 => {
+  const d = dofAt(f);
+  return d.focus ? d.focus() : camAt(id, f).look;
 };

@@ -1,39 +1,110 @@
 // "Omongannya Miliaran, Tapi Hidupnya Dikejar Tagihan?" (INFOIN AJA)
-// 147.48 s vertical short, 4424 f @ 30 fps, 1080x1920. Test build: only
-// N04, N06, N13, N30 are fully built in world.tsx. Camera mostly STATIC
-// with a slow Ken Burns drift; framing changes ONLY via hard cut.
-// Subtitles FULL RICKS (wowo 2026-12-07 07:32): one narration word at
-// a time, Poppins ExtraBold 96px, white with thick black outline, NO
-// pill, centred at ~72% from the top. Word timing is words.ts (LOCKED
-// from Whisper, script spelling, never Whisper mishearings). Place
-// label "KAMPUNG, JAWA BARAT" first 4 s only (f0-119), then gone.
-// No em dash.
-import React, { useEffect, useState } from "react";
+// 147.48 s vertical short, 4424 f @ 30 fps, 1080x1920. REBUILT-OLD
+// 2026-12-09 (wowo 22:02 WIB): visuals = OLD cartoon-3D style,
+// whole look (world, characters, camera, movement per the old
+// production law); subtitles stay Full Ricks. One three.js world
+// (world.tsx, Majapahit structure) posed per frame from the story
+// timeline. Test build: only N04, N06, N13, N30 are fully built in
+// world.tsx. Camera GLIDES (Majapahit grammar: smootherstep glides,
+// holds creep push-in); framing changes ONLY via hard cut.
+// Post chain (Majapahit.tsx):
+//   InkPass (world ink lines, own pass) -> lens blur pre + main
+//   (thin-lens DOF per shot from dofAt) -> [bloom (emissive only) +
+//   NEUTRAL tone mapping + colour grade] (one merged EffectPass),
+//   MSAA 4. Ink runs before the DOF so lines blur with what they
+//   belong to; bloom after the DOF so glows defocus with their
+//   source; the grade is display-referred, so it comes after tone
+//   mapping. Grain stays OFF; no vignette.
+// Subtitles FULL RICKS (wowo 2026-12-07 07:32, confirmed again
+// 2026-12-09 22:02 WIB as the VOC combo: old visuals + Full Ricks
+// subtitles): one narration word at a time, Poppins ExtraBold 96px,
+// white with thick black outline, NO pill, centred at ~72% from the
+// top. Word timing is words.ts (LOCKED from Whisper, script
+// spelling, never Whisper mishearings). Place label "KAMPUNG, JAWA
+// BARAT" first 4 s only (f0-119), then gone. No em dash.
+import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, continueRender, delayRender, useCurrentFrame } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
+import { EffectComposer } from "@react-three/postprocessing";
+import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { World } from "./world";
-import { shotAt } from "./story";
+import { InkPass, noInkFallback } from "./ink";
+import { LensBlur, GrainEffect } from "./lensblur";
+import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
+import { TOTAL, SHOTS, shotAt, dofAt } from "./story";
 import { WORDS } from "./words";
+
+export const OMONGANNYA_FRAMES = TOTAL;
+
+type PostToggles = { ink: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean };
+const toggles = (): PostToggles => ({ ink: true, lens: true, pre: true, bloom: true, grade: true, grain: false, ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}) });
+
+/** Debug render of the ink pass: 0 = normal, 1 = ink mask only, 2 = world normal buffer.
+ *  Passed as an input prop (--props '{"inkDebug":2}') for diagnostic stills; default 0. */
+const inkDebug = (): number => ((getInputProps() as { inkDebug?: number }).inkDebug ?? 0);
+
+const makeBloom = () => {
+  // Painted numbers from the Majapahit gold ref card
+  // (cartoon_3d_short gold/ref_cards/ink-painted.json, the old style
+  // that shipped): threshold 1.0, intensity 0.5, levels 6, radius
+  // 0.6. Only true emissives (sun disc, lamp bulbs, glints) bloom;
+  // the painted world never veils. Grain stays OFF; no vignette.
+  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
+  const mip = b.mipmapBlurPass;
+  const setSize = mip.setSize.bind(mip);
+  mip.setSize = (w: number, h: number) => setSize(Math.round((1920 * w) / Math.max(h, 1)), 1920);
+  return b;
+};
+
+const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 
 const Inner: React.FC = () => {
   const f = useCurrentFrame();
-  const { camera } = useThree();
-  const shot = shotAt(f);
+  const { camera, scene } = useThree();
+  const world = useMemo(() => new World(), []);
+  const target = useMemo(() => new THREE.Vector3(), []);
+  const on = useMemo(toggles, []);
+  const dbg = useMemo(inkDebug, []);
+  const fx = useMemo(() => ({
+    ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
+    lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
+    bloom: makeBloom(),
+    tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
+    grade: new GradeEffect(GRADES.morning, GRADE_STRENGTH.morning),
+    grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }),
+  }), [camera, scene]);
+  useEffect(() => () => { fx.ink.dispose?.(); }, [fx]);
+  const post = useMemo(() => (
+    <EffectComposer multisampling={4}>
+      {on.ink ? <primitive object={fx.ink} /> : <></>}
+      {on.lens && on.pre ? <primitive object={fx.lens.pre} /> : <></>}
+      {on.lens ? <primitive object={fx.lens.main} /> : <></>}
+      {on.bloom ? <primitive object={fx.bloom} /> : <></>}
+      <primitive object={fx.tone} />
+      {on.grade ? <primitive object={fx.grade} /> : <></>}
+      {on.grain ? <primitive object={fx.grain} /> : <></>}
+    </EffectComposer>
+  ), [fx, on]);
   const cam = camera as THREE.PerspectiveCamera;
-  // Mostly static camera: tiny Ken Burns drift is inside World; the
-  // camera itself stays put, hard cut only at shot boundaries.
-  cam.position.set(0, 0.1, 14);
-  cam.lookAt(0, 0, 0);
-  return (
-    <>
-      <ambientLight intensity={1.0} />
-      <directionalLight position={[4, 6, 8]} intensity={1.1} />
-      <directionalLight position={[-4, 2, 6]} intensity={0.35} color="#8A6EC0" />
-      <World shot={shot} f={f} />
-    </>
-  );
+  const id = shotAt(f).id;
+  target.set(...world.update(id, f, cam, scene));
+  noInkFallback(world.root);
+  const d = dofAt(f);
+  cam.getWorldDirection(fwd);
+  if (d.focus) fpt.set(...d.focus()); else fpt.copy(target);
+  fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
+  fx.lens.cInf = d.cInf;
+  // Grade key from the shot light. Judol lights are morning/day/dusk/
+  // night; the engine has dawn/day/dusk/grey, and the warung night
+  // shots use the dusk preset, so night maps to golden.
+  const light = SHOTS.find((s) => s.id === id)?.light ?? "morning";
+  const gradeKey = light === "morning" ? "morning" : light === "day" ? "day" : "golden";
+  gradeFor(fx.grade, gradeKey);
+  fx.grade.amount = GRADE_STRENGTH[gradeKey];
+  void dbg;
+  return <>{post}</>;
 };
 
 /** One narration word at a time, Full Ricks. Word lookup is half-open
@@ -121,6 +192,7 @@ export const OmongannyaShort: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#0A0F1E" }}>
       <ThreeCanvas
+        shadows
         width={1080}
         height={1920}
         gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
