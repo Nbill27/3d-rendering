@@ -1,7 +1,11 @@
-# FIX1 (2026-12-09): re-run after fix round 1, code changes in
-# textures.ts and world.tsx only. Comment-only change to this file
-# so the push triggers a fresh run (path filter only matches this
-# workflow file; pushing code alone does not trigger it).
+# REBUILD-OLD (2026-12-09): re-run after the old-style rebuild
+# (wowo 22:02 WIB: visuals = OLD cartoon-3D, subtitles stay Full
+# Ricks). Code changes in world.tsx (fresh Majapahit-pattern write),
+# story.ts (Majapahit camera grammar), Omongannya.tsx (painted bloom
+# 1.0/0.5), paint.ts (Majapahit version), textures.ts + cast.ts
+# (header corrections only). Comment-only change to this file so the
+# push triggers a fresh run (path filter only matches this workflow
+# file; pushing code alone does not trigger it).
 # Omongannya Miliaran, Tapi Hidupnya Dikejar Tagihan? - stills test 4.
 # Test build only: N04, N06, N13, N30 are fully built in world.tsx.
 # Frame table HYBRID v3 LOCKED FROM WHISPER (LOCKED_TIMING.md, 4424 f,
