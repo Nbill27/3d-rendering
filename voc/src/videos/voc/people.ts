@@ -164,10 +164,18 @@ const POSE: Record<CharPose, PoseDef> = {
   greet: { mode: "stand", expr: "smile", tilt: -3, headTilt: -6, openHands: 0.7 },
   // S20 pedagang looks at the camera and shrugs: may a company have an army?
   ask: { mode: "stand", expr: "ask", tilt: 0, headTilt: -10, openHands: 1 },
-  // S08 pejabat signs the treaty, seated, stern and focused.
-  sign: { mode: "sit", expr: "stern", tilt: 8, headTilt: 10, hold: H1(360, 660), prop: "form" },
-  // S08 raja signs the treaty, seated, calm and diplomatic.
-  signSit: { mode: "sit", expr: "calm", tilt: -5, headTilt: 6, hold: H1(250, 660), prop: "form" },
+  // S08 pejabat signs the treaty, STANDING behind the table, stern and
+  // focused. Round 1d (re-stage, wowo "ini kenapa nembus meja"): mode was
+  // "sit", so the tabletop (y 0.87) cut the seated figure (chin 0.63,
+  // crown 1.11) at 51% of face height. Standing (chin 1.20, crown 1.69)
+  // the table sits at waist level. Hold raised (360,660) -> (360,490):
+  // hand world y 0.68 -> 1.05, resting ON the top document (top y 1.025)
+  // instead of hidden behind the slab / inside the paper stack.
+  sign: { mode: "stand", expr: "stern", tilt: 8, headTilt: 10, hold: H1(360, 490), prop: "form" },
+  // S08 raja signs the treaty, STANDING behind the table, calm and
+  // diplomatic. Same 1d re-stage as "sign": sit -> stand, hold
+  // (250,660) -> (250,490) so his hand rests on his document.
+  signSit: { mode: "stand", expr: "calm", tilt: -5, headTilt: 6, hold: H1(250, 490), prop: "form" },
   // S09 pejabat holds a gold VOC coin up in his open palm, sly smile.
   coin: { mode: "stand", expr: "sly", tilt: 3, headTilt: -4, hold: H1(330, 560),
     post: (p, g) => coinAt(p, 330, 560, g.u) },
@@ -182,9 +190,12 @@ const POSE: Record<CharPose, PoseDef> = {
   lock: { mode: "stand", expr: "sly", tilt: 5, headTilt: -4, hold: H1(360, 540),
     post: (p, g) => keyAt(p, 360, 540, g.u) },
   // S18 pejabat presses the 1800 government stamp, stern and focused.
-  // Tangan terangkat ke depan (hold di 330,560); stempel 3D di world.ts
+  // Tangan terangkat ke depan (hold di 330,470); stempel 3D di world.ts
   // diposisikan di tangan ini (update S18), bukan di tengah meja.
-  stamp: { mode: "stand", expr: "stern", tilt: 6, headTilt: 8, hold: H1(330, 560) },
+  // Round 1d: hold dinaikkan (330,560) -> (330,470): tangan dunia y
+  // 0.90 -> 1.09, DI ATAS tumpukan dokumen teratas (y 1.025), jadi
+  // tangan + stempel terbaca, bukan tersembunyi di balik kertas.
+  stamp: { mode: "stand", expr: "stern", tilt: 6, headTilt: 8, hold: H1(330, 470) },
   // S10 pelaut stands on deck; S20 pejabat stands before his soldiers.
   stand: { mode: "stand", expr: "stern", tilt: 0, headTilt: 0 },
   // S05 pelaut hauls the sail rope, right arm reaching up.

@@ -161,8 +161,12 @@ export const charSlots = (f: number): CharSlot[] => {
       { role: "pelaut", pose: "carry", x: 1.7, y: 0, z: -0.8, scale: 0.9 },
     ];
     case 8: return [
+      // Round 1d re-stage: both signers STAND behind the treaty table
+      // (poses sign/signSit are mode "stand" in people.ts). Raja moved
+      // x 0.9 -> 0.65 so both stand behind the narrowed desk (1.8 wide,
+      // x -0.9..0.9, world.ts) instead of at its corners.
       { role: "pejabat", pose: "sign", x: -0.5, y: 0, z: 0, scale: 1 },
-      { role: "raja", pose: "signSit", x: 0.9, y: 0, z: -0.3, scale: 1 },
+      { role: "raja", pose: "signSit", x: 0.65, y: 0, z: -0.3, scale: 1 },
     ];
     case 9: return [{ role: "pejabat", pose: "coin", x: 0, y: 0, z: 0, scale: 1 }];
     case 10: return [{ role: "pelaut", pose: "stand", x: 1.4, y: 0, z: -0.6, scale: 0.9 }];
@@ -303,7 +307,13 @@ const CAMS: Record<number, Key[]> = {
   // (world.ts) karena kamera batch 1 menempel di dinding dan frame
   // penuh cokelat datar; kamera naik y 1.8 dan mundur z 6.25 mid
   // supaya benteng, meja perjanjian, pejabat, dan raja masuk frame.
-  8: move(756, 886, { pos: [0.3, 1.9, 6.5], look: [0, 1.4, -0.5], fov: 52, roll: 0 }, { pos: [-0.3, 1.7, 6.0], look: [0, 1.4, -0.5], fov: 52, roll: 0 }),
+  // Round 1d re-stage (wowo "ini kenapa nembus meja"): kamera maju ke
+  // z 3.65 mid (dulu 6.25) supaya kedua penandatangan BERDIRI (1.69 m)
+  // mengisi 47% tinggi frame, bukan 27%; meja 1.8 lebar muat penuh
+  // (lebar terlihat di z 3.65 adalah 2.00 m); sinar bawah frame hanya
+  // memotong tanah z 0.6..0.79, jadi lantai batu kosong 35% hilang dan
+  // apron meja mengisi bawah frame. Look naik ke y 1.35.
+  8: move(756, 886, { pos: [0.3, 1.85, 3.9], look: [0, 1.35, -0.5], fov: 52, roll: 0 }, { pos: [-0.3, 1.75, 3.4], look: [0, 1.35, -0.5], fov: 52, roll: 0 }),
   // S09 coin: slow push-in + drift kiri pada koin di tangan.
   // Batch 1b: koin 3D dikecilkan (world.ts) supaya wajah dan tangan
   // pejabat kelihatan; meja koin ditambahkan di bawah tumpukan.
@@ -362,7 +372,13 @@ const CAMS: Record<number, Key[]> = {
   // permukaan krem dinding (regresi 60 ke 10). Kamera kembali KE DALAM
   // benteng (z 2.9 ke 2.6 mid, fov 58) + gerbang/dinding selatan
   // disembunyikan untuk shot ini (world.ts).
-  18: move(1878, 2021, { pos: [0.25, 1.25, 2.9], look: [0, 0.95, -0.2], fov: 58, roll: 0 }, { pos: [-0.25, 1.2, 2.6], look: [0, 0.95, -0.2], fov: 58, roll: 0 }),
+  // Round 1d: look naik y 0.95 -> 1.15 dan kamera naik y 1.25 -> 1.35
+  // supaya lantai batu kosong 35% hilang (sinar bawah frame hanya
+  // memotong tanah z 0.6..0.66; apron meja mengisi bawah frame) dan
+  // kepala pejabat (1.69 m) tetap di 34% dari atas frame; bendera meja
+  // (y 2.1) tetap masuk frame (20-25% dari atas). Kamera TETAP di
+  // dalam benteng (z 2.75 mid < 3).
+  18: move(1878, 2021, { pos: [0.25, 1.35, 2.9], look: [0, 1.15, -0.2], fov: 58, roll: 0 }, { pos: [-0.25, 1.3, 2.6], look: [0, 1.15, -0.2], fov: 58, roll: 0 }),
   // S19 question card: slow push-in.
   // Batch 1b: kamera mundur z 3.4 ke 5.0 mid; kartu dikecilkan ke
   // 2.0 supaya "DAGANG / MENJAJAH?" muat penuh; ikon timbangan dan

@@ -30,6 +30,7 @@ import { beatPulse } from "./beats";
 import { TONE, CHAR } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
+import { Dust } from "./dust";
 import { FPS, SHOTS, camAt, SEED, focusAt, sealPhase, counterPhase, cannonPhase, stampPhase, glide, smooth } from "./story";
 import {
   makeFluytShip,
@@ -247,10 +248,15 @@ const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; 
     c.rotation.x = Math.PI / 2 - 0.25; c.position.set(x, 2.0, -3); g.add(c); cannons.push(c);
   });
   const gate = box(1.4, 1.6, 0.3, dark); gate.position.set(0, 0.8, 3.1); g.add(gate);
+  // Round 1d: tiang dipindah ke sepertiga kanan (x 0 -> 1.0) karena di
+  // test 1c tiang di tengah frame membelah peta S16 persis di tengah.
+  // Tiang + bendera hanya tampil di S16 (update), jadi posisi baru ini
+  // aman untuk semua shot. Bendera ikut ke x 1.55 (tepi kanan 2.05,
+  // muat dalam setengah lebar terlihat di z 0 / mid S16: 2.08).
   const pole = cyl(0.05, 0.06, 3.4, lam("vocPole", () => ({ color: "#3A2A1A" })), 8);
-  pole.position.set(0, 3.2, 0); g.add(pole);
+  pole.position.set(1.0, 3.2, 0); g.add(pole);
   const flag = plane(1.0, 0.62, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
-  flag.position.set(0.55, 4.5, 0); flag.layers.set(NOINK); g.add(flag);
+  flag.position.set(1.55, 4.5, 0); flag.layers.set(NOINK); g.add(flag);
   return { g, flag, cannons, southWall, pole, gate };
 };
 
@@ -288,13 +294,15 @@ export class World {
   private spiceTable!: THREE.Group; private tradeTable!: THREE.Group;
   private fgGrass!: THREE.Group; private fgTown!: THREE.Group;
   private mapTable!: THREE.Group;
-  private nusantaraMap!: THREE.Mesh; private fortMarkers: THREE.Mesh[] = [];
+  private nusantaraMap!: THREE.Mesh; private fortMarkers: THREE.Group[] = [];
+  private bannerL!: THREE.Mesh; private bannerR!: THREE.Mesh;
+  private dust = new Dust();
   private spiceSacks!: THREE.Group; private townFlags: THREE.Texture[] = [];
   private deskPole!: THREE.Mesh;
   private mapPlane!: THREE.Mesh; private routeLine!: THREE.Mesh;
   private seal!: THREE.Mesh; private counterCv!: HTMLCanvasElement; private counterTex!: THREE.CanvasTexture;
   private counterPlane!: THREE.Mesh; private lastCounter = -1;
-  private stamp!: THREE.Mesh; private dutchFlag!: THREE.Mesh; private vocFlagPole!: THREE.Mesh;
+  private stamp!: THREE.Group; private dutchFlag!: THREE.Mesh; private vocFlagPole!: THREE.Mesh;
   private bataviaSign!: THREE.Mesh; private year1621!: THREE.Mesh; private big17x!: THREE.Mesh;
   private chestLid!: THREE.Mesh; private cannonPuff!: THREE.Mesh; private fallingTree!: THREE.Group;
   private fallingTreeAsset!: Asset;
@@ -614,15 +622,69 @@ export class World {
     // (z -0.35..-0.22, di bawah tangan pejabat S18) supaya stempel
     // menekan tepat di atas dokumen teratas; di S08 dokumen tetap
     // terbaca sebagai surat perjanjian di antara kedua penandatangan.
+    // Round 1d (anatomy: meja sebagai benda sungguhan, bukan slab datar;
+    // re-stage wowo "ini kenapa nembus meja"): lebar 2.4 -> 1.8 supaya
+    // muat penuh di kamera S08 yang maju (lebar terlihat 2.00 m di
+    // z 3.65); APRON depan menutup kolong meja sehingga kaki/badan bawah
+    // TIDAK PERNAH kelihatan lewat bawah meja (penyebab "nembus meja"
+    // di test 1c: slab melayang tanpa kaki/apron, kamera rendah melihat
+    // badan bawah lewat kolong); kaki bubut + list kuningan di tepi
+    // depan; dokumen diatur ulang supaya tiap tangan penandatangan
+    // bertumpu di atas satu dokumen (pejabat di doc1, raja di doc2);
+    // segel lilin merah + pita di doc1 (beat storyboard: "red wax seal");
+    // tempat tinta + pena bulu di pojok kanan meja.
     const deskGroup = new THREE.Group();
-    const desk = box(2.4, 0.14, 1.2, lam("vocDesk", () => ({ color: "#2E2418", map: planksHD() })));
+    const desk = box(1.8, 0.14, 1.2, lam("vocDesk", () => ({ color: "#2E2418", map: planksHD() })));
     desk.position.set(0, 0.8, 0); deskGroup.add(desk);
-    const docSpots: [number, number, number][] = [[-0.45, 0.9, -0.35], [0.1, 0.95, -0.3], [-0.1, 1.0, -0.25]];
+    const apron = box(1.8, 0.72, 0.06, lam("vocDeskApron", () => ({ color: "#241A10", map: planksHD() })));
+    apron.position.set(0, 0.38, 0.52); deskGroup.add(apron);
+    const bead = box(1.8, 0.03, 0.02, lam("vocDeskBead", () => ({ color: "#C9A227" })));
+    bead.position.set(0, 0.72, 0.56); deskGroup.add(bead);
+    [[-0.8, -0.5], [0.8, -0.5], [-0.8, 0.5], [0.8, 0.5]].forEach(([x, z]) => {
+      const leg = cyl(0.05, 0.06, 0.73, lam("vocDeskLeg", () => ({ color: "#2E2418" })), 8);
+      leg.position.set(x, 0.365, z); deskGroup.add(leg);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 8, 16), lam("vocDeskRing", () => ({ color: "#C9A227" })));
+      ring.position.set(x, 0.4, z); ring.rotation.x = Math.PI / 2; deskGroup.add(ring);
+    });
+    const docSpots: [number, number, number][] = [[-0.45, 0.9, -0.3], [0.45, 0.95, -0.35], [0.0, 1.0, -0.2]];
     docSpots.forEach(([x, y, z], i) => {
       const doc = box(0.7, 0.05, 0.9, lam("vocDoc", () => ({ color: "#E8DCC0" })));
       doc.position.set(x, y, z); doc.rotation.y = (i - 1) * 0.12; deskGroup.add(doc);
     });
+    // Red wax seal + ribbon on the pejabat's document (doc1).
+    const seal = cyl(0.09, 0.1, 0.02, lam("vocWax", () => ({ color: "#A02820" })), 16);
+    seal.position.set(-0.45, 0.94, -0.3); deskGroup.add(seal);
+    [[0.15, 0.3], [-0.12, -0.25]].forEach(([dx, rz]) => {
+      const rib = box(0.03, 0.01, 0.18, lam("vocWaxRibbon", () => ({ color: "#A02820" })));
+      rib.position.set(-0.45 + dx, 0.93, -0.18); rib.rotation.y = rz; deskGroup.add(rib);
+    });
+    // Inkwell + quill at the desk's right corner (clear of both hands:
+    // pejabat hand x -0.37, raja hand x 0.54).
+    const inkwell = cyl(0.05, 0.06, 0.09, lam("vocInkwell", () => ({ color: "#1A1A1A" })), 12);
+    inkwell.position.set(0.72, 0.915, -0.45); deskGroup.add(inkwell);
+    const ink = cyl(0.04, 0.04, 0.01, lam("vocInk", () => ({ color: "#050505" })), 12);
+    ink.position.set(0.72, 0.96, -0.45); deskGroup.add(ink);
+    const quill = box(0.02, 0.3, 0.01, lam("vocQuill", () => ({ color: "#F2EEE2" })));
+    quill.position.set(0.78, 1.02, -0.46); quill.rotation.z = 0.45; deskGroup.add(quill);
     this.deskGroup = deskGroup; g.add(deskGroup);
+    // Round 1d: VOC banners on the north wall (z -2.68, in front of the
+    // wall face at z -2.7) break the flat tan wall band across the
+    // mid-frame in S08/S16. BannerL gated 8/16, bannerR gated 8 only
+    // (S16's right third is the flag pole). Each banner is a flag
+    // texture plane with a wooden rod on top; at the S08 mid camera the
+    // wall is 6.65 m away, so the banners sit at 93% of the frame
+    // half-width, just inside the frame.
+    const bannerMat = new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide });
+    const rodMat = lam("vocBannerRod", () => ({ color: "#3A2A1A" }));
+    const bannerL = plane(0.55, 0.95, bannerMat);
+    bannerL.position.set(-1.7, 1.15, -2.68); bannerL.layers.set(NOINK); g.add(bannerL);
+    const rodL = cyl(0.02, 0.02, 0.6, rodMat, 8);
+    rodL.position.set(-1.7, 1.65, -2.68); rodL.rotation.z = Math.PI / 2; g.add(rodL);
+    const bannerR = plane(0.55, 0.95, bannerMat);
+    bannerR.position.set(1.7, 1.15, -2.68); bannerR.layers.set(NOINK); g.add(bannerR);
+    const rodR = cyl(0.02, 0.02, 0.6, rodMat, 8);
+    rodR.position.set(1.7, 1.65, -2.68); rodR.rotation.z = Math.PI / 2; g.add(rodR);
+    this.bannerL = bannerL; this.bannerR = bannerR;
     // Batch 1b: tiang bendera meja S18 (bendera VOC/Belanda bertukar
     // saat stampPhase 0.5). Tiang benteng terlalu tinggi untuk frame
     // close-up S18, jadi bendera di sini yang terlihat. Gated S18
@@ -764,24 +826,56 @@ export class World {
     // dari kamera rendah (y 1.1) terbaca sebagai garis tipis. Sekarang
     // peta disandarkan di meja (miring 0.5 rad, y 1.05) supaya menghadap
     // kamera; benteng kecil dihitung ulang di atas permukaan miring.
+    // Round 1d (anatomy: meja + peta sebagai benda berlapis, re-stage):
+    // meja DINAIKKAN (top y 0.45 -> 0.75, kaki 0.75) dan peta ikut naik
+    // (tengah y 1.05 -> 1.38) supaya MALUKU (sudut kiri-bawah peta,
+    // y 0.89) jatuh di 66% dari atas frame, BEBAS dari zona subtitle
+    // (72% dari atas, y ~0.59 di kedalaman peta); tepi bawah peta
+    // (0.79) bersandar persis di atas meja (0.80). Marker hitam kotak
+    // diganti MINI-FORT (alas batu + menara + atap kerucut merah +
+    // bendera mungil) yang berdiri DI ATAS pulau, bukan menutupi label:
+    // marker 1 pindah ke tepi kanan pulau Eropa (label EROPA bebas),
+    // marker 4 pindah ke pulau Maluku (label MALUKU bebas). Pin kuningan
+    // di 4 sudut peta + penggaris kuningan di tepi depan meja.
     const mapTable = new THREE.Group();
     const mapTop = box(2.4, 0.1, 1.2, lam("vocMapTable", () => ({ color: "#4A3220", map: planksHD() })));
-    mapTop.position.set(0, 0.45, 2.4); mapTable.add(mapTop);
+    mapTop.position.set(0, 0.75, 2.4); mapTable.add(mapTop);
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
-      const leg = box(0.09, 0.45, 0.09, lam("vocMapTableLeg", () => ({ color: "#3A2A1A" })));
-      leg.position.set(sx * 1.05, 0.22, 2.4 + sz * 0.5); mapTable.add(leg);
+      const leg = box(0.09, 0.75, 0.09, lam("vocMapTableLeg", () => ({ color: "#3A2A1A" })));
+      leg.position.set(sx * 1.05, 0.375, 2.4 + sz * 0.5); mapTable.add(leg);
     });
+    const ruler = box(1.6, 0.025, 0.09, lam("vocMapRuler", () => ({ color: "#C9A227" })));
+    ruler.position.set(0, 0.81, 2.92); mapTable.add(ruler);
     this.mapTable = mapTable; g.add(mapTable);
     this.nusantaraMap = plane(2.2, 1.35, new THREE.MeshLambertMaterial({ map: mapTex() }));
     this.nusantaraMap.rotation.x = -0.5; this.nusantaraMap.rotation.z = 0.1;
-    this.nusantaraMap.position.set(0, 1.05, 2.4); this.nusantaraMap.layers.set(NOINK); g.add(this.nusantaraMap);
-    // Marker positions recomputed for the tilted map (local ly 0.4/-0.4/
-    // 0.2/-0.5 -> world y 1.40/0.70/1.23/0.61, z 2.31/2.69/2.40/2.74,
-    // tilted -0.5 to sit flush on the map surface).
-    const markerSpots: [number, number, number][] = [[-0.7, 1.4, 2.31], [-0.2, 0.7, 2.69], [0.4, 1.23, 2.4], [0.8, 0.61, 2.74]];
+    this.nusantaraMap.position.set(0, 1.38, 2.4); this.nusantaraMap.layers.set(NOINK); g.add(this.nusantaraMap);
+    // Brass corner pins on the map (offset a hair along the map normal
+    // (0, 0.878, 0.479) so they sit ON the tilted plane, never sunk in).
+    const pinMat = lam("vocMapPin", () => ({ color: "#C9A227" }));
+    [[-1.03, 1.95, 2.10], [1.03, 1.84, 2.10], [-1.03, 0.81, 2.70], [1.03, 0.70, 2.70]].forEach(([x, y, z]) => {
+      const pin = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), pinMat);
+      pin.position.set(x, y + 0.018, z + 0.01); g.add(pin);
+    });
+    // Marker positions: 1c world coords shifted +0.33 in y for the
+    // raised map, EXCEPT marker 1 (moved to the Europe island's right
+    // edge, clear of the EROPA label) and marker 4 (moved onto the
+    // Maluku island, clear of the MALUKU label). Each is a mini-fort
+    // group (base + tower + red cone roof + tiny flag), not a black box.
+    const markerSpots: [number, number, number][] = [[-0.45, 1.75, 2.31], [-0.2, 1.03, 2.69], [0.4, 1.56, 2.4], [0.55, 1.07, 2.48]];
     markerSpots.forEach(([x, y, z]) => {
-      const mk = box(0.16, 0.22, 0.16, lam("vocMiniFort", () => ({ color: "#2A2A2A" })));
-      mk.position.set(x, y, z); mk.rotation.x = -0.5; mk.layers.set(NOINK); this.fortMarkers.push(mk); g.add(mk);
+      const mk = new THREE.Group();
+      const base = box(0.14, 0.07, 0.14, lam("vocMiniFortBase", () => ({ color: "#8A7A5A" })));
+      base.position.set(0, 0.035, 0); mk.add(base);
+      const tower = cyl(0.045, 0.05, 0.11, lam("vocMiniFortTower", () => ({ color: "#7A6A4A" })), 8);
+      tower.position.set(0, 0.125, 0); mk.add(tower);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.07, 8), lam("vocMiniFortRoof", () => ({ color: "#A02820" })));
+      roof.position.set(0, 0.215, 0); roof.castShadow = true; mk.add(roof);
+      const miniPole = cyl(0.005, 0.005, 0.09, lam("vocMiniFortPole", () => ({ color: "#3A2A1A" })), 6);
+      miniPole.position.set(0.01, 0.24, 0); mk.add(miniPole);
+      const miniFlag = plane(0.07, 0.045, new THREE.MeshBasicMaterial({ map: flagTex(), side: THREE.DoubleSide }));
+      miniFlag.position.set(0.045, 0.26, 0); miniFlag.layers.set(NOINK); mk.add(miniFlag);
+      mk.position.set(x, y, z); mk.rotation.x = -0.5; this.fortMarkers.push(mk); g.add(mk);
     });
     // S16 cannon smoke puff (posed in update)
     this.cannonPuff = plane(1.6, 1.0, new THREE.MeshBasicMaterial({ map: softDiscTex(), transparent: true, opacity: 0, depthWrite: false }));
@@ -792,8 +886,28 @@ export class World {
     timeline.position.set(0, 0.7, 0); timeline.layers.set(NOINK); this.timelinePlane = timeline; g.add(timeline);
     // S18 stamp (presses down in update; posisi diatur di update S18
     // supaya menempel di tangan pejabat, bukan di tengah meja).
-    this.stamp = plane(0.9, 0.5, new THREE.MeshBasicMaterial({ map: textPlate("vocStamp1800", "1800", "#F2EEE2", "#A02820", 130), transparent: true }));
-    this.stamp.position.set(-0.08, 1.2, -0.25); this.stamp.rotation.x = -0.4; this.stamp.layers.set(NOINK); g.add(this.stamp);
+    // Round 1d (anatomy: stempel sebagai benda sungguhan; klaim 1c
+    // "stempel di tangan" SALAH menurut angka: pelat di (-0.08, 1.20,
+    // -0.25) mengambang 0.30 m DI ATAS tangan (-0.085, 0.90, -0.4) dan
+    // 0.15 m di depannya, sehingga menutupi wajah di test 1c).
+    // Rebuild: gagang kayu bubut + collar kuningan + pelat 1800 kecil
+    // (0.55x0.30, dulu 0.9x0.5) dalam satu grup; gagang dipegang tangan
+    // (hold (330,470) -> tangan (-0.085, 1.09, -0.4); pusat gagang grup
+    // lokal (0, 0.08, -0.03) jatuh di (-0.085, 1.08, -0.38) setelah
+    // rotasi -0.4). Pelat di y 1.02 (rest) menekan ke 0.97 saat
+    // stampPhase penuh, dasarnya persis di atas meja (0.87) dan
+    // puncaknya (1.16) di bawah dagu pejabat (1.20): wajah bebas.
+    const stampGroup = new THREE.Group();
+    const stampPlate = plane(0.55, 0.30, new THREE.MeshBasicMaterial({ map: textPlate("vocStamp1800", "1800", "#F2EEE2", "#A02820", 130), transparent: true }));
+    stampPlate.layers.set(NOINK); stampGroup.add(stampPlate);
+    const stampCollar = cyl(0.055, 0.06, 0.03, lam("vocStampCollar", () => ({ color: "#C9A227" })), 12);
+    stampCollar.position.set(0, 0.015, -0.01); stampGroup.add(stampCollar);
+    const stampHandle = cyl(0.04, 0.045, 0.12, lam("vocStampHandle", () => ({ color: "#6B4A2A" })), 12);
+    stampHandle.position.set(0, 0.08, -0.03); stampGroup.add(stampHandle);
+    const stampCap = cyl(0.05, 0.05, 0.02, lam("vocStampCap", () => ({ color: "#C9A227" })), 12);
+    stampCap.position.set(0, 0.15, -0.055); stampGroup.add(stampCap);
+    stampGroup.position.set(-0.085, 1.02, -0.32); stampGroup.rotation.x = -0.4; g.add(stampGroup);
+    this.stamp = stampGroup;
     // S19 question card. Batch 1b: dari 3.4x2.1 ke 2.0x1.25 supaya
     // "DAGANG / MENJAJAH?" muat penuh dalam lebar terlihat di z 5.0.
     const qcard = plane(2.0, 1.25, new THREE.MeshBasicMaterial({ map: questionTex() }));
@@ -862,6 +976,11 @@ export class World {
     cam.fov = c.fov; cam.near = 0.2; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...focusAt(id, f)), dist = cam.position.distanceTo(focus);
     cam.layers.enable(NOINK);
+    // ---- three.quarks dust (dust.ts): deterministic courtyard motes in
+    // S08/S16/S18 + golden spice dust above the S08 treaty table.
+    // Re-seeds, restarts and re-simulates 0 -> f on every call, so it
+    // is idempotent no matter how often update() runs for one frame.
+    this.dust.update(id, f, scene);
     // ---- light rig: camera-relative sun frozen per shot, two-tone uniforms, shadow fit ----
     const sunDir = this.shotSun(id, s, L);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground);
@@ -945,12 +1064,19 @@ export class World {
     // Fort pole + flag: visible ONLY in S16 (the flag above the map is
     // part of that beat). In S08/S09/S18 the pole at (0, 3.2, 0) sat
     // dead centre behind the subject (S09: through the pejabat's
-    // forehead; S08/S16: through the frame centre). The S18 VOC-to-
-    // Dutch swap is carried by the desk flags, not the fort pole, so
-    // the big dutch flag on the pole is never shown.
+    // forehead; S08/S16: through the frame centre). Round 1d moved the
+    // pole to x 1.0 (right third) and the flag to x 1.55, so in S16 it
+    // stands clear of the map centre. The S18 VOC-to-Dutch swap is
+    // carried by the desk flags, not the fort pole, so the big dutch
+    // flag on the pole is never shown.
     this.fort.pole.visible = id === 16;
     this.fort.flag.visible = id === 16;
     this.dutchFlag.visible = false;
+    // Round 1d: VOC banners on the north wall break the flat tan wall
+    // band in S08 (both) and S16 (left only; the right third is the
+    // flag pole there).
+    this.bannerL.visible = id === 8 || id === 16;
+    this.bannerR.visible = id === 8;
     // Batch 1b: tiang + bendera VOC Maluku hanya di S04 (di shot lain
     // hanya selipan di pojok). Meriam ENV_LAUT hanya di S02.
     this.flagPole.visible = id === 4; this.vocFlagPole.visible = id === 4;
@@ -1129,13 +1255,15 @@ export class World {
       this.cannonPuff.position.x = Math.sin(t * 0.8) * 0.3;
     }
     this.stamp.visible = id === 18;
-    // Round 1c: stempel di tangan pejabat. Tangan pose stamp di kanvas
-    // (330, 560) = dunia sekitar (-0.08, 0.9, -0.4) (pejabat di
-    // (-0.15, 0, -0.4)); stempel di (-0.08, 1.20, -0.25), menekan ke
-    // 1.05, tepat di atas dokumen teratas (-0.1, 1.0, -0.25). Klaim 1b
-    // (stempel di (-0.02, 1.18, 0.3)) salah: 0.7 di depan tangan dan
-    // 0.28 di atasnya, melayang di tengah meja tanpa tangan.
-    if (id === 18) this.stamp.position.set(-0.08, 1.2 - stampPhase(f) * 0.15, -0.25);
+    // Round 1d: stamp rebuilt as a real object (handle + collar +
+    // plate) held in the hand. The 1c claim ("stempel di tangan", plate
+    // at (-0.08, 1.20, -0.25)) was WRONG: the hand is at (-0.085, 0.90,
+    // -0.4) in 1c, so the plate floated 0.30 m above the hand and 0.15 m
+    // in front of it, covering the face. Now the hold is (330,470) ->
+    // hand (-0.085, 1.09, -0.4), the group sits at (-0.085, 1.02,
+    // -0.32) and presses to 0.97, and the handle centre lands on the
+    // hand. Plate top (1.16) stays below the chin (1.20): face clear.
+    if (id === 18) this.stamp.position.set(-0.085, 1.02 - stampPhase(f) * 0.05, -0.32);
     // named prop meshes (1596 plate, spice labels): gate by name
     this.props.children.forEach((ch) => {
       if (ch.name === "y1596") ch.visible = id === 5;
