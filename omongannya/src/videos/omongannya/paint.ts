@@ -171,8 +171,10 @@ export const chainTex = () => ctex("chain", 128, 512, (g) => {
   }
 });
 
-/** plaster/brick facade, w x h metres at 48 px/m: floors of shuttered windows, optional door + timber frame */
-export const facade = (key: string, wm: number, hm: number, o: { wall: string; shutter: string; door?: boolean; timber?: boolean; brick?: boolean }) =>
+/** plaster/brick facade, w x h metres at 48 px/m: floors of shuttered windows, optional door + timber frame.
+ *  glass: window-glass gradient [top, bottom]; default is the old sky blue. Pass a warm pair for
+ *  morning-lit interiors (bedroom) so the painted windows read as warm morning glass, not cold sky. */
+export const facade = (key: string, wm: number, hm: number, o: { wall: string; shutter: string; door?: boolean; timber?: boolean; brick?: boolean; glass?: [string, string] }) =>
   ctex("fac" + key, Math.round(wm * 48), Math.round(hm * 48), (g, r) => {
     const W = Math.round(wm * 48), H = Math.round(hm * 48);
     if (o.brick) { g.fillStyle = g.createPattern(brick().image as HTMLCanvasElement, "repeat")!; g.fillRect(0, 0, W, H); }
@@ -201,7 +203,7 @@ export const facade = (key: string, wm: number, hm: number, o: { wall: string; s
       g.fillStyle = o.shutter; g.strokeStyle = INKL; g.lineWidth = 2.5;
       for (const sx of [x0 - ww / 2 - 2, x0 + ww + 2]) { g.fillRect(sx, y0, ww / 2, wh); g.strokeRect(sx, y0, ww / 2, wh); }
       g.fillStyle = "#f4efe2"; g.fillRect(x0 - 4, y0 - 4, ww + 8, wh + 8);
-      const gg = g.createLinearGradient(x0, y0, x0 + ww, y0 + wh); gg.addColorStop(0, "#8fd0f5"); gg.addColorStop(1, "#3f7fc0");
+      const gg = g.createLinearGradient(x0, y0, x0 + ww, y0 + wh); gg.addColorStop(0, (o.glass ?? ["#8fd0f5", "#3f7fc0"])[0]); gg.addColorStop(1, (o.glass ?? ["#8fd0f5", "#3f7fc0"])[1]);
       g.fillStyle = gg; g.fillRect(x0, y0, ww, wh);
       g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.moveTo(x0 + 6, y0 + wh * 0.55); g.lineTo(x0 + ww * 0.55, y0 + 6); g.lineTo(x0 + ww * 0.75, y0 + 6); g.lineTo(x0 + 6, y0 + wh * 0.8); g.fill();
       g.fillStyle = "#f4efe2"; g.fillRect(cx - 2, y0, 4, wh); g.fillRect(x0, y0 + wh / 2 - 2, ww, 4);
