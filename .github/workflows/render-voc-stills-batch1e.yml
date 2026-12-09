@@ -1,0 +1,119 @@
+# VOC stills batch 1e: one mid-shot frame per shot (21 shots), fix round
+# after batch 1c QA (avg 70.7, 3/21 pass, 0 critical overrides,
+# 2026-12-09 ~13:30 WIB). The blockers were SYSTEMATIC, not missing
+# objects: (1) flat empty area above 25% in 18/21 shots; (2) the same big
+# white sun in 8 day shots; (3) ship sails still flat grid rectangles
+# (the 1c "billowing sail" claim was not visible); (4) disc clouds
+# (purple blobs S02/S05, grey disc S07, coil/spring smoke on Gunung Api
+# S13); (5) text covering objects (S07/S13 subtitles, S18 stamp over
+# "1800"); (6) flat 2D cards/panels in empty space (S15, S19); (7) S11
+# giant cream sacks unchanged from 1b. Round 1e fixes (geometry traces in
+# SCORES.md): GLOBAL: foreground waves (5 foam streaks, sea shots +
+# S15/S19) + fgGrass 3 -> 9 tufts (land shots) + skyLife added to S15;
+# day suns smaller (s36-46 -> s22-28), warmer, spread; sails rebuilt
+# (billowSail 24x18 segments, belly 0.30, curved foot, baked radial belly
+# shading in sailCleanTex); 6 flat cloudHD planes replaced by 6
+# makeCloud3D clusters (lower, y 13-17), cloud base slab replaced by
+# ragged mid-tone puffs (no more disc underside), CLOUD_GOLD shade
+# #a98fc4 -> #b08a80 (dusty rose, less purple); volcano smoke softRingTex
+# -> softDiscTex (solid blob, no more coil), volcano brightened (green
+# #3A6A3A -> #4A7A48, rock texture lightened); gold dots fixed at the
+# source (water white specks -> soft blue, fewer; grass yellow flowers ->
+# white/pink with green centre). PER SHOT: S18 re-staged (separate "1800"
+# plaque + plain standing stamp, desk apron 0.72 -> 0.55, docs dimmed,
+# dust 22 -> 15, camera pulled back) - TESTED FIRST in
+# render-voc-stills-test1e.yml, DO NOT PUSH THIS WORKFLOW until S18
+# passes that test; S11 real tied sacks (makeSack, r 0.2, x +-0.5, z 0.6);
+# S17 ship moved (scale 0.65, path z 0.8, mid x -1.2) + timeline raised
+# (y 0.7 -> 1.6, 3.2x0.8) so 1702/1752 clear the sails and 1799 is whole;
+# S21 INFOIN AJA mark raised (Voc.tsx top 1800 -> 1750) + far ship
+# closer/bigger (-1.2, -5.5, scale 1.0); S09 drawn coin now opaque + smaller
+# (16u) + moved (380,515), hold hand (380,560), 3D stacks 2x at +-0.45
+# (middle stack removed); S03 map dimmed (#A89878); S13 fleet spaced
+# (scale 0.7, rows 3/5/5 at z 3.5/1.0/-1.5) + volcano moved right
+# (x -6 -> -4.5); S06 ships spaced (scale 1.15, 0.96 apart, 2.2 m depth
+# stagger); S14 houses enlarged + varied (rotation/scale) + 6 grass tufts;
+# S02 dock platform under the soldiers + cannon rebuilt in profile
+# (barrel along X, r 0.26, 2 wheels); S12 chest shrunk 0.75x + camera
+# back (z 3.4 -> 3.7) + key shaft through the hand (300,520); S05 ships
+# spaced (scale 1.15, xs -2.0..1.9); S07/S13 look lowered so the hulls
+# clear the subtitle band; S04 pedagang pose point -> greet (thin stick
+# arm gone; "point" pose removed from CharPose/POSE); S20 pedagang expr
+# ask -> puzzled (lid eyes, not dots); S10 crates moved off the left ship
+# (x -1.5 -> -0.7). S08/S10/S16 (passing) touched only for nits: S08 docs
+# dimmed (shared desk), S10 crates moved, S16 dust thinner (shared).
+# Skills used (wowo 2026-12-09 12:08 WIB): three_quarks dust (emission
+# tuned) + anatomy principles (sacks, stamp, plaque, cannon, desk as real
+# layered objects). STYLE (wowo 2026-12-09 10:37): GAYA LAMA for
+# everything, subtitle stays Full Ricks (Voc.tsx WordSub untouched).
+# Frame table LOCKED 2026-12-09 (story.ts, 2280 frames, 76.00 s).
+# Preconditions: the VocShort composition is pushed to branch
+# remotion-voc (code + fonts + audio parts). Push this workflow file
+# LAST so it triggers the run. Re-run needs a comment-only edit
+# (Majapahit lesson: no Run button for workflows not on the default
+# branch). A new batch means a NEW workflow file, not an edit to this one.
+# Mid-shot still frames (story.ts, batch 1e, same as 1c): S01 f42,
+# S02 f131, S03 f252, S04 f398, S05 f527, S06 f643, S07 f729, S08 f825,
+# S09 f912, S10 f1021, S11 f1169, S12 f1262, S13 f1335, S14 f1457,
+# S15 f1579, S16 f1664, S17 f1797, S18 f1949, S19 f2068, S20 f2173,
+# S21 f2273.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Voc stills batch1e
+
+on:
+  push:
+    branches: [remotion-voc]
+    paths: [.github/workflows/render-voc-stills-batch1e.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 42 }
+          - { shot: "02", frame: 131 }
+          - { shot: "03", frame: 252 }
+          - { shot: "04", frame: 398 }
+          - { shot: "05", frame: 527 }
+          - { shot: "06", frame: 643 }
+          - { shot: "07", frame: 729 }
+          - { shot: "08", frame: 825 }
+          - { shot: "09", frame: 912 }
+          - { shot: "10", frame: 1021 }
+          - { shot: "11", frame: 1169 }
+          - { shot: "12", frame: 1262 }
+          - { shot: "13", frame: 1335 }
+          - { shot: "14", frame: 1457 }
+          - { shot: "15", frame: 1579 }
+          - { shot: "16", frame: 1664 }
+          - { shot: "17", frame: 1797 }
+          - { shot: "18", frame: 1949 }
+          - { shot: "19", frame: 2068 }
+          - { shot: "20", frame: 2173 }
+          - { shot: "21", frame: 2273 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-voc }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: voc
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: voc
+      - run: npx remotion browser install
+        working-directory: voc
+      - run: |
+          mkdir -p stills/batch1e
+          npx remotion still src/index.ts VocShort stills/batch1e/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: voc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voc-still-shot-${{ matrix.shot }}-b1e
+          path: voc/stills/batch1e/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
