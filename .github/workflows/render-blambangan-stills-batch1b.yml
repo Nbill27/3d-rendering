@@ -1,0 +1,82 @@
+# Blambangan stills batch 1b: fix round 1b re-test (18 stills).
+# QA batch 1 (2026-12-10, stills/batch1/QA_BATCH1.md): average 72.3,
+# pass 7/24, fail 17/24, critical 7 shots. Fix round 1b (2026-12-10)
+# re-stages the map cameras (S01/S02/S19, verified with a projection
+# script), builds the missing KENAPA? card (S03), adds the Bali guard
+# (S07), the prince + two guards (S11), the Mataram throne + seated
+# Sultan + panji (S13), the capsized boat (S18), the timeline year
+# plates (S21), the visible timeline break + falling banner + darkened
+# candi (S22), the fishing boat (S24, Continuity Bible), raises the
+# plates that covered heads (S06/S09/S17), darkens + textures the candi
+# bentar and the Majapahit temple, moves the fort ships behind the wall
+# (S15), the S14 ship off the pejabat, the S08 flag pole off the
+# prajurit's head, and fills the market stalls (S20/S23).
+# Style: gaya LAMA cartoon-3D + subtitle Full Ricks baru, preseden VOC.
+# 18 stills: the 17 failed shots at their (new) mids + one extra S24
+# f2345 for the CTA + INFOIN AJA mark (fade-in starts f2335).
+# Mid-shot still frames (story.ts, boundaries
+# 0/130/197/324/423/507/659/718/812/896/1006/1083/1196/1263/1361/1444/
+# 1547/1673/1789/1894/1964/2056/2169/2275/2355): S01 f65, S02 f163,
+# S03 f260, S06 f583, S07 f688, S08 f750, S09 f854, S10 f956,
+# S11 f1044, S13 f1229, S14 f1305, S15 f1402, S17 f1623, S19 f1841,
+# S21 f2010, S22 f2112, S24 f2315, S24 f2345 (CTA, tag -cta).
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+# Push this workflow file LAST so it triggers the run. Re-run needs a
+# comment-only edit (Majapahit lesson: no Run button for workflows not
+# on the default branch). A new batch means a NEW workflow file.
+name: Render Blambangan stills batch1b
+
+on:
+  push:
+    branches: [remotion-blambangan]
+    paths: [.github/workflows/render-blambangan-stills-batch1b.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 65, tag: "" }
+          - { shot: "02", frame: 163, tag: "" }
+          - { shot: "03", frame: 260, tag: "" }
+          - { shot: "06", frame: 583, tag: "" }
+          - { shot: "07", frame: 688, tag: "" }
+          - { shot: "08", frame: 750, tag: "" }
+          - { shot: "09", frame: 854, tag: "" }
+          - { shot: "10", frame: 956, tag: "" }
+          - { shot: "11", frame: 1044, tag: "" }
+          - { shot: "13", frame: 1229, tag: "" }
+          - { shot: "14", frame: 1305, tag: "" }
+          - { shot: "15", frame: 1402, tag: "" }
+          - { shot: "17", frame: 1623, tag: "" }
+          - { shot: "19", frame: 1841, tag: "" }
+          - { shot: "21", frame: 2010, tag: "" }
+          - { shot: "22", frame: 2112, tag: "" }
+          - { shot: "24", frame: 2315, tag: "" }
+          - { shot: "24", frame: 2345, tag: "-cta" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-blambangan }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: blambangan
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: blambangan
+      - run: npx remotion browser install
+        working-directory: blambangan
+      - run: |
+          mkdir -p stills/batch1b
+          npx remotion still src/index.ts BlambanganShort stills/batch1b/shot-${{ matrix.shot }}${{ matrix.tag }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: blambangan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blambangan-still-shot-${{ matrix.shot }}${{ matrix.tag }}-b1b
+          path: blambangan/stills/batch1b/shot-${{ matrix.shot }}${{ matrix.tag }}.jpg
+          retention-days: 30
