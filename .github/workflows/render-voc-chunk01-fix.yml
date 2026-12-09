@@ -1,0 +1,59 @@
+# VOC S02 banner fix: re-render ONLY chunks 0 and 1 (152 frames each).
+# The S02 banner crossfade was broken: dagangPlane never faded out
+# (opacity always 1.0) while menjajahPlane faded in on top at the same
+# position, so f160-f177 read as an unreadable hybrid "DAGAJAH?"
+# (FINAL_VERIFY_REPORT.md section 7). The fix in world.ts fades
+# dagangPlane out with the exact same window: opacity 1 - flip, where
+# flip = smooth((u - 0.5) * 2).
+# Chunk correction (2026-12-09): S02 spans f85-177 and the broken
+# transition spans f132-f177 (visible ghosting f145-f177). Chunk 0 is
+# f0-151 and chunk 1 is f152-303, so the fix needs BOTH chunks, not
+# chunk 1 only as the verify report first suggested. No other chunk
+# is touched.
+# Artifact names carry a -fix suffix so they never collide with the
+# original voc-frames-chunk-0/1 artifacts from run 48276192832.
+# Parent downloads the 2 fix artifacts, replaces frames 85-177 in
+# frames-seq, re-encodes FINAL_VOC.mp4, and re-verifies S02 frames.
+# Push the workflow file LAST, after world.ts is in the branch.
+# Re-run needs a comment-only edit (Majapahit lesson: no Run button
+# for workflows not on the default branch).
+name: Render Voc chunks 0-1 fix (S02 banner)
+
+on:
+  push:
+    branches: [remotion-voc]
+    paths: [.github/workflows/render-voc-chunk01-fix.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-voc }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: voc
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: voc
+      - run: npx remotion browser install
+        working-directory: voc
+      - run: |
+          START=$(( ${{ matrix.chunk }} * 152 ))
+          END=$(( START + 151 ))
+          mkdir -p frames
+          npx remotion render src/index.ts VocShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "152"
+        working-directory: voc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voc-frames-chunk-${{ matrix.chunk }}-fix
+          path: voc/frames/
+          retention-days: 1
