@@ -110,7 +110,9 @@ function makeCourtyardDust(): ParticleSystem {
     looping: true,
     prewarm: false,
     shape: new SphereEmitter({ radius: 2.0, mode: EmitterMode.Random }),
-    emissionOverTime: new ConstantValue(22),
+    // Round 1e: 22 read as snow in S08/S18 (too dense). 15 keeps the
+    // courtyard dust visible without snowing.
+    emissionOverTime: new ConstantValue(15),
     startLife: new IntervalValue(5, 8),
     startSpeed: new IntervalValue(0.02, 0.08),
     startSize: new IntervalValue(0.02, 0.05),
@@ -233,7 +235,7 @@ export class Dust {
       if (!this.batched || !this.courtyard || !this.spice) return;
       const courtyardOn = id === 8 || id === 16 || id === 18;
       const spiceOn = id === 8;
-      this.courtyard.emissionOverTime = new ConstantValue(courtyardOn ? 22 : 0);
+      this.courtyard.emissionOverTime = new ConstantValue(courtyardOn ? 15 : 0);
       this.spice.emissionOverTime = new ConstantValue(spiceOn ? 10 : 0);
       this.courtyard.restart();
       this.spice.restart();

@@ -175,7 +175,10 @@ const ClosingOverlay: React.FC = () => {
         Tulis di komentar.
       </div>
       <div style={{
-        position: "absolute", top: 1800, left: 0, right: 0, textAlign: "center",
+        // Round 1e: top 1800 -> 1750 (the 96px mark was cut at the
+        // bottom edge in batch 1c; 1750 + ~115px height ends at 1865,
+        // inside the 1920 frame).
+        position: "absolute", top: 1750, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
         fontSize: 96, letterSpacing: 10, opacity: qOpacity,
         WebkitTextStroke: "8px #0B0B0B", paintOrder: "stroke fill",

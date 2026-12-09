@@ -142,7 +142,7 @@ export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? S
 // paths lerp with the same glide(u) as the cameras, so a tracking camera and
 // its character ease in and out together and hold a fixed relative framing.
 export type CharRole = "pedagang" | "pejabat" | "raja" | "pelaut" | "tentara";
-export type CharPose = "point" | "greet" | "ask" | "sign" | "signSit" | "coin" | "lock" | "stand" | "haul" | "carry" | "march" | "stamp";
+export type CharPose = "greet" | "ask" | "sign" | "signSit" | "coin" | "lock" | "stand" | "haul" | "carry" | "march" | "stamp";
 export type CharSlot = { role: CharRole; pose: CharPose; x: number; y: number; z: number; scale?: number; mirror?: boolean };
 
 /** character slots per shot: the cast.ts stage() places exactly these. */
@@ -154,7 +154,11 @@ export const charSlots = (f: number): CharSlot[] => {
       { role: "tentara", pose: "march", x: 0, y: 0, z: -0.7, scale: 0.95 },
       { role: "tentara", pose: "march", x: 1.2, y: 0, z: -0.5, scale: 0.95 },
     ];
-    case 4: return [{ role: "pedagang", pose: "point", x: 0.2, y: 0, z: 0, scale: 1.12 }];
+    // Round 1e: pose "point" menggambar lengan sebagai tongkat tipis
+    // dengan bola hitam di ujung (tangan). "present" tidak ada di
+    // CharPose; "greet" (tangan terbuka, senyum) adalah pose
+    // mempersembahkan yang paling dekat.
+    case 4: return [{ role: "pedagang", pose: "greet", x: 0.2, y: 0, z: 0, scale: 1.12 }];
     case 5: return [
       { role: "pedagang", pose: "greet", x: -0.6, y: 0, z: 0, scale: 1 },
       { role: "pelaut", pose: "haul", x: 1.1, y: 0, z: -0.5, scale: 0.9 },
@@ -301,7 +305,9 @@ const CAMS: Record<number, Key[]> = {
   // Round 1c: kamera mundur lagi (z 5.2 ke 5.6 mid, look y 1.35)
   // supaya segel di (0.85, 1.35, 0.45) muat penuh tanpa terpotong
   // dan bendera kapal tidak terpotong di atas frame.
-  7: move(702, 756, { pos: [0.4, 1.35, 5.9], look: [0, 1.35, 0], fov: 48, roll: 0 }, { pos: [-0.3, 1.3, 5.3], look: [0, 1.35, 0], fov: 48, roll: 0 }),
+  // Round 1e: look turun y 1.35 -> 1.2 supaya lambung kapal naik di
+  // frame, keluar dari zona subtitle ("puluh" dulu menutupi lambung).
+  7: move(702, 756, { pos: [0.4, 1.35, 5.9], look: [0, 1.2, 0], fov: 48, roll: 0 }, { pos: [-0.3, 1.3, 5.3], look: [0, 1.2, 0], fov: 48, roll: 0 }),
   // S08 fort + treaty table: slow push-in dari atas dinding.
   // Batch 1b: dinding selatan benteng disembunyikan untuk shot ini
   // (world.ts) karena kamera batch 1 menempel di dinding dan frame
@@ -332,14 +338,18 @@ const CAMS: Record<number, Key[]> = {
   // Batch 1b: kamera mundur z 2.8 ke 3.4 mid supaya peti, pejabat,
   // dan kunci muat; peti maju ke z 0.5 dan gembok dibuat gembok
   // sungguhan (world.ts); kunci dibuat emas supaya terbaca.
-  12: move(1235, 1289, { pos: [0.2, 0.95, 3.6], look: [0, 0.85, 0], fov: 48, roll: 0 }, { pos: [-0.2, 0.9, 3.2], look: [0, 0.85, 0], fov: 48, roll: 0 }),
+  // Round 1e: kamera mundur lagi (z 3.4 -> 3.7 mid) karena peti
+  // dikecilkan 0.75x (world.ts) dan pejabat + kunci harus muat lega.
+  12: move(1235, 1289, { pos: [0.2, 0.95, 3.9], look: [0, 0.85, 0], fov: 48, roll: 0 }, { pos: [-0.2, 0.9, 3.5], look: [0, 0.85, 0], fov: 48, roll: 0 }),
   // S13 Banda: slow push-in toward the approaching fleet.
   // Batch 1b: armada dipindah ke x -3.2..3.2 (world.ts) supaya masuk
   // frustum; Gunung Api dipindah ke x -6 supaya kelihatan.
   // Round 1c: kamera ditarik mundur (z 7.25 ke 10.1 mid) dan dinaikkan
   // (y 1.85 ke 2.58) supaya 13 kapal di 3 baris DI DEPAN desa terbaca
   // penuh dengan gunung di kiri dan desa di kanan (world.ts).
-  13: move(1289, 1368, { pos: [0, 2.7, 11], look: [0, 1.3, -1], fov: 52, roll: 0 }, { pos: [0, 2.5, 9.5], look: [0, 1.3, -1], fov: 52, roll: 0 }),
+  // Round 1e: look turun y 1.3 -> 1.15 supaya armada naik di frame,
+  // keluar dari zona subtitle ("1621" dulu menutupi lambung kapal).
+  13: move(1289, 1368, { pos: [0, 2.7, 11], look: [0, 1.15, -1], fov: 52, roll: 0 }, { pos: [0, 2.5, 9.5], look: [0, 1.15, -1], fov: 52, roll: 0 }),
   // S14 empty village: slow push-in on the counter.
   // Batch 1b: kamera mundur z 5.0 ke 6.25 mid; penghitung dikecilkan
   // ke 1.6 dan naik ke y 1.9 supaya desa kosong di sekelilingnya
@@ -378,12 +388,18 @@ const CAMS: Record<number, Key[]> = {
   // kepala pejabat (1.69 m) tetap di 34% dari atas frame; bendera meja
   // (y 2.1) tetap masuk frame (20-25% dari atas). Kamera TETAP di
   // dalam benteng (z 2.75 mid < 3).
-  18: move(1878, 2021, { pos: [0.25, 1.35, 2.9], look: [0, 1.15, -0.2], fov: 58, roll: 0 }, { pos: [-0.25, 1.3, 2.6], look: [0, 1.15, -0.2], fov: 58, roll: 0 }),
+  // Round 1e: kamera ditarik mundur sedikit (z 2.9/2.6 -> 3.15/2.85,
+  // y 1.35/1.3 -> 1.4/1.35) supaya meja depan kayu gelap mengecil di
+  // frame dan pejabat + plakat "1800" muat lega. Kamera tetap di dalam
+  // benteng (dinding selatan disembunyikan untuk S18, world.ts).
+  18: move(1878, 2021, { pos: [0.25, 1.4, 3.15], look: [0, 1.15, -0.2], fov: 58, roll: 0 }, { pos: [-0.25, 1.35, 2.85], look: [0, 1.15, -0.2], fov: 58, roll: 0 }),
   // S19 question card: slow push-in.
   // Batch 1b: kamera mundur z 3.4 ke 5.0 mid; kartu dikecilkan ke
   // 2.0 supaya "DAGANG / MENJAJAH?" muat penuh; ikon timbangan dan
   // meriam digambar di kartu (world.ts).
-  19: move(2021, 2116, { pos: [0, 1.1, 5.3], look: [0, 1.1, 0], fov: 48, roll: 0 }, { pos: [0, 1.1, 4.7], look: [0, 1.1, 0], fov: 48, roll: 0 }),
+  // Round 1e: kamera maju sedikit (z 5.0 -> 4.7 mid) supaya kartu
+  // membesar di frame; langit/laut diisi skyLife + fgWaves (world.ts).
+  19: move(2021, 2116, { pos: [0, 1.1, 5.0], look: [0, 1.1, 0], fov: 48, roll: 0 }, { pos: [0, 1.1, 4.4], look: [0, 1.1, 0], fov: 48, roll: 0 }),
   // S20 two worlds: slow push-in + drift kanan.
   // Batch 1b: kamera mundur z 3.6 ke 5.6 mid dan look geser kiri
   // supaya pejabat, barisan tentara, dan pedagang masuk frame.

@@ -138,11 +138,15 @@ type PoseDef = {
 const H1 = (x: number, y: number) => () => ({ side: 1 as const, at: [x, y] as [number, number] });
 
 /** gold VOC coin in the open palm (S09): a gold disc with a darker ring,
- *  drawn at the hold hand. */
+ *  drawn at the hold hand.
+ *  Round 1e: the old inner ellipse had a NULL fill, so the 3D coin stack
+ *  behind the billboard showed through the coin's centre. Now the inner
+ *  disc is solid darker gold, so the coin is opaque. Shrunk 26u -> 16u
+ *  so it reads as a coin in the palm, not a dinner plate. */
 const coinAt = (p: Pen, x: number, y: number, u: number) => {
-  p.ell(x, y, 26 * u, 26 * u, GOLD, 3 * u);
-  p.ell(x, y, 18 * u, 18 * u, null, 2 * u);
-  p.dot(x, y, 4 * u, "#7A5A10");
+  p.ell(x, y, 16 * u, 16 * u, GOLD, 3 * u);
+  p.ell(x, y, 11 * u, 11 * u, "#B8901A", 2 * u);
+  p.dot(x, y, 3 * u, "#7A5A10");
 };
 
 /** big iron key in the hand (S12): bow + shaft + two teeth, gold-dark.
@@ -158,12 +162,14 @@ const keyAt = (p: Pen, x: number, y: number, u: number) => {
 };
 
 const POSE: Record<CharPose, PoseDef> = {
-  // S04 pedagang points at the VOC flag, puzzled (one brow raised).
-  point: { mode: "stand", expr: "puzzled", tilt: 4, headTilt: -6, point: 1 },
   // S05 pedagang welcomes the arriving ships, both hands open.
   greet: { mode: "stand", expr: "smile", tilt: -3, headTilt: -6, openHands: 0.7 },
   // S20 pedagang looks at the camera and shrugs: may a company have an army?
-  ask: { mode: "stand", expr: "ask", tilt: 0, headTilt: -10, openHands: 1 },
+  // S20 pedagang asks (shrugs, open hands). Round 1e: the old expr
+  // "ask" maps to "nervous" (toon.ts FACE: eye ["small","small"]), so
+  // the pedagang had two dot eyes. Now "puzzled" -> "sceptic" (lid eyes,
+  // half-closed), matching the old-law look.
+  ask: { mode: "stand", expr: "puzzled", tilt: 0, headTilt: -10, openHands: 1 },
   // S08 pejabat signs the treaty, STANDING behind the table, stern and
   // focused. Round 1d (re-stage, wowo "ini kenapa nembus meja"): mode was
   // "sit", so the tabletop (y 0.87) cut the seated figure (chin 0.63,
@@ -177,18 +183,20 @@ const POSE: Record<CharPose, PoseDef> = {
   // (250,660) -> (250,490) so his hand rests on his document.
   signSit: { mode: "stand", expr: "calm", tilt: -5, headTilt: 6, hold: H1(250, 490), prop: "form" },
   // S09 pejabat holds a gold VOC coin up in his open palm, sly smile.
-  coin: { mode: "stand", expr: "sly", tilt: 3, headTilt: -4, hold: H1(330, 560),
-    post: (p, g) => coinAt(p, 330, 560, g.u) },
+  // Round 1e: the old hold (330,560) put the big drawn coin dead centre
+  // over the middle 3D coin stack. Hold + coin moved right and up
+  // (hold (380,560), coin (380,515)) so the coin sits above the hand,
+  // clear of both 3D stacks (now at +-0.45, world.ts).
+  coin: { mode: "stand", expr: "sly", tilt: 3, headTilt: -4, hold: H1(380, 560),
+    post: (p, g) => coinAt(p, 380, 515, g.u) },
   // S12 pejabat locks the spice chest, sly, big key in hand.
-  // Round 1c: tangan + kunci dinaikkan (hold (360,600) ke (360,540))
-  // supaya kunci emas terbaca DI ATAS peti, bukan tersembunyi di balik
-  // tutup peti (dulu garis pandang dari kamera ke tangan nyaris
-  // menyentuh tepi atas peti, kunci hilang). Ekspresi "pleased" diganti
-  // "sly": "pleased" menggambar mata "dot" (dua titik bulat), sedangkan
-  // "sly" menggambar mata "lid" setengah tertutup sesuai hukum lama
-  // (toon.ts FACE: smile -> dot, scheming -> lid).
+  // Round 1e: the old keyAt (360,540) put the key's BOW exactly on the
+  // hold hand (360,540), so the bow hid the hand and the key floated
+  // beside the arm. Now the key sits at (300,520): the bow is left of
+  // the hand and the SHAFT passes through the hand (360,540), so the
+  // hand visibly grips the shaft.
   lock: { mode: "stand", expr: "sly", tilt: 5, headTilt: -4, hold: H1(360, 540),
-    post: (p, g) => keyAt(p, 360, 540, g.u) },
+    post: (p, g) => keyAt(p, 300, 520, g.u) },
   // S18 pejabat presses the 1800 government stamp, stern and focused.
   // Tangan terangkat ke depan (hold di 330,470); stempel 3D di world.ts
   // diposisikan di tangan ini (update S18), bukan di tengah meja.

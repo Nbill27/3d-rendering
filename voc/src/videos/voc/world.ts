@@ -24,14 +24,14 @@
 // traces in SCORES.md, never claimed from code intent.
 import * as THREE from "three";
 import { V, lam } from "./build";
-import { ctex, cloudHD, water, grassHD, planksHD, cobbleHD, rep, CLOUD_GOLD } from "./paint";
+import { ctex, water, grassHD, planksHD, cobbleHD, rep, CLOUD_DAY, CLOUD_GOLD } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { beatPulse } from "./beats";
 import { TONE, CHAR } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { Dust } from "./dust";
-import { FPS, SHOTS, camAt, SEED, focusAt, sealPhase, counterPhase, cannonPhase, stampPhase, glide, smooth } from "./story";
+import { FPS, SHOTS, camAt, focusAt, sealPhase, counterPhase, cannonPhase, stampPhase, glide, smooth } from "./story";
 import {
   makeFluytShip,
   makeNutmegTree,
@@ -49,6 +49,7 @@ import {
   makeTradeTable,
   makeCoinStacks,
   makeCapsizedBoat,
+  makeSack,
   type Asset,
 } from "./assets";
 
@@ -202,26 +203,31 @@ const softDiscTex = () => ctex("vocSoftDisc", 128, 128, (g) => {
 // opacity. Dawn/dusk = big low orange; day = smaller, varied side;
 // grey = small pale dim sun behind the clouds.
 const SUN_SPOT: Record<number, { x: number; y: number; s: number; c: string; o: number }> = {
-  1: { x: 0.55, y: 0.78, s: 42, c: "#FFE8B0", o: 1 },
-  2: { x: -0.45, y: 0.7, s: 38, c: "#FFE0A0", o: 1 },
-  3: { x: 0.3, y: 0.6, s: 46, c: "#FFE8B0", o: 1 },
-  4: { x: 0.6, y: 0.65, s: 36, c: "#FFD890", o: 1 },
+  // Round 1e: the day suns were all s36-46 warm white at similar spots,
+  // so they read as the same big white sun in 8 shots. Now smaller
+  // (s22-28), warmer and more varied in colour, spread across the sky.
+  // Dusk/grey suns (S05/S10/S13/S14/S16/S17/S18/S21) already read well
+  // and are unchanged.
+  1: { x: 0.55, y: 0.6, s: 26, c: "#FFD890", o: 1 },
+  2: { x: -0.45, y: 0.7, s: 26, c: "#FFE0A0", o: 1 },
+  3: { x: -0.3, y: 0.75, s: 24, c: "#FFE0A0", o: 1 },
+  4: { x: 0.6, y: 0.55, s: 26, c: "#FFC870", o: 1 },
   5: { x: -0.35, y: 0.55, s: 60, c: "#FFB060", o: 1 },
-  6: { x: 0.15, y: 0.8, s: 34, c: "#FFF0C0", o: 1 },
-  7: { x: 0.5, y: 0.72, s: 40, c: "#FFE8B0", o: 1 },
-  8: { x: -0.5, y: 0.68, s: 44, c: "#FFE8B0", o: 1 },
-  9: { x: 0.45, y: 0.75, s: 30, c: "#FFE8B0", o: 1 },
+  6: { x: 0.15, y: 0.6, s: 28, c: "#FFD890", o: 1 },
+  7: { x: -0.5, y: 0.7, s: 24, c: "#FFE8B0", o: 1 },
+  8: { x: -0.5, y: 0.7, s: 24, c: "#FFE0A0", o: 1 },
+  9: { x: 0.45, y: 0.75, s: 24, c: "#FFD890", o: 1 },
   10: { x: -0.55, y: 0.5, s: 75, c: "#FF9040", o: 1 },
-  11: { x: 0.35, y: 0.78, s: 36, c: "#FFF0C0", o: 1 },
-  12: { x: -0.4, y: 0.72, s: 34, c: "#FFE8B0", o: 1 },
+  11: { x: -0.35, y: 0.72, s: 26, c: "#FFD890", o: 1 },
+  12: { x: -0.4, y: 0.7, s: 26, c: "#FFE0A0", o: 1 },
   13: { x: 0.2, y: 0.7, s: 26, c: "#D8D8D8", o: 0.5 },
   14: { x: -0.3, y: 0.65, s: 24, c: "#D8D8D8", o: 0.5 },
-  15: { x: 0.55, y: 0.7, s: 40, c: "#FFE8B0", o: 1 },
+  15: { x: 0.6, y: 0.55, s: 22, c: "#FFE8B0", o: 1 },
   16: { x: -0.45, y: 0.75, s: 42, c: "#FFE8B0", o: 1 },
   17: { x: 0.55, y: 0.6, s: 80, c: "#FF8030", o: 1 },
   18: { x: 0.1, y: 0.7, s: 22, c: "#D8D8D8", o: 0.5 },
-  19: { x: -0.2, y: 0.68, s: 26, c: "#D8D8D8", o: 0.5 },
-  20: { x: 0.5, y: 0.7, s: 38, c: "#FFE8B0", o: 1 },
+  19: { x: 0.5, y: 0.6, s: 20, c: "#D8D8D8", o: 0.5 },
+  20: { x: -0.55, y: 0.6, s: 26, c: "#FFD890", o: 1 },
   21: { x: -0.5, y: 0.55, s: 70, c: "#FF9040", o: 1 },
 };
 
@@ -273,10 +279,8 @@ export class World {
   private sunHalo: ReturnType<typeof makeSunHalo>;
   private sunCache = new Map<number, THREE.Vector3>();
   private discCache = new Map<number, THREE.Vector3>();
-  private cloudMaps: Record<Phase, THREE.Texture[]>;
-  private clouds: THREE.Mesh[] = [];
-  private cloudBase: { x: number; y: number; z: number; w: number; h: number; op: number; sp: number }[] = [];
   private sea: THREE.Mesh; private seaTex: THREE.Texture;
+  private fgWaves!: THREE.Group;
   private maluku: THREE.Group; private laut: THREE.Group; private benteng: THREE.Group;
   private banda: THREE.Group; private props: THREE.Group;
   private skyLife: THREE.Group;
@@ -285,7 +289,8 @@ export class World {
   private assetUpdates: ((t: number) => void)[] = [];
   private mainShip: Ship; private smallShips: Ship[] = []; private fleetShips: Ship[] = []; private farShip: Ship;
   private fort!: { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; southWall: THREE.Mesh; pole: THREE.Mesh; gate: THREE.Mesh };
-  private flagPole!: THREE.Mesh; private lautCannon!: THREE.Mesh; private lautCannonCarriage!: THREE.Mesh;
+  private flagPole!: THREE.Mesh; private lautCannon!: THREE.Mesh; private lautCannonCarriage!: THREE.Group;
+  private dockS02!: THREE.Group;
   private s02FlagPole!: THREE.Mesh; private s02Flag!: THREE.Mesh;
   private pierGroup!: THREE.Group;
   private fgPier!: THREE.Group; private fgPierS05!: THREE.Group;
@@ -302,7 +307,7 @@ export class World {
   private mapPlane!: THREE.Mesh; private routeLine!: THREE.Mesh;
   private seal!: THREE.Mesh; private counterCv!: HTMLCanvasElement; private counterTex!: THREE.CanvasTexture;
   private counterPlane!: THREE.Mesh; private lastCounter = -1;
-  private stamp!: THREE.Group; private dutchFlag!: THREE.Mesh; private vocFlagPole!: THREE.Mesh;
+  private stamp!: THREE.Group; private plaque1800!: THREE.Group; private dutchFlag!: THREE.Mesh; private vocFlagPole!: THREE.Mesh;
   private bataviaSign!: THREE.Mesh; private year1621!: THREE.Mesh; private big17x!: THREE.Mesh;
   private chestLid!: THREE.Mesh; private cannonPuff!: THREE.Mesh; private fallingTree!: THREE.Group;
   private fallingTreeAsset!: Asset;
@@ -335,28 +340,50 @@ export class World {
     // positioned per shot from SUN_SPOT. Replaces the single white disc.
     this.sunHalo = makeSunHalo();
     R.add(this.sunHalo.g);
-    // ---- clouds (six, drifting +x) ----
-    this.cloudMaps = {
-      dawn: [cloudHD(SEED + 1)], day: [cloudHD(SEED + 2)], dusk: [cloudHD(SEED + 3)], grey: [cloudHD(SEED + 4)],
-    };
-    for (let i = 0; i < 6; i++) {
-      const base = { x: -36 + i * 13, y: 20 + (i % 3) * 4, z: -34 - (i % 2) * 8, w: 22 + (i % 3) * 6, h: 8 + (i % 2) * 2, op: 0.75 + (i % 3) * 0.07, sp: 0.55 + (i % 4) * 0.12 };
-      this.cloudBase.push(base);
-      const m = plane(base.w, base.h, new THREE.MeshBasicMaterial({ map: this.cloudMaps.day[0], transparent: true, opacity: base.op, fog: false, depthWrite: false }));
-      m.position.set(base.x, base.y, base.z); m.layers.set(NOINK); R.add(m); this.clouds.push(m);
-    }
+    // ---- clouds (six volumetric 3D clouds, drifting +x) ----
+    // Round 1e: the old six flat cloudHD planes read as white blobs /
+    // discs (a flat plane has no volume, and its top was cut at the
+    // frame edge). Now six real makeCloud3D clusters at lower heights
+    // (y 13-17, inside the frame), mostly CLOUD_DAY, one CLOUD_GOLD.
+    // Each drifts +x and wraps on its own update (assetUpdates).
+    const skyClouds: [number, number, number, number, boolean][] = [
+      [-30, 15, -34, 1.4, false], [-17, 13, -30, 1.0, false], [-4, 16, -36, 1.5, false],
+      [9, 14, -32, 1.1, true], [22, 17, -38, 1.3, false], [33, 13, -30, 0.9, false],
+    ];
+    skyClouds.forEach(([x, y, z, s, gold], i) => {
+      const c = makeCloud3D(101 + i * 7, gold ? CLOUD_GOLD : CLOUD_DAY, s);
+      c.g.position.set(x, y, z); R.add(c.g); this.assetUpdates.push(c.update);
+    });
     // ---- sea (shared backdrop, scrolling) ----
     this.seaTex = water(); this.seaTex.wrapS = this.seaTex.wrapT = THREE.RepeatWrapping; this.seaTex.repeat.set(24, 24);
     this.sea = plane(400, 400, lam("vocSea", () => ({ color: "#2E5A6A", map: this.seaTex })));
     this.sea.rotation.x = -Math.PI / 2; this.sea.position.y = -0.05; R.add(this.sea);
+    // ---- foreground waves (round 1e): 5 elongated foam streaks in the
+    // near sea (z 2.5-5, y 0.02-0.05), drifting slowly, so the sea shots
+    // have a foreground layer instead of a flat blue band at the bottom.
+    // Gated per shot in update() (sea shots + the S15/S19 cards). The
+    // soft disc texture stretched wide reads as a foam streak.
+    this.fgWaves = new THREE.Group(); R.add(this.fgWaves);
+    const waveSpots: [number, number, number, number][] = [
+      [-2.5, 2.8, 2.6, 0.5], [0.5, 3.4, 3.2, 0.55], [2.8, 2.6, 2.2, 0.45],
+      [-1.0, 4.4, 3.8, 0.6], [1.8, 4.8, 2.8, 0.5],
+    ];
+    waveSpots.forEach(([x, z, w, o], i) => {
+      const m = plane(w, 0.14, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#BFE0F0", transparent: true, opacity: o, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.rotation.z = (i % 2 ? 1 : -1) * 0.08;
+      m.position.set(x, 0.02 + (i % 3) * 0.01, z); m.userData.bx = x; m.layers.set(NOINK); this.fgWaves.add(m);
+    });
     // ---- sky life (round 1c): volumetric 3D clouds + distant islands +
     // birds, for the wide sea/sky shots (S02, S03, S05, S06, S07, S13,
     // S17, S19, S21). Gated per shot in update(); the islands sit far
     // enough (z -35) to read as horizon, never as foreground blobs.
     this.skyLife = new THREE.Group(); R.add(this.skyLife);
-    const cloudA = makeCloud3D(21); cloudA.g.position.set(-10, 16, -28); this.skyLife.add(cloudA.g); this.assetUpdates.push(cloudA.update);
-    const cloudB = makeCloud3D(33, CLOUD_GOLD, 1.3); cloudB.g.position.set(12, 18, -32); this.skyLife.add(cloudB.g); this.assetUpdates.push(cloudB.update);
-    const cloudC = makeCloud3D(47, CLOUD_GOLD, 0.9); cloudC.g.position.set(2, 14, -26); this.skyLife.add(cloudC.g); this.assetUpdates.push(cloudC.update);
+    // Round 1e: the old heights (16/18/14) put the clouds at the top
+    // edge, cut off and reading as discs. Lowered so the whole cloud
+    // sits inside the frame; cloudB scaled down (1.3 -> 1.15).
+    const cloudA = makeCloud3D(21); cloudA.g.position.set(-10, 13, -28); this.skyLife.add(cloudA.g); this.assetUpdates.push(cloudA.update);
+    const cloudB = makeCloud3D(33, CLOUD_GOLD, 1.15); cloudB.g.position.set(12, 14, -32); this.skyLife.add(cloudB.g); this.assetUpdates.push(cloudB.update);
+    const cloudC = makeCloud3D(47, CLOUD_GOLD, 0.9); cloudC.g.position.set(2, 12, -26); this.skyLife.add(cloudC.g); this.assetUpdates.push(cloudC.update);
     const isl1 = makeDistantIsland(7, 1.1); isl1.g.position.set(-13, 0, -36); this.skyLife.add(isl1.g);
     const isl2 = makeDistantIsland(5, 0.8); isl2.g.position.set(15, 0, -40); this.skyLife.add(isl2.g);
     const birds = makeBirds(5); birds.g.position.set(0, 9, -18); this.skyLife.add(birds.g); this.assetUpdates.push(birds.update);
@@ -463,21 +490,32 @@ export class World {
     this.flags.push(this.vocFlagPole);
     // Foreground grass tufts (assets.ts): fill the empty lower green
     // field in S01/S04/S20 (old law max 25% empty, was 30-40%).
+    // Foreground grass tufts (fill the empty lower field). Round 1e:
+    // 3 tufts -> 9, spread x -3..3 at z 1.5-4, scales 1.0-1.8, so the
+    // land shots have a living foreground instead of a flat green band.
     const fgGrass = new THREE.Group();
-    [[-1.2, 1.8, 31], [0.8, 2.0, 37], [1.8, 1.2, 41]].forEach(([x, z, seed]) => {
-      const tuft = makeGrassTuft(seed, 1.2); tuft.g.position.set(x, 0, z); fgGrass.add(tuft.g);
+    const fgTufts: [number, number, number, number][] = [
+      [-2.8, 2.2, 61, 1.4], [-1.4, 1.6, 63, 1.0], [-0.2, 2.8, 65, 1.6],
+      [1.2, 1.8, 67, 1.2], [2.6, 2.4, 69, 1.5], [-2.0, 3.6, 71, 1.8],
+      [0.4, 3.8, 73, 1.1], [2.0, 3.4, 75, 1.3], [-0.9, 3.2, 77, 1.0],
+    ];
+    fgTufts.forEach(([x, z, seed, sc]) => {
+      const tuft = makeGrassTuft(seed, sc); tuft.g.position.set(x, 0, z); fgGrass.add(tuft.g);
       this.assetUpdates.push(tuft.update);
     });
     this.fgGrass = fgGrass; g.add(fgGrass);
     // Batch 1b: karung rempah foreground S11 (lapisan depan, mengisi
     // lapangan hijau kosong di bawah meja). Gated S11 di update.
-    // Round 1c: dikecilkan (radius 0.35 ke 0.28) dan digeser ke dalam
-    // (x +-0.55 ke +-0.35, z 1.4 ke 1.2) karena dulu terpotong di tepi
-    // frame (lebar terlihat di z 1.4 hanya sekitar 0.70).
+    // Round 1e: the old bare spheres (r 0.28 at +-0.35, z 1.2) were huge
+    // (~37% of frame width each, cut at the edges) and featureless.
+    // Now real tied sacks (makeSack: sphere + cinch band + tie), r 0.2,
+    // spread to +-0.5 and pulled in to z 0.6, darker burlap #6B5A44.
+    // S11 camera: z 4.2, fov 48, look y 0.8; visible half-width at z 0.6
+    // is 0.90, so a sack at x 0.5 (spans 0.3..0.7) sits at the third,
+    // not cut at the edge.
     const sacks = new THREE.Group();
-    [-0.35, 0.35].forEach((x) => {
-      const sack = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), lam("vocSack", () => ({ color: "#8A7A5A" })));
-      sack.scale.set(1, 0.8, 1); sack.position.set(x, 0.22, 1.2); sack.castShadow = true; sacks.add(sack);
+    [-0.5, 0.5].forEach((x) => {
+      const sack = makeSack(0.2); sack.g.position.set(x, 0, 0.6); sacks.add(sack.g);
     });
     this.spiceSacks = sacks; g.add(sacks);
   }
@@ -502,8 +540,10 @@ export class World {
       sack.scale.set(1, 0.8, 1); sack.position.set(-3 + i * 1.1, 1.35, -2); sack.castShadow = true; pierGroup.add(sack);
     }
     this.pierGroup = pierGroup; g.add(pierGroup);
-    // sea map plane (S03), flat on the water like a chart
-    this.mapPlane = plane(5.2, 3.2, new THREE.MeshLambertMaterial({ map: mapTex() }));
+    // sea map plane (S03), flat on the water like a chart. Round 1e:
+    // the parchment (#E8DCC0) blew out white under the 3.0 sun. A
+    // #A89878 material colour dims it to a readable tan chart.
+    this.mapPlane = plane(5.2, 3.2, new THREE.MeshLambertMaterial({ map: mapTex(), color: "#A89878" }));
     this.mapPlane.rotation.x = -Math.PI / 2; this.mapPlane.rotation.z = 0.15; this.mapPlane.position.set(0, 0.06, 0);
     this.mapPlane.layers.set(NOINK); g.add(this.mapPlane);
     // gold route line on the map, grows with the shot (scaled in update)
@@ -516,11 +556,25 @@ export class World {
     // Round 1c: dipindah ke dalam frame (x 2.2 ke 1.2, z -3 ke -2.5),
     // diperbesar (r 0.16 ke 0.2, panjang 1.3 ke 1.5) dan diberi kereta
     // kayu supaya terbaca sebagai meriam, bukan batang hitam tipis.
-    const cannon = cyl(0.2, 0.24, 1.5, lam("vocCannon", () => ({ color: "#1A1A1A" })), 8);
-    cannon.rotation.x = Math.PI / 2 - 0.2; cannon.position.set(1.2, 0.55, -2.5); g.add(cannon);
+    // Round 1e: the 1c barrel (rotation.x, axis along Z, seen end-on)
+    // still read as a black blob half-buried in the carriage. Rebuilt
+    // to read in PROFILE: barrel along X (rotation.z), r 0.26, length
+    // 1.9, lighter iron #3A3A40 (not near-black #1A1A1A); carriage
+    // reoriented 0.9 long in X; 2 spoked wheels (r 0.3) so the whole
+    // gun reads as a cannon from the front.
+    const cannon = cyl(0.26, 0.28, 1.9, lam("vocCannon", () => ({ color: "#3A3A40" })), 12);
+    cannon.rotation.z = Math.PI / 2; cannon.position.set(1.2, 0.62, -2.5); g.add(cannon);
     this.lautCannon = cannon;
-    const carriage = box(0.5, 0.22, 0.9, lam("vocCannonCarriage", () => ({ color: "#4A3220" })));
-    carriage.position.set(1.2, 0.18, -2.5); g.add(carriage); this.lautCannonCarriage = carriage;
+    const carriage = new THREE.Group();
+    const carriageBox = box(0.9, 0.22, 0.5, lam("vocCannonCarriage", () => ({ color: "#4A3220" })));
+    carriageBox.position.set(1.2, 0.18, -2.5); carriage.add(carriageBox);
+    [0.8, 1.6].forEach((wx) => {
+      const wheel = cyl(0.3, 0.3, 0.08, lam("vocCannonWheel", () => ({ color: "#3A2A1A" })), 14);
+      wheel.rotation.x = Math.PI / 2; wheel.position.set(wx, 0.3, -2.5); carriage.add(wheel);
+      const hub = cyl(0.07, 0.07, 0.12, lam("vocCannonHub", () => ({ color: "#C9A227" })), 8);
+      hub.rotation.x = Math.PI / 2; hub.position.set(wx, 0.3, -2.5); carriage.add(hub);
+    });
+    g.add(carriage); this.lautCannonCarriage = carriage;
     // VOC flag behind the S02 soldiers (storyboard: bendera VOC di atas
     // prajurit). The maluku flag pole is not visible in S02 (maluku is
     // gated out), so this shot gets its own flag in the laut group.
@@ -535,6 +589,21 @@ export class World {
     const fgDeck = box(7, 0.3, 1.2, lam("vocFgPier", () => ({ color: "#5A3A1A", map: planksHD() })));
     fgDeck.position.set(0, 0.15, 2.8); fgPier.add(fgDeck);
     this.fgPier = fgPier; g.add(fgPier);
+    // Round 1e: the S02 soldiers stood ON THE SEA (feet at y 0, sea at
+    // y -0.05, no ground under them); the fgPier deck is foreground at
+    // the bottom of frame, not under their feet. Now a real dock
+    // platform under the soldiers: 6x0.24x2.5, top at y 0.0, spanning
+    // x -3..3, z -1.85..0.65, so all three soldiers (x -1.2/0/1.2,
+    // z -0.5/-0.7) stand on wood, not water. 2 front posts so the
+    // platform reads as a dock, not a floating slab.
+    const dockS02 = new THREE.Group();
+    const dockDeck = box(6, 0.24, 2.5, lam("vocDockS02", () => ({ color: "#5A3A1A", map: planksHD() })));
+    dockDeck.position.set(0, -0.12, -0.6); dockS02.add(dockDeck);
+    [-2.5, 2.5].forEach((px) => {
+      const post = cyl(0.08, 0.09, 0.5, lam("vocDockPost", () => ({ color: "#3A2A1A" })), 8);
+      post.position.set(px, 0.25, 0.6); dockS02.add(post);
+    });
+    this.dockS02 = dockS02; g.add(dockS02);
     // Batch 1b: foreground dermaga S05 (lapisan depan pelabuhan Banten).
     // Gated S05 di update.
     const fgPier5 = new THREE.Group();
@@ -606,10 +675,14 @@ export class World {
       const tuft = makeGrassTuft(seed, 1.3); tuft.g.position.set(x, 0, z); fgTown.add(tuft.g);
       this.assetUpdates.push(tuft.update);
     });
+    // Round 1e: the old stack (x -1.5, z 1.5) sat on the sightline to
+    // the left mainShip (x -2, z -1; sightline x -1.79 at z 1.5), so the
+    // crates covered the ship. Moved right to x -0.7, clear of the
+    // ship and of the centre BATAVIA sign (y 2.2, far behind).
     const crate = box(0.7, 0.7, 0.7, lam("vocCrate", () => ({ color: "#6B4A2A", map: planksHD() })));
-    crate.position.set(-1.5, 0.35, 1.5); fgTown.add(crate);
+    crate.position.set(-0.7, 0.35, 1.5); fgTown.add(crate);
     const crate2 = box(0.5, 0.5, 0.5, lam("vocCrate", () => ({ color: "#5A3A22", map: planksHD() })));
-    crate2.position.set(-1.45, 0.95, 1.5); crate2.rotation.y = 0.4; fgTown.add(crate2);
+    crate2.position.set(-0.65, 0.95, 1.5); crate2.rotation.y = 0.4; fgTown.add(crate2);
     const sackT = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), lam("vocSack", () => ({ color: "#8A7A5A" })));
     sackT.scale.set(1, 0.8, 1); sackT.position.set(1.6, 0.22, 1.8); fgTown.add(sackT);
     this.fgTown = fgTown; g.add(fgTown);
@@ -636,9 +709,14 @@ export class World {
     const deskGroup = new THREE.Group();
     const desk = box(1.8, 0.14, 1.2, lam("vocDesk", () => ({ color: "#2E2418", map: planksHD() })));
     desk.position.set(0, 0.8, 0); deskGroup.add(desk);
-    const apron = box(1.8, 0.72, 0.06, lam("vocDeskApron", () => ({ color: "#241A10", map: planksHD() })));
-    apron.position.set(0, 0.38, 0.52); deskGroup.add(apron);
-    const bead = box(1.8, 0.03, 0.02, lam("vocDeskBead", () => ({ color: "#C9A227" })));
+    // Round 1e: apron 0.72 -> 0.55 (the dark front filled ~45% of the
+    // S18 frame). Shorter apron + the pulled-back camera (story.ts)
+    // shrink the dark front; the turned legs show below it.
+    const apron = box(1.8, 0.55, 0.06, lam("vocDeskApron", () => ({ color: "#241A10", map: planksHD() })));
+    apron.position.set(0, 0.455, 0.52); deskGroup.add(apron);
+    // Round 1e: the brass bead (#C9A227) read as a bright yellow line
+    // across the desk front. Muted to #8A7A3A.
+    const bead = box(1.8, 0.03, 0.02, lam("vocDeskBead", () => ({ color: "#8A7A3A" })));
     bead.position.set(0, 0.72, 0.56); deskGroup.add(bead);
     [[-0.8, -0.5], [0.8, -0.5], [-0.8, 0.5], [0.8, 0.5]].forEach(([x, z]) => {
       const leg = cyl(0.05, 0.06, 0.73, lam("vocDeskLeg", () => ({ color: "#2E2418" })), 8);
@@ -648,7 +726,9 @@ export class World {
     });
     const docSpots: [number, number, number][] = [[-0.45, 0.9, -0.3], [0.45, 0.95, -0.35], [0.0, 1.0, -0.2]];
     docSpots.forEach(([x, y, z], i) => {
-      const doc = box(0.7, 0.05, 0.9, lam("vocDoc", () => ({ color: "#E8DCC0" })));
+      // Round 1e: the documents (#E8DCC0) blew out white in S18.
+      // Dimmed to #C8B898 (still reads as paper, in S08 and S18).
+      const doc = box(0.7, 0.05, 0.9, lam("vocDoc", () => ({ color: "#C8B898" })));
       doc.position.set(x, y, z); doc.rotation.y = (i - 1) * 0.12; deskGroup.add(doc);
     });
     // Red wax seal + ribbon on the pejabat's document (doc1).
@@ -709,24 +789,34 @@ export class World {
     island.rotation.x = -Math.PI / 2; island.position.y = 0.01; island.receiveShadow = true; g.add(island);
     // Volcano (Gunung Api) with rising smoke (assets.ts). Replaces the
     // flat cone + in-place puffs (smoke never read as rising).
+    // Round 1e: moved right (x -6 -> -4.5) so more of the cone is in
+    // frame (was half cut at the left edge, reading as a black triangle).
     const volcano = makeVolcano(11, 8);
-    volcano.g.position.set(-6, 0, -20); g.add(volcano.g); this.assetUpdates.push(volcano.update);
+    volcano.g.position.set(-4.5, 0, -20); g.add(volcano.g); this.assetUpdates.push(volcano.update);
     // Empty village (S14): leaf-roofed houses, doors open, no people.
     // Batch 1b: posisi dirapatkan ke tengah supaya masuk frustum S14
     // (dulu x -4..4 di z -4.5..1.8, sebagian besar di luar frame);
     // dua rumah mengapit penghitung di z -1.8, tiga di baris belakang.
     // Round 1c: village-house asset dengan varian (dinding/atap/pintu/
     // tiang beda-beda) supaya kelima rumah tidak terbaca sebagai klon.
+    // Round 1e: the five houses read as identical brown sheds (same
+    // gable, same size, perfect row, black door holes). Enlarged
+    // (1.5x1.2 -> 1.8x1.45), each rotated +-0.18 and scaled 0.95-1.11
+    // so the row breaks, and the front row pulled forward (z -1.8 ->
+    // -1.5) and apart (x +-1.3 -> +-1.5) so the houses overlap less.
     const villageSpots: [number, number, string, string, boolean, number][] = [
       [-2, -4.2, "#D8C8A8", "#8A3A2A", true, 0.25],
       [0, -4.2, "#C8B898", "#5A6A3A", false, 0.25],
       [2, -4.2, "#E8DCC0", "#4A6A8A", true, 0.3],
-      [-1.3, -1.8, "#D8C8A8", "#6B4A2A", false, 0.2],
-      [1.3, -1.8, "#C8B898", "#8A3A2A", true, 0.25],
+      [-1.5, -1.5, "#D8C8A8", "#6B4A2A", false, 0.2],
+      [1.5, -1.5, "#C8B898", "#8A3A2A", true, 0.25],
     ];
-    villageSpots.forEach(([x, z, wall, roof, doorLeft, stilt]) => {
-      const h = makeVillageHouse(1.5, 1.2, 1.5, { wall, roof, doorLeft, stilt });
-      h.g.position.set(x, 0, z); g.add(h.g);
+    villageSpots.forEach(([x, z, wall, roof, doorLeft, stilt], i) => {
+      const h = makeVillageHouse(1.8, 1.45, 1.8, { wall, roof, doorLeft, stilt });
+      h.g.position.set(x, 0, z);
+      h.g.rotation.y = (i % 3 - 1) * 0.18;
+      h.g.scale.setScalar(0.95 + (i % 3) * 0.08);
+      g.add(h.g);
     });
     // Overturned boat on the beach (assets.ts: curved hull, not a box).
     // Round 1c: dari (1.6, 0.15, -2.5) (tersembunyi di balik rumah
@@ -740,8 +830,13 @@ export class World {
     const tree = makeNutmegTree(3.4);
     tree.g.position.set(-1.9, 0, -3.4); g.add(tree.g); this.assetUpdates.push(tree.update);
     // Foreground grass tufts (S14 lower field was 30-40% empty).
-    [[-2.2, 2.0, 61], [2.2, 1.8, 67]].forEach(([x, z, seed]) => {
-      const tuft = makeGrassTuft(seed, 1.2); tuft.g.position.set(x, 0, z); g.add(tuft.g);
+    // Round 1e: 2 tufts -> 6, spread across the lower field.
+    const bandaTufts: [number, number, number, number][] = [
+      [-2.2, 2.0, 61, 1.2], [2.2, 1.8, 67, 1.2], [-0.8, 2.6, 71, 1.4],
+      [0.9, 2.2, 73, 1.1], [-1.6, 3.2, 79, 1.6], [1.7, 3.0, 83, 1.2],
+    ];
+    bandaTufts.forEach(([x, z, seed, sc]) => {
+      const tuft = makeGrassTuft(seed, sc); tuft.g.position.set(x, 0, z); g.add(tuft.g);
       this.assetUpdates.push(tuft.update);
     });
   }
@@ -782,19 +877,21 @@ export class World {
     });
     const coinStacks = makeCoinStacks(); coinPile.add(coinStacks.g);
     coinPile.position.set(0, 0.9, 0); this.coinPile = coinPile; g.add(coinPile);
-    // S12 chest + padlock + chains
+    // S12 chest + padlock + chains. Round 1e: the old chest (1.2 wide,
+    // 0.6 tall) filled ~45% of the lower frame and hid the pejabat.
+    // Scaled 0.75x (0.9 wide, 0.45 tall); lock + shackle scaled with it.
     const chest = new THREE.Group();
-    const chestBody = box(1.2, 0.6, 0.7, lam("vocChest", () => ({ color: "#5A3A1A", map: planksHD() })));
-    chestBody.position.y = 0.3; chest.add(chestBody);
-    this.chestLid = box(1.2, 0.16, 0.7, lam("vocChestLid", () => ({ color: "#6B4A2A", map: planksHD() })));
-    this.chestLid.position.set(0, 0.66, -0.28); chest.add(this.chestLid);
+    const chestBody = box(0.9, 0.45, 0.53, lam("vocChest", () => ({ color: "#5A3A1A", map: planksHD() })));
+    chestBody.position.y = 0.225; chest.add(chestBody);
+    this.chestLid = box(0.9, 0.12, 0.53, lam("vocChestLid", () => ({ color: "#6B4A2A", map: planksHD() })));
+    this.chestLid.position.set(0, 0.495, -0.21); chest.add(this.chestLid);
     // Round 1c: gembok dinaikkan (badan y 0.55 ke 0.67, lengkung 0.7 ke
     // 0.82) supaya keluar dari zona subtitle (dulu bagian bawah gembok
     // di 71% tinggi frame, tepat di pita subtitle Full Ricks).
-    const lock = box(0.24, 0.3, 0.1, lam("vocPadlock", () => ({ color: "#2A2A2A" })));
-    lock.position.set(0, 0.67, 0.38); chest.add(lock);
-    const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.035, 8, 12, Math.PI), lam("vocShackle", () => ({ color: "#8A8A8A" })));
-    shackle.position.set(0, 0.82, 0.38); chest.add(shackle);
+    const lock = box(0.18, 0.225, 0.075, lam("vocPadlock", () => ({ color: "#2A2A2A" })));
+    lock.position.set(0, 0.5, 0.285); chest.add(lock);
+    const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.026, 8, 12, Math.PI), lam("vocShackle", () => ({ color: "#8A8A8A" })));
+    shackle.position.set(0, 0.615, 0.285); chest.add(shackle);
     // Batch 1b: peti maju ke z 0.5 supaya tangan + kunci emas pejabat
     // (di belakang peti) terbaca di atas peti, dan gembok naik dari
     // zona subtitle.
@@ -882,31 +979,42 @@ export class World {
     this.cannonPuff.position.set(0, 2.4, -3); this.cannonPuff.layers.set(NOINK); g.add(this.cannonPuff);
     // S17 timeline + 1799. Batch 1b: dari 5.0x1.25 di y 1.0 ke 3.6x0.9
     // di y 0.7 supaya "1602" dan "1799" di kedua ujung masuk frame.
-    const timeline = plane(3.6, 0.9, new THREE.MeshBasicMaterial({ map: timelineTex(), transparent: true }));
-    timeline.position.set(0, 0.7, 0); timeline.layers.set(NOINK); this.timelinePlane = timeline; g.add(timeline);
-    // S18 stamp (presses down in update; posisi diatur di update S18
-    // supaya menempel di tangan pejabat, bukan di tengah meja).
-    // Round 1d (anatomy: stempel sebagai benda sungguhan; klaim 1c
-    // "stempel di tangan" SALAH menurut angka: pelat di (-0.08, 1.20,
-    // -0.25) mengambang 0.30 m DI ATAS tangan (-0.085, 0.90, -0.4) dan
-    // 0.15 m di depannya, sehingga menutupi wajah di test 1c).
-    // Rebuild: gagang kayu bubut + collar kuningan + pelat 1800 kecil
-    // (0.55x0.30, dulu 0.9x0.5) dalam satu grup; gagang dipegang tangan
-    // (hold (330,470) -> tangan (-0.085, 1.09, -0.4); pusat gagang grup
-    // lokal (0, 0.08, -0.03) jatuh di (-0.085, 1.08, -0.38) setelah
-    // rotasi -0.4). Pelat di y 1.02 (rest) menekan ke 0.97 saat
-    // stampPhase penuh, dasarnya persis di atas meja (0.87) dan
-    // puncaknya (1.16) di bawah dagu pejabat (1.20): wajah bebas.
+    // Round 1e: raised (y 0.7 -> 1.6) and narrowed (3.6x0.9 -> 3.2x0.8,
+    // same 4:1 aspect) so the years sit ABOVE the ship's sails
+    // (digits y 1.2-1.44 vs sails top ~1.04) and "1799" is fully in
+    // frame (ribbon spans x -1.7..1.5 vs visible half-width 1.92).
+    const timeline = plane(3.2, 0.8, new THREE.MeshBasicMaterial({ map: timelineTex(), transparent: true }));
+    timeline.position.set(-0.1, 1.6, 0); timeline.layers.set(NOINK); this.timelinePlane = timeline; g.add(timeline);
+    // S18 "1800" plaque + standing stamp. Round 1e, CHANGE OF APPROACH
+    // (round 4 for S18): the old stamp carried the "1800" ON its own
+    // plate, and its handle (rising from the plate centre, held by the
+    // pejabat) covered the middle digits: "18[handle]0". The "1800"
+    // is now a SEPARATE plaque standing on the desk (left, behind the
+    // pejabat's document), and the stamp is a PLAIN standing stamp
+    // (no text) on the bare desk front-right. Nothing is ever in front
+    // of the plaque. Geometry trace (SCORES.md): plaque 0.75x0.42 at
+    // (-0.45, 1.10, -0.35), rotation.x -0.12, spans y 0.89..1.31, x
+    // -0.825..-0.075; pejabat chin 1.20, so the plaque top (1.31) is
+    // above the chin but the plaque is LEFT of the pejabat (x -0.15),
+    // so it never covers the face. Stamp at (0.6, 0.87, 0.35), base r
+    // 0.16, handle to y 1.10, clear of all three documents.
+    const plaqueGroup = new THREE.Group();
+    const plaque = plane(0.75, 0.42, new THREE.MeshBasicMaterial({ map: textPlate("vocPlaque1800", "1800", "#E8DCC0", "#7A1A1A", 150), transparent: true }));
+    plaque.layers.set(NOINK); plaqueGroup.add(plaque);
+    const plaqueStrut = box(0.05, 0.35, 0.04, lam("vocPlaqueStrut", () => ({ color: "#4A3220" })));
+    plaqueStrut.position.set(0, -0.12, -0.06); plaqueGroup.add(plaqueStrut);
+    plaqueGroup.position.set(-0.45, 1.1, -0.35); plaqueGroup.rotation.x = -0.12; g.add(plaqueGroup);
+    this.plaque1800 = plaqueGroup;
     const stampGroup = new THREE.Group();
-    const stampPlate = plane(0.55, 0.30, new THREE.MeshBasicMaterial({ map: textPlate("vocStamp1800", "1800", "#F2EEE2", "#A02820", 130), transparent: true }));
-    stampPlate.layers.set(NOINK); stampGroup.add(stampPlate);
-    const stampCollar = cyl(0.055, 0.06, 0.03, lam("vocStampCollar", () => ({ color: "#C9A227" })), 12);
-    stampCollar.position.set(0, 0.015, -0.01); stampGroup.add(stampCollar);
-    const stampHandle = cyl(0.04, 0.045, 0.12, lam("vocStampHandle", () => ({ color: "#6B4A2A" })), 12);
-    stampHandle.position.set(0, 0.08, -0.03); stampGroup.add(stampHandle);
+    const stampBase = cyl(0.16, 0.16, 0.04, lam("vocStampBase", () => ({ color: "#A02820" })), 20);
+    stampBase.position.y = 0.02; stampGroup.add(stampBase);
+    const stampCollar = cyl(0.06, 0.06, 0.03, lam("vocStampCollar", () => ({ color: "#C9A227" })), 12);
+    stampCollar.position.y = 0.055; stampGroup.add(stampCollar);
+    const stampHandle = cyl(0.04, 0.05, 0.14, lam("vocStampHandle", () => ({ color: "#6B4A2A" })), 12);
+    stampHandle.position.y = 0.14; stampGroup.add(stampHandle);
     const stampCap = cyl(0.05, 0.05, 0.02, lam("vocStampCap", () => ({ color: "#C9A227" })), 12);
-    stampCap.position.set(0, 0.15, -0.055); stampGroup.add(stampCap);
-    stampGroup.position.set(-0.085, 1.02, -0.32); stampGroup.rotation.x = -0.4; g.add(stampGroup);
+    stampCap.position.y = 0.22; stampGroup.add(stampCap);
+    stampGroup.position.set(0.6, 0.87, 0.35); g.add(stampGroup);
     this.stamp = stampGroup;
     // S19 question card. Batch 1b: dari 3.4x2.1 ke 2.0x1.25 supaya
     // "DAGANG / MENJAJAH?" muat penuh dalam lebar terlihat di z 5.0.
@@ -1025,12 +1133,9 @@ export class World {
       this.sunHalo.set(spot.s, spot.c, spot.o);
       this.sunHalo.update(t);
     }
-    this.clouds.forEach((m, i) => {
-      const b = this.cloudBase[i];
-      const x = ((b.x + t * b.sp * 8 + 40) % 80) - 40;
-      m.position.set(x, b.y, b.z);
-      (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps[phase][0];
-    });
+    // Round 1e: the six background clouds are now makeCloud3D instances
+    // (constructor); they drift +x and wrap on their own asset update,
+    // so there is no per-frame cloud-plane update here any more.
     // ---- sea scroll (waves roll from the first second) ----
     this.seaTex.offset.x = (t * 0.008) % 1; this.seaTex.offset.y = (t * 0.005) % 1;
     // ---- flags wave, sails billow, asset motion (leaves, clouds, smoke,
@@ -1041,7 +1146,13 @@ export class World {
     this.assetUpdates.forEach((fn) => fn(t));
     // ---- sky life (volumetric clouds, distant islands, birds): only the
     // wide sea/sky shots, never the close-ups or fort interiors.
-    this.skyLife.visible = id === 2 || id === 3 || id === 5 || id === 6 || id === 7 || id === 13 || id === 17 || id === 19 || id === 21;
+    // Round 1e: id 15 added (the panels shot had an empty sky).
+    this.skyLife.visible = id === 2 || id === 3 || id === 5 || id === 6 || id === 7 || id === 13 || id === 15 || id === 17 || id === 19 || id === 21;
+    // Round 1e: foreground waves (foam streaks) in the sea shots and
+    // the two card shots (S15/S19), drifting slowly so the sea moves
+    // from the first second.
+    this.fgWaves.visible = id === 2 || id === 3 || id === 5 || id === 6 || id === 7 || id === 13 || id === 15 || id === 17 || id === 19 || id === 21;
+    this.fgWaves.children.forEach((m, i) => { m.position.x = (m.userData.bx as number) + Math.sin(t * 0.4 + i * 1.3) * 0.15; });
     // ---- environment gating ----
     this.maluku.visible = id === 1 || id === 4 || id === 11 || id === 12 || id === 20;
     // Round 1c: id 17 ditambahkan. Dulu laut.visible tidak memuat 17,
@@ -1081,6 +1192,7 @@ export class World {
     // hanya selipan di pojok). Meriam ENV_LAUT hanya di S02.
     this.flagPole.visible = id === 4; this.vocFlagPole.visible = id === 4;
     this.lautCannon.visible = id === 2; this.lautCannonCarriage.visible = id === 2;
+    this.dockS02.visible = id === 2;
     this.s02FlagPole.visible = id === 2; this.s02Flag.visible = id === 2;
     // Round 1c: dermaga kayu hanya di S05 (dulu bocor ke semua shot
     // laut; di S21 terbaca sebagai pita cokelat menutupi kapal jauh,
@@ -1099,7 +1211,7 @@ export class World {
     // kota hanya S10; meja peta hanya S16.
     this.spiceTable.visible = id === 1 || id === 11;
     this.tradeTable.visible = id === 4;
-    this.fgGrass.visible = id === 1 || id === 4 || id === 20;
+    this.fgGrass.visible = id === 1 || id === 4 || id === 11 || id === 12 || id === 20;
     this.fgTown.visible = id === 10;
     this.mapTable.visible = id === 16;
     // Batch 1b: peta Nusantara + benteng kecil hanya di S16.
@@ -1127,9 +1239,12 @@ export class World {
       // bukan peti; bendera VOC (kapal Belanda yang datang).
       // Round 1c: x dirapatkan sedikit (-1.6..1.6) supaya kapal keempat
       // tidak terpotong di tepi kanan frame.
+      // Round 1e: the four ships overlapped (scale 1.3, sails 0.94 wide
+      // vs gaps 0.9-1.2). Spread out (xs -2.0..1.9, gaps 1.3) and
+      // shrunk to 1.15 (sails 0.83 wide), so each ship reads alone.
       this.smallShips.slice(0, 4).forEach((sh, i) => {
-        sh.g.visible = true; sh.g.scale.setScalar(1.3); setFlag(sh, flagTex());
-        const xs = [-1.6, -0.4, 0.7, 1.6], zs = [-1.0, -1.6, -2.2, -2.8];
+        sh.g.visible = true; sh.g.scale.setScalar(1.15); setFlag(sh, flagTex());
+        const xs = [-2.0, -0.7, 0.6, 1.9], zs = [-1.0, -1.6, -2.2, -2.8];
         sh.g.position.set(xs[i], bob(i), zs[i]);
       });
     } else if (id === 6) {
@@ -1138,9 +1253,14 @@ export class World {
       // tiap kapal berbendera kotanya sendiri, bukan semua VOC.
       // Round 1c: x -2.2..2.2 (kapal keenam dulu terpotong di tepi
       // kanan) + kamera ditarik mundur (story.ts CAMS[6]).
+      // Round 1e: the six ships merged into a continuous white sail
+      // wall (scale 1.3, spacing 0.88 vs sails 0.94 wide, and only 1 m
+      // of depth stagger). Spread to 0.96 spacing, shrunk to 1.15
+      // (sails 0.83 wide), and staggered 2.2 m in depth so the two
+      // rows separate.
       this.smallShips.forEach((sh, i) => {
-        sh.g.visible = true; sh.g.scale.setScalar(1.3); setFlag(sh, this.townFlags[i]);
-        sh.g.position.set(-2.2 + i * 0.88 + glide(u) * 0.8, bob(i), -1 - (i % 2));
+        sh.g.visible = true; sh.g.scale.setScalar(1.15); setFlag(sh, this.townFlags[i]);
+        sh.g.position.set(-2.4 + i * 0.96 + glide(u) * 0.8, bob(i), -1 - (i % 2) * 2.2);
       });
     } else if (id === 7) {
       // Batch 1b: kapal besar dikecilkan (skala grup 0.8, dulu 1.15)
@@ -1160,16 +1280,20 @@ export class World {
       // dari kamera rendah) + kamera ditarik mundur dan dinaikkan
       // (story.ts CAMS[13]) supaya 13 kapal terbaca mendekati Banda
       // dengan gunung di kiri dan desa di kanan.
+      // Round 1e: the 13 ships (scale 0.85, rows 5/4/4 at z 3/1/-1)
+      // merged into a sail wall. Now scale 0.7, rows 3/5/5 at z
+      // 3.5/1.0/-1.5 with wider gaps (1.0/0.9/1.1 vs sails 0.5 wide),
+      // so each ship reads alone and the rows separate in depth.
       this.fleetShips.forEach((sh, i) => {
-        sh.g.visible = true; sh.g.scale.setScalar(0.85); setFlag(sh, flagTex());
-        // Rows of 5 / 4 / 4 ships (13 total), in front of the village.
-        const row = i < 5 ? 0 : i < 9 ? 1 : 2;
-        const col = i < 5 ? i : i < 9 ? i - 5 : i - 9;
-        const rowZ = [3.0, 1.0, -1.0][row];
+        sh.g.visible = true; sh.g.scale.setScalar(0.7); setFlag(sh, flagTex());
+        // Rows of 3 / 5 / 5 ships (13 total), in front of the village.
+        const row = i < 3 ? 0 : i < 8 ? 1 : 2;
+        const col = i < 3 ? i : i < 8 ? i - 3 : i - 8;
+        const rowZ = [3.5, 1.0, -1.5][row];
         const rowXs = [
-          [-1.4, -0.7, 0, 0.7, 1.4],
-          [-1.35, -0.45, 0.45, 1.35],
-          [-1.8, -0.6, 0.6, 1.8],
+          [-1.0, 0, 1.0],
+          [-1.8, -0.9, 0, 0.9, 1.8],
+          [-2.2, -1.1, 0, 1.1, 2.2],
         ];
         sh.g.position.set(rowXs[row][col] + (glide(u) - 0.5) * 1.5, bob(i), rowZ);
       });
@@ -1179,13 +1303,24 @@ export class World {
       // pita dan terbaca saat berlayar lalu tenggelam.
       // Round 1c: laut.visible kini memuat 17 (dulu kapal tidak ada
       // sama sekali); skala 0.7 supaya tiang + bendera muat di frame.
+      // Round 1e: the ship (scale 0.7, z 2.0, mid x 0) sailed dead
+      // centre in front of the timeline, its sails covering 1702/1752
+      // and "1799" cut at the right edge. Now scale 0.65, path z 0.8
+      // (behind the raised timeline), mid x -1.2 (left of centre), so
+      // the ship sails BELOW the ribbon and the years sit above the
+      // sails (digits y 1.2-1.44 vs sails top ~1.04). The timeline is
+      // raised in buildProps (y 0.7 -> 1.6).
       this.mainShip.g.visible = true;
       const sink = Math.max(0, u - 0.7) / 0.3;
-      this.mainShip.g.position.set(-6 + 12 * u, bob(0) - sink * 1.2, 2.0);
+      this.mainShip.g.position.set(-6.2 + 10 * u, bob(0) - sink * 1.2, 0.8);
       this.mainShip.g.rotation.z = sink * 0.5;
-      this.mainShip.g.scale.setScalar(0.7);
+      this.mainShip.g.scale.setScalar(0.65);
     } else if (id === 21) {
-      this.farShip.g.visible = true; this.farShip.g.position.set(-2, bob(0), -8);
+      // Round 1e: the far ship (scale 0.8 at (-2, -8)) was a speck at
+      // the left edge. Brought closer (-1.2, -5.5) and enlarged to
+      // scale 1.0 so it reads as a ship, not a dot.
+      this.farShip.g.visible = true; this.farShip.g.position.set(-1.2, bob(0), -5.5);
+      this.farShip.g.scale.setScalar(1.0);
     }
     if (id !== 7 && id !== 3 && id !== 17) this.mainShip.g.scale.setScalar(1);
     if (id !== 17) this.mainShip.g.rotation.z = 0;
@@ -1255,15 +1390,14 @@ export class World {
       this.cannonPuff.position.x = Math.sin(t * 0.8) * 0.3;
     }
     this.stamp.visible = id === 18;
-    // Round 1d: stamp rebuilt as a real object (handle + collar +
-    // plate) held in the hand. The 1c claim ("stempel di tangan", plate
-    // at (-0.08, 1.20, -0.25)) was WRONG: the hand is at (-0.085, 0.90,
-    // -0.4) in 1c, so the plate floated 0.30 m above the hand and 0.15 m
-    // in front of it, covering the face. Now the hold is (330,470) ->
-    // hand (-0.085, 1.09, -0.4), the group sits at (-0.085, 1.02,
-    // -0.32) and presses to 0.97, and the handle centre lands on the
-    // hand. Plate top (1.16) stays below the chin (1.20): face clear.
-    if (id === 18) this.stamp.position.set(-0.085, 1.02 - stampPhase(f) * 0.05, -0.32);
+    this.plaque1800.visible = id === 18;
+    // Round 1e: the stamp is now a PLAIN standing stamp on the desk
+    // (0.6, 0.87, 0.35), NOT in the hand; the "1800" is a separate
+    // plaque (built above). The stamp presses down 0.02 at full
+    // stampPhase (a small press onto the desk, then it stays). The
+    // pejabat's raised hand (hold (330,470), world (-0.085, 1.09,
+    // -0.4)) is now empty and reads as gesturing toward the plaque.
+    if (id === 18) this.stamp.position.set(0.6, 0.87 - stampPhase(f) * 0.02, 0.35);
     // named prop meshes (1596 plate, spice labels): gate by name
     this.props.children.forEach((ch) => {
       if (ch.name === "y1596") ch.visible = id === 5;

@@ -113,7 +113,9 @@ export const water = () => ctex("water", 512, 512, (g, r) => {
     g.strokeStyle = pick(r, ["rgba(140,205,245,.55)", "rgba(110,185,240,.5)", "rgba(220,245,255,.55)"]); g.lineWidth = 3 + r() * 3;
     g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 6, x + l, y); g.stroke();
   }
-  for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(255,255,255,.8)"; g.fillRect(r() * 512, r() * 512, 6 + r() * 8, 2); }
+  // Round 1e: white specks read as gold dots on the sea under the warm
+  // sun (twoTone shader). Soft blue, fewer, so the sea reads as water.
+  for (let i = 0; i < 30; i++) { g.fillStyle = "rgba(160,200,240,.5)"; g.fillRect(r() * 512, r() * 512, 6 + r() * 8, 2); }
 });
 
 export const bed = () => ctex("bed", 512, 512, (g, r) => {
@@ -524,10 +526,12 @@ export const grassHD = () => ctex("grassHD", 1024, 1024, (g, r) => {
     });
   }
   for (let i = 0; i < 12; i++) { // flowers ~0.75 per m2
-    const x = U(r, 0, S), y = U(r, 0, S), c = pick(r, ["#f7f3e8", "#f4d24a", "#f3a9bb", "#f7f3e8"]);
+    // Round 1e: the yellow flowers (#f4d24a) with a gold centre read as
+    // floating gold dots on land. Now white/pink only, soft green centre.
+    const x = U(r, 0, S), y = U(r, 0, S), c = pick(r, ["#f7f3e8", "#f7f3e8", "#f3a9bb", "#f7f3e8"]);
     wrap2(S, S, x, y, 8, (xx, yy) => {
       g.fillStyle = c; g.beginPath(); g.arc(xx, yy, 3.5, 0, TAU); g.fill();
-      g.fillStyle = "rgba(240,190,60,0.9)"; g.beginPath(); g.arc(xx, yy, 1.3, 0, TAU); g.fill();
+      g.fillStyle = "rgba(120,160,80,0.9)"; g.beginPath(); g.arc(xx, yy, 1.3, 0, TAU); g.fill();
     });
   }
 });
@@ -676,7 +680,7 @@ export const waterFar = () => waterMarks("far", 220, 30);  // ~2.5 % crest + gli
  *  (median ~10), no dark rim in 9 of 11 clouds. Ours: one flat tone (#f0f0f0 = 83 % of the cloud), 4-5 px edge.
  *  Golden: use CLOUD_GOLD instead of multiplying the white sprite by #ffd6b8 (a tint cannot make the cool belly). */
 export const CLOUD_DAY = { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" };
-export const CLOUD_GOLD = { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" };
+export const CLOUD_GOLD = { lit: "#ffd2a8", mid: "#f2a08f", shade: "#b08a80" };
 export const cloudHD = (seed: number, pal = CLOUD_DAY) => ctex(`cloudHD_${pal.lit}_${seed}`, 1024, 512, (g) => {
   const r = rng(seed * 7919 + 17); // own seed: ctex keys of equal length would otherwise share shapes
   const W = 1024, base = 380;
@@ -762,7 +766,9 @@ export const chainHD = () => ctex("chainHD", 256, 1024, (g) => {
 /** Volcanic rock: dark basalt with warm/cool tone drift, hairline cracks,
  *  sulfur-yellow stains near vents, pebble speckles. */
 export const rockVolcanic = (key = "rockVolcanic") => ctex(key, 512, 512, (g, r) => {
-  g.fillStyle = "#241F28"; g.fillRect(0, 0, 512, 512);
+  // Round 1e: base #241F28 read as a near-black triangle in grey light
+  // (S13/S14 volcano). Lightened so the rock reads as dark grey-brown.
+  g.fillStyle = "#3A3340"; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 24; i++) { // broad tone drift, warm and cool patches
     const x = r() * 512, y = r() * 512, rad = 40 + r() * 110, warm = r() > 0.5;
     const gr = g.createRadialGradient(x, y, 0, x, y, rad);
@@ -770,7 +776,7 @@ export const rockVolcanic = (key = "rockVolcanic") => ctex(key, 512, 512, (g, r)
     g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
   for (let i = 0; i < 4200; i++) { // pebble speckle, dark rock tones only
-    g.fillStyle = pick(r, ["#1A161E", "#2E2833", "#332A24", "#3A3230", "#40382E", "#4A4038"]);
+    g.fillStyle = pick(r, ["#2A2430", "#403A48", "#463A30", "#4A4038", "#52483A", "#5E5244"]);
     g.fillRect(r() * 512, r() * 512, 2 + r() * 4, 2 + r() * 4);
   }
   for (let i = 0; i < 26; i++) { // hairline cracks, random walk
@@ -1885,6 +1891,17 @@ export const softRingTex = (key = "softRing") => ctex(key, 256, 256, (g) => {
   gr.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = gr;
   g.fillRect(0, 0, 256, 256);
+});
+
+/** Soft disc (solid, no hole): for smoke puffs that must read as a soft
+ *  blob, not a ring. Round 1e: the volcano smoke used softRingTex (a
+ *  ring with a transparent centre) and read as a coil/spring. Same key
+ *  and drawing as the local softDiscTex in world.ts (S16 cannon puff),
+ *  so both share the cached texture. */
+export const softDiscTex = (key = "vocSoftDisc") => ctex(key, 128, 128, (g) => {
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, "rgba(255,255,255,0.9)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
 });
 
 /** Foreground flood water (batch 6 fix 2026-12-07, NEW approach to the

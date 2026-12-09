@@ -49,7 +49,7 @@ import {
   roofHD,
   facadeHD,
   rockVolcanic,
-  softRingTex,
+  softDiscTex,
 } from "./paint";
 
 export type Asset = { g: THREE.Group; update: (t: number) => void };
@@ -101,23 +101,36 @@ const strut = (a: THREE.Vector3, b: THREE.Vector3, r: number, mat: THREE.Materia
 export const sailCleanTex = () =>
   ctex("vocSailClean", 256, 256, (g) => {
     g.fillStyle = "#F2E8CE"; g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = "#C8B898"; g.lineWidth = 3;
+    // Round 1e: baked radial belly shading (bright centre, warm shadow
+    // at the edges) so the sail reads as a curved volume, not a flat
+    // grid. The 3D belly does the shape; this does the light on it.
+    const gr = g.createRadialGradient(128, 128, 20, 128, 128, 180);
+    gr.addColorStop(0, "rgba(255,250,235,0.55)"); gr.addColorStop(0.7, "rgba(255,250,235,0)");
+    gr.addColorStop(1, "rgba(150,120,70,0.28)");
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = "rgba(200,184,152,0.6)"; g.lineWidth = 2;
     for (let y = 32; y < 256; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
     // faint vertical seams, no circle, no stain
-    g.strokeStyle = "rgba(160,140,100,0.35)"; g.lineWidth = 2;
+    g.strokeStyle = "rgba(160,140,100,0.25)"; g.lineWidth = 2;
     for (let x = 64; x < 256; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
   });
 
 // Billowing sail: a plane whose vertices bulge into a deep belly, like a
 // real sail filled with wind. Curved top and bottom edges via the parabola.
-export const billowSail = (w: number, h: number, mat: THREE.Material, belly = 0.16) => {
-  const geo = new THREE.PlaneGeometry(w, h, 10, 8);
+// Round 1e: belly 0.16 -> 0.30 of width and 24x18 segments (was 10x8,
+// too coarse to read as curved from the front); the bottom edge arches
+// up at the corners (curved foot), so the sail is a belly, not a rectangle.
+export const billowSail = (w: number, h: number, mat: THREE.Material, belly = 0.3) => {
+  const geo = new THREE.PlaneGeometry(w, h, 24, 18);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i) / (w / 2);
     const y = pos.getY(i) / (h / 2);
     // deep belly in the middle, zero at the edges (attached to yard/mast)
-    pos.setZ(i, belly * w * (1 - x * x) * (1 - y * y * 0.6));
+    let z = belly * w * (1 - x * x) * (1 - y * y * 0.6);
+    // curved foot: the bottom edge arches up toward the corners
+    if (y < -0.6) z += (Math.abs(x) ** 2) * 0.06 * h;
+    pos.setZ(i, z);
   }
   geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, mat);
@@ -177,7 +190,7 @@ export const makeFluytShip = (scale: number, big: boolean): { g: THREE.Group; sa
   // on a small ship. Sail plane faces +Z (toward the camera in most shots),
   // belly bulging +Z. Positioned just in front of the mast (z 0.12).
   const sail = (x: number, y: number, w: number, h: number) => {
-    const s = billowSail(w, h, sailMat, 0.18);
+    const s = billowSail(w, h, sailMat, 0.3);
     s.position.set(x, y, 0.12); g.add(s); sails.push(s); return s;
   };
   if (big) {
@@ -368,9 +381,15 @@ export const makeCloud3D = (seed: number, pal = CLOUD_DAY, s = 1): Asset => {
     g.add(m);
     puffs.push({ m, base: m.scale.y, ph: r() * Math.PI * 2 });
   }
-  // Flat bottom: a wide thin slab under the cluster.
-  const base = sph(1.6, mats[2], 12, 8);
-  base.scale.set(1.2, 0.3, 0.8); base.position.y = -0.45; g.add(base);
+  // Round 1e: the old flat bottom slab (one wide thin ellipsoid in the
+  // SHADE tone) read as a grey/purple disc from below (S02/S05/S07).
+  // Now 3 small flattened puffs in the MID tone along the bottom edge,
+  // so the underside is ragged cloud, never a disc.
+  for (let i = 0; i < 3; i++) {
+    const bp = sph(0.55 + r() * 0.3, mats[1], 10, 8);
+    bp.scale.y = 0.32; bp.position.set(-0.9 + i * 0.9 + (r() - 0.5) * 0.3, -0.42, (r() - 0.5) * 0.4);
+    g.add(bp);
+  }
   g.scale.setScalar(s);
   // Drift: slow +x across the sky (0.4 units/s, ~30 px/s on screen),
   // wrapping off-screen; breathing on top. The base x is read lazily
@@ -401,9 +420,13 @@ export const makeCloudSprite = (seed: number, pal = CLOUD_DAY, w = 8, h = 4) => 
 
 export const makeVolcano = (h: number, r: number): Asset => {
   const g = new THREE.Group();
-  const green = cone(r, h * 0.55, lam("#3A6A3A"), 16);
+  // Round 1e: green #3A6A3A read as near-black in grey light (S13/S14).
+  // Brightened so the forested slopes read green, not a black triangle.
+  const green = cone(r, h * 0.55, lam("#4A7A48"), 16);
   green.position.y = (h * 0.55) / 2; g.add(green);
-  const rock = cone(r * 0.55, h * 0.52, new THREE.MeshLambertMaterial({ map: rockVolcanic() }), 16);
+  // Round 1e: the rock cone texture (rockVolcanic) is lightened in
+  // paint.ts; a light warm multiplier lifts it further out of black.
+  const rock = cone(r * 0.55, h * 0.52, new THREE.MeshLambertMaterial({ map: rockVolcanic(), color: "#D8D0C8" }), 16);
   rock.position.y = h * 0.55 + (h * 0.52) / 2 - 0.05; g.add(rock);
   // Crater rim: dark ring + crater disc.
   const rim = cyl(r * 0.16, r * 0.2, 0.3, lam("#2A2A2A"), 12);
@@ -411,10 +434,13 @@ export const makeVolcano = (h: number, r: number): Asset => {
   const crater = cyl(r * 0.14, r * 0.14, 0.1, lam("#1A1A1A"), 12);
   crater.position.y = h + 0.05; g.add(crater);
   // Smoke column: 5 puffs rising from the peak, each on its own cycle.
+  // Round 1e: softRingTex (a ring with a transparent centre) read as a
+  // coil/spring. Now softDiscTex (a solid soft blob) so the smoke reads
+  // as rising layered puffs.
   const puffs: { m: THREE.Mesh; ph: number }[] = [];
   for (let i = 0; i < 5; i++) {
     const p = plane(1.6, 1.0, new THREE.MeshBasicMaterial({
-      map: softRingTex("vocSmoke"), transparent: true, opacity: 0.5, depthWrite: false,
+      map: softDiscTex(), transparent: true, opacity: 0.5, depthWrite: false,
     }));
     p.position.set(0, h + 0.5, 0);
     g.add(p);
@@ -722,35 +748,60 @@ export const makeTradeTable = (): Asset => {
     }
   }
   // Spice sacks beside the table (on the ground, clear of the pedagang).
+  // Round 1e: the old sacks (#C8B088, tiny tie) read as plain white/cream
+  // blobs. Darker burlap + a bigger, darker tie + a cinch band so they
+  // read as tied sacks, not blobs.
   for (const [sx, sz] of [[-0.9, 0.5], [0.95, 0.45]] as const) {
-    const sack = sph(0.22, lam("#C8B088"), 10, 8);
+    const sack = sph(0.22, lam("#A8886A"), 10, 8);
     sack.scale.set(1, 0.75, 1); sack.position.set(sx, 0.16, sz); g.add(sack);
-    const tie = cyl(0.03, 0.05, 0.1, lam("#8A6A4A"), 6);
-    tie.position.set(sx, 0.36, sz); g.add(tie);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.02, 8, 16), lam("#6B4A2A"));
+    band.position.set(sx, 0.24, sz); band.rotation.x = Math.PI / 2; g.add(band);
+    const tie = cyl(0.04, 0.06, 0.14, lam("#6B4A2A"), 6);
+    tie.position.set(sx, 0.38, sz); g.add(tie);
   }
   return staticAsset(g);
 };
 
 // ---------------------------------------------------------------------------
-// makeCoinStacks -- S09: 3 real stacks of coins (the old 8 flat coins in
-// a 3x3 grid read as a flat yellow bar). Stacks of 3/4/5 coins + loose coins.
+// makeCoinStacks -- S09: 2 real stacks of coins (the old 3-stack layout
+// put a middle stack at x 0.05, dead centre behind the drawn coin in the
+// pejabat's palm, so its coins cut through the drawn coin). Two stacks at
+// +-0.45 clear the palm coin (world x ~0.22) and the body. Loose coins
+// sit clear of both stacks.
 // ---------------------------------------------------------------------------
 
 export const makeCoinStacks = (): Asset => {
   const g = new THREE.Group();
   const gold = lam("#E8C040");
   const goldDark = lam("#C9A227");
-  const stacks: [number, number, number][] = [[-0.25, 0, 3], [0.05, -0.08, 5], [0.3, 0.05, 4]];
+  const stacks: [number, number, number][] = [[-0.45, 0, 4], [0.45, 0, 4]];
   for (const [x, z, n] of stacks) {
     for (let i = 0; i < n; i++) {
       const c = cyl(0.09, 0.09, 0.035, i % 2 ? gold : goldDark, 12);
       c.position.set(x, 0.02 + i * 0.037, z); c.rotation.y = i * 0.4; g.add(c);
     }
   }
-  for (const [x, z] of [[-0.05, 0.18], [0.2, -0.2]] as const) {
+  for (const [x, z] of [[-0.3, 0.18], [0.3, 0.2]] as const) {
     const c = cyl(0.09, 0.09, 0.03, gold, 12);
     c.position.set(x, 0.02, z); g.add(c);
   }
+  return staticAsset(g);
+};
+
+// ---------------------------------------------------------------------------
+// makeSack -- a real tied spice sack (S11): squashed sphere + cinch band +
+// tie knot, so it reads as a sack, not a featureless cream blob. The old
+// S11 sacks were bare spheres (r 0.28, #8A7A5A) with no tie, no texture,
+// cut at the frame edges.
+// ---------------------------------------------------------------------------
+export const makeSack = (r: number): Asset => {
+  const g = new THREE.Group();
+  const body = sph(r, lam("#6B5A44"), 14, 10);
+  body.scale.set(1, 0.8, 1); body.position.y = r * 0.8; body.castShadow = true; g.add(body);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(r * 0.62, 0.02, 8, 16), lam("#4A3826"));
+  band.position.y = r * 1.15; band.rotation.x = Math.PI / 2; g.add(band);
+  const tie = cyl(r * 0.16, r * 0.22, r * 0.5, lam("#4A3826"), 6);
+  tie.position.y = r * 1.5; g.add(tie);
   return staticAsset(g);
 };
 
