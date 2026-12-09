@@ -1,3 +1,8 @@
+# FIX-BLANK (2026-12-09): re-run after the blank-render fix
+# (Omongannya.tsx Inner now mounts <primitive object={world.root} />;
+# run #3 clips were blank for the same reason). Comment-only change
+# to this file so the push triggers a fresh run (path filter only
+# matches this workflow file; pushing code alone does not trigger it).
 # REBUILD-OLD (2026-12-09): re-run after the old-style rebuild
 # (wowo 22:02 WIB: visuals = OLD cartoon-3D, subtitles stay Full
 # Ricks). Code changes in world.tsx (fresh Majapahit-pattern write),
