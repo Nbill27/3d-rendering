@@ -1,0 +1,103 @@
+# VOC stills batch 1g: one mid-shot frame per shot (21 shots), targeted
+# fix round after test 1f (parent scores S14 ~71, S15 ~72, S17 ~74,
+# S19 ~71, none passes the 75 bar, run 48260313935). DO NOT PUSH THIS
+# WORKFLOW until the test 1g shots (S14, S15, S17, S19) pass QA in
+# render-voc-stills-test1g.yml.
+# FIXES (world.ts + assets.ts only; Voc.tsx untouched; narration, VO,
+# audio, words.ts, frame boundaries and mids LOCKED):
+# 1. S14 counter posts gated to S14 only (stored as this.counterPosts;
+# they were anonymous and ungated and leaked into S15/S17/S19, covering
+# text and timeline digits in test 1f). S19 easel legs proven innocent
+# (tops 13.5%/86.5%L, 63.9%T, below the text band).
+# 2. S17 ship sails BEHIND the opaque timeline board (z 0.8 -> -1.5,
+# scale 0.65 -> 0.75): mast tops (1.775/1.55/1.40) hide behind the board
+# (y 1.2..2.0), lower sails (top 1.02) stay below the board bottom edge;
+# VOC flag + red pennant are hidden behind the board (honest trade).
+# 3. S15/S19 base props reframed inside the frame: S15 chest -0.85 ->
+# -0.42, sacks 0.85 -> 0.52 and 1.05 -> 0.65; S19 scale -0.95 -> -0.70,
+# cannon 0.95 -> 0.60. All probe-verified whole in frame at the mids.
+# 4. S15/S19 sky: all 9 drifting clouds lowered by 4 for these two shots
+# only, filling the empty band above the panel (probe: 3 clouds land
+# in-frame at 16-19%T in S15 at mid).
+# 5. S14: 6 ground patch discs (same grassHD texture, varied tints,
+# gated S14 only) fill the lower field; Banda volcano shrunk (8,6 ->
+# 6.5,5), moved (-6,-26 -> -7,-28), green cone brightened (#4A7A48 ->
+# #558854). Shared-asset note: the green brighten also touches the
+# Maluku volcano (same builder); it had the same near-black complaint.
+# 6. GOLD DOTS (S17/S20) NOT fixed in 1g: source unidentified from
+# numbers (see test1g header + SCORES.md for the eliminated list,
+# suspects and isolation plan). Do not claim them gone.
+# S04/S05/S08/S10/S16 (passing) untouched except shared global textures
+# (volcano green) and the cloud lowering, which does not apply to them.
+# STYLE (wowo 2026-12-09 10:37): GAYA LAMA for everything, subtitle stays
+# Full Ricks (Voc.tsx untouched in 1g). Frame table LOCKED 2026-12-09
+# (story.ts, 2280 frames, 76.00 s).
+# Preconditions: the VocShort composition is pushed to branch
+# remotion-voc (code + fonts + audio parts). Push this workflow file
+# LAST so it triggers the run. Re-run needs a comment-only edit
+# (Majapahit lesson: no Run button for workflows not on the default
+# branch). A new batch means a NEW workflow file, not an edit to this one.
+# Mid-shot still frames (story.ts, same as batch 1e/1f): S01 f42, S02 f131,
+# S03 f252, S04 f398, S05 f527, S06 f643, S07 f729, S08 f825, S09 f912,
+# S10 f1021, S11 f1169, S12 f1262, S13 f1335, S14 f1457, S15 f1579,
+# S16 f1664, S17 f1797, S18 f1949, S19 f2068, S20 f2173, S21 f2273.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Voc stills batch1g
+
+on:
+  push:
+    branches: [remotion-voc]
+    paths: [.github/workflows/render-voc-stills-batch1g.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 42 }
+          - { shot: "02", frame: 131 }
+          - { shot: "03", frame: 252 }
+          - { shot: "04", frame: 398 }
+          - { shot: "05", frame: 527 }
+          - { shot: "06", frame: 643 }
+          - { shot: "07", frame: 729 }
+          - { shot: "08", frame: 825 }
+          - { shot: "09", frame: 912 }
+          - { shot: "10", frame: 1021 }
+          - { shot: "11", frame: 1169 }
+          - { shot: "12", frame: 1262 }
+          - { shot: "13", frame: 1335 }
+          - { shot: "14", frame: 1457 }
+          - { shot: "15", frame: 1579 }
+          - { shot: "16", frame: 1664 }
+          - { shot: "17", frame: 1797 }
+          - { shot: "18", frame: 1949 }
+          - { shot: "19", frame: 2068 }
+          - { shot: "20", frame: 2173 }
+          - { shot: "21", frame: 2273 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-voc }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: voc
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: voc
+      - run: npx remotion browser install
+        working-directory: voc
+      - run: |
+          mkdir -p stills/batch1g
+          npx remotion still src/index.ts VocShort stills/batch1g/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: voc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voc-still-shot-${{ matrix.shot }}-b1g
+          path: voc/stills/batch1g/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
