@@ -1,0 +1,95 @@
+# UJANGKEJU full render: 15 parallel chunks (194 frames each, 15 x 194 = 2910)
+# + assemble job that decodes the audio mix, runs assemble.py, and encodes
+# FINAL_UJANGKEJU.mp4 with ffmpeg.
+# Preconditions (do NOT trigger before all of these hold):
+# - stills batch 1j passes QA (MASTER v1.0 100-point scale, pass 80, min 75):
+#   average 83.8, 35/35 pass, all at 80+, STILLS BAR HOLDS (third batch);
+# - motion-clips condition MET (motion QA 1j: all four clips PASS overall,
+#   S05 clouds + reeds PROVEN, S32 smoke slide PROVEN);
+# - wowo said "gas" 2026-12-09 08:25 WIB, approving the 1j stills and the
+#   full render (both gates met);
+# - VO accepted and frame table locked from Whisper timings (story.ts,
+#   TOTAL 2910 frames, 97.00 s);
+# - final_mix.wav built (97.00 s, 48 kHz stereo, -16 LUFS) and stored as
+#   ujangkeju/audio/final_mix_parts/final_mix.wav.b64.part* in the branch
+#   reassembled sha256 26d22ac2e44510413c55909655d31dc608b1922164af2dd9575e048529119883);
+# - remotion/scripts/assemble.py carries the 2910 / 15x194 numbers
+#   (re-locked 2026-12-09; the phase-1 estimate 3090 / 15x206 was WRONG).
+# Push this workflow file LAST, after the fixed assemble.py is in the
+# branch. Re-run needs a comment-only edit (Majapahit lesson: no Run
+# button for workflows not on the default branch).
+# Subtitles are NOT burnt in this render; they are added later by the
+# parent after Whisper on the video audio. Audio is never in the
+# composition; it is muxed only in the assemble job.
+name: Render UjangkejuShort (15 parallel)
+
+on:
+  push:
+    branches: [remotion-ujangkeju]
+    paths: [.github/workflows/render-ujangkeju-remotion.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-ujangkeju }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: ujangkeju
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: ujangkeju
+      - run: npx remotion browser install
+        working-directory: ujangkeju
+      - run: |
+          START=$(( ${{ matrix.chunk }} * 194 ))
+          END=$(( START + 193 ))
+          mkdir -p frames
+          npx remotion render src/index.ts UjangkejuShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "194"
+        working-directory: ujangkeju
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ujangkeju-frames-chunk-${{ matrix.chunk }}
+          path: ujangkeju/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-ujangkeju }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ujangkeju-frames-chunk-*
+          path: frames
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat ujangkeju/audio/final_mix_parts/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          echo "26d22ac2e44510413c55909655d31dc608b1922164af2dd9575e048529119883  final_mix.wav" | sha256sum -c -
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - run: python3 ujangkeju/scripts/assemble.py frames frames-seq
+      - run: |
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_UJANGKEJU.mp4
+          ffprobe -hide_banner FINAL_UJANGKEJU.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 FINAL_UJANGKEJU.mp4)" = "2910"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_UJANGKEJU
+          path: FINAL_UJANGKEJU.mp4
+          retention-days: 30
