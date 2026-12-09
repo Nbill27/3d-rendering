@@ -1,7 +1,8 @@
 // VOC DAGANG ATAU MENJAJAH? (INFOIN AJA, 76.00 s LOCKED from wowo's Kira VO,
-// 2280 f @ 30 fps, 1080x1920). Channel INFOIN AJA. FULL RICKS style
+// 2280 f @ 30 fps, 1080x1920). Channel INFOIN AJA. GAYA LAMA
+// (wowo 2026-12-09 10:37) untuk semuanya, subtitle tetap Full Ricks
 // (wowo 2026-12-07 07:32). Engine: Remotion + three.js (world.ts / cast.ts
-// / people.ts), copied from the Ujangkeju Ricks build.
+// / people.ts), copied from the Ujangkeju build.
 // Script (script.md, LOCKED, 14 VO lines, 157 words). VO wowo
 // (audio/vo_raw.wav, 75.46 s, Kira) Whisper-verified 2026-12-09
 // (audio/whisper_vo.json, 18 segments, 157 Whisper words aligned to 157
@@ -11,10 +12,15 @@
 // FRAME TABLE 2026-12-09 LOCKED (21 shots, 2280 frames, 76.00 s;
 // storyboard STORYBOARD.md):
 // boundaries 0/85/178/326/470/585/702/756/886/939/1103/1235/1289/1368/1546/1613/1716/1878/2021/2116/2231/2280.
-// Every shot has a mostly STATIC camera with a slow Ken Burns drift (Ricks
-// standard: not a slideshow, not constant gliding). Framing changes ONLY
-// via hard cut at shot boundaries.
-// Mid-shot still frames: S01 f42, S02 f131, S03 f252, S04 f398, S05 f527, S06 f643, S07 f729, S08 f821, S09 f912, S10 f1021, S11 f1169, S12 f1262, S13 f1328, S14 f1457, S15 f1579, S16 f1664, S17 f1797, S18 f1949, S19 f2068, S20 f2173, S21 f2255.
+// Every shot has ONE purposeful gliding camera (OLD LAW, wowo
+// 2026-12-09 10:37: gaya lama, kamera gliding 90 persen, bukan
+// static hold). Framing changes ONLY via hard cut at shot boundaries.
+// Subtitle tetap Full Ricks (Voc.tsx, tidak diubah); grafis layar
+// besar (17x, counter, kartu pertanyaan) ikut gaya lama.
+// Mid-shot still frames: S01 f42, S02 f131, S03 f252, S04 f398, S05 f527, S06 f643, S07 f729, S08 f825, S09 f912, S10 f1021, S11 f1169, S12 f1262, S13 f1335, S14 f1457, S15 f1579, S16 f1664, S17 f1797, S18 f1949, S19 f2068, S20 f2173, S21 f2273.
+// Batch 1b mids: S08 f821 ke f825 (kata "bikin" 27.40-27.64 s),
+// S13 f1328 ke f1335 (kata "1621," 44.42-45.30 s), S21 f2255 ke f2273
+// (CTA fade-in penuh, opacity 1.0 di f2273). Mid lain tidak berubah.
 // Label "MALUKU • 1602" first 4.47 s only (f0-134), then gone. The closing CTA fades in at f2258
 // (after the last word ends f2257), over the S21 end card; Voc.tsx owns that overlay.
 // Shot numbers follow STORYBOARD.md (locked). CHARACTER_BIBLE.md and
@@ -136,7 +142,7 @@ export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? S
 // paths lerp with the same glide(u) as the cameras, so a tracking camera and
 // its character ease in and out together and hold a fixed relative framing.
 export type CharRole = "pedagang" | "pejabat" | "raja" | "pelaut" | "tentara";
-export type CharPose = "point" | "greet" | "ask" | "sign" | "signSit" | "coin" | "lock" | "stand" | "haul" | "carry" | "march";
+export type CharPose = "point" | "greet" | "ask" | "sign" | "signSit" | "coin" | "lock" | "stand" | "haul" | "carry" | "march" | "stamp";
 export type CharSlot = { role: CharRole; pose: CharPose; x: number; y: number; z: number; scale?: number; mirror?: boolean };
 
 /** character slots per shot: the cast.ts stage() places exactly these. */
@@ -148,7 +154,7 @@ export const charSlots = (f: number): CharSlot[] => {
       { role: "tentara", pose: "march", x: 0, y: 0, z: -0.7, scale: 0.95 },
       { role: "tentara", pose: "march", x: 1.2, y: 0, z: -0.5, scale: 0.95 },
     ];
-    case 4: return [{ role: "pedagang", pose: "point", x: 0.4, y: 0, z: 0, scale: 1 }];
+    case 4: return [{ role: "pedagang", pose: "point", x: 0.2, y: 0, z: 0, scale: 1 }];
     case 5: return [
       { role: "pedagang", pose: "greet", x: -0.6, y: 0, z: 0, scale: 1 },
       { role: "pelaut", pose: "haul", x: 1.1, y: 0, z: -0.5, scale: 0.9 },
@@ -161,11 +167,12 @@ export const charSlots = (f: number): CharSlot[] => {
     case 9: return [{ role: "pejabat", pose: "coin", x: 0, y: 0, z: 0, scale: 1 }];
     case 10: return [{ role: "pelaut", pose: "stand", x: 1.4, y: 0, z: -0.6, scale: 0.9 }];
     case 12: return [{ role: "pejabat", pose: "lock", x: 0, y: 0, z: 0, scale: 1 }];
+    case 18: return [{ role: "pejabat", pose: "stamp", x: -0.15, y: 0, z: -0.4, scale: 1 }];
     case 20: return [
-      { role: "pejabat", pose: "stand", x: -0.9, y: 0, z: -0.3, scale: 1 },
-      { role: "tentara", pose: "march", x: -1.6, y: 0, z: -1.0, scale: 0.9 },
-      { role: "tentara", pose: "march", x: -1.2, y: 0, z: -1.2, scale: 0.9 },
-      { role: "pedagang", pose: "ask", x: 0.7, y: 0, z: 0, scale: 1 },
+      { role: "pejabat", pose: "stand", x: -0.7, y: 0, z: -0.3, scale: 1 },
+      { role: "tentara", pose: "march", x: -1.4, y: 0, z: -1.0, scale: 0.9 },
+      { role: "tentara", pose: "march", x: -1.0, y: 0, z: -1.2, scale: 0.9 },
+      { role: "pedagang", pose: "ask", x: 0.55, y: 0, z: 0, scale: 1 },
     ];
     default: return [];
   }
@@ -204,13 +211,18 @@ export const stampPhase = (f: number): number => {
 };
 
 // ---------------- camera ----------------
-// Grammar (Ricks standard, wowo: "not a slideshow" but mostly static): every
-// shot has ONE near-hold camera with a slow Ken Burns drift (tiny push-in or
-// a slow tracking move on the travelling shots). Each shot is a start Cam -> end
-// Cam pair, interpolated with glide(u), u = (f - a) / (b - a), so the framing
-// at the mid-shot still is the halfway framing. Framing changes ONLY via hard
-// cut at shot boundaries. S19 and S21 are static holds (the question card
-// and the end card).
+// Grammar (OLD LAW, wowo 2026-12-09 10:37: gaya lama untuk semuanya,
+// subtitle tetap Full Ricks): kamera GLIDING 90 persen, halus dan
+// bertujuan, satu gerakan per shot (tracking / push-in / pull-out
+// dengan drift lateral kecil). Setiap shot adalah satu pasangan
+// kamera start -> end yang diinterpolasi glide(u), u = (f - a) /
+// (b - a), jadi framing di still mid-shot adalah framing tengah
+// gerakan. Framing berubah HANYA lewat hard cut di batas shot.
+// Jarak kamera dihitung dari rumus lebar terlihat
+// 2 * jarak * tan(fov/2) * (9/16) supaya teks dan kartu muat penuh
+// di dalam frame (batch 1: teks terpotong karena plane lebih lebar
+// dari frustum). S19 dan S21 slow push-in (kartu pertanyaan dan
+// end card); tidak ada static hold murni lagi.
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
 type Shot = Partial<Cam> & { pos: V3; look: V3 };
 type Key = { f: number; dur?: number; cut?: boolean; s: (f: number) => Shot };
@@ -235,7 +247,7 @@ export const pushK = (f: number, f0: number, rate: number) => Math.exp(-rate * M
 export const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
   ({ pos: [look[0] + (pos[0] - look[0]) * k, look[1] + (pos[1] - look[1]) * k, look[2] + (pos[2] - look[2]) * k], look, ...rest });
 
-/** one near-hold camera per shot: glide from start Cam to end Cam across the shot */
+/** one gliding camera per shot: glide from start Cam to end Cam across the shot */
 const move = (a: number, b: number, start: Cam, end: Cam): Key[] => [
   { f: a, s: () => start },
   { f: a, dur: b - a, s: () => end },
@@ -248,48 +260,103 @@ const move = (a: number, b: number, start: Cam, end: Cam): Key[] => [
 // the chest at (0, 0.5, 0), the counter at (0, 1.2, 0), the question card
 // at (0, 1.1, 0), the timeline at (0, 1.0, 0).
 const CAMS: Record<number, Key[]> = {
-  // S01 hook: near-hold tiny push-in on the giant 17x and the nutmeg close-up.
-  1: move(0, 85, { pos: [0, 1.0, 2.6], look: [0, 1.0, 0], fov: 44, roll: 0 }, { pos: [0, 1.0, 2.4], look: [0, 1.0, 0], fov: 44, roll: 0 }),
-  // S02 soldiers: near-hold tiny push-in on the marching row.
-  2: move(85, 178, { pos: [0, 1.2, 5.5], look: [0, 1.0, 0], fov: 50, roll: 0 }, { pos: [0, 1.2, 5.1], look: [0, 1.0, 0], fov: 50, roll: 0 }),
+  // S01 hook: slow push-in + drift kiri pada 17x raksasa dan pala.
+  // Batch 1b: kamera ditarik mundur (z 2.6 ke 4.2 mid) supaya "17x"
+  // utuh; plane dikecilkan di world.ts (skala 0.55).
+  1: move(0, 85, { pos: [0.35, 1.15, 4.5], look: [0, 1.0, 0], fov: 44, roll: 0 }, { pos: [-0.25, 1.0, 3.9], look: [0, 1.0, 0], fov: 44, roll: 0 }),
+  // S02 soldiers: slow push-in + drift kiri pada barisan tentara.
+  // Batch 1b: plane DAGANG? dikecilkan (world.ts); foreground dermaga
+  // mengisi setengah bawah yang dulu laut biru kosong.
+  2: move(85, 178, { pos: [0.2, 1.25, 5.6], look: [0, 1.0, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.15, 5.0], look: [0, 1.0, 0], fov: 50, roll: 0 }),
   // S03 map: slow tracking following the ship from Maluku to Europe.
-  3: move(178, 326, { pos: [-2.5, 1.4, 5.0], look: [-1.0, 0.8, 0], fov: 52, roll: 0 }, { pos: [1.5, 1.4, 5.0], look: [1.0, 0.8, 0], fov: 52, roll: 0 }),
-  // S04 flag + pedagang: near-hold tiny push-in.
-  4: move(326, 470, { pos: [-0.3, 1.2, 3.6], look: [0, 1.0, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.2, 3.3], look: [0, 1.0, 0], fov: 50, roll: 0 }),
+  // Batch 1b: kamera mundur ke z 7.5 dan naik y 2.2; peta pindah ke
+  // z -2 skala 0.75, kapal skala 0.55 di z 0.5, jadi peta, kapal,
+  // dan garis rute ketiganya terbaca.
+  3: move(178, 326, { pos: [-2.5, 2.2, 7.5], look: [-1.0, 0.6, -0.5], fov: 52, roll: 0 }, { pos: [1.5, 2.2, 7.5], look: [1.0, 0.6, -0.5], fov: 52, roll: 0 }),
+  // S04 flag + pedagang: slow push-in + drift kanan.
+  // Batch 1b: kamera mundur z 3.6 ke 4.6 mid, look geser kiri
+  // supaya bendera VOC dan pedagang sama-sama masuk frame.
+  4: move(326, 470, { pos: [-0.7, 1.25, 4.8], look: [-0.3, 1.0, 0], fov: 50, roll: 0 }, { pos: [-0.3, 1.15, 4.4], look: [-0.3, 1.0, 0], fov: 50, roll: 0 }),
   // S05 harbour: slow tracking right following the ships in.
-  5: move(470, 585, { pos: [-3.0, 1.4, 5.5], look: [-1.5, 1.0, 0], fov: 54, roll: 0 }, { pos: [0.5, 1.4, 5.5], look: [1.0, 1.0, 0], fov: 54, roll: 0 }),
+  // Batch 1b: kamera mundur ke z 6.5 mid supaya keempat kapal muat;
+  // papan 1596 pindah ke tengah-kiri dan dikecilkan (world.ts).
+  5: move(470, 585, { pos: [-3.2, 1.5, 6.8], look: [-1.5, 1.0, 0], fov: 54, roll: 0 }, { pos: [0.7, 1.4, 6.2], look: [1.0, 1.0, 0], fov: 54, roll: 0 }),
   // S06 six ships: wide slow push-in.
-  6: move(585, 702, { pos: [0, 1.6, 7.0], look: [0, 1.0, 0], fov: 52, roll: 0 }, { pos: [0, 1.6, 6.2], look: [0, 1.0, 0], fov: 52, roll: 0 }),
-  // S07 one big ship + seal: near-hold tiny push-in on the seal.
-  7: move(702, 756, { pos: [0, 1.2, 3.2], look: [0, 1.1, 0], fov: 48, roll: 0 }, { pos: [0, 1.2, 3.0], look: [0, 1.1, 0], fov: 48, roll: 0 }),
-  // S08 fort + treaty table: near-hold tiny push-in.
-  8: move(756, 886, { pos: [-0.4, 1.2, 4.2], look: [0, 1.0, 0], fov: 52, roll: 0 }, { pos: [-0.3, 1.2, 3.9], look: [0, 1.0, 0], fov: 52, roll: 0 }),
-  // S09 coin: near-hold on the coin in the hand.
-  9: move(886, 939, { pos: [0, 1.0, 2.2], look: [0, 1.0, 0], fov: 44, roll: 0 }, { pos: [0, 1.0, 2.0], look: [0, 1.0, 0], fov: 44, roll: 0 }),
-  // S10 Batavia: slow tracking right, then near-hold on the BATAVIA sign.
-  10: move(939, 1103, { pos: [-3.0, 1.6, 6.0], look: [-1.0, 1.2, 0], fov: 54, roll: 0 }, { pos: [0, 1.6, 5.0], look: [0.5, 1.2, 0], fov: 54, roll: 0 }),
+  // Batch 1b: kamera mundur ke z 10 mid supaya keenam kapal muat
+  // dalam frustum; kapal dirapatkan dan diperbesar (world.ts).
+  6: move(585, 702, { pos: [0, 1.7, 10.5], look: [0, 1.0, 0], fov: 52, roll: 0 }, { pos: [0, 1.6, 9.5], look: [0, 1.0, 0], fov: 52, roll: 0 }),
+  // S07 one big ship + seal: slow push-in + drift kiri.
+  // Batch 1b: kamera mundur z 3.2 ke 5.2 mid, look naik y 1.3;
+  // kapal dikecilkan (skala grup 0.8) supaya bentuk kapal terbaca,
+  // segel pindah ke x 0.8 ukuran 0.8 (world.ts).
+  7: move(702, 756, { pos: [0.4, 1.35, 5.5], look: [0, 1.3, 0], fov: 48, roll: 0 }, { pos: [-0.3, 1.3, 4.9], look: [0, 1.3, 0], fov: 48, roll: 0 }),
+  // S08 fort + treaty table: slow push-in dari atas dinding.
+  // Batch 1b: dinding selatan benteng disembunyikan untuk shot ini
+  // (world.ts) karena kamera batch 1 menempel di dinding dan frame
+  // penuh cokelat datar; kamera naik y 1.8 dan mundur z 6.25 mid
+  // supaya benteng, meja perjanjian, pejabat, dan raja masuk frame.
+  8: move(756, 886, { pos: [0.3, 1.9, 6.5], look: [0, 1.4, -0.5], fov: 52, roll: 0 }, { pos: [-0.3, 1.7, 6.0], look: [0, 1.4, -0.5], fov: 52, roll: 0 }),
+  // S09 coin: slow push-in + drift kiri pada koin di tangan.
+  // Batch 1b: koin 3D dikecilkan (world.ts) supaya wajah dan tangan
+  // pejabat kelihatan; meja koin ditambahkan di bawah tumpukan.
+  9: move(886, 939, { pos: [0.25, 1.05, 2.3], look: [0, 1.0, 0], fov: 44, roll: 0 }, { pos: [-0.25, 1.0, 1.9], look: [0, 1.0, 0], fov: 44, roll: 0 }),
+  // S10 Batavia: slow tracking right, then push-in on the town.
+  // Batch 1b: benteng disembunyikan untuk shot ini (world.ts) karena
+  // dindingnya menutupi kota; kamera mundur z 8 mid supaya kota,
+  // sungai, kapal, dan papan BATAVIA masuk frame; scale-in papan
+  // dimajukan ke u 0.3 supaya kelihatan di mid.
+  10: move(939, 1103, { pos: [-3.0, 2.1, 8.5], look: [-0.5, 1.0, -4], fov: 54, roll: 0 }, { pos: [0.5, 2.0, 7.5], look: [0.5, 1.0, -4], fov: 54, roll: 0 }),
   // S11 spices: slow tracking left to right past the three spices.
-  11: move(1103, 1235, { pos: [-1.5, 1.0, 3.0], look: [-0.8, 0.8, 0], fov: 48, roll: 0 }, { pos: [1.5, 1.0, 3.0], look: [0.8, 0.8, 0], fov: 48, roll: 0 }),
-  // S12 chest: near-hold tiny push-in on the padlock.
-  12: move(1235, 1289, { pos: [0, 1.0, 2.8], look: [0, 0.9, 0], fov: 48, roll: 0 }, { pos: [0, 1.0, 2.6], look: [0, 0.9, 0], fov: 48, roll: 0 }),
+  // Batch 1b: kamera mundur z 3.0 ke 4.2 supaya ketiga label dan
+  // ketiga rempah muat; label dikecilkan dan dirapatkan (world.ts).
+  11: move(1103, 1235, { pos: [-1.2, 1.0, 4.2], look: [-0.6, 0.8, 0], fov: 48, roll: 0 }, { pos: [1.2, 1.0, 4.2], look: [0.6, 0.8, 0], fov: 48, roll: 0 }),
+  // S12 chest: slow push-in + drift kiri pada gembok.
+  // Batch 1b: kamera mundur z 2.8 ke 3.4 mid supaya peti, pejabat,
+  // dan kunci muat; peti maju ke z 0.5 dan gembok dibuat gembok
+  // sungguhan (world.ts); kunci dibuat emas supaya terbaca.
+  12: move(1235, 1289, { pos: [0.2, 0.95, 3.6], look: [0, 0.85, 0], fov: 48, roll: 0 }, { pos: [-0.2, 0.9, 3.2], look: [0, 0.85, 0], fov: 48, roll: 0 }),
   // S13 Banda: slow push-in toward the approaching fleet.
-  13: move(1289, 1368, { pos: [0, 1.8, 8.0], look: [0, 1.2, 0], fov: 52, roll: 0 }, { pos: [0, 1.8, 6.5], look: [0, 1.2, 0], fov: 52, roll: 0 }),
-  // S14 empty village: static hold, then tiny push-in on the counter.
-  14: move(1368, 1546, { pos: [0, 1.2, 5.0], look: [0, 1.0, 0], fov: 50, roll: 0 }, { pos: [0, 1.2, 4.6], look: [0, 1.1, 0], fov: 50, roll: 0 }),
-  // S15 three panels: static, wipe between panels (world.ts).
-  15: move(1546, 1613, { pos: [0, 1.1, 3.4], look: [0, 1.0, 0], fov: 48, roll: 0 }, { pos: [0, 1.1, 3.2], look: [0, 1.0, 0], fov: 48, roll: 0 }),
+  // Batch 1b: armada dipindah ke x -3.2..3.2 (world.ts) supaya masuk
+  // frustum; Gunung Api dipindah ke x -6 supaya kelihatan.
+  13: move(1289, 1368, { pos: [0, 1.9, 8.0], look: [0, 1.2, 0], fov: 52, roll: 0 }, { pos: [0, 1.8, 6.5], look: [0, 1.2, 0], fov: 52, roll: 0 }),
+  // S14 empty village: slow push-in on the counter.
+  // Batch 1b: kamera mundur z 5.0 ke 6.25 mid; penghitung dikecilkan
+  // ke 1.6 dan naik ke y 1.9 supaya desa kosong di sekelilingnya
+  // terbaca (world.ts).
+  14: move(1368, 1546, { pos: [0.2, 1.45, 6.5], look: [0, 1.25, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.4, 6.0], look: [0, 1.25, 0], fov: 50, roll: 0 }),
+  // S15 three panels: slow push-in + drift kiri.
+  // Batch 1b: kamera mundur z 3.4 ke 3.5 mid; ketiga panel dikecilkan
+  // ke lebar 1.5 supaya teks muat (world.ts).
+  15: move(1546, 1613, { pos: [0.15, 1.15, 3.7], look: [0, 1.0, 0], fov: 48, roll: 0 }, { pos: [-0.15, 1.1, 3.3], look: [0, 1.0, 0], fov: 48, roll: 0 }),
   // S16 fort: slow pull-out from the fort to the Nusantara map.
-  16: move(1613, 1716, { pos: [0, 1.4, 3.5], look: [0, 1.2, 0], fov: 50, roll: 0 }, { pos: [0, 1.8, 6.5], look: [0, 1.0, 0], fov: 54, roll: 0 }),
+  // Batch 1b: dinding selatan benteng disembunyikan untuk shot ini
+  // (world.ts); peta Nusantara + benteng kecil ditambahkan di depan
+  // benteng supaya terbaca (world.ts).
+  16: move(1613, 1716, { pos: [0, 2.0, 6.0], look: [0, 1.2, -1], fov: 54, roll: 0 }, { pos: [0, 2.6, 8.5], look: [0, 1.0, -1], fov: 54, roll: 0 }),
   // S17 timeline: slow tracking right following the timeline.
-  17: move(1716, 1878, { pos: [-3.0, 1.2, 5.0], look: [-1.5, 1.0, 0], fov: 52, roll: 0 }, { pos: [2.0, 1.2, 5.0], look: [1.5, 1.0, 0], fov: 52, roll: 0 }),
-  // S18 stamp: near-hold tiny push-in on the 1800 stamp.
-  18: move(1878, 2021, { pos: [0, 1.1, 2.8], look: [0, 1.0, 0], fov: 46, roll: 0 }, { pos: [0, 1.1, 2.6], look: [0, 1.0, 0], fov: 46, roll: 0 }),
-  // S19 question card: static hold.
-  19: [{ f: 2021, s: () => ({ pos: [0, 1.1, 3.4], look: [0, 1.0, 0], fov: 48 }) }],
-  // S20 two worlds: near-hold tiny push-in on the pedagang.
-  20: move(2116, 2231, { pos: [-0.4, 1.2, 3.6], look: [0.2, 1.0, 0], fov: 52, roll: 0 }, { pos: [-0.3, 1.2, 3.3], look: [0.2, 1.0, 0], fov: 52, roll: 0 }),
-  // S21 end card: static hold over the dusk sea.
-  21: [{ f: 2231, s: () => ({ pos: [0, 1.2, 5.5], look: [0, 1.1, 0], fov: 52 }) }],
+  // Batch 1b: kamera mundur ke z 7.0 dan pita dikecilkan ke 3.6
+  // supaya "1602" dan "1799" sempat kelihatan; kapal maju ke z 2.0
+  // supaya tidak tertutup pita (world.ts).
+  17: move(1716, 1878, { pos: [-3.0, 1.2, 7.0], look: [-1.5, 1.0, 0], fov: 52, roll: 0 }, { pos: [2.0, 1.2, 7.0], look: [1.5, 1.0, 0], fov: 52, roll: 0 }),
+  // S18 stamp: slow push-in + drift kiri pada stempel 1800.
+  // Batch 1b: kamera mundur z 2.8 ke 4.1 mid supaya pejabat, meja
+  // dokumen, dan bendera meja masuk frame; pejabat ditambahkan ke
+  // shot ini (pose stamp, world.ts + people.ts); dokumen dibuat
+  // tumpukan 3D; bendera VOC/Belanda di tiang meja (world.ts).
+  18: move(1878, 2021, { pos: [0.2, 1.15, 4.3], look: [0, 1.0, 0], fov: 46, roll: 0 }, { pos: [-0.2, 1.1, 3.9], look: [0, 1.0, 0], fov: 46, roll: 0 }),
+  // S19 question card: slow push-in.
+  // Batch 1b: kamera mundur z 3.4 ke 5.0 mid; kartu dikecilkan ke
+  // 2.0 supaya "DAGANG / MENJAJAH?" muat penuh; ikon timbangan dan
+  // meriam digambar di kartu (world.ts).
+  19: move(2021, 2116, { pos: [0, 1.1, 5.3], look: [0, 1.1, 0], fov: 48, roll: 0 }, { pos: [0, 1.1, 4.7], look: [0, 1.1, 0], fov: 48, roll: 0 }),
+  // S20 two worlds: slow push-in + drift kanan.
+  // Batch 1b: kamera mundur z 3.6 ke 5.6 mid dan look geser kiri
+  // supaya pejabat, barisan tentara, dan pedagang masuk frame.
+  20: move(2116, 2231, { pos: [-0.4, 1.25, 5.9], look: [-0.35, 1.0, 0], fov: 52, roll: 0 }, { pos: [-0.1, 1.2, 5.3], look: [-0.15, 1.0, 0], fov: 52, roll: 0 }),
+  // S21 end card: slow push-in over the dusk sea.
+  // Batch 1b: dari static hold menjadi push-in halus (gaya lama);
+  // locked mid pindah ke f2273 supaya CTA sudah penuh kelihatan.
+  21: move(2231, 2280, { pos: [0, 1.2, 5.6], look: [0, 1.1, 0], fov: 52, roll: 0 }, { pos: [0, 1.2, 5.2], look: [0, 1.1, 0], fov: 52, roll: 0 }),
 };
 export const camAt = (id: number, f: number): Cam => run(CAMS[id], f);
 /** frame at which the current key's move has finished (for picking views per key, not per frame) */

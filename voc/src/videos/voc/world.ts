@@ -81,11 +81,19 @@ const mapTex = () => ctex("vocMap", 1024, 640, (g) => {
   g.beginPath(); g.moveTo(512, 274); g.lineTo(512, 366); g.moveTo(466, 320); g.lineTo(558, 320); g.stroke();
 });
 // Generic big text plate: dark textured background, one line of text.
+// Batch 1b: font di-auto-fit ke lebar kanvas (ukur dengan measureText,
+// kecilkan sampai muat dengan margin 20 px tiap sisi). Batch 1: teks
+// seperti "MENJAJAH?" (9 huruf) dan "MONOPOLI" (8 huruf) meluber
+// keluar kanvas 512 px dan terpotong di tepi tekstur sendiri, bukan
+// hanya di frustum.
 const textPlate = (key: string, text: string, fg: string, bg: string, size = 150) => ctex(key, 512, 256, (g) => {
   g.fillStyle = bg; g.fillRect(0, 0, 512, 256);
   g.fillStyle = "rgba(255,255,255,0.06)";
   for (let i = 0; i < 40; i++) { g.fillRect((i * 97) % 512, (i * 61) % 256, 30, 18); }
-  g.fillStyle = fg; g.font = `800 ${size}px Poppins, sans-serif`; g.textAlign = "center";
+  g.fillStyle = fg; g.textAlign = "center";
+  let fs = size;
+  g.font = `800 ${fs}px Poppins, sans-serif`;
+  while (fs > 40 && g.measureText(text).width > 472) { fs -= 4; g.font = `800 ${fs}px Poppins, sans-serif`; }
   g.fillText(text, 256, 158);
 });
 // Red wax seal with gold text.
@@ -105,6 +113,8 @@ const coinTex = () => ctex("vocCoin", 256, 256, (g) => {
   g.fillText("VOC", 128, 150);
 });
 // Question card (S19): dark blue, DAGANG gold left, MENJAJAH? dark red right, big ? centre.
+// Batch 1b: ikon timbangan (kiri bawah, emas) dan meriam (kanan bawah, merah)
+// digambar di kartu, sesuai storyboard (DAGANG = timbangan, MENJAJAH? = meriam).
 const questionTex = () => ctex("vocQuestion", 1024, 640, (g) => {
   g.fillStyle = "#1E2A44"; g.fillRect(0, 0, 1024, 640);
   g.fillStyle = "rgba(255,255,255,0.05)";
@@ -113,6 +123,20 @@ const questionTex = () => ctex("vocQuestion", 1024, 640, (g) => {
   g.fillStyle = "#C9A227"; g.font = "800 96px Poppins, sans-serif"; g.fillText("DAGANG", 260, 300);
   g.fillStyle = "#A02820"; g.fillText("MENJAJAH?", 780, 300);
   g.fillStyle = "#F2EEE2"; g.font = "800 220px Poppins, sans-serif"; g.fillText("?", 512, 520);
+  // timbangan: tiang + balok + dua piringan, emas
+  g.strokeStyle = "#C9A227"; g.lineWidth = 10;
+  g.beginPath(); g.moveTo(150, 400); g.lineTo(150, 540); g.moveTo(80, 420); g.lineTo(220, 420); g.stroke();
+  g.beginPath(); g.moveTo(80, 420); g.lineTo(60, 480); g.moveTo(80, 420); g.lineTo(100, 480); g.stroke();
+  g.beginPath(); g.moveTo(220, 420); g.lineTo(200, 480); g.moveTo(220, 420); g.lineTo(240, 480); g.stroke();
+  g.fillStyle = "#C9A227";
+  g.beginPath(); g.arc(80, 490, 26, 0, Math.PI); g.fill();
+  g.beginPath(); g.arc(220, 490, 26, 0, Math.PI); g.fill();
+  // meriam: laras + dua roda, merah gelap
+  g.fillStyle = "#A02820"; g.fillRect(800, 440, 140, 34);
+  g.beginPath(); g.arc(810, 500, 26, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(900, 500, 26, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#5A1A14"; g.beginPath(); g.arc(810, 500, 10, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(900, 500, 10, 0, Math.PI * 2); g.fill();
 });
 // Timeline plate (S17): 1602 to 1799 with ticks.
 const timelineTex = () => ctex("vocTimeline", 1024, 256, (g) => {
@@ -188,17 +212,27 @@ const makeHouse = (w: number, h: number, d: number, wall: string, roofCol: strin
   walls.position.y = h / 2; g.add(walls);
   const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.72, h * 0.7, 4), lam(`vocRoof_${roofCol}`, () => ({ color: roofCol })));
   roof.position.y = h + h * 0.35; roof.rotation.y = Math.PI / 4; roof.castShadow = true; g.add(roof);
+  // Batch 1b: pintu terbuka + jendela supaya rumah terbaca sebagai rumah,
+  // bukan kotak polos (S13/S14: "rumah terbaca kotak"). Pintu gelap
+  // (lubang pintu) + daun pintu kayu terbuka 70 derajat di sisi engsel.
+  const doorway = box(0.45, 0.75, 0.06, lam("vocDoorway", () => ({ color: "#1A120A" })));
+  doorway.position.set(-0.15, 0.38, d / 2 + 0.01); g.add(doorway);
+  const door = box(0.42, 0.72, 0.04, lam("vocDoor", () => ({ color: "#4A3220" })));
+  door.position.set(-0.36, 0.37, d / 2 + 0.22); door.rotation.y = 1.2; g.add(door);
+  const win = box(0.3, 0.3, 0.05, lam("vocWindow", () => ({ color: "#2A3444" })));
+  win.position.set(0.42, 0.75, d / 2 + 0.01); g.add(win);
   return g;
 };
 
-const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[] } => {
+const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; southWall: THREE.Mesh } => {
   const g = new THREE.Group();
   const stone = lam("vocFortStone", () => ({ color: "#8A7A64" }));
   const dark = lam("vocFortDark", () => ({ color: "#5A4A3A" }));
   const walls: [number, number, number, number, number, number][] = [
     [0, 0.9, -3, 7, 1.8, 0.6], [0, 0.9, 3, 7, 1.8, 0.6], [-3.4, 0.9, 0, 0.6, 1.8, 6], [3.4, 0.9, 0, 0.6, 1.8, 6],
   ];
-  walls.forEach(([x, y, z, w, h, d]) => { const m = box(w, h, d, stone); m.position.set(x, y, z); g.add(m); });
+  let southWall!: THREE.Mesh;
+  walls.forEach(([x, y, z, w, h, d], i) => { const m = box(w, h, d, stone); m.position.set(x, y, z); g.add(m); if (i === 1) southWall = m; });
   const towers: [number, number][] = [[-3.4, -3], [3.4, -3], [-3.4, 3], [3.4, 3]];
   towers.forEach(([x, z]) => { const t = cyl(0.7, 0.8, 2.6, stone, 10); t.position.set(x, 1.3, z); g.add(t); });
   const cannons: THREE.Mesh[] = [];
@@ -211,7 +245,7 @@ const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[] }
   pole.position.set(0, 3.2, 0); g.add(pole);
   const flag = plane(1.0, 0.62, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
   flag.position.set(0.55, 4.5, 0); flag.layers.set(NOINK); g.add(flag);
-  return { g, flag, cannons };
+  return { g, flag, cannons, southWall };
 };
 
 export class World {
@@ -238,7 +272,14 @@ export class World {
   private smoke: THREE.Mesh[] = [];
   private fronds: THREE.Mesh[] = [];
   private mainShip: Ship; private smallShips: Ship[] = []; private fleetShips: Ship[] = []; private farShip: Ship;
-  private fort!: { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[] };
+  private fort!: { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Mesh[]; southWall: THREE.Mesh };
+  private flagPole!: THREE.Mesh; private lautCannon!: THREE.Mesh;
+  private fgPier!: THREE.Group; private fgPierS05!: THREE.Group;
+  private map17x!: THREE.Mesh; private deskGroup!: THREE.Group;
+  private deskFlagVoc!: THREE.Mesh; private deskFlagDutch!: THREE.Mesh;
+  private nusantaraMap!: THREE.Mesh; private fortMarkers: THREE.Mesh[] = [];
+  private spiceSacks!: THREE.Group; private townFlags: THREE.Texture[] = [];
+  private deskPole!: THREE.Mesh;
   private mapPlane!: THREE.Mesh; private routeLine!: THREE.Mesh;
   private seal!: THREE.Mesh; private counterCv!: HTMLCanvasElement; private counterTex!: THREE.CanvasTexture;
   private counterPlane!: THREE.Mesh; private lastCounter = -1;
@@ -291,6 +332,21 @@ export class World {
     this.banda = new THREE.Group(); this.props = new THREE.Group();
     R.add(this.maluku, this.laut, this.benteng, this.banda, this.props);
     this.buildMaluku(); this.buildLaut(); this.buildBenteng(); this.buildBanda(); this.buildProps();
+    // Batch 1b: town flags for S06 (six towns, each its own flag:
+    // Amsterdam, Middelburg, Delft, Rotterdam, Hoorn, Enkhuizen).
+    // Batch 1: semua kapal memakai bendera VOC, padahal storyboard
+    // minta tiap kapal berbendera kotanya sendiri.
+    const townCols: [string, string][] = [
+      ["#A02820", "AM"], ["#2A4A7A", "MI"], ["#2E6A4A", "DE"],
+      ["#C86A1A", "RO"], ["#5A3A7A", "HO"], ["#2A6A6A", "EN"],
+    ];
+    townCols.forEach(([col, code], i) => {
+      this.townFlags.push(ctex(`vocTown${i}`, 256, 160, (g) => {
+        g.fillStyle = col; g.fillRect(0, 0, 256, 160);
+        g.fillStyle = "#F2EEE2"; g.font = "800 72px Poppins, sans-serif"; g.textAlign = "center";
+        g.fillText(code, 128, 104);
+      }));
+    });
     // ---- ships ----
     this.mainShip = makeShip(1.4, true); this.mainShip.g.layers.set(NOINK);
     this.flags.push(this.mainShip.flag); this.sails.push(...this.mainShip.sails); this.laut.add(this.mainShip.g);
@@ -343,17 +399,28 @@ export class World {
       const c = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 6), lam("vocClove", () => ({ color: "#3A2A1A" })));
       c.position.set(0.55 + (i % 3) * 0.16, 1.02, -0.2 + Math.floor(i / 3) * 0.3); g.add(c);
     }
-    // VOC flag pole + trade table (S04)
+    // VOC flag pole + trade table (S04 ONLY, gated in update).
+    // Batch 1b: tiang dan bendera digeser ke kanan (x -1.6 ke -1.2,
+    // bendera -1.05 ke -0.65) supaya masuk frame S04; di shot lain
+    // bendera ini dulu hanya selipan di pojok atau di luar frame.
     const pole = cyl(0.05, 0.06, 3.6, lam("vocPole", () => ({ color: "#3A2A1A" })), 8);
-    pole.position.set(-1.6, 1.8, -1.5); g.add(pole);
+    pole.position.set(-1.2, 1.8, -1.5); g.add(pole); this.flagPole = pole;
     this.vocFlagPole = plane(1.1, 0.68, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
-    this.vocFlagPole.position.set(-1.05, 3.2, -1.5); this.vocFlagPole.layers.set(NOINK); g.add(this.vocFlagPole);
+    this.vocFlagPole.position.set(-0.65, 3.2, -1.5); this.vocFlagPole.layers.set(NOINK); g.add(this.vocFlagPole);
     this.flags.push(this.vocFlagPole);
     // foreground leaves, world-locked, alternating sides (bottom corners)
     [-2.4, 2.4].forEach((x, i) => {
       const leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), lam(`vocFgLeaf${i}`, () => ({ color: "#1E3A1E" })));
       leaf.scale.set(0.9, 0.5, 0.4); leaf.position.set(x, 0.25, 2.2); g.add(leaf);
     });
+    // Batch 1b: karung rempah foreground S11 (lapisan depan, mengisi
+    // lapangan hijau kosong di bawah meja). Gated S11 di update.
+    const sacks = new THREE.Group();
+    [-0.55, 0.55].forEach((x) => {
+      const sack = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), lam("vocSack", () => ({ color: "#8A7A5A" })));
+      sack.scale.set(1, 0.8, 1); sack.position.set(x, 0.28, 1.4); sack.castShadow = true; sacks.add(sack);
+    });
+    this.spiceSacks = sacks; g.add(sacks);
   }
 
   // ---- ENV_LAUT: harbour pier, sea map, cannon (S02) ----
@@ -379,36 +446,94 @@ export class World {
     this.routeLine = plane(3.6, 0.1, new THREE.MeshBasicMaterial({ color: "#C9A227" }));
     this.routeLine.rotation.x = -Math.PI / 2; this.routeLine.rotation.z = 0.15;
     this.routeLine.position.set(0, 0.09, 0); this.routeLine.layers.set(NOINK); g.add(this.routeLine);
-    // cannon behind the soldiers (S02)
+    // cannon behind the soldiers (S02 ONLY, gated in update).
+    // Batch 1b: meriam ini dulu tidak di-gate dan muncul di tepi kanan
+    // S03, S06, S13, S21.
     const cannon = cyl(0.16, 0.2, 1.3, lam("vocCannon", () => ({ color: "#1A1A1A" })), 8);
     cannon.rotation.x = Math.PI / 2 - 0.2; cannon.position.set(2.2, 0.5, -3); g.add(cannon);
+    this.lautCannon = cannon;
+    // Batch 1b: foreground dermaga S02 (lapisan depan, mengisi setengah
+    // bawah yang dulu laut biru kosong). Gated S02 di update.
+    const fgPier = new THREE.Group();
+    const fgDeck = box(7, 0.3, 1.2, lam("vocFgPier", () => ({ color: "#5A3A1A", map: planksHD() })));
+    fgDeck.position.set(0, 0.15, 2.8); fgPier.add(fgDeck);
+    this.fgPier = fgPier; g.add(fgPier);
+    // Batch 1b: foreground dermaga S05 (lapisan depan pelabuhan Banten).
+    // Gated S05 di update.
+    const fgPier5 = new THREE.Group();
+    const fgDeck5 = box(7, 0.3, 1.0, lam("vocFgPier5", () => ({ color: "#5A3A1A", map: planksHD() })));
+    fgDeck5.position.set(0, 0.35, 3.0); fgPier5.add(fgDeck5);
+    this.fgPierS05 = fgPier5; g.add(fgPier5);
+    // Batch 1b: papan "17x" kecil di ujung Eropa pada peta S03
+    // (storyboard: 17x muncul di ujung Eropa). Gated S03 di update.
+    this.map17x = plane(0.9, 0.45, new THREE.MeshBasicMaterial({ map: textPlate("voc17xS03", "17x", "#E8C85A", "#241A10", 150), transparent: true }));
+    this.map17x.position.set(-1.26, 0.35, -2.7); this.map17x.layers.set(NOINK); g.add(this.map17x);
   }
 
   // ---- ENV_BENTENG: fort, Batavia town, office desk ----
   private buildBenteng() {
     const g = this.benteng;
+    // Batch 1b: tanah halaman benteng (tanah padat). Benteng dulu tidak
+    // punya tanah sendiri, jadi lantai di dalam benteng adalah bidang
+    // laut biru. Lingkaran ini memberi pijakan meja, peti, dan kota.
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(9, 24), lam("vocFortGround", () => ({ color: "#A89878" })));
+    ground.rotation.x = -Math.PI / 2; ground.position.y = 0.0; ground.receiveShadow = true; g.add(ground);
     this.fort = makeFort(); g.add(this.fort.g);
     // Batavia town (S10): houses along a river
     const town = new THREE.Group();
     const townSpots: [number, number, string, string][] = [
-      [-5, -6, "#C8B088", "#8A3A2A"], [-2.5, -7, "#B8A078", "#5A3A2A"], [0, -6.5, "#C8B088", "#8A3A2A"],
-      [2.5, -7, "#A89878", "#5A3A2A"], [5, -6, "#C8B088", "#8A3A2A"],
+      [-3.6, -6, "#C8B088", "#8A3A2A"], [-1.8, -7, "#B8A078", "#5A3A2A"], [0, -6.5, "#C8B088", "#8A3A2A"],
+      [1.8, -7, "#A89878", "#5A3A2A"], [3.6, -6, "#C8B088", "#8A3A2A"],
     ];
     townSpots.forEach(([x, z, wall, roof]) => { const h = makeHouse(1.6, 1.4, 1.6, wall, roof); h.position.set(x, 0, z); town.add(h); });
     const river = plane(14, 2.2, lam("vocRiver", () => ({ color: "#3A5A6A", map: water() })));
     river.rotation.x = -Math.PI / 2; river.position.set(0, 0.03, -3.5); town.add(river);
+    // Batch 1b: tiang bendera VOC di kota (S10; benteng disembunyikan
+    // di shot ini, jadi bendera kota yang membawa VOC).
+    const townPole = cyl(0.05, 0.06, 3.0, lam("vocPole", () => ({ color: "#3A2A1A" })), 8);
+    townPole.position.set(2.6, 1.5, -5.5); town.add(townPole);
+    const townFlag = plane(0.9, 0.56, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
+    townFlag.position.set(3.05, 2.7, -5.5); townFlag.layers.set(NOINK); town.add(townFlag);
+    this.flags.push(townFlag);
+    // Batch 1b: benteng baru kecil di belakang kota (S10, "kota dibangun
+    // ulang: benteng baru"). Menara + bendera kecil menjulang di atas
+    // atap rumah tengah supaya terbaca dari kamera.
+    const newTower = cyl(0.5, 0.6, 2.6, lam("vocFortStone", () => ({ color: "#8A7A64" })), 10);
+    newTower.position.set(0, 1.3, -8.5); town.add(newTower);
+    const newWall = box(2.4, 1.2, 0.5, lam("vocFortStone", () => ({ color: "#8A7A64" })));
+    newWall.position.set(0, 0.6, -8.5); town.add(newWall);
+    const newFlag = plane(0.6, 0.38, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
+    newFlag.position.set(0.35, 2.9, -8.5); newFlag.layers.set(NOINK); town.add(newFlag);
+    this.flags.push(newFlag);
     g.add(town);
     // BATAVIA sign (S10), put up mid-shot
     this.bataviaSign = plane(2.2, 0.6, new THREE.MeshLambertMaterial({ map: textPlate("vocBatavia", "BATAVIA", "#F2EEE2", "#4A3220", 110) }));
     this.bataviaSign.position.set(0, 2.2, -5.5); this.bataviaSign.layers.set(NOINK); g.add(this.bataviaSign);
-    // office desk (S18): dark desk, document stack, stamp
+    // office desk (S08 treaty table + S18 office desk, gated in update):
+    // dark desk + a real 3D document stack. Batch 1b: dokumen dulu
+    // bidang datar yang dilihat nyaris dari samping (tidak kelihatan)
+    // dan meja ini bocor ke S09 sebagai garis putih terang; sekarang
+    // mejanya hanya muncul di S08 dan S18.
+    const deskGroup = new THREE.Group();
     const desk = box(2.4, 0.14, 1.2, lam("vocDesk", () => ({ color: "#2E2418", map: planksHD() })));
-    desk.position.set(0, 0.8, 0); g.add(desk);
+    desk.position.set(0, 0.8, 0); deskGroup.add(desk);
     for (let i = 0; i < 3; i++) {
-      const doc = plane(0.7, 0.9, new THREE.MeshLambertMaterial({ color: "#E8DCC0" }));
-      doc.rotation.x = -Math.PI / 2; doc.rotation.z = (i - 1) * 0.15; doc.position.set(-0.5 + i * 0.5, 0.9 + i * 0.02, 0);
-      doc.layers.set(NOINK); g.add(doc);
+      const doc = box(0.7, 0.05, 0.9, lam("vocDoc", () => ({ color: "#E8DCC0" })));
+      doc.position.set(-0.5 + i * 0.5, 0.9 + i * 0.05, (i - 1) * 0.08);
+      doc.rotation.y = (i - 1) * 0.12; deskGroup.add(doc);
     }
+    this.deskGroup = deskGroup; g.add(deskGroup);
+    // Batch 1b: tiang bendera meja S18 (bendera VOC/Belanda bertukar
+    // saat stampPhase 0.5). Tiang benteng terlalu tinggi untuk frame
+    // close-up S18, jadi bendera di sini yang terlihat. Gated S18
+    // di update (tiang + kedua bendera).
+    const deskPole = cyl(0.04, 0.05, 2.4, lam("vocPole", () => ({ color: "#3A2A1A" })), 8);
+    deskPole.position.set(0.6, 1.2, -0.8); g.add(deskPole); this.deskPole = deskPole;
+    this.deskFlagVoc = plane(0.6, 0.38, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide }));
+    this.deskFlagVoc.position.set(0.85, 2.1, -0.8); this.deskFlagVoc.layers.set(NOINK); g.add(this.deskFlagVoc);
+    this.deskFlagDutch = plane(0.6, 0.38, new THREE.MeshLambertMaterial({ map: dutchFlagTex(), side: THREE.DoubleSide }));
+    this.deskFlagDutch.position.set(0.85, 2.1, -0.8); this.deskFlagDutch.layers.set(NOINK); g.add(this.deskFlagDutch);
+    this.flags.push(this.deskFlagVoc, this.deskFlagDutch);
     // Dutch flag on the Batavia pole (S18 swap, posed in update)
     this.dutchFlag = plane(1.0, 0.62, new THREE.MeshLambertMaterial({ map: dutchFlagTex(), side: THREE.DoubleSide }));
     this.dutchFlag.position.set(0.55, 4.5, 0); this.dutchFlag.layers.set(NOINK); g.add(this.dutchFlag);
@@ -421,19 +546,24 @@ export class World {
     const island = new THREE.Mesh(new THREE.CircleGeometry(24, 24), lam("vocBandaIsland", () => ({ color: "#3A5A3A", map: grassHD() })));
     island.rotation.x = -Math.PI / 2; island.position.y = 0.01; island.receiveShadow = true; g.add(island);
     const volcano = new THREE.Mesh(new THREE.ConeGeometry(8, 11, 12), lam("vocVolcano", () => ({ color: "#4A3A34" })));
-    volcano.position.set(-12, 5.5, -20); volcano.castShadow = true; g.add(volcano);
+    volcano.position.set(-6, 5.5, -20); volcano.castShadow = true; g.add(volcano);
     for (let i = 0; i < 4; i++) {
       const puff = plane(2.6, 1.6, new THREE.MeshBasicMaterial({ map: softDiscTex(), transparent: true, opacity: 0.55, depthWrite: false }));
-      puff.position.set(-12, 12 + i * 1.4, -20); puff.layers.set(NOINK); g.add(puff); this.smoke.push(puff);
+      puff.position.set(-6, 12 + i * 1.4, -20); puff.layers.set(NOINK); g.add(puff); this.smoke.push(puff);
     }
-    // empty village (S14): leaf-roofed houses, doors open, no people
-    const villageSpots: [number, number][] = [[-4, -3], [-1.5, -4.5], [1.5, -4], [4, -3], [-2.5, 1.5], [2.5, 1.8]];
+    // empty village (S14): leaf-roofed houses, doors open, no people.
+    // Batch 1b: posisi dirapatkan ke tengah supaya masuk frustum S14
+    // (dulu x -4..4 di z -4.5..1.8, sebagian besar di luar frame);
+    // dua rumah mengapit penghitung di z -1.8, tiga di baris belakang.
+    const villageSpots: [number, number][] = [[-2, -4.2], [0, -4.2], [2, -4.2], [-1.3, -1.8], [1.3, -1.8]];
     villageSpots.forEach(([x, z]) => { const h = makeHouse(1.5, 1.2, 1.5, "#8A7A5A", "#5A6A3A"); h.position.set(x, 0, z); g.add(h); });
-    // overturned boat on the beach
+    // overturned boat on the beach. Batch 1b: dari (3.5, 0.15, 4.5)
+    // (di belakang kamera S14) ke (1.6, 0.15, -2.5) supaya terbaca.
     const boat = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), lam("vocBoat", () => ({ color: "#6B4A2A" })));
-    boat.scale.set(1.6, 0.4, 0.6); boat.position.set(3.5, 0.15, 4.5); boat.rotation.z = 0.2; boat.castShadow = true; g.add(boat);
-    // lone nutmeg tree
-    const palm = makePalm(3.4); palm.g.position.set(-1, 0, 2.5); g.add(palm.g); this.fronds.push(...palm.fronds);
+    boat.scale.set(1.1, 0.28, 0.42); boat.position.set(1.6, 0.15, -2.5); boat.rotation.z = 0.2; boat.castShadow = true; g.add(boat);
+    // lone nutmeg tree. Batch 1b: dari (-1, 0, 2.5) (foreground, di
+    // luar frustum sempit) ke (-2.6, 0, -3.2) di tengah desa kosong.
+    const palm = makePalm(3.4); palm.g.position.set(-2.6, 0, -3.2); g.add(palm.g); this.fronds.push(...palm.fronds);
     // foreground sand, world-locked
     [-2.4, 2.4].forEach((x, i) => {
       const leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), lam(`vocFgBanda${i}`, () => ({ color: "#2A3A24" })));
@@ -447,23 +577,38 @@ export class World {
     // S01 giant gold 17x
     this.big17x = plane(2.4, 1.2, new THREE.MeshBasicMaterial({ map: textPlate("voc17x", "17x", "#E8C85A", "#241A10", 170), transparent: true }));
     this.big17x.position.set(0, 1.6, 0.3); this.big17x.layers.set(NOINK); g.add(this.big17x);
-    // S02 text planes: DAGANG? (struck through) and MENJAJAH? (fades in)
-    this.dagangPlane = plane(2.2, 0.55, new THREE.MeshBasicMaterial({ map: textPlate("vocDagang", "DAGANG?", "#F2EEE2", "#3A1A1A", 110), transparent: true }));
+    // S02 text planes: DAGANG? (struck through) and MENJAJAH? (fades in).
+    // Batch 1b: plane dikecilkan (2.2 ke 1.9, 2.4 ke 2.0) supaya muat
+    // dalam lebar terlihat di z 5.3/fov 50 (sekitar 2.78); font juga
+    // di-auto-fit di textPlate.
+    this.dagangPlane = plane(1.9, 0.48, new THREE.MeshBasicMaterial({ map: textPlate("vocDagang", "DAGANG?", "#F2EEE2", "#3A1A1A", 110), transparent: true }));
     this.dagangPlane.position.set(0, 2.0, 0.3); this.dagangPlane.layers.set(NOINK); g.add(this.dagangPlane);
-    this.menjajahPlane = plane(2.4, 0.6, new THREE.MeshBasicMaterial({ map: textPlate("vocMenjajah", "MENJAJAH?", "#E86A5A", "#241010", 100), transparent: true }));
+    this.menjajahPlane = plane(2.0, 0.52, new THREE.MeshBasicMaterial({ map: textPlate("vocMenjajah", "MENJAJAH?", "#E86A5A", "#241010", 100), transparent: true }));
     this.menjajahPlane.position.set(0, 2.0, 0.3); this.menjajahPlane.layers.set(NOINK); g.add(this.menjajahPlane);
     // S05 big 1596 (set visible per shot in update; texture shared via textPlate)
-    // S07 wax seal 21 TAHUN
-    this.seal = plane(1.1, 1.1, new THREE.MeshBasicMaterial({ map: sealTex(), transparent: true }));
-    this.seal.position.set(1.6, 1.4, 0); this.seal.layers.set(NOINK); g.add(this.seal);
-    // S09 coin pile: gold cylinders + one big coin face
-    const coinPile = new THREE.Group();    for (let i = 0; i < 8; i++) {
+    // S07 wax seal 21 TAHUN. Batch 1b: dari (1.6, 1.4) ukuran 1.1
+    // (di luar frustum, tidak kelihatan) ke (0.8, 1.4) ukuran 0.8.
+    this.seal = plane(0.8, 0.8, new THREE.MeshBasicMaterial({ map: sealTex(), transparent: true }));
+    this.seal.position.set(0.8, 1.4, 0); this.seal.layers.set(NOINK); g.add(this.seal);
+    // S09 coin pile: gold cylinders + one big coin face.
+    // Batch 1b: koin hero dikecilkan 0.7 ke 0.45 dan digeser ke kiri
+    // bawah (-0.25, 0.15) supaya wajah dan tangan pejabat kelihatan;
+    // meja koin ditambahkan (tumpukan dulu melayang karena meja S18
+    // yang bocor ke shot ini sudah di-gate keluar).
+    const coinPile = new THREE.Group();
+    const coinTable = box(1.6, 0.12, 1.0, lam("vocCoinTable", () => ({ color: "#4A3220", map: planksHD() })));
+    coinTable.position.set(0, -0.08, 0); coinPile.add(coinTable);
+    [[-0.6, -0.35], [0.6, -0.35], [-0.6, 0.35], [0.6, 0.35]].forEach(([x, z]) => {
+      const leg = box(0.1, 0.85, 0.1, lam("vocCoinTableLeg", () => ({ color: "#3A2A1A" })));
+      leg.position.set(x, -0.5, z); coinPile.add(leg);
+    });
+    for (let i = 0; i < 8; i++) {
       const c = cyl(0.16, 0.16, 0.05, lam("vocCoinGold", () => ({ color: "#C9A227" })), 12);
       c.position.set((i % 3) * 0.3 - 0.3, 0.03 + Math.floor(i / 3) * 0.05, (Math.floor(i / 3) % 2) * 0.3 - 0.15);
       coinPile.add(c);
     }
-    const bigCoin = plane(0.7, 0.7, new THREE.MeshBasicMaterial({ map: coinTex(), transparent: true }));
-    bigCoin.position.set(0, 0.35, 0.2); bigCoin.layers.set(NOINK); coinPile.add(bigCoin);
+    const bigCoin = plane(0.45, 0.45, new THREE.MeshBasicMaterial({ map: coinTex(), transparent: true }));
+    bigCoin.position.set(-0.25, 0.15, 0.25); bigCoin.layers.set(NOINK); coinPile.add(bigCoin);
     coinPile.position.set(0, 0.9, 0); this.coinPile = coinPile; g.add(coinPile);
     // S12 chest + padlock + chains
     const chest = new THREE.Group();
@@ -471,46 +616,73 @@ export class World {
     chestBody.position.y = 0.3; chest.add(chestBody);
     this.chestLid = box(1.2, 0.16, 0.7, lam("vocChestLid", () => ({ color: "#6B4A2A", map: planksHD() })));
     this.chestLid.position.set(0, 0.66, -0.28); chest.add(this.chestLid);
+    // Batch 1b: gembok sungguhan (badan + lengkung torus), bukan plakat
+    // hitam berisi koin VOC yang terbaca seperti plakat. Koin di gembok
+    // dihapus; kunci emas ada di tangan pejabat (people.ts).
     const lock = box(0.24, 0.3, 0.1, lam("vocPadlock", () => ({ color: "#2A2A2A" })));
     lock.position.set(0, 0.55, 0.38); chest.add(lock);
-    const lockFace = plane(0.2, 0.2, new THREE.MeshBasicMaterial({ map: coinTex(), transparent: true }));
-    lockFace.position.set(0, 0.55, 0.44); lockFace.layers.set(NOINK); chest.add(lockFace);
-    chest.position.set(0, 0, 0); this.chest = chest; g.add(chest);
+    const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.035, 8, 12, Math.PI), lam("vocShackle", () => ({ color: "#8A8A8A" })));
+    shackle.position.set(0, 0.7, 0.38); chest.add(shackle);
+    // Batch 1b: peti maju ke z 0.5 supaya tangan + kunci emas pejabat
+    // (di belakang peti) terbaca di atas peti, dan gembok naik dari
+    // zona subtitle.
+    chest.position.set(0, 0, 0.5); this.chest = chest; g.add(chest);
     // S13 big 1621
     this.year1621 = plane(1.8, 0.9, new THREE.MeshBasicMaterial({ map: textPlate("voc1621", "1621", "#F2EEE2", "#2A3444", 150), transparent: true }));
     this.year1621.position.set(0, 2.4, -2); this.year1621.layers.set(NOINK); g.add(this.year1621);
-    // S14 population counter (canvas redrawn in update when the value changes)
+    // S14 population counter (canvas redrawn in update when the value changes).
+    // Batch 1b: dari 2.0x1.0 di y 1.6 (menutupi frame dan desa) ke 1.6x0.8
+    // di y 1.9 supaya desa kosong di sekelilingnya terbaca.
     this.counterCv = document.createElement("canvas"); this.counterCv.width = 512; this.counterCv.height = 256;
     this.counterTex = new THREE.CanvasTexture(this.counterCv); this.counterTex.colorSpace = THREE.SRGBColorSpace;
-    this.counterPlane = plane(2.0, 1.0, new THREE.MeshBasicMaterial({ map: this.counterTex, transparent: true }));
-    this.counterPlane.position.set(0, 1.6, 0); this.counterPlane.layers.set(NOINK); g.add(this.counterPlane);
-    // S15 three panels: scales / padlock / sealed map (wiped in update)
-    this.panelScales = plane(2.2, 1.4, new THREE.MeshBasicMaterial({ map: textPlate("vocPanelScales", "DAGANG", "#C9A227", "#2A2418", 110), transparent: true }));
+    this.counterPlane = plane(1.6, 0.8, new THREE.MeshBasicMaterial({ map: this.counterTex, transparent: true }));
+    this.counterPlane.position.set(0, 1.9, 0); this.counterPlane.layers.set(NOINK); g.add(this.counterPlane);
+    // S15 three panels: scales / padlock / sealed map (wiped in update).
+    // Batch 1b: dari lebar 2.2 (panelMap 2.6) ke 1.5 (panelMap 1.7)
+    // supaya teks muat dalam lebar terlihat di z 3.5/fov 48 (sekitar 1.75).
+    this.panelScales = plane(1.5, 0.95, new THREE.MeshBasicMaterial({ map: textPlate("vocPanelScales", "DAGANG", "#C9A227", "#2A2418", 110), transparent: true }));
     this.panelScales.position.set(0, 1.1, 0); this.panelScales.layers.set(NOINK); g.add(this.panelScales);
-    this.panelLock = plane(2.2, 1.4, new THREE.MeshBasicMaterial({ map: textPlate("vocPanelLock", "MONOPOLI", "#E8E8E8", "#3A1A1A", 100), transparent: true }));
+    this.panelLock = plane(1.5, 0.95, new THREE.MeshBasicMaterial({ map: textPlate("vocPanelLock", "MONOPOLI", "#E8E8E8", "#3A1A1A", 100), transparent: true }));
     this.panelLock.position.set(0, 1.1, 0); this.panelLock.layers.set(NOINK); g.add(this.panelLock);
-    this.panelMap = plane(2.6, 1.6, new THREE.MeshLambertMaterial({ map: mapTex() }));
+    this.panelMap = plane(1.7, 1.06, new THREE.MeshLambertMaterial({ map: mapTex() }));
     this.panelMap.position.set(0, 1.1, 0); this.panelMap.layers.set(NOINK); g.add(this.panelMap);
+    // S16 Nusantara map + small VOC forts (posed in update, muncul satu
+    // per satu). Batch 1b: peta ini tidak ada di batch 1, padahal
+    // storyboard S16 minta peta Nusantara dengan benteng kecil di bawah
+    // benteng. Peta terhampar di depan benteng (z 2.4).
+    this.nusantaraMap = plane(2.2, 1.35, new THREE.MeshLambertMaterial({ map: mapTex() }));
+    this.nusantaraMap.rotation.x = -Math.PI / 2; this.nusantaraMap.rotation.z = 0.1;
+    this.nusantaraMap.position.set(0, 0.12, 2.4); this.nusantaraMap.layers.set(NOINK); g.add(this.nusantaraMap);
+    [[-0.7, 2.0], [-0.2, 2.8], [0.4, 2.2], [0.8, 2.9]].forEach(([x, z]) => {
+      const mk = box(0.16, 0.22, 0.16, lam("vocMiniFort", () => ({ color: "#2A2A2A" })));
+      mk.position.set(x, 0.23, z); mk.layers.set(NOINK); this.fortMarkers.push(mk); g.add(mk);
+    });
     // S16 cannon smoke puff (posed in update)
     this.cannonPuff = plane(1.6, 1.0, new THREE.MeshBasicMaterial({ map: softDiscTex(), transparent: true, opacity: 0, depthWrite: false }));
     this.cannonPuff.position.set(0, 2.4, -3); this.cannonPuff.layers.set(NOINK); g.add(this.cannonPuff);
-    // S17 timeline + 1799
-    const timeline = plane(5.0, 1.25, new THREE.MeshBasicMaterial({ map: timelineTex(), transparent: true }));
-    timeline.position.set(0, 1.0, 0); timeline.layers.set(NOINK); this.timelinePlane = timeline; g.add(timeline);
-    // S18 stamp (presses down in update)
+    // S17 timeline + 1799. Batch 1b: dari 5.0x1.25 di y 1.0 ke 3.6x0.9
+    // di y 0.7 supaya "1602" dan "1799" di kedua ujung masuk frame.
+    const timeline = plane(3.6, 0.9, new THREE.MeshBasicMaterial({ map: timelineTex(), transparent: true }));
+    timeline.position.set(0, 0.7, 0); timeline.layers.set(NOINK); this.timelinePlane = timeline; g.add(timeline);
+    // S18 stamp (presses down in update; posisi diatur di update S18
+    // supaya menempel di tangan pejabat, bukan di tengah meja).
     this.stamp = plane(0.9, 0.5, new THREE.MeshBasicMaterial({ map: textPlate("vocStamp1800", "1800", "#F2EEE2", "#A02820", 130), transparent: true }));
-    this.stamp.position.set(0, 1.6, 0.2); this.stamp.rotation.x = -0.4; this.stamp.layers.set(NOINK); g.add(this.stamp);
-    // S19 question card
-    const qcard = plane(3.4, 2.1, new THREE.MeshBasicMaterial({ map: questionTex() }));
+    this.stamp.position.set(-0.02, 1.18, 0.3); this.stamp.rotation.x = -0.4; this.stamp.layers.set(NOINK); g.add(this.stamp);
+    // S19 question card. Batch 1b: dari 3.4x2.1 ke 2.0x1.25 supaya
+    // "DAGANG / MENJAJAH?" muat penuh dalam lebar terlihat di z 5.0.
+    const qcard = plane(2.0, 1.25, new THREE.MeshBasicMaterial({ map: questionTex() }));
     qcard.position.set(0, 1.1, 0); qcard.layers.set(NOINK); this.qcard = qcard; g.add(qcard);
-    // S05 1596 plate (reused textPlate, own mesh so it can gate alone)
-    const y1596 = plane(1.8, 0.9, new THREE.MeshBasicMaterial({ map: textPlate("voc1596", "1596", "#F2EEE2", "#2A3444", 150), transparent: true }));
-    y1596.position.set(2.2, 2.4, -2); y1596.layers.set(NOINK); y1596.name = "y1596"; g.add(y1596);
-    // S11 spice labels
-    const labels: [string, number][] = [["PALA", -0.7], ["FULI", 0], ["CENGKIH", 0.7]];
+    // S05 1596 plate (reused textPlate, own mesh so it can gate alone).
+    // Batch 1b: dari (2.2, 2.4) ukuran 1.8 (terpotong jadi "159" di
+    // tepi kanan) ke (0.8, 2.4) ukuran 1.5.
+    const y1596 = plane(1.5, 0.75, new THREE.MeshBasicMaterial({ map: textPlate("voc1596", "1596", "#F2EEE2", "#2A3444", 150), transparent: true }));
+    y1596.position.set(0.8, 2.4, -2); y1596.layers.set(NOINK); y1596.name = "y1596"; g.add(y1596);
+    // S11 spice labels. Batch 1b: dari 0.7 lebar di x -0.7/0/0.7
+    // (terpotong jadi "LA" dan "CENG") ke 0.55 lebar di x -0.6/0/0.6.
+    const labels: [string, number][] = [["PALA", -0.6], ["FULI", 0], ["CENGKIH", 0.6]];
     labels.forEach(([txt, x]) => {
-      const l = plane(0.7, 0.3, new THREE.MeshBasicMaterial({ map: textPlate(`vocLabel${txt}`, txt, "#F2EEE2", "#241A10", 90), transparent: true }));
-      l.position.set(x, 1.5, 0.2); l.layers.set(NOINK); l.name = `label${txt}`; g.add(l);
+      const l = plane(0.55, 0.24, new THREE.MeshBasicMaterial({ map: textPlate(`vocLabel${txt}`, txt, "#F2EEE2", "#241A10", 90), transparent: true }));
+      l.position.set(x, 1.55, 0.2); l.layers.set(NOINK); l.name = `label${txt}`; g.add(l);
     });
   }
 
@@ -629,51 +801,110 @@ export class World {
     this.benteng.visible = id === 8 || id === 9 || id === 10 || id === 16 || id === 18;
     this.banda.visible = id === 13 || id === 14;
     this.props.visible = true;
+    // Batch 1b: dinding selatan benteng disembunyikan di S08/S10/S16.
+    // Kamera batch 1 menempel 0.2-1.2 unit di depan dinding ini, jadi
+    // frame penuh permukaan cokelat datar (S08 skor 8, S10 25, S16 20).
+    // Dinding utara, menara, gerbang, dan bendera tetap terlihat.
+    this.fort.southWall.visible = !(id === 8 || id === 10 || id === 16);
+    // Batch 1b: seluruh benteng disembunyikan di S10 (dinding utaranya
+    // menutupi badan rumah kota; yang tampil kota + benteng baru kecil).
+    this.fort.g.visible = id !== 10;
+    // Batch 1b: tiang + bendera VOC Maluku hanya di S04 (di shot lain
+    // hanya selipan di pojok). Meriam ENV_LAUT hanya di S02.
+    this.flagPole.visible = id === 4; this.vocFlagPole.visible = id === 4;
+    this.lautCannon.visible = id === 2;
+    // Batch 1b: foreground dermaga S02/S05, papan 17x di peta S03,
+    // karung rempah foreground S11, meja + tiang bendera meja S18.
+    this.fgPier.visible = id === 2; this.fgPierS05.visible = id === 5;
+    this.map17x.visible = id === 3; this.spiceSacks.visible = id === 11;
+    this.deskGroup.visible = id === 8 || id === 18;
+    this.deskPole.visible = id === 18;
+    this.deskFlagVoc.visible = id === 18 && stampPhase(f) <= 0.5;
+    this.deskFlagDutch.visible = id === 18 && stampPhase(f) > 0.5;
+    // Batch 1b: peta Nusantara + benteng kecil hanya di S16.
+    this.nusantaraMap.visible = id === 16;
+    this.fortMarkers.forEach((mk, i) => { mk.visible = id === 16 && u > 0.1 + i * 0.2; });
     // ---- ships per shot ----
     const bob = (i: number) => Math.sin(t * 1.4 + i * 1.7) * 0.05;
+    const setFlag = (sh: Ship, tex: THREE.Texture) => {
+      const m = sh.flag.material as THREE.MeshLambertMaterial;
+      if (m.map !== tex) { m.map = tex; m.needsUpdate = true; }
+    };
     this.mainShip.g.visible = false; this.smallShips.forEach((sh) => { sh.g.visible = false; });
     this.fleetShips.forEach((sh) => { sh.g.visible = false; }); this.farShip.g.visible = false;
     if (id === 3) {
+      // Batch 1b: kapal dikecilkan (skala grup 0.55) dan maju ke z 0.5,
+      // peta di z -2: kapal tidak lagi menutupi peta, keduanya terbaca.
       this.mainShip.g.visible = true;
-      this.mainShip.g.position.set(-2.5 + 4 * glide(u), bob(0), 0);
+      this.mainShip.g.position.set(-2.5 + 4 * glide(u), bob(0), 0.5);
       this.mainShip.g.rotation.z = Math.sin(t * 1.2) * 0.02;
+      this.mainShip.g.scale.setScalar(0.55);
     } else if (id === 5) {
+      // Batch 1b: empat kapal dirapatkan (x -1.8..1.9, z berjenjang)
+      // dan diperbesar (skala 1.3) supaya terbaca sebagai kapal layar,
+      // bukan peti; bendera VOC (kapal Belanda yang datang).
       this.smallShips.slice(0, 4).forEach((sh, i) => {
-        sh.g.visible = true;
-        sh.g.position.set(-3 + i * 1.8 + glide(u) * 1.2, bob(i), -1 - i * 0.6);
+        sh.g.visible = true; sh.g.scale.setScalar(1.3); setFlag(sh, flagTex());
+        const xs = [-1.8, -0.5, 0.8, 1.9], zs = [-1.0, -1.6, -2.2, -2.8];
+        sh.g.position.set(xs[i], bob(i), zs[i]);
       });
     } else if (id === 6) {
+      // Batch 1b: enam kapal dirapatkan ke x -2.6..2.6 (dulu -5..5,
+      // sebagian besar di luar frustum) dan diperbesar (skala 1.3);
+      // tiap kapal berbendera kotanya sendiri, bukan semua VOC.
       this.smallShips.forEach((sh, i) => {
-        sh.g.visible = true;
-        sh.g.position.set(-5 + i * 2 + glide(u) * 0.8, bob(i), -1 - (i % 2));
+        sh.g.visible = true; sh.g.scale.setScalar(1.3); setFlag(sh, this.townFlags[i]);
+        sh.g.position.set(-2.6 + i * 1.04 + glide(u) * 0.8, bob(i), -1 - (i % 2));
       });
     } else if (id === 7) {
+      // Batch 1b: kapal besar dikecilkan (skala grup 0.8, dulu 1.15)
+      // supaya bentuk kapal + layar + bendera terbaca penuh, bukan
+      // hanya tiang dan lambung raksasa.
       this.mainShip.g.visible = true;
-      this.mainShip.g.position.set(0, bob(0), 0); this.mainShip.g.scale.setScalar(1.15);
+      this.mainShip.g.position.set(0, bob(0), 0); this.mainShip.g.scale.setScalar(0.8);
     } else if (id === 10) {
       this.mainShip.g.visible = true; this.mainShip.g.position.set(-2, bob(0), -1);
-      this.smallShips.slice(0, 2).forEach((sh, i) => { sh.g.visible = true; sh.g.position.set(1.5 + i * 1.6, bob(i + 2), -2); });
+      this.smallShips.slice(0, 2).forEach((sh, i) => {
+        sh.g.visible = true; sh.g.scale.setScalar(1); setFlag(sh, flagTex());
+        sh.g.position.set(1.1 + i * 1.1, bob(i + 2), -2);
+      });
     } else if (id === 13) {
+      // Batch 1b: armada dipindah ke x -3.2..3.2 (dulu -14..-2.6,
+      // sebagian besar di luar frustum kiri) supaya 13 kapal terbaca
+      // mendekati Banda; baris z -6/-8/-10 memberi kedalaman.
       this.fleetShips.forEach((sh, i) => {
         sh.g.visible = true;
-        sh.g.position.set(-14 + 10 * glide(u) + (i % 5) * 1.6, bob(i), -6 - Math.floor(i / 5) * 2);
+        sh.g.position.set(-3.2 + (i % 5) * 1.6 + (glide(u) - 0.5) * 4, bob(i), -6 - Math.floor(i / 5) * 2);
       });
     } else if (id === 17) {
+      // Batch 1b: kapal maju ke z 2.0 (dulu z 0, sama dengan pita garis
+      // waktu, jadi tersembunyi di balik pita). Kapal kini di depan
+      // pita dan terbaca saat berlayar lalu tenggelam.
       this.mainShip.g.visible = true;
       const sink = Math.max(0, u - 0.7) / 0.3;
-      this.mainShip.g.position.set(-6 + 12 * u, bob(0) - sink * 1.2, 0);
+      this.mainShip.g.position.set(-6 + 12 * u, bob(0) - sink * 1.2, 2.0);
       this.mainShip.g.rotation.z = sink * 0.5;
     } else if (id === 21) {
       this.farShip.g.visible = true; this.farShip.g.position.set(-2, bob(0), -8);
     }
-    if (id !== 7) this.mainShip.g.scale.setScalar(1);
+    if (id !== 7 && id !== 3) this.mainShip.g.scale.setScalar(1);
     if (id !== 17) this.mainShip.g.rotation.z = 0;
     // ---- per-shot props ----
     this.mapPlane.visible = id === 3;
     this.routeLine.visible = id === 3;
-    if (id === 3) { this.routeLine.scale.x = Math.max(0.02, glide(u)); this.routeLine.position.x = -1.8 + 1.8 * glide(u); }
+    if (id === 3) {
+      // Batch 1b: peta mundur ke z -2 dan dikecilkan 0.75 supaya muat
+      // penuh; garis rute ikut peta (skala dan posisi z sama).
+      this.mapPlane.position.set(0, 0.06, -2); this.mapPlane.scale.set(0.75, 0.75, 1);
+      this.routeLine.scale.x = 0.75 * Math.max(0.02, glide(u));
+      this.routeLine.position.set(-1.35 + 1.35 * glide(u), 0.09, -2);
+    }
     this.big17x.visible = id === 1;
-    if (id === 1) { const k = 1 + 0.05 * pulse + 0.06 * Math.exp(-(((u - 0.3) * 6) ** 2)); this.big17x.scale.set(k, k, 1); }
+    if (id === 1) {
+      // Batch 1b: skala dasar 0.55 (dulu 1.0): plane 2.4 lebar jadi
+      // 1.32 dan muat dalam lebar terlihat di z 4.2/fov 44 (sekitar 1.77).
+      const k = 0.55 * (1 + 0.05 * pulse + 0.06 * Math.exp(-(((u - 0.3) * 6) ** 2))); this.big17x.scale.set(k, k, 1);
+    }
     this.dagangPlane.visible = id === 2;
     this.menjajahPlane.visible = id === 2;
     if (id === 2) (this.menjajahPlane.material as THREE.MeshBasicMaterial).opacity = smooth((u - 0.5) * 2);
@@ -698,6 +929,9 @@ export class World {
     this.chestLid.visible = id === 12;
     if (id === 12) {
       this.chestLid.rotation.x = -Math.max(0, 1 - u * 2) * 1.1;
+      // Batch 1b: pohon tumbang dari (2.2, 0, -2) ke (1.0, 0, -1.2)
+      // supaya masuk frustum S12 dan terbaca saat roboh.
+      this.fallingTree.position.set(1.0, 0, -1.2);
       this.fallingTree.rotation.z = u * 1.2;
       this.fallingTree.visible = true;
     } else {
@@ -706,7 +940,9 @@ export class World {
     }
     this.year1621.visible = id === 13;
     this.bataviaSign.visible = id === 10;
-    if (id === 10) { const k = smooth((u - 0.5) * 3); this.bataviaSign.scale.set(k, k, 1); }
+    // Batch 1b: scale-in dimajukan dari u 0.5 ke u 0.3 (dulu skala 0
+    // tepat di mid f1021, papan tidak kelihatan di still).
+    if (id === 10) { const k = smooth((u - 0.3) * 3); this.bataviaSign.scale.set(k, k, 1); }
     this.panelScales.visible = id === 15 && u < 1 / 3;
     this.panelLock.visible = id === 15 && u >= 1 / 3 && u < 2 / 3;
     this.panelMap.visible = id === 15 && u >= 2 / 3;
@@ -719,7 +955,11 @@ export class World {
       this.cannonPuff.position.x = Math.sin(t * 0.8) * 0.3;
     }
     this.stamp.visible = id === 18;
-    if (id === 18) this.stamp.position.y = 1.6 - stampPhase(f) * 0.55;
+    // Batch 1b: stempel menempel di tangan pejabat (pose stamp, tangan
+    // di dunia sekitar (-0.02, 0.81, -0.4)) dan menekan ke tumpukan
+    // dokumen (puncak tumpukan y 1.005); dulu stempel melayang di
+    // tengah meja tanpa tangan.
+    if (id === 18) this.stamp.position.set(-0.02, 1.18 - stampPhase(f) * 0.15, 0.3);
     this.dutchFlag.visible = id === 18 && stampPhase(f) > 0.5;
     this.fort.flag.visible = id !== 18 || stampPhase(f) <= 0.5;
     // named prop meshes (1596 plate, spice labels): gate by name

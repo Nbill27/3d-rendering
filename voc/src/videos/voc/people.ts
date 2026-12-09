@@ -145,12 +145,14 @@ const coinAt = (p: Pen, x: number, y: number, u: number) => {
   p.dot(x, y, 4 * u, "#7A5A10");
 };
 
-/** big iron key in the hand (S12): bow + shaft + two teeth, gold-dark. */
+/** big iron key in the hand (S12): bow + shaft + two teeth, gold-dark.
+ *  Batch 1b: kunci dibuat EMAS (dulu abu gelap #3A3A3A, tidak terbaca
+ *  di atas jas biru gelap pejabat). */
 const keyAt = (p: Pen, x: number, y: number, u: number) => {
-  p.ell(x, y, 12 * u, 12 * u, "#3A3A3A", 3 * u);
-  p.stroke([[x + 10 * u, y + 4 * u], [x + 52 * u, y + 18 * u]], 7 * u, "#3A3A3A");
-  p.stroke([[x + 42 * u, y + 14 * u], [x + 42 * u, y + 26 * u]], 5 * u, "#3A3A3A");
-  p.stroke([[x + 50 * u, y + 17 * u], [x + 50 * u, y + 28 * u]], 5 * u, "#3A3A3A");
+  p.ell(x, y, 12 * u, 12 * u, GOLD, 3 * u);
+  p.stroke([[x + 10 * u, y + 4 * u], [x + 52 * u, y + 18 * u]], 7 * u, GOLD);
+  p.stroke([[x + 42 * u, y + 14 * u], [x + 42 * u, y + 26 * u]], 5 * u, GOLD);
+  p.stroke([[x + 50 * u, y + 17 * u], [x + 50 * u, y + 28 * u]], 5 * u, GOLD);
 };
 
 const POSE: Record<CharPose, PoseDef> = {
@@ -170,6 +172,10 @@ const POSE: Record<CharPose, PoseDef> = {
   // S12 pejabat locks the spice chest, pleased, big key in hand.
   lock: { mode: "stand", expr: "pleased", tilt: 5, headTilt: -4, hold: H1(360, 600),
     post: (p, g) => keyAt(p, 360, 600, g.u) },
+  // S18 pejabat presses the 1800 government stamp, stern and focused.
+  // Tangan terangkat ke depan (hold di 330,560); stempel 3D di world.ts
+  // diposisikan di tangan ini (update S18), bukan di tengah meja.
+  stamp: { mode: "stand", expr: "stern", tilt: 6, headTilt: 8, hold: H1(330, 560) },
   // S10 pelaut stands on deck; S20 pejabat stands before his soldiers.
   stand: { mode: "stand", expr: "stern", tilt: 0, headTilt: 0 },
   // S05 pelaut hauls the sail rope, right arm reaching up.

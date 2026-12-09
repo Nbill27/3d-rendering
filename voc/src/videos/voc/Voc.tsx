@@ -1,8 +1,9 @@
 // "VOC DAGANG ATAU MENJAJAH?" - 76.00 s vertical short (LOCKED)
 // (2280 f, frame table LOCKED 2026-12-09 from wowo's VO Whisper timings;
 // VO wowo received, 157 words, 14 lines).
-// 21-shot board 2026-12-09 (story.ts): mostly STATIC cameras with a slow
-// Ken Burns drift (Ricks standard: not a slideshow, not constant gliding).
+// 21-shot board 2026-12-09 (story.ts): GAYA LAMA (wowo 2026-12-09 10:37),
+// kamera gliding 90 persen, halus dan bertujuan, satu gerakan per shot.
+// Subtitle tetap Full Ricks (WordSub di bawah, tidak diubah).
 // S21 (f2231-2279) is the end card over the Maluku sea at dusk, with
 // the "Tulis di komentar." CTA and the INFOIN AJA mark fading in at f2258, after the
 // last word ends (f2257), so the CTA never coexists with a subtitle word.
