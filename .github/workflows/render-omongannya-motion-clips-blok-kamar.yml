@@ -1,11 +1,11 @@
-# BLOK KAMAR (2026-12-10, wowo "gas kelarin semuanya" phase 1):
-# environment-motion proof for the 12 bedroom shots before any full
-# render. Twelve clips, one per blok kamar shot, full shot frame
-# ranges (--frames ranges are INCLUSIVE on both ends). --muted
-# renders video with no audio track. Judged on motion only
-# (pass/fail): the background and props must keep moving from the
-# first second, and the clip must not read as a still image. Do NOT
-# approve environment motion from stills alone
+# FIX-BLOKKAMAR run #2 (2026-12-10): same fix round as the stills
+# workflow (sitting slots forward, slab lowered, mitten hands,
+# mounted fan, painted clock, layered receipt stacks, big leaning
+# ringing phone). Re-render all 12 clips so motion is re-proved
+# after the fixes, especially the N43 phone vibration + glow pulse.
+# Judged on motion only (pass/fail): the background and props must
+# keep moving from the first second, and the clip must not read as a
+# still image. Do NOT approve environment motion from stills alone
 # (chunked_render_verification skill).
 # What each clip proves: N01 fan turn, curtain sway, dust drift while
 # Ujangkeju shakes his head; N02 fan turn, clock tick, dust drift

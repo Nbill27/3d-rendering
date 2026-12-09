@@ -1,9 +1,11 @@
-# BLOK KAMAR (2026-12-10, wowo "gas kelarin semuanya" phase 1):
-# the 12 bedroom shots that were still placeholders are now built in
-# story.ts (CAMS), world.tsx (SLOTS + enriched bedroom set + gated
-# props) and people.ts (new poses). Push this workflow file LAST so
-# it triggers the run. A new batch means a NEW workflow file, not an
-# edit to test4. Stills are scored one by one (bar 8, min 7.5).
+# FIX-BLOKKAMAR run #2 (2026-12-10): fix round for QA run #1
+# (7/12 pass, 5 fail: N03, N08, N34, N43, N47). Sitting slots moved
+# forward so characters no longer sink into the mattress, foreground
+# slab lowered, claw hands replaced with mitten hands, fan mounted
+# as a circle with cage + bracket, clock face painted, N47 receipt
+# stacks layered, N43 ringing phone big and leaning. Re-render all
+# 12 stills so the 5 fixed shots are re-scored and the 7 passing
+# shots are re-checked for regressions.
 # Omongannya Miliaran, Tapi Hidupnya Dikejar Tagihan? - stills blok kamar.
 # Frame table HYBRID v3 LOCKED FROM WHISPER (LOCKED_TIMING.md, 4424 f,
 # 147.48 s). VO wowo, 143.7 s file, 24 kHz decoded to 16 kHz for Whisper.
