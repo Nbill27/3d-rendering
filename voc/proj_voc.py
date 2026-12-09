@@ -72,11 +72,14 @@ check("shots: sum 2280", shots[-1][2] == TOTAL and sum(b - a for _, a, b in shot
 bounds = [shots[0][1]] + [b for _, _, b in shots]
 check("shots: boundaries match locked_table.json", bounds == locked["boundaries"],
       f"story={bounds} locked={locked['boundaries']}")
-mids = {1: 42, 2: 131, 3: 252, 4: 398, 5: 527, 6: 643, 7: 729, 8: 821, 9: 912, 10: 1021,
-       11: 1169, 12: 1262, 13: 1328, 14: 1457, 15: 1579, 16: 1664, 17: 1797, 18: 1949,
-       19: 2068, 20: 2173, 21: 2255}
+mids = {1: 42, 2: 131, 3: 252, 4: 398, 5: 527, 6: 643, 7: 729, 8: 825, 9: 912, 10: 1021,
+       11: 1169, 12: 1262, 13: 1335, 14: 1457, 15: 1579, 16: 1664, 17: 1797, 18: 1949,
+       19: 2068, 20: 2173, 21: 2273}
 ok = all(a <= mids[sid] < b for sid, a, b in shots)
 check("shots: locked mid still frames inside their shot", ok)
+locked_mids = {s["id"]: s["mid"] for s in locked["shots"]}
+check("shots: mids match locked_table.json (batch 1b: S08 825, S13 1335, S21 2273)",
+      mids == locked_mids, f"proj={mids} locked={locked_mids}")
 
 # ---------------- 2. words.ts ----------------
 words = re.findall(r"\[\s*([0-9.]+),\s*([0-9.]+),\s*\"([^\"]*)\"\]", words_src)
