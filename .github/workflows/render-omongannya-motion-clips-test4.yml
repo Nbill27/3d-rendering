@@ -1,3 +1,7 @@
+# FIX1 (2026-12-09): re-run after fix round 1, code changes in
+# textures.ts and world.tsx only. Comment-only change to this file
+# so the push triggers a fresh run (path filter only matches this
+# workflow file; pushing code alone does not trigger it).
 # Omongannya motion clips test 4: environment-motion proof before any
 # full render. Four clips, one per test shot, full shot frame ranges
 # (--frames ranges are INCLUSIVE on both ends). --muted renders video
