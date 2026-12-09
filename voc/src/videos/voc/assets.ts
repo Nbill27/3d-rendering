@@ -464,7 +464,9 @@ export const makeVolcano = (h: number, r: number): Asset => {
   const g = new THREE.Group();
   // Round 1e: green #3A6A3A read as near-black in grey light (S13/S14).
   // Brightened so the forested slopes read green, not a black triangle.
-  const green = cone(r, h * 0.55, lam("#4A7A48"), 16);
+  // Round 1g: still a big dark mass in S14 (test 1f); brightened once
+  // more (#4A7A48 -> #558854) so the cone reads green in grey light.
+  const green = cone(r, h * 0.55, lam("#558854"), 16);
   green.position.y = (h * 0.55) / 2; g.add(green);
   // Round 1e: the rock cone texture (rockVolcanic) is lightened in
   // paint.ts; a light warm multiplier lifts it further out of black.

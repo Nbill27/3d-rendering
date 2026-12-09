@@ -324,6 +324,14 @@ export class World {
   private mapPlane!: THREE.Mesh; private routeLine!: THREE.Mesh;
   private seal!: THREE.Mesh; private counterCv!: HTMLCanvasElement; private counterTex!: THREE.CanvasTexture;
   private counterPlane!: THREE.Mesh; private lastCounter = -1;
+  // Round 1g: the two counter posts are stored (they were anonymous
+  // boxes, ungated, leaking into every shot facing the origin) so
+  // update() can gate them to S14 only. s14Patches = S14-only ground
+  // patch discs. cloudGroups = all 9 drifting clouds with base Y, so
+  // update() can lower them for the S15/S19 card shots only.
+  private counterPosts: THREE.Mesh[] = [];
+  private s14Patches!: THREE.Group;
+  private cloudGroups: { g: THREE.Group; baseY: number }[] = [];
   private stamp!: THREE.Group; private plaque1800!: THREE.Group; private dutchFlag!: THREE.Mesh; private vocFlagPole!: THREE.Mesh;
   private bataviaSign!: THREE.Mesh; private year1621!: THREE.Mesh; private big17x!: THREE.Mesh;
   private chestLid!: THREE.Mesh; private cannonPuff!: THREE.Mesh; private fallingTree!: THREE.Group;
@@ -371,6 +379,7 @@ export class World {
     skyClouds.forEach(([x, y, z, s, gold], i) => {
       const c = makeCloud3D(101 + i * 7, gold ? CLOUD_GOLD : CLOUD_DAY, s);
       c.g.position.set(x, y, z); R.add(c.g); this.assetUpdates.push(c.update);
+      this.cloudGroups.push({ g: c.g, baseY: y }); // round 1g: lowerable for S15/S19
     });
     // ---- sea (shared backdrop, scrolling) ----
     // Round 1f (FASE 1): repeat 24 -> 16 (tile 25 m, so each wave crest
@@ -406,6 +415,8 @@ export class World {
     const cloudA = makeCloud3D(21); cloudA.g.position.set(-10, 13, -28); this.skyLife.add(cloudA.g); this.assetUpdates.push(cloudA.update);
     const cloudB = makeCloud3D(33, CLOUD_GOLD, 1.15); cloudB.g.position.set(12, 14, -32); this.skyLife.add(cloudB.g); this.assetUpdates.push(cloudB.update);
     const cloudC = makeCloud3D(47, CLOUD_GOLD, 0.9); cloudC.g.position.set(2, 12, -26); this.skyLife.add(cloudC.g); this.assetUpdates.push(cloudC.update);
+    // Round 1g: same lowerable registry for the skyLife clouds.
+    this.cloudGroups.push({ g: cloudA.g, baseY: 13 }, { g: cloudB.g, baseY: 14 }, { g: cloudC.g, baseY: 12 });
     const isl1 = makeDistantIsland(7, 1.1); isl1.g.position.set(-13, 0, -36); this.skyLife.add(isl1.g);
     const isl2 = makeDistantIsland(5, 0.8); isl2.g.position.set(15, 0, -40); this.skyLife.add(isl2.g);
     const birds = makeBirds(5); birds.g.position.set(0, 9, -18); this.skyLife.add(birds.g); this.assetUpdates.push(birds.update);
@@ -853,8 +864,11 @@ export class World {
     // Round 1f: the Banda volcano (11 m tall at (-4.5, -20)) still
     // dominated the top-left quarter of S13/S14. Shrunk to (8, 6) and
     // moved to (-6, -26): still a landmark, no longer the subject.
-    const volcano = makeVolcano(8, 6);
-    volcano.g.position.set(-6, 0, -26); g.add(volcano.g); this.assetUpdates.push(volcano.update);
+    // Round 1g: still a big dark mass in the S14 top-left (test 1f).
+    // Shrunk again to (6.5, 5) and moved to (-7, -28): screen area
+    // down ~40% (probe: top edge 26.3%T -> 31.0%T at S14 mid).
+    const volcano = makeVolcano(6.5, 5);
+    volcano.g.position.set(-7, 0, -28); g.add(volcano.g); this.assetUpdates.push(volcano.update);
     // Empty village (S14): leaf-roofed houses, doors open, no people.
     // Batch 1b: posisi dirapatkan ke tengah supaya masuk frustum S14
     // (dulu x -4..4 di z -4.5..1.8, sebagian besar di luar frame);
@@ -923,6 +937,31 @@ export class World {
         const sack = makeSack(0.22); sack.g.position.set(x, 0, z); g.add(sack.g);
       }
     });
+    // Round 1g: S14 lower field still reads as one flat green (test 1f).
+    // The grassHD blotches are 4-13 m wide on the 48 m island circle, so
+    // they read as a uniform wash at this camera distance. Six ground
+    // PATCH DISCS (same grassHD texture, one tile per disc so the
+    // blotches are 0.5-1.7 m) in varied tints lie flat on the field in
+    // the open areas between props/tufts, y 0.03-0.05 (island at 0.01,
+    // no z-fight). Round discs, no straight edges, so they read as
+    // natural patchiness, not rugs. Gated to S14 only in update().
+    this.s14Patches = new THREE.Group();
+    const patchDefs: [number, number, number, string][] = [
+      [-1.9, 3.6, 1.1, "#4A6A42"], [1.9, 3.4, 1.2, "#2E4A2E"], [0.2, 4.0, 1.0, "#5A6A3A"],
+      [-0.6, 1.8, 0.9, "#2E4A2E"], [1.4, 1.6, 0.8, "#4A6A42"], [-2.0, 2.2, 0.9, "#5A6A3A"],
+    ];
+    patchDefs.forEach(([x, z, r, tint], i) => {
+      const geo = new THREE.CircleGeometry(r, 20);
+      geo.rotateZ(i * 1.1); // vary blotch orientation per disc (in-plane)
+      const disc = new THREE.Mesh(
+        geo,
+        lam(`vocS14Patch${i}`, () => ({ color: tint, map: grassHD() })),
+      );
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.set(x, 0.03 + (i % 3) * 0.01, z);
+      this.s14Patches.add(disc);
+    });
+    g.add(this.s14Patches);
   }
 
   // ---- props: one group, children gated per shot in update() ----
@@ -999,9 +1038,13 @@ export class World {
     // Round 1f: the counter read as a floating brown billboard (S14 QA).
     // Two wooden posts (x +-0.7, y 0..1.5) under the board's bottom edge
     // (y 1.5), so it reads as a standing signboard, not a floating card.
+    // Round 1g: the posts were ANONYMOUS and UNGATED (only the board was
+    // gated), so they leaked into S15/S17/S19 and covered text/digits
+    // (test 1f: "DAGANG"/"MENJAJAH?" A's, "1652" 5, "1752" 2). They are
+    // now stored in this.counterPosts and gated to S14 only in update().
     for (const px of [-0.7, 0.7]) {
       const post = box(0.09, 1.5, 0.09, lam("vocCounterPost", () => ({ color: "#4A3220", map: planksHD() })));
-      post.position.set(px, 0.75, 0); g.add(post);
+      post.position.set(px, 0.75, 0); g.add(post); this.counterPosts.push(post);
     }
     // S15 three panels: scales / padlock / sealed map (wiped in update).
     // Batch 1b: dari lebar 2.2 (panelMap 2.6) ke 1.5 (panelMap 1.7)
@@ -1023,18 +1066,25 @@ export class World {
     // back strut. Gated per shot in update() (stage15 visible only S15,
     // stage19 only S19).
     this.panelScales.rotation.x = -0.08; this.panelLock.rotation.x = -0.08; this.panelMap.rotation.x = -0.08;
+    // Round 1g: base props moved INSIDE the frame (test 1f: chest15 left
+    // edge clipped at -1.125 vs half-width 0.789, sack15b right edge
+    // 1.23 vs 0.901; scale19 left pan clipped, cannon19 muzzle clipped).
+    // Probe proj_1g_verify.py: chest -0.42 -> 3.9..40.9%L, sacks
+    // 70.4..95.9%L; scale -0.70 -> 2.8..33.0%L, cannon 0.60 ->
+    // 59.9..95.1%L at the locked mids. Tops stay below the card bottom
+    // edge (y 0.475): scale 0.43, cannon 0.43.
     const stage15 = new THREE.Group();
     const dock15 = makeDockStage(2.6, 1.8); stage15.add(dock15.g);
     const easel15 = makeEasel(1.5, 0.95); stage15.add(easel15.g);
-    const chest15 = makeChest3D(0.55, 0.4); chest15.g.position.set(-0.85, 0, 0.35); stage15.add(chest15.g);
-    const sack15a = makeSack(0.2); sack15a.g.position.set(0.85, 0, 0.4); stage15.add(sack15a.g);
-    const sack15b = makeSack(0.18); sack15b.g.position.set(1.05, 0, -0.1); stage15.add(sack15b.g);
+    const chest15 = makeChest3D(0.55, 0.4); chest15.g.position.set(-0.42, 0, 0.35); stage15.add(chest15.g);
+    const sack15a = makeSack(0.2); sack15a.g.position.set(0.52, 0, 0.4); stage15.add(sack15a.g);
+    const sack15b = makeSack(0.18); sack15b.g.position.set(0.65, 0, -0.1); stage15.add(sack15b.g);
     this.stage15 = stage15; g.add(stage15);
     const stage19 = new THREE.Group();
     const dock19 = makeDockStage(3.0, 1.8); stage19.add(dock19.g);
     const easel19 = makeEasel(2.0, 1.25); stage19.add(easel19.g);
-    const scale19 = makeScale3D(); scale19.g.position.set(-0.95, 0, 0.35); stage19.add(scale19.g);
-    const cannon19 = makeCannon3D(); cannon19.g.position.set(0.95, 0, 0.35); stage19.add(cannon19.g);
+    const scale19 = makeScale3D(); scale19.g.position.set(-0.7, 0, 0.35); stage19.add(scale19.g);
+    const cannon19 = makeCannon3D(); cannon19.g.position.set(0.6, 0, 0.35); stage19.add(cannon19.g);
     this.stage19 = stage19; g.add(stage19);
     // S16 Nusantara map + small VOC forts (posed in update, muncul satu
     // per satu). Round 1c: peta dulu terhampar datar di tanah (y 0.12),
@@ -1266,6 +1316,14 @@ export class World {
     // wide sea/sky shots, never the close-ups or fort interiors.
     // Round 1e: id 15 added (the panels shot had an empty sky).
     this.skyLife.visible = id === 2 || id === 3 || id === 5 || id === 6 || id === 7 || id === 13 || id === 15 || id === 17 || id === 19 || id === 21;
+    // Round 1g: the S15/S19 card shots have a big empty sky band above
+    // the panel (clouds at y 12-17 project to ~5-10%T, sun ~20%T, panel
+    // top ~38%T). Lower ALL 9 drifting clouds by 4 for these two shots
+    // only (probe: 3 clouds land in-frame at 16-19%T in S15 at mid);
+    // every other shot keeps base Y. The drift update only touches x,
+    // so setting y here every frame is safe.
+    const lowClouds = id === 15 || id === 19;
+    this.cloudGroups.forEach((c) => { c.g.position.y = c.baseY + (lowClouds ? -4 : 0); });
     // Round 1e: foreground waves (foam streaks) in the sea shots and
     // the two card shots (S15/S19), drifting slowly so the sea moves
     // from the first second.
@@ -1282,6 +1340,9 @@ export class World {
     this.laut.visible = id === 2 || id === 3 || id === 5 || id === 6 || id === 7 || id === 10 || id === 13 || id === 17 || id === 21;
     this.benteng.visible = id === 8 || id === 9 || id === 10 || id === 16 || id === 18;
     this.banda.visible = id === 13 || id === 14;
+    // Round 1g: ground patch discs only in S14 (S13 is the wide fleet
+    // shot; the discs are a close-field device for the counter shot).
+    this.s14Patches.visible = id === 14;
     this.props.visible = true;
     // ---- fort occluders (round 1c, geometry traces in SCORES.md) ----
     // Batch 1b hid only the south wall; the GATE (1.4 x 1.6 x 0.3 dark
@@ -1452,11 +1513,23 @@ export class World {
       // the ship sails BELOW the ribbon and the years sit above the
       // sails (digits y 1.2-1.44 vs sails top ~1.04). The timeline is
       // raised in buildProps (y 0.7 -> 1.6).
+      // Round 1g: the ship sails BEHIND the timeline board (z 0.8 ->
+      // -1.5, scale 0.65 -> 0.75) so the masts hide behind the opaque
+      // board instead of crossing the digits. Mast tops at scale 0.75:
+      // main 1.775, fore 1.55, mizzen 1.40 (all inside the board span
+      // y 1.2..2.0, x -1.7..1.5); lower sails top 1.02 stays below the
+      // board bottom edge (1.2), hull + lower sails visible below the
+      // board. Probe proj_1g_verify.py: all 3 mast tops project INSIDE
+      // the board quad at mid u=0.5, and outside the board span (no
+      // digit there) at u=0/1 when the ship enters/exits off-frame.
+      // Trade, noted honestly: the VOC flag + red pennant (local y
+      // 2.32 -> world 1.74) sit behind the board and are hidden; the
+      // ship reads by hull + lower sails under the ribbon.
       this.mainShip.g.visible = true;
       const sink = Math.max(0, u - 0.7) / 0.3;
-      this.mainShip.g.position.set(-6.2 + 10 * u, bob(0) - sink * 1.2, 0.8);
+      this.mainShip.g.position.set(-6.2 + 10 * u, bob(0) - sink * 1.2, -1.5);
       this.mainShip.g.rotation.z = sink * 0.5;
-      this.mainShip.g.scale.setScalar(0.65);
+      this.mainShip.g.scale.setScalar(0.75);
     } else if (id === 21) {
       // Round 1e: the far ship (scale 0.8 at (-2, -8)) was a speck at
       // the left edge. Brought closer (-1.2, -5.5) and enlarged to
@@ -1495,6 +1568,9 @@ export class World {
       (this.seal.material as THREE.MeshBasicMaterial).opacity = sealPhase(f);
     }
     this.counterPlane.visible = id === 14;
+    // Round 1g: the posts are gated WITH the board (they were ungated
+    // and leaked into S15/S17/S19, covering text/digits in test 1f).
+    this.counterPosts.forEach((p) => { p.visible = id === 14; });
     if (id === 14) {
       const value = Math.round(15000 - 14000 * counterPhase(f));
       if (value !== this.lastCounter) {
