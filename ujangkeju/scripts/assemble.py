@@ -1,31 +1,33 @@
 #!/usr/bin/env python3
-"""Assemble the 15 per-chunk Remotion JPEG sequences into one global 0-3089 sequence.
+"""Assemble the 15 per-chunk Remotion JPEG sequences into one global 0-2909 sequence.
 
-Chunk scheme (3090 frames, ESTIMATED 2026-12-08 from the original reel timings):
-    chunks 0-14: 206 frames each (15 x 206 = 3090)
-    total: 3090 frames.
+Chunk scheme (2910 frames, LOCKED 2026-12-08 from wowo's Kira VO Whisper timings):
+    chunks 0-14: 194 frames each (15 x 194 = 2910)
+    total: 2910 frames.
 
 Adapted from PROJECT_350TAHUN/remotion/scripts/assemble.py (350 numbers
-2190 / 15x146). Re-lock the chunk sizes if the frame table changes after VO.
+2190 / 15x146). Re-locked 2026-12-09 for the full render: the phase-1
+estimate was 3090 / 15x206, which is WRONG for the locked frame table
+(TOTAL 2910 in story.ts). Do not revert to 3090.
 
 Input layout (from actions/download-artifact, merge-multiple off):
     <frames_dir>/ujangkeju-frames-chunk-<N>/element-*.jpeg
 Output:
-    <out_dir>/frame-0000.jpeg ... frame-3089.jpeg
+    <out_dir>/frame-0000.jpeg ... frame-2909.jpeg
 
 Frames are ordered by sorted filename within each chunk and indexed globally as
 (cumulative offset of the chunk) + position, so the result is correct whether
 Remotion names files by global frame number or 0-based within the rendered
-range. Exits non-zero unless exactly 3090 frames are found.
+range. Exits non-zero unless exactly 2910 frames are found.
 """
 
 import os
 import shutil
 import sys
 
-CHUNK_SIZES = [206] * 15
+CHUNK_SIZES = [194] * 15
 CHUNKS = 15
-TOTAL_FRAMES = 3090
+TOTAL_FRAMES = 2910
 
 
 def main(frames_dir: str, out_dir: str) -> None:
