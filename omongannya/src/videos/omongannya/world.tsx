@@ -18,8 +18,9 @@
 // N39, N41, N42, N49, N50, and BLOK HP/PINJOL (2026-12-10) built
 // N16, N17, N18, N19, N20, N21, N29, N31, N32, N33, N40, N45, and
 // BLOK WARUNG (2026-12-10) built N14, N22, N23, N24, N25, N26, N27,
-// N28, N44; any other shot renders the bedroom set only as a
-// placeholder, never claimed as built.
+// N28, N44, and BLOK AKHIR (2026-12-10) built N36 (kitchen set) and
+// N51 (end card on the terrace set); all 51 shots are built, no shot
+// renders the bedroom set as a placeholder anymore.
 // Every shot has 3 layers: foreground (near the lens, DOF-blurred),
 // midground (where the action happens), background (sky, treeline,
 // wall). Shadows are on, the rim light separates characters from
@@ -113,8 +114,15 @@ const WARUNG_NEW_SHOTS = new Set(["N14", "N22", "N23", "N24", "N25", "N26", "N27
 /** Shots set on the terrace / kampung street (BLOK TERAS/JALAN
  *  2026-12-10): the terrace set + bamboo fence + dirt street are
  *  built in this.teras; every other shot shows the bedroom set as a
- *  placeholder until its own set is built. */
-const TERAS_SHOTS = new Set(["N09", "N10", "N11", "N12", "N15", "N37", "N38", "N39", "N41", "N42", "N49", "N50"]);
+ *  placeholder until its own set is built. N51 (end card, BLOK
+ *  AKHIR 2026-12-10) reuses the terrace set: the wide dusk house
+ *  from the street, with the end-card table + fireflies gated to
+ *  N51 only. */
+const TERAS_SHOTS = new Set(["N09", "N10", "N11", "N12", "N15", "N37", "N38", "N39", "N41", "N42", "N49", "N50", "N51"]);
+/** Shots set in the kitchen (BLOK AKHIR 2026-12-10): N36 only.
+ *  The kitchen set is built in this.dapur; every other shot shows
+ *  its own set, never the kitchen. */
+const DAPUR_SHOTS = new Set(["N36"]);
 /** Character slots per test shot (old cast, drawPerson billboards).
  *  N04/N06 are phone-only. N13: Ujangkeju leans in to ask, Teman
  *  stands with his pay. N30: Ujangkeju proud, phone held up.
@@ -287,6 +295,24 @@ const SLOTS: Record<string, Slot[]> = {
     { role: "ujangkeju", pose: "pointDown", x: 0.3, y: 0, z: 1.6, scale: 0.95 },
     { role: "penagih", pose: "walk", x: 1.6, y: 0, z: 3.8, scale: 0.75 }, // FIX-TERAS3: path start, matches update() (was 1.7)
   ],
+  // BLOK AKHIR (2026-12-10): KDM shirt from N01 (FIX-KDM), so
+  // Ujangkeju uses role "ujangkeju", never "ujangkejuPlain". N36
+  // stages on the new kitchen set: Ujangkeju SITS on the kitchen
+  // chair at (-0.1, 0, -0.6), the same spot as the standing
+  // bedroom/warung shots, so the medium camera framing matches the
+  // other mediums; a sit-mode figure's seat is at slot y + 0.15 m,
+  // so at slot y 0 he sits on the chair seat (top y 0.48) with his
+  // legs hanging toward the camera, like the bedroom mattress foot
+  // pattern. Ibu stands at the kitchen door (1.2, 0, -1.4), in
+  // front of the door panel (x 1.75) and clear of the plate rack
+  // (x 1.0, y 1.75+). N51 stages nobody: the end card is the wide
+  // house exterior + DOM text (Omongannya.tsx), the terrace table
+  // with the HP and receipt stack is a gated prop, see update().
+  N36: [
+    { role: "ujangkeju", pose: "bowSit", x: -0.1, y: 0, z: -0.6, scale: 1 },
+    { role: "ibu", pose: "ibuHip", x: 1.2, y: 0, z: -1.4, scale: 0.95 },
+  ],
+  N51: [],
 };
 
 export class World {
@@ -370,6 +396,21 @@ export class World {
   private catBody: THREE.Mesh;
   private terasBroom: THREE.Group;
   private terasClothes: THREE.Mesh[] = [];
+  // BLOK AKHIR members (2026-12-10): dapur = the whole kitchen set
+  // (N36 only); dapurCurtains = the two drapes flanking the kitchen
+  // window; dapurLamp + dapurLampBulb = the hanging kitchen lamp
+  // (sways + flickers); dapurFlame = the blue stove flame sprite
+  // under the pot (flickers); dapurDust = dust motes in the window
+  // light at the sides, never on a shirt chest; endcardTable = the
+  // small terrace table with the HP + receipt stack (N51 only);
+  // endcardFireflies = yard fireflies that fade in over N51.
+  private dapur: THREE.Group;
+  private dapurCurtains: THREE.Mesh[] = [];
+  private dapurLamp: THREE.Group; private dapurLampBulb: THREE.Mesh;
+  private dapurFlame: THREE.Sprite;
+  private dapurDust: { m: THREE.Sprite; x: number; y: number; z: number; ph: number; sp: number }[] = [];
+  private endcardTable: THREE.Group;
+  private endcardFireflies: { m: THREE.Sprite; x: number; y: number; z: number; ph: number }[] = [];
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
@@ -719,6 +760,166 @@ export class World {
     walletEmptyHalf2.position.set(-0.16, 0.05, 0.63); walletEmptyHalf2.rotation.set(-0.5, 0.9, 0); this.walletEmpty.add(walletEmptyHalf2);
     this.walletEmpty.visible = false; bed.add(this.walletEmpty);
     R.add(bed);
+
+    // ================= DAPUR (BLOK AKHIR, N36) =================
+    // 3 layers: foreground = kitchen counter edge near the lens
+    // (DOF-blurred, pot on top); midground = Ujangkeju sitting on
+    // the chair + ibu at the door; background = back wall with a
+    // real window + curtains, wall clock, plate rack, door, back
+    // counter with stove + pot + plates. Warmer and darker than the
+    // bedroom (ENVIRONMENT_BIBLE.md: dapur lebih coklat dan gelap
+    // dari ruang tamu): plain warm-brown plaster + a darker
+    // wainscot band, no painted facade windows (a facade texture
+    // would put a stretched painted window behind the characters
+    // and collide with the real window, clock and rack). Layout
+    // (all metres, wall z -3, camera ~z 3.3-3.6): window x -0.95,
+    // stove + pot x -0.7 on the back counter, clock x 0.55, plate
+    // rack x 1.0, door x 1.75, small table x -1.0 at the left edge,
+    // hanging lamp centre (0, 3.3, -0.6). Ujangkeju sits on the
+    // chair at (-0.1, 0, -0.6), ibu stands at the door at
+    // (1.2, 0, -1.4), see SLOTS.
+    const dp = this.dapur = new THREE.Group();
+    const dapurWallMat = mat("dapurWall", () => ({ color: "#C9A878" }));
+    const dapurWainscotMat = mat("dapurWainscot", () => ({ color: "#A8825A" }));
+    const counterMat = mat("dapurCounter", () => ({ map: planksHD(), color: "#8A6E4A" }));
+    const steelMat = mat("dapurSteel", () => ({ color: "#8A8A92" }));
+    const plateMat = mat("dapurPlate", () => ({ color: "#F5F0E8" }));
+    const doorMat = mat("dapurDoor", () => ({ color: "#7A4A2C" }));
+    const dapurFloor = plane(10, 8, floorWood);
+    dapurFloor.rotation.x = -Math.PI / 2; dapurFloor.position.set(0, 0, 0.5); dp.add(dapurFloor);
+    const dapurWall = box(10, 4.2, 0.3, dapurWallMat); dapurWall.position.set(0, 2.1, -3); dp.add(dapurWall);
+    const wainscot = box(10, 1.0, 0.05, dapurWainscotMat); wainscot.position.set(0, 0.5, -2.84); dp.add(wainscot);
+    // Real window with warm daylight glass + sill + swaying drapes
+    // flanking it (the terrace pattern: narrow side drapes beside
+    // the window, never boards over it).
+    const dpWinFrame = box(1.5, 1.7, 0.12, woodDark); dpWinFrame.position.set(-0.95, 2.3, -2.82); dp.add(dpWinFrame);
+    const dpWinGlass = plane(1.3, 1.5, new THREE.MeshBasicMaterial({ color: "#EFD9A0" }));
+    dpWinGlass.position.set(-0.95, 2.3, -2.75); dpWinGlass.layers.set(NOINK); dp.add(dpWinGlass);
+    // Muntin bars across the glass (FIX-AKHIR1: the bare glass
+    // blew out to a plain white board). The bars break the pane
+    // into four warm panes so it reads as a window, not a board.
+    const dpMuntV = box(0.04, 1.5, 0.02, woodDark); dpMuntV.position.set(-0.95, 2.3, -2.74); dp.add(dpMuntV);
+    const dpMuntH = box(1.3, 0.04, 0.02, woodDark); dpMuntH.position.set(-0.95, 2.3, -2.74); dp.add(dpMuntH);
+    const dpWinSill = box(1.6, 0.08, 0.15, woodDark); dpWinSill.position.set(-0.95, 1.42, -2.8); dp.add(dpWinSill);
+    [-1.8, -0.35].forEach((x) => {
+      const c = plane(0.45, 1.9, new THREE.MeshBasicMaterial({ color: "#C8B8A0", side: THREE.DoubleSide }));
+      c.position.set(x, 2.3, -2.7); c.layers.set(NOINK); this.dapurCurtains.push(c); dp.add(c);
+    });
+    // Kitchen door (ibu stands in front of it, left of the panel).
+    const dpDoorFrame = box(1.2, 2.3, 0.1, woodDark); dpDoorFrame.position.set(1.75, 1.15, -2.82); dp.add(dpDoorFrame);
+    const dpDoorPanel = box(1.0, 2.1, 0.06, doorMat); dpDoorPanel.position.set(1.75, 1.05, -2.8); dp.add(dpDoorPanel);
+    const dpDoorKnob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), new THREE.MeshBasicMaterial({ color: "#E8C45A" }));
+    dpDoorKnob.position.set(1.35, 1.05, -2.76); dpDoorKnob.layers.set(NOINK); dp.add(dpDoorKnob);
+    // Wall clock (the bedroom clock pattern: dark body + painted
+    // face, fixed 10:10 hands), so the wall above the stove is
+    // never bare.
+    const dpClockBody = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.04, 24), darkMat);
+    dpClockBody.rotation.x = Math.PI / 2; dpClockBody.position.set(0.55, 2.65, -2.81); dpClockBody.castShadow = true; dp.add(dpClockBody);
+    const dpClockFace = new THREE.Mesh(new THREE.CircleGeometry(0.28, 32), new THREE.MeshBasicMaterial({ map: clockFace() }));
+    dpClockFace.position.set(0.55, 2.65, -2.78); dpClockFace.layers.set(NOINK); dp.add(dpClockFace);
+    // Plate rack on the wall (shelf + 4 standing plates + 2 cups),
+    // above the ibu's head (head top ~1.75 m, rack shelf y 1.75).
+    // FIX-AKHIR1: the first plates (r 0.14, spacing 0.18) overlapped
+    // into one white cloud; r 0.11 at spacing 0.24 separates them,
+    // and the shelf widens to 1.0 m so the outer plates sit on it.
+    const dpRackShelf = box(1.0, 0.05, 0.25, woodDark); dpRackShelf.position.set(1.0, 1.75, -2.8); dp.add(dpRackShelf);
+    [0.66, 0.9, 1.14, 1.38].forEach((x) => {
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 16), plateMat);
+      plate.rotation.x = 1.35; plate.position.set(x, 1.86, -2.78); plate.castShadow = true; dp.add(plate);
+    });
+    [0.8, 1.2].forEach((x) => {
+      const cupM = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.09, 10), plateMat);
+      cupM.position.set(x, 1.82, -2.78); dp.add(cupM);
+    });
+    // Back counter (meja kompor) along the wall with the stove:
+    // two burners, pot on the left burner with a blue flame under
+    // it and rising steam, pan on the right burner, a stack of
+    // clean plates at the right end.
+    const dpCounter = box(1.8, 0.85, 0.6, counterMat); dpCounter.position.set(-0.4, 0.425, -2.55); dp.add(dpCounter);
+    const dpCounterTop = box(1.9, 0.06, 0.7, woodDark); dpCounterTop.position.set(-0.4, 0.88, -2.55); dp.add(dpCounterTop);
+    [-0.7, -0.15].forEach((x) => {
+      const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 14), darkMat);
+      burner.position.set(x, 0.93, -2.55); dp.add(burner);
+    });
+    const dpPot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.22, 16), steelMat);
+    dpPot.position.set(-0.7, 1.06, -2.55); dpPot.castShadow = true; dp.add(dpPot);
+    const dpPotLid = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 16), steelMat);
+    dpPotLid.position.set(-0.7, 1.18, -2.55); dp.add(dpPotLid);
+    const dpPan = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.05, 16), darkMat);
+    dpPan.position.set(-0.15, 0.97, -2.55); dp.add(dpPan);
+    const dpPanHandle = box(0.25, 0.03, 0.04, darkMat); dpPanHandle.position.set(0.05, 0.97, -2.55); dp.add(dpPanHandle);
+    const dpFlame = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(0.4, 0.6, 0.9), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+    dpFlame.scale.setScalar(0.3); dpFlame.position.set(-0.7, 0.98, -2.5); dpFlame.layers.set(NOINK);
+    this.dapurFlame = dpFlame; dp.add(dpFlame);
+    // Pot steam: the shared steam list, so the same rising loop
+    // animates it; base y 1.25 sits just above the pot lid (1.19).
+    for (let i = 0; i < 2; i++) {
+      const st = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(0.9, 0.9, 0.95), transparent: true, opacity: 0.35, depthWrite: false }));
+      st.scale.setScalar(0.3); st.position.set(-0.7 + (i - 0.5) * 0.08, 1.25, -2.5); st.layers.set(NOINK); this.steam.push(st); dp.add(st);
+    }
+    [0.92, 0.95, 0.98].forEach((y) => {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.025, 16), plateMat);
+      p.position.set(0.25, y, -2.55); dp.add(p);
+    });
+    // Small kitchen table at the left edge with a plate stack on
+    // top (its right edge reads in frame; the centre sits just
+    // past the left frame edge at the medium camera).
+    const dpTableTop = box(0.9, 0.06, 0.7, wood); dpTableTop.position.set(-1.0, 0.72, -1.2); dp.add(dpTableTop);
+    [[-1.4, -1.5], [-0.6, -1.5], [-1.4, -0.9], [-0.6, -0.9]].forEach(([x, z]) => {
+      const leg = box(0.07, 0.72, 0.07, woodDark); leg.position.set(x, 0.36, z); dp.add(leg);
+    });
+    [0.76, 0.79].forEach((y) => {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.025, 16), plateMat);
+      p.position.set(-1.0, y, -1.2); dp.add(p);
+    });
+    // Wooden chair Ujangkeju sits on (seat top y 0.48, back top
+    // y 1.08 peeking at his sides; the billboard at z -0.6 hides
+    // the chair centre, the back edges read at his shoulders).
+    const dpChairSeat = box(0.5, 0.06, 0.5, woodDark); dpChairSeat.position.set(-0.1, 0.45, -0.85); dp.add(dpChairSeat);
+    const dpChairBack = box(0.5, 0.6, 0.05, woodDark); dpChairBack.position.set(-0.1, 0.78, -1.08); dp.add(dpChairBack);
+    [[-0.32, -0.62], [0.12, -0.62], [-0.32, -1.05], [0.12, -1.05]].forEach(([x, z]) => {
+      const leg = box(0.06, 0.45, 0.06, woodDark); leg.position.set(x, 0.22, z); dp.add(leg);
+    });
+    // Woven mat under the chair, so the floor under the action is
+    // furnished, not bare planks.
+    const dpMat = plane(1.6, 1.2, new THREE.MeshLambertMaterial({ color: "#9A5A48" }));
+    dpMat.rotation.x = -Math.PI / 2; dpMat.position.set(-0.1, 0.01, -0.2); dp.add(dpMat);
+    // Hanging lamp over the pair: cable + warm bulb + glow, sways
+    // and flickers like the warung lamp (its own group: the warung
+    // lampGroup lives in the warung group and is hidden here).
+    this.dapurLamp = new THREE.Group();
+    const dpCable = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 6), darkMat);
+    dpCable.position.y = -0.6; this.dapurLamp.add(dpCable);
+    this.dapurLampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), new THREE.MeshBasicMaterial({ color: "#FFE8B0" }));
+    this.dapurLampBulb.position.y = -1.25; this.dapurLampBulb.layers.set(NOINK); this.dapurLamp.add(this.dapurLampBulb);
+    const dpLampGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(1, 0.8, 0.4), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+    dpLampGlow.scale.setScalar(1.1); dpLampGlow.position.y = -1.25; dpLampGlow.layers.set(NOINK); this.dapurLamp.add(dpLampGlow);
+    this.dapurLamp.position.set(0, 3.3, -0.6); dp.add(this.dapurLamp);
+    // Foreground stool near the lens (bottom-right of frame,
+    // DOF-blurred): a low wooden stool with a small pot on top.
+    // FIX-AKHIR1: the first version was a 0.9 m tall counter at
+    // z 2.0 with a big pot; at that distance the frame is only
+    // ~0.7 m wide, so the counter filled the bottom ~35% of the
+    // frame, hid Ujangkeju's legs and the subtitle sat on the pot.
+    // The stool top (0.45 m + pot 0.59 m) sits just under the
+    // sightline to his feet (y ~0.68 at z 1.2), so it fills only
+    // the bottom ~15% and his seated legs read whole.
+    const dpFgStoolSeat = box(0.45, 0.06, 0.45, woodDark); dpFgStoolSeat.position.set(0.75, 0.42, 1.2); dp.add(dpFgStoolSeat);
+    [[0.56, 1.02], [0.94, 1.02], [0.56, 1.38], [0.94, 1.38]].forEach(([x, z]) => {
+      const leg = box(0.05, 0.42, 0.05, woodDark); leg.position.set(x, 0.21, z); dp.add(leg);
+    });
+    const dpFgPot = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.14, 12), steelMat);
+    dpFgPot.position.set(0.75, 0.52, 1.2); dp.add(dpFgPot);
+    // Dust motes in the window light (6 glints at the sides,
+    // x +/-1.3..2.0, y 1.1..2.0), never over a shirt chest.
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(1, 0.95, 0.8), transparent: true, opacity: 0.3, depthWrite: false }));
+      const mx = (i % 2 === 0 ? -1 : 1) * (1.3 + (i % 3) * 0.35), my = 1.1 + (i % 3) * 0.45, mz = -2.2 + (i % 4) * 0.55;
+      m.position.set(mx, my, mz); m.scale.setScalar(0.1 + (i % 3) * 0.04); m.layers.set(NOINK);
+      this.dapurDust.push({ m, x: mx, y: my, z: mz, ph: i * 1.7, sp: 0.05 + (i % 3) * 0.02 });
+      dp.add(m);
+    }
+    R.add(dp);
 
     // ================= WARUNG (N13, N30) =================
     // 3 layers: foreground = bamboo post near the lens + grass
@@ -1217,6 +1418,44 @@ export class World {
       this.terasDust.push({ m, x: (i % 2 === 0 ? -2.4 : 2.2) + ((i * 37) % 5) * 0.12, y: 0.6 + (i % 4) * 0.45, z: -1.6 + (i % 3) * 0.5, ph: i * 1.7, sp: 0.05 + (i % 3) * 0.02 });
       te.add(m);
     }
+    // BLOK AKHIR, end-card props (N51 only, see update): the small
+    // terrace table from SCENE_TABLE.md (HP di teras, struk utang
+    // di meja teras). Table at (1.0, 0.18, -0.2) on the terrace
+    // floor (top y 0.18): top y 0.86, HP lying flat with a dark
+    // screen at the left end, a small receipt stack with a printed
+    // top sheet at the right end. At the N51 wide camera the table
+    // top lands ~66% down the frame, clear of the DOM title (top
+    // ~13-24%) and the CTA (~52-58%) and the INFOIN AJA mark
+    // (~89%).
+    this.endcardTable = new THREE.Group();
+    const ecTop = box(1.0, 0.06, 0.6, woodDark); ecTop.position.set(1.0, 0.86, -0.2); this.endcardTable.add(ecTop);
+    [[0.58, -0.45], [1.42, -0.45], [0.58, 0.05], [1.42, 0.05]].forEach(([x, z]) => {
+      const leg = box(0.07, 0.68, 0.07, woodDark); leg.position.set(x, 0.52, z); this.endcardTable.add(leg);
+    });
+    const ecPhone = box(0.09, 0.015, 0.17, darkMat); ecPhone.position.set(0.8, 0.9, -0.2); ecPhone.rotation.y = 0.4; this.endcardTable.add(ecPhone);
+    const ecPhoneScreen = plane(0.08, 0.15, new THREE.MeshBasicMaterial({ color: "#2A3A60" }));
+    ecPhoneScreen.rotation.x = -Math.PI / 2; ecPhoneScreen.rotation.z = 0.4; ecPhoneScreen.position.set(0.8, 0.909, -0.2); ecPhoneScreen.layers.set(NOINK); this.endcardTable.add(ecPhoneScreen);
+    for (let i = 0; i < 3; i++) {
+      const s = box(0.2, 0.012, 0.26, new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? "#FFFFFF" : "#F5F0E8" }));
+      s.position.set(1.25 + (i % 2) * 0.008, 0.9 + i * 0.013, -0.2); s.rotation.y = 0.1 + (i - 1) * 0.06; this.endcardTable.add(s);
+    }
+    const ecRecTop = plane(0.18, 0.24, new THREE.MeshBasicMaterial({ map: receiptSheet(), side: THREE.DoubleSide }));
+    ecRecTop.rotation.x = -Math.PI / 2; ecRecTop.rotation.z = -0.12; ecRecTop.position.set(1.25, 0.938, -0.2); ecRecTop.layers.set(NOINK); this.endcardTable.add(ecRecTop);
+    this.endcardTable.visible = false; te.add(this.endcardTable);
+    // Fireflies starting to appear over the yard (SCENE_TABLE.md
+    // N51): 8 small yellow-green glints that fade in over the first
+    // 2 s of the shot and drift, so the dusk yard is alive, not a
+    // dead backdrop. Gated to N51, see update(). FIX-AKHIR1: the
+    // first fireflies (scale 0.1-0.18, normal blending, over the
+    // bright grass) were nearly invisible; now bigger (0.18-0.28),
+    // additive, brighter, over the darker street so they glow.
+    for (let i = 0; i < 8; i++) {
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(0.9, 1, 0.5), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      const mx = -3 + (i % 4) * 1.8 + (i % 3) * 0.3, my = 0.4 + (i % 3) * 0.4, mz = 2.5 + (i % 4) * 0.5;
+      m.position.set(mx, my, mz); m.scale.setScalar(0.18 + (i % 3) * 0.05); m.layers.set(NOINK);
+      this.endcardFireflies.push({ m, x: mx, y: my, z: mz, ph: i * 1.9 });
+      te.add(m);
+    }
     R.add(te);
     this.phoneCard = new THREE.Group();
     const phoneBody = box(0.72, 1.42, 0.06, darkMat);
@@ -1409,9 +1648,11 @@ export class World {
     // ---- set gating ----
     const isWarung = WARUNG_SHOTS.has(id);
     const isTeras = TERAS_SHOTS.has(id);
-    this.bedroom.visible = !isWarung && !isTeras;
+    const isDapur = DAPUR_SHOTS.has(id);
+    this.bedroom.visible = !isWarung && !isTeras && !isDapur;
     this.warung.visible = isWarung;
     this.teras.visible = isTeras;
+    this.dapur.visible = isDapur;
     const isPhoneShot = id === "N04" || id === "N06" || id === "N30" || id === "N35"
       || id === "N18" || id === "N20" || id === "N32" || id === "N40";
     this.phoneCard.visible = isPhoneShot;
@@ -1432,6 +1673,12 @@ export class World {
     this.warungRingGlow.visible = id === "N44";
     this.warungWallDress.visible = isWarungNew;
     this.warungDust.forEach((d) => { d.m.visible = isWarungNew; });
+    // BLOK AKHIR gated props: the end-card table + fireflies only
+    // in N51 (the teras set itself is visible for every teras shot,
+    // so these must be gated separately or they would sit on the
+    // terrace in N09-N50 too).
+    this.endcardTable.visible = id === "N51";
+    this.endcardFireflies.forEach((d) => { d.m.visible = id === "N51"; });
     // FIX-BLOKKAMAR: lower the foreground bed corner for the
     // sitting/wide bedroom shots, where the original height (top y
     // 0.475, ~26% from the frame bottom in N03) filled the bottom
@@ -1462,6 +1709,20 @@ export class World {
     // in N13/N30).
     if (isWarungNew) {
       this.warungDust.forEach((d) => {
+        d.m.position.set(d.x + Math.sin(f * d.sp + d.ph) * 0.12, d.y + Math.sin(f * d.sp * 0.7 + d.ph) * 0.15, d.z);
+      });
+    }
+    // ---- BLOK AKHIR N36 kitchen motion (min 3 purposeful
+    // movements, moving from the first second): curtains sway,
+    // hanging lamp sways + flickers, stove flame flickers, dust
+    // drifts in the window light. Pot steam rises through the
+    // shared steam loop above (base y 1.25, just over the pot lid).
+    if (isDapur) {
+      this.dapurCurtains.forEach((c, i) => { c.rotation.y = 0.08 * Math.sin(f / 25 + i * 2); });
+      this.dapurLamp.rotation.z = 0.03 * Math.sin(f / 40);
+      (this.dapurLampBulb.material as THREE.MeshBasicMaterial).color.setHSL(0.11, 0.85, 0.82 + 0.03 * Math.sin(f / 13));
+      (this.dapurFlame.material as THREE.SpriteMaterial).opacity = 0.5 + 0.2 * Math.sin(f / 3);
+      this.dapurDust.forEach((d) => {
         d.m.position.set(d.x + Math.sin(f * d.sp + d.ph) * 0.12, d.y + Math.sin(f * d.sp * 0.7 + d.ph) * 0.15, d.z);
       });
     }
@@ -1521,6 +1782,18 @@ export class World {
         this.terasMotor.position.x = -10 + k * 4;
         this.terasMotor.position.z = id === "N15" ? 3.2 : 3.0;
       } else this.terasMotor.visible = false;
+    }
+    // ---- BLOK AKHIR N51: fireflies fade in over the first 2 s of
+    // the shot and drift over the yard while the end card holds.
+    // (Chimney smoke, curtains, clouds and banana leaves already
+    // move in the shared loops above; the fireflies are the
+    // N51-only living element.)
+    if (id === "N51") {
+      const fk = clamp01((f - 4304) / 60);
+      this.endcardFireflies.forEach((d) => {
+        d.m.position.set(d.x + Math.sin(f * 0.05 + d.ph) * 0.2, d.y + Math.sin(f * 0.04 + d.ph * 2) * 0.15, d.z);
+        (d.m.material as THREE.SpriteMaterial).opacity = fk * (0.55 + 0.3 * Math.sin(f / 9 + d.ph));
+      });
     }
     // ---- hero phone per shot ----
     if (isPhoneShot) {

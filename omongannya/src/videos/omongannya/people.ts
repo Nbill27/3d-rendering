@@ -532,6 +532,23 @@ const phoneScreenDetail = (p: Pen, x: number, y: number) => {
   p.stroke([[x - 15, y + 8], [x + 15, y + 8]], 3, L);
 };
 const hipL = (): Hold => ({ side: -1, at: [235, 600] }); // free hand ON the hip, elbow out
+/** Ibu's patterned daster (FIX-TERAS2, extracted 2026-12-10 for BLOK
+ *  AKHIR so N36 reuses the exact same motif as N39): a darker waist
+ *  sash across the bell dress + three small flowers on the skirt, all
+ *  inside the dress span (half-width 0.41*W). Same ops, same order as
+ *  the inline version in broomCarry, so N39 renders byte-identical. */
+const ibuDaster = (p: Pen, g: Geom) => {
+  const dx0 = g.tcx - 0.36 * g.W, dx1 = g.tcx + 0.36 * g.W, wy = g.chin + 0.78 * g.HH;
+  p.band([[dx0, wy], [dx1, wy]], "#8A7A5A", 9 * g.u, 1.5 * g.u, "round");
+  for (const [fx, fy] of [[-0.2, 1.05], [0.16, 1.2], [0, 1.38]] as const) {
+    const cx = g.tcx + fx * g.W, cy = g.chin + fy * g.HH;
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2;
+      p.dot(cx + Math.cos(a) * 4.5 * g.u, cy + Math.sin(a) * 4.5 * g.u, 2.6 * g.u, "#C98A7A");
+    }
+    p.dot(cx, cy, 2.8 * g.u, "#8A5A3A");
+  }
+};
 const bucketL = (p: Pen, g: Geom) => { const [x, y] = g.hangHand(-1); bucketAt(p, x, y, g.u); };
 
 /** per-pose acting. tilt deg (old lean is a rotation about the hips, roughly round-3
@@ -1055,21 +1072,10 @@ const POSE: Record<CharPose, PoseDef> = {
   // bottom, all right of the torso edge (389). Left hand on the hip.
   broomCarry: { mode: "stand", expr: "calm", tilt: 5, headTilt: 8, hold: () => H1(440, 520), hold2: () => hipL(),
     post: (p, g) => {
-      // FIX-TERAS2: daster motif (was a plain grey tube): a darker
-      // waist sash across the bell dress + three small flowers on the
-      // skirt, all inside the dress span (half-width 0.41*W) and clear
-      // of the broom arm at x 440. Drawn before the broom so the
-      // broom stays in front.
-      const dx0 = g.tcx - 0.36 * g.W, dx1 = g.tcx + 0.36 * g.W, wy = g.chin + 0.78 * g.HH;
-      p.band([[dx0, wy], [dx1, wy]], "#8A7A5A", 9 * g.u, 1.5 * g.u, "round");
-      for (const [fx, fy] of [[-0.2, 1.05], [0.16, 1.2], [0, 1.38]] as const) {
-        const cx = g.tcx + fx * g.W, cy = g.chin + fy * g.HH;
-        for (let k = 0; k < 4; k++) {
-          const a = (k / 4) * Math.PI * 2;
-          p.dot(cx + Math.cos(a) * 4.5 * g.u, cy + Math.sin(a) * 4.5 * g.u, 2.6 * g.u, "#C98A7A");
-        }
-        p.dot(cx, cy, 2.8 * g.u, "#8A5A3A");
-      }
+      // Daster motif via the shared ibuDaster helper (same ops as the
+      // old inline version, so N39 renders byte-identical). Drawn
+      // before the broom so the broom stays in front.
+      ibuDaster(p, g);
       p.stroke([[440, 520], [478, 905]], 7, "#8A6E3A");
       for (const dx of [-32, -16, 0, 16, 32]) {
         taper(p, [478, 905], [478 + dx, 955], 6 * g.u, 3 * g.u, "#C9A227");
@@ -1281,6 +1287,30 @@ const POSE: Record<CharPose, PoseDef> = {
   // head up (headTilt -5), hands low at his sides (design y 820,
   // behind the table, out of the way); the KDM shirt reads fully.
   watchStand: { mode: "stand", expr: "surprised", tilt: 5, headTilt: -5, hold: () => HL(170, 820), hold2: () => H1(430, 820) },
+  // ---- BLOK AKHIR poses (2026-12-10) ----
+  // N36 "Ibunya sudah bosan mendengar janji.": Ujangkeju sits on the
+  // kitchen chair, head bowed (headTilt 14), sad face, both hands
+  // resting low at his sides (150, 900) / (450, 900), the watch-pose
+  // porch pattern: outside the torso, so no KDM/SILIWANGI/tiger art
+  // is covered and the hands read as planted on his knees. In SIT
+  // mode the KDM row sits at y ~739, the hands at y 900 sit below
+  // the torso bottom, clear of it.
+  bowSit: { mode: "sit", expr: "sad", tilt: 6, headTilt: 14, hold: () => HL(150, 900), hold2: () => H1(450, 900) },
+  // N36 ibu: standing at the kitchen door, tired and bored of the
+  // promises (bored face: eyes down, sigh), head bowed a little
+  // (headTilt 8). Right hand ON the hip (365, 600): the mirror of
+  // the hipL spot (235, 600) on the other side, elbow out, resting
+  // on the dress at the hip; the ibu wears the plain daster, no
+  // chest art to cover. Left arm hangs free (no hold2). Daster
+  // motif via the shared ibuDaster helper, the exact N39 pattern
+  // (sash + 3 flowers).
+  ibuHip: { mode: "stand", expr: "bored", tilt: 5, headTilt: 8, hold: () => H1(365, 600),
+    post: (p, g) => {
+      ibuDaster(p, g);
+      // FIX-AKHIR1: the hold alone drew a dark hand dot at the hip;
+      // a skin cup palm reads as a hand on the hip.
+      cup(p, [365, 600], g.u);
+    } },
 };
 
 /** one person: role + pose + phase. Design space 600 x 1000, feet y 975.

@@ -217,6 +217,18 @@ export const BLOK_WARUNG_SHOTS: TestShot[] = [
   { id: "N44", midFrame: 3662, midSeconds: 122.07, subtitleWordAtMid: null, subject: "Medium warung malam Ujangkeju duduk tatap HP berdering PINJOL di meja, dua teman berjalan menjauh" },
 ];
 
+/** BLOK AKHIR (built 2026-12-10, wowo "gas kelarin semuanya" final
+ *  phase): the last 2 shots: N36 kitchen + mother, N51 end card.
+ *  Mid frame = (a + b) / 2 from LOCKED_TIMING.md v3 (floor).
+ *  Subtitle word at the mid, from words.ts (script words, Whisper
+ *  times). N36 f3001 (100.03 s): "bosan" (99.60-100.04 s) shows.
+ *  N51 has no VO at all (143.48-147.48 s, end card text is a DOM
+ *  overlay in Omongannya.tsx, not a subtitle word), so null. */
+export const BLOK_AKHIR_SHOTS: TestShot[] = [
+  { id: "N36", midFrame: 3001, midSeconds: 100.03, subtitleWordAtMid: "bosan", subject: "Medium dapur Ujangkeju kaos KDM duduk di kursi menunduk, ibu di pintu dapur tangan di pinggang bosan dengar janji, uap panci naik" },
+  { id: "N51", midFrame: 4363, midSeconds: 145.43, subtitleWordAtMid: null, subject: "Wide senja rumah Ujangkeju dari jalan, HP dan struk utang di meja teras, teks akhir judul + ajakan komentar + mark INFOIN AJA" },
+];
+
 // ---------------- camera (old style) ----------------
 // Grammar (cartoon_3d_short bible/camera.md, Majapahit / Konda
 // story.ts): every move is a symmetric smootherstep glide of 18-40 f;
@@ -626,6 +638,31 @@ const phoneTopupB = (f: number, f0: number) => dolly([0, 1.12, 3.1], [0, 1.0, 0.
 const hpPatternA = (f: number, f0: number) => dolly([0, 1.55, 2.55], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });
 const hpPatternB = (f: number, f0: number) => dolly([0.1, 1.5, 2.3], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
 
+// ---- BLOK AKHIR cameras (2026-12-10) ----
+// Kitchen geometry the framings are built on (world.tsx): back wall
+// z -3, window x -0.95, stove + pot on the back counter x -0.7,
+// wall clock x 0.55, plate rack x 1.0, door x 1.75, small table
+// x -1.0, foreground counter z 2.0. Ujangkeju sits on the chair at
+// (-0.1, 0, -0.6), ibu stands at the door at (1.2, 0, -1.4). Both
+// stay within ~+-15 deg of the view axis (horizontal half-FOV ~15
+// deg, FIX-TERAS1): at the B key the ibu centre sits ~8 deg
+// off-axis, Ujangkeju ~8.5 deg the other way. Glide keys start 20 f
+// before the mid still frame (Konda rule), dur 20.
+// N36 medium, mother bored of promises: straight-on push-in, both
+// figures share the frame, kitchen reads around them.
+// N51 wide end card, house at dusk from the street: far back, slow
+// push-in (the scene table asks for a wide static hold with a very
+// slow breathing drift); the house fills the frame width, roof +
+// chimney smoke + fireflies read, end-card text sits in the DOM
+// above the house. FIX-AKHIR1: look x 0 to 0.25 so the terrace fan
+// (x 1.9) sits fully in frame instead of sliced at the right edge,
+// look y 2.0 to 2.2 so the title sits over purple sky, not on the
+// roof band.
+const dapurMedA = (f: number, f0: number) => dolly([0.3, 1.5, 3.6], [0.5, 1.05, -0.9], pushK(f, f0, 0.001), { fov: 52 });
+const dapurMedB = (f: number, f0: number) => dolly([0.25, 1.45, 3.3], [0.5, 1.05, -0.9], pushK(f, f0, 0.001), { fov: 50 });
+const endCardA = (f: number, f0: number) => dolly([0, 1.7, 6.8], [0.25, 2.2, -2.2], pushK(f, f0, 0.001), { fov: 54 });
+const endCardB = (f: number, f0: number) => dolly([0, 1.65, 6.4], [0.25, 2.2, -2.2], pushK(f, f0, 0.001), { fov: 52 });
+
 const CAMS: Record<string, Key[]> = {
   N01: [{ f: 0, s: (f) => bedCUA(f, 0) }, { f: 38, dur: 20, s: (f) => bedCUB(f, 38) }],
   N02: [{ f: 117, s: (f) => bedMedA(f, 117) }, { f: 154, dur: 20, s: (f) => bedMedB(f, 154) }],
@@ -662,6 +699,7 @@ const CAMS: Record<string, Key[]> = {
   N33: [{ f: 2782, s: (f) => hpDepositA(f, 2782) }, { f: 2791, dur: 20, s: (f) => hpDepositB(f, 2791) }],
   N34: [{ f: 2842, s: (f) => bedNightMedA(f, 2842) }, { f: 2855, dur: 20, s: (f) => bedNightMedB(f, 2855) }],
   N35: [{ f: 2909, s: (f) => bedDropA(f, 2909) }, { f: 2918, dur: 20, s: (f) => bedDropB(f, 2918) }],
+  N36: [{ f: 2969, s: (f) => dapurMedA(f, 2969) }, { f: 2981, dur: 20, s: (f) => dapurMedB(f, 2981) }],
   N37: [{ f: 3034, s: (f) => terasWideA(f, 3034) }, { f: 3044, dur: 20, s: (f) => terasWideB(f, 3044) }],
   N38: [{ f: 3096, s: (f) => terasBillA(f, 3096) }, { f: 3119, dur: 20, s: (f) => terasBillB(f, 3119) }],
   N39: [{ f: 3184, s: (f) => terasThreeA(f, 3184) }, { f: 3219, dur: 20, s: (f) => terasThreeB(f, 3219) }],
@@ -676,6 +714,7 @@ const CAMS: Record<string, Key[]> = {
   N48: [{ f: 4072, s: (f) => bedLoopA(f, 4072) }, { f: 4105, dur: 20, s: (f) => bedLoopB(f, 4105) }],
   N49: [{ f: 4180, s: (f) => terasBackA(f, 4180) }, { f: 4190, dur: 20, s: (f) => terasBackB(f, 4190) }],
   N50: [{ f: 4241, s: (f) => terasBackC(f, 4241) }, { f: 4252, dur: 20, s: (f) => terasBackD(f, 4252) }],
+  N51: [{ f: 4304, s: (f) => endCardA(f, 4304) }, { f: 4343, dur: 20, s: (f) => endCardB(f, 4343) }],
 };
 // Placeholder framing for shots not built yet: a slow push-in on the
 // bedroom set. Never claimed as a built shot.
@@ -718,7 +757,8 @@ export type CharPose =
   | "lounge" | "wake" | "chest" | "sitPhone" | "shrugPhone" | "dropPhone" | "watch" | "pointTable" | "pointZero"
   | "begMoney" | "shrugStand" | "pocketsConf" | "pointSmall" | "shrugPhoneStand" | "flatStand" | "billHold" | "offerPaper" | "sitShrug" | "broomCarry" | "pointUp" | "pointDown" | "pointComment"
   | "blockWa" | "register" | "spin" | "zeroStare" | "losePoint" | "raisePhone" | "pointWin" | "tapDeposit" | "patternTap"
-  | "begPalm" | "cashShow" | "boast" | "explain" | "steer" | "listBoth" | "pray" | "pocketSheep" | "watchStand";
+  | "begPalm" | "cashShow" | "boast" | "explain" | "steer" | "listBoth" | "pray" | "pocketSheep" | "watchStand"
+  | "bowSit" | "ibuHip";
 
 /** DOF focus per shot (cInf = blur-disc radius in px at 1080x1920
  *  for things at infinity; 0 = all sharp). Values follow the shipped
@@ -772,6 +812,7 @@ const DOF: { f: number; cInf: number; dur?: number; focus?: () => [number, numbe
   { f: 2782, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N33 close-up head
   { f: 2842, cInf: 5, focus: () => [-1.1, 0.75, -0.4] }, // N34 sitting, night
   { f: 2909, cInf: 5, focus: () => [-0.8, 0.5, -0.9] }, // N35 phone on mattress
+  { f: 2969, cInf: 5, focus: () => [0.5, 1.1, -0.9] }, // N36 medium kitchen, focus between the two figures
   { f: 3034, cInf: 5, focus: () => [-1.8, 1.1, 1.9] }, // N37 wide, neighbour at fence
   { f: 3096, cInf: 5, focus: () => [0.8, 1.1, 2.2] }, // N38 penagih at fence
   { f: 3184, cInf: 5, focus: () => [0.2, 1.0, -0.3] }, // N39 Ujangkeju sitting on terrace
@@ -786,6 +827,7 @@ const DOF: { f: number; cInf: number; dur?: number; focus?: () => [number, numbe
   { f: 4072, cInf: 5, focus: () => [0, 1.5, -0.6] }, // N48 close-up head
   { f: 4180, cInf: 5, focus: () => [0.3, 1.1, 1.6] }, // N49 terrace, Ujangkeju at yard edge
   { f: 4241, cInf: 5, focus: () => [0.3, 1.1, 1.6] }, // N50 terrace, Ujangkeju at yard edge
+  { f: 4304, cInf: 0, focus: () => [0.25, 2.2, -2.2] }, // N51 wide end card, all sharp
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;

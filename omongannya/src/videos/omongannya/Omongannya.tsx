@@ -4,8 +4,8 @@
 // whole look (world, characters, camera, movement per the old
 // production law); subtitles stay Full Ricks. One three.js world
 // (world.tsx, Majapahit structure) posed per frame from the story
-// timeline. Test build: only N04, N06, N13, N30 are fully built in
-// world.tsx. Camera GLIDES (Majapahit grammar: smootherstep glides,
+// timeline. All 51 shots are built (BLOK AKHIR 2026-12-10: N36
+// kitchen + N51 end card); no shot is a placeholder anymore. Camera GLIDES (Majapahit grammar: smootherstep glides,
 // holds creep push-in); framing changes ONLY via hard cut.
 // Post chain (Majapahit.tsx):
 //   InkPass (world ink lines, own pass) -> lens blur pre + main
@@ -158,6 +158,85 @@ const WordSub: React.FC = () => {
   );
 };
 
+/** End card (N51, BLOK AKHIR 2026-12-10): frames 4304-4423
+ *  (143.48-147.48 s), no VO, no subtitle word. The title question,
+ *  the comment CTA and the INFOIN AJA mark fade in over the first
+ *  1.5 s and hold over the wide dusk house (world.tsx teras set +
+ *  end-card table + fireflies). Title sits in the top ~13-24% of
+ *  the frame, CTA ~52-58%, mark ~89%, all inside the ~3% safe
+ *  margin; the terrace table top lands ~66% down the frame, clear
+ *  of every text block. Same Poppins ExtraBold + thick black
+ *  outline discipline as the Full Ricks subtitles, no pill. */
+const EndCard: React.FC = () => {
+  const f = useCurrentFrame();
+  if (f < 4304) return null;
+  const op = Math.min(1, (f - 4304) / 45);
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", zIndex: 10, opacity: op }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 240,
+          left: 0,
+          right: 0,
+          textAlign: "center",
+          padding: "0 40px",
+          color: "#FFFFFF",
+          fontFamily: '"Poppins", sans-serif',
+          fontWeight: 800,
+          fontSize: 64,
+          lineHeight: 1.15,
+          letterSpacing: 0.5,
+          WebkitTextStroke: "2px #0B0B0B",
+          paintOrder: "stroke fill",
+          textShadow: "5px 5px 0 #0B0B0B",
+        }}
+      >
+        Omongannya Miliaran, Tapi Hidupnya Dikejar Tagihan?
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          top: 1000,
+          left: 0,
+          right: 0,
+          textAlign: "center",
+          padding: "0 60px",
+          color: "#FFE8B0",
+          fontFamily: '"Poppins", sans-serif',
+          fontWeight: 800,
+          fontSize: 44,
+          lineHeight: 1.3,
+          WebkitTextStroke: "2px #0B0B0B",
+          paintOrder: "stroke fill",
+          textShadow: "4px 4px 0 #0B0B0B",
+        }}
+      >
+        Omongannya miliaran, tapi hidupnya dikejar tagihan? Tulis di komentar.
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          top: 1700,
+          left: 0,
+          right: 0,
+          textAlign: "center",
+          color: "#FFFFFF",
+          fontFamily: '"Poppins", sans-serif',
+          fontWeight: 800,
+          fontSize: 56,
+          letterSpacing: 6,
+          WebkitTextStroke: "2px #0B0B0B",
+          paintOrder: "stroke fill",
+          textShadow: "4px 4px 0 #0B0B0B",
+        }}
+      >
+        INFOIN AJA
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const PlaceLabel: React.FC = () => {
   const f = useCurrentFrame();
   if (f > 119) return null;
@@ -214,6 +293,7 @@ export const OmongannyaShort: React.FC = () => {
       </ThreeCanvas>
       <WordSub />
       <PlaceLabel />
+      <EndCard />
     </AbsoluteFill>
   );
 };
