@@ -882,14 +882,21 @@ const POSE: Record<CharPose, PoseDef> = {
   watch: { mode: "sit", expr: "surprised", tilt: 5, headTilt: -5, hold: () => HL(150, 900), hold2: () => H1(450, 900) },
   // N47 utang sedikit jadi utang banyak: standing in front of the
   // bedroom desk, sceptic forced smile, both hands low toward the
-  // receipt stacks: right hand to the big stack (440, 640), left
-  // hand to the small stack (180, 640). Both hands sit outside the
-  // torso (211-389), so KDM/SILIWANGI/tiger stay fully readable.
-  // Open palms (cup: round mitten hands) at both hands so the
-  // gesture reads as presenting the stacks. FIX-BLOKKAMAR: the old
-  // fan() palms rendered as two claw hands with 3 thin fingers each.
-  pointTable: { mode: "stand", expr: "sheepish", tilt: -7, hold: () => H1(440, 640), hold2: () => HL(180, 640),
-    post: (p, g) => { cup(p, [440, 640], g.u); cup(p, [180, 640], g.u); } },
+  // receipt stacks: right arm REACHES level toward the big stack
+  // (560, 495): from the shoulder (367, 441) the arm runs ~16 deg
+  // below horizontal, its axis hitting the big stack on the desk,
+  // so the gesture reads as pointing AT the stacks instead of
+  // hanging at his sides. Left hand stays low (180, 640). The
+  // reach arm is drawn BEHIND the torso (holdBehind, like the
+  // fish pose) so it cannot cross the KDM/SILIWANGI/tiger art;
+  // both cups sit outside the torso (211-389). Open palms (cup:
+  // round mitten hands). FIX-BLOKKAMAR2 (2026-12-10): the old
+  // both-hands-low version (440, 640) / (180, 640) read as
+  // standing neutral, not pointing at anything. The engine's
+  // point:1 arm was NOT used: it jabs ~45 deg up-right, which
+  // would aim at the wall clock, not the stacks.
+  pointTable: { mode: "stand", expr: "sheepish", tilt: -7, holdBehind: true, hold: () => H1(560, 495), hold2: () => HL(180, 640),
+    post: (p, g) => { cup(p, [560, 495], g.u); cup(p, [180, 640], g.u); } },
   // N48 loop, tulis di komentar: standing close-up, pointing at the
   // camera (old point arm), one eyebrow raised (sceptic), phone
   // showing 0 in the left hand low (255, 700): its top (652) only
