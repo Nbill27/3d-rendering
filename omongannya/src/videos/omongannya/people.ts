@@ -1184,6 +1184,103 @@ const POSE: Record<CharPose, PoseDef> = {
   // open low (180, 600).
   patternTap: { mode: "stand", expr: "half", tilt: -7, headTilt: 10, hold: () => H1(430, 700), hold2: () => HL(180, 600),
     post: (p, g) => { phonePattern(p, 430, 700); cup(p, [180, 600], g.u); } },
+  // ---- BLOK WARUNG poses (2026-12-10) ----
+  // All coordinates verified against the same geom() the older
+  // poses use: stand torso x 211-389, KDM text y ~470, SILIWANGI
+  // y ~514, tiger y ~540-620; hands at x 170-180 stay clear of the
+  // torso left edge (211), hands at x 430-450 stay clear of the
+  // torso right edge (389).
+  // N14 "Bro, bisa pinjam dulu nggak?": right palm open pleading
+  // toward the friend who just got paid (450, 480, right of the
+  // torso edge, clear of all chest art), left palm open low
+  // (200, 580, left of the torso, above the tabletop so it reads:
+  // FIX-WARUNG1, the first version at (200, 620) sat on the table
+  // edge and hid behind it). Sheepish face.
+  begPalm: { mode: "stand", expr: "sheepish", tilt: 6, headTilt: 5, hold: () => H1(450, 480), hold2: () => HL(200, 580),
+    post: (p, g) => { cup(p, [450, 480], g.u); cup(p, [200, 580], g.u); } },
+  // N14 teman baru gajian: holds three thin green bills up with
+  // BOTH hands at chest centre (250/350, 470), the same bill greens
+  // as the neighbour's hand-over in begMoney (N09), smiling.
+  // FIX-WARUNG1: the first version held the bills in one hand at
+  // the right canvas edge (445, 470), so at the N14 close-up camera
+  // they sat past the frame edge and never showed. Centred bills
+  // sit in front of his plain blue shirt (no chest art to cover)
+  // and read at a glance.
+  cashShow: { mode: "stand", expr: "smile", tilt: 6, hold: () => H1(350, 470), hold2: () => HL(250, 470),
+    post: (p, g) => {
+      p.poly([[252, 432], [348, 432], [348, 450], [252, 450]], "#7A9A5A", 3);
+      p.poly([[258, 452], [342, 452], [342, 470], [258, 470]], "#8AAA6A", 3);
+      p.poly([[264, 472], [348, 472], [348, 490], [264, 490]], "#6A8A4A", 3);
+      cup(p, [250, 470], g.u);
+      cup(p, [350, 470], g.u);
+    } },
+  // N22 paling hebat kalau lagi nongkrong: both arms spread wide
+  // (old openHands), chest out, chin up, big grin, the boast.
+  boast: { mode: "stand", expr: "biggrin", tilt: -7, headTilt: -8, openHands: 1 },
+  // N23 ngomongin investasi, bisnis properti: right hand raised
+  // palm-out beside the head (450, 380, right of the head edge
+  // 418, at chin height), left palm open low (180, 580, above the
+  // tabletop: FIX-WARUNG1, the first version at (180, 640) hid
+  // behind the table), smiling like explaining a big plan.
+  explain: { mode: "stand", expr: "smile", tilt: 6, hold: () => H1(450, 380), hold2: () => HL(180, 580),
+    post: (p, g) => { cup(p, [450, 380], g.u); cup(p, [180, 580], g.u); } },
+  // N24 rencana beli mobil sport: both hands grip a steering wheel
+  // held up at his right side, at shoulder height (centre
+  // (480, 410), r 46). FIX-WARUNG1: the first version put the
+  // wheel low in front (300, 690), below the warung tabletop, so
+  // it hid behind the table and the beat never read. FIX-WARUNG2:
+  // the side wheel at chest height (480, 560) read, but the left
+  // arm crossed the chest IN FRONT and covered KDM/SILIWANGI, and
+  // swapping hold/hold2 did NOT fix it (the fix2 render was
+  // byte-identical): holdBehind only works in SIT mode (toon.ts
+  // line 1089); in STAND mode the side -1 arm always draws in
+  // front and the side 1 arm is always front, so no flag can hide
+  // a crossing arm. The real fix is geometric: route the crossing
+  // arm ABOVE the chest text. With the wheel at shoulder height
+  // the left arm runs almost level at y 380-410, above KDM
+  // (top ~470) and clear of the head (right edge 418, wheel left
+  // edge 434), so it covers only black shirt; the wheel's bottom
+  // (456) clears KDM and its top (364) sits just below the chin,
+  // beside the jaw. He holds the wheel up like a kid pretending
+  // to drive, big grin, the sports-car dream.
+  steer: { mode: "stand", expr: "biggrin", tilt: -5, headTilt: -6, hold: () => H1(528, 410), hold2: () => HL(432, 410),
+    post: (p) => {
+      p.arc(480, 410, 46, 46, 0, 360, 5, INK);
+      p.stroke([[480, 410], [480, 368]], 4, INK);
+      p.stroke([[480, 410], [444, 436]], 4, INK);
+      p.stroke([[480, 410], [516, 436]], 4, INK);
+      p.dot(480, 410, 6, INK);
+    } },
+  // N25 mau punya rumah sendiri, mobil sendiri: both palms open
+  // at waist height (170, 580)/(430, 580), the listing gesture,
+  // left of / right of the torso, clear of the tiger, and above
+  // the tabletop (FIX-WARUNG1: the first version at y 620 sat on
+  // the table edge and read as two dots).
+  listBoth: { mode: "stand", expr: "smile", tilt: -5, hold: () => HL(170, 580), hold2: () => H1(430, 580),
+    post: (p, g) => { cup(p, [170, 580], g.u); cup(p, [430, 580], g.u); } },
+  // N26 berangkat umrah sama keluarga: one palm raised in prayer
+  // beside the head (460, 250, right of the head edge 418), hopeful
+  // face (open dot eyes looking up + wide smile + raised brows),
+  // chin up. FIX-WARUNG1: the first version clasped both hands low
+  // at the belly (300, 700), below the warung tabletop, so the
+  // prayer never read; the raised palm reads at a glance.
+  pray: { mode: "stand", expr: "hopeful", tilt: -5, headTilt: -8, hold: () => H1(460, 250),
+    post: (p, g) => cup(p, [460, 250], g.u) },
+  // N28 jawabannya cuma punya banyak cicilan: hands in the pockets
+  // (230, 600)/(370, 600), just above the tabletop so they peek
+  // above the table edge at his waist (FIX-WARUNG1: the first
+  // version at y 645 hid behind the table), but the face is
+  // sheepish (sceptic forced smile, brows up), the punchline after
+  // the big talk.
+  pocketSheep: { mode: "stand", expr: "sheepish", tilt: -5, hold: () => HL(230, 600), hold2: () => H1(370, 600) },
+  // N44 pinjol menelepon, teman-teman pergi: STANDING watch (the
+  // sit watch pose reads as just a head peeking over the warung
+  // table: a sit figure's shoulders sit below the tabletop, so
+  // only the head shows; FIX-WARUNG1). Standing, surprised face,
+  // torso turned toward the ringing phone on the table (tilt 5),
+  // head up (headTilt -5), hands low at his sides (design y 820,
+  // behind the table, out of the way); the KDM shirt reads fully.
+  watchStand: { mode: "stand", expr: "surprised", tilt: 5, headTilt: -5, hold: () => HL(170, 820), hold2: () => H1(430, 820) },
 };
 
 /** one person: role + pose + phase. Design space 600 x 1000, feet y 975.

@@ -193,6 +193,30 @@ export const BLOK_HP_SHOTS: TestShot[] = [
   { id: "N45", midFrame: 3779, midSeconds: 125.97, subtitleWordAtMid: "mencari", subject: "Close-up malam Ujangkeju kaos KDM, HP pola kemenangan, mata ikuti pola" },
 ];
 
+/** BLOK WARUNG (built 2026-12-10, wowo "gas kelarin semuanya"
+ *  phase 4): the 9 warung kopi shots that were still placeholders:
+ *  N14, N22, N23, N24, N25, N26, N27, N28, N44. Mid frame = (a + b) / 2
+ *  from LOCKED_TIMING.md v3 (floor). Subtitle word at the mid, from
+ *  words.ts (script words, Whisper times), verified programmatically
+ *  before writing this table; a null means the mid lands in a
+ *  Whisper inter-word gap, not a layering bug. N14 f1251: gap between
+ *  "nggak?" (ends 41.54 s) and "Besok" (starts 41.96 s). N22 f1925:
+ *  gap between "nongkrong." (ends 63.98 s) and "Ceritanya" (starts
+ *  64.34 s). N44 f3662: gap between "hari," (ends 121.80 s) and
+ *  "teman-temannya" (starts 122.22 s). N26 "sama" (74.64-74.74 s)
+ *  ends 0.01 s after the mid, so the word still shows at f2242. */
+export const BLOK_WARUNG_SHOTS: TestShot[] = [
+  { id: "N14", midFrame: 1251, midSeconds: 41.7, subtitleWordAtMid: null, subject: "Close-up warung Ujangkeju kaos KDM telapak tangan memelas pinjam uang, teman pegang uang gajian" },
+  { id: "N22", midFrame: 1925, midSeconds: 64.17, subtitleWordAtMid: null, subject: "Wide warung Ujangkeju kaos KDM sombong cerita sampai luar negeri, dua teman dengarkan di meja" },
+  { id: "N23", midFrame: 2011, midSeconds: 67.03, subtitleWordAtMid: "investasi,", subject: "Medium warung Ujangkeju kaos KDM jelaskan investasi dan bisnis properti, teman dengarkan" },
+  { id: "N24", midFrame: 2081, midSeconds: 69.37, subtitleWordAtMid: "beli", subject: "Close-up warung Ujangkeju kaos KDM pegang setir mobil sport, senyum lebar bermimpi" },
+  { id: "N25", midFrame: 2163, midSeconds: 72.1, subtitleWordAtMid: "sendiri,", subject: "Medium warung Ujangkeju kaos KDM hitung rencana rumah sendiri mobil sendiri, teman dengarkan" },
+  { id: "N26", midFrame: 2242, midSeconds: 74.73, subtitleWordAtMid: "sama", subject: "Close-up warung Ujangkeju kaos KDM tangan berdoa umrah sama keluarga, tumpukan struk di meja" },
+  { id: "N27", midFrame: 2305, midSeconds: 76.83, subtitleWordAtMid: "punya", subject: "Medium warung teman tunjuk Ujangkeju tanya aset apa, Ujangkeju angkat bahu, struk di meja" },
+  { id: "N28", midFrame: 2373, midSeconds: 79.1, subtitleWordAtMid: "cicilan.", subject: "Close-up warung Ujangkeju kaos KDM senyum dipaksakan tangan di saku, jawabannya cuma cicilan, sisi meja kosong" },
+  { id: "N44", midFrame: 3662, midSeconds: 122.07, subtitleWordAtMid: null, subject: "Medium warung malam Ujangkeju duduk tatap HP berdering PINJOL di meja, dua teman berjalan menjauh" },
+];
+
 // ---------------- camera (old style) ----------------
 // Grammar (cartoon_3d_short bible/camera.md, Majapahit / Konda
 // story.ts): every move is a symmetric smootherstep glide of 18-40 f;
@@ -253,6 +277,57 @@ const phoneOpenB = (f: number, f0: number) => dolly([0.18, 1.1, 3.25], [0, 1.0, 
 // moved in to x +/-0.65, so both read head-to-waist above the table.
 const warungA = (f: number, f0: number) => dolly([0, 1.5, 4.3], [0, 1.05, -0.6], pushK(f, f0, 0.001), { fov: 54 });
 const warungB = (f: number, f0: number) => dolly([0, 1.35, 3.8], [0, 1.05, -0.6], pushK(f, f0, 0.001), { fov: 52 });
+// ---- BLOK WARUNG cameras (2026-12-10) ----
+// Warung geometry the framings are built on (world.tsx): table top
+// y 0.78 at z -0.25..0.85, front panel z 0.88, stools front z 1.25,
+// glasses at x +/-1.0 on the table, back wall z -2.6, roof y 3.4.
+// Characters stand behind the table at z -0.6 (their lower bodies
+// hide behind the solid front panel, the FIX-MEJA2 lesson: never
+// stage a character inside the table depth). Every subject stays
+// within ~+-15 deg of the view axis (horizontal half-FOV ~15 deg,
+// FIX-TERAS1): close-ups sit 2.8-3.3 m out, mediums 3.6-4.2 m,
+// the N22 wide 4.8-5.2 m, N44 from the left so the empty foreground
+// stool and both departing friends share the frame. Glide keys start
+// 20 f before the mid still frame (Konda rule), dur 20.
+// N14 close-up, pleading palm: slightly from the right so the
+// pleading hand reaches toward the friend with the pay money.
+const warungCU14A = (f: number, f0: number) => dolly([0.35, 1.5, 3.3], [0.15, 1.2, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+const warungCU14B = (f: number, f0: number) => dolly([0.2, 1.45, 3.0], [0.15, 1.2, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+// N22 wide, the boast: far back so Ujangkeju centre and both friends
+// at x +/-1.0 stay inside the cone, roof + string lights + road read.
+const warungWideA = (f: number, f0: number) => dolly([0, 1.6, 5.2], [0, 1.1, -0.6], pushK(f, f0, 0.001), { fov: 54 });
+const warungWideB = (f: number, f0: number) => dolly([0, 1.55, 4.8], [0, 1.1, -0.6], pushK(f, f0, 0.001), { fov: 52 });
+// N23 medium, investments: from the left, so the explaining hand
+// rises on the open side and the listening friend sits right.
+const warungMed23A = (f: number, f0: number) => dolly([-0.6, 1.5, 4.2], [0, 1.1, -0.6], pushK(f, f0, 0.001), { fov: 52 });
+const warungMed23B = (f: number, f0: number) => dolly([-0.4, 1.45, 3.8], [0, 1.1, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+// N24 close-up, sports car dream: straight-on, tight, so the
+// steering-wheel hands and the big grin fill the frame.
+const warungCU24A = (f: number, f0: number) => dolly([0, 1.5, 3.1], [0, 1.2, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+const warungCU24B = (f: number, f0: number) => dolly([0, 1.45, 2.8], [0, 1.2, -0.6], pushK(f, f0, 0.001), { fov: 46 });
+// N25 medium, the list: from the right, mirroring N23, so the two
+// medium beats read as different angles, not the same frame.
+const warungMed25A = (f: number, f0: number) => dolly([0.4, 1.5, 4.2], [0, 1.1, -0.6], pushK(f, f0, 0.001), { fov: 52 });
+const warungMed25B = (f: number, f0: number) => dolly([0.2, 1.45, 3.8], [0, 1.1, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+// N26 close-up, umrah prayer: slightly from the left, so the receipt
+// stacks on the table read at the bottom of frame beside his hands.
+const warungCU26A = (f: number, f0: number) => dolly([-0.25, 1.5, 3.1], [0, 1.25, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+const warungCU26B = (f: number, f0: number) => dolly([-0.1, 1.45, 2.8], [0, 1.25, -0.6], pushK(f, f0, 0.001), { fov: 46 });
+// N27 medium, "punya aset apa": from the right, the pointing friend
+// on the open side, Ujangkeju shrugging left, stacks on the table.
+const warungMed27A = (f: number, f0: number) => dolly([0.3, 1.5, 4.0], [0.05, 1.1, -0.6], pushK(f, f0, 0.001), { fov: 52 });
+const warungMed27B = (f: number, f0: number) => dolly([0.1, 1.45, 3.6], [0.05, 1.1, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+// N28 close-up, the punchline: slightly from the right, Ujangkeju
+// left of centre so the empty right side of the table (untouched
+// glass, no friend) reads beside his forced smile.
+const warungCU28A = (f: number, f0: number) => dolly([0.35, 1.5, 3.2], [-0.1, 1.2, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+const warungCU28B = (f: number, f0: number) => dolly([0.2, 1.45, 2.9], [-0.1, 1.2, -0.6], pushK(f, f0, 0.001), { fov: 46 });
+// N44 medium, friends leaving: from the left, so the empty foreground
+// stool (left edge), Ujangkeju at the table, the ringing phone and
+// both friends walking right share one frame; the look stays between
+// Ujangkeju and the friends so nobody crosses the ~15 deg edge.
+const warungLeaveA = (f: number, f0: number) => dolly([-1.6, 1.55, 4.6], [0.2, 1.05, -0.3], pushK(f, f0, 0.001), { fov: 54 });
+const warungLeaveB = (f: number, f0: number) => dolly([-1.4, 1.5, 4.2], [0.2, 1.05, -0.3], pushK(f, f0, 0.001), { fov: 52 });
 // N30 close-up: dolly-in plus a slow pan left, from the raised phone
 // toward Ujangkeju, so the win and the winner share one moving shot.
 const winA = (f: number, f0: number) => dolly([0.65, 1.5, 4.6], [-0.1, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 52 });
@@ -565,6 +640,7 @@ const CAMS: Record<string, Key[]> = {
   N11: [{ f: 960, s: (f) => terasMedA(f, 960) }, { f: 991, dur: 20, s: (f) => terasMedB(f, 991) }],
   N12: [{ f: 1063, s: (f) => terasPointA(f, 1063) }, { f: 1084, dur: 20, s: (f) => terasPointB(f, 1084) }],
   N13: [{ f: 1147, s: (f) => warungA(f, 1147) }, { f: 1159, dur: 20, s: (f) => warungB(f, 1159) }],
+  N14: [{ f: 1212, s: (f) => warungCU14A(f, 1212) }, { f: 1231, dur: 20, s: (f) => warungCU14B(f, 1231) }],
   N15: [{ f: 1291, s: (f) => terasStreetA(f, 1291) }, { f: 1307, dur: 20, s: (f) => terasStreetB(f, 1307) }],
   N16: [{ f: 1364, s: (f) => hpCUA(f, 1364) }, { f: 1397, dur: 20, s: (f) => hpCUB(f, 1397) }],
   N17: [{ f: 1472, s: (f) => hpSitMedA(f, 1472) }, { f: 1502, dur: 20, s: (f) => hpSitMedB(f, 1502) }],
@@ -572,6 +648,13 @@ const CAMS: Record<string, Key[]> = {
   N19: [{ f: 1667, s: (f) => hpSpinA(f, 1667) }, { f: 1680, dur: 20, s: (f) => hpSpinB(f, 1680) }],
   N20: [{ f: 1735, s: (f) => phoneTransferA(f, 1735) }, { f: 1751, dur: 20, s: (f) => phoneTransferB(f, 1751) }],
   N21: [{ f: 1808, s: (f) => hpZeroA(f, 1808) }, { f: 1822, dur: 20, s: (f) => hpZeroB(f, 1822) }],
+  N22: [{ f: 1877, s: (f) => warungWideA(f, 1877) }, { f: 1905, dur: 20, s: (f) => warungWideB(f, 1905) }],
+  N23: [{ f: 1975, s: (f) => warungMed23A(f, 1975) }, { f: 1991, dur: 20, s: (f) => warungMed23B(f, 1991) }],
+  N24: [{ f: 2048, s: (f) => warungCU24A(f, 2048) }, { f: 2061, dur: 20, s: (f) => warungCU24B(f, 2061) }],
+  N25: [{ f: 2116, s: (f) => warungMed25A(f, 2116) }, { f: 2143, dur: 20, s: (f) => warungMed25B(f, 2143) }],
+  N26: [{ f: 2211, s: (f) => warungCU26A(f, 2211) }, { f: 2222, dur: 20, s: (f) => warungCU26B(f, 2222) }],
+  N27: [{ f: 2274, s: (f) => warungMed27A(f, 2274) }, { f: 2285, dur: 20, s: (f) => warungMed27B(f, 2285) }],
+  N28: [{ f: 2337, s: (f) => warungCU28A(f, 2337) }, { f: 2353, dur: 20, s: (f) => warungCU28B(f, 2353) }],
   N29: [{ f: 2410, s: (f) => hpLoseA(f, 2410) }, { f: 2427, dur: 20, s: (f) => hpLoseB(f, 2427) }],
   N30: [{ f: 2486, s: (f) => winA(f, 2486) }, { f: 2521, dur: 20, s: (f) => winB(f, 2521) }],
   N31: [{ f: 2597, s: (f) => hpRaiseA(f, 2597) }, { f: 2621, dur: 20, s: (f) => hpRaiseB(f, 2621) }],
@@ -586,6 +669,7 @@ const CAMS: Record<string, Key[]> = {
   N41: [{ f: 3398, s: (f) => terasSkyA(f, 3398) }, { f: 3411, dur: 20, s: (f) => terasSkyB(f, 3411) }],
   N42: [{ f: 3466, s: (f) => terasGroundA(f, 3466) }, { f: 3480, dur: 20, s: (f) => terasGroundB(f, 3480) }],
   N43: [{ f: 3536, s: (f) => bedRingWideA(f, 3536) }, { f: 3550, dur: 20, s: (f) => bedRingWideB(f, 3550) }],
+  N44: [{ f: 3605, s: (f) => warungLeaveA(f, 3605) }, { f: 3642, dur: 20, s: (f) => warungLeaveB(f, 3642) }],
   N45: [{ f: 3720, s: (f) => hpPatternA(f, 3720) }, { f: 3759, dur: 20, s: (f) => hpPatternB(f, 3759) }],
   N46: [{ f: 3839, s: (f) => bedCUlA(f, 3839) }, { f: 3875, dur: 20, s: (f) => bedCUlB(f, 3875) }],
   N47: [{ f: 3952, s: (f) => bedDeskA(f, 3952) }, { f: 3991, dur: 20, s: (f) => bedDeskB(f, 3991) }],
@@ -633,7 +717,8 @@ export type CharPose =
   | "pointPhone" | "laugh" | "tilt" | "basket" | "carry" | "show" | "amused" | "phoneHip" | "phoneListen"
   | "lounge" | "wake" | "chest" | "sitPhone" | "shrugPhone" | "dropPhone" | "watch" | "pointTable" | "pointZero"
   | "begMoney" | "shrugStand" | "pocketsConf" | "pointSmall" | "shrugPhoneStand" | "flatStand" | "billHold" | "offerPaper" | "sitShrug" | "broomCarry" | "pointUp" | "pointDown" | "pointComment"
-  | "blockWa" | "register" | "spin" | "zeroStare" | "losePoint" | "raisePhone" | "pointWin" | "tapDeposit" | "patternTap";
+  | "blockWa" | "register" | "spin" | "zeroStare" | "losePoint" | "raisePhone" | "pointWin" | "tapDeposit" | "patternTap"
+  | "begPalm" | "cashShow" | "boast" | "explain" | "steer" | "listBoth" | "pray" | "pocketSheep" | "watchStand";
 
 /** DOF focus per shot (cInf = blur-disc radius in px at 1080x1920
  *  for things at infinity; 0 = all sharp). Values follow the shipped
@@ -659,7 +744,7 @@ const DOF: { f: number; cInf: number; dur?: number; focus?: () => [number, numbe
   { f: 960, cInf: 5, focus: () => [0, 1.1, -0.3] }, // N11 medium terrace
   { f: 1063, cInf: 6, focus: () => [0, 1.1, -0.3] }, // N12 close-up point
   { f: 1147, cInf: 5, focus: () => [0, 1.1, -0.6] }, // N13 warung pair
-  { f: 1212, cInf: 5 },
+  { f: 1212, cInf: 5, focus: () => [-0.15, 1.2, -0.6] }, // N14 close-up, pleading Ujangkeju head
   { f: 1291, cInf: 5, focus: () => [-0.2, 1.0, 1.6] }, // N15 street, Ujangkeju near
   // BLOK HP/PINJOL (2026-12-10): macro phone focus is the hero
   // phoneCard at (0, 1.0, 0.5); close-up focus is Ujangkeju's head;
@@ -670,6 +755,16 @@ const DOF: { f: number; cInf: number; dur?: number; focus?: () => [number, numbe
   { f: 1667, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N19 close-up head
   { f: 1735, cInf: 5, focus: () => [0, 1.0, 0.5] }, // N20 macro phone
   { f: 1808, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N21 close-up head
+  // BLOK WARUNG (2026-12-10): close-up focus is Ujangkeju's head,
+  // medium focus the pair, N22 wide all sharp so the whole warung
+  // (roof, lights, road) stays readable.
+  { f: 1877, cInf: 0, focus: () => [0, 1.1, -0.6] }, // N22 wide, all sharp
+  { f: 1975, cInf: 5, focus: () => [-0.2, 1.1, -0.6] }, // N23 medium, explaining Ujangkeju
+  { f: 2048, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N24 close-up head
+  { f: 2116, cInf: 5, focus: () => [-0.1, 1.1, -0.6] }, // N25 medium, listing Ujangkeju
+  { f: 2211, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N26 close-up head
+  { f: 2274, cInf: 5, focus: () => [-0.25, 1.1, -0.6] }, // N27 medium, shrugging Ujangkeju
+  { f: 2337, cInf: 6, focus: () => [-0.3, 1.5, -0.6] }, // N28 close-up head
   { f: 2410, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N29 close-up head
   { f: 2486, cInf: 6, focus: () => [-0.75, 1.65, -0.4] }, // N30 Ujangkeju head
   { f: 2597, cInf: 5, focus: () => [0, 1.3, -0.6] }, // N31 medium, raised phone
@@ -684,6 +779,7 @@ const DOF: { f: number; cInf: number; dur?: number; focus?: () => [number, numbe
   { f: 3398, cInf: 6, focus: () => [0.3, 1.3, 1.6] }, // N41 close-up sky
   { f: 3466, cInf: 6, focus: () => [0.3, 1.1, 1.6] }, // N42 close-up ground
   { f: 3536, cInf: 0, focus: () => [-1.1, 0.7, -0.5] }, // N43 wide night, all sharp
+  { f: 3605, cInf: 5, focus: () => [-0.6, 1.1, -0.6] }, // N44 medium, Ujangkeju at the table + ringing phone
   { f: 3720, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N45 close-up head
   { f: 3839, cInf: 5, focus: () => [0, 1.5, -0.6] }, // N46 close-up head
   { f: 3952, cInf: 5, focus: () => [1.0, 1.0, -0.8] }, // N47 desk + stacks

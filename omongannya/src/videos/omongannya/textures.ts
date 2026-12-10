@@ -427,6 +427,61 @@ export const fanBlades = () =>
     g.fill();
   });
 
+/** Warung wall poster (BLOK WARUNG, N14/N22-N28/N44 only): a small
+ *  framed dusk landscape painted from code, 320x448. Warm orange
+ *  sky, low sun, dark hill silhouettes, no text, no brand, so the
+ *  warung back wall is never a flat empty plane in the new shots.
+ *  Gated per-shot in world.tsx, so N13/N30 stay byte-identical. */
+export const warungPoster = () =>
+  ctex("warung-poster", 320, 448, (g) => {
+    const sky = g.createLinearGradient(0, 0, 0, 448);
+    sky.addColorStop(0, "#E8A878");
+    sky.addColorStop(0.55, "#D88A5A");
+    sky.addColorStop(1, "#8A5A4A");
+    g.fillStyle = sky;
+    g.fillRect(0, 0, 320, 448);
+    // Low sun.
+    g.fillStyle = "#FFE8B0";
+    g.beginPath();
+    g.arc(160, 190, 42, 0, Math.PI * 2);
+    g.fill();
+    // Two hill ridges, darker as they come nearer.
+    g.fillStyle = "#6A4A3A";
+    g.beginPath();
+    g.moveTo(0, 448);
+    g.lineTo(0, 300);
+    g.quadraticCurveTo(90, 250, 170, 300);
+    g.quadraticCurveTo(250, 340, 320, 290);
+    g.lineTo(320, 448);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#3E2E26";
+    g.beginPath();
+    g.moveTo(0, 448);
+    g.lineTo(0, 360);
+    g.quadraticCurveTo(110, 310, 210, 360);
+    g.quadraticCurveTo(280, 390, 320, 350);
+    g.lineTo(320, 448);
+    g.closePath();
+    g.fill();
+    // A few palm silhouettes on the near ridge.
+    g.strokeStyle = "#3E2E26";
+    g.lineWidth = 6;
+    g.lineCap = "round";
+    for (const [px, py] of [[70, 352], [250, 356]] as const) {
+      g.beginPath();
+      g.moveTo(px, py);
+      g.lineTo(px, py - 42);
+      g.stroke();
+      for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) {
+        g.beginPath();
+        g.moveTo(px, py - 42);
+        g.lineTo(px + Math.sin(a) * 26, py - 42 - Math.cos(a) * 16);
+        g.stroke();
+      }
+    }
+  });
+
 /** A motorbike silhouette, drawn from code on a transparent card:
  *  two wheels, a body and a rider, dark, with a headlight. In the
  *  rebuilt world it rides ON the road far behind the warung table

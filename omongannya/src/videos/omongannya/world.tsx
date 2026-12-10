@@ -16,9 +16,10 @@
 // N03, N05, N07, N08, N34, N35, N43, N46, N47, N48, and BLOK
 // TERAS/JALAN (2026-12-10) built N09, N10, N11, N12, N15, N37, N38,
 // N39, N41, N42, N49, N50, and BLOK HP/PINJOL (2026-12-10) built
-// N16, N17, N18, N19, N20, N21, N29, N31, N32, N33, N40, N45; any
-// other shot renders the bedroom set only as a placeholder, never
-// claimed as built.
+// N16, N17, N18, N19, N20, N21, N29, N31, N32, N33, N40, N45, and
+// BLOK WARUNG (2026-12-10) built N14, N22, N23, N24, N25, N26, N27,
+// N28, N44; any other shot renders the bedroom set only as a
+// placeholder, never claimed as built.
 // Every shot has 3 layers: foreground (near the lens, DOF-blurred),
 // midground (where the action happens), background (sky, treeline,
 // wall). Shadows are on, the rim light separates characters from
@@ -34,7 +35,7 @@ import { TONE, CHAR, untone, twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage, type Slot } from "./cast";
 import { FPS, shotAt, camAt, focusAt, clamp01, type Light } from "./story";
-import { phoneScreen, pinjolCallScreen, thumbTexture, fanBlades, motorBike, glintTex, clockFace, receiptSheet, type PhoneState } from "./textures";
+import { phoneScreen, pinjolCallScreen, thumbTexture, fanBlades, motorBike, glintTex, clockFace, receiptSheet, warungPoster, type PhoneState } from "./textures";
 
 type Mats = Record<string, THREE.MeshLambertMaterial>;
 
@@ -105,6 +106,10 @@ const treelineTex = () =>
  *  objection). Every other shot shows the bedroom set as a
  *  placeholder until its own set is built. */
 const WARUNG_SHOTS = new Set(["N13", "N14", "N22", "N23", "N24", "N25", "N26", "N27", "N28", "N30", "N44"]);
+/** The 9 BLOK WARUNG shots (2026-12-10): the new warung props
+ *  (money, receipt stacks, ringing phone, wall dress, dust) are
+ *  gated to exactly these ids, so N13/N30 stay byte-identical. */
+const WARUNG_NEW_SHOTS = new Set(["N14", "N22", "N23", "N24", "N25", "N26", "N27", "N28", "N44"]);
 /** Shots set on the terrace / kampung street (BLOK TERAS/JALAN
  *  2026-12-10): the terrace set + bamboo fence + dirt street are
  *  built in this.teras; every other shot shows the bedroom set as a
@@ -156,6 +161,48 @@ const SLOTS: Record<string, Slot[]> = {
     { role: "tetangga", pose: "stand", x: 0.6, y: 0, z: -0.6, scale: 0.98 },
   ],
   N30: [{ role: "ujangkeju", pose: "proud", x: -0.75, y: 0, z: -0.4, scale: 1.05 }],
+  // BLOK WARUNG (2026-12-10): KDM shirt from N01 (FIX-KDM), so
+  // every Ujangkeju slot here uses role "ujangkeju", never
+  // "ujangkejuPlain". All 9 shots stage on the existing warung set
+  // (the same warung as N13/N30). Characters stand behind the table
+  // at z -0.6 (their lower bodies hide behind the solid front panel,
+  // the FIX-MEJA2 lesson: never stage a character inside the table
+  // depth z -0.25..0.85). N44's Ujangkeju STANDS (watchStand pose)
+  // while the two friends walk away (dynamic slot x + z + phase,
+  // see update()): they start behind the table and end past its
+  // ends, mid-stride at the mid frame. FIX-WARUNG1: the sit
+  // "watch" pose read as just a head peeking over the table (a sit
+  // figure's shoulders sit below the tabletop), so N44 stages him
+  // standing; the full torso and KDM shirt read above the table.
+  N14: [
+    { role: "ujangkeju", pose: "begPalm", x: -0.15, y: 0, z: -0.6, scale: 1 },
+    { role: "teman", pose: "cashShow", x: 0.7, y: 0, z: -0.6, scale: 0.95 },
+  ],
+  N22: [
+    { role: "ujangkeju", pose: "boast", x: 0, y: 0, z: -0.6, scale: 1 },
+    { role: "teman", pose: "stand", x: -1.0, y: 0, z: -0.6, scale: 0.95 },
+    { role: "teman", pose: "flatStand", x: 1.0, y: 0, z: -0.6, scale: 0.95 },
+  ],
+  N23: [
+    { role: "ujangkeju", pose: "explain", x: -0.2, y: 0, z: -0.6, scale: 1 },
+    { role: "teman", pose: "stand", x: 0.75, y: 0, z: -0.6, scale: 0.95 },
+  ],
+  N24: [{ role: "ujangkeju", pose: "steer", x: 0, y: 0, z: -0.6, scale: 1.05 }],
+  N25: [
+    { role: "ujangkeju", pose: "listBoth", x: -0.1, y: 0, z: -0.6, scale: 1 },
+    { role: "teman", pose: "stand", x: 0.85, y: 0, z: -0.6, scale: 0.95 },
+  ],
+  N26: [{ role: "ujangkeju", pose: "pray", x: 0, y: 0, z: -0.6, scale: 1.05 }],
+  N27: [
+    { role: "ujangkeju", pose: "shrugStand", x: -0.25, y: 0, z: -0.6, scale: 1 },
+    { role: "teman", pose: "pointSmall", x: 0.8, y: 0, z: -0.6, scale: 0.95, mirror: true },
+  ],
+  N28: [{ role: "ujangkeju", pose: "pocketSheep", x: -0.3, y: 0, z: -0.6, scale: 1.05 }],
+  N44: [
+    { role: "ujangkeju", pose: "watchStand", x: -0.6, y: 0, z: -0.6, scale: 1 },
+    { role: "teman", pose: "walk", x: 0.3, y: 0, z: -0.6, scale: 1 }, // walk path starts here, see update()
+    { role: "teman", pose: "walk", x: 0.9, y: 0, z: -0.6, scale: 0.95, mirror: true }, // walk path starts here, see update()
+  ],
   N34: [{ role: "ujangkeju", pose: "shrugPhone", x: -1.1, y: 0, z: 0, scale: 1 }],
   N35: [{ role: "ujangkeju", pose: "dropPhone", x: -1.1, y: 0, z: 0, scale: 1 }],
   // FIX-BLOKKAMAR: N43 moves in and grows (was x -0.7, scale 1, and
@@ -282,6 +329,18 @@ export class World {
   private receiptFloor: THREE.Group; private receiptStacks: THREE.Group;
   private ringPhones: THREE.Group; private ringPhoneA: THREE.Group; private ringPhoneB: THREE.Group;
   private ringGlow: THREE.Sprite; private ringGlowB: THREE.Sprite;
+  // BLOK WARUNG gated props (visible only in their own new shots,
+  // see update): warungMoney = pay-money stacks on the table (N14,
+  // N22); warungReceipts = two instalment receipt stacks on the
+  // table (N26, N27, N28); warungRingPhone = the ringing pinjol
+  // phone on the table (N44); warungWallDress = wall clock + dusk
+  // poster on the back wall (all 9 new shots); warungDust = dust
+  // motes drifting in the lamp light at the sides, never on a
+  // shirt chest (all 9 new shots).
+  private warungMoney: THREE.Group; private warungReceipts: THREE.Group;
+  private warungRingPhone: THREE.Group; private warungRingGlow: THREE.Sprite;
+  private warungWallDress: THREE.Group;
+  private warungDust: { m: THREE.Sprite; x: number; y: number; z: number; ph: number; sp: number }[] = [];
   // FIX-BLOKKAMAR: the foreground bed corner near the lens
   // (mattress + pillow) is lowered for the sitting/wide bedroom
   // shots only, so it stops eating the bottom 25-35% of the frame;
@@ -750,6 +809,97 @@ export class World {
     const slip = plane(0.42, 0.2, new THREE.MeshBasicMaterial({ color: "#F5D84A", side: THREE.DoubleSide }));
     slip.rotation.x = -Math.PI / 2; slip.rotation.z = 0.15; slip.position.set(0.65, 0.83, -0.6 + TABLE_DZ); slip.layers.set(NOINK); wr.add(slip);
     const wallet = box(0.22, 0.05, 0.14, darkMat); wallet.position.set(0.95, 0.85, -0.75 + TABLE_DZ); wallet.rotation.y = 0.4; wr.add(wallet);
+    // BLOK WARUNG gated props (2026-12-10): all added to `wr`, all
+    // hidden except in their own new shots (see update), so N13/N30
+    // stay byte-identical. Table top surface is y 0.82 (top box
+    // 0.08 thick centred 0.78); table props sit on it, clear of the
+    // slip (0.65, 0.3), the wallet (0.95, 0.15) and the glasses
+    // (+/-1.0, 0.3).
+    // Pay money (N14, N22): two small stacks of thin green bills
+    // on the left of the table + one loose bill flat beside them.
+    this.warungMoney = new THREE.Group();
+    const billCols = ["#7A9A5A", "#8AAA6A", "#6A8A4A"];
+    for (let i = 0; i < 3; i++) {
+      const b = box(0.16, 0.012, 0.09, new THREE.MeshBasicMaterial({ color: billCols[i % 3] }));
+      b.position.set(-0.45 + (i % 2) * 0.008, 0.828 + i * 0.013, 0.15); b.rotation.y = 0.12 + (i - 1) * 0.06; this.warungMoney.add(b);
+    }
+    for (let i = 0; i < 2; i++) {
+      const b = box(0.16, 0.012, 0.09, new THREE.MeshBasicMaterial({ color: billCols[(i + 1) % 3] }));
+      b.position.set(-0.15 + (i % 2) * 0.008, 0.828 + i * 0.013, 0.45); b.rotation.y = -0.1 + i * 0.08; this.warungMoney.add(b);
+    }
+    const looseBill = plane(0.16, 0.09, new THREE.MeshBasicMaterial({ color: "#8AAA6A", side: THREE.DoubleSide }));
+    looseBill.rotation.x = -Math.PI / 2; looseBill.rotation.z = 0.3; looseBill.position.set(-0.3, 0.826, 0.3); looseBill.layers.set(NOINK); this.warungMoney.add(looseBill);
+    this.warungMoney.visible = false; wr.add(this.warungMoney);
+    // Instalment receipt stacks (N26, N27, N28): the N47 pattern,
+    // smaller, on the table left: a small stack (3 sheets,
+    // "sedikit") and a big stack (7 sheets, "banyak") with printed
+    // top sheets, so the punchline "cuma punya banyak cicilan"
+    // reads at a glance in N28.
+    this.warungReceipts = new THREE.Group();
+    const rSheetCols = ["#FFFFFF", "#F5F0E8"];
+    for (let i = 0; i < 3; i++) {
+      const s = box(0.2, 0.012, 0.26, new THREE.MeshBasicMaterial({ color: rSheetCols[i % 2] }));
+      s.position.set(-0.5 + (i % 2) * 0.008, 0.828 + i * 0.013, 0.25); s.rotation.y = 0.1 + (i - 1) * 0.05; this.warungReceipts.add(s);
+    }
+    for (let i = 0; i < 7; i++) {
+      const s = box(0.26, 0.012, 0.32, new THREE.MeshBasicMaterial({ color: rSheetCols[i % 2] }));
+      s.position.set(-0.05 + (i % 2) * 0.01, 0.828 + i * 0.013, 0.5); s.rotation.y = -0.08 + (i % 3 - 1) * 0.05; this.warungReceipts.add(s);
+    }
+    const recTopSmall = plane(0.18, 0.24, new THREE.MeshBasicMaterial({ map: receiptSheet(), side: THREE.DoubleSide }));
+    recTopSmall.rotation.x = -Math.PI / 2; recTopSmall.rotation.z = -0.12; recTopSmall.position.set(-0.5, 0.862, 0.25); recTopSmall.layers.set(NOINK); this.warungReceipts.add(recTopSmall);
+    const recTopBig = plane(0.24, 0.3, new THREE.MeshBasicMaterial({ map: receiptSheet(), side: THREE.DoubleSide }));
+    recTopBig.rotation.x = -Math.PI / 2; recTopBig.rotation.z = 0.15; recTopBig.position.set(-0.05, 0.914, 0.5); recTopBig.layers.set(NOINK); this.warungReceipts.add(recTopBig);
+    this.warungReceipts.visible = false; wr.add(this.warungReceipts);
+    // Ringing pinjol phone (N44): the N43 pattern on the table,
+    // tilted back ~20 deg, bottom edge on the tabletop, generic
+    // call screen (PINJOL + "menelepon...", no brand, no app name,
+    // no logo) with its own pulsing glow, so "Pinjol menelepon"
+    // reads while the friends walk away.
+    this.warungRingPhone = new THREE.Group();
+    const wrBody = box(0.1, 0.19, 0.015, darkMat); this.warungRingPhone.add(wrBody);
+    const wrScreen = plane(0.09, 0.17, new THREE.MeshBasicMaterial({ map: pinjolCallScreen() }));
+    wrScreen.position.z = 0.009; wrScreen.layers.set(NOINK); this.warungRingPhone.add(wrScreen);
+    this.warungRingPhone.position.set(0.35, 0.99, 0.45); this.warungRingPhone.rotation.set(-0.35, 0, 0.06); this.warungRingPhone.scale.setScalar(1.8);
+    const wrGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(0.6, 0.9, 1), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+    wrGlow.scale.setScalar(0.8); wrGlow.position.set(0.35, 1.04, 0.5); wrGlow.layers.set(NOINK);
+    this.warungRingGlow = wrGlow;
+    this.warungRingPhone.visible = false; wrGlow.visible = false; wr.add(this.warungRingPhone); wr.add(wrGlow);
+    // Wall dress (all 9 new shots): a wall clock (the bedroom clock
+    // pattern: dark body + painted face, fixed hands at 10:10) and
+    // a framed dusk-landscape poster on the back wall, so the wall
+    // behind the characters is never 40-55% empty. The clock has no
+    // moving second hand here; the painted face already carries
+    // hands. FIX-WARUNG1: the first version hung the clock at
+    // x -1.8 and the poster at x 1.8, past the ~15 deg horizontal
+    // half-FOV of the warung close-ups and mediums (the wall at
+    // z -2.48 is only ~1.4-1.7 m of half-width at the wall), so
+    // they were out of frame or half-cut at the edges. They now
+    // sit at x -1.1 / +1.15, visible in the close-ups and mediums
+    // as well as the wide N22; the clock bottom (1.67 m) clears
+    // the heads of the seated Ujangkeju (~1.67 m) and the poster
+    // does not cover the teman's head.
+    this.warungWallDress = new THREE.Group();
+    const wClockBody = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.04, 24), darkMat);
+    wClockBody.rotation.x = Math.PI / 2; wClockBody.position.set(-1.1, 1.95, -2.51); this.warungWallDress.add(wClockBody);
+    const wClockFace = new THREE.Mesh(new THREE.CircleGeometry(0.28, 32), new THREE.MeshBasicMaterial({ map: clockFace() }));
+    wClockFace.position.set(-1.1, 1.95, -2.48); wClockFace.layers.set(NOINK); this.warungWallDress.add(wClockFace);
+    const wPosterFrame = box(0.78, 1.06, 0.03, woodDark); wPosterFrame.position.set(1.15, 1.85, -2.5); this.warungWallDress.add(wPosterFrame);
+    const wPoster = plane(0.7, 0.98, new THREE.MeshBasicMaterial({ map: warungPoster() }));
+    wPoster.position.set(1.15, 1.85, -2.48); wPoster.layers.set(NOINK); this.warungWallDress.add(wPoster);
+    this.warungWallDress.visible = false; wr.add(this.warungWallDress);
+    // Dust motes in the lamp light (all 9 new shots): 6 glints
+    // drifting at the sides (x +/-1.3..2.2, y 1.1..2.0), never over
+    // a shirt chest, so the close-ups have living air, not a dead
+    // frame. The bedroom dust lives in the bedroom group and is
+    // hidden here; this is the warung's own set.
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(1, 0.9, 0.7), transparent: true, opacity: 0.3, depthWrite: false }));
+      const mx = (i % 2 === 0 ? -1 : 1) * (1.3 + (i % 3) * 0.45), my = 1.1 + (i % 3) * 0.45, mz = -0.8 + (i % 4) * 0.45;
+      m.position.set(mx, my, mz); m.scale.setScalar(0.12 + (i % 3) * 0.04); m.layers.set(NOINK);
+      this.warungDust.push({ m, x: mx, y: my, z: mz, ph: i * 1.7, sp: 0.05 + (i % 3) * 0.02 });
+      wr.add(m);
+    }
+    this.warungDust.forEach((d) => { d.m.visible = false; });
     // String lights across the front (9 bulbs), swaying gently.
     const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 6.4, 6), darkMat);
     wire.rotation.z = Math.PI / 2; wire.position.set(0, 3.0, 1.2); wr.add(wire);
@@ -1272,6 +1422,16 @@ export class World {
     this.bedPhone.visible = id === "N05";
     // BLOK HP/PINJOL gated prop: the empty wallet (N17, N32, N33).
     this.walletEmpty.visible = id === "N17" || id === "N32" || id === "N33";
+    // BLOK WARUNG gated props: each only in its own new shot(s).
+    // All of them live in the warung group and start hidden, so
+    // N13/N30 (and every non-warung shot) render exactly as before.
+    const isWarungNew = WARUNG_NEW_SHOTS.has(id);
+    this.warungMoney.visible = id === "N14" || id === "N22";
+    this.warungReceipts.visible = id === "N26" || id === "N27" || id === "N28";
+    this.warungRingPhone.visible = id === "N44";
+    this.warungRingGlow.visible = id === "N44";
+    this.warungWallDress.visible = isWarungNew;
+    this.warungDust.forEach((d) => { d.m.visible = isWarungNew; });
     // FIX-BLOKKAMAR: lower the foreground bed corner for the
     // sitting/wide bedroom shots, where the original height (top y
     // 0.475, ~26% from the frame bottom in N03) filled the bottom
@@ -1290,6 +1450,20 @@ export class World {
       this.ringPhoneA.position.x = 2.3 + Math.sin(f * 2.5) * 0.008;
       (this.ringGlow.material as THREE.SpriteMaterial).opacity = 0.4 + 0.2 * Math.sin(f / 8);
       (this.ringGlowB.material as THREE.SpriteMaterial).opacity = 0.5 + 0.25 * Math.sin(f / 8);
+    }
+    // N44: the warung table phone vibrates while it rings and its
+    // glow pulses, the same N43 pattern on the table.
+    if (id === "N44") {
+      this.warungRingPhone.position.x = 0.35 + Math.sin(f * 2.5) * 0.008;
+      (this.warungRingGlow.material as THREE.SpriteMaterial).opacity = 0.5 + 0.25 * Math.sin(f / 8);
+    }
+    // Warung dust drifts in the lamp light (new shots only; the
+    // sprites are hidden elsewhere, so this moves nothing visible
+    // in N13/N30).
+    if (isWarungNew) {
+      this.warungDust.forEach((d) => {
+        d.m.position.set(d.x + Math.sin(f * d.sp + d.ph) * 0.12, d.y + Math.sin(f * d.sp * 0.7 + d.ph) * 0.15, d.z);
+      });
     }
     // ---- environment motion (min 3 purposeful movements per shot,
     // moving from the first second; "kaku" is dead environment) ----
@@ -1432,6 +1606,32 @@ export class World {
       const k = clamp01((f - w.a) / Math.max(1, w.b - w.a));
       const px = w.x0 + (w.x1 - w.x0) * k;
       slots = slots.map((s) => (s.role === "penagih" ? { ...s, x: px, phase: (f - w.a) / 24 } : s));
+    }
+    // BLOK WARUNG: N44, the friends walk away from the table while
+    // the pinjol phone rings (frame-driven slot x + z + walk phase,
+    // same convention as the teras collector). Both start behind the
+    // table (z -0.6) and walk past its ends toward the camera-right:
+    // friend 1 (slot 1) 0.3 -> 1.4, z -0.6 -> 0.3; friend 2 (slot 2)
+    // 0.9 -> 1.8, z -0.6 -> -0.4. At the mid (k ~0.5) they stand at
+    // (0.85, -0.15) and (1.35, -0.5), depth-separated so they never
+    // merge into one blob, inside the ~15 deg cone with margin; by
+    // the end of the shot both sit at or just past the right edge,
+    // so the motion clip proves the departure and the still shows
+    // it. FIX-WARUNG1: the first paths (1.5, 0.3)/(2.1, 0.6) put
+    // friend 2 half-cut at the right edge at mid and the pair at
+    // the same depth, so they read as one blob.
+    if (id === "N44") {
+      const paths = [
+        { x0: 0.3, x1: 1.4, z0: -0.6, z1: 0.3, a: 3605, b: 3719 },
+        { x0: 0.9, x1: 1.8, z0: -0.6, z1: -0.4, a: 3605, b: 3719 },
+      ];
+      const k = clamp01((f - 3605) / Math.max(1, 3719 - 3605));
+      slots = slots.map((s, i) => {
+        if (s.role !== "teman") return s;
+        const w = paths[i - 1];
+        if (!w) return s;
+        return { ...s, x: w.x0 + (w.x1 - w.x0) * k, z: w.z0 + (w.z1 - w.z0) * k, phase: (f - w.a) / 24 };
+      });
     }
     const camInfo = { pos: cam.position, right: new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(new THREE.Vector3(c.look[0], c.look[1], c.look[2]), cam.position).normalize(), new THREE.Vector3(0, 1, 0)).normalize(), sun: sunDir };
     const st = stage(slots, phase, f, camInfo);
