@@ -214,7 +214,7 @@ const SLOTS: Record<string, Slot[]> = {
   ],
   N50: [
     { role: "ujangkeju", pose: "pointDown", x: 0.3, y: 0, z: 1.6, scale: 0.95 },
-    { role: "penagih", pose: "walk", x: 1.8, y: 0, z: 3.8, scale: 0.75 }, // FIX-TERAS2: path start, matches update() (was 3.0)
+    { role: "penagih", pose: "walk", x: 1.6, y: 0, z: 3.8, scale: 0.75 }, // FIX-TERAS3: path start, matches update() (was 1.7)
   ],
 };
 
@@ -1356,7 +1356,7 @@ export class World {
     if (id === "N37" || id === "N49" || id === "N50") {
       const w = id === "N37" ? { x0: -4.5, x1: -3.2, a: 3034, b: 3095 } // FIX-TERAS1: inside the cone
         : id === "N49" ? { x0: 1.8, x1: 1.0, a: 4180, b: 4240 } // FIX-TERAS1
-        : { x0: 1.8, x1: 1.2, a: 4241, b: 4303 }; // FIX-TERAS2: was 1.0 to 0.2, the collector ended up hidden behind Ujangkeju (x 0.3)
+        : { x0: 1.6, x1: 1.2, a: 4241, b: 4303 }; // FIX-TERAS3: was 1.8 to 1.2; x-shift alone cannot fix the half-cut collector (see story.ts terasBackC/D note), N50 look rotated +4.6 deg instead, path shortened so he stays clear of Ujangkeju at the end of the shot
       const k = clamp01((f - w.a) / Math.max(1, w.b - w.a));
       const px = w.x0 + (w.x1 - w.x0) * k;
       slots = slots.map((s) => (s.role === "penagih" ? { ...s, x: px, phase: (f - w.a) / 24 } : s));
