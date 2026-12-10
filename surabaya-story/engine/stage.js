@@ -147,7 +147,7 @@ export function ik2(hip, foot, l1, l2, bend = 1) {             // 2-bone IK: the
 export class Stickman {
   // o: {height (m), body, outline, mark: {type: 'cap'|'scarf'|'band', color}, glow}
   constructor(o = {}) {
-    this.o = Object.assign({ height: 1.75, body: '#f1ede4', outline: '#15171c', mark: null, glow: 0.18, eyes: true }, o);
+    this.o = Object.assign({ height: 1.75, body: '#f1ede4', outline: '#15171c', mark: null, glow: 0.18, eyes: true, shirt: null, pants: null, shoes: null }, o);
     this.cv = document.createElement('canvas'); this.cv.width = 512; this.cv.height = 1024;
     this.tex = new THREE.CanvasTexture(this.cv); this.tex.colorSpace = THREE.SRGBColorSpace;
     const g = new THREE.PlaneGeometry(this.o.height * 0.5, this.o.height); g.translate(0, this.o.height / 2, 0);
@@ -174,10 +174,16 @@ export class Stickman {
     if (p.feet) { const k1 = ik2(hip, p.feet[0], BONES.thigh, BONES.shin, -f || -1), k2 = ik2(hip, p.feet[1], BONES.thigh, BONES.shin, -f || -1); LL = [k1, p.feet[0]]; LR = [k2, p.feet[1]]; }
     else { LL = limb(hip, legL[0], legL[1], BONES.thigh, BONES.shin); LR = limb(hip, legR[0], legR[1], BONES.thigh, BONES.shin); }
     const stroke = (pts, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(...pts[0]); for (const q of pts.slice(1)) c.lineTo(...q); c.stroke(); };
-    const parts = [[hip, neck], [sh, ...AL], [sh, ...AR], [hip, ...LL], [hip, ...LR]];
-    for (const P of parts) stroke(P, 44, o.outline);                       // thick dark outline
+    // clothes: torso + arms in shirt colour, legs in pants colour, dark shoes.
+    // A single body colour for all five parts reads as a naked stickman.
+    const shirt = o.shirt || o.body, pants = o.pants || o.body, shoes = o.shoes || o.outline;
+    const upper = [[hip, neck], [sh, ...AL], [sh, ...AR]], lower = [[hip, ...LL], [hip, ...LR]];
+    for (const P of [...upper, ...lower]) stroke(P, 44, o.outline);        // thick dark outline
     c.fillStyle = o.outline; c.beginPath(); c.arc(head[0], head[1], BONES.head + 11, 0, 7); c.fill();
-    for (const P of parts) stroke(P, 24, o.body);                          // light body
+    for (const P of upper) stroke(P, 24, shirt);                           // shirt
+    for (const P of lower) stroke(P, 24, pants);                           // trousers
+    c.fillStyle = shoes;                                                    // shoes at the feet
+    for (const F of [LL[1], LR[1]]) { c.beginPath(); c.ellipse(F[0], F[1] - 2, 30, 14, 0, 0, 7); c.fill(); }
     c.fillStyle = o.body; c.beginPath(); c.arc(head[0], head[1], BONES.head, 0, 7); c.fill();
     if (o.mark) {                                                           // one mark so the hero reads in every shot
       c.fillStyle = o.mark.color;
@@ -284,7 +290,7 @@ export function chunkCaptions(T, keyColor = { red: '#ff5a4f', yellow: '#ffcc4d',
     const keys = {}; for (const k in (L.key || {})) keys[bare(k)] = L.key[k];
     const raw = L.text.trim().split(/\s+/), same = raw.length === L.words.length, units = [];
     L.words.forEach((x, i) => {
-      const brk = /[.,;!:?]$/.test(same ? raw[i] : x.w), d = String(x.w).replace(/[.,;!:?]+$/, ''), k = keys[bare(d)];
+      const brk = /[.,;!:?]$/.test(same ? raw[i] : x.w), d = String(x.w).replace(/[.,;!:?]+$/, '').replace(/^['"\u2018\u2019]+|['"\u2018\u2019]+$/g, ''), k = keys[bare(d)];
       const wd = { w: d, s: x.s, e: x.e, key: !!k, color: k ? (keyColor[k] || k) : undefined }, prev = units[units.length - 1];
       const glue = prev && prev.ws.length === 1 && ((/^(AM|PM)$/i.test(d) && /\d:\d\d$/.test(prev.ws[0].w)) ||
         (/^(liters?|litres?|days?|minutes?|hours?|seconds?|floors?|meters?|metres?|km|miles?|percent|%)$/i.test(d) && /^\d+([.,]\d+)?$/.test(prev.ws[0].w)));
