@@ -133,6 +133,35 @@ export const ROLES: Record<CharRole | "ujangkejuPlain", RoleCfg> = {
       cap: CAP_BROWN, hair: HAIR_DARK, checks: true, noButtons: true },
     seed: 37,
   },
+  // Teman (BLOK TERAS, CHARACTER_BIBLE.md CHAR_TEMAN): plain dark
+  // blue shirt #2E4A6B with no text, dark jeans, shoes, light tan
+  // skin, short dark hair, no beard. The SAME one friend in every
+  // friend shot; Ujangkeju wears KDM, the friend never does.
+  teman: {
+    outfit: { jacket: "#2E4A6B", pants: "#2E3440", boots: "#3A2A28", skin: SKIN_TAN, hat: "hair",
+      hair: HAIR_SHORT, noButtons: true },
+    seed: 41,
+  },
+  // Ibu (BLOK TERAS, CHARACTER_BIBLE.md CHAR_IBU): woman in her 50s,
+  // pale cream skin, dark hair tied back, tired but calm face, LOCK
+  // outfit light grey daster #C9C2B8 (old bell dress), brown sandals,
+  // no uniform, no kebaya.
+  ibu: {
+    outfit: { jacket: "#C9C2B8", dress: "#C9C2B8", pants: "#8A7A6A", boots: "#8A6B45", skin: SKIN_PALE,
+      hat: "hair", hair: HAIR_DARK },
+    seed: 43,
+  },
+  // Penagih utang (BLOK TERAS, CHARACTER_BIBLE.md CHAR_PENAGIH):
+  // generic adult figure, no clear face, no name, no brand; plain
+  // dark clothes, dark cap, holding a generic bill paper. LOCK: never
+  // close-up, never visually threatening, never holding a weapon,
+  // never shouting; only comes, knocks on the fence, points at the
+  // paper, then passes by. Staged far, small, and DOF-blurred.
+  penagih: {
+    outfit: { jacket: "#2A2A30", pants: "#2A2A30", boots: "#1A1A1A", skin: SKIN_WARM, hat: "cap",
+      cap: "#1A1A1A", hair: HAIR_DARK, noButtons: true },
+    seed: 47,
+  },
 };
 
 /** pose-expression names (story.ts CharPose acting) mapped to old FACE entries.
@@ -255,6 +284,17 @@ const phone = (p: Pen, x: number, y: number, w = 54, h = 96) => {
 const phoneZero = (p: Pen, x: number, y: number) => {
   phone(p, x, y);
   rotText(p, "0", x, y, "800 44px Poppins, sans-serif", "#E8F5E8");
+};
+
+/** BLOK TERAS: a generic paper sheet (bill paper / job-offer paper):
+ *  white rect, ink rim, grey text lines, no numbers, no brand, no
+ *  logo, no URL. 100 x 130, drawn at (x, y); call sites keep it
+ *  outside the torso (x 211-389) so no chest art is covered. */
+const paperSheet = (p: Pen, x: number, y: number) => {
+  p.poly([[x - 50, y - 65], [x + 50, y - 65], [x + 50, y + 65], [x - 50, y + 65]], "#F5F0E6", 4);
+  for (const [dy, w] of [[-40, 70], [-24, 80], [-8, 60], [8, 80], [24, 55]] as const) {
+    p.stroke([[x - w / 2, y + dy], [x + w / 2, y + dy]], 4, "#8A8378");
+  }
 };
 
 /** text that follows the current Pen.rot (the phone is tilted in the foto/show/
@@ -903,6 +943,96 @@ const POSE: Record<CharPose, PoseDef> = {
   // kisses the torso bottom edge (664) by 12u, clear of the tiger.
   pointZero: { mode: "stand", expr: "raised", point: 1, hold2: () => HL(255, 700),
     post: (p) => phoneZero(p, 255, 700) },
+  // ---- BLOK TERAS/JALAN poses (2026-12-10) ----
+  // N09 pinjam uang tetangga: at the bamboo fence, forced smile
+  // (sheepish), head bowed a little. Right hand reaches open toward
+  // the neighbour's hand at the right canvas edge (455, 620, outside
+  // the torso); left hand holds his hat low (165, 650). The post
+  // draws the hat in his left hand and, at the right edge, the
+  // neighbour's cup palm handing over three thin green bills.
+  begMoney: { mode: "stand", expr: "sheepish", tilt: 6, headTilt: 5, hold: () => H1(455, 620), hold2: () => HL(165, 650),
+    post: (p, g) => {
+      cup(p, [455, 620], g.u);
+      p.ell(165, 650, 58, 16, "#B08D57", 4);
+      p.poly([[128, 648], [140, 606], [190, 606], [202, 648]], "#B08D57", 4);
+      p.stroke([[132, 632], [198, 632]], 3, INK);
+      p.poly([[505, 545], [575, 545], [575, 560], [505, 560]], "#7A9A5A", 3);
+      p.poly([[510, 562], [580, 562], [580, 577], [510, 577]], "#8AAA6A", 3);
+      p.poly([[515, 579], [585, 579], [585, 594], [515, 594]], "#6A8A4A", 3);
+      cup(p, [545, 600], g.u, SKIN_WARM);
+    } },
+  // N10 kapan mau kerja: standing shrug, both palms open at shoulder
+  // height (old openHands, same as ask), sheepish face, slight nod.
+  shrugStand: { mode: "stand", expr: "sheepish", tilt: -4, headTilt: 6, openHands: 1 },
+  // N11 lagi cari peluang bisnis: confident thin smile, both hands
+  // in the pockets. Hands at (235, 645)/(365, 645): at the hip
+  // sides, below the tiger bottom (620), so the KDM/SILIWANGI/tiger
+  // rows stay clear (the old pockets holds at y 600 sat on the
+  // tiger's paws).
+  pocketsConf: { mode: "stand", expr: "smile", tilt: -5, hold: () => HL(235, 645), hold2: () => H1(365, 645) },
+  // N12 bisnis menghabiskan saldo rekening orang lain: points at the
+  // camera (old point arm, diagonal up-out behind the torso), brows
+  // up, small smile.
+  pointSmall: { mode: "stand", expr: "smile", tilt: 6, point: 1 },
+  // N15 besoknya ditagih: standing on the street, shrugs and points
+  // at his phone as if showing a problem. Phone in the right hand
+  // low at (420, 680): right of the torso edge (389), clear of all
+  // chest art. Left palm open in a shrug (180, 600), left of the
+  // torso (211).
+  shrugPhoneStand: { mode: "stand", expr: "half", tilt: -7, headTilt: 5, hold: () => H1(420, 680), hold2: () => HL(180, 600),
+    post: (p, g) => { phone(p, 420, 680); cup(p, [180, 600], g.u); } },
+  // N15 teman: flat standing friend, stern face, arms hanging. No
+  // holds on purpose: he stands still while Ujangkeju shrugs.
+  flatStand: { mode: "stand", expr: "stern" },
+  // N38 penagih: holds the generic bill paper up at (445, 470):
+  // the paper spans x 395-495, clear of the torso right edge (389)
+  // by 6u. Calm face, no threat.
+  billHold: { mode: "stand", expr: "calm", hold: () => H1(445, 470),
+    post: (p) => paperSheet(p, 445, 470) },
+  // N38 tetangga: holds out the generic job-offer paper at (470,
+  // 540), extended toward Ujangkeju's house, smiling.
+  offerPaper: { mode: "stand", expr: "smile", tilt: 8, hold: () => H1(470, 540),
+    post: (p) => paperSheet(p, 470, 540) },
+  // N39 kerja, gengsi: sitting on the terrace, shrugging twice
+  // (one static shrug pose; the second shrug is the same beat in
+  // the VO, the motion clip carries the timing). Both palms open
+  // at shoulder height; in SIT mode the shoulders sit at y ~660
+  // and the hands at ~y 600, x ~155/445, clear of the sit KDM
+  // row (y 739).
+  sitShrug: { mode: "sit", expr: "sheepish", tilt: 8, openHands: 1 },
+  // N39 ibu: standing at the door carrying a broom, tired but calm.
+  // Right hand grips the broom at (440, 520); the stick runs down
+  // to the floor (478, 905) with straw bristles fanning at the
+  // bottom, all right of the torso edge (389). Left hand on the hip.
+  broomCarry: { mode: "stand", expr: "calm", tilt: 5, headTilt: 8, hold: () => H1(440, 520), hold2: () => hipL(),
+    post: (p, g) => {
+      p.stroke([[440, 520], [478, 905]], 7, "#8A6E3A");
+      for (const dx of [-32, -16, 0, 16, 32]) {
+        taper(p, [478, 905], [478 + dx, 955], 6 * g.u, 3 * g.u, "#C9A227");
+      }
+    } },
+  // N41 omongannya setinggi langit: right arm points high up (old
+  // point arm), left hand hangs low toward the ground (170, 820),
+  // big grin, leaning back.
+  pointUp: { mode: "stand", expr: "biggrin", tilt: -6, point: 1, hold2: () => HL(170, 820) },
+  // N42 tanggung jawabnya serendah tanah: right hand points down at
+  // the ground (440, 780), outside the torso; the post covers the
+  // hand dot with a cup palm and a skin finger taper pointing down.
+  // Head bowed (headTilt 12), small smile.
+  pointDown: { mode: "stand", expr: "smile", tilt: 6, headTilt: 12, hold: () => H1(440, 780),
+    post: (p, g) => {
+      cup(p, [440, 780], g.u);
+      taper(p, [440, 780], [452, 818], 9 * g.u, 4 * g.u, SKIN_TAN);
+    } },
+  // N49 omongannya miliaran: opens a big palm and points down
+  // twice at the comment column below the frame. Right hand points
+  // down (440, 780) like pointDown; left palm opens wide (170, 600).
+  pointComment: { mode: "stand", expr: "smile", tilt: 8, headTilt: 10, hold: () => H1(440, 780), hold2: () => HL(170, 600),
+    post: (p, g) => {
+      cup(p, [440, 780], g.u);
+      taper(p, [440, 780], [452, 818], 9 * g.u, 4 * g.u, SKIN_TAN);
+      cup(p, [170, 600], g.u);
+    } },
 };
 
 /** one person: role + pose + phase. Design space 600 x 1000, feet y 975.
