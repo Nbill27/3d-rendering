@@ -1006,6 +1006,21 @@ const POSE: Record<CharPose, PoseDef> = {
   // bottom, all right of the torso edge (389). Left hand on the hip.
   broomCarry: { mode: "stand", expr: "calm", tilt: 5, headTilt: 8, hold: () => H1(440, 520), hold2: () => hipL(),
     post: (p, g) => {
+      // FIX-TERAS2: daster motif (was a plain grey tube): a darker
+      // waist sash across the bell dress + three small flowers on the
+      // skirt, all inside the dress span (half-width 0.41*W) and clear
+      // of the broom arm at x 440. Drawn before the broom so the
+      // broom stays in front.
+      const dx0 = g.tcx - 0.36 * g.W, dx1 = g.tcx + 0.36 * g.W, wy = g.chin + 0.78 * g.HH;
+      p.band([[dx0, wy], [dx1, wy]], "#8A7A5A", 9 * g.u, 1.5 * g.u, "round");
+      for (const [fx, fy] of [[-0.2, 1.05], [0.16, 1.2], [0, 1.38]] as const) {
+        const cx = g.tcx + fx * g.W, cy = g.chin + fy * g.HH;
+        for (let k = 0; k < 4; k++) {
+          const a = (k / 4) * Math.PI * 2;
+          p.dot(cx + Math.cos(a) * 4.5 * g.u, cy + Math.sin(a) * 4.5 * g.u, 2.6 * g.u, "#C98A7A");
+        }
+        p.dot(cx, cy, 2.8 * g.u, "#8A5A3A");
+      }
       p.stroke([[440, 520], [478, 905]], 7, "#8A6E3A");
       for (const dx of [-32, -16, 0, 16, 32]) {
         taper(p, [478, 905], [478 + dx, 955], 6 * g.u, 3 * g.u, "#C9A227");
