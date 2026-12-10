@@ -1,0 +1,80 @@
+# BLOK TERAS/JALAN run #1 (2026-12-10): same first build as the
+# stills workflow (12 terrace/street shots, new teras set + new
+# characters teman/ibu/penagih, KDM shirt everywhere). Re-render all
+# 12 clips so motion is proved, not just stills. Judged on motion
+# only (pass/fail): the background and props must keep moving from
+# the first second, and the clip must not read as a still image. Do
+# NOT approve environment motion from stills alone
+# (chunked_render_verification skill).
+# What each clip proves: N09 banana leaves sway, chicken pecks,
+# kitchen smoke rises while Ujangkeju begs at the fence; N10 leaves
+# sway, cat breathes, neighbour watches blurred while Ujangkeju
+# shrugs; N11 leaves sway, terrace fan turns, curtain sways while
+# he stands confident with hands in pockets; N12 dust drifts, curtain
+# sways, fan turns blurred while he points at the camera; N15 leaves
+# sway, motor passes far down the street, shadows lengthen while the
+# friend demands repayment; N37 leaves sway, kitchen smoke rises,
+# debt collector walks closer far down the street while the neighbour
+# turns; N38 curtain sways (peek), leaves sway, motor passes far
+# while the debt collector holds the bill paper; N39 broom shifts,
+# leaves sway, cat breathes while Ujangkeju shrugs twice sitting;
+# N41 clouds drift, leaves sway, dust drifts while he points high;
+# N42 clouds drift, leaves sway, dust drifts while he points down;
+# N49 debt collector passes far in the blurred background, leaves
+# sway, smoke rises while Ujangkeju opens his palm and points down;
+# N50 debt collector passes far, leaves sway, smoke rises while he
+# points down at the comment column.
+# WOWO CORRECTION: "kaku" means the ENVIRONMENT being static, not the
+# character, so these clips are the proof that the world is alive.
+# Push this workflow file LAST, after the code is in the branch.
+# Re-run needs a comment-only edit (Majapahit lesson: no Run button
+# for workflows not on the default branch).
+name: Render Omongannya motion clips blok teras
+
+on:
+  push:
+    branches: [remotion-omongannya]
+    paths: [.github/workflows/render-omongannya-motion-clips-blok-teras.yml]
+  workflow_dispatch:
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { clip: "n09", frames: "805-877" }
+          - { clip: "n10", frames: "878-959" }
+          - { clip: "n11", frames: "960-1062" }
+          - { clip: "n12", frames: "1063-1146" }
+          - { clip: "n15", frames: "1291-1363" }
+          - { clip: "n37", frames: "3034-3095" }
+          - { clip: "n38", frames: "3096-3183" }
+          - { clip: "n39", frames: "3184-3294" }
+          - { clip: "n41", frames: "3398-3465" }
+          - { clip: "n42", frames: "3466-3535" }
+          - { clip: "n49", frames: "4180-4240" }
+          - { clip: "n50", frames: "4241-4303" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-omongannya }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: omongannya
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: omongannya
+      - run: npx remotion browser install
+        working-directory: omongannya
+      - run: |
+          mkdir -p clips/motion-clips
+          npx remotion render src/index.ts OmongannyaShort clips/motion-clips/clip-${{ matrix.clip }}.mp4 --frames=${{ matrix.frames }} --muted --timeout=600000
+        working-directory: omongannya
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omongannya-clip-${{ matrix.clip }}
+          path: omongannya/clips/motion-clips/clip-${{ matrix.clip }}.mp4
+          retention-days: 30

@@ -1,0 +1,78 @@
+# BLOK TERAS/JALAN run #1 (2026-12-10): first build of the 12
+# terrace/street shots (N09, N10, N11, N12, N15, N37, N38, N39, N41,
+# N42, N49, N50), wowo "gas kelarin semuanya" phase 2. New set built
+# from code: terrace + house wall + sloped roof + woven bamboo fence
+# + dirt street + far houses + canopy treeline. New characters from
+# code (old style): teman (plain dark blue shirt), ibu (light grey
+# daster), penagih (plain dark clothes, no clear face, far + blurred).
+# Ujangkeju wears the KDM shirt in every shot (FIX-KDM lock v4, plain
+# shirt never appears). Gliding cameras per shot (Majapahit pattern),
+# min 3 environment motions per shot from the first second.
+# Omongannya Miliaran, Tapi Hidupnya Dikejar Tagihan? - stills blok teras.
+# Frame table HYBRID v3 LOCKED FROM WHISPER (LOCKED_TIMING.md, 4424 f,
+# 147.48 s). VO wowo, 143.7 s file, 24 kHz decoded to 16 kHz for Whisper.
+# Mid-shot still frames (LOCKED_TIMING.md): N09 f841, N10 f918,
+# N11 f1011, N12 f1104, N15 f1327, N37 f3064, N38 f3139, N39 f3239,
+# N41 f3431, N42 f3500, N49 f4210, N50 f4272. Subtitle word at the
+# mid, from words.ts (script words, Whisper times): N09 "uang",
+# N12 "rekening", N15 "katanya", N37 "kalau", N38 "utang.",
+# N39 "bantu", N41 "setinggi", N42 "serendah", N49 "miliaran,",
+# N50 "Tulis". N10 f918 and N11 f1011 land in Whisper inter-word gaps
+# ("kerja," ends 30.56 s, "jawabannya" starts 30.80 s; "bisnis." ends
+# 33.24 s, "Bisnis" starts 34.10 s), so no subtitle word shows at
+# those exact frames. Those are Whisper gaps, not layering bugs;
+# judge those stills on the image, and the motion clips prove the
+# subtitle words around them.
+# Preconditions: the OmongannyaShort composition is pushed to branch
+# remotion-omongannya (code + fonts). Push this workflow file LAST so
+# it triggers the run.
+name: Render Omongannya stills blok teras
+
+on:
+  push:
+    branches: [remotion-omongannya]
+    paths: [.github/workflows/render-omongannya-stills-blok-teras.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - { shot: "N09", frame: 841 }
+          - { shot: "N10", frame: 918 }
+          - { shot: "N11", frame: 1011 }
+          - { shot: "N12", frame: 1104 }
+          - { shot: "N15", frame: 1327 }
+          - { shot: "N37", frame: 3064 }
+          - { shot: "N38", frame: 3139 }
+          - { shot: "N39", frame: 3239 }
+          - { shot: "N41", frame: 3431 }
+          - { shot: "N42", frame: 3500 }
+          - { shot: "N49", frame: 4210 }
+          - { shot: "N50", frame: 4272 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-omongannya }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: omongannya
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: omongannya
+      - run: npx remotion browser install
+        working-directory: omongannya
+      - run: |
+          mkdir -p stills/blokteras
+          npx remotion still src/index.ts OmongannyaShort stills/blokteras/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: omongannya
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omongannya-still-shot-${{ matrix.shot }}
+          path: omongannya/stills/blokteras/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
