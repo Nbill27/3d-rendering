@@ -1,3 +1,14 @@
+# FIX-BLOKKAMAR2 run #4 (2026-12-10): fix round for QA run #3
+# (12/12 pass minimum 7.5, avg 7.83, but N03/N05/N43/N47 stuck at
+# borderline 7.5; wowo: fix the shots that exist first). N03 camera
+# tightened (slab 30% to a thin band, feet below subtitle), N05 look
+# lowered (KDM clears the subtitle band, feet + bedside phone fully
+# in frame), N43 pushed in hard (character ~39% tall, floor ~10%,
+# no sky, no red corner; clock + side-table phone leave the frame),
+# N47 pointTable pose now reaches toward the receipt stacks
+# (holdBehind so the arm cannot cover KDM) + camera tightened
+# (floor ~16%). Re-render all 12 stills so the 4 fixed shots are
+# re-scored and the 8 passing shots are re-checked for regressions.
 # FIX-KDM run #3 (2026-12-10): wowo found N01-N07 plain shirt then sudden
 # KDM at N08 with no change scene. Fix: KDM shirt from N01 to the end,
 # plain shirt never appears. SLOTS N01/N02/N03/N05/N07 switched to the

@@ -1,3 +1,10 @@
+# FIX-BLOKKAMAR2 run #4 (2026-12-10): same fix round as the stills
+# workflow (N03/N05/N43/N47 camera + pose fixes for the four
+# borderline 7.5 shots from QA run #3). Re-render all 12 clips so
+# motion is re-proved after the fixes, especially the N43 phone
+# vibration + glow pulse and the N47 pointing arm hold. Judged on
+# motion only (pass/fail): the background and props must keep moving
+# from the first second, and the clip must not read as a still image.
 # FIX-KDM run #3 (2026-12-10): same KDM continuity fix as the stills
 # workflow (KDM from N01, plain shirt gone, chest pose hand moved
 # above the KDM line). Re-render all 12 clips so motion is re-proved
