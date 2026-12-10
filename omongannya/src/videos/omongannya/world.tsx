@@ -214,7 +214,7 @@ const SLOTS: Record<string, Slot[]> = {
   ],
   N50: [
     { role: "ujangkeju", pose: "pointDown", x: 0.3, y: 0, z: 1.6, scale: 0.95 },
-    { role: "penagih", pose: "walk", x: 3.0, y: 0, z: 3.8, scale: 0.75 },
+    { role: "penagih", pose: "walk", x: 1.8, y: 0, z: 3.8, scale: 0.75 }, // FIX-TERAS2: path start, matches update() (was 3.0)
   ],
 };
 
@@ -353,6 +353,12 @@ export class World {
       [-157, 148, -400, 51, 9.8, 0.85], [-57, 147, -400, 55, 9.5, 0.8],
       [43, 152, -400, 59, 8.8, 0.9], [143, 150, -400, 53, 8.8, 0.75],
       [243, 152, -400, 60, 11.3, 0.85], [-257, 144, -400, 62, 8.2, 0.8],
+      // FIX-TERAS2: high clouds (y 235-265, elevation ~30-33 deg from
+      // a level camera) so the low up-looking N41 camera sees clouds
+      // above the roof edge; level/down cameras top out below ~26 deg
+      // elevation, so these stay out of every other shot's frame.
+      [-70, 240, -400, 70, 11, 0.8], [10, 265, -400, 75, 11.5, 0.85],
+      [85, 235, -400, 65, 10.5, 0.8],
     ];
     nearSpecs.forEach(([bx, by, bz, w, v, op], i) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.dawn[i % 4], color: new THREE.Color(0.9, 0.92, 0.98), transparent: true, depthWrite: false, fog: false, opacity: op }));
@@ -762,6 +768,16 @@ export class World {
     [3.1, 4.3].forEach((z) => {
       const tr = plane(34, 0.35, trackMat); tr.rotation.x = -Math.PI / 2; tr.position.set(0, 0.02, z); te.add(tr);
     });
+    // FIX-TERAS2: irregular darker patches on the yard and the dirt
+    // street, so the grass/dirt textures stop reading as flat
+    // repeating wallpaper (N15/N37/N42/N49/N50). Ellipses at y 0.01
+    // (yard) and 0.03 (street, above the street plane at 0.01).
+    const patchCols = ["#4A6A2A", "#557A33", "#7A5F3E"];
+    [[-4.5, 1.5, 1.0, 0.01], [-1.5, 1.9, 0.7, 0.01], [2.5, 1.4, 1.2, 0.01], [5.0, 1.8, 0.8, 0.01],
+      [-5.5, 4.0, 0.9, 0.03], [3.5, 4.4, 1.1, 0.03], [-2.0, 5.0, 0.8, 0.03], [6.5, 3.6, 0.9, 0.03]].forEach(([x, z, r, y], i) => {
+      const patch = new THREE.Mesh(new THREE.CircleGeometry(r, 18), new THREE.MeshLambertMaterial({ color: patchCols[i % 3], transparent: true, opacity: 0.5 }));
+      patch.rotation.x = -Math.PI / 2; patch.scale.set(1.4, 1, 1); patch.position.set(x, y, z); te.add(patch);
+    });
     // Terrace floor (stone slabs, top y 0.18) + front/side edges so
     // the slab never shows a void from a low camera + two steps
     // down to the yard at the gate.
@@ -778,12 +794,41 @@ export class World {
     // at the back, eave low over the terrace. Chimney on the roof
     // for the kitchen smoke.
     const houseWall = box(7.5, 4.2, 0.3, terasWallMat); houseWall.position.set(0, 2.1, -2.2); te.add(houseWall);
-    const houseRoof = box(7.8, 0.18, 2.6, roofTerasMat); houseRoof.position.set(0, 4.85, -2.55); houseRoof.rotation.x = 0.44; te.add(houseRoof);
+    // FIX-TERAS2: thicker slab (0.3) + a dark fascia board under the
+    // eave front edge, so the low N41 camera sees one finished eave,
+    // not two flat bands across the sky.
+    const houseRoof = box(7.8, 0.3, 2.6, roofTerasMat); houseRoof.position.set(0, 4.85, -2.55); houseRoof.rotation.x = 0.44; te.add(houseRoof);
+    const fascia = box(7.8, 0.34, 0.06, mat("roofFascia", () => ({ color: "#4A3220" })));
+    fascia.position.set(0, 4.2, -1.34); te.add(fascia);
     const chimney = box(0.5, 1.2, 0.5, mat("chimney", () => ({ color: "#8A5A4A" }))); chimney.position.set(-2.8, 5.0, -3.2); te.add(chimney);
+    // FIX-TERAS2: wall detail so the close-up terrace shots stop
+    // showing 30-45% bare cream wall (N10/N11/N12/N38/N39/N42): a
+    // wall clock left of the door and a framed landscape picture
+    // right of it, both inside the +-15 deg cone of every terrace
+    // camera (x -1.35 and 1.55, y 2.5).
+    const terasClockFace = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), new THREE.MeshBasicMaterial({ color: "#F5F0E8" }));
+    terasClockFace.position.set(-1.35, 2.55, -2.03); terasClockFace.layers.set(NOINK); te.add(terasClockFace);
+    const terasClockRim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 8, 32), mat("terasClockRim", () => ({ color: "#2A2A30" })));
+    terasClockRim.position.set(-1.35, 2.55, -2.02); te.add(terasClockRim);
+    [[-0.05, 0.09], [0.07, 0.05]].forEach(([dx, dy]) => {
+      const thand = box(0.025, 0.16, 0.01, mat("terasClockHand", () => ({ color: "#2A2A30" })));
+      thand.position.set(-1.35 + dx, 2.55 + dy, -2.01); thand.rotation.z = dx < 0 ? 0.7 : -0.9; te.add(thand);
+    });
+    const picFrame = box(0.72, 0.92, 0.05, mat("terasPicFrame", () => ({ color: "#5A4630" })));
+    picFrame.position.set(1.55, 2.5, -2.04); te.add(picFrame);
+    const picCanvas = plane(0.6, 0.8, new THREE.MeshBasicMaterial({ color: "#E8D9A8" }));
+    picCanvas.position.set(1.55, 2.5, -2.01); picCanvas.layers.set(NOINK); te.add(picCanvas);
+    const picSun = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20), new THREE.MeshBasicMaterial({ color: "#E8A23A" }));
+    picSun.position.set(1.67, 2.68, -2.0); picSun.layers.set(NOINK); te.add(picSun);
+    const picHill = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), new THREE.MeshBasicMaterial({ color: "#7A8A4A" }));
+    picHill.scale.set(1, 0.45, 1); picHill.position.set(1.55, 2.28, -2.0); picHill.layers.set(NOINK); te.add(picHill);
     // Window curtains over the painted windows, swaying; the left
     // one sways hard in N38 (someone peeking).
-    [-2.5, 2.5].forEach((x) => {
-      const c = plane(0.5, 1.6, new THREE.MeshBasicMaterial({ color: "#C8B8A0", side: THREE.DoubleSide }));
+    // FIX-TERAS2: narrow side drapes (0.35) beside the painted
+    // windows instead of wide boards over them; the old 0.5-wide
+    // planes at x +-2.5 covered the windows and read as white boards.
+    [-2.9, 2.9].forEach((x) => {
+      const c = plane(0.35, 1.6, new THREE.MeshBasicMaterial({ color: "#C8B8A0", side: THREE.DoubleSide }));
       c.position.set(x, 1.6, -2.03); c.layers.set(NOINK); this.terasCurtains.push(c); te.add(c);
     });
     // Broom leaning on the house wall by the door (shifts slightly
@@ -796,18 +841,21 @@ export class World {
     this.terasBroom.position.set(2.6, 0.75, -2.0); this.terasBroom.rotation.z = 0.15; te.add(this.terasBroom);
     // Pedestal fan on the terrace (N11/N12): base + pole + turning
     // blades in a cage ring, like the bedroom wall fan.
+    // FIX-TERAS2: moved to x 1.9 (was -2.2, outside the N11/N12
+    // camera cone, so the fan never showed in those shots); now
+    // reads at the right edge, clear of the N10 neighbour at x 1.1.
     const fanBase = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.28, 0.05, 14), darkMat);
-    fanBase.position.set(-2.2, 0.2, -1.5); te.add(fanBase);
+    fanBase.position.set(1.9, 0.2, -1.5); te.add(fanBase);
     const fanPole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 8), darkMat);
-    fanPole.position.set(-2.2, 0.7, -1.5); te.add(fanPole);
+    fanPole.position.set(1.9, 0.7, -1.5); te.add(fanPole);
     this.terasFanBlades = new THREE.Group();
     const tHub = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 12), darkMat);
     tHub.rotation.x = Math.PI / 2; this.terasFanBlades.add(tHub);
     const tBlades = new THREE.Mesh(new THREE.CircleGeometry(0.4, 32), new THREE.MeshBasicMaterial({ map: fanBlades(), transparent: true, side: THREE.DoubleSide }));
     tBlades.position.z = 0.03; this.terasFanBlades.add(tBlades);
-    this.terasFanBlades.position.set(-2.2, 1.3, -1.5); te.add(this.terasFanBlades);
+    this.terasFanBlades.position.set(1.9, 1.3, -1.5); te.add(this.terasFanBlades);
     const tCage = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.02, 8, 40), darkMat);
-    tCage.position.set(-2.2, 1.3, -1.48); te.add(tCage);
+    tCage.position.set(1.9, 1.3, -1.48); te.add(tCage);
     // Sleeping cat on the terrace (N10/N39): curled body + head +
     // ears + tail ring; the body breathes (scale pulse in update).
     const cat = new THREE.Group();
@@ -850,19 +898,27 @@ export class World {
     const fenceMat = new THREE.MeshLambertMaterial({ map: rep(woven(), 4, 1), side: THREE.DoubleSide });
     const fenceL = plane(7.6, 0.85, fenceMat); fenceL.position.set(-4.2, 0.425, 2.2); te.add(fenceL);
     const fenceR = plane(7.0, 0.85, fenceMat); fenceR.position.set(4.5, 0.425, 2.2); te.add(fenceR);
+    // FIX-TERAS2: dark aged bamboo for the terrace fence (the shared
+    // bambooMat #A8A06A is also used by the warung posts, N13 passed
+    // QA, so it must not change). Slimmer + shorter posts stay below
+    // the fence top (0.85) so they stop reading as pale pillars.
+    // FIX-TERAS2 (2nd iteration): #4A3A18, was #7A6A38: the twoTone
+    // lit multiplier (~1.5x warm) made the mid khaki render as
+    // bright yellow pillars in N15/N49/N50.
+    const terasBambooMat = mat("terasBamboo", () => ({ color: "#4A3A18" }));
     [[-4.2, 7.6], [4.5, 7.0]].forEach(([cx, w]) => {
       [0.15, 0.45, 0.8].forEach((y) => {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, w, 8), bambooMat);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, w, 8), terasBambooMat);
         pole.rotation.z = Math.PI / 2; pole.position.set(cx, y, 2.16); te.add(pole);
       });
       for (let x = cx - w / 2; x <= cx + w / 2 + 0.01; x += 1.0) {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0, 8), bambooMat);
-        post.position.set(x, 0.5, 2.16); te.add(post);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.85, 8), terasBambooMat);
+        post.position.set(x, 0.425, 2.16); te.add(post);
       }
     });
     [[-0.4], [1.0]].forEach(([x]) => {
-      const gate = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.95, 8), mat("gateBamboo", () => ({ color: "#8A7A4A" })));
-      gate.position.set(x, 0.475, 2.2); gate.castShadow = true; te.add(gate); // FIX-TERAS1: smaller, darker, stops reading as giant pale pillars
+      const gate = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.8, 8), terasBambooMat);
+      gate.position.set(x, 0.4, 2.2); gate.castShadow = true; te.add(gate);
     });
     // Neighbour houses flanking the main house (same row, facing
     // the street), so the terrace cameras never see a sky gap past
@@ -881,18 +937,27 @@ export class World {
     const farR = box(4.5, 3.0, 0.3, mat("farHouseR", () => ({ map: facade("farHouseR", 4.5, 3, { wall: "#C8B898", shutter: "#5A4630", door: true }), color: "#C8B898" })));
     farR.position.set(8.5, 1.5, 8.0); te.add(farR);
     const farRroof = box(5.0, 0.15, 2.2, roofTerasMat); farRroof.position.set(8.5, 3.3, 7.7); farRroof.rotation.x = 0.4; te.add(farRroof);
-    // Canopy treeline: 3D spheres (Lambert, lit by the rig, so they
-    // read in day and dusk alike), behind the far houses and down
-    // the left end of the street.
-    const canopyCols = ["#3A5A2A", "#4A6A35", "#2E4A24"];
-    for (let i = 0; i < 12; i++) {
-      const s = new THREE.Mesh(new THREE.SphereGeometry(1.1 + (i % 3) * 0.2, 10, 8), mat(`canopy${i}`, () => ({ color: canopyCols[i % 3] })));
-      s.position.set(-16 + i * 2.9, 2.2 + (i % 4) * 0.4, 13 + (i % 3)); s.castShadow = true; te.add(s); // FIX-TERAS1: smaller, further back
-    }
-    for (let i = 0; i < 5; i++) {
-      const s = new THREE.Mesh(new THREE.SphereGeometry(1.1 + (i % 2) * 0.2, 10, 8), mat(`canopyX${i}`, () => ({ color: canopyCols[(i + 1) % 3] }))); // FIX-TERAS1: smaller
-      s.position.set(-13, 2.5 + (i % 3) * 0.4, -2 + i * 2); s.castShadow = true; te.add(s);
-    }
+    // FIX-TERAS2: canopy as layered tree clusters (trunk + 3
+    // overlapping spheres in 2-3 greens at different z/y), not
+    // single flat discs: the old single Lambert spheres read as
+    // giant green circles pasted on the sky (N37/N49/N50).
+    const canopyTree = (x: number, y: number, z: number, s: number, key: string) => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09 * s, 0.13 * s, 1.2 * s, 6), mat(`${key}Trunk`, () => ({ color: "#5A4630" })));
+      trunk.position.set(x, y - 1.1 * s, z); trunk.castShadow = true; te.add(trunk);
+      const blobs: [number, number, number, number, string][] = [
+        [0, 0, 0, 1.0, "#3A5A2A"],
+        [-0.7, 0.35, 0.25, 0.7, "#4A6A35"],
+        [0.65, 0.3, -0.2, 0.65, "#2E4A24"],
+      ];
+      blobs.forEach(([dx, dy, dz, r, col], j) => {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(r * s, 10, 8), mat(`${key}B${j}`, () => ({ color: col })));
+        b.position.set(x + dx * s, y + dy * s, z + dz * s); b.castShadow = true; te.add(b);
+      });
+    };
+    // Treeline behind the far houses (N49/N50 background).
+    for (let i = 0; i < 6; i++) canopyTree(-15 + i * 6, 2.6 + (i % 3) * 0.3, 13.5 + (i % 2), 1.3, `canopy${i}`);
+    // Trees down the left end of the street (N37 background).
+    for (let i = 0; i < 3; i++) canopyTree(-13, 2.8 + (i % 2) * 0.3, -1 + i * 3, 1.1, `canopyX${i}`);
     // Banana trees: two in the yard, two across the street (shared
     // sway loop with the warung bananas).
     [[-4.6, 0.8], [4.9, 1.2], [-7.5, 6.0], [7.5, 5.8]].forEach(([x, z]) => {
@@ -904,8 +969,8 @@ export class World {
     const terasTuftSpots: [number, number, number][] = [];
     for (let i = 0; i < 18; i++) terasTuftSpots.push([((i * 37) % 13) - 6 + (i % 3) * 0.4, 0, 1.2 + ((i * 53) % 9) * 0.1]);
     for (let i = 0; i < 10; i++) terasTuftSpots.push([((i * 41) % 17) - 8, 0, 5.3 + (i % 2) * 0.2]);
-    const terasTufts = this.buildTufts(terasTuftSpots);
-    terasTufts.mesh.scale.setScalar(0.7); // FIX-TERAS1: 0.5 m cones read as spikes, 0.35 m effective here (warung tufts untouched)
+    // FIX-TERAS2: rounded hemisphere mounds, full scale.
+    const terasTufts = this.buildTufts(terasTuftSpots, true);
     this.tuftBase.push(terasTufts); te.add(terasTufts.mesh);
     // FIX-TERAS1: foreground banana leaves near the lens REMOVED:
     // flat dark planes read as floating diamonds / black bars in
@@ -948,10 +1013,15 @@ export class World {
     // Afternoon dust motes over the terrace (N12/N41/N42: dust in
     // the afternoon light; small, in-palette, seeded positions so
     // the render reproduces).
+    // FIX-TERAS2: dust only at the SIDES (x -2.4..-1.9 and 2.2..2.7)
+    // and BEHIND the character plane (z -1.6..-0.6), small and dim
+    // (0.35): the old motes drifted over the terrace centre at
+    // z -0.2..0.6 and read as white stains on the KDM shirt
+    // (N10/N11/N12) and as a glowing ball (N49).
     for (let i = 0; i < 10; i++) {
-      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(1, 0.95, 0.8), transparent: true, opacity: 0.5, depthWrite: false }));
-      m.scale.setScalar(0.06 + (i % 3) * 0.03); m.layers.set(NOINK);
-      this.terasDust.push({ m, x: -2 + (i % 5) * 0.9, y: 0.5 + (i % 4) * 0.5, z: -1 + (i % 3) * 0.8, ph: i * 1.7, sp: 0.05 + (i % 3) * 0.02 });
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(1, 0.95, 0.8), transparent: true, opacity: 0.35, depthWrite: false }));
+      m.scale.setScalar(0.05 + (i % 3) * 0.02); m.layers.set(NOINK);
+      this.terasDust.push({ m, x: (i % 2 === 0 ? -2.4 : 2.2) + ((i * 37) % 5) * 0.12, y: 0.6 + (i % 4) * 0.45, z: -1.6 + (i % 3) * 0.5, ph: i * 1.7, sp: 0.05 + (i % 3) * 0.02 });
       te.add(m);
     }
     R.add(te);
@@ -981,6 +1051,11 @@ export class World {
     for (let i = 0; i < 8; i++) this.fxs.push(new Fx(R));
   }
 
+  // NOTE (FIX-TERAS2): a narrow-leaf variant (1.8 x 0.3, droop -0.85)
+  // was tried and reverted: the long narrow blades read as green
+  // swords/planks across the top-left of N15, worse than the old
+  // flat diamonds (N15 was 8.0 with them). A better banana fix is a
+  // fix-round-3 experiment, not a guess here.
   private buildBanana(x: number, z: number) {
     const g = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 2.6, 8), new THREE.MeshLambertMaterial({ color: "#6A7A4A" }));
@@ -995,17 +1070,34 @@ export class World {
     return g;
   }
 
-  private buildTufts(spots: [number, number, number][]) {
-    const geo = new THREE.ConeGeometry(0.06, 0.5, 5);
+  // FIX-TERAS2: rounded tufts for the terrace are low squashed
+  // hemisphere mounds (r 0.14, squash 0.55, ~0.28 wide, ~0.12 tall),
+  // not cones: a cone's silhouette is a triangle from every angle,
+  // so the first attempt (short wide tilted cones) still read as
+  // pyramids in the foreground (N38/N41/N42/N49/N50). Default
+  // (rounded=false) is the old spiky cone, kept so the warung tufts
+  // (N13, passed QA 8.0) render byte-identical.
+  private buildTufts(spots: [number, number, number][], rounded = false) {
+    const geo = rounded
+      ? new THREE.SphereGeometry(0.14, 8, 6)
+      : new THREE.ConeGeometry(0.06, 0.5, 5);
     const mat = new THREE.MeshLambertMaterial({ color: "#5A8A3A" });
     const mesh = new THREE.InstancedMesh(geo, mat, spots.length * 5);
     mesh.castShadow = true;
     const m = new THREE.Matrix4();
+    const scaleM = new THREE.Matrix4();
     spots.forEach(([x, y, z], i) => {
       for (let k = 0; k < 5; k++) {
         const a = (k / 5) * Math.PI * 2 + i;
-        m.makeRotationY(a);
-        m.setPosition(x + Math.cos(a) * 0.08, y + 0.25, z + Math.sin(a) * 0.08);
+        if (rounded) {
+          m.makeRotationY(a);
+          scaleM.makeScale(1 + (k % 2) * 0.25, 0.55, 1);
+          m.multiply(scaleM);
+          m.setPosition(x + Math.cos(a) * 0.08, y + 0.04, z + Math.sin(a) * 0.08);
+        } else {
+          m.makeRotationY(a);
+          m.setPosition(x + Math.cos(a) * 0.08, y + 0.25, z + Math.sin(a) * 0.08);
+        }
         mesh.setMatrixAt(i * 5 + k, m);
       }
     });
@@ -1264,7 +1356,7 @@ export class World {
     if (id === "N37" || id === "N49" || id === "N50") {
       const w = id === "N37" ? { x0: -4.5, x1: -3.2, a: 3034, b: 3095 } // FIX-TERAS1: inside the cone
         : id === "N49" ? { x0: 1.8, x1: 1.0, a: 4180, b: 4240 } // FIX-TERAS1
-        : { x0: 1.0, x1: 0.2, a: 4241, b: 4303 }; // FIX-TERAS1
+        : { x0: 1.8, x1: 1.2, a: 4241, b: 4303 }; // FIX-TERAS2: was 1.0 to 0.2, the collector ended up hidden behind Ujangkeju (x 0.3)
       const k = clamp01((f - w.a) / Math.max(1, w.b - w.a));
       const px = w.x0 + (w.x1 - w.x0) * k;
       slots = slots.map((s) => (s.role === "penagih" ? { ...s, x: px, phase: (f - w.a) / 24 } : s));
