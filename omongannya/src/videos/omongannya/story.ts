@@ -6,11 +6,12 @@
 // words.ts (340 script words, DP-aligned to Whisper).
 // Test build: N04, N06, N13, N30 are fully built in world.tsx, and
 // BLOK KAMAR (2026-12-10) built N01, N02, N03, N05, N07, N08, N34,
-// N35, N43, N46, N47, N48. Every other shot still renders the
-// bedroom set only as a placeholder (see world.tsx); those shots are
-// NOT claimed as built. The full 51-shot table is here so the
-// composition addresses every locked frame and the stills workflow
-// can target any mid frame.
+// N35, N43, N46, N47, N48. BLOK TERAS/JALAN (2026-12-10) built N09,
+// N10, N11, N12, N15, N37, N38, N39, N41, N42, N49, N50. Every other
+// shot still renders the bedroom set only as a placeholder (see
+// world.tsx); those shots are NOT claimed as built. The full 51-shot
+// table is here so the composition addresses every locked frame and
+// the stills workflow can target any mid frame.
 // REBUILD-OLD 2026-12-09 (wowo 22:02 WIB): visuals = OLD cartoon-3D
 // style, whole look (world, characters, camera, movement per the old
 // production law); subtitles stay Full Ricks (see Omongannya.tsx).
@@ -139,6 +140,30 @@ export const BLOK_KAMAR_SHOTS: TestShot[] = [
   { id: "N46", midFrame: 3895, midSeconds: 129.83, subtitleWordAtMid: "berubah.", subject: "Close-up Ujangkeju kaos KDM, angguk yakin, tunjuk ke depan" },
   { id: "N47", midFrame: 4011, midSeconds: 133.7, subtitleWordAtMid: null, subject: "Medium Ujangkeju di depan meja, tunjuk struk sedikit kiri dan struk banyak kanan" },
   { id: "N48", midFrame: 4125, midSeconds: 137.5, subtitleWordAtMid: "juga", subject: "Close-up Ujangkeju tunjuk kamera, HP saldo nol di tangan, loop ke N01" },
+];
+
+/** BLOK TERAS/JALAN (built 2026-12-10, wowo "gas kelarin semuanya"
+ *  phase 2): the 12 terrace/street shots that were still
+ *  placeholders: N09, N10, N11, N12, N15, N37, N38, N39, N41, N42,
+ *  N49, N50. Mid frame = (a + b) / 2 from LOCKED_TIMING.md v3.
+ *  Subtitle word at the mid, from words.ts (script words, Whisper
+ *  times); a null means the mid lands in a Whisper inter-word gap,
+ *  not a layering bug. N10 f918: gap between "kerja," (ends 30.56 s)
+ *  and "jawabannya" (starts 30.80 s). N11 f1011: gap between
+ *  "bisnis." (ends 33.24 s) and "Bisnis" (starts 34.10 s). */
+export const BLOK_TERAS_SHOTS: TestShot[] = [
+  { id: "N09", midFrame: 841, midSeconds: 28.03, subtitleWordAtMid: "uang", subject: "Medium Ujangkeju kaos KDM di pagar bambu, senyum paksa, tangan tetangga serahkan uang tipis, topi di tangan" },
+  { id: "N10", midFrame: 918, midSeconds: 30.6, subtitleWordAtMid: null, subject: "Close-up Ujangkeju kaos KDM angkat bahu dan geleng, tetangga blur di latar" },
+  { id: "N11", midFrame: 1011, midSeconds: 33.7, subtitleWordAtMid: null, subject: "Medium Ujangkeju kaos KDM di teras, satu tangan di saku, satu tangan angkat bahu, senyum pede" },
+  { id: "N12", midFrame: 1104, midSeconds: 36.8, subtitleWordAtMid: "rekening", subject: "Close-up Ujangkeju kaos KDM tunjuk kamera, alis naik, senyum kecil" },
+  { id: "N15", midFrame: 1327, midSeconds: 44.23, subtitleWordAtMid: "katanya", subject: "Medium jalan kampung, teman tagih utang, Ujangkeju angkat bahu tunjuk HP" },
+  { id: "N37", midFrame: 3064, midSeconds: 102.13, subtitleWordAtMid: "kalau", subject: "Wide senja jalan kampung, tetangga di pagar menoleh, penagih jauh berjalan mendekat" },
+  { id: "N38", midFrame: 3139, midSeconds: 104.63, subtitleWordAtMid: "utang.", subject: "Medium senja penagih di pagar pegang kertas tagihan, tetangga sodorkan kertas tawaran kerja, gorden jendela bergoyang" },
+  { id: "N39", midFrame: 3239, midSeconds: 107.97, subtitleWordAtMid: "bantu", subject: "Medium Ujangkeju duduk di teras angkat bahu dua kali, ibu di pintu bawa sapu, tetangga di pagar" },
+  { id: "N41", midFrame: 3431, midSeconds: 114.37, subtitleWordAtMid: "setinggi", subject: "Close-up senja Ujangkeju tunjuk tinggi ke langit, satu tangan ke tanah" },
+  { id: "N42", midFrame: 3500, midSeconds: 116.67, subtitleWordAtMid: "serendah", subject: "Close-up senja Ujangkeju tunjuk ke bawah ke tanah, angguk dua kali" },
+  { id: "N49", midFrame: 4210, midSeconds: 140.33, subtitleWordAtMid: "miliaran,", subject: "Medium senja Ujangkeju di teras buka telapak tangan, tunjuk ke bawah dua kali, penagih lewat jauh di latar blur" },
+  { id: "N50", midFrame: 4272, midSeconds: 142.4, subtitleWordAtMid: "Tulis", subject: "Medium senja Ujangkeju tunjuk ke bawah ke kolom komentar, angguk" },
 ];
 
 // ---------------- camera (old style) ----------------
@@ -332,6 +357,84 @@ const bedDeskB = (f: number, f0: number) => dolly([0.85, 1.28, 3.4], [1.1, 1.15,
 const bedLoopA = (f: number, f0: number) => dolly([0, 1.55, 2.5], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });
 const bedLoopB = (f: number, f0: number) => dolly([0.05, 1.5, 2.25], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
 
+// ---- BLOK TERAS/JALAN cameras (2026-12-10) ----
+// Teras world layout (world.tsx): house wall z -2.2, terrace floor
+// z -2.2..0.7 (top y 0.18), steps z 0.7..1.15, yard z 1.15..2.2,
+// woven bamboo fence z 2.2 (top y 0.85), dirt street z 2.2..5.2
+// running along x, far houses/treeline z 8..12. Street shots use a
+// diagonal camera from the +x side looking down the road (-x), so a
+// motor or a debt collector far down the street stays inside the
+// narrow 1080x1920 cone; a straight-on street camera would push
+// anything far to the side out of frame.
+// FIX-TERAS1 (2026-12-10): horizontal half-FOV is ~15 deg, not
+// ~38-41 deg (tan(h) = tan(vertical half) x aspect 0.5625), so
+// frame width at distance d is ~0.52 x d (fov 50). Close terrace
+// cameras pulled back to ~3.5-4.8 m so characters read 50-60% of
+// frame height, and every important character/prop moved within
+// ~+-15 deg of the view axis. N09 Ujangkeju to solid fence x -1.6;
+// N10 neighbour to (1.1, 0.18, -1.5); N15 Ujangkeju (-0.2, 0, 1.6)
+// friend (-2.1, 0, 1.4), camera back to 4.8 m; N37 camera back to
+// 4.8 m, penagih path x -4.5 to -3.2, neighbour (-1.8, 0, 1.9);
+// N38 camera to 6.5 m frontal, penagih (0.8, 0, 2.2), tetangga
+// (1.4, 0, 2.2) mirrored; N39 Ujangkeju sits on the terrace floor
+// (0.2, 0.18, -0.3), ibu (0.7, 0.18, -1.2), neighbour dropped;
+// N41/N42 Ujangkeju to the yard (0.3, 0, 1.6), N41 low camera up
+// at the sky, N42 higher camera down at the ground; N49 penagih
+// path 1.8 to 1.0, N50 path 1.0 to 0.2.
+// N09 medium at the fence: camera on the street side, the woven
+// fence (0.85 m) crosses the frame at his waist, so he reads
+// waist-up leaning at the fence; the sightline to his waist clears
+// the fence top (1.11 m at the fence plane), the knees hide behind
+// it, which is the natural fence lean, not a clipping bug.
+const terasFenceA = (f: number, f0: number) => dolly([-1.2, 1.55, 4.6], [-1.6, 1.0, 1.6], pushK(f, f0, 0.001), { fov: 52 });
+const terasFenceB = (f: number, f0: number) => dolly([-1.4, 1.45, 4.1], [-1.6, 1.0, 1.6], pushK(f, f0, 0.001), { fov: 50 });
+// N10 close-up shrug: straight-on to the terrace, neighbour blurred
+// at the house wall behind him (DOF focus on Ujangkeju).
+const terasCUA = (f: number, f0: number) => dolly([-1.5, 1.5, 3.8], [0, 1.15, -0.3], pushK(f, f0, 0.001), { fov: 50 });
+const terasCUB = (f: number, f0: number) => dolly([-1.3, 1.45, 3.4], [0, 1.15, -0.3], pushK(f, f0, 0.001), { fov: 48 });
+// N11 medium on the terrace: pedestal fan turns in the blurred
+// background right, window curtain sways left.
+const terasMedA = (f: number, f0: number) => dolly([-1.5, 1.5, 4.2], [0, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 52 });
+const terasMedB = (f: number, f0: number) => dolly([-1.3, 1.45, 3.8], [0, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 50 });
+// N12 close-up point at camera.
+const terasPointA = (f: number, f0: number) => dolly([-1.2, 1.5, 3.4], [0, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 48 });
+const terasPointB = (f: number, f0: number) => dolly([-1.0, 1.45, 3.0], [0, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 46 });
+// N15 medium on the street: diagonal down the road, Ujangkeju near
+// (right), friend further down the road (left), motor far at the
+// end of the street inside the cone.
+const terasStreetA = (f: number, f0: number) => dolly([3.2, 1.6, 5.2], [-0.5, 1.0, 1.5], pushK(f, f0, 0.001), { fov: 52 });
+const terasStreetB = (f: number, f0: number) => dolly([2.8, 1.6, 4.8], [-0.5, 1.0, 1.5], pushK(f, f0, 0.001), { fov: 50 });
+// N37 wide dusk: diagonal down the road, neighbour at the fence
+// near (44% of frame height), debt collector far down the road at
+// scale 0.6 (~14% of frame height, DOF-blurred).
+const terasWideA = (f: number, f0: number) => dolly([3.2, 1.9, 5.2], [-1.8, 1.0, 2.2], pushK(f, f0, 0.001), { fov: 54 });
+const terasWideB = (f: number, f0: number) => dolly([2.9, 1.85, 4.8], [-1.8, 1.0, 2.2], pushK(f, f0, 0.001), { fov: 52 });
+// N38 medium dusk: frontal from the street, debt collector at the
+// fence centre-left with the bill paper, neighbour mirrored at the
+// fence centre-right, window curtain and leaning broom behind.
+const terasBillA = (f: number, f0: number) => dolly([1.2, 1.7, 6.8], [0.8, 1.05, 2.2], pushK(f, f0, 0.001), { fov: 52 });
+const terasBillB = (f: number, f0: number) => dolly([1.0, 1.7, 6.5], [0.8, 1.05, 2.2], pushK(f, f0, 0.001), { fov: 50 });
+// N39 medium, two people: street-side camera, Ujangkeju sitting
+// on the terrace floor centre, ibu at the door right with the
+// broom (FIX-TERAS1: neighbour dropped, he was out of frame).
+const terasThreeA = (f: number, f0: number) => dolly([0, 1.6, 4.0], [0, 1.05, -0.5], pushK(f, f0, 0.001), { fov: 54 });
+const terasThreeB = (f: number, f0: number) => dolly([0, 1.55, 3.6], [0, 1.05, -0.5], pushK(f, f0, 0.001), { fov: 52 });
+// N41 close-up, hand to the sky: camera low looking up, so the roof
+// edge and a strip of dusk sky with clouds sit above his raised hand.
+const terasSkyA = (f: number, f0: number) => dolly([0.3, 0.75, 5.8], [0.3, 1.6, 1.6], pushK(f, f0, 0.001), { fov: 50 });
+const terasSkyB = (f: number, f0: number) => dolly([0.3, 0.7, 5.5], [0.3, 1.6, 1.6], pushK(f, f0, 0.001), { fov: 48 });
+// N42 close-up, hand to the ground: camera slightly high looking
+// down, terrace floor and yard in the background.
+const terasGroundA = (f: number, f0: number) => dolly([0.3, 1.9, 5.0], [0.3, 0.9, 1.6], pushK(f, f0, 0.001), { fov: 48 });
+const terasGroundB = (f: number, f0: number) => dolly([0.3, 1.85, 4.6], [0.3, 0.9, 1.6], pushK(f, f0, 0.001), { fov: 46 });
+// N49/N50 medium dusk, camera on the terrace looking out to the
+// street: Ujangkeju at the yard edge, fence and street behind him,
+// debt collector passing far on the street, DOF-blurred.
+const terasBackA = (f: number, f0: number) => dolly([0, 1.7, -1.5], [0.2, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 52 });
+const terasBackB = (f: number, f0: number) => dolly([0, 1.65, -1.2], [0.2, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 50 });
+const terasBackC = (f: number, f0: number) => dolly([0, 1.7, -1.5], [0.2, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 52 });
+const terasBackD = (f: number, f0: number) => dolly([0.2, 1.65, -1.2], [0.2, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 50 });
+
 const CAMS: Record<string, Key[]> = {
   N01: [{ f: 0, s: (f) => bedCUA(f, 0) }, { f: 38, dur: 20, s: (f) => bedCUB(f, 38) }],
   N02: [{ f: 117, s: (f) => bedMedA(f, 117) }, { f: 154, dur: 20, s: (f) => bedMedB(f, 154) }],
@@ -341,14 +444,26 @@ const CAMS: Record<string, Key[]> = {
   N06: [{ f: 521, s: (f) => phoneOpenA(f, 521) }, { f: 541, dur: 20, s: (f) => phoneOpenB(f, 541) }],
   N07: [{ f: 602, s: (f) => bedCUrA(f, 602) }, { f: 634, dur: 20, s: (f) => bedCUrB(f, 634) }],
   N08: [{ f: 707, s: (f) => bedSitMedA(f, 707) }, { f: 735, dur: 20, s: (f) => bedSitMedB(f, 735) }],
+  N09: [{ f: 805, s: (f) => terasFenceA(f, 805) }, { f: 821, dur: 20, s: (f) => terasFenceB(f, 821) }],
+  N10: [{ f: 878, s: (f) => terasCUA(f, 878) }, { f: 898, dur: 20, s: (f) => terasCUB(f, 898) }],
+  N11: [{ f: 960, s: (f) => terasMedA(f, 960) }, { f: 991, dur: 20, s: (f) => terasMedB(f, 991) }],
+  N12: [{ f: 1063, s: (f) => terasPointA(f, 1063) }, { f: 1084, dur: 20, s: (f) => terasPointB(f, 1084) }],
   N13: [{ f: 1147, s: (f) => warungA(f, 1147) }, { f: 1159, dur: 20, s: (f) => warungB(f, 1159) }],
+  N15: [{ f: 1291, s: (f) => terasStreetA(f, 1291) }, { f: 1307, dur: 20, s: (f) => terasStreetB(f, 1307) }],
   N30: [{ f: 2486, s: (f) => winA(f, 2486) }, { f: 2521, dur: 20, s: (f) => winB(f, 2521) }],
   N34: [{ f: 2842, s: (f) => bedNightMedA(f, 2842) }, { f: 2855, dur: 20, s: (f) => bedNightMedB(f, 2855) }],
   N35: [{ f: 2909, s: (f) => bedDropA(f, 2909) }, { f: 2918, dur: 20, s: (f) => bedDropB(f, 2918) }],
+  N37: [{ f: 3034, s: (f) => terasWideA(f, 3034) }, { f: 3044, dur: 20, s: (f) => terasWideB(f, 3044) }],
+  N38: [{ f: 3096, s: (f) => terasBillA(f, 3096) }, { f: 3119, dur: 20, s: (f) => terasBillB(f, 3119) }],
+  N39: [{ f: 3184, s: (f) => terasThreeA(f, 3184) }, { f: 3219, dur: 20, s: (f) => terasThreeB(f, 3219) }],
+  N41: [{ f: 3398, s: (f) => terasSkyA(f, 3398) }, { f: 3411, dur: 20, s: (f) => terasSkyB(f, 3411) }],
+  N42: [{ f: 3466, s: (f) => terasGroundA(f, 3466) }, { f: 3480, dur: 20, s: (f) => terasGroundB(f, 3480) }],
   N43: [{ f: 3536, s: (f) => bedRingWideA(f, 3536) }, { f: 3550, dur: 20, s: (f) => bedRingWideB(f, 3550) }],
   N46: [{ f: 3839, s: (f) => bedCUlA(f, 3839) }, { f: 3875, dur: 20, s: (f) => bedCUlB(f, 3875) }],
   N47: [{ f: 3952, s: (f) => bedDeskA(f, 3952) }, { f: 3991, dur: 20, s: (f) => bedDeskB(f, 3991) }],
   N48: [{ f: 4072, s: (f) => bedLoopA(f, 4072) }, { f: 4105, dur: 20, s: (f) => bedLoopB(f, 4105) }],
+  N49: [{ f: 4180, s: (f) => terasBackA(f, 4180) }, { f: 4190, dur: 20, s: (f) => terasBackB(f, 4190) }],
+  N50: [{ f: 4241, s: (f) => terasBackC(f, 4241) }, { f: 4252, dur: 20, s: (f) => terasBackD(f, 4252) }],
 };
 // Placeholder framing for shots not built yet: a slow push-in on the
 // bedroom set. Never claimed as a built shot.
@@ -382,13 +497,14 @@ export const breathe = (f: number, seed: number) => 1 + 0.008 * Math.sin((f / 30
  *  video); ujangkejuPlain = the same person, plain olive-khaki
  *  shirt, kept as a legacy role but no longer staged anywhere;
  *  tetangga = the friend in the checkered shirt and brown cap. */
-export type CharRole = "ujangkeju" | "ujangkejuPlain" | "janda" | "tetangga";
+export type CharRole = "ujangkeju" | "ujangkejuPlain" | "janda" | "tetangga" | "teman" | "ibu" | "penagih";
 export type CharPose =
   | "ngambek" | "phone" | "shout" | "walk" | "proud" | "fish" | "tap" | "peek" | "wise" | "hangup"
   | "trudge" | "stand" | "smile" | "kneel" | "wedding" | "pockets" | "foto" | "porch" | "point"
   | "ask" | "wiseUp" | "nod" | "dismiss" | "startle" | "hope" | "cheer" | "sweet" | "scheme"
   | "pointPhone" | "laugh" | "tilt" | "basket" | "carry" | "show" | "amused" | "phoneHip" | "phoneListen"
-  | "lounge" | "wake" | "chest" | "sitPhone" | "shrugPhone" | "dropPhone" | "watch" | "pointTable" | "pointZero";
+  | "lounge" | "wake" | "chest" | "sitPhone" | "shrugPhone" | "dropPhone" | "watch" | "pointTable" | "pointZero"
+  | "begMoney" | "shrugStand" | "pocketsConf" | "pointSmall" | "shrugPhoneStand" | "flatStand" | "billHold" | "offerPaper" | "sitShrug" | "broomCarry" | "pointUp" | "pointDown" | "pointComment";
 
 /** DOF focus per shot (cInf = blur-disc radius in px at 1080x1920
  *  for things at infinity; 0 = all sharp). Values follow the shipped
@@ -409,16 +525,29 @@ const DOF: { f: number; cInf: number; dur?: number; focus?: () => [number, numbe
   { f: 521, cInf: 5, focus: () => [0, 1.0, 0.5] }, // N06 macro phone
   { f: 602, cInf: 5, focus: () => [0, 1.5, -0.6] }, // N07 close-up head
   { f: 707, cInf: 5, focus: () => [-1.1, 0.75, -0.4] }, // N08 sitting on mattress
+  { f: 805, cInf: 5, focus: () => [-1.6, 1.0, 1.6] }, // N09 fence, Ujangkeju waist-up above fence
+  { f: 878, cInf: 6, focus: () => [0, 1.2, -0.3] }, // N10 close-up shrug
+  { f: 960, cInf: 5, focus: () => [0, 1.1, -0.3] }, // N11 medium terrace
+  { f: 1063, cInf: 6, focus: () => [0, 1.1, -0.3] }, // N12 close-up point
   { f: 1147, cInf: 5, focus: () => [0, 1.1, -0.6] }, // N13 warung pair
   { f: 1212, cInf: 5 },
+  { f: 1291, cInf: 5, focus: () => [-0.2, 1.0, 1.6] }, // N15 street, Ujangkeju near
+  { f: 1364, cInf: 5 }, // reset after N15 (N16+ not built yet)
   { f: 2486, cInf: 6, focus: () => [-0.75, 1.65, -0.4] }, // N30 Ujangkeju head
   { f: 2597, cInf: 5 },
   { f: 2842, cInf: 5, focus: () => [-1.1, 0.75, -0.4] }, // N34 sitting, night
   { f: 2909, cInf: 5, focus: () => [-0.8, 0.5, -0.9] }, // N35 phone on mattress
+  { f: 3034, cInf: 5, focus: () => [-1.8, 1.1, 1.9] }, // N37 wide, neighbour at fence
+  { f: 3096, cInf: 5, focus: () => [0.8, 1.1, 2.2] }, // N38 penagih at fence
+  { f: 3184, cInf: 5, focus: () => [0.2, 1.0, -0.3] }, // N39 Ujangkeju sitting on terrace
+  { f: 3398, cInf: 6, focus: () => [0.3, 1.3, 1.6] }, // N41 close-up sky
+  { f: 3466, cInf: 6, focus: () => [0.3, 1.1, 1.6] }, // N42 close-up ground
   { f: 3536, cInf: 0, focus: () => [-1.1, 0.7, -0.5] }, // N43 wide night, all sharp
   { f: 3839, cInf: 5, focus: () => [0, 1.5, -0.6] }, // N46 close-up head
   { f: 3952, cInf: 5, focus: () => [1.0, 1.0, -0.8] }, // N47 desk + stacks
   { f: 4072, cInf: 5, focus: () => [0, 1.5, -0.6] }, // N48 close-up head
+  { f: 4180, cInf: 5, focus: () => [0.3, 1.1, 1.6] }, // N49 terrace, Ujangkeju at yard edge
+  { f: 4241, cInf: 5, focus: () => [0.3, 1.1, 1.6] }, // N50 terrace, Ujangkeju at yard edge
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
