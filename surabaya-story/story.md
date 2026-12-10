@@ -180,3 +180,63 @@ persetujuan (dia tidur). TEST ONLY, jangan pernah upload ke YouTube/Drive.
    verifikasi frame count 3019 + tonton frame per frame.
 3. Jalankan rater (rater/rate_prep.py + RATER_PROMPT.md) pada mp4 final.
 4. Serahkan hasil final ke wowo (dia tidur; jangan upload ke mana pun).
+
+## Verifikasi final (2026-12-10, koordinator verifikasi)
+Laporan lengkap: render/FINAL_VERIFY_REPORT.md.
+- File final: render/final/part1.mp4, 5.728.787 byte, sha256 5dbde54356d18148736d12c10bd5018fd4c738ab7f5f9a64cbe07ecac802b945, 1080x1920 30fps, 3019 frame (gate lolos), 100.633333 detik, AAC 48kHz stereo, -14.8 LUFS, true peak -2.5 dBFS, LRA 3.8. Master 184.217.998 byte, sha256 1ee74139ed6435942ad587515225fec0538735cf8b320bbf1af5d19476be98d7.
+- Skor 100 poin: Visual 20/30, Animasi 13/25, Cerita 18/20, Audio 13/15, Teknis 9/10. TOTAL 73/100, FAIL (minimum 75).
+- Rater kit: STORY 56/60, CRAFT 37/60, TOTAL 93/120. Verdict ASS (looks bad), CRAFT di bawah 40. Catatan: rate_prep.py memakai Whisper base.en sehingga transkripnya sampah; skor memakai transkrip Indonesia benar (205 kata, 126 wpm, voice_end 97.14).
+- Cacat kritis: D1 layar hitam 3.0 detik (33.9-36.9 detik, f1017-f1107); D2 hero tanpa baju (temuan wowo, semua frame hero; pose() satu warna body, grep baju/celana = 0); D3 jalan menjauhi kantor pos dan keluar frame (82.49-84.72 dan 92.85-96.27 detik; hero tidak ada di f2478, f2544, f2817, f2853).
+- Cacat mayor: D4 lari terbaca jalan di tempat (tracking, hero diam di tengah 38.0-41.5 detik) + hero beku 6.4-7.9 detik; D5 lubang gelap kedua 51.7-53.8 detik.
+- Subtitle sync: 0 mismatch di 31 titik sampel; artefak "'MENYERAH", "'NAK", "PUN" yatim dicatat D8/D9.
+- Keputusan: JANGAN serahkan sebagai hasil final sebelum ronde perbaikan 2 (D1-D4). Test skill TERBUKTI jalan end-to-end, tapi default kit menghasilkan cacat yang wowo temukan. Wowo sudah menonton videonya; verdict dia mengalahkan skor.
+
+## Ronde perbaikan 1 (2026-12-10, koordinator fix)
+Laporan lengkap: FIX1_REPORT.md. QA stills: stills/QA_STILLS_FIX1.md.
+- Akar masalah D1: bukan fade, melainkan shot close-up lampu sirene
+  (33.89-36.95) yang membidik dinding gelap. Shot dihapus; shot look-up
+  diperpanjang 32.46-36.95, lalu hard cut ke lari.
+- Akar masalah D3/D5/hilangnya hero di shot rule: koridor jalan hanya
+  x -1.1 sampai 1.1, tapi jalan hero melaju sampai x 4.1 (rule 4),
+  3.66 (lari 2), 2.45 (rule 4 ulang). Hero berjalan DI DALAM gedung dan
+  hilang. Dibuktikan dari stills diag 24.0s dan 62.8s (frame tanpa hero).
+  Semua jalan di jalan dibatasi x dalam [-0.7, 0.9]; lari 2 pindah ke
+  alun-alun; patroli 0.7 ke 0.45 (patroli 1 juga sempat masuk gedung).
+- D2: Stickman.pose() sekarang menggambar kemeja (torso+lengan),
+  celana (kaki), sepatu (elips gelap di kaki). Hero: kemeja khaki
+  #9a7b4f, celana #33363d, sepatu #141414, topi merah tetap. Patroli
+  dan officer ikut berpakaian (seragam abu-abu / krem).
+- D4: dua shot lari memakai kamera diam, hero melintasi frame kiri ke
+  kanan (lari 1: x -2.4 ke 1.68 di alun-alun; lari 2: x -2.0 ke 1.96).
+  breathe() di seek() memberi goyangan kecil ke semua pose statis
+  (beku 6.4-7.9 detik selesai).
+- D3: dua shot kantor pos facing +1, hero jalan ke kanan menuju pintu
+  (x -1.0 ke 0.34 dan -1.0 ke 0.71), kamera ditarik ke z 5.0 agar
+  tanda "KANTOR POS" terbaca penuh.
+- Minor: caption apostrof di-strip display-only (chunkCaptions);
+  "siapa pun" digabung jadi "siapapun" di build_timing.py lalu timing
+  diregenerasi (narration.wav sha TIDAK berubah, timing.js + lines.json
+  berubah; caption check OK, 93 chunk, 0 berakhir kata fungsi);
+  stiker rule 2 ulang pindah ke y=1500; kamera twist ditarik mundur
+  (wajah bebas caption); tanda y 4.3 ke 3.8; bola lampu pindah ke
+  x=1.65 (bersih dari tanda); korek dibangun ulang (baja + api oranye);
+  kertas meja + kartu lipat emissive krem (bukan biru lagi); kartu
+  lipat turun ke dada (wajah bersih di close-up 7.0s).
+- QA stills: 6 kunci 6/6 PASS + 9 verifikasi 9/9 PASS setelah 3 ronde
+  render lokal (fix1 15 stills, fix1b 6, fix1c 3). Semua D1-D11
+  terverifikasi selesai dari piksel. D12 tidak ada aksi (durasi diterima).
+- Motion check: 12 cut lama + 5 cut yang diubah (53.94, 73.50, 79.05,
+  92.85, 96.27) @10fps, 2 detik per cut, 19/19 BERSIH (lihat
+  motion/MOTION_QA_FIX1.md). Analisis motion menemukan 2 shot ruang
+  yang framingnya salah dan tidak ketahuan di QA stills: 79.05-82.49
+  (kepala hero terpotong tepi kanan; kamera ditarik ke z 2.6, target
+  ke hero) dan 67.03-71.76 (hero tidak terlihat sama sekali 4.7 detik;
+  kamera ke z 2.5, hero x 0.6 ke 0.2, lean 0.4 ke 0.25 karena lean
+  mengayun kepala ~0.5 m ke kanan). Keduanya diverifikasi PASS di
+  stills fix1d (80.5) dan fix1f (69.0); cut 67.03 dan 79.05 di-render
+  ulang untuk motion (cut 31, 32) dan BERSIH. Total QA stills fix 1:
+  6/6 kunci + 12/12 verifikasi.
+- File berubah: engine/stage.js, part1/film.html, build_timing.py,
+  part1/timing.js, part1/lines.json. Push list: PUSH_LIST_FIX1.json
+  (workflow di-push TERAKHIR dengan comment-only edit untuk re-run).
+  JANGAN upload ke mana pun (test-only).

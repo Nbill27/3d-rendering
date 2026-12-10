@@ -34,7 +34,7 @@ LINES = [
     ("Aturan satu: jangan pernah lari di tempat terbuka.", {}),
     ("Aturan dua: pesan itu tidak pernah lepas dari tanganmu.", {}),
     ("Aturan tiga: kalau sirene berhenti, sembunyi.", {}),
-    ("Aturan empat: jangan percaya siapa pun yang berseragam bersih.", {}),
+    ("Aturan empat: jangan percaya siapapun yang berseragam bersih.", {}),
     ("Jalannya kosong. Terlalu kosong.", {}),
     ("Patroli belok di ujung jalan. Kamu menempel ke pintu.", {}),
     ("Sirene masih meraung. Bagus. Meraung artinya masih ada waktu.", {}),
