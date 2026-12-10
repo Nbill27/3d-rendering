@@ -1,0 +1,1373 @@
+{
+ "language": "id",
+ "language_probability": 1,
+ "duration": 97.38,
+ "segments": 47,
+ "words": 205,
+ "first_word": {
+  "w": "Bayangkan",
+  "start": 0.0,
+  "end": 0.6
+ },
+ "last_word": {
+  "w": "disakum.",
+  "start": 96.82,
+  "end": 97.14
+ },
+ "segments_detail": [
+  {
+   "start": 0.0,
+   "end": 3.6,
+   "text": "Bayangkan jam setengah 6 pagi, 10 November 1945.",
+   "words": [
+    {
+     "w": "Bayangkan",
+     "start": 0.0,
+     "end": 0.6
+    },
+    {
+     "w": "jam",
+     "start": 0.6,
+     "end": 0.8
+    },
+    {
+     "w": "setengah",
+     "start": 0.8,
+     "end": 1.18
+    },
+    {
+     "w": "6",
+     "start": 1.18,
+     "end": 1.3
+    },
+    {
+     "w": "pagi,",
+     "start": 1.3,
+     "end": 1.84
+    },
+    {
+     "w": "10",
+     "start": 2.04,
+     "end": 2.28
+    },
+    {
+     "w": "November",
+     "start": 2.28,
+     "end": 2.72
+    },
+    {
+     "w": "1945.",
+     "start": 2.72,
+     "end": 3.6
+    }
+   ]
+  },
+  {
+   "start": 4.76,
+   "end": 7.16,
+   "text": "Kamu punya 30 menit untuk menyeberangi surah bayang.",
+   "words": [
+    {
+     "w": "Kamu",
+     "start": 4.76,
+     "end": 4.96
+    },
+    {
+     "w": "punya",
+     "start": 4.96,
+     "end": 5.16
+    },
+    {
+     "w": "30",
+     "start": 5.16,
+     "end": 5.54
+    },
+    {
+     "w": "menit",
+     "start": 5.54,
+     "end": 5.88
+    },
+    {
+     "w": "untuk",
+     "start": 5.88,
+     "end": 6.16
+    },
+    {
+     "w": "menyeberangi",
+     "start": 6.16,
+     "end": 6.66
+    },
+    {
+     "w": "surah",
+     "start": 6.66,
+     "end": 6.9
+    },
+    {
+     "w": "bayang.",
+     "start": 6.9,
+     "end": 7.16
+    }
+   ]
+  },
+  {
+   "start": 7.9,
+   "end": 10.14,
+   "text": "Ditanganmu, selembar pesan terlipat.",
+   "words": [
+    {
+     "w": "Ditanganmu,",
+     "start": 7.9,
+     "end": 8.58
+    },
+    {
+     "w": "selembar",
+     "start": 9.06,
+     "end": 9.46
+    },
+    {
+     "w": "pesan",
+     "start": 9.46,
+     "end": 9.7
+    },
+    {
+     "w": "terlipat.",
+     "start": 9.7,
+     "end": 10.14
+    }
+   ]
+  },
+  {
+   "start": 10.68,
+   "end": 11.5,
+   "text": "Kamu tidak tahu isinya.",
+   "words": [
+    {
+     "w": "Kamu",
+     "start": 10.68,
+     "end": 10.86
+    },
+    {
+     "w": "tidak",
+     "start": 10.86,
+     "end": 11.0
+    },
+    {
+     "w": "tahu",
+     "start": 11.0,
+     "end": 11.18
+    },
+    {
+     "w": "isinya.",
+     "start": 11.18,
+     "end": 11.5
+    }
+   ]
+  },
+  {
+   "start": 12.2,
+   "end": 14.9,
+   "text": "Aturan satu, jangan pernah lari di tempat terbuka.",
+   "words": [
+    {
+     "w": "Aturan",
+     "start": 12.2,
+     "end": 12.42
+    },
+    {
+     "w": "satu,",
+     "start": 12.42,
+     "end": 12.86
+    },
+    {
+     "w": "jangan",
+     "start": 13.42,
+     "end": 13.66
+    },
+    {
+     "w": "pernah",
+     "start": 13.66,
+     "end": 13.9
+    },
+    {
+     "w": "lari",
+     "start": 13.9,
+     "end": 14.26
+    },
+    {
+     "w": "di",
+     "start": 14.26,
+     "end": 14.38
+    },
+    {
+     "w": "tempat",
+     "start": 14.38,
+     "end": 14.58
+    },
+    {
+     "w": "terbuka.",
+     "start": 14.58,
+     "end": 14.9
+    }
+   ]
+  },
+  {
+   "start": 15.64,
+   "end": 18.48,
+   "text": "Aturan dua, pesan itu tidak pernah lepas dari tanganmu.",
+   "words": [
+    {
+     "w": "Aturan",
+     "start": 15.64,
+     "end": 15.92
+    },
+    {
+     "w": "dua,",
+     "start": 15.92,
+     "end": 16.22
+    },
+    {
+     "w": "pesan",
+     "start": 16.68,
+     "end": 16.94
+    },
+    {
+     "w": "itu",
+     "start": 16.94,
+     "end": 17.16
+    },
+    {
+     "w": "tidak",
+     "start": 17.16,
+     "end": 17.36
+    },
+    {
+     "w": "pernah",
+     "start": 17.36,
+     "end": 17.58
+    },
+    {
+     "w": "lepas",
+     "start": 17.58,
+     "end": 17.88
+    },
+    {
+     "w": "dari",
+     "start": 17.88,
+     "end": 18.08
+    },
+    {
+     "w": "tanganmu.",
+     "start": 18.08,
+     "end": 18.48
+    }
+   ]
+  },
+  {
+   "start": 19.1,
+   "end": 21.8,
+   "text": "Aturan tiga, kalau sirena berhenti, sembunyi.",
+   "words": [
+    {
+     "w": "Aturan",
+     "start": 19.1,
+     "end": 19.44
+    },
+    {
+     "w": "tiga,",
+     "start": 19.44,
+     "end": 19.76
+    },
+    {
+     "w": "kalau",
+     "start": 20.32,
+     "end": 20.4
+    },
+    {
+     "w": "sirena",
+     "start": 20.4,
+     "end": 20.68
+    },
+    {
+     "w": "berhenti,",
+     "start": 20.68,
+     "end": 21.04
+    },
+    {
+     "w": "sembunyi.",
+     "start": 21.44,
+     "end": 21.8
+    }
+   ]
+  },
+  {
+   "start": 22.52,
+   "end": 25.68,
+   "text": "Aturan 4, jangan percaya siapapun yang bersteraga bersih.",
+   "words": [
+    {
+     "w": "Aturan",
+     "start": 22.52,
+     "end": 22.8
+    },
+    {
+     "w": "4,",
+     "start": 22.8,
+     "end": 23.12
+    },
+    {
+     "w": "jangan",
+     "start": 23.58,
+     "end": 23.84
+    },
+    {
+     "w": "percaya",
+     "start": 23.84,
+     "end": 24.2
+    },
+    {
+     "w": "siapapun",
+     "start": 24.2,
+     "end": 24.88
+    },
+    {
+     "w": "yang",
+     "start": 24.88,
+     "end": 24.96
+    },
+    {
+     "w": "bersteraga",
+     "start": 24.96,
+     "end": 25.34
+    },
+    {
+     "w": "bersih.",
+     "start": 25.34,
+     "end": 25.68
+    }
+   ]
+  },
+  {
+   "start": 26.52,
+   "end": 27.1,
+   "text": "Jalanya kosong.",
+   "words": [
+    {
+     "w": "Jalanya",
+     "start": 26.52,
+     "end": 26.74
+    },
+    {
+     "w": "kosong.",
+     "start": 26.74,
+     "end": 27.1
+    }
+   ]
+  },
+  {
+   "start": 27.68,
+   "end": 28.42,
+   "text": "Terlalu kosong.",
+   "words": [
+    {
+     "w": "Terlalu",
+     "start": 27.68,
+     "end": 28.04
+    },
+    {
+     "w": "kosong.",
+     "start": 28.04,
+     "end": 28.42
+    }
+   ]
+  },
+  {
+   "start": 28.42,
+   "end": 30.28,
+   "text": "Patroli biolog diujung jalan.",
+   "words": [
+    {
+     "w": "Patroli",
+     "start": 28.42,
+     "end": 29.46
+    },
+    {
+     "w": "biolog",
+     "start": 29.46,
+     "end": 29.68
+    },
+    {
+     "w": "diujung",
+     "start": 29.68,
+     "end": 30.02
+    },
+    {
+     "w": "jalan.",
+     "start": 30.02,
+     "end": 30.28
+    }
+   ]
+  },
+  {
+   "start": 30.82,
+   "end": 31.86,
+   "text": "Kamu menempel ke pintu.",
+   "words": [
+    {
+     "w": "Kamu",
+     "start": 30.82,
+     "end": 31.02
+    },
+    {
+     "w": "menempel",
+     "start": 31.02,
+     "end": 31.42
+    },
+    {
+     "w": "ke",
+     "start": 31.42,
+     "end": 31.56
+    },
+    {
+     "w": "pintu.",
+     "start": 31.56,
+     "end": 31.86
+    }
+   ]
+  },
+  {
+   "start": 32.46,
+   "end": 33.2,
+   "text": "Sirena masih merau.",
+   "words": [
+    {
+     "w": "Sirena",
+     "start": 32.46,
+     "end": 32.72
+    },
+    {
+     "w": "masih",
+     "start": 32.72,
+     "end": 32.94
+    },
+    {
+     "w": "merau.",
+     "start": 32.94,
+     "end": 33.2
+    }
+   ]
+  },
+  {
+   "start": 33.76,
+   "end": 34.08,
+   "text": "Tagus.",
+   "words": [
+    {
+     "w": "Tagus.",
+     "start": 33.76,
+     "end": 34.08
+    }
+   ]
+  },
+  {
+   "start": 34.7,
+   "end": 35.98,
+   "text": "Merau ngertinya masih ada waktu.",
+   "words": [
+    {
+     "w": "Merau",
+     "start": 34.7,
+     "end": 35.02
+    },
+    {
+     "w": "ngertinya",
+     "start": 35.02,
+     "end": 35.4
+    },
+    {
+     "w": "masih",
+     "start": 35.4,
+     "end": 35.64
+    },
+    {
+     "w": "ada",
+     "start": 35.64,
+     "end": 35.8
+    },
+    {
+     "w": "waktu.",
+     "start": 35.8,
+     "end": 35.98
+    }
+   ]
+  },
+  {
+   "start": 36.84,
+   "end": 37.4,
+   "text": "Kamu lari.",
+   "words": [
+    {
+     "w": "Kamu",
+     "start": 36.84,
+     "end": 37.16
+    },
+    {
+     "w": "lari.",
+     "start": 37.16,
+     "end": 37.4
+    }
+   ]
+  },
+  {
+   "start": 38.02,
+   "end": 38.8,
+   "text": "Menyeberangi alun-alun.",
+   "words": [
+    {
+     "w": "Menyeberangi",
+     "start": 38.02,
+     "end": 38.4
+    },
+    {
+     "w": "alun",
+     "start": 38.4,
+     "end": 38.6
+    },
+    {
+     "w": "-alun.",
+     "start": 38.6,
+     "end": 38.8
+    }
+   ]
+  },
+  {
+   "start": 39.32,
+   "end": 40.66,
+   "text": "Menghitung setiap langkah.",
+   "words": [
+    {
+     "w": "Menghitung",
+     "start": 39.32,
+     "end": 39.86
+    },
+    {
+     "w": "setiap",
+     "start": 39.86,
+     "end": 40.32
+    },
+    {
+     "w": "langkah.",
+     "start": 40.32,
+     "end": 40.66
+    }
+   ]
+  },
+  {
+   "start": 41.48,
+   "end": 42.64,
+   "text": "Bomb jatoh di belakangmu.",
+   "words": [
+    {
+     "w": "Bomb",
+     "start": 41.48,
+     "end": 41.7
+    },
+    {
+     "w": "jatoh",
+     "start": 41.7,
+     "end": 42.06
+    },
+    {
+     "w": "di",
+     "start": 42.06,
+     "end": 42.2
+    },
+    {
+     "w": "belakangmu.",
+     "start": 42.2,
+     "end": 42.64
+    }
+   ]
+  },
+  {
+   "start": 43.2,
+   "end": 44.58,
+   "text": "pesan itu masih ditanganmu.",
+   "words": [
+    {
+     "w": "pesan",
+     "start": 43.2,
+     "end": 43.44
+    },
+    {
+     "w": "itu",
+     "start": 43.44,
+     "end": 43.62
+    },
+    {
+     "w": "masih",
+     "start": 43.62,
+     "end": 43.96
+    },
+    {
+     "w": "ditanganmu.",
+     "start": 43.96,
+     "end": 44.58
+    }
+   ]
+  },
+  {
+   "start": 45.7,
+   "end": 47.02,
+   "text": "Kakakmu membawa pesan ini kemarin.",
+   "words": [
+    {
+     "w": "Kakakmu",
+     "start": 45.7,
+     "end": 46.06
+    },
+    {
+     "w": "membawa",
+     "start": 46.06,
+     "end": 46.3
+    },
+    {
+     "w": "pesan",
+     "start": 46.3,
+     "end": 46.58
+    },
+    {
+     "w": "ini",
+     "start": 46.58,
+     "end": 46.72
+    },
+    {
+     "w": "kemarin.",
+     "start": 46.72,
+     "end": 47.02
+    }
+   ]
+  },
+  {
+   "start": 47.82,
+   "end": 48.64,
+   "text": "Dia tidak pernah kembali.",
+   "words": [
+    {
+     "w": "Dia",
+     "start": 47.82,
+     "end": 47.96
+    },
+    {
+     "w": "tidak",
+     "start": 47.96,
+     "end": 48.14
+    },
+    {
+     "w": "pernah",
+     "start": 48.14,
+     "end": 48.32
+    },
+    {
+     "w": "kembali.",
+     "start": 48.32,
+     "end": 48.64
+    }
+   ]
+  },
+  {
+   "start": 49.54,
+   "end": 51.72,
+   "text": "Jam 5-4-7, 13 menit lagi.",
+   "words": [
+    {
+     "w": "Jam",
+     "start": 49.54,
+     "end": 49.64
+    },
+    {
+     "w": "5",
+     "start": 49.64,
+     "end": 49.86
+    },
+    {
+     "w": "-4",
+     "start": 49.86,
+     "end": 50.16
+    },
+    {
+     "w": "-7,",
+     "start": 50.16,
+     "end": 50.38
+    },
+    {
+     "w": "13",
+     "start": 50.94,
+     "end": 51.24
+    },
+    {
+     "w": "menit",
+     "start": 51.24,
+     "end": 51.48
+    },
+    {
+     "w": "lagi.",
+     "start": 51.48,
+     "end": 51.72
+    }
+   ]
+  },
+  {
+   "start": 52.54,
+   "end": 53.2,
+   "text": "Kakakmu gemetar.",
+   "words": [
+    {
+     "w": "Kakakmu",
+     "start": 52.54,
+     "end": 52.74
+    },
+    {
+     "w": "gemetar.",
+     "start": 52.74,
+     "end": 53.2
+    }
+   ]
+  },
+  {
+   "start": 53.94,
+   "end": 56.14,
+   "text": "Seorang pria berseragam bersih melambai kantangan.",
+   "words": [
+    {
+     "w": "Seorang",
+     "start": 53.94,
+     "end": 54.24
+    },
+    {
+     "w": "pria",
+     "start": 54.24,
+     "end": 54.58
+    },
+    {
+     "w": "berseragam",
+     "start": 54.58,
+     "end": 55.02
+    },
+    {
+     "w": "bersih",
+     "start": 55.02,
+     "end": 55.32
+    },
+    {
+     "w": "melambai",
+     "start": 55.32,
+     "end": 55.74
+    },
+    {
+     "w": "kantangan.",
+     "start": 55.74,
+     "end": 56.14
+    }
+   ]
+  },
+  {
+   "start": 56.14,
+   "end": 57.96,
+   "text": "Nah, biar saya yang bawa.",
+   "words": [
+    {
+     "w": "Nah,",
+     "start": 56.14,
+     "end": 56.92
+    },
+    {
+     "w": "biar",
+     "start": 57.2,
+     "end": 57.48
+    },
+    {
+     "w": "saya",
+     "start": 57.48,
+     "end": 57.58
+    },
+    {
+     "w": "yang",
+     "start": 57.58,
+     "end": 57.74
+    },
+    {
+     "w": "bawa.",
+     "start": 57.74,
+     "end": 57.96
+    }
+   ]
+  },
+  {
+   "start": 58.8,
+   "end": 59.26,
+   "text": "Aturan 4.",
+   "words": [
+    {
+     "w": "Aturan",
+     "start": 58.8,
+     "end": 59.0
+    },
+    {
+     "w": "4.",
+     "start": 59.0,
+     "end": 59.26
+    }
+   ]
+  },
+  {
+   "start": 59.88,
+   "end": 61.08,
+   "text": "Kamu perjalanan melawatinya.",
+   "words": [
+    {
+     "w": "Kamu",
+     "start": 59.88,
+     "end": 60.18
+    },
+    {
+     "w": "perjalanan",
+     "start": 60.18,
+     "end": 60.64
+    },
+    {
+     "w": "melawatinya.",
+     "start": 60.64,
+     "end": 61.08
+    }
+   ]
+  },
+  {
+   "start": 61.72,
+   "end": 62.42,
+   "text": "Kamu tidak menolih.",
+   "words": [
+    {
+     "w": "Kamu",
+     "start": 61.72,
+     "end": 61.92
+    },
+    {
+     "w": "tidak",
+     "start": 61.92,
+     "end": 62.06
+    },
+    {
+     "w": "menolih.",
+     "start": 62.06,
+     "end": 62.42
+    }
+   ]
+  },
+  {
+   "start": 63.14,
+   "end": 64.28,
+   "text": "Kamu berhenti itu pernah pas.",
+   "words": [
+    {
+     "w": "Kamu",
+     "start": 63.14,
+     "end": 63.36
+    },
+    {
+     "w": "berhenti",
+     "start": 63.36,
+     "end": 63.64
+    },
+    {
+     "w": "itu",
+     "start": 63.64,
+     "end": 63.76
+    },
+    {
+     "w": "pernah",
+     "start": 63.76,
+     "end": 63.96
+    },
+    {
+     "w": "pas.",
+     "start": 63.96,
+     "end": 64.28
+    }
+   ]
+  },
+  {
+   "start": 64.84,
+   "end": 66.4,
+   "text": "Kertasnya bahas, oleh keringat.",
+   "words": [
+    {
+     "w": "Kertasnya",
+     "start": 64.84,
+     "end": 65.34
+    },
+    {
+     "w": "bahas,",
+     "start": 65.34,
+     "end": 65.66
+    },
+    {
+     "w": "oleh",
+     "start": 65.8,
+     "end": 65.96
+    },
+    {
+     "w": "keringat.",
+     "start": 65.96,
+     "end": 66.4
+    }
+   ]
+  },
+  {
+   "start": 66.98,
+   "end": 67.68,
+   "text": "Kamu membukanya.",
+   "words": [
+    {
+     "w": "Kamu",
+     "start": 66.98,
+     "end": 67.22
+    },
+    {
+     "w": "membukanya.",
+     "start": 67.22,
+     "end": 67.68
+    }
+   ]
+  },
+  {
+   "start": 68.38,
+   "end": 69.2,
+   "text": "Hanya satu baris.",
+   "words": [
+    {
+     "w": "Hanya",
+     "start": 68.38,
+     "end": 68.68
+    },
+    {
+     "w": "satu",
+     "start": 68.68,
+     "end": 68.86
+    },
+    {
+     "w": "baris.",
+     "start": 68.86,
+     "end": 69.2
+    }
+   ]
+  },
+  {
+   "start": 69.88,
+   "end": 70.9,
+   "text": "Kamu membacanya dua kali.",
+   "words": [
+    {
+     "w": "Kamu",
+     "start": 69.88,
+     "end": 70.1
+    },
+    {
+     "w": "membacanya",
+     "start": 70.1,
+     "end": 70.46
+    },
+    {
+     "w": "dua",
+     "start": 70.46,
+     "end": 70.66
+    },
+    {
+     "w": "kali.",
+     "start": 70.66,
+     "end": 70.9
+    }
+   ]
+  },
+  {
+   "start": 71.76,
+   "end": 72.92,
+   "text": "Menyerah sebelum jam 6.",
+   "words": [
+    {
+     "w": "Menyerah",
+     "start": 71.76,
+     "end": 72.12
+    },
+    {
+     "w": "sebelum",
+     "start": 72.12,
+     "end": 72.48
+    },
+    {
+     "w": "jam",
+     "start": 72.48,
+     "end": 72.66
+    },
+    {
+     "w": "6.",
+     "start": 72.66,
+     "end": 72.92
+    }
+   ]
+  },
+  {
+   "start": 73.5,
+   "end": 74.56,
+   "text": "Atau kotak ini terbakar.",
+   "words": [
+    {
+     "w": "Atau",
+     "start": 73.5,
+     "end": 73.7
+    },
+    {
+     "w": "kotak",
+     "start": 73.7,
+     "end": 73.98
+    },
+    {
+     "w": "ini",
+     "start": 73.98,
+     "end": 74.12
+    },
+    {
+     "w": "terbakar.",
+     "start": 74.12,
+     "end": 74.56
+    }
+   ]
+  },
+  {
+   "start": 75.42,
+   "end": 76.66,
+   "text": "Ini bukan perintah bertampur.",
+   "words": [
+    {
+     "w": "Ini",
+     "start": 75.42,
+     "end": 75.68
+    },
+    {
+     "w": "bukan",
+     "start": 75.68,
+     "end": 75.88
+    },
+    {
+     "w": "perintah",
+     "start": 75.88,
+     "end": 76.22
+    },
+    {
+     "w": "bertampur.",
+     "start": 76.22,
+     "end": 76.66
+    }
+   ]
+  },
+  {
+   "start": 77.28,
+   "end": 78.1,
+   "text": "Ini perintah menyerah.",
+   "words": [
+    {
+     "w": "Ini",
+     "start": 77.28,
+     "end": 77.44
+    },
+    {
+     "w": "perintah",
+     "start": 77.44,
+     "end": 77.76
+    },
+    {
+     "w": "menyerah.",
+     "start": 77.76,
+     "end": 78.1
+    }
+   ]
+  },
+  {
+   "start": 78.98,
+   "end": 81.84,
+   "text": "Aturan 2 bilang pesan itu tidak pernah lepas dari tanganmu.",
+   "words": [
+    {
+     "w": "Aturan",
+     "start": 78.98,
+     "end": 79.28
+    },
+    {
+     "w": "2",
+     "start": 79.28,
+     "end": 79.48
+    },
+    {
+     "w": "bilang",
+     "start": 79.48,
+     "end": 79.72
+    },
+    {
+     "w": "pesan",
+     "start": 79.72,
+     "end": 80.12
+    },
+    {
+     "w": "itu",
+     "start": 80.12,
+     "end": 80.36
+    },
+    {
+     "w": "tidak",
+     "start": 80.36,
+     "end": 80.56
+    },
+    {
+     "w": "pernah",
+     "start": 80.56,
+     "end": 80.82
+    },
+    {
+     "w": "lepas",
+     "start": 80.82,
+     "end": 81.18
+    },
+    {
+     "w": "dari",
+     "start": 81.18,
+     "end": 81.42
+    },
+    {
+     "w": "tanganmu.",
+     "start": 81.42,
+     "end": 81.84
+    }
+   ]
+  },
+  {
+   "start": 82.44,
+   "end": 84.72,
+   "text": "Tapi kalau kamu antar, kotak ini menyerah.",
+   "words": [
+    {
+     "w": "Tapi",
+     "start": 82.44,
+     "end": 82.62
+    },
+    {
+     "w": "kalau",
+     "start": 82.62,
+     "end": 82.8
+    },
+    {
+     "w": "kamu",
+     "start": 82.8,
+     "end": 83.04
+    },
+    {
+     "w": "antar,",
+     "start": 83.04,
+     "end": 83.48
+    },
+    {
+     "w": "kotak",
+     "start": 84.04,
+     "end": 84.26
+    },
+    {
+     "w": "ini",
+     "start": 84.26,
+     "end": 84.38
+    },
+    {
+     "w": "menyerah.",
+     "start": 84.38,
+     "end": 84.72
+    }
+   ]
+  },
+  {
+   "start": 84.72,
+   "end": 87.72,
+   "text": "Kalau kamu bakar, kotak ini bertampur.",
+   "words": [
+    {
+     "w": "Kalau",
+     "start": 84.72,
+     "end": 85.64
+    },
+    {
+     "w": "kamu",
+     "start": 85.64,
+     "end": 85.84
+    },
+    {
+     "w": "bakar,",
+     "start": 85.84,
+     "end": 86.28
+    },
+    {
+     "w": "kotak",
+     "start": 86.82,
+     "end": 87.1
+    },
+    {
+     "w": "ini",
+     "start": 87.1,
+     "end": 87.26
+    },
+    {
+     "w": "bertampur.",
+     "start": 87.26,
+     "end": 87.72
+    }
+   ]
+  },
+  {
+   "start": 88.4,
+   "end": 89.02,
+   "text": "Si rena berhenti.",
+   "words": [
+    {
+     "w": "Si",
+     "start": 88.4,
+     "end": 88.58
+    },
+    {
+     "w": "rena",
+     "start": 88.58,
+     "end": 88.72
+    },
+    {
+     "w": "berhenti.",
+     "start": 88.72,
+     "end": 89.02
+    }
+   ]
+  },
+  {
+   "start": 89.86,
+   "end": 90.96,
+   "text": "Jam 5.58.",
+   "words": [
+    {
+     "w": "Jam",
+     "start": 89.86,
+     "end": 89.96
+    },
+    {
+     "w": "5",
+     "start": 89.96,
+     "end": 90.28
+    },
+    {
+     "w": ".58.",
+     "start": 90.28,
+     "end": 90.96
+    }
+   ]
+  },
+  {
+   "start": 91.76,
+   "end": 92.16,
+   "text": "Dua menit.",
+   "words": [
+    {
+     "w": "Dua",
+     "start": 91.76,
+     "end": 91.92
+    },
+    {
+     "w": "menit.",
+     "start": 91.92,
+     "end": 92.16
+    }
+   ]
+  },
+  {
+   "start": 92.74,
+   "end": 93.92,
+   "text": "Pos sudah di depan mata.",
+   "words": [
+    {
+     "w": "Pos",
+     "start": 92.74,
+     "end": 93.0
+    },
+    {
+     "w": "sudah",
+     "start": 93.0,
+     "end": 93.44
+    },
+    {
+     "w": "di",
+     "start": 93.44,
+     "end": 93.56
+    },
+    {
+     "w": "depan",
+     "start": 93.56,
+     "end": 93.72
+    },
+    {
+     "w": "mata.",
+     "start": 93.72,
+     "end": 93.92
+    }
+   ]
+  },
+  {
+   "start": 94.72,
+   "end": 95.28,
+   "text": "Kamu pasti sampai.",
+   "words": [
+    {
+     "w": "Kamu",
+     "start": 94.72,
+     "end": 94.9
+    },
+    {
+     "w": "pasti",
+     "start": 94.9,
+     "end": 95.04
+    },
+    {
+     "w": "sampai.",
+     "start": 95.04,
+     "end": 95.28
+    }
+   ]
+  },
+  {
+   "start": 96.16,
+   "end": 97.14,
+   "text": "Korea api ada disakum.",
+   "words": [
+    {
+     "w": "Korea",
+     "start": 96.16,
+     "end": 96.5
+    },
+    {
+     "w": "api",
+     "start": 96.5,
+     "end": 96.72
+    },
+    {
+     "w": "ada",
+     "start": 96.72,
+     "end": 96.82
+    },
+    {
+     "w": "disakum.",
+     "start": 96.82,
+     "end": 97.14
+    }
+   ]
+  }
+ ]
+}
