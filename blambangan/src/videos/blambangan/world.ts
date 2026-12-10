@@ -91,22 +91,92 @@ const bannerTex = () => ctex("blamBanner", 256, 320, (g) => {
   g.fillStyle = "#F2EEE2"; g.font = "800 28px Poppins, sans-serif"; g.textAlign = "center";
   g.fillText("BLAMBANGAN", 128, 260);
 });
-// Old paper map of Java: parchment, the long island shape, the east tip
-// in gold (Blambangan), the west in green, a compass rose.
+// Old paper map of Java, rebuilt from code after the 1718 Chatelain
+// "Carte de l'Isle de Java" (Wikimedia Commons, public domain; see
+// ASSETS.md: the engraving is a DESIGN REFERENCE only, never pasted).
+// Fix 1c (wowo 2026-12-10: "petanya jelek"): the old map was a plain
+// green ellipse + a gold ellipse, no recognisable Java. The rebuild
+// draws the real island shape as a coastline polygon: a long east-west
+// island, fairly straight north coast, pointed west tip (Ujung Kulon),
+// tapering east tip (Blambangan), more irregular south coast with
+// bays; Madura as an elongated island off the north-east coast, small
+// Bali east of the tip; green west grading to gold at the east tip;
+// compass rose in the south sea; sea labels LAUT JAWA / SAMUDRA
+// HINDIA; a darker parchment (#C8B898) with vignette + speckles, so
+// the map never reads as flat bright white (the old #E8DCC0 clipped).
+// Canvas 1024x640. Gold centre canvas x ~883, BLAMBANGAN label (885,192).
 const javaMapTex = () => ctex("blamJavaMap", 1024, 640, (g) => {
-  g.fillStyle = "#E8DCC0"; g.fillRect(0, 0, 1024, 640);
-  g.fillStyle = "#7A9A6A";
-  g.beginPath(); g.ellipse(512, 320, 420, 110, 0, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = "#8A7A5A"; g.lineWidth = 4; g.stroke();
-  g.fillStyle = "#C9A227";
-  g.beginPath(); g.ellipse(860, 320, 90, 80, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-  g.fillStyle = "#1A2433"; g.font = "800 44px Poppins, sans-serif"; g.textAlign = "center";
-  g.fillText("JAWA", 512, 600);
-  g.fillStyle = "#7A2A2A"; g.font = "800 36px Poppins, sans-serif";
-  g.fillText("BLAMBANGAN", 860, 200);
+  g.fillStyle = "#C8B898"; g.fillRect(0, 0, 1024, 640);
+  // Coastline polygon, clockwise from the west tip along the north
+  // coast to the east tip, back along the south coast.
+  const coast: [number, number][] = [
+    [50, 310], [90, 285], [140, 278], [200, 272], [260, 268], [320, 270],
+    [380, 262], [440, 266], [500, 260], [560, 264], [620, 258], [680, 262],
+    [740, 256], [800, 260], [860, 268], [910, 272], [950, 305],
+    [940, 330], [890, 345], [830, 352], [770, 348], [710, 358], [650, 350],
+    [590, 362], [530, 355], [470, 365], [410, 358], [350, 368], [290, 360],
+    [230, 370], [170, 362], [110, 350], [60, 335],
+  ];
+  const island = () => {
+    g.beginPath(); g.moveTo(coast[0][0], coast[0][1]);
+    for (let i = 1; i < coast.length; i++) g.lineTo(coast[i][0], coast[i][1]);
+    g.closePath();
+  };
+  // Island fill: green west grading to gold at the east tip (gold
+  // from canvas x ~817, the eastern ~15 percent).
+  const grad = g.createLinearGradient(60, 0, 950, 0);
+  grad.addColorStop(0, "#6A8A5A"); grad.addColorStop(0.72, "#6A8A5A");
+  grad.addColorStop(0.85, "#C9A227"); grad.addColorStop(1, "#C9A227");
+  island(); g.fillStyle = grad; g.fill();
+  island(); g.strokeStyle = "#5A4A30"; g.lineWidth = 4; g.stroke();
+  // Madura: elongated island off the north-east coast. Centred at
+  // x 700 (not 775) so it never collides with the BLAMBANGAN label.
+  g.fillStyle = "#6A8A5A";
+  g.beginPath(); g.ellipse(700, 205, 60, 14, -0.08, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#5A4A30"; g.lineWidth = 3; g.stroke();
+  // Bali: small island east of the tip.
+  g.fillStyle = "#6A8A5A";
+  g.beginPath(); g.ellipse(975, 350, 22, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  // Small islets north of the west half.
+  [[300, 225], [340, 218], [620, 222]].forEach(([x, y]) => {
+    g.beginPath(); g.ellipse(x, y, 9, 5, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  });
+  // Sea labels + island labels.
+  g.fillStyle = "#3A3020"; g.textAlign = "center";
+  g.font = "800 34px Poppins, sans-serif";
+  g.fillText("LAUT JAWA", 500, 110);
+  g.fillText("SAMUDRA HINDIA", 500, 590);
+  g.fillStyle = "#1A2433"; g.font = "800 44px Poppins, sans-serif";
+  g.fillText("JAWA", 480, 330);
+  g.fillStyle = "#7A2A2A"; g.font = "800 32px Poppins, sans-serif";
+  g.fillText("BLAMBANGAN", 885, 192);
+  // Leader line from the BLAMBANGAN label down to the gold tip.
+  g.strokeStyle = "#7A2A2A"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(888, 204); g.lineTo(895, 262); g.stroke();
+  g.fillStyle = "#3A3020"; g.font = "800 28px Poppins, sans-serif";
+  g.fillText("MADURA", 700, 175);
+  g.fillText("BALI", 975, 388);
+  // Compass rose in the south sea.
   g.strokeStyle = "#1A2433"; g.lineWidth = 3;
-  g.beginPath(); g.arc(512, 320, 46, 0, Math.PI * 2); g.stroke();
-  g.beginPath(); g.moveTo(512, 274); g.lineTo(512, 366); g.moveTo(466, 320); g.lineTo(558, 320); g.stroke();
+  g.beginPath(); g.arc(300, 500, 40, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.moveTo(300, 460); g.lineTo(300, 540); g.moveTo(260, 500); g.lineTo(340, 500); g.stroke();
+  g.beginPath(); g.moveTo(300, 468); g.lineTo(312, 500); g.lineTo(300, 532); g.lineTo(288, 500); g.closePath();
+  g.fillStyle = "#1A2433"; g.fill();
+  g.font = "800 22px Poppins, sans-serif"; g.fillText("N", 300, 452);
+  // A few wave marks in the seas.
+  g.strokeStyle = "rgba(58,48,32,0.45)"; g.lineWidth = 2;
+  [[180, 150], [650, 130], [880, 470], [150, 470], [600, 520]].forEach(([x, y]) => {
+    g.beginPath(); g.moveTo(x - 14, y); g.quadraticCurveTo(x, y - 8, x + 14, y); g.stroke();
+  });
+  // Double border frame.
+  g.strokeStyle = "#5A4A30"; g.lineWidth = 3; g.strokeRect(12, 12, 1000, 616);
+  g.lineWidth = 1; g.strokeRect(20, 20, 984, 600);
+  // Vignette + speckles so the parchment is textured, never flat white.
+  const vig = g.createRadialGradient(512, 320, 200, 512, 320, 620);
+  vig.addColorStop(0, "rgba(90,70,40,0)"); vig.addColorStop(1, "rgba(90,70,40,0.35)");
+  g.fillStyle = vig; g.fillRect(0, 0, 1024, 640);
+  g.fillStyle = "rgba(90,70,40,0.08)";
+  for (let i = 0; i < 400; i++) g.fillRect((i * 173) % 1024, (i * 311) % 640, 2, 2);
 });
 // Generic big text plate: dark textured background, one line of text.
 // Font auto-fits to the canvas width (measureText, shrink until it fits
@@ -182,7 +252,13 @@ const makeFort = (): { g: THREE.Group; flag: THREE.Mesh; cannons: THREE.Group[];
   towers.forEach(([x, z]) => { const t = cyl(0.7, 0.8, 2.6, stone, 10); t.position.set(x, 1.3, z); g.add(t); });
   const cannons: THREE.Group[] = [];
   [-2, 0, 2].forEach((x) => {
-    const c = makeCannon3D(); c.g.position.set(x, 1.8, -3); c.g.rotation.y = Math.PI / 2; g.add(c.g); cannons.push(c.g);
+    // Fix 1c: the barrels pointed north (rotation.y PI/2, away from the
+    // camera), so from the front only the muzzle disc showed: a black
+    // blob (S09/S15 QA). At PI/4 the barrel angles out to sea and reads
+    // as a barrel in profile (~109 px on screen in S15, verified with
+    // the projection script; PI/2 was ~25 px, 0 was ~130 px but pointed
+    // along the wall, which reads as stored, not manned).
+    const c = makeCannon3D(); c.g.position.set(x, 1.8, -3); c.g.rotation.y = Math.PI / 4; g.add(c.g); cannons.push(c.g);
   });
   const gate = box(1.4, 1.6, 0.3, dark); gate.position.set(0, 0.8, 3.1); g.add(gate);
   const pole = cyl(0.05, 0.06, 3.4, lam("blamPole", () => ({ color: "#3A2A1A" })), 8);
@@ -259,6 +335,34 @@ const makeSpear = (): THREE.Group => {
   return g;
 };
 
+// A war drum, upright (fix 1c, S08/S09/S15): the old drum was a bare
+// cylinder lying on its side (axis along X), so from the camera it read
+// as a flat red rectangle and, in S15, it covered the pejabat's legs
+// from the knees down. The rebuild stands upright: a red body, a pale
+// drumhead on top (an ellipse from the front, so it reads as a drum,
+// not a block), dark rim rings top and bottom, and four gold straps.
+// 0.7 m wide, 0.5 m tall, base at y 0.
+const makeDrum = (): THREE.Group => {
+  const g = new THREE.Group();
+  const body = cyl(0.35, 0.35, 0.5, lam("blamDrum", () => ({ color: "#7A2A2A" })), 14);
+  body.position.y = 0.25; g.add(body);
+  const head = cyl(0.35, 0.35, 0.03, lam("blamDrumHead", () => ({ color: "#E8DCC0" })), 14);
+  head.position.y = 0.51; g.add(head);
+  const rim = lam("blamDrumRim", () => ({ color: "#4A2A1A" }));
+  const headRim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.025, 8, 16), rim);
+  headRim.rotation.x = Math.PI / 2; headRim.position.y = 0.51; headRim.castShadow = true; g.add(headRim);
+  const footRim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.025, 8, 16), rim);
+  footRim.rotation.x = Math.PI / 2; footRim.position.y = 0.02; footRim.castShadow = true; g.add(footRim);
+  const strapMat = lam("blamDrumStrap", () => ({ color: "#C9A227" }));
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const strap = box(0.05, 0.5, 0.02, strapMat);
+    strap.position.set(Math.cos(a) * 0.35, 0.25, Math.sin(a) * 0.35);
+    strap.rotation.y = -a + Math.PI / 2; g.add(strap);
+  }
+  return g;
+};
+
 export class World {
   root = new THREE.Group();
   private pool = new Pool();
@@ -304,6 +408,10 @@ export class World {
   private fortTowers: THREE.Mesh[] = [];
   private timelineLeft!: THREE.Mesh; private timelineRight!: THREE.Mesh;
   private year1478b!: THREE.Mesh; private year1771b!: THREE.Mesh; private fallBanner!: THREE.Group;
+  // Fix 1c refs: the war drum (per-shot position), the siege tents
+  // (S09 only), the beach sand material (per-shot colour in S14).
+  private drum!: THREE.Group; private siegeTents: THREE.Mesh[] = [];
+  private beachSandMat!: THREE.Material;
   private spears: THREE.Group[] = [];
   private m4 = new THREE.Matrix4(); private frustum = new THREE.Frustum();
   private sph = new THREE.Sphere(); private v = new THREE.Vector3();
@@ -408,7 +516,14 @@ export class World {
     // (batch 1: the south third of the map was buried under the ground
     // plane and the island read as a thin strip). The per-shot x is set
     // in update(): S01 -1.2 (east tip + numbers in frame), S02/S03/S19 -0.5.
-    this.mapMesh = plane(8, 5, new THREE.MeshLambertMaterial({ map: javaMapTex() }));
+    // Fix 1c (wowo: peta S01/S02 terlalu terang): the map was a raw
+    // MeshLambertMaterial, lit by every three.js light with no clamp
+    // (day: hemi 1.5 + sun 4.4 + fill 0.7 = ~5.8x the parchment albedo,
+    // so #E8DCC0 clipped to white). It is now the twoTone lam() every
+    // other world material uses, so the lit value is capped by TONE
+    // uLitCol (day 1.9/1.85/1.7), and the parchment is darker (#C8B898
+    // in the texture) with vignette + speckles.
+    this.mapMesh = plane(8, 5, lam("blamJavaMap", () => ({ map: javaMapTex() })));
     this.mapMesh.rotation.x = -Math.PI / 2 + 0.12; this.mapMesh.position.set(-0.5, 0.26, -1.5);
     this.mapMesh.scale.setScalar(0.8); g.add(this.mapMesh);
     // Gold glow at the east tip (Blambangan): a soft disc on the map.
@@ -416,8 +531,11 @@ export class World {
     this.mapGlow = plane(1.6, 1.0, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#E8C85A", transparent: true, opacity: 0.7, depthWrite: false }));
     this.mapGlow.rotation.x = -Math.PI / 2 + 0.12; this.mapGlow.position.set(1.68, 0.29, -1.5); this.mapGlow.layers.set(NOINK); g.add(this.mapGlow);
     // Grey fade veil over the east tip (S19 only): the gold tip greys out
-    // across the shot, driven in update() (opacity 0 -> 0.6).
-    this.fadeVeil = plane(1.6, 1.0, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#8A8A8A", transparent: true, opacity: 0, depthWrite: false }));
+    // across the shot, driven in update() (opacity 0 -> 0.85). Fix 1c:
+    // the veil is bigger (2.0 x 1.0, so it covers the whole gold tip)
+    // and darker (#6A6A6A), because in batch 1b (0.6, #8A8A8A, 1.6 x 1.0)
+    // the tip still glowed bright yellow at the mid frame.
+    this.fadeVeil = plane(2.0, 1.0, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#6A6A6A", transparent: true, opacity: 0, depthWrite: false }));
     this.fadeVeil.rotation.x = -Math.PI / 2 + 0.12; this.fadeVeil.position.set(1.68, 0.3, -1.5); this.fadeVeil.layers.set(NOINK); g.add(this.fadeVeil);
     // Big numbers for S01: one canvas, "80.000" gold, "JADI" small, "8.000" pale.
     // Fix 1b: shifted left (x -0.4) so the left edge of the plane is not
@@ -538,18 +656,28 @@ export class World {
       const cap = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.5, 10), lam("blamFortDark", () => ({ color: "#5A4A3A" })));
       cap.position.set(x, 3.45, -2.9); cap.castShadow = true; g.add(cap); this.fortTowers.push(cap);
     });
-    // Siege tents outside the wall (S09): two canvas tents + a war drum.
-    // Fix 1b: the tents move from z 4.6/4.8 (behind the camera) to
-    // z 3.2/3.5, x +-2.0, so they read in the lower frame.
+    // Siege tents outside the wall (S09): two tall canvas tents BEHIND
+    // the north wall, so their peaks show above it. Fix 1c: the old
+    // tents sat at z 3.2/3.5, x +-2.0 (between the camera and the wall),
+    // where the portrait frustum (half-angle ~15 deg) never reaches them
+    // at that depth, so they were invisible in batch 1b. The new tents
+    // are 2.6 m tall at z -4.6/-4.9, x +-1.6: the sightline over the
+    // 1.8 m wall clears them by ~0.6 m, so ~0.9 m of tent peak reads
+    // above the wall (verified with the projection script). Gated to
+    // S09 only in update(): S15's ships sail at z -5/-5.5 right behind
+    // them, and S08's beat has no siege camp.
     const tentMat = lam("blamTent", () => ({ color: "#8A7A5A" }));
-    [[-2.0, 3.2], [2.0, 3.5]].forEach(([x, z]) => {
-      const tent = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.2, 6), tentMat);
-      tent.position.set(x, 0.6, z); tent.castShadow = true; g.add(tent);
+    [[-1.6, -4.6], [1.6, -4.9]].forEach(([x, z]) => {
+      const tent = new THREE.Mesh(new THREE.ConeGeometry(1.0, 2.6, 6), tentMat);
+      tent.position.set(x, 1.3, z); tent.castShadow = true; g.add(tent); this.siegeTents.push(tent);
     });
-    // Fix 1b: the drum moves from (-1.2, 0.35, 2.2), where it was cut at
-    // the bottom-left corner, to (-0.5, 0.4, 1.5), fully in frame.
-    const drum = cyl(0.35, 0.35, 0.5, lam("blamDrum", () => ({ color: "#7A2A2A" })), 10);
-    drum.rotation.z = Math.PI / 2; drum.position.set(-0.5, 0.4, 1.5); g.add(drum);
+    // War drum (fix 1c): the upright makeDrum rebuild (red body, pale
+    // head, rim rings, gold straps). Position is per-shot in update():
+    // S08 keeps the old spot (-0.5, 0, 1.5), where it sits in the lower
+    // frame below the sultan's feet and never covered a leg; S09/S15
+    // move it to (-1.6, 0, -1.5), behind-left of the sultan/pejabat,
+    // so it clears every leg (verified with the projection script).
+    this.drum = makeDrum(); this.drum.position.set(-0.5, 0, 1.5); g.add(this.drum);
     // Siege ladders leaning on the north wall (fix 1b: x +-1.5 to +-1.2,
     // so they are not cut at the frame edges in S08).
     [-1.2, 1.2].forEach((x) => {
@@ -720,10 +848,16 @@ export class World {
     this.timelineRight.position.set(1.8, 0.35, 0.1); this.timelineRight.rotation.z = -0.45; this.timelineRight.layers.set(NOINK); g.add(this.timelineRight);
     // Big year plates for S21 (fix 1b): "1478" left, "1771" right, inside
     // the frame at the mid (both visible at f2010).
+    // Fix 1c: the plates move inward (1478: -1.6 to -1.1; 1771: 1.6 to
+    // 1.3). At f2010 the 1478 plate's left edge projected to screen x
+    // -0.08 (cut at the left frame edge, QA batch 1b) and the 1771
+    // plate's right edge to 1.04 (cut at the right edge); both are now
+    // fully in frame (0.05..0.39 and 0.64..0.97, verified with the
+    // projection script).
     this.year1478b = plane(1.4, 0.7, new THREE.MeshBasicMaterial({ map: textPlate("blam1478b", "1478", "#E8C85A", "#241A10", 120), transparent: true }));
-    this.year1478b.position.set(-1.6, 1.9, -0.5); this.year1478b.layers.set(NOINK); g.add(this.year1478b);
+    this.year1478b.position.set(-1.1, 1.9, -0.5); this.year1478b.layers.set(NOINK); g.add(this.year1478b);
     this.year1771b = plane(1.4, 0.7, new THREE.MeshBasicMaterial({ map: textPlate("blam1771b", "1771", "#E8C85A", "#241A10", 120), transparent: true }));
-    this.year1771b.position.set(1.6, 1.9, -0.5); this.year1771b.layers.set(NOINK); g.add(this.year1771b);
+    this.year1771b.position.set(1.3, 1.9, -0.5); this.year1771b.layers.set(NOINK); g.add(this.year1771b);
     // Small candi bentar at the 1478 end (fix 1b: moved from (-2.6, 0,
     // -1.2), where the ship crashed into it and its banner was cut, to
     // (-1.0, 0, -1.2), inside the frame and clear of the ship path).
@@ -750,22 +884,47 @@ export class World {
 
   private buildPantai() {
     const g = this.pantai;
-    const sand = plane(30, 16, lam("blamBeachSand", () => ({ color: "#C8B090" })));
+    // Fix 1c (S14 washout, see SCORES.md FIX ROUND 1C): the sand
+    // #C8B090 rendered at 253/255 (blown out) under the day sun, and the
+    // bloom pass (threshold 0.55, intensity 0.85, radius 0.8) flooded
+    // the thin leg strokes with sand brightness, so the pejabat's white
+    // trousers and the tentara's dark legs both merged with the sand.
+    // update() darkens this material to #8A6F4A in S14 only (S24 keeps
+    // the dusk sand), and Blambangan.tsx drops the S14 bloom to 0.65.
+    const sandMat = lam("blamBeachSand", () => ({ color: "#C8B090" }));
+    this.beachSandMat = sandMat;
+    const sand = plane(30, 16, sandMat);
     sand.rotation.x = -Math.PI / 2; sand.position.set(0, -0.01, 3); g.add(sand);
     // A fishing boat far out on the sea (the fishBoat is positioned in update()).
     const birds = makeBirds(9); birds.g.position.set(0, 8, -14); g.add(birds.g); this.assetUpdates.push(birds.update);
     // Low clouds over the sea (fix 1b, S14): the skyLife clouds sit at
     // y 12-14, too high to fill the empty sky in S14, so three big low
     // clouds at y 6-8 hang over the bay in S14/S24.
-    const lowClouds: [number, number, number, number][] = [[-4, 7, -12, 1.2], [3, 8, -14, 1.0], [0, 6.5, -10, 0.9]];
+    // Fix 1c: the y 6-8 clouds projected ABOVE the frame (screen y ~0.0,
+    // verified with the projection script), so the sky stayed empty.
+    // Lowered to y 4.5-5.5, z -8..-10: all three centres land in the
+    // upper sky (screen y 0.09-0.14).
+    const lowClouds: [number, number, number, number][] = [[-2.5, 5, -9, 1.2], [2.5, 5.5, -10, 1.0], [0, 4.5, -8, 0.9]];
     lowClouds.forEach(([x, y, z, s], i) => {
       const cl = makeCloud3D(111 + i * 7, CLOUD_DAY, s); cl.g.position.set(x, y, z); g.add(cl.g); this.assetUpdates.push(cl.update);
     });
     // Foreground props at the beach edge (fix 1b, S24): a fish basket
     // and a rock, so the lower frame of the end card is not bare sand.
-    const basket = makeSack(0.28); basket.g.position.set(-1.5, 0, 2.8); g.add(basket.g);
+    // Fix 1c: at z 2.6-2.8 they projected BELOW the frame (screen y
+    // ~1.0, too close to the camera), so the sand stayed bare in both
+    // S14 and S24. Moved out to z -1.0/-1.2, where the frustum is wider:
+    // basket (-1.5, 0, -1.0), rock (1.5, 0.15, -1.2), plus two shells
+    // in the near foreground (0.9, 0, 1.6) and (-0.7, 0, 1.8). All four
+    // verified in frame in S14 f1305 and S24 f2315, clear of the
+    // subtitle zone and, in S24, of the CTA text.
+    const basket = makeSack(0.28); basket.g.position.set(-1.5, 0, -1.0); g.add(basket.g);
     const rock = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), lam("blamBeachRock", () => ({ color: "#8A8A7A" })));
-    rock.scale.set(1.2, 0.6, 1.0); rock.position.set(1.8, 0.15, 2.6); rock.castShadow = true; g.add(rock);
+    rock.scale.set(1.2, 0.6, 1.0); rock.position.set(1.5, 0.15, -1.2); rock.castShadow = true; g.add(rock);
+    const shellMat = lam("blamShell", () => ({ color: "#E8DCC0" }));
+    [[0.9, 1.6], [-0.7, 1.8]].forEach(([x, z]) => {
+      const shell = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), shellMat);
+      shell.scale.set(1.4, 0.5, 1.0); shell.position.set(x, 0.05, z); shell.castShadow = true; g.add(shell);
+    });
     // Grass tufts at the beach edge.
     [[-3.0, 2.0], [3.0, 2.2]].forEach(([x, z], i) => {
       const tuft = makeGrassTuft(81 + i * 5, 1.1); tuft.g.position.set(x, 0, z); g.add(tuft.g); this.assetUpdates.push(tuft.update);
@@ -947,6 +1106,21 @@ export class World {
     this.fort.flag.visible = id === 15;
     // Fix 1b: the close corner towers read only in the fort shots.
     this.fortTowers.forEach((t) => { t.visible = id === 8 || id === 9 || id === 15; });
+    // Fix 1c: the siege tents show only in S09 (their beat: tents
+    // outside the wall); in S15 they would stand in front of the ships
+    // at z -5/-5.5, and S08's beat has no siege camp. The drum sits at
+    // the old spot in S08 (-0.5, 0, 1.5: lower frame, below the sultan's
+    // feet, never covered a leg) and behind-left in S09/S15 (-1.6, 0,
+    // -1.5: clear of every leg, verified with the projection script).
+    this.siegeTents.forEach((t) => { t.visible = id === 9; });
+    if (id === 8) this.drum.position.set(-0.5, 0, 1.5);
+    else this.drum.position.set(-1.6, 0, -1.5);
+    // Fix 1c: the beach sand is darkened in S14 only (the day sun blew
+    // it out to 253/255 and the bloom pass flooded the thin leg strokes,
+    // so white trousers and dark legs both merged with the sand); S24
+    // restores the dusk sand. Deterministic per frame, like the S22
+    // candi darkening.
+    (this.beachSandMat as THREE.MeshLambertMaterial).color.set(id === 14 ? "#8A6F4A" : "#C8B090");
     // ---- per-shot props ----
     this.bigNumbers.visible = id === 1;
     if (id === 1) {
@@ -954,20 +1128,43 @@ export class World {
     }
     // Fix 1b map re-stage: the map shifts per shot (S01 -1.2 so the east
     // tip + numbers fit, S02/S03/S19 -0.5 for the whole island), the gold
-    // glow follows the east tip (map x + 2.18), and in S19 the glow fades
-    // out while the grey veil fades in over the tip. The JAWA plane stays
-    // hidden (the map texture already says JAWA). The KENAPA? card rises
-    // behind the S03 warrior in the first third of the shot.
+    // glow follows the east tip, and in S19 the glow fades out while the
+    // grey veil fades in over the tip. The JAWA plane stays hidden (the
+    // map texture already says JAWA). The KENAPA? card rises behind the
+    // S03 warrior in the first third of the shot.
+    // Fix 1c (wowo): S03 the warrior stood ON the map (the flat map
+    // plane at y 0.26 cut through his shins): in S03 the map is now a
+    // vertical wall chart (rotation.x 0, scale 0.6, centre (0, 1.7, -2.2),
+    // 4.8 x 3.0 m) behind him, the warrior on the ground in front of
+    // it, the KENAPA? card between them; the flat-map glow + veil hide
+    // in S03 (they would float on the floor). S19: the map is bigger
+    // (scale 1.0) and tilted further up (0.35 rad), and the camera
+    // closes in (story.ts CAMS[19]), so the map fills ~65% of the frame
+    // height instead of 28% (verified with the projection script); the
+    // west end bleeds off the left edge, which is fine: the east tip is
+    // the subject of this shot.
     const mapX = id === 1 ? -1.2 : -0.5;
-    this.mapMesh.position.x = mapX;
-    const tipX = mapX + 2.18;
+    const mapScale = id === 19 ? 1.0 : id === 3 ? 0.6 : 0.8;
+    const mapTilt = id === 3 ? Math.PI / 2 : id === 19 ? 0.35 : 0.12;
+    this.mapMesh.rotation.x = -Math.PI / 2 + mapTilt;
+    if (id === 3) this.mapMesh.position.set(0, 1.7, -2.2);
+    else this.mapMesh.position.set(mapX, 0.26, -1.5);
+    this.mapMesh.scale.setScalar(mapScale);
+    // Gold centre canvas x ~883 -> world offset 2.90 * scale from the map centre.
+    const tipX = mapX + 2.90 * mapScale;
     this.mapGlow.position.x = tipX;
     this.fadeVeil.position.x = tipX;
+    this.mapGlow.rotation.x = -Math.PI / 2 + (id === 19 ? 0.35 : 0.12);
+    this.fadeVeil.rotation.x = -Math.PI / 2 + (id === 19 ? 0.35 : 0.12);
+    this.mapGlow.visible = id !== 3;
+    this.fadeVeil.visible = id !== 3;
     const glowMat = this.mapGlow.material as THREE.MeshBasicMaterial;
     const veilMat = this.fadeVeil.material as THREE.MeshBasicMaterial;
     if (id === 19) {
-      glowMat.opacity = 0.7 * (1 - smooth(u));
-      veilMat.opacity = 0.6 * smooth(u);
+      // The gold glow is gone by mid-shot (the tip is already fading
+      // when "hilang" is spoken) and the grey veil is strong by then.
+      glowMat.opacity = 0.7 * (1 - smooth(Math.min(1, u * 2)));
+      veilMat.opacity = 0.85 * smooth(Math.min(1, u * 1.5));
     } else {
       glowMat.opacity = 0.7;
       veilMat.opacity = 0;
@@ -1060,17 +1257,30 @@ export class World {
       // VOC fluyt sails into the east Java bay, docking behind the beach.
       // Fix 1b: the path moves back to z -2.5 and stays left (x -4.5 to
       // -1.5), so the pejabat at x -0.4 never occludes it.
+      // Fix 1c: that path put the ship OUT of frame at the mid (x -3.4
+      // at f1305, mast at screen x -0.2): the batch 1b still has no ship
+      // at all, a regression from batch 1. The path now starts at -2.5
+      // (mid x -1.40, mast at screen (0.18, 0.36), hull + sails fully in
+      // frame, clear of the pejabat, verified with the projection
+      // script): the ship sails in from the left edge and ends centre.
       this.mainShip.g.visible = true;
-      this.mainShip.g.position.set(-4.5 + 3 * glide(u), bob(0), -2.5);
+      this.mainShip.g.position.set(-2.5 + 3 * glide(u), bob(0), -2.5);
       this.mainShip.g.rotation.z = Math.sin(t * 1.2) * 0.02;
       this.mainShip.g.scale.setScalar(0.8);
     } else if (id === 15) {
       // Two VOC ships in the bay BEHIND the fort wall (fix 1b): the wall
       // is at z -3, the ships at z -6/-7, so their hulls sit behind the
       // wall and only masts and sails show above it.
+      // Fix 1c: at (-3, -6) and (2, -7) the mast-top sightlines crossed
+      // the close corner towers (x +-2.0, z -2.9, top 3.7), so both ships
+      // were fully hidden in batch 1b. The ships now sail the centre
+      // gap, (-1.3, -5) and (0.3, -5.5) at scale 1.15 (mast top 2.65):
+      // both mast tops clear the towers and the wall (sightline over the
+      // wall at z -5 is y 1.70, mast top 2.65), verified with the
+      // projection script at the mid and at the shot end.
       this.smallShips.forEach((sh, i) => {
-        sh.g.visible = true; sh.g.scale.setScalar(1.0); setFlag(sh, flagTex());
-        sh.g.position.set(-3 + i * 5.0, bob(i), -6 - i);
+        sh.g.visible = true; sh.g.scale.setScalar(1.15); setFlag(sh, flagTex());
+        sh.g.position.set(i === 0 ? -1.3 : 0.3, bob(i), i === 0 ? -5 : -5.5);
       });
     } else if (id === 21) {
       // The VOC ship sails above the timeline, behind the ribbon.

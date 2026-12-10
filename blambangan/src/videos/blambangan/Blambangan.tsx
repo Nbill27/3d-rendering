@@ -102,7 +102,12 @@ const Inner: React.FC = () => {
   // bypass list: every shot keeps the full post chain. The S19 question
   // card and the S15 panels are dark plates, safely below the bloom
   // threshold; the gold 17x in S01 is meant to glow.
-  fx.bloom.intensity = 0.85;
+  // Fix 1c: S14 drops to 0.65. The beach sand blew out to 253/255 under
+  // the day sun and the bloom (threshold 0.55, radius 0.8) flooded the
+  // thin leg strokes with sand brightness, so white trousers and dark
+  // legs both merged with the sand. The sand is also darkened per-shot
+  // in world.ts; the lower bloom is the second half of that fix.
+  fx.bloom.intensity = id === 14 ? 0.65 : 0.85;
   fx.grade.amount = GRADE_STRENGTH[gradeKey];
   fx.grain.seed = f;
   fx.ink.debug = dbg;

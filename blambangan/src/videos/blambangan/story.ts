@@ -355,7 +355,15 @@ const CAMS: Record<number, Key[]> = {
   18: move(1673, 1789, { pos: [0.2, 1.45, 6.5], look: [0, 1.25, 0], fov: 50, roll: 0 }, { pos: [-0.2, 1.4, 6.0], look: [0, 1.25, 0], fov: 50, roll: 0 }),
   // S19 gone from the map (fix 1b): same steep top-down re-stage as S02,
   // the east tip fades across the shot (world.ts drives the fade veil).
-  19: move(1789, 1894, { pos: [-0.7, 9.5, 5.5], look: [-0.4, 0, -1.5], fov: 56, roll: 0 }, { pos: [0.3, 9.5, 5.5], look: [0, 0, -1.5], fov: 56, roll: 0 }),
+  // Fix 1c: that top-down view made the map a thin 28%-high band with
+  // ~64% empty table (QA batch 1b). The camera now closes in on the
+  // east tip (pos (0.8, 6.5, 2.5) to (1.6, 6.5, 2.5), look (0.9, 0.2,
+  // -1.5) to (1.3, 0.2, -1.5)) with the map tilted up and scaled to 1.0
+  // (world.ts), so the map fills ~65% of the frame height (verified
+  // with the projection script: 64.7% at the start, 64.1% at the mid,
+  // 67.7% at the end; the west end bleeds off the left edge, which is
+  // fine: the east tip is the subject of this shot).
+  19: move(1789, 1894, { pos: [0.8, 6.5, 2.5], look: [0.9, 0.2, -1.5], fov: 56, roll: 0 }, { pos: [1.6, 6.5, 2.5], look: [1.3, 0.2, -1.5], fov: 56, roll: 0 }),
   // S20 Banyuwangi alive: slow tracking right through the market.
   20: move(1894, 1964, { pos: [-3.2, 1.5, 6.8], look: [-1.5, 1.0, 0], fov: 54, roll: 0 }, { pos: [0.7, 1.4, 6.2], look: [1.0, 1.0, 0], fov: 54, roll: 0 }),
   // S21 timeline 1478-1771: slow tracking right following the timeline.
@@ -399,7 +407,7 @@ export const DOF: Dof[] = [
   { f: 1444, cInf: 5, focus: () => [0, 1.2, 0] }, // S16 battle
   { f: 1547, cInf: 6, focus: () => [0, 1.7, 0] }, // S17 Jagapati face
   { f: 1673, cInf: 5, focus: () => [0, 1.2, 0] }, // S18 counter
-  { f: 1789, cInf: 5, focus: () => [0, 0.8, 0] }, // S19 map fade
+  { f: 1789, cInf: 5, focus: () => [1.0, 0.5, -1.5] }, // S19 map fade (fix 1c: focus on the east tip, the new camera's subject)
   { f: 1894, cInf: 5, focus: () => [0, 1.0, 0] }, // S20 market
   { f: 1964, cInf: 5, focus: () => [0, 1.0, 0] }, // S21 timeline
   { f: 2056, cInf: 5, focus: () => [0, 1.0, 0] }, // S22 the fall
