@@ -2,16 +2,26 @@
 # chunks (1007 + 1007 + 1005 = 3019 frames, 100.64 s at 30 fps) + assemble
 # job that runs sound.py (VO + SFX mix, -14 LUFS) and encode.py (phone copy
 # <10 MB + master + contact sheet + pacing check).
+# FIX 1 RE-RUN (2026-12-10, after final verification FAIL 73/100):
+# the v1 render had a 3.0 s black hole, a naked hero, and two post-office
+# walks facing away from the door. Fix 1 changed engine/stage.js (clothes),
+# part1/film.html (deleted black lamp shot, fixed cameras, facing +1,
+# room re-framing), build_timing.py + part1/timing.js + part1/lines.json
+# ("siapapun" one word, 93 caption chunks, 0 ending on a function word;
+# narration.wav sha UNCHANGED, so it is not re-pushed). This push of this
+# file re-triggers the run (comment-only edit = re-run method).
 # Preconditions (all hold before this file is pushed):
 # - timing built from wowo's own VO (Whisper ID, 47 segments, 205 words):
 #   voice_end 97.14 s, TOTAL 100.64 s, 3019 frames; caption check OK
 #   (every caption word has voice energy within 120 ms of its start).
-# - stills QA 6/6 PASS (stills/QA_STILLS.md): hook, rules, patrol, square
-#   run, clean-uniform man, end card. Fixes applied: local OFL fonts,
-#   narrow street for 9:16, sets added to scene (kit trap), patrol lanes
-#   inside the street, officer camera recentered, flag rebuilt.
-# - motion QA 12/12 cuts clean (motion/MOTION_QA.md): 2 s around each
-#   riskiest cut at 10 fps, no unexpected pops.
+# - stills QA fix 1: 6/6 key PASS + 12/12 verification PASS
+#   (stills/QA_STILLS_FIX1.md): hero clothed in every still, hero inside
+#   the frame and walking right toward the door in both post shots and
+#   both run shots, no total black frame, room shots re-framed (67.03,
+#   79.05) so the hero head is in frame.
+# - motion QA fix 1: 19/19 cuts clean (motion/MOTION_QA_FIX1.md): 2 s
+#   around each riskiest cut at 10 fps, no unexpected pops; the two
+#   re-framed room cuts were re-rendered and re-checked.
 # - sound mix verified locally: part1/mix.wav 100.64 s, -14.9 LUFS
 #   (limiter-constrained; louder than Blambangan -15.98 / VOC -16.04),
 #   dropout scan flags one natural 0.8 s inter-sentence pause at 47.8 s
