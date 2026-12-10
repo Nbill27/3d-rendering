@@ -110,7 +110,9 @@ const WARUNG_SHOTS = new Set(["N13", "N14", "N22", "N23", "N24", "N25", "N26", "
  *  Ujangkeju clears 40 percent of frame height at the close-up
  *  camera distance. */
 const SLOTS: Record<string, Slot[]> = {
-  // BLOK KAMAR (2026-12-10): plain shirt N01-N07, KDM from N08.
+  // BLOK KAMAR (2026-12-10): KDM shirt from N01 (FIX-KDM 2026-12-10,
+  // wowo: plain N01-N07 then sudden KDM was a bug; plain shirt never
+  // appears in this video, KDM from the first shot to the end).
   // Sitting shots put Ujangkeju at the mattress foot edge
   // (-1.1, 0, 0.0): a sit-mode figure's seat is at slot y + 0.15 m
   // and its feet at slot y + 0.02 m. FIX-BLOKKAMAR (2026-12-10):
@@ -127,13 +129,13 @@ const SLOTS: Record<string, Slot[]> = {
   // mattress) so the wide holds both him and the ringing floor
   // phone; N47 stands at x 0.7 (in front of the desk's left end)
   // so the wide holds both him and the big receipt stack.
-  N01: [{ role: "ujangkejuPlain", pose: "ask", x: 0, y: 0, z: -0.6, scale: 1 }],
-  N02: [{ role: "ujangkejuPlain", pose: "point", x: 0, y: 0, z: -0.6, scale: 1 }],
-  N03: [{ role: "ujangkejuPlain", pose: "lounge", x: -1.1, y: 0, z: 0, scale: 1 }],
+  N01: [{ role: "ujangkeju", pose: "ask", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N02: [{ role: "ujangkeju", pose: "point", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N03: [{ role: "ujangkeju", pose: "lounge", x: -1.1, y: 0, z: 0, scale: 1 }],
   N04: [],
-  N05: [{ role: "ujangkejuPlain", pose: "wake", x: -1.1, y: 0, z: 0, scale: 1 }],
+  N05: [{ role: "ujangkeju", pose: "wake", x: -1.1, y: 0, z: 0, scale: 1 }],
   N06: [],
-  N07: [{ role: "ujangkejuPlain", pose: "chest", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N07: [{ role: "ujangkeju", pose: "chest", x: 0, y: 0, z: -0.6, scale: 1 }],
   N08: [{ role: "ujangkeju", pose: "sitPhone", x: -1.1, y: 0, z: 0, scale: 1 }],
   N13: [
     // FIX-N13 round 2: pair pulled in a touch more, +/-0.65 to
