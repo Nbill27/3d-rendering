@@ -1,0 +1,78 @@
+# BLOK WARUNG run #1 (2026-12-10): first build of the 9 warung
+# kopi shots (N14, N22, N23, N24, N25, N26, N27, N28, N44), wowo
+# "gas kelarin semuanya" phase 4. Staged on the existing warung set
+# (N13/N30 already passed QA at 8.0/8.5, set untouched except for
+# new props gated to the 9 new shots only). New poses from code
+# (begging palm, cash in hand, boast, explain, steering wheel,
+# listing, prayer, forced-smile pockets), new table props from code
+# (pay money N14/N22, instalment receipt stacks N26/N27/N28,
+# ringing pinjol phone N44), wall clock + dusk poster on the back
+# wall and dust motes in the lamp light in all 9 new shots.
+# Ujangkeju wears the KDM shirt in every shot (FIX-KDM lock, plain
+# shirt never appears). Gliding cameras per shot (Majapahit pattern),
+# min 3 environment motions per shot from the first second.
+# Omongannya Miliaran, Tapi Hidupnya Dikejar Tagihan? - stills blok warung.
+# Frame table HYBRID v3 LOCKED FROM WHISPER (LOCKED_TIMING.md, 4424 f,
+# 147.48 s). VO wowo, 143.7 s file, 24 kHz decoded to 16 kHz for Whisper.
+# Mid-shot still frames (LOCKED_TIMING.md): N14 f1251, N22 f1925,
+# N23 f2011, N24 f2081, N25 f2163, N26 f2242, N27 f2305, N28 f2373,
+# N44 f3662. Subtitle word at the mid, from words.ts (script words,
+# Whisper times), verified programmatically: N23 "investasi,",
+# N24 "beli", N25 "sendiri,", N26 "sama", N27 "punya", N28 "cicilan.".
+# N14 f1251, N22 f1925 and N44 f3662 land in Whisper inter-word gaps
+# ("nggak?" ends 41.54 s, "Besok" starts 41.96 s; "nongkrong." ends
+# 63.98 s, "Ceritanya" starts 64.34 s; "hari," ends 121.80 s,
+# "teman-temannya" starts 122.22 s), so no subtitle word shows at
+# those exact frames. Those are Whisper gaps, not layering bugs;
+# judge those stills on the image, and the motion clips prove the
+# subtitle words around them.
+# Preconditions: the OmongannyaShort composition is pushed to branch
+# remotion-omongannya (code + fonts). Push this workflow file LAST so
+# it triggers the run.
+name: Render Omongannya stills blok warung
+
+on:
+  push:
+    branches: [remotion-omongannya]
+    paths: [.github/workflows/render-omongannya-stills-blok-warung.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - { shot: "N14", frame: 1251 }
+          - { shot: "N22", frame: 1925 }
+          - { shot: "N23", frame: 2011 }
+          - { shot: "N24", frame: 2081 }
+          - { shot: "N25", frame: 2163 }
+          - { shot: "N26", frame: 2242 }
+          - { shot: "N27", frame: 2305 }
+          - { shot: "N28", frame: 2373 }
+          - { shot: "N44", frame: 3662 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-omongannya }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: omongannya
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: omongannya
+      - run: npx remotion browser install
+        working-directory: omongannya
+      - run: |
+          mkdir -p stills/blokwarung
+          npx remotion still src/index.ts OmongannyaShort stills/blokwarung/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: omongannya
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omongannya-still-shot-${{ matrix.shot }}
+          path: omongannya/stills/blokwarung/shot-${{ matrix.shot }}.jpg
+          retention-days: 30

@@ -1,0 +1,72 @@
+# BLOK WARUNG run #1 (2026-12-10): same first build as the
+# stills workflow (9 warung kopi shots on the existing warung set,
+# new poses and table props from code, KDM shirt everywhere).
+# Re-render all 9 clips so motion is proved, not just stills. Judged
+# on motion only (pass/fail): the background and props must keep
+# moving from the first second, and the clip must not read as a still
+# image. Do NOT approve environment motion from stills alone
+# (chunked_render_verification skill).
+# What each clip proves: N14 lamp sways and flickers, steam rises,
+# dust drifts while he begs to borrow the pay money; N22 lamp sways,
+# steam rises, banana leaves sway while he boasts to both friends;
+# N23 lamp flickers, steam rises, dust drifts while he explains the
+# investments; N24 lamp sways, steam rises, dust drifts while he
+# grips the steering wheel; N25 lamp flickers, steam rises, banana
+# leaves sway while he lists the house and the car; N26 lamp sways,
+# steam rises, dust drifts while he prays for umrah; N27 lamp
+# flickers, steam rises, dust drifts while the friend asks about his
+# assets; N28 lamp sways, steam rises, dust drifts while he answers
+# with the forced smile; N44 lamp sways, steam rises, the pinjol
+# phone vibrates and glows while both friends walk away from the
+# table.
+# WOWO CORRECTION: "kaku" means the ENVIRONMENT being static, not the
+# character, so these clips are the proof that the world is alive.
+# Push this workflow file LAST, after the code is in the branch.
+# Re-run needs a comment-only edit (Majapahit lesson: no Run button
+# for workflows not on the default branch).
+name: Render Omongannya motion clips blok warung
+
+on:
+  push:
+    branches: [remotion-omongannya]
+    paths: [.github/workflows/render-omongannya-motion-clips-blok-warung.yml]
+  workflow_dispatch:
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { clip: "n14", frames: "1212-1290" }
+          - { clip: "n22", frames: "1877-1974" }
+          - { clip: "n23", frames: "1975-2047" }
+          - { clip: "n24", frames: "2048-2115" }
+          - { clip: "n25", frames: "2116-2210" }
+          - { clip: "n26", frames: "2211-2273" }
+          - { clip: "n27", frames: "2274-2336" }
+          - { clip: "n28", frames: "2337-2409" }
+          - { clip: "n44", frames: "3605-3719" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-omongannya }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: omongannya
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: omongannya
+      - run: npx remotion browser install
+        working-directory: omongannya
+      - run: |
+          mkdir -p clips/motion-clips
+          npx remotion render src/index.ts OmongannyaShort clips/motion-clips/clip-${{ matrix.clip }}.mp4 --frames=${{ matrix.frames }} --muted --timeout=600000
+        working-directory: omongannya
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omongannya-clip-${{ matrix.clip }}
+          path: omongannya/clips/motion-clips/clip-${{ matrix.clip }}.mp4
+          retention-days: 30
