@@ -1,0 +1,87 @@
+# Blambangan stills batch 1c: fix round 1c re-test (10 stills).
+# QA batch 1b (2026-12-10, stills/batch1b/QA_BATCH1B.md): average 77.5,
+# pass 14/17, fail 3/17 (S14 68, S15 71, S19 74), critical 0.
+# Combined with batch 1: 21/24 shots pass. Decision: NOT passed to
+# full render; fix round 1c (fix attempt 2 of max 3 per still).
+# Wowo's 4 extra points (2026-12-10 07:16 WIB, his decision, wins over
+# QA scores) are in this round too: S03 warrior standing ON the map,
+# map S01/S02 too bright, the map is ugly (rebuild from the 1718
+# Chatelain Java map), lighting not right (see SCORES.md FIX ROUND 1C).
+# Fixes, all verified with the projection script proj_1c.py (no guessing):
+# S14 ship path x0 -4.5 to -2.5 (mid x -1.40, fully in frame, was out of
+# frame in 1b); sand darkened per-shot + S14 bloom 0.85 to 0.65 (leg
+# washout); low clouds lowered to y 4.5-5.5 (were above the frame);
+# beach props moved into the frame (basket, rock, 2 shells).
+# S15 ships to the centre gap (-1.3, -5) and (0.3, -5.5), scale 1.15
+# (mast tops 2.65, clear of the corner towers and the wall); drum
+# rebuilt upright and moved behind-left (-1.6, 0, -1.5); fort cannons
+# rotated to PI/4 so the barrels read (~109 px, was ~25 px blob).
+# S19 map bigger (scale 1.0) + tilted up (0.35 rad) + camera closed in
+# on the east tip, so the map fills ~65% of the frame height (was 28%);
+# gold glow gone by mid-shot, grey veil stronger (0.85, #6A6A6A).
+# S03 map is now a vertical wall chart (warrior on the ground, not on
+# the map). S01/S02 map rebuilt from code after the Chatelain 1718 map
+# (polygon Java coastline, Madura, Bali, compass rose) and put on the
+# twoTone lam() material (was raw Lambert, ~5.8x over-bright).
+# S21 year plates moved in (1478 to -1.1, 1771 to 1.3; both edges were
+# cut). S09 tall siege tents behind the north wall (peaks above it),
+# drum + cannons as S15. S08 drum shape + cannons (regression check).
+# S24 beach props (regression check, props moved into the lower frame).
+# Style: gaya LAMA cartoon-3D + subtitle Full Ricks baru, preseden VOC.
+# 10 stills at their mids (story.ts, boundaries
+# 0/130/197/324/423/507/659/718/812/896/1006/1083/1196/1263/1361/1444/
+# 1547/1673/1789/1894/1964/2056/2169/2275/2355): S01 f65, S02 f163,
+# S03 f260, S08 f750, S09 f854, S14 f1305, S15 f1402, S19 f1841,
+# S21 f2010, S24 f2315.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+# Push this workflow file LAST so it triggers the run. Re-run needs a
+# comment-only edit (Majapahit lesson: no Run button for workflows not
+# on the default branch). A new batch means a NEW workflow file.
+name: Render Blambangan stills batch1c
+
+on:
+  push:
+    branches: [remotion-blambangan]
+    paths: [.github/workflows/render-blambangan-stills-batch1c.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 65, tag: "" }
+          - { shot: "02", frame: 163, tag: "" }
+          - { shot: "03", frame: 260, tag: "" }
+          - { shot: "08", frame: 750, tag: "" }
+          - { shot: "09", frame: 854, tag: "" }
+          - { shot: "14", frame: 1305, tag: "" }
+          - { shot: "15", frame: 1402, tag: "" }
+          - { shot: "19", frame: 1841, tag: "" }
+          - { shot: "21", frame: 2010, tag: "" }
+          - { shot: "24", frame: 2315, tag: "" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-blambangan }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: blambangan
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: blambangan
+      - run: npx remotion browser install
+        working-directory: blambangan
+      - run: |
+          mkdir -p stills/batch1c
+          npx remotion still src/index.ts BlambanganShort stills/batch1c/shot-${{ matrix.shot }}${{ matrix.tag }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: blambangan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blambangan-still-shot-${{ matrix.shot }}${{ matrix.tag }}-b1c
+          path: blambangan/stills/batch1c/shot-${{ matrix.shot }}${{ matrix.tag }}.jpg
+          retention-days: 30
