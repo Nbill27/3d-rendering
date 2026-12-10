@@ -1,0 +1,115 @@
+# FULL-BATCH 51 STILLS (2026-12-10): all 51 shots in one run, after
+# every block passed official QA: test 4 (N04, N06, N13, N30), kamar
+# 12/12 avg 8.0, teras 12/12 avg 7.79, HP/pinjol 12/12 avg 7.75,
+# warung 9/9 avg 7.83, akhir 2/2 (N36 7.5, N51 8.0). No code change
+# in this push: this workflow only re-renders the already-built
+# OmongannyaShort composition at each shot mid-frame, so the
+# full-batch stills can be QA'd one by one before the full render.
+# Omongannya Miliaran, Tapi Hidupnya Dikejar Tagihan? - stills full.
+# Frame table HYBRID v3 LOCKED FROM WHISPER (LOCKED_TIMING.md, 4424 f,
+# 147.48 s). VO wowo, 143.7 s file, 24 kHz decoded to 16 kHz for Whisper.
+# Mid-shot still frames = floor((start_frame + end_frame) / 2) from
+# LOCKED_TIMING.md, cross-checked 28/28 against frames already used
+# in official block runs (test4, teras run #3, HP run #1, akhir run #1).
+# N01 f58, N02 f174, N03 f290, N04 f392, N05 f478, N06 f561, N07 f654,
+# N08 f755, N09 f841, N10 f918, N11 f1011, N12 f1104, N13 f1179,
+# N14 f1251, N15 f1327, N16 f1417, N17 f1522, N18 f1620, N19 f1700,
+# N20 f1771, N21 f1842, N22 f1925, N23 f2011, N24 f2081, N25 f2163,
+# N26 f2242, N27 f2305, N28 f2373, N29 f2447, N30 f2541, N31 f2641,
+# N32 f2734, N33 f2811, N34 f2875, N35 f2938, N36 f3001, N37 f3064,
+# N38 f3139, N39 f3239, N40 f3346, N41 f3431, N42 f3500, N43 f3570,
+# N44 f3662, N45 f3779, N46 f3895, N47 f4011, N48 f4125, N49 f4210,
+# N50 f4272, N51 f4363. N51 has no VO (end card 143.48-147.48 s), so
+# no subtitle word shows; the end-card text is a DOM overlay.
+# Preconditions: the OmongannyaShort composition is pushed to branch
+# remotion-omongannya (code + fonts). Push this workflow file LAST so
+# it triggers the run.
+name: Render Omongannya stills full
+
+on:
+  push:
+    branches: [remotion-omongannya]
+    paths: [.github/workflows/render-omongannya-stills-full.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - { shot: "N01", frame: 58 }
+          - { shot: "N02", frame: 174 }
+          - { shot: "N03", frame: 290 }
+          - { shot: "N04", frame: 392 }
+          - { shot: "N05", frame: 478 }
+          - { shot: "N06", frame: 561 }
+          - { shot: "N07", frame: 654 }
+          - { shot: "N08", frame: 755 }
+          - { shot: "N09", frame: 841 }
+          - { shot: "N10", frame: 918 }
+          - { shot: "N11", frame: 1011 }
+          - { shot: "N12", frame: 1104 }
+          - { shot: "N13", frame: 1179 }
+          - { shot: "N14", frame: 1251 }
+          - { shot: "N15", frame: 1327 }
+          - { shot: "N16", frame: 1417 }
+          - { shot: "N17", frame: 1522 }
+          - { shot: "N18", frame: 1620 }
+          - { shot: "N19", frame: 1700 }
+          - { shot: "N20", frame: 1771 }
+          - { shot: "N21", frame: 1842 }
+          - { shot: "N22", frame: 1925 }
+          - { shot: "N23", frame: 2011 }
+          - { shot: "N24", frame: 2081 }
+          - { shot: "N25", frame: 2163 }
+          - { shot: "N26", frame: 2242 }
+          - { shot: "N27", frame: 2305 }
+          - { shot: "N28", frame: 2373 }
+          - { shot: "N29", frame: 2447 }
+          - { shot: "N30", frame: 2541 }
+          - { shot: "N31", frame: 2641 }
+          - { shot: "N32", frame: 2734 }
+          - { shot: "N33", frame: 2811 }
+          - { shot: "N34", frame: 2875 }
+          - { shot: "N35", frame: 2938 }
+          - { shot: "N36", frame: 3001 }
+          - { shot: "N37", frame: 3064 }
+          - { shot: "N38", frame: 3139 }
+          - { shot: "N39", frame: 3239 }
+          - { shot: "N40", frame: 3346 }
+          - { shot: "N41", frame: 3431 }
+          - { shot: "N42", frame: 3500 }
+          - { shot: "N43", frame: 3570 }
+          - { shot: "N44", frame: 3662 }
+          - { shot: "N45", frame: 3779 }
+          - { shot: "N46", frame: 3895 }
+          - { shot: "N47", frame: 4011 }
+          - { shot: "N48", frame: 4125 }
+          - { shot: "N49", frame: 4210 }
+          - { shot: "N50", frame: 4272 }
+          - { shot: "N51", frame: 4363 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-omongannya }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: omongannya
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: omongannya
+      - run: npx remotion browser install
+        working-directory: omongannya
+      - run: |
+          mkdir -p stills/full
+          npx remotion still src/index.ts OmongannyaShort stills/full/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: omongannya
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omongannya-still-shot-${{ matrix.shot }}
+          path: omongannya/stills/full/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
