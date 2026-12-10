@@ -1,0 +1,99 @@
+{
+ "voice": "am_michael",
+ "speed": 1.0,
+ "engine": "wowo-human",
+ "lines": [
+  {
+   "text": "Bayangkan jam setengah enam pagi, sepuluh November seribu sembilan ratus empat puluh lima."
+  },
+  {
+   "text": "Kamu punya tiga puluh menit untuk menyeberangi Surabaya."
+  },
+  {
+   "text": "Di tanganmu: selembar pesan terlipat. Kamu tidak tahu isinya."
+  },
+  {
+   "text": "Aturan satu: jangan pernah lari di tempat terbuka."
+  },
+  {
+   "text": "Aturan dua: pesan itu tidak pernah lepas dari tanganmu."
+  },
+  {
+   "text": "Aturan tiga: kalau sirene berhenti, sembunyi."
+  },
+  {
+   "text": "Aturan empat: jangan percaya siapa pun yang berseragam bersih."
+  },
+  {
+   "text": "Jalannya kosong. Terlalu kosong."
+  },
+  {
+   "text": "Patroli belok di ujung jalan. Kamu menempel ke pintu."
+  },
+  {
+   "text": "Sirene masih meraung. Bagus. Meraung artinya masih ada waktu."
+  },
+  {
+   "text": "Kamu lari. Menyeberangi alun-alun, menghitung setiap langkah.",
+   "key": {
+    "Bom": "red"
+   }
+  },
+  {
+   "text": "Bom jatuh di belakangmu. Pesan itu masih di tanganmu.",
+   "key": {
+    "Bom": "red"
+   }
+  },
+  {
+   "text": "Kakakmu membawa pesan ini kemarin. Dia tidak pernah kembali."
+  },
+  {
+   "text": "Jam lima empat tujuh. Tiga belas menit lagi. Kakimu gemetar."
+  },
+  {
+   "text": "Seorang pria berseragam bersih melambaikan tangan. 'Nak. Biar saya yang bawa.'"
+  },
+  {
+   "text": "Aturan empat. Kamu berjalan melewatinya. Kamu tidak menoleh."
+  },
+  {
+   "text": "Kamu berhenti untuk bernapas. Kertasnya basah oleh keringat."
+  },
+  {
+   "text": "Kamu membukanya. Hanya satu baris. Kamu membacanya dua kali."
+  },
+  {
+   "text": "'Menyerah sebelum jam enam, atau kota ini terbakar.'",
+   "key": {
+    "Menyerah": "red",
+    "terbakar": "red"
+   }
+  },
+  {
+   "text": "Ini bukan perintah bertempur. Ini perintah menyerah.",
+   "key": {
+    "menyerah": "red"
+   }
+  },
+  {
+   "text": "Aturan dua bilang pesan itu tidak pernah lepas dari tanganmu."
+  },
+  {
+   "text": "Tapi kalau kamu antar, kota ini menyerah. Kalau kamu bakar, kota ini bertempur.",
+   "key": {
+    "menyerah": "red",
+    "bertempur": "green"
+   }
+  },
+  {
+   "text": "Sirene berhenti. Jam lima lima delapan. Dua menit."
+  },
+  {
+   "text": "Pos sudah di depan mata. Kamu pasti sampai."
+  },
+  {
+   "text": "Korek api ada di sakumu."
+  }
+ ]
+}
