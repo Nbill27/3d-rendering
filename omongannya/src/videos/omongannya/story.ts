@@ -380,8 +380,22 @@ const bedLoopB = (f: number, f0: number) => dolly([0.05, 1.5, 2.25], [0, 1.5, -0
 // (0.2, 0.18, -0.3), ibu (0.7, 0.18, -1.2), neighbour dropped;
 // N41/N42 Ujangkeju to the yard (0.3, 0, 1.6), N41 low camera up
 // at the sky, N42 higher camera down at the ground; N49 penagih
-// path 1.8 to 1.0, N50 path 1.8 to 1.2 (FIX-TERAS2: was 1.0 to 0.2,
-// the collector ended up hidden behind Ujangkeju).
+// N49 penagih path 1.8 to 1.0, N50 path 1.8 to 1.2 (FIX-TERAS2: was 1.0 to 0.2,
+// the collector ended up hidden behind Ujangkeju). FIX-TERAS3 (2026-12-10,
+// run #2 QA: only N50 failed 7.0, collector half-cut at the left frame
+// edge): shifting x alone cannot work, the collector at z 3.8 sits ~14.5 deg
+// off-axis against a ~14.7 deg horizontal half-FOV, so his body already
+// crosses the edge; and moving his path to z 2.2-2.6 would hide his legs
+// behind the 0.85 m fence (sightline over the fence top is only y ~0.8
+// at z 2.4). The fix is a pure look rotation of the N50-only cameras:
+// terasBackC/D look moves +x 0.2 to 0.48 (about +4.6 deg), camera x stays
+// 0/0.2. Camera translation was tried first and REJECTED: translating the
+// camera +x shifts the near Ujangkeju (+11 deg) far more than the far
+// collector (+6 deg), so Ujangkeju ended up half-cut at the right edge
+// instead. With the pure rotation both land fully in frame (collector
+// ~-9 deg, Ujangkeju ~+5 deg off-axis, ~2 deg margin each side) and the
+// path 1.6 to 1.2 keeps him clear of Ujangkeju at the end of the shot.
+// N49 (A/B) untouched, it passed at 8.0.
 // N09 medium at the fence: camera on the street side, the woven
 // fence (0.85 m) crosses the frame at his waist, so he reads
 // waist-up leaning at the fence; the sightline to his waist clears
@@ -437,8 +451,8 @@ const terasGroundB = (f: number, f0: number) => dolly([0.3, 1.8, 4.3], [0.3, 1.0
 // debt collector passing far on the street, DOF-blurred.
 const terasBackA = (f: number, f0: number) => dolly([0, 1.7, -1.5], [0.2, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 52 });
 const terasBackB = (f: number, f0: number) => dolly([0, 1.65, -1.2], [0.2, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 50 });
-const terasBackC = (f: number, f0: number) => dolly([0, 1.7, -1.5], [0.2, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 52 });
-const terasBackD = (f: number, f0: number) => dolly([0.2, 1.65, -1.2], [0.2, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 50 });
+const terasBackC = (f: number, f0: number) => dolly([0, 1.7, -1.5], [0.48, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 52 }); // FIX-TERAS3: look rotated toward the collector (was look x 0.2); camera x NOT moved (translation cut Ujangkeju instead)
+const terasBackD = (f: number, f0: number) => dolly([0.2, 1.65, -1.2], [0.48, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 50 }); // FIX-TERAS3: look x 0.48 (was 0.2)
 
 const CAMS: Record<string, Key[]> = {
   N01: [{ f: 0, s: (f) => bedCUA(f, 0) }, { f: 38, dur: 20, s: (f) => bedCUB(f, 38) }],
