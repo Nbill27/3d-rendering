@@ -1,0 +1,127 @@
+# OMONGANNYA full render: 15 parallel chunks (14 x 295 + 294 = 4424 frames)
+# + assemble job that decodes the audio mix, runs assemble.py, and encodes
+# FINAL_OMONGANNYA.mp4 with ffmpeg.
+# "Omongannya Miliaran, Tapi Hidupnya Dikejar Tagihan?" (INFOIN AJA).
+# Preconditions (do NOT trigger before all of these hold):
+# - full-batch 51 stills QA PASS (run 48493964956, 2026-12-10): 51/51 sha256
+#   match, all 1080x1920 not blank, byte-identical to the block-approved
+#   stills, average 7.86, all shots >= 7.5. No more stills rounds.
+# - motion-clips condition MET per block (kamar, teras, HP/pinjol, warung,
+#   akhir): every block rendered its motion clips in GitHub Actions and
+#   the clips matched the locked frame counts exactly.
+# - frame table HYBRID v3 LOCKED FROM WHISPER (LOCKED_TIMING.md, story.ts
+#   TOTAL 4424 frames, 147.48 s, frames 0-4423, Root.tsx durationInFrames
+#   4424, 1080x1920, 30 fps);
+# - final_mix.wav built (147.48 s, 48 kHz stereo, -16.03 LUFS, TP -3.05
+#   dBTP, VO 17.5 dB above bed) by audio/build_audio.py and stored as
+#   omongannya/audio/final_mix_parts/final_mix.wav.b64.part* in the branch
+#   (26 parts, reassembled sha256
+#   393fdeddd03d3cc8e957bb3a7b440dcc4f9fa577430d609933c0163058ce3ba3);
+# - remotion/scripts/assemble.py carries the 4424 / 14x295+294 numbers
+#   (4424 does NOT divide evenly by 15, so chunk 14 is 294 frames; do NOT
+#   "fix" it to 15 x 295 = 4425 or 15 x 294 = 4410);
+# - code on branch remotion-omongannya is the block-approved code.
+# Push order: (1) audio parts in 2 commits (parts 00-12, then 13-25),
+# (2) assemble.py + build_audio.py, (3) this workflow file LAST, after
+# everything else is in the branch.
+# Re-run needs a comment-only edit (Majapahit lesson: no Run button for
+# workflows not on the default branch).
+# Subtitles ARE burnt in this render: Full Ricks WordSub in Omongannya.tsx
+# reads words.ts (340 entries, Whisper timing, script spelling) inside the
+# composition, and the N51 end card is a DOM overlay. Audio is never in the
+# composition; it is muxed only in the assemble job.
+# LESSONS FROM VOC / UJANGKEJU FULL RENDERS (read before touching this file):
+# 1. The audio decode path MUST match the branch tree exactly:
+#    omongannya/audio/final_mix_parts/final_mix.wav.b64.part* (local audio/
+#    maps to repo omongannya/audio/). A wrong path fails the decode, not
+#    the render.
+# 2. The frame-count gate MUST use `ffprobe -count_frames` and echo the
+#    value before testing it. `ffprobe stream=nb_frames` returns N/A for
+#    MP4 without decoding, which failed the Ujangkeju assemble job even
+#    though FINAL_UJANGKEJU.mp4 was already correct (2910 frames).
+#    The gate below reads nb_read_frames, the field -count_frames fills.
+# 3. The gate output format MUST NOT be csv: `-of csv=p=0` prints "4424,"
+#    with a trailing comma, so `test "$FRAMES" = "4424"` fails even though
+#    the video is correct (this is exactly what killed VOC run
+#    48276192832: 15/15 chunks succeeded, FINAL_VOC.mp4 was written,
+#    gate exit 1). The gate now uses
+#    `-of default=noprint_wrappers=1:nokey=1`, which prints a bare "4424".
+# 4. Strip thousand separators from any count copied from a log before
+#    comparing (chunked_render_verification skill): a staging log may print
+#    "4,424" for the same 4424 frames.
+name: Render OmongannyaShort (15 parallel)
+
+on:
+  push:
+    branches: [remotion-omongannya]
+    paths: [.github/workflows/render-omongannya-full.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-omongannya }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: omongannya
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: omongannya
+      - run: npx remotion browser install
+        working-directory: omongannya
+      - run: |
+          SIZE=295
+          if [ "${{ matrix.chunk }}" -eq 14 ]; then SIZE=294; fi
+          START=$(( ${{ matrix.chunk }} * 295 ))
+          END=$(( START + SIZE - 1 ))
+          mkdir -p frames
+          npx remotion render src/index.ts OmongannyaShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "$SIZE"
+        working-directory: omongannya
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omongannya-frames-chunk-${{ matrix.chunk }}
+          path: omongannya/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-omongannya }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: omongannya-frames-chunk-*
+          path: frames
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat omongannya/audio/final_mix_parts/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          echo "393fdeddd03d3cc8e957bb3a7b440dcc4f9fa577430d609933c0163058ce3ba3  final_mix.wav" | sha256sum -c -
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - run: python3 omongannya/scripts/assemble.py frames frames-seq
+      - run: |
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_OMONGANNYA.mp4
+          ffprobe -hide_banner FINAL_OMONGANNYA.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_OMONGANNYA.mp4)
+          echo "frames: $FRAMES"
+          test "$FRAMES" = "4424"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_OMONGANNYA
+          path: FINAL_OMONGANNYA.mp4
+          retention-days: 30
