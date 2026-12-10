@@ -1,3 +1,9 @@
+# FIX-KDM run #3 (2026-12-10): wowo found N01-N07 plain shirt then sudden
+# KDM at N08 with no change scene. Fix: KDM shirt from N01 to the end,
+# plain shirt never appears. SLOTS N01/N02/N03/N05/N07 switched to the
+# ujangkeju role; chest pose hand moved above the KDM line. Re-render
+# all 12 stills so the 5 changed shots are re-scored and the rest are
+# re-checked for regressions.
 # FIX-BLOKKAMAR run #2 (2026-12-10): fix round for QA run #1
 # (7/12 pass, 5 fail: N03, N08, N34, N43, N47). Sitting slots moved
 # forward so characters no longer sink into the mattress, foreground
