@@ -178,6 +178,98 @@ const javaMapTex = () => ctex("blamJavaMap", 1024, 640, (g) => {
   g.fillStyle = "rgba(90,70,40,0.08)";
   for (let i = 0; i < 400; i++) g.fillRect((i * 173) % 1024, (i * 311) % 640, 2, 2);
 });
+// Fix 1d (S19 only, attempt 3 of max 3): the landscape map can NEVER fill
+// a portrait frame: an 8x5 map viewed top-down fills the width at only
+// ~35% of the height (1b proved 28%, 1c measured 45% in pixels, both
+// below the 55-60% target, with ~60% empty table). So S19 gets its own
+// PORTRAIT map texture: the same Chatelain coastline polygon rotated 90
+// degrees clockwise (west tip at the bottom, east tip at the top, north
+// sea on the left), drawn on a 640x1024 canvas and shown on a 5x8 m
+// plane, so the map fills ~100% of the frame width and ~88% of the
+// height at the mid frame with no table in frame (verified with
+// proj_1d.py: all labels whole inside the frame, none in the subtitle
+// band). The fade is BAKED into the texture: from mid-island to the tip
+// the fill is pale grey instead of gold, glow 0 the whole shot. The old
+// soft-disc veil never matched the island shape and read as a small grey
+// blotch in the middle of the gold, so it is hidden in S19. All labels
+// stay horizontal: LAUT JAWA left sea, SAMUDRA HINDIA right sea, JAWA
+// on the island, BLAMBANGAN red over the faded tip with a leader line,
+// MADURA above its island, BALI right of the tip, compass rose low in
+// the right sea (clear of the subtitle word zone).
+const javaMapTexS19 = () => ctex("blamJavaMap19", 640, 1024, (g) => {
+  g.fillStyle = "#C8B898"; g.fillRect(0, 0, 640, 1024);
+  // Same coastline polygon as javaMapTex, rotated 90 deg clockwise:
+  // (x, y) in the 1024x640 landscape canvas -> (y, 1024 - x) here.
+  const coast: [number, number][] = [
+    [50, 310], [90, 285], [140, 278], [200, 272], [260, 268], [320, 270],
+    [380, 262], [440, 266], [500, 260], [560, 264], [620, 258], [680, 262],
+    [740, 256], [800, 260], [860, 268], [910, 272], [950, 305],
+    [940, 330], [890, 345], [830, 352], [770, 348], [710, 358], [650, 350],
+    [590, 362], [530, 355], [470, 365], [410, 358], [350, 368], [290, 360],
+    [230, 370], [170, 362], [110, 350], [60, 335],
+  ];
+  const island = () => {
+    g.beginPath(); g.moveTo(coast[0][1], 1024 - coast[0][0]);
+    for (let i = 1; i < coast.length; i++) g.lineTo(coast[i][1], 1024 - coast[i][0]);
+    g.closePath();
+  };
+  // Island fill: green west (bottom) grading to PALE GREY at the east tip
+  // (top): the tip has faded out, from mid-island onward.
+  const grad = g.createLinearGradient(0, 1024, 0, 0);
+  grad.addColorStop(0, "#6A8A5A"); grad.addColorStop(0.5, "#6A8A5A");
+  grad.addColorStop(0.72, "#9A9A8E"); grad.addColorStop(1, "#8A8A8A");
+  island(); g.fillStyle = grad; g.fill();
+  island(); g.strokeStyle = "#5A4A30"; g.lineWidth = 4; g.stroke();
+  // Madura: elongated island off the north-east coast, upper left here.
+  g.fillStyle = "#6A8A5A";
+  g.beginPath(); g.ellipse(205, 324, 14, 60, -0.08, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#5A4A30"; g.lineWidth = 3; g.stroke();
+  // Bali: small island east of the tip, upper right here.
+  g.fillStyle = "#6A8A5A";
+  g.beginPath(); g.ellipse(350, 49, 12, 22, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  // Small islets north of the west half, left side here.
+  [[225, 724], [218, 684], [222, 404]].forEach(([x, y]) => {
+    g.beginPath(); g.ellipse(x, y, 5, 9, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  });
+  // Sea + island labels, all horizontal, all whole inside the canvas.
+  g.fillStyle = "#3A3020"; g.textAlign = "center";
+  g.font = "800 30px Poppins, sans-serif";
+  g.fillText("LAUT JAWA", 125, 512);
+  g.font = "800 24px Poppins, sans-serif";
+  g.fillText("SAMUDRA HINDIA", 495, 512);
+  g.fillStyle = "#1A2433"; g.font = "800 34px Poppins, sans-serif";
+  g.fillText("JAWA", 310, 520);
+  g.fillStyle = "#7A2A2A"; g.font = "800 30px Poppins, sans-serif";
+  g.fillText("BLAMBANGAN", 310, 150);
+  // Leader line from the BLAMBANGAN label up to the grey tip.
+  g.strokeStyle = "#7A2A2A"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(312, 138); g.lineTo(308, 92); g.stroke();
+  g.fillStyle = "#3A3020"; g.font = "800 26px Poppins, sans-serif";
+  g.fillText("MADURA", 200, 250);
+  g.fillText("BALI", 420, 80);
+  // Compass rose in the south sea (right side here), low so its N stays
+  // clear of the subtitle word zone (proj_1d.py).
+  g.strokeStyle = "#1A2433"; g.lineWidth = 3;
+  g.beginPath(); g.arc(500, 920, 40, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.moveTo(500, 880); g.lineTo(500, 960); g.moveTo(460, 920); g.lineTo(540, 920); g.stroke();
+  g.beginPath(); g.moveTo(500, 888); g.lineTo(512, 920); g.lineTo(500, 952); g.lineTo(488, 920); g.closePath();
+  g.fillStyle = "#1A2433"; g.fill();
+  g.font = "800 22px Poppins, sans-serif"; g.fillText("N", 500, 878);
+  // A few wave marks in the seas.
+  g.strokeStyle = "rgba(58,48,32,0.45)"; g.lineWidth = 2;
+  [[150, 200], [480, 200], [150, 850], [480, 300], [150, 650]].forEach(([x, y]) => {
+    g.beginPath(); g.moveTo(x - 14, y); g.quadraticCurveTo(x, y - 8, x + 14, y); g.stroke();
+  });
+  // Double border frame.
+  g.strokeStyle = "#5A4A30"; g.lineWidth = 3; g.strokeRect(12, 12, 616, 1000);
+  g.lineWidth = 1; g.strokeRect(20, 20, 600, 984);
+  // Vignette + speckles so the parchment is textured, never flat white.
+  const vig = g.createRadialGradient(320, 512, 200, 320, 512, 620);
+  vig.addColorStop(0, "rgba(90,70,40,0)"); vig.addColorStop(1, "rgba(90,70,40,0.35)");
+  g.fillStyle = vig; g.fillRect(0, 0, 640, 1024);
+  g.fillStyle = "rgba(90,70,40,0.08)";
+  for (let i = 0; i < 400; i++) g.fillRect((i * 173) % 640, (i * 311) % 1024, 2, 2);
+});
 // Generic big text plate: dark textured background, one line of text.
 // Font auto-fits to the canvas width (measureText, shrink until it fits
 // with 20 px margin each side); VOC batch 1 lesson: text like
@@ -403,7 +495,7 @@ export class World {
   private blamSign!: THREE.Mesh; private timelinePlane!: THREE.Mesh;
   // Fix 1b refs: map re-stage, KENAPA? card, S13 throne + panji, fort
   // corner towers, S21/S22 timeline segments + falling banner.
-  private mapMesh!: THREE.Mesh; private mapGlow!: THREE.Mesh; private fadeVeil!: THREE.Mesh;
+  private mapMesh!: THREE.Mesh; private mapMesh19!: THREE.Mesh; private mapGlow!: THREE.Mesh; private fadeVeil!: THREE.Mesh;
   private kenapaCard!: THREE.Mesh; private throne!: THREE.Group; private panji!: THREE.Group;
   private fortTowers: THREE.Mesh[] = [];
   private timelineLeft!: THREE.Mesh; private timelineRight!: THREE.Mesh;
@@ -526,6 +618,12 @@ export class World {
     this.mapMesh = plane(8, 5, lam("blamJavaMap", () => ({ map: javaMapTex() })));
     this.mapMesh.rotation.x = -Math.PI / 2 + 0.12; this.mapMesh.position.set(-0.5, 0.26, -1.5);
     this.mapMesh.scale.setScalar(0.8); g.add(this.mapMesh);
+    // Fix 1d: the S19-only portrait map (5x8 m, javaMapTexS19): same
+    // centre, flat on the table, non-uniform scale so the 640x1024
+    // texture maps without distortion. update() shows it only in S19.
+    this.mapMesh19 = plane(8, 5, lam("blamJavaMap19", () => ({ map: javaMapTexS19() })));
+    this.mapMesh19.rotation.x = -Math.PI / 2; this.mapMesh19.position.set(-0.5, 0.26, -1.5);
+    this.mapMesh19.scale.set(0.625, 1.6, 1); g.add(this.mapMesh19);
     // Gold glow at the east tip (Blambangan): a soft disc on the map.
     // Positioned per shot in update() (the gold tip sits at map x + 2.18).
     this.mapGlow = plane(1.6, 1.0, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#E8C85A", transparent: true, opacity: 0.7, depthWrite: false }));
@@ -1143,6 +1241,15 @@ export class World {
     // height instead of 28% (verified with the projection script); the
     // west end bleeds off the left edge, which is fine: the east tip is
     // the subject of this shot.
+    // Fix 1d: the 1c claim did NOT hold in pixels (QA batch 1c measured
+    // the map at ~45% of the frame height, labels cut at the edges, the
+    // veil a small grey blotch in bright gold). Two rounds of moving the
+    // camera could not beat the geometry: a landscape map in a portrait
+    // frame. So in S19 the landscape map hides and mapMesh19 (portrait,
+    // 5x8 m, faded tip baked into its texture) shows instead, with the
+    // glow + veil hidden (glow 0 the whole shot); the camera goes
+    // top-down over the map centre (story.ts CAMS[19]). S01/S02/S03 keep
+    // the landscape map untouched.
     const mapX = id === 1 ? -1.2 : -0.5;
     const mapScale = id === 19 ? 1.0 : id === 3 ? 0.6 : 0.8;
     const mapTilt = id === 3 ? Math.PI / 2 : id === 19 ? 0.35 : 0.12;
@@ -1150,14 +1257,16 @@ export class World {
     if (id === 3) this.mapMesh.position.set(0, 1.7, -2.2);
     else this.mapMesh.position.set(mapX, 0.26, -1.5);
     this.mapMesh.scale.setScalar(mapScale);
+    this.mapMesh.visible = id !== 19;
+    this.mapMesh19.visible = id === 19;
     // Gold centre canvas x ~883 -> world offset 2.90 * scale from the map centre.
     const tipX = mapX + 2.90 * mapScale;
     this.mapGlow.position.x = tipX;
     this.fadeVeil.position.x = tipX;
     this.mapGlow.rotation.x = -Math.PI / 2 + (id === 19 ? 0.35 : 0.12);
     this.fadeVeil.rotation.x = -Math.PI / 2 + (id === 19 ? 0.35 : 0.12);
-    this.mapGlow.visible = id !== 3;
-    this.fadeVeil.visible = id !== 3;
+    this.mapGlow.visible = id !== 3 && id !== 19;
+    this.fadeVeil.visible = id !== 3 && id !== 19;
     const glowMat = this.mapGlow.material as THREE.MeshBasicMaterial;
     const veilMat = this.fadeVeil.material as THREE.MeshBasicMaterial;
     if (id === 19) {

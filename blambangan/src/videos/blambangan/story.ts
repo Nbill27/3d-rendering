@@ -132,8 +132,8 @@ export const SHOTS: ShotDef[] = [
   { id: 18, a: 1673, b: 1789, light: "grey", vo: "SEG10", beat: "TWIST. Empty Banyuwangi village: leaf-roofed houses with no one, an overturned boat on the beach, one waringin tree alone; a big counter in the middle: 80.000 changes to 8.000. No graphic violence, no blood; absence only",
     chars: "none", moves: ["static hold", "counter counts down", "waves roll"], text: "80.000 8.000" },
   // ---- S19 gone from the map (f1789-1893, 3.50 s) ----
-  { id: 19, a: 1789, b: 1894, light: "grey", vo: "SEG11", beat: "The Java map again: the Blambangan east tip fades out and disappears, grey and empty; a small gold name lingers where it was",
-    chars: "none", moves: ["slow push-in", "east tip fades", "gold name lingers"], text: "BLAMBANGAN" },
+  { id: 19, a: 1789, b: 1894, light: "grey", vo: "SEG11", beat: "Top-down on the Java map filling the whole frame: the east tip is already faded grey and empty, the red BLAMBANGAN name lingers where it was",
+    chars: "none", moves: ["slow push-in", "east tip faded grey", "red name lingers"], text: "BLAMBANGAN" },
   // ---- S20 the name lives in Banyuwangi (f1894-1963, 2.33 s) ----
   { id: 20, a: 1894, b: 1964, light: "day", vo: "SEG11", beat: "Banyuwangi today, alive: the villager greets at the market, colourful stalls, the sea behind, children and banners, warm morning light",
     chars: "RAKYAT BANYUWANGI", moves: ["slow tracking right", "villager greets", "banners wave"] },
@@ -363,7 +363,20 @@ const CAMS: Record<number, Key[]> = {
   // with the projection script: 64.7% at the start, 64.1% at the mid,
   // 67.7% at the end; the west end bleeds off the left edge, which is
   // fine: the east tip is the subject of this shot).
-  19: move(1789, 1894, { pos: [0.8, 6.5, 2.5], look: [0.9, 0.2, -1.5], fov: 56, roll: 0 }, { pos: [1.6, 6.5, 2.5], look: [1.3, 0.2, -1.5], fov: 56, roll: 0 }),
+  // Fix 1d: the 1c claim did NOT hold in pixels (QA batch 1c measured
+  // ~45% of the frame height, labels cut, veil a blotch in bright
+  // gold). NEW approach, not a camera move: the map itself is restaged
+  // as a PORTRAIT map (world.ts mapMesh19, 5x8 m, same coastline
+  // rotated 90 deg, faded tip baked into the texture, glow 0 the whole
+  // shot), and the camera goes straight top-down over the map centre
+  // with a slow push-in (pos y 9.05 to 8.45, look fixed on the centre,
+  // z offset 0.3 so the up vector never degenerates). Verified with
+  // proj_1d.py: map 96.5% wide / 85.5% high at the start, 100.1% /
+  // 88.5% at the mid (f1841), 103.8% / 91.8% at the end; every label
+  // whole inside the frame, none in the subtitle band; skyLife out of
+  // frame. The thin dark table slivers at the top and bottom of the
+  // frame are the only table left in shot.
+  19: move(1789, 1894, { pos: [-0.5, 9.05, -1.2], look: [-0.5, 0.26, -1.5], fov: 56, roll: 0 }, { pos: [-0.5, 8.45, -1.2], look: [-0.5, 0.26, -1.5], fov: 56, roll: 0 }),
   // S20 Banyuwangi alive: slow tracking right through the market.
   20: move(1894, 1964, { pos: [-3.2, 1.5, 6.8], look: [-1.5, 1.0, 0], fov: 54, roll: 0 }, { pos: [0.7, 1.4, 6.2], look: [1.0, 1.0, 0], fov: 54, roll: 0 }),
   // S21 timeline 1478-1771: slow tracking right following the timeline.
@@ -407,7 +420,7 @@ export const DOF: Dof[] = [
   { f: 1444, cInf: 5, focus: () => [0, 1.2, 0] }, // S16 battle
   { f: 1547, cInf: 6, focus: () => [0, 1.7, 0] }, // S17 Jagapati face
   { f: 1673, cInf: 5, focus: () => [0, 1.2, 0] }, // S18 counter
-  { f: 1789, cInf: 5, focus: () => [1.0, 0.5, -1.5] }, // S19 map fade (fix 1c: focus on the east tip, the new camera's subject)
+  { f: 1789, cInf: 5, focus: () => [-0.5, 0.26, -1.5] }, // S19 map fade (fix 1d: focus on the map centre, the top-down camera looks straight at it)
   { f: 1894, cInf: 5, focus: () => [0, 1.0, 0] }, // S20 market
   { f: 1964, cInf: 5, focus: () => [0, 1.0, 0] }, // S21 timeline
   { f: 2056, cInf: 5, focus: () => [0, 1.0, 0] }, // S22 the fall
