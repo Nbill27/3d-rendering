@@ -121,14 +121,14 @@ function buildPost() {
     c.fillText('KANTOR POS', w / 2, h / 2);
   });
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.75), new THREE.MeshBasicMaterial({ map: signTex }));
-  sign.position.set(0, 4.3, -1.9); g.add(sign);
+  sign.position.set(0, 3.8, -1.9); g.add(sign);
   g.add(box(3.0, 0.18, 0.9, '#3a3630', 0, 0, -1.4), box(2.2, 0.18, 0.55, '#33302c', 0, 0.18, -1.55));
   const l1 = practical('#ffb46b', 5, 8); l1.position.set(-1.5, 2.3, -1.5); g.add(l1);
   const l2 = practical('#ffb46b', 5, 8); l2.position.set(1.5, 2.3, -1.5); g.add(l2);
   // red lamp above the door: on while the siren sounds, dark after 05:58
   const lampMat = new THREE.MeshBasicMaterial({ color: '#ff3b30' });
-  const lampBall = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), lampMat); lampBall.position.set(0, 3.8, -1.85); g.add(lampBall);
-  const lamp = accent('#ff3b30', 8, 0.5); lamp.position.set(0, 3.8, -1.7); lamp.target.position.set(0, 0, 1); g.add(lamp, lamp.target);
+  const lampBall = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), lampMat); lampBall.position.set(1.65, 3.8, -1.85); g.add(lampBall);
+  const lamp = accent('#ff3b30', 8, 0.5); lamp.position.set(1.65, 3.8, -1.7); lamp.target.position.set(0, 0, 1); g.add(lamp, lamp.target);
   g.add(box(0.12, 6, 5, '#4a443c', -3, 0, 0), box(0.12, 6, 5, '#4a443c', 3, 0, 0));
   g.userData.lamp = lamp; g.userData.lampMat = lampMat;
   return g;
@@ -144,7 +144,7 @@ function buildRoom() {
     c.fillStyle = '#8a1f1a'; c.font = '700 58px Oswald, sans-serif'; c.textAlign = 'center';
     ['MENYERAH', 'SEBELUM JAM 6,', 'ATAU KOTA INI', 'TERBAKAR.'].forEach((s, i) => c.fillText(s, w / 2, 180 + i * 110));
   });
-  const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.58), new THREE.MeshStandardMaterial({ map: paperTex, roughness: 0.9 }));
+  const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.58), new THREE.MeshStandardMaterial({ map: paperTex, roughness: 0.9, emissive: '#ffffff', emissiveMap: paperTex, emissiveIntensity: 0.5 }));
   paper.position.set(-0.1, 1.08, -0.35); paper.rotation.set(-0.22, 0.12, 0.04); g.add(paper);
   g.add(box(0.5, 0.45, 0.5, '#3a2c1e', 1.3, 0, -1.2));
   return g;
@@ -160,19 +160,25 @@ stage.sets.room = buildRoom();
 Object.values(stage.sets).forEach(g => stage.scene.add(g));
 
 // ---------- cast ----------
-const hero = new Stickman({ height: 1.68, body: '#f1ede4', mark: { type: 'cap', color: '#c8372d' } });
-const patrol1 = new Stickman({ height: 1.8, body: '#8a8f9c' });
-const patrol2 = new Stickman({ height: 1.76, body: '#7d8290' });
-const officer = new Stickman({ height: 1.82, body: '#e8e4da', mark: { type: 'band', color: '#c9a35a' } });
+const hero = new Stickman({ height: 1.68, body: '#f1ede4', shirt: '#9a7b4f', pants: '#33363d', shoes: '#141414', mark: { type: 'cap', color: '#c8372d' } });
+const patrol1 = new Stickman({ height: 1.8, body: '#8a8f9c', shirt: '#6e7480', pants: '#3a3d44', shoes: '#141414' });
+const patrol2 = new Stickman({ height: 1.76, body: '#7d8290', shirt: '#666b78', pants: '#34373e', shoes: '#141414' });
+const officer = new Stickman({ height: 1.82, body: '#e8e4da', shirt: '#e8e4da', pants: '#3a3f4a', shoes: '#141414', mark: { type: 'band', color: '#c9a35a' } });
 stage.scene.add(hero.mesh, patrol1.mesh, patrol2.mesh, officer.mesh);
-// folded message in the hero's hand (child of the billboard plane)
-const handPaper = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.22), new THREE.MeshStandardMaterial({ color: '#f4efe2', roughness: 0.9, side: THREE.DoubleSide }));
-handPaper.position.set(0.12, 1.02, 0.06); handPaper.rotation.set(0.15, 0, -0.1); handPaper.visible = false;
+// folded message in the hero's hand (child of the billboard plane):
+// emissive cream so it reads as paper in the cold street light, and held
+// at chest height to his side so it never covers his face in the close-up
+const handPaper = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.22), new THREE.MeshStandardMaterial({ color: '#f4efe2', roughness: 0.9, side: THREE.DoubleSide, emissive: '#f4efe2', emissiveIntensity: 0.55 }));
+handPaper.position.set(0.22, 0.82, 0.10); handPaper.rotation.set(0.15, 0, -0.1); handPaper.visible = false;
 hero.mesh.add(handPaper);
-// lighter glint in the hero's hand (end of the episode only)
-const lighter = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.11), new THREE.MeshBasicMaterial({ color: '#ffcc4d', side: THREE.DoubleSide }));
-lighter.position.set(0.16, 0.92, 0.06); lighter.visible = false;
+// lighter in the hero's hand (end of the episode only): a steel body with a
+// small orange flame, so it reads as a lighter and not a yellow card
+const lighter = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.08), new THREE.MeshBasicMaterial({ color: '#9aa0ab', side: THREE.DoubleSide }));
+lighter.position.set(0.16, 0.90, 0.06); lighter.visible = false;
 hero.mesh.add(lighter);
+const lighterFlame = new THREE.Mesh(new THREE.PlaneGeometry(0.035, 0.05), new THREE.MeshBasicMaterial({ color: '#ff7a2a', side: THREE.DoubleSide }));
+lighterFlame.position.set(0.16, 0.965, 0.06); lighterFlame.visible = false;
+hero.mesh.add(lighterFlame);
 
 // ---------- HUD: HARI 1 + clock 05:30 -> 06:00 ----------
 const CLOCK_ANCHORS = [[0, 330], [49.54, 347], [89.86, 358], [97.14, 360]]; // minutes after 05:00
@@ -253,7 +259,7 @@ const SHOTS = [
     hero: { x: 0, z: 1.0, pose: { facing: 0, mood: 'scared', lean: 0.08, armL: [0.3, -0.4], armR: [-0.3, 0.4] } } },
   // job: he walks down the street
   { t0: 4.76, t1: 5.54, set: 'street', posA: [2.0, 1.8, 4.5], posB: [1.2, 1.8, 4.0], tgt: [0, 1.2, 0.5], fov: 56,
-    hero: { x: -1.2, z: 0.8, walk: { speed: 0.9, facing: 1 } } },
+    hero: { x: -0.6, z: 0.8, walk: { speed: 0.9, facing: 1 } } },
   // the folded message, close
   { t0: 5.54, t1: 8.09, set: 'street', posA: [0.5, 1.4, 2.6], posB: [0.3, 1.35, 2.3], tgt: [0, 1.05, 0.8], fov: 52,
     hero: { x: 0, z: 1.0, pose: { facing: 0, lean: 0.3, headTilt: 0.25, armL: [0.9, -1.1], armR: [0.9, -1.1] } }, paper: true },
@@ -262,18 +268,19 @@ const SHOTS = [
     hero: { x: 0, z: 1.0, pose: { facing: 0, lean: 0.2, headTilt: 0.2, armL: [0.8, -1.0], armR: [0.8, -1.0] } }, paper: true },
   { t0: 10.68, t1: 12.20, set: 'street', posA: [-1.2, 1.6, 3.4], posB: [-1.0, 1.6, 3.7], tgt: [0, 1.25, 0.8], fov: 58,
     hero: { x: 0, z: 1.0, pose: { facing: 0, mood: 'scared', lean: 0.1, armL: [0.2, -0.5], armR: [-0.2, 0.5] } } },
-  // rule 1
+  // rule 1 (street walks stay inside the 2.2 m corridor: x in [-0.7, 0.9],
+  // or the hero walks inside the building row and vanishes)
   { t0: 12.20, t1: 15.64, set: 'street', posA: [1.5, 1.7, 4.2], posB: [0.8, 1.7, 3.8], tgt: [0, 1.2, 0.3], fov: 56,
-    hero: { x: -1.0, z: 0.5, walk: { speed: 0.9, facing: 1 } }, rule: 1 },
+    hero: { x: -0.7, z: 0.5, walk: { speed: 0.45, facing: 1 } }, rule: 1 },
   // rule 2
   { t0: 15.64, t1: 19.21, set: 'street', posA: [1.5, 1.7, 4.2], posB: [0.8, 1.7, 3.8], tgt: [0, 1.2, 0.3], fov: 56,
-    hero: { x: -0.5, z: 0.5, walk: { speed: 0.9, facing: 1 } }, rule: 2, paper: true },
+    hero: { x: -0.7, z: 0.5, walk: { speed: 0.45, facing: 1 } }, rule: 2, paper: true },
   // rule 3
   { t0: 19.21, t1: 22.52, set: 'street', posA: [1.5, 1.7, 4.2], posB: [0.8, 1.7, 3.8], tgt: [0, 1.2, 0.3], fov: 56,
-    hero: { x: 0, z: 0.5, walk: { speed: 0.9, facing: 1 } }, rule: 3 },
+    hero: { x: -0.7, z: 0.5, walk: { speed: 0.45, facing: 1 } }, rule: 3 },
   // rule 4
   { t0: 22.52, t1: 26.52, set: 'street', posA: [1.5, 1.7, 4.2], posB: [0.8, 1.7, 3.8], tgt: [0, 1.2, 0.3], fov: 56,
-    hero: { x: 0.5, z: 0.5, walk: { speed: 0.9, facing: 1 } }, rule: 4 },
+    hero: { x: -0.7, z: 0.5, walk: { speed: 0.4, facing: 1 } }, rule: 4 },
   // empty street, wide
   { t0: 26.52, t1: 28.42, set: 'street', posA: [0, 3.0, 7.5], posB: [0, 2.8, 7.0], tgt: [0, 1, 0], fov: 60,
     hero: { x: 0, z: 0, pose: { facing: 0, mood: 'scared', lean: 0.05 } } },
@@ -281,15 +288,15 @@ const SHOTS = [
   { t0: 28.42, t1: 32.46, set: 'street', posA: [1.6, 1.6, 3.8], posB: [1.3, 1.6, 3.5], tgt: [-0.6, 1.2, 0], fov: 58,
     hero: { x: -0.85, z: 1.0, pose: { facing: 1, lean: 0.28, mood: 'scared', armL: [1.2, -0.2], armR: [1.2, 0.2], legL: [0.3, -0.2], legR: [-0.1, 0.1] } },
     patrol: true },
-  // siren still howling, he looks up
-  { t0: 32.46, t1: 33.89, set: 'street', posA: [0, 1.5, 4.0], posB: [0, 1.6, 3.8], tgt: [0, 1.4, 0.5], fov: 56,
+  // siren still howling, he looks up (extended over the old lamp close-up:
+  // that shot framed a dark wall and read as 3.0 s of black, so it is cut)
+  { t0: 32.46, t1: 36.95, set: 'street', posA: [0, 1.5, 4.0], posB: [0, 1.6, 3.8], tgt: [0, 1.4, 0.5], fov: 56,
     hero: { x: 0, z: 0.8, pose: { facing: 0, mood: 'scared', headTilt: -0.3, armL: [0.3, -0.5], armR: [-0.3, 0.5] } }, siren: true },
-  // the siren lamp, red, pulsing
-  { t0: 33.89, t1: 36.95, set: 'street', posA: [1.9, 3.2, -4.0], posB: [1.9, 3.8, -4.5], tgt: [1.9, 5.0, -8], fov: 48,
-    hero: { x: 0, z: 0.8, pose: { facing: 0, mood: 'scared', headTilt: -0.3 } }, siren: true },
-  // run across the square
-  { t0: 36.95, t1: 41.48, set: 'square', posA: [-1.5, 1.7, 4.2], posB: [2.5, 1.7, 4.2], tgt: [0, 1.2, 0], fov: 60,
-    hero: { x: -2.8, z: 0, walk: { speed: 1.3, facing: 1 } }, track: true },
+  // run across the square: fixed camera, hero crosses the frame left to
+  // right so the run reads as forward motion (the old tracking camera kept
+  // him centred and the run read as running in place)
+  { t0: 36.95, t1: 41.48, set: 'square', posA: [-0.3, 1.9, 7.0], posB: [-0.3, 1.9, 6.6], tgt: [0, 1.2, 0], fov: 60,
+    hero: { x: -2.4, z: 0, walk: { speed: 0.9, facing: 1 } } },
   // shell falls behind him, he crouches
   { t0: 41.48, t1: 43.25, set: 'square', posA: [1.2, 1.7, 4.5], posB: [1.0, 1.7, 4.2], tgt: [0.8, 1.0, 0], fov: 56,
     hero: { x: 1.0, z: 0, pose: { facing: 1, lean: 0.5, mood: 'scared', armL: [1.6, -1.4], armR: [1.6, -1.4], legL: [0.5, -0.3], legR: [-0.3, 0.2] } }, shell: true },
@@ -299,48 +306,56 @@ const SHOTS = [
   // his brother carried this message yesterday and never came back
   { t0: 44.58, t1: 49.54, set: 'square', posA: [0.4, 1.4, 3.2], posB: [0.2, 1.4, 3.5], tgt: [0.8, 1.05, 0], fov: 54,
     hero: { x: 1.0, z: 0, pose: { facing: 0, mood: 'sad', lean: 0.12, headTilt: 0.28, armL: [0.2, -0.3], armR: [-0.2, 0.3] } } },
-  // clock: 13 minutes left, he runs again
-  { t0: 49.54, t1: 53.94, set: 'street', posA: [-1.5, 1.7, 4.2], posB: [2.0, 1.7, 4.2], tgt: [0, 1.2, 0], fov: 60,
-    hero: { x: -2.5, z: 0.5, walk: { speed: 1.4, facing: 1 } }, track: true },
+  // clock: 13 minutes left, he runs again (moved to the square: the old
+  // street tracking shot drove the camera into the building row and the
+  // hero inside the wall, leaving a dark hole at the end of the shot)
+  { t0: 49.54, t1: 53.94, set: 'square', posA: [0, 1.4, 6.5], posB: [0, 1.4, 6.2], tgt: [0, 1.0, 0], fov: 62,
+    hero: { x: -2.0, z: 0, walk: { speed: 0.9, facing: 1 } } },
   // a man in a clean uniform waves him over
   { t0: 53.94, t1: 58.80, set: 'street', posA: [0.5, 1.7, 4.5], posB: [0.2, 1.7, 4.2], tgt: [0, 1.25, -0.3], fov: 56,
-    hero: { x: -1.2, z: 0.5, walk: { speed: 0.7, facing: 1 } },
+    hero: { x: -0.7, z: 0.5, walk: { speed: 0.35, facing: 1 } },
     officer: { x: 0.7, z: -0.2, pose: { facing: -1, armR: [-2.6, -0.3], armL: [0.3, -0.4], mood: 'happy' } } },
   // rule 4 again: he walks past without looking back
   { t0: 58.80, t1: 63.19, set: 'street', posA: [1.5, 1.7, 4.2], posB: [0.8, 1.7, 3.8], tgt: [0, 1.2, 0.3], fov: 56,
-    hero: { x: -1.5, z: 0.5, walk: { speed: 0.9, facing: 1 } }, rule: 4, ruleY: 700, ruleT0: 58.80 },
+    hero: { x: -0.7, z: 0.5, walk: { speed: 0.35, facing: 1 } }, rule: 4, ruleY: 700, ruleT0: 58.80 },
   // he stops to breathe (inside, dark room)
-  { t0: 63.19, t1: 67.03, set: 'room', posA: [0, 1.4, 2.4], posB: [0, 1.4, 2.2], tgt: [0, 1.05, -0.3], fov: 54,
-    hero: { x: 0.4, z: 0.3, pose: { facing: 0, lean: 0.18, headTilt: 0.1, armL: [0.4, -0.3], armR: [-0.4, 0.3] } } },
-  // he opens the paper, one line only, reads it twice
-  { t0: 67.03, t1: 71.76, set: 'room', posA: [0.2, 1.4, 1.9], posB: [-0.1, 1.35, 1.7], tgt: [-0.1, 1.0, -0.35], fov: 50,
-    hero: { x: 0.6, z: 0.4, pose: { facing: 0, lean: 0.4, headTilt: 0.25, armL: [1.0, -1.2], armR: [1.0, -1.2] } } },
+  { t0: 63.19, t1: 67.03, set: 'room', posA: [0, 1.4, 2.8], posB: [0, 1.4, 2.6], tgt: [0, 1.05, -0.3], fov: 54,
+    hero: { x: 0.2, z: 0.3, pose: { facing: 0, lean: 0.18, headTilt: 0.1, armL: [0.4, -0.3], armR: [-0.4, 0.3] } } },
+  // he opens the paper, one line only, reads it twice (camera pulled back
+  // and target moved toward the hero: the old framing left him entirely
+  // out of frame right for the whole shot; hero moved left and lean
+  // reduced, because lean 0.4 swings his head ~0.5 m further right)
+  { t0: 67.03, t1: 71.76, set: 'room', posA: [0.2, 1.4, 2.5], posB: [0.1, 1.35, 2.3], tgt: [0.2, 1.1, 0], fov: 50,
+    hero: { x: 0.2, z: 0.4, pose: { facing: 0, lean: 0.25, headTilt: 0.25, armL: [1.0, -1.2], armR: [1.0, -1.2] } } },
   // twist: the paper fills the frame
   { t0: 71.76, t1: 73.50, set: 'room', posA: [-0.1, 1.2, 0.7], posB: [-0.1, 1.15, 0.6], tgt: [-0.1, 1.05, -0.35], fov: 48,
     hero: { x: 0.6, z: 0.4, pose: { facing: 0, lean: 0.4, headTilt: 0.25, armL: [1.0, -1.2], armR: [1.0, -1.2] } } },
-  { t0: 73.50, t1: 75.57, set: 'room', posA: [0.2, 1.4, 1.8], posB: [0, 1.4, 1.6], tgt: [0.6, 1.3, 0.4], fov: 50,
-    hero: { x: 0.6, z: 0.4, pose: { facing: 0, mood: 'scared', lean: 0.1, headTilt: 0.1, armL: [0.2, -0.4], armR: [-0.2, 0.4] } } },
+  { t0: 73.50, t1: 75.57, set: 'room', posA: [0.4, 1.5, 2.8], posB: [0.2, 1.5, 2.6], tgt: [0.4, 1.35, 0.4], fov: 52,
+    hero: { x: 0.4, z: 0.4, pose: { facing: 0, mood: 'scared', lean: 0.1, headTilt: 0.1, armL: [0.2, -0.4], armR: [-0.2, 0.4] } } },
   // this is not an order to fight, it is an order to surrender
   { t0: 75.57, t1: 79.05, set: 'room', posA: [0, 1.4, 1.6], posB: [0, 1.4, 1.5], tgt: [0.4, 1.35, 0.4], fov: 48,
     hero: { x: 0.4, z: 0.4, pose: { facing: 0, mood: 'scared', headTilt: 0.15, armL: [0.3, -0.5], armR: [-0.3, 0.5] } } },
-  // rule 2 again: the message never leaves his hand
-  { t0: 79.05, t1: 82.49, set: 'room', posA: [0, 1.4, 2.2], posB: [0, 1.4, 2.0], tgt: [0, 1.05, -0.3], fov: 52,
-    hero: { x: 0.4, z: 0.3, pose: { facing: 0, lean: 0.3, headTilt: 0.2, armL: [0.9, -1.1], armR: [0.9, -1.1] } }, rule: 2, ruleY: 700, ruleT0: 79.05 },
-  // walk to the post office
-  { t0: 82.49, t1: 84.72, set: 'post', posA: [1.8, 1.8, 4.0], posB: [1.0, 1.8, 3.5], tgt: [0, 1.2, -1], fov: 56,
-    hero: { x: -1.5, z: 2.0, walk: { speed: 0.9, facing: -1 } } },
+  // rule 2 again: the message never leaves his hand (camera pulled back
+  // and target moved toward the hero: the old framing cut his head off
+  // at the right edge for the whole shot)
+  { t0: 79.05, t1: 82.49, set: 'room', posA: [0, 1.4, 2.6], posB: [0, 1.4, 2.4], tgt: [0.2, 1.15, 0.1], fov: 52,
+    hero: { x: 0.4, z: 0.3, pose: { facing: 0, lean: 0.3, headTilt: 0.2, armL: [0.9, -1.1], armR: [0.9, -1.1] } }, rule: 2, ruleY: 1500, ruleT0: 79.05 },
+  // walk to the post office: facing +1, toward the door at frame centre
+  // (the old facing -1 walked him left, out of frame, away from the door)
+  { t0: 82.49, t1: 84.72, set: 'post', posA: [0.5, 1.9, 5.0], posB: [0.3, 1.9, 4.7], tgt: [0, 1.3, -1], fov: 60,
+    hero: { x: -1.0, z: 0.5, walk: { speed: 0.6, facing: 1 } } },
   // if you deliver, the city surrenders. If you burn it, the city fights.
   { t0: 84.72, t1: 88.47, set: 'post', posA: [0.7, 1.4, 2.6], posB: [0.4, 1.4, 2.4], tgt: [0, 1.2, 0.5], fov: 50,
-    hero: { x: -0.5, z: 1.2, pose: { facing: 0, mood: 'scared', lean: 0.08, armL: [0.3, -0.4], armR: [-0.3, 0.4] } } },
+    hero: { x: -0.2, z: 1.2, pose: { facing: 0, mood: 'scared', lean: 0.08, armL: [0.3, -0.4], armR: [-0.3, 0.4] } } },
   // the siren stops. 05:58. Two minutes.
   { t0: 88.47, t1: 92.85, set: 'post', posA: [0, 1.5, 3.0], posB: [0, 1.5, 2.8], tgt: [0, 1.2, -0.5], fov: 54,
-    hero: { x: -0.5, z: 1.0, pose: { facing: 0, mood: 'scared', lean: 0.05, armL: [0.2, -0.4], armR: [-0.2, 0.4] } }, sirenOff: true },
-  // the post office is right in front of him
-  { t0: 92.85, t1: 96.27, set: 'post', posA: [1.3, 1.6, 3.2], posB: [0.7, 1.5, 2.6], tgt: [0, 1.4, -1.5], fov: 54,
-    hero: { x: -0.3, z: 0.5, walk: { speed: 0.8, facing: -1 } }, sirenOff: true },
+    hero: { x: -0.2, z: 1.0, pose: { facing: 0, mood: 'scared', lean: 0.05, armL: [0.2, -0.4], armR: [-0.2, 0.4] } }, sirenOff: true },
+  // the post office is right in front of him: facing +1, toward the door
+  { t0: 92.85, t1: 96.27, set: 'post', posA: [0.5, 1.8, 5.0], posB: [0.3, 1.7, 4.6], tgt: [0, 1.35, -1.2], fov: 58,
+    hero: { x: -1.0, z: 0.5, walk: { speed: 0.5, facing: 1 } }, sirenOff: true },
   // the lighter is in his pocket
-  { t0: 96.27, t1: 97.14, set: 'post', posA: [0.3, 1.3, 1.9], posB: [0.2, 1.25, 1.8], tgt: [0, 1.05, 0.5], fov: 48,
-    hero: { x: -0.3, z: 0.5, pose: { facing: 0, lean: 0.15, headTilt: 0.15, armL: [0.3, -0.4], armR: [0.9, -0.8] } }, sirenOff: true, lighter: true },
+  { t0: 96.27, t1: 97.14, set: 'post', posA: [0.3, 1.3, 2.2], posB: [0.2, 1.25, 2.1], tgt: [0, 1.05, 0.5], fov: 48,
+    hero: { x: 0, z: 0.5, pose: { facing: 0, lean: 0.15, headTilt: 0.15, armL: [0.3, -0.4], armR: [0.9, -0.8] } }, sirenOff: true, lighter: true },
 ];
 
 
@@ -356,6 +371,17 @@ function shellShake(t) {
   return [Math.sin(t * 53) * a, Math.cos(t * 47) * a];
 }
 
+// breathing so a static pose is never pixel-identical for seconds
+// (the 6.4-7.9 s freeze): small sinusoidal lean/head/arms sway
+function breathe(pose, t) {
+  const p = { ...pose };
+  p.lean = (pose.lean || 0) + Math.sin(t * 2.0) * 0.035;
+  p.headTilt = (pose.headTilt || 0) + Math.sin(t * 1.6 + 1) * 0.04;
+  if (pose.armL) p.armL = [pose.armL[0] + Math.sin(t * 2.0) * 0.05, pose.armL[1]];
+  if (pose.armR) p.armR = [pose.armR[0] - Math.sin(t * 2.0) * 0.05, pose.armR[1]];
+  return p;
+}
+
 // ---------- seek ----------
 const ctx = stage.ctx;
 window.TOTAL = TOTAL;
@@ -367,7 +393,7 @@ window.seek = function (t) {
     hero.walk(0.6, { speed: 1.3, facing: 1 });
     // the other figures default to visible: hide them in cover mode
     patrol1.mesh.visible = patrol2.mesh.visible = officer.mesh.visible = false;
-    handPaper.visible = lighter.visible = false;
+    handPaper.visible = lighter.visible = lighterFlame.visible = false;
     stage.aim([0.8, 1.9, 6], [0, 1.2, -0.5], 60);
     stage.draw(0.5);
     c.save();
@@ -398,21 +424,21 @@ window.seek = function (t) {
     const wx = hero.walk(lt, s.hero.walk);
     hero.mesh.position.set(s.hero.x + wx, 0, s.hero.z);
   } else {
-    hero.pose(s.hero.pose);
+    hero.pose(breathe(s.hero.pose, t));
     hero.mesh.position.set(s.hero.x, 0, s.hero.z);
   }
   handPaper.visible = !!s.paper;
-  lighter.visible = !!s.lighter;
+  lighter.visible = lighterFlame.visible = !!s.lighter;
   patrol1.mesh.visible = patrol2.mesh.visible = !!s.patrol;
   if (s.patrol) {
-    const p1 = patrol1.walk(lt, { speed: 0.7, facing: 1 });
-    const p2 = patrol2.walk(lt + 0.5, { speed: 0.7, facing: 1 });
+    const p1 = patrol1.walk(lt, { speed: 0.45, facing: 1 });
+    const p2 = patrol2.walk(lt + 0.5, { speed: 0.45, facing: 1 });
     patrol1.mesh.position.set(-1.0 + p1, 0, -0.9);
     patrol2.mesh.position.set(-1.5 + p2, 0, 0.3);
   }
   officer.mesh.visible = !!s.officer;
   if (s.officer) {
-    officer.pose(s.officer.pose);
+    officer.pose(breathe(s.officer.pose, t));
     officer.mesh.position.set(s.officer.x, 0, s.officer.z);
   }
   // camera
