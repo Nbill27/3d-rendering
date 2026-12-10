@@ -1,33 +1,33 @@
 #!/usr/bin/env python3
-"""Assemble the 15 per-chunk Remotion JPEG sequences into one global 0-2279 sequence.
+"""Assemble the 15 per-chunk Remotion JPEG sequences into one global 0-2354 sequence.
 
-Chunk scheme (2280 frames, LOCKED 2026-12-09 from wowo's Kira VO Whisper timings):
-    chunks 0-14: 152 frames each (15 x 152 = 2280)
-    total: 2280 frames, 76.00 s at 30 fps.
+Chunk scheme (2355 frames, LOCKED 2026-12-09 from wowo's Kira VO Whisper timings):
+    chunks 0-14: 157 frames each (15 x 157 = 2355)
+    total: 2355 frames, 78.50 s at 30 fps.
 
-Adapted from PROJECT_UJANGKEJU/remotion/scripts/assemble.py (2910 / 15x194).
-15 chunks like Ujangkeju because the same 15-parallel pattern already proved
-itself (run 48205305942: 15/15 render chunk jobs succeeded); 152 is the only
-equal split of 2280 into 15 chunks, so no chunk is a different size.
+Adapted from PROJECT_VOC/remotion/scripts/assemble.py (2280 / 15x152).
+15 chunks like VOC/Ujangkeju because the same 15-parallel pattern already proved
+itself (VOC run 48276192832: 15/15 render chunk jobs succeeded); 157 is the only
+equal split of 2355 into 15 chunks, so no chunk is a different size.
 
 Input layout (from actions/download-artifact, merge-multiple off):
-    <frames_dir>/voc-frames-chunk-<N>/element-*.jpeg
+    <frames_dir>/blambangan-frames-chunk-<N>/element-*.jpeg
 Output:
-    <out_dir>/frame-0000.jpeg ... frame-2279.jpeg
+    <out_dir>/frame-0000.jpeg ... frame-2354.jpeg
 
 Frames are ordered by sorted filename within each chunk and indexed globally as
 (cumulative offset of the chunk) + position, so the result is correct whether
 Remotion names files by global frame number or 0-based within the rendered
-range. Exits non-zero unless exactly 2280 frames are found.
+range. Exits non-zero unless exactly 2355 frames are found.
 """
 
 import os
 import shutil
 import sys
 
-CHUNK_SIZES = [152] * 15
+CHUNK_SIZES = [157] * 15
 CHUNKS = 15
-TOTAL_FRAMES = 2280
+TOTAL_FRAMES = 2355
 
 
 def main(frames_dir: str, out_dir: str) -> None:
@@ -35,7 +35,7 @@ def main(frames_dir: str, out_dir: str) -> None:
     total = 0
     offset = 0
     for chunk in range(CHUNKS):
-        chunk_dir = os.path.join(frames_dir, f"voc-frames-chunk-{chunk}")
+        chunk_dir = os.path.join(frames_dir, f"blambangan-frames-chunk-{chunk}")
         files = sorted(f for f in os.listdir(chunk_dir) if f.endswith(".jpeg"))
         if len(files) != CHUNK_SIZES[chunk]:
             print(
