@@ -1,0 +1,66 @@
+# Blambangan stills batch 1d: fix round 1d re-test (1 still: S19 only).
+# QA batch 1c (2026-12-10, stills/batch1c/QA_BATCH1C.md): average 78.4,
+# pass 9/10, fail 1/10 (S19 74), critical 0. Combined with batch 1 + 1b:
+# 23/24 shots pass. Decision: NOT passed to full render; fix round 1d
+# (fix attempt 3 of max 3 per still) HANYA for S19.
+# The 1c claim did NOT hold in pixels: the map measured ~45% of the frame
+# height (not ~65%), labels JAWA / BALI / LAUT JAWA cut at the edges, the
+# grey veil a small blotch in bright gold, ~60% empty table. Two rounds of
+# moving the camera could not beat the geometry: a landscape map in a
+# portrait frame. NEW approach (see SCORES.md FIX ROUND 1D): S19 is
+# restaged as a PORTRAIT map (world.ts mapMesh19, 5x8 m, same Chatelain
+# coastline rotated 90 deg, west tip bottom, east tip top, faded tip
+# baked into the texture, glow 0 the whole shot) with a straight top-down
+# camera over the map centre and a slow push-in. Verified with the
+# projection script proj_1d.py (not pushed): map 96.5% wide / 85.5% high
+# at the start, 100.1% / 88.5% at the mid (f1841), 103.8% / 91.8% at the
+# end; every label whole inside the frame, none in the subtitle band.
+# S01/S02/S03 keep the landscape map untouched (mapMesh19 shows only in
+# S19; the glow + veil hide only in S19). No other shot is re-rendered.
+# Style: gaya LAMA cartoon-3D + subtitle Full Ricks baru, preseden VOC.
+# 1 still at its mid (story.ts, boundaries
+# 0/130/197/324/423/507/659/718/812/896/1006/1083/1196/1263/1361/1444/
+# 1547/1673/1789/1894/1964/2056/2169/2275/2355): S19 f1841.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+# Push this workflow file LAST so it triggers the run. Re-run needs a
+# comment-only edit (Majapahit lesson: no Run button for workflows not
+# on the default branch). A new batch means a NEW workflow file.
+name: Render Blambangan stills batch1d
+
+on:
+  push:
+    branches: [remotion-blambangan]
+    paths: [.github/workflows/render-blambangan-stills-batch1d.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "19", frame: 1841, tag: "" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-blambangan }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: blambangan
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: blambangan
+      - run: npx remotion browser install
+        working-directory: blambangan
+      - run: |
+          mkdir -p stills/batch1d
+          npx remotion still src/index.ts BlambanganShort stills/batch1d/shot-${{ matrix.shot }}${{ matrix.tag }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: blambangan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blambangan-still-shot-${{ matrix.shot }}${{ matrix.tag }}-b1d
+          path: blambangan/stills/batch1d/shot-${{ matrix.shot }}${{ matrix.tag }}.jpg
+          retention-days: 30
