@@ -1,5 +1,6 @@
-# BLOK TERAS/JALAN run #2 (2026-12-10, FIX-TERAS2): same fixes as the
-# stills workflow run #2 (5 failing shots + systematic defects).
+# BLOK TERAS/JALAN run #3 (2026-12-10, FIX-TERAS3, TERAKHIR): same fix
+# as the stills workflow run #3 (only N50, camera axis rotated toward
+# the collector + path nudged 1.8-1.2 to 1.7-1.1).
 # Comment-only change to this file, render content unchanged.
 # BLOK TERAS/JALAN run #1 (2026-12-10): same first build as the
 # stills workflow (12 terrace/street shots, new teras set + new
