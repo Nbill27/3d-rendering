@@ -110,9 +110,9 @@ export const ROLES: Record<CharRole | "ujangkejuPlain", RoleCfg> = {
     seed: 11,
   },
   // Ujangkeju before he buys the shirt: the SAME person (seed 11), plain
-  // olive-khaki shirt, no text, no tiger. Worker C wires story.ts cases 1, 3,
-  // 4, 5 to this role and adds "ujangkejuPlain" to the CharRole type; cases 6
-  // onward keep "ujangkeju". S02 is phone-only (no character slot).
+  // olive-khaki shirt, no text, no tiger. FIX-KDM (2026-12-10): this role
+  // is kept for legacy only and is no longer staged anywhere; wowo found
+  // the plain-to-KDM switch a bug, so every shot now uses "ujangkeju".
   ujangkejuPlain: {
     outfit: { jacket: SHIRT_PLAIN, pants: PANTS_NAVY, boots: SKIN_TAN, skin: SKIN_TAN, hat: "hair", hair: HAIR_SHORT,
       noButtons: true },
@@ -812,7 +812,11 @@ const POSE: Record<CharPose, PoseDef> = {
   // 0.18 m) at slot y 0 sits with its seat at mattress height and
   // its stretched legs on the mattress edge. Hands and phones are
   // kept clear of the KDM/SILIWANGI/tiger rows unless the pose is
-  // only ever used on the plain shirt (chest, N07).
+  // only ever used on the plain shirt (chest, N07, before FIX-KDM).
+  // FIX-KDM (2026-12-10): N07 now wears the KDM shirt, so the chest pose's right
+  // hand moves from (330, 470) to (330, 425), above the KDM cap top (447): the
+  // 13u dot spans y 412-438 and clears the KDM text, while the hand still sits
+  // on the upper chest pointing at himself.
   // N03 rebahan, main HP: sitting up on the floor mattress, leaning
   // back against the pillow (tilt -12, head back), lazy bored face,
   // phone held up in the right hand at (455, 490): its left edge
@@ -832,11 +836,12 @@ const POSE: Record<CharPose, PoseDef> = {
     // which rendered as 3 chopsticks at the eye. cup() is the old
     // cast's round mitten palm (same ellipse, no finger strokes).
     post: (p, g) => cup(p, [250, 590], g.u) },
-  // N07 feeling bagus, jackpot besar: plain shirt only (no chest art
-  // to cover), so the right hand can sit ON the chest (330, 470)
-  // pointing at himself, big grin, left palm open wide (210, 600)
-  // with the fan, the "jackpot besar" gesture.
-  chest: { mode: "stand", expr: "biggrin", tilt: -7, hold: () => H1(330, 470), hold2: () => HL(210, 600),
+  // N07 feeling bagus, jackpot besar: FIX-KDM (2026-12-10), N07 now wears the
+  // KDM shirt, so the right hand sits on the UPPER chest (330, 425), above the
+  // KDM text, pointing at himself, big grin, left palm open wide (210, 600)
+  // with the cup mitten, the "jackpot besar" gesture. The left palm at x 210
+  // sits at the torso's left edge, clear of the tiger (x 260-351).
+  chest: { mode: "stand", expr: "biggrin", tilt: -7, hold: () => H1(330, 425), hold2: () => HL(210, 600),
     // FIX-BLOKKAMAR: the waist palm used fan() (claw fingers);
     // now a round mitten hand.
     post: (p, g) => cup(p, [210, 600], g.u) },
