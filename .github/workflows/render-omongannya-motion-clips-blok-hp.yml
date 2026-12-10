@@ -1,0 +1,78 @@
+# BLOK HP/PINJOL run #1 (2026-12-10): same first build as the
+# stills workflow (12 phone/pinjol shots on the bedroom set, generic
+# phone screens from code, KDM shirt everywhere). Re-render all 12
+# clips so motion is proved, not just stills. Judged on motion only
+# (pass/fail): the background and props must keep moving from the
+# first second, and the clip must not read as a still image. Do NOT
+# approve environment motion from stills alone
+# (chunked_render_verification skill).
+# What each clip proves: N16 fan turns, curtain sways, dust drifts
+# while he blocks the friend's WA; N17 lamp flickers, fan turns,
+# curtain sways while he registers the pinjol sitting on the bed;
+# N18 fan turns, dust drifts, phone bobbing while the two pinjol
+# apps show; N19 fan turns, curtain sways, dust drifts while his
+# finger draws a circle in the air; N20 fan turns, dust drifts,
+# phone bobbing while the transfer receipt shows; N21 lamp flickers,
+# fan turns, curtain sways while he stares at the zero balance;
+# N29 lamp flickers, fan turns, dust drifts while he blames the
+# server for the loss; N31 fan turns, curtain sways, dust drifts
+# while he raises the phone like a trophy; N32 fan turns, dust
+# drifts, phone bobbing while he points at the 500.000 win;
+# N33 lamp flickers, fan turns, curtain sways while he taps deposit
+# again; N40 fan turns, dust drifts, phone bobbing while he taps
+# ISI SALDO three times; N45 lamp flickers, fan turns, dust drifts
+# while he hunts the win pattern.
+# WOWO CORRECTION: "kaku" means the ENVIRONMENT being static, not the
+# character, so these clips are the proof that the world is alive.
+# Push this workflow file LAST, after the code is in the branch.
+# Re-run needs a comment-only edit (Majapahit lesson: no Run button
+# for workflows not on the default branch).
+name: Render Omongannya motion clips blok hp
+
+on:
+  push:
+    branches: [remotion-omongannya]
+    paths: [.github/workflows/render-omongannya-motion-clips-blok-hp.yml]
+  workflow_dispatch:
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { clip: "n16", frames: "1364-1471" }
+          - { clip: "n17", frames: "1472-1573" }
+          - { clip: "n18", frames: "1574-1666" }
+          - { clip: "n19", frames: "1667-1734" }
+          - { clip: "n20", frames: "1735-1807" }
+          - { clip: "n21", frames: "1808-1876" }
+          - { clip: "n29", frames: "2410-2485" }
+          - { clip: "n31", frames: "2597-2686" }
+          - { clip: "n32", frames: "2687-2781" }
+          - { clip: "n33", frames: "2782-2841" }
+          - { clip: "n40", frames: "3295-3397" }
+          - { clip: "n45", frames: "3720-3838" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-omongannya }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: omongannya
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: omongannya
+      - run: npx remotion browser install
+        working-directory: omongannya
+      - run: |
+          mkdir -p clips/motion-clips
+          npx remotion render src/index.ts OmongannyaShort clips/motion-clips/clip-${{ matrix.clip }}.mp4 --frames=${{ matrix.frames }} --muted --timeout=600000
+        working-directory: omongannya
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omongannya-clip-${{ matrix.clip }}
+          path: omongannya/clips/motion-clips/clip-${{ matrix.clip }}.mp4
+          retention-days: 30

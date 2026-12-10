@@ -1,0 +1,80 @@
+# BLOK HP/PINJOL run #1 (2026-12-10): first build of the 12
+# phone/pinjol shots (N16, N17, N18, N19, N20, N21, N29, N31, N32,
+# N33, N40, N45), wowo "gas kelarin semuanya" phase 3. Staged on the
+# existing bedroom set (no new set, no other shot touched). New
+# generic phone screens from code, no brand, no logo, no game name,
+# no URL, no bonus, no invitation to play: WA/block (N16), two
+# pinjol apps (N18), transfer in (N20), saldo nol (N21), KALAH
+# (N29), 500.000 win (N32), DEPOSIT (N33), ISI SALDO top-up (N40),
+# pola kemenangan (N45). Ujangkeju wears the KDM shirt in every
+# shot (FIX-KDM lock, plain shirt never appears). Gliding cameras
+# per shot (Majapahit pattern), min 3 environment motions per shot
+# from the first second.
+# Omongannya Miliaran, Tapi Hidupnya Dikejar Tagihan? - stills blok hp.
+# Frame table HYBRID v3 LOCKED FROM WHISPER (LOCKED_TIMING.md, 4424 f,
+# 147.48 s). VO wowo, 143.7 s file, 24 kHz decoded to 16 kHz for Whisper.
+# Mid-shot still frames (LOCKED_TIMING.md): N16 f1417, N17 f1522,
+# N18 f1620, N19 f1700, N20 f1771, N21 f1842, N29 f2447, N31 f2641,
+# N32 f2734, N33 f2811, N40 f3346, N45 f3779. Subtitle word at the
+# mid, from words.ts (script words, Whisper times): N16 "nomor",
+# N18 "aplikasi", N19 "buat", N20 "uangnya", N21 "tanpa",
+# N29 "server", N31 "strategi", N32 "ribu.", N33 "deposit",
+# N45 "mencari". N17 f1522 and N40 f3346 land in Whisper inter-word
+# gaps ("teman," ends 50.52 s, "dia" starts 50.74 s; "judi," ends
+# 111.46 s, "tangannya" starts 111.72 s), so no subtitle word shows
+# at those exact frames. Those are Whisper gaps, not layering bugs;
+# judge those stills on the image, and the motion clips prove the
+# subtitle words around them.
+# Preconditions: the OmongannyaShort composition is pushed to branch
+# remotion-omongannya (code + fonts). Push this workflow file LAST so
+# it triggers the run.
+name: Render Omongannya stills blok hp
+
+on:
+  push:
+    branches: [remotion-omongannya]
+    paths: [.github/workflows/render-omongannya-stills-blok-hp.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - { shot: "N16", frame: 1417 }
+          - { shot: "N17", frame: 1522 }
+          - { shot: "N18", frame: 1620 }
+          - { shot: "N19", frame: 1700 }
+          - { shot: "N20", frame: 1771 }
+          - { shot: "N21", frame: 1842 }
+          - { shot: "N29", frame: 2447 }
+          - { shot: "N31", frame: 2641 }
+          - { shot: "N32", frame: 2734 }
+          - { shot: "N33", frame: 2811 }
+          - { shot: "N40", frame: 3346 }
+          - { shot: "N45", frame: 3779 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-omongannya }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: omongannya
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: omongannya
+      - run: npx remotion browser install
+        working-directory: omongannya
+      - run: |
+          mkdir -p stills/blokhp
+          npx remotion still src/index.ts OmongannyaShort stills/blokhp/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: omongannya
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omongannya-still-shot-${{ matrix.shot }}
+          path: omongannya/stills/blokhp/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
