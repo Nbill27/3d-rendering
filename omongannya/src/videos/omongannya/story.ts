@@ -380,7 +380,8 @@ const bedLoopB = (f: number, f0: number) => dolly([0.05, 1.5, 2.25], [0, 1.5, -0
 // (0.2, 0.18, -0.3), ibu (0.7, 0.18, -1.2), neighbour dropped;
 // N41/N42 Ujangkeju to the yard (0.3, 0, 1.6), N41 low camera up
 // at the sky, N42 higher camera down at the ground; N49 penagih
-// path 1.8 to 1.0, N50 path 1.0 to 0.2.
+// path 1.8 to 1.0, N50 path 1.8 to 1.2 (FIX-TERAS2: was 1.0 to 0.2,
+// the collector ended up hidden behind Ujangkeju).
 // N09 medium at the fence: camera on the street side, the woven
 // fence (0.85 m) crosses the frame at his waist, so he reads
 // waist-up leaning at the fence; the sightline to his waist clears
@@ -394,8 +395,10 @@ const terasCUA = (f: number, f0: number) => dolly([-1.5, 1.5, 3.8], [0, 1.15, -0
 const terasCUB = (f: number, f0: number) => dolly([-1.3, 1.45, 3.4], [0, 1.15, -0.3], pushK(f, f0, 0.001), { fov: 48 });
 // N11 medium on the terrace: pedestal fan turns in the blurred
 // background right, window curtain sways left.
-const terasMedA = (f: number, f0: number) => dolly([-1.5, 1.5, 4.2], [0, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 52 });
-const terasMedB = (f: number, f0: number) => dolly([-1.3, 1.45, 3.8], [0, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 50 });
+// FIX-TERAS2: closer (was 4.2/3.8 m): the old framing left ~40-55%
+// of the frame as bare cream wall above the character.
+const terasMedA = (f: number, f0: number) => dolly([-1.3, 1.45, 3.8], [0, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 52 });
+const terasMedB = (f: number, f0: number) => dolly([-1.1, 1.4, 3.5], [0, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 50 });
 // N12 close-up point at camera.
 const terasPointA = (f: number, f0: number) => dolly([-1.2, 1.5, 3.4], [0, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 48 });
 const terasPointB = (f: number, f0: number) => dolly([-1.0, 1.45, 3.0], [0, 1.1, -0.3], pushK(f, f0, 0.001), { fov: 46 });
@@ -425,8 +428,10 @@ const terasSkyA = (f: number, f0: number) => dolly([0.3, 0.75, 5.8], [0.3, 1.6, 
 const terasSkyB = (f: number, f0: number) => dolly([0.3, 0.7, 5.5], [0.3, 1.6, 1.6], pushK(f, f0, 0.001), { fov: 48 });
 // N42 close-up, hand to the ground: camera slightly high looking
 // down, terrace floor and yard in the background.
-const terasGroundA = (f: number, f0: number) => dolly([0.3, 1.9, 5.0], [0.3, 0.9, 1.6], pushK(f, f0, 0.001), { fov: 48 });
-const terasGroundB = (f: number, f0: number) => dolly([0.3, 1.85, 4.6], [0.3, 0.9, 1.6], pushK(f, f0, 0.001), { fov: 46 });
+// FIX-TERAS2: closer (was 5.0/4.6 m) and look raised to y 1.0: the
+// old framing left ~40% of the frame as bare cream wall on top.
+const terasGroundA = (f: number, f0: number) => dolly([0.3, 1.85, 4.6], [0.3, 1.0, 1.6], pushK(f, f0, 0.001), { fov: 48 });
+const terasGroundB = (f: number, f0: number) => dolly([0.3, 1.8, 4.3], [0.3, 1.0, 1.6], pushK(f, f0, 0.001), { fov: 46 });
 // N49/N50 medium dusk, camera on the terrace looking out to the
 // street: Ujangkeju at the yard edge, fence and street behind him,
 // debt collector passing far on the street, DOF-blurred.
