@@ -1,0 +1,147 @@
+# Surabaya 1945 (story_video_studio test, Day 1): full render, 3 parallel
+# chunks (1007 + 1007 + 1005 = 3019 frames, 100.64 s at 30 fps) + assemble
+# job that runs sound.py (VO + SFX mix, -14 LUFS) and encode.py (phone copy
+# <10 MB + master + contact sheet + pacing check).
+# Preconditions (all hold before this file is pushed):
+# - timing built from wowo's own VO (Whisper ID, 47 segments, 205 words):
+#   voice_end 97.14 s, TOTAL 100.64 s, 3019 frames; caption check OK
+#   (every caption word has voice energy within 120 ms of its start).
+# - stills QA 6/6 PASS (stills/QA_STILLS.md): hook, rules, patrol, square
+#   run, clean-uniform man, end card. Fixes applied: local OFL fonts,
+#   narrow street for 9:16, sets added to scene (kit trap), patrol lanes
+#   inside the street, officer camera recentered, flag rebuilt.
+# - motion QA 12/12 cuts clean (motion/MOTION_QA.md): 2 s around each
+#   riskiest cut at 10 fps, no unexpected pops.
+# - sound mix verified locally: part1/mix.wav 100.64 s, -14.9 LUFS
+#   (limiter-constrained; louder than Blambangan -15.98 / VOC -16.04),
+#   dropout scan flags one natural 0.8 s inter-sentence pause at 47.8 s
+#   in wowo's own delivery (between "kemarin." and "Dia"), not a cut.
+# - wowo ordered 2026-12-10 14:50 WIB: work straight through to completion,
+#   do not wait for approval (he is asleep). TEST ONLY: never upload the
+#   finished video to YouTube or Drive.
+# Push this workflow file LAST, after all code and narration.wav are in the
+# branch remotion-surabaya-story (repo folder surabaya-story/).
+# Re-run needs a comment-only edit (no Run button for workflows not on the
+# default branch).
+# LESSONS (from the Blambangan/VOC/Ujangkeju runs, read before touching):
+# 1. The frame-count gate MUST use `ffprobe -count_frames` and echo the
+#    value before testing it; `stream=nb_frames` returns N/A for MP4.
+# 2. The gate output format MUST NOT be csv (`-of csv=p=0` prints "3019,"
+#    with a trailing comma). Use `-of default=noprint_wrappers=1:nokey=1`.
+# 3. GitHub run Success does not mean visuals exist. The assemble job
+#    pixel-checks 25 sampled frames with Pillow: fewer than 20 unique
+#    colours in a 16x16 downscale is blank/broken and fails the run.
+# 4. render.py's CLI is positional: `engine/render.py <page> <out> --fps 30
+#    --from K0 --to K1` (NOT --part/--out). A wrong CLI 404s the page and
+#    the run fails after a 180 s READY timeout; that exact mistake cost
+#    two 3-minute runs locally before it was caught.
+# 5. The film page loads NO external resources (fonts are bundled OFL in
+#    engine/fonts/), so the render works even if a CDN is unreachable.
+name: Render Surabaya 1945 (3 parallel)
+
+on:
+  push:
+    branches: [remotion-surabaya-story]
+    paths: [.github/workflows/render-surabaya-story.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: 0
+            start: 0
+            end: 1007
+            frames: 1007
+          - chunk: 1
+            start: 1007
+            end: 2014
+            frames: 1007
+          - chunk: 2
+            start: 2014
+            end: 3019
+            frames: 1005
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-surabaya-story }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q playwright numpy pillow imageio-ffmpeg
+      - run: python -m playwright install --with-deps chromium
+      - run: python surabaya-story/engine/fetch_vendor.py
+      - run: |
+          mkdir -p surabaya-story/part1/frames
+          python surabaya-story/engine/render.py surabaya-story/part1/film.html surabaya-story/part1/frames --fps 30 --from ${{ matrix.start }} --to ${{ matrix.end }}
+          test "$(ls surabaya-story/part1/frames/*.jpg | wc -l)" = "${{ matrix.frames }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surabaya-frames-chunk-${{ matrix.chunk }}
+          path: surabaya-story/part1/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-surabaya-story }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy pillow imageio-ffmpeg
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: surabaya-frames-chunk-*
+          path: frames
+      - run: |
+          mkdir -p surabaya-story/part1/frames
+          cp frames/surabaya-frames-chunk-*/f*.jpg surabaya-story/part1/frames/
+          test "$(ls surabaya-story/part1/frames/*.jpg | wc -l)" = "3019"
+      - run: python surabaya-story/engine/sound.py surabaya-story/part1 100.64
+      - run: python surabaya-story/engine/encode.py surabaya-story/part1
+      - name: Pixel-check sampled frames (blank/broken guard)
+        run: |
+          python3 - <<'EOF'
+          from PIL import Image
+          # One frame per beat across the episode: hook, rules, patrol,
+          # run, shell flash, brother, clock, officer, room, twist, post,
+          # lighter, end card.
+          SAMPLES = [15, 150, 405, 600, 810, 885, 1000, 1200, 1244, 1350,
+                     1500, 1650, 1800, 1950, 2010, 2153, 2300, 2475, 2600,
+                     2750, 2888, 2950, 3000, 3010, 3018]
+          bad = []
+          for f in SAMPLES:
+              im = Image.open(f"surabaya-story/part1/frames/f{f:05d}.jpg").convert("RGB").resize((16, 16))
+              n = len(set(im.getdata()))
+              print(f"frame {f}: {n} unique colours in 16x16")
+              if n < 20:
+                  bad.append((f, n))
+          if bad:
+              raise SystemExit(f"BLANK/BROKEN frames: {bad}")
+          print(f"pixel check OK: {len(SAMPLES)} sampled frames all have real content")
+          EOF
+      - run: |
+          ffprobe -hide_banner surabaya-story/part1/part1.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 surabaya-story/part1/part1.mp4)
+          echo "frames: $FRAMES"
+          test "$FRAMES" = "3019"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_SURABAYA
+          path: surabaya-story/part1/part1.mp4
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SURABAYA_MASTER
+          path: surabaya-story/part1/part1_master.mp4
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SURABAYA_SHEET
+          path: surabaya-story/part1/sheet.jpg
+          retention-days: 30
