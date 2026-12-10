@@ -1,0 +1,142 @@
+# Blambangan full render: 15 parallel chunks (157 frames each, 15 x 157 = 2355)
+# + assemble job that decodes the audio mix, runs assemble.py, and encodes
+# FINAL_BLAMBANGAN.mp4 with ffmpeg.
+# Preconditions (all hold before this file is pushed):
+# - stills QA: 24/24 shots pass (batch 1: 7/24, batch 1b: 14/17, batch 1c:
+#   9/10, batch 1d: S19 85). Final scores in stills/batch*/QA_BATCH*.md.
+# - wowo gave EXPLICIT go for the full render on 2026-12-10 08:45 WIB
+#   ("gas") after seeing the 24-shot contact sheet.
+# - VO accepted and frame table locked from Whisper timings (story.ts,
+#   TOTAL 2355 frames, 78.50 s, boundaries
+#   0/130/197/324/423/507/659/718/812/896/1006/1083/1196/1263/1361/1444/
+#   1547/1673/1789/1894/1964/2056/2169/2275/2355);
+# - final_mix.wav built (78.50 s, 48 kHz stereo, -15.98 LUFS) and stored as
+#   blambangan/audio/final_mix_parts/final_mix.wav.b64.part* in the branch
+#   (14 parts, reassembled sha256
+#   47e910e225e37c9f8ff3fb35c5ebc34de782de3be5eb614d34149c28b4854345);
+# - remotion/scripts/assemble.py carries the 2355 / 15x157 numbers
+#   (adapted from VOC 2280 / 15x152; the VOC copy pushed in batch 1 still
+#   had VOC numbers and was FIXED in this same push, before this workflow);
+# - code on branch is head commit 93270c5 (fix 1d workflow) + assemble.py fix.
+# Push this workflow file LAST, after assemble.py is in the branch.
+# Re-run needs a comment-only edit (Majapahit lesson: no Run button for
+# workflows not on the default branch).
+# Subtitles ARE burnt in this render: Full Ricks WordSub in Blambangan.tsx
+# reads words.ts (159 entries, real faster-whisper word timestamps from
+# wowo's VO) inside the composition. Audio is never in the composition;
+# it is muxed only in the assemble job.
+# LESSONS FROM VOC / UJANGKEJU RUNS (read before touching this file):
+# 1. The audio decode path MUST match the branch tree exactly:
+#    blambangan/audio/final_mix_parts/final_mix.wav.b64.part* (local audio/
+#    maps to repo blambangan/audio/). A wrong path fails the decode, not
+#    the render.
+# 2. The frame-count gate MUST use `ffprobe -count_frames` and echo the
+#    value before testing it. `ffprobe stream=nb_frames` returns N/A for
+#    MP4 without decoding, which failed the Ujangkeju assemble job even
+#    though FINAL_UJANGKEJU.mp4 was already correct (2910 frames). The
+#    gate below reads nb_read_frames, the field -count_frames fills.
+# 3. The gate output format MUST NOT be csv: `-of csv=p=0` prints "2280,"
+#    with a trailing comma, so `test "$FRAMES" = "2280"` fails even though
+#    the video is correct (this is exactly what killed VOC run
+#    48276192832: 15/15 chunks succeeded, FINAL_VOC.mp4 was written, gate
+#    exit 1). The gate below uses `-of default=noprint_wrappers=1:nokey=1`,
+#    which prints a bare number.
+# 4. GitHub run Success does not mean visuals exist (Judol blank render:
+#    world built but never added to the scene). The assemble job below
+#    therefore ALSO pixel-checks 25 sampled frames (one per shot mid +
+#    the S24 CTA frame) with Pillow: a frame with fewer than 20 unique
+#    colours in a 16x16 downscale is blank/broken and fails the run.
+name: Render BlambanganShort (15 parallel)
+
+on:
+  push:
+    branches: [remotion-blambangan]
+    paths: [.github/workflows/render-blambangan-remotion.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-blambangan }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: blambangan
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: blambangan
+      - run: npx remotion browser install
+        working-directory: blambangan
+      - run: |
+          START=$(( ${{ matrix.chunk }} * 157 ))
+          END=$(( START + 156 ))
+          mkdir -p frames
+          npx remotion render src/index.ts BlambanganShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "157"
+        working-directory: blambangan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blambangan-frames-chunk-${{ matrix.chunk }}
+          path: blambangan/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-blambangan }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: blambangan-frames-chunk-*
+          path: frames
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat blambangan/audio/final_mix_parts/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          echo "47e910e225e37c9f8ff3fb35c5ebc34de782de3be5eb614d34149c28b4854345  final_mix.wav" | sha256sum -c -
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - run: python3 blambangan/scripts/assemble.py frames frames-seq
+      - name: Pixel-check sampled frames (blank/broken guard)
+        run: |
+          pip3 install -q pillow
+          python3 - <<'EOF'
+          from PIL import Image
+          # One frame per shot mid (new mids from PRODUCTION_NOTES.md) + S24 CTA f2345.
+          SAMPLES = [65, 163, 260, 360, 465, 583, 688, 750, 854, 956, 1044, 1139,
+                     1229, 1305, 1402, 1506, 1623, 1731, 1841, 1929, 2010, 2112,
+                     2222, 2315, 2345]
+          bad = []
+          for f in SAMPLES:
+              im = Image.open(f"frames-seq/frame-{f:04d}.jpeg").convert("RGB").resize((16, 16))
+              n = len(set(im.getdata()))
+              print(f"frame {f}: {n} unique colours in 16x16")
+              if n < 20:
+                  bad.append((f, n))
+          if bad:
+              raise SystemExit(f"BLANK/BROKEN frames: {bad}")
+          print(f"pixel check OK: {len(SAMPLES)} sampled frames all have real content")
+          EOF
+      - run: |
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_BLAMBANGAN.mp4
+          ffprobe -hide_banner FINAL_BLAMBANGAN.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_BLAMBANGAN.mp4)
+          echo "frames: $FRAMES"
+          test "$FRAMES" = "2355"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_BLAMBANGAN
+          path: FINAL_BLAMBANGAN.mp4
+          retention-days: 30
