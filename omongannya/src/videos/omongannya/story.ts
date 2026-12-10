@@ -7,11 +7,13 @@
 // Test build: N04, N06, N13, N30 are fully built in world.tsx, and
 // BLOK KAMAR (2026-12-10) built N01, N02, N03, N05, N07, N08, N34,
 // N35, N43, N46, N47, N48. BLOK TERAS/JALAN (2026-12-10) built N09,
-// N10, N11, N12, N15, N37, N38, N39, N41, N42, N49, N50. Every other
-// shot still renders the bedroom set only as a placeholder (see
-// world.tsx); those shots are NOT claimed as built. The full 51-shot
-// table is here so the composition addresses every locked frame and
-// the stills workflow can target any mid frame.
+// N10, N11, N12, N15, N37, N38, N39, N41, N42, N49, N50. BLOK
+// HP/PINJOL (2026-12-10) built N16, N17, N18, N19, N20, N21, N29,
+// N31, N32, N33, N40, N45. Every other shot still renders the
+// bedroom set only as a placeholder (see world.tsx); those shots are
+// NOT claimed as built. The full 51-shot table is here so the
+// composition addresses every locked frame and the stills workflow
+// can target any mid frame.
 // REBUILD-OLD 2026-12-09 (wowo 22:02 WIB): visuals = OLD cartoon-3D
 // style, whole look (world, characters, camera, movement per the old
 // production law); subtitles stay Full Ricks (see Omongannya.tsx).
@@ -164,6 +166,31 @@ export const BLOK_TERAS_SHOTS: TestShot[] = [
   { id: "N42", midFrame: 3500, midSeconds: 116.67, subtitleWordAtMid: "serendah", subject: "Close-up senja Ujangkeju tunjuk ke bawah ke tanah, angguk dua kali" },
   { id: "N49", midFrame: 4210, midSeconds: 140.33, subtitleWordAtMid: "miliaran,", subject: "Medium senja Ujangkeju di teras buka telapak tangan, tunjuk ke bawah dua kali, penagih lewat jauh di latar blur" },
   { id: "N50", midFrame: 4272, midSeconds: 142.4, subtitleWordAtMid: "Tulis", subject: "Medium senja Ujangkeju tunjuk ke bawah ke kolom komentar, angguk" },
+];
+
+/** BLOK HP/PINJOL (built 2026-12-10, wowo "gas kelarin semuanya"
+ *  phase 3): the 12 phone/pinjol shots that were still
+ *  placeholders: N16, N17, N18, N19, N20, N21, N29, N31, N32,
+ *  N33, N40, N45. Mid frame = (a + b) / 2 from LOCKED_TIMING.md v3
+ *  (floor). Subtitle word at the mid, from words.ts (script words,
+ *  Whisper times); a null means the mid lands in a Whisper
+ *  inter-word gap, not a layering bug. N17 f1522: gap between
+ *  "teman," (ends 50.52 s) and "dia" (starts 50.74 s). N40 f3346:
+ *  gap between "judi," (ends 111.46 s) and "tangannya" (starts
+ *  111.72 s). */
+export const BLOK_HP_SHOTS: TestShot[] = [
+  { id: "N16", midFrame: 1417, midSeconds: 47.23, subtitleWordAtMid: "nomor", subject: "Close-up Ujangkeju kaos KDM, HP chat WA teman + tombol BLOKIR, senyum lega" },
+  { id: "N17", midFrame: 1522, midSeconds: 50.73, subtitleWordAtMid: null, subject: "Medium malam Ujangkeju duduk di kasur, HP formulir pinjol DISETUJUI, tunjuk dompet kosong" },
+  { id: "N18", midFrame: 1620, midSeconds: 54.0, subtitleWordAtMid: "aplikasi", subject: "Macro layar HP dua aplikasi pinjol generik, satu BELUM LUNAS, satu BARU" },
+  { id: "N19", midFrame: 1700, midSeconds: 56.67, subtitleWordAtMid: "buat", subject: "Close-up malam Ujangkeju kaos KDM, jari memutar dua kali, senyum yakin" },
+  { id: "N20", midFrame: 1771, midSeconds: 59.03, subtitleWordAtMid: "uangnya", subject: "Macro layar HP transfer 500.000 MASUK dari PINJOL" },
+  { id: "N21", midFrame: 1842, midSeconds: 61.4, subtitleWordAtMid: "tanpa", subject: "Close-up malam Ujangkeju kaos KDM, HP saldo nol, wajah datar, angkat bahu" },
+  { id: "N29", midFrame: 2447, midSeconds: 81.57, subtitleWordAtMid: "server", subject: "Close-up malam Ujangkeju kaos KDM, HP layar KALAH di tangan kiri, tunjuk ke atas" },
+  { id: "N31", midFrame: 2641, midSeconds: 88.03, subtitleWordAtMid: "strategi", subject: "Medium malam Ujangkeju angkat HP tinggi seperti piala, tunjuk dada sendiri" },
+  { id: "N32", midFrame: 2734, midSeconds: 91.13, subtitleWordAtMid: "ribu.", subject: "Close-up malam Ujangkeju tunjuk angka 500.000 di layar HP, dompet di latar" },
+  { id: "N33", midFrame: 2811, midSeconds: 93.7, subtitleWordAtMid: "deposit", subject: "Close-up malam Ujangkeju ketuk tombol DEPOSIT, tunjuk dompet" },
+  { id: "N40", midFrame: 3346, midSeconds: 111.53, subtitleWordAtMid: null, subject: "Macro tangan Ujangkeju ketuk tombol ISI SALDO tiga kali cepat, saldo naik" },
+  { id: "N45", midFrame: 3779, midSeconds: 125.97, subtitleWordAtMid: "mencari", subject: "Close-up malam Ujangkeju kaos KDM, HP pola kemenangan, mata ikuti pola" },
 ];
 
 // ---------------- camera (old style) ----------------
@@ -454,6 +481,76 @@ const terasBackB = (f: number, f0: number) => dolly([0, 1.65, -1.2], [0.2, 1.05,
 const terasBackC = (f: number, f0: number) => dolly([0, 1.7, -1.5], [0.48, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 52 }); // FIX-TERAS3: look rotated toward the collector (was look x 0.2); camera x NOT moved (translation cut Ujangkeju instead)
 const terasBackD = (f: number, f0: number) => dolly([0.2, 1.65, -1.2], [0.48, 1.05, 2.0], pushK(f, f0, 0.001), { fov: 50 }); // FIX-TERAS3: look x 0.48 (was 0.2)
 
+// ---- BLOK HP/PINJOL cameras (2026-12-10) ----
+// All 12 shots stage on the bedroom set (the same room as BLOK
+// KAMAR: floor mattress back-left, desk right, fan + clock + window
+// on the back wall). Macro shots reuse the phoneCard hero prop at
+// (0, 1.2, 0.5) with a new screen state per shot (world.tsx); the
+// macro cameras arc from alternating sides so N18/N20/N40 read as
+// different beats, not the same frame as N04/N06. Close-ups keep
+// the character within ~+-15 deg of the view axis (horizontal
+// half-FOV ~15 deg at fov 50) and the phone at the side (x 430
+// design units) inside the frame. Glide keys start 20 f before the
+// mid still frame (Konda rule), dur 20.
+// N16 close-up, WA blocked: from the right, a touch lower than N07
+// so the chat phone at his side reads beside the KDM shirt.
+const hpCUA = (f: number, f0: number) => dolly([0.45, 1.45, 2.6], [0, 1.45, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+const hpCUB = (f: number, f0: number) => dolly([0.25, 1.4, 2.35], [0, 1.45, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+// N17 medium sitting, night: from the right, so the cut from N16
+// (close-up, right) lands on a new angle; the empty wallet on the
+// floor reads at his feet.
+const hpSitMedA = (f: number, f0: number) => dolly([0.7, 1.3, 3.4], [-1.0, 0.7, -0.5], pushK(f, f0, 0.001), { fov: 52 });
+const hpSitMedB = (f: number, f0: number) => dolly([0.5, 1.25, 3.0], [-1.0, 0.65, -0.4], pushK(f, f0, 0.001), { fov: 50 });
+// N18 macro, two pinjol apps: arcs across the phone from the left
+// (like N06) so the app tiles read as a new beat.
+const phoneAppsA = (f: number, f0: number) => dolly([-0.45, 1.3, 3.8], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 50 });
+const phoneAppsB = (f: number, f0: number) => dolly([-0.15, 1.12, 3.25], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 48 });
+// N19 close-up, finger circling: from the left, closer than N01,
+// so the circling finger at the right of the frame reads big.
+const hpSpinA = (f: number, f0: number) => dolly([-0.45, 1.55, 2.5], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+const hpSpinB = (f: number, f0: number) => dolly([-0.25, 1.5, 2.3], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+// N20 macro, transfer in: arcs across the phone from the right,
+// mirroring N18, so the transfer receipt reads as a new beat.
+const phoneTransferA = (f: number, f0: number) => dolly([0.45, 1.3, 3.8], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 50 });
+const phoneTransferB = (f: number, f0: number) => dolly([0.15, 1.12, 3.25], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 48 });
+// N21 close-up, balance gone: straight-on, closer than N01, so the
+// flat face and the zero phone fill the frame.
+const hpZeroA = (f: number, f0: number) => dolly([0, 1.55, 2.45], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+const hpZeroB = (f: number, f0: number) => dolly([0.05, 1.5, 2.25], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+// N29 close-up, KALAH: from the LEFT (FIX-HP1: the first version
+// shot from the right with the same pose/expression as N16, so the
+// two shots read as one frame), so the point-up arm and the KALAH
+// phone in the left hand read as a new beat; the night lamp glows
+// behind him.
+const hpLoseA = (f: number, f0: number) => dolly([-0.4, 1.55, 2.6], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+const hpLoseB = (f: number, f0: number) => dolly([-0.2, 1.5, 2.35], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+// N31 medium, phone raised like a trophy: from the right, wider
+// than the close-ups, so the raised phone and the chest point both
+// read.
+const hpRaiseA = (f: number, f0: number) => dolly([0.5, 1.45, 4.0], [0, 1.3, -0.6], pushK(f, f0, 0.001), { fov: 52 });
+const hpRaiseB = (f: number, f0: number) => dolly([0.25, 1.4, 3.6], [0, 1.3, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+// N32 close-up, 500.000: like the N30 win framing (character left,
+// hero phone right) but a touch closer and in the bedroom, so the
+// big number reads while the empty wallet blurs behind him.
+// FIX-HP1: look moved to x 0 and camera pulled left (was look
+// -0.1/-0.2, pos x 0.55/0.3): the first version cut ~30% of the
+// hero phone at the right frame edge.
+const hpWinA = (f: number, f0: number) => dolly([0.45, 1.45, 4.3], [0, 1.15, -0.3], pushK(f, f0, 0.001), { fov: 52 });
+const hpWinB = (f: number, f0: number) => dolly([0.25, 1.35, 4.0], [0, 1.15, -0.3], pushK(f, f0, 0.001), { fov: 50 });
+// N33 close-up, deposit again: from the left, mirroring N29, so the
+// deposit tap reads as the answer to the loss beat.
+const hpDepositA = (f: number, f0: number) => dolly([-0.45, 1.55, 2.6], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+const hpDepositB = (f: number, f0: number) => dolly([-0.25, 1.5, 2.35], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+// N40 macro, ISI SALDO tapped three times: straight-on, tighter
+// than N04/N06, so the gold button fills the frame.
+const phoneTopupA = (f: number, f0: number) => dolly([0, 1.25, 3.6], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 50 });
+const phoneTopupB = (f: number, f0: number) => dolly([0, 1.12, 3.1], [0, 1.0, 0.5], pushK(f, f0, 0.001), { fov: 48 });
+// N45 close-up, hunting the win pattern: straight-on, like N21,
+// so the pattern phone at his side and the focused eyes share the
+// frame.
+const hpPatternA = (f: number, f0: number) => dolly([0, 1.55, 2.55], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 50 });
+const hpPatternB = (f: number, f0: number) => dolly([0.1, 1.5, 2.3], [0, 1.5, -0.6], pushK(f, f0, 0.001), { fov: 48 });
+
 const CAMS: Record<string, Key[]> = {
   N01: [{ f: 0, s: (f) => bedCUA(f, 0) }, { f: 38, dur: 20, s: (f) => bedCUB(f, 38) }],
   N02: [{ f: 117, s: (f) => bedMedA(f, 117) }, { f: 154, dur: 20, s: (f) => bedMedB(f, 154) }],
@@ -469,15 +566,27 @@ const CAMS: Record<string, Key[]> = {
   N12: [{ f: 1063, s: (f) => terasPointA(f, 1063) }, { f: 1084, dur: 20, s: (f) => terasPointB(f, 1084) }],
   N13: [{ f: 1147, s: (f) => warungA(f, 1147) }, { f: 1159, dur: 20, s: (f) => warungB(f, 1159) }],
   N15: [{ f: 1291, s: (f) => terasStreetA(f, 1291) }, { f: 1307, dur: 20, s: (f) => terasStreetB(f, 1307) }],
+  N16: [{ f: 1364, s: (f) => hpCUA(f, 1364) }, { f: 1397, dur: 20, s: (f) => hpCUB(f, 1397) }],
+  N17: [{ f: 1472, s: (f) => hpSitMedA(f, 1472) }, { f: 1502, dur: 20, s: (f) => hpSitMedB(f, 1502) }],
+  N18: [{ f: 1574, s: (f) => phoneAppsA(f, 1574) }, { f: 1600, dur: 20, s: (f) => phoneAppsB(f, 1600) }],
+  N19: [{ f: 1667, s: (f) => hpSpinA(f, 1667) }, { f: 1680, dur: 20, s: (f) => hpSpinB(f, 1680) }],
+  N20: [{ f: 1735, s: (f) => phoneTransferA(f, 1735) }, { f: 1751, dur: 20, s: (f) => phoneTransferB(f, 1751) }],
+  N21: [{ f: 1808, s: (f) => hpZeroA(f, 1808) }, { f: 1822, dur: 20, s: (f) => hpZeroB(f, 1822) }],
+  N29: [{ f: 2410, s: (f) => hpLoseA(f, 2410) }, { f: 2427, dur: 20, s: (f) => hpLoseB(f, 2427) }],
   N30: [{ f: 2486, s: (f) => winA(f, 2486) }, { f: 2521, dur: 20, s: (f) => winB(f, 2521) }],
+  N31: [{ f: 2597, s: (f) => hpRaiseA(f, 2597) }, { f: 2621, dur: 20, s: (f) => hpRaiseB(f, 2621) }],
+  N32: [{ f: 2687, s: (f) => hpWinA(f, 2687) }, { f: 2714, dur: 20, s: (f) => hpWinB(f, 2714) }],
+  N33: [{ f: 2782, s: (f) => hpDepositA(f, 2782) }, { f: 2791, dur: 20, s: (f) => hpDepositB(f, 2791) }],
   N34: [{ f: 2842, s: (f) => bedNightMedA(f, 2842) }, { f: 2855, dur: 20, s: (f) => bedNightMedB(f, 2855) }],
   N35: [{ f: 2909, s: (f) => bedDropA(f, 2909) }, { f: 2918, dur: 20, s: (f) => bedDropB(f, 2918) }],
   N37: [{ f: 3034, s: (f) => terasWideA(f, 3034) }, { f: 3044, dur: 20, s: (f) => terasWideB(f, 3044) }],
   N38: [{ f: 3096, s: (f) => terasBillA(f, 3096) }, { f: 3119, dur: 20, s: (f) => terasBillB(f, 3119) }],
   N39: [{ f: 3184, s: (f) => terasThreeA(f, 3184) }, { f: 3219, dur: 20, s: (f) => terasThreeB(f, 3219) }],
+  N40: [{ f: 3295, s: (f) => phoneTopupA(f, 3295) }, { f: 3326, dur: 20, s: (f) => phoneTopupB(f, 3326) }],
   N41: [{ f: 3398, s: (f) => terasSkyA(f, 3398) }, { f: 3411, dur: 20, s: (f) => terasSkyB(f, 3411) }],
   N42: [{ f: 3466, s: (f) => terasGroundA(f, 3466) }, { f: 3480, dur: 20, s: (f) => terasGroundB(f, 3480) }],
   N43: [{ f: 3536, s: (f) => bedRingWideA(f, 3536) }, { f: 3550, dur: 20, s: (f) => bedRingWideB(f, 3550) }],
+  N45: [{ f: 3720, s: (f) => hpPatternA(f, 3720) }, { f: 3759, dur: 20, s: (f) => hpPatternB(f, 3759) }],
   N46: [{ f: 3839, s: (f) => bedCUlA(f, 3839) }, { f: 3875, dur: 20, s: (f) => bedCUlB(f, 3875) }],
   N47: [{ f: 3952, s: (f) => bedDeskA(f, 3952) }, { f: 3991, dur: 20, s: (f) => bedDeskB(f, 3991) }],
   N48: [{ f: 4072, s: (f) => bedLoopA(f, 4072) }, { f: 4105, dur: 20, s: (f) => bedLoopB(f, 4105) }],
@@ -523,7 +632,8 @@ export type CharPose =
   | "ask" | "wiseUp" | "nod" | "dismiss" | "startle" | "hope" | "cheer" | "sweet" | "scheme"
   | "pointPhone" | "laugh" | "tilt" | "basket" | "carry" | "show" | "amused" | "phoneHip" | "phoneListen"
   | "lounge" | "wake" | "chest" | "sitPhone" | "shrugPhone" | "dropPhone" | "watch" | "pointTable" | "pointZero"
-  | "begMoney" | "shrugStand" | "pocketsConf" | "pointSmall" | "shrugPhoneStand" | "flatStand" | "billHold" | "offerPaper" | "sitShrug" | "broomCarry" | "pointUp" | "pointDown" | "pointComment";
+  | "begMoney" | "shrugStand" | "pocketsConf" | "pointSmall" | "shrugPhoneStand" | "flatStand" | "billHold" | "offerPaper" | "sitShrug" | "broomCarry" | "pointUp" | "pointDown" | "pointComment"
+  | "blockWa" | "register" | "spin" | "zeroStare" | "losePoint" | "raisePhone" | "pointWin" | "tapDeposit" | "patternTap";
 
 /** DOF focus per shot (cInf = blur-disc radius in px at 1080x1920
  *  for things at infinity; 0 = all sharp). Values follow the shipped
@@ -551,17 +661,30 @@ const DOF: { f: number; cInf: number; dur?: number; focus?: () => [number, numbe
   { f: 1147, cInf: 5, focus: () => [0, 1.1, -0.6] }, // N13 warung pair
   { f: 1212, cInf: 5 },
   { f: 1291, cInf: 5, focus: () => [-0.2, 1.0, 1.6] }, // N15 street, Ujangkeju near
-  { f: 1364, cInf: 5 }, // reset after N15 (N16+ not built yet)
+  // BLOK HP/PINJOL (2026-12-10): macro phone focus is the hero
+  // phoneCard at (0, 1.0, 0.5); close-up focus is Ujangkeju's head;
+  // N17/N32 focus is the sitting/pointing figure.
+  { f: 1364, cInf: 5, focus: () => [0, 1.5, -0.6] }, // N16 close-up head
+  { f: 1472, cInf: 5, focus: () => [-1.1, 0.75, -0.4] }, // N17 sitting on mattress
+  { f: 1574, cInf: 5, focus: () => [0, 1.0, 0.5] }, // N18 macro phone
+  { f: 1667, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N19 close-up head
+  { f: 1735, cInf: 5, focus: () => [0, 1.0, 0.5] }, // N20 macro phone
+  { f: 1808, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N21 close-up head
+  { f: 2410, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N29 close-up head
   { f: 2486, cInf: 6, focus: () => [-0.75, 1.65, -0.4] }, // N30 Ujangkeju head
-  { f: 2597, cInf: 5 },
+  { f: 2597, cInf: 5, focus: () => [0, 1.3, -0.6] }, // N31 medium, raised phone
+  { f: 2687, cInf: 6, focus: () => [-0.75, 1.65, -0.1] }, // N32 Ujangkeju head, win500 phone right
+  { f: 2782, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N33 close-up head
   { f: 2842, cInf: 5, focus: () => [-1.1, 0.75, -0.4] }, // N34 sitting, night
   { f: 2909, cInf: 5, focus: () => [-0.8, 0.5, -0.9] }, // N35 phone on mattress
   { f: 3034, cInf: 5, focus: () => [-1.8, 1.1, 1.9] }, // N37 wide, neighbour at fence
   { f: 3096, cInf: 5, focus: () => [0.8, 1.1, 2.2] }, // N38 penagih at fence
   { f: 3184, cInf: 5, focus: () => [0.2, 1.0, -0.3] }, // N39 Ujangkeju sitting on terrace
+  { f: 3295, cInf: 5, focus: () => [0, 1.0, 0.5] }, // N40 macro phone
   { f: 3398, cInf: 6, focus: () => [0.3, 1.3, 1.6] }, // N41 close-up sky
   { f: 3466, cInf: 6, focus: () => [0.3, 1.1, 1.6] }, // N42 close-up ground
   { f: 3536, cInf: 0, focus: () => [-1.1, 0.7, -0.5] }, // N43 wide night, all sharp
+  { f: 3720, cInf: 6, focus: () => [0, 1.5, -0.6] }, // N45 close-up head
   { f: 3839, cInf: 5, focus: () => [0, 1.5, -0.6] }, // N46 close-up head
   { f: 3952, cInf: 5, focus: () => [1.0, 1.0, -0.8] }, // N47 desk + stacks
   { f: 4072, cInf: 5, focus: () => [0, 1.5, -0.6] }, // N48 close-up head

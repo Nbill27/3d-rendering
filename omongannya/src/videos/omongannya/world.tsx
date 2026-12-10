@@ -15,8 +15,10 @@
 // N06, N13, N30 are built, BLOK KAMAR (2026-12-10) built N01, N02,
 // N03, N05, N07, N08, N34, N35, N43, N46, N47, N48, and BLOK
 // TERAS/JALAN (2026-12-10) built N09, N10, N11, N12, N15, N37, N38,
-// N39, N41, N42, N49, N50; any other shot renders the bedroom set
-// only as a placeholder, never claimed as built.
+// N39, N41, N42, N49, N50, and BLOK HP/PINJOL (2026-12-10) built
+// N16, N17, N18, N19, N20, N21, N29, N31, N32, N33, N40, N45; any
+// other shot renders the bedroom set only as a placeholder, never
+// claimed as built.
 // Every shot has 3 layers: foreground (near the lens, DOF-blurred),
 // midground (where the action happens), background (sky, treeline,
 // wall). Shadows are on, the rim light separates characters from
@@ -32,7 +34,7 @@ import { TONE, CHAR, untone, twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage, type Slot } from "./cast";
 import { FPS, shotAt, camAt, focusAt, clamp01, type Light } from "./story";
-import { phoneScreen, pinjolCallScreen, thumbTexture, fanBlades, motorBike, glintTex, clockFace, receiptSheet } from "./textures";
+import { phoneScreen, pinjolCallScreen, thumbTexture, fanBlades, motorBike, glintTex, clockFace, receiptSheet, type PhoneState } from "./textures";
 
 type Mats = Record<string, THREE.MeshLambertMaterial>;
 
@@ -163,6 +165,28 @@ const SLOTS: Record<string, Slot[]> = {
   N46: [{ role: "ujangkeju", pose: "point", x: 0, y: 0, z: -0.6, scale: 1 }],
   N47: [{ role: "ujangkeju", pose: "pointTable", x: 0.7, y: 0, z: -0.4, scale: 1 }],
   N48: [{ role: "ujangkeju", pose: "pointZero", x: 0, y: 0, z: -0.6, scale: 1 }],
+  // BLOK HP/PINJOL (2026-12-10): KDM shirt from N01 (FIX-KDM), so
+  // every Ujangkeju slot here uses role "ujangkeju", never
+  // "ujangkejuPlain". All 12 shots stage on the bedroom set (the
+  // same room as BLOK KAMAR: floor mattress back-left, desk right,
+  // fan + clock + window on the back wall). N18/N20/N40 are phone
+  // macros with no character slot (the hero phoneCard carries the
+  // shot, like N04/N06). N32 stages like N30 (character left at
+  // x -0.75, hero phone right) but in the bedroom, with the win500
+  // screen; FIX-HP1: the hero phone sits at x 0.55, not 0.75, and
+  // the character stands on the floor at z -0.1, not on the
+  // mattress foot edge, so the phone stays fully in frame. N17 sits
+  // on the mattress foot edge (-1.1, 0, 0), like the other sitting
+  // bedroom shots.
+  N16: [{ role: "ujangkeju", pose: "blockWa", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N17: [{ role: "ujangkeju", pose: "register", x: -1.1, y: 0, z: 0, scale: 1 }],
+  N19: [{ role: "ujangkeju", pose: "spin", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N21: [{ role: "ujangkeju", pose: "zeroStare", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N29: [{ role: "ujangkeju", pose: "losePoint", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N31: [{ role: "ujangkeju", pose: "raisePhone", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N32: [{ role: "ujangkeju", pose: "pointWin", x: -0.75, y: 0, z: -0.1, scale: 1.05 }],
+  N33: [{ role: "ujangkeju", pose: "tapDeposit", x: 0, y: 0, z: -0.6, scale: 1 }],
+  N45: [{ role: "ujangkeju", pose: "patternTap", x: 0, y: 0, z: -0.6, scale: 1 }],
   // BLOK TERAS/JALAN (2026-12-10): KDM shirt from N01 (FIX-KDM),
   // so every Ujangkeju slot here uses role "ujangkeju", never
   // "ujangkejuPlain". Teras world layout (see the teras build
@@ -252,7 +276,9 @@ export class World {
   // receiptFloor = open wallet + lost receipts on the floor (N08);
   // receiptStacks = two receipt stacks on the desk (N47);
   // ringPhones = the two ringing pinjol phones (N43);
-  // bedPhone = the phone lying on the mattress by the pillow (N05).
+  // bedPhone = the phone lying on the mattress by the pillow (N05);
+  // walletEmpty = the open empty wallet on the floor by the
+  // mattress foot (N17, N32, N33).
   private receiptFloor: THREE.Group; private receiptStacks: THREE.Group;
   private ringPhones: THREE.Group; private ringPhoneA: THREE.Group; private ringPhoneB: THREE.Group;
   private ringGlow: THREE.Sprite; private ringGlowB: THREE.Sprite;
@@ -262,6 +288,7 @@ export class World {
   // N04/N06 keep the original height.
   private fgMattress: THREE.Mesh; private fgPillow: THREE.Mesh;
   private bedPhone: THREE.Group;
+  private walletEmpty: THREE.Group;
   // BLOK TERAS/JALAN members (visible only in teras shots, see
   // update): teras = the whole terrace/street set; terasCurtains =
   // the two window curtains on the house wall (left one sways hard
@@ -616,6 +643,22 @@ export class World {
     bedPhoneScreen.rotation.x = -Math.PI / 2; bedPhoneScreen.position.y = 0.009; bedPhoneScreen.layers.set(NOINK); this.bedPhone.add(bedPhoneScreen);
     this.bedPhone.position.set(-0.55, 0.2, -0.05); this.bedPhone.rotation.y = 0.3;
     this.bedPhone.visible = false; bed.add(this.bedPhone);
+    // Gated: the empty wallet (N17, N32, N33 only). The same dark
+    // brown open wallet as N08's floor wallet, lying on the floor
+    // by the mattress foot at (x -0.3, z 0.55): in N17 he points at
+    // it while the pinjol is approved; in N32/N33 it sits in the
+    // lower frame while he points at the win / taps deposit. Empty
+    // in all three (the ledger: the wallet stays empty from N08 to
+    // the end).
+    this.walletEmpty = new THREE.Group();
+    const walletEmptyHalf1 = box(0.24, 0.02, 0.16, walletMat);
+    walletEmptyHalf1.position.set(-0.3, 0.03, 0.55); walletEmptyHalf1.rotation.y = 0.3; this.walletEmpty.add(walletEmptyHalf1);
+    const walletEmptyHalf2 = box(0.24, 0.02, 0.16, walletMat);
+    // FIX-HP1: the second half stands half-open (tilted -0.5 rad,
+    // lifted to y 0.05) so the wallet reads as an open wallet, not
+    // two flat brown tiles on the floor.
+    walletEmptyHalf2.position.set(-0.16, 0.05, 0.63); walletEmptyHalf2.rotation.set(-0.5, 0.9, 0); this.walletEmpty.add(walletEmptyHalf2);
+    this.walletEmpty.visible = false; bed.add(this.walletEmpty);
     R.add(bed);
 
     // ================= WARUNG (N13, N30) =================
@@ -1219,13 +1262,16 @@ export class World {
     this.bedroom.visible = !isWarung && !isTeras;
     this.warung.visible = isWarung;
     this.teras.visible = isTeras;
-    const isPhoneShot = id === "N04" || id === "N06" || id === "N30" || id === "N35";
+    const isPhoneShot = id === "N04" || id === "N06" || id === "N30" || id === "N35"
+      || id === "N18" || id === "N20" || id === "N32" || id === "N40";
     this.phoneCard.visible = isPhoneShot;
     // BLOK KAMAR gated props: each only in its own shot.
     this.receiptFloor.visible = id === "N08";
     this.receiptStacks.visible = id === "N47";
     this.ringPhones.visible = id === "N43";
     this.bedPhone.visible = id === "N05";
+    // BLOK HP/PINJOL gated prop: the empty wallet (N17, N32, N33).
+    this.walletEmpty.visible = id === "N17" || id === "N32" || id === "N33";
     // FIX-BLOKKAMAR: lower the foreground bed corner for the
     // sitting/wide bedroom shots, where the original height (top y
     // 0.475, ~26% from the frame bottom in N03) filled the bottom
@@ -1304,10 +1350,14 @@ export class World {
     }
     // ---- hero phone per shot ----
     if (isPhoneShot) {
-      const key = id === "N04" ? "wait" : id === "N06" ? "feed" : id === "N30" ? "win100" : "zero";
+      // BLOK HP/PINJOL screen keys: N18 two pinjol apps, N20
+      // transfer in, N32 win 500.000, N40 top-up. All generic, no
+      // brand, no logo, no URL (textures.ts).
+      const key: PhoneState = id === "N04" ? "wait" : id === "N06" ? "feed" : id === "N30" ? "win100"
+        : id === "N18" ? "apps" : id === "N20" ? "transfer" : id === "N32" ? "win500" : id === "N40" ? "topup" : "zero";
       if (this.screenKey !== key) {
         const old = this.screenMat.map;
-        const tex = phoneScreen(key as "wait" | "feed" | "win100" | "zero");
+        const tex = phoneScreen(key);
         this.screenMat.map = tex; this.screenMat.needsUpdate = true;
         if (old) old.dispose();
         this.screenKey = key;
@@ -1316,6 +1366,17 @@ export class World {
         this.phoneCard.position.set(0.75, 1.35 + 0.02 * Math.sin(f / 18), 0.3);
         this.phoneCard.rotation.set(0, 0.15, -0.35 + 0.02 * Math.sin(f / 22));
         this.phoneCard.scale.setScalar(0.85);
+        this.phoneThumb.visible = false;
+      } else if (id === "N32") {
+        // FIX-HP1: the N30 staging cut ~30% of the hero phone at
+        // the right frame edge in the bedroom (the win camera sits
+        // closer than the warung win camera and the tilted phone
+        // spans ~19 deg off-axis against a ~14.7 deg half-FOV).
+        // Phone moved left to x 0.55, tilt reduced to -0.25, scale
+        // 0.8; camera look moved to x 0 (story.ts hpWin).
+        this.phoneCard.position.set(0.55, 1.35 + 0.02 * Math.sin(f / 18), 0.3);
+        this.phoneCard.rotation.set(0, 0.1, -0.25 + 0.02 * Math.sin(f / 22));
+        this.phoneCard.scale.setScalar(0.8);
         this.phoneThumb.visible = false;
       } else if (id === "N35") {
         // BLOK KAMAR: the phone has dropped onto the mattress, screen
@@ -1336,12 +1397,23 @@ export class World {
         // at 1340 px (fix-blank QA: at y 1.0 the panel bottom sat at
         // ~1445 px, so "dari" sat on the panel and would have covered
         // MENANG in win100). Phone top ~245 px, still in frame.
-        this.phoneCard.position.set(id === "N06" ? 0.05 : 0, 1.2 + 0.02 * Math.sin(f / 15), 0.5);
-        this.phoneCard.rotation.set(0, id === "N06" ? -0.05 : 0, 0.03 * Math.sin(f / 20));
+        // BLOK HP/PINJOL macros: N18 x -0.05 (apps), N20 x 0.05
+        // (transfer), N40 x 0 (top-up), so the three macro beats
+        // read as different framings, not one repeated frame.
+        const macroX = id === "N06" ? 0.05 : id === "N18" ? -0.05 : id === "N20" ? 0.05 : 0;
+        const macroRotY = id === "N06" ? -0.05 : id === "N18" ? 0.05 : id === "N20" ? -0.05 : 0;
+        this.phoneCard.position.set(macroX, 1.2 + 0.02 * Math.sin(f / 15), 0.5);
+        this.phoneCard.rotation.set(0, macroRotY, 0.03 * Math.sin(f / 20));
         this.phoneCard.scale.setScalar(1);
         this.phoneThumb.visible = true;
         this.phoneThumb.position.set(0.22, id === "N06" ? -0.54 : -0.52, 0.03);
         this.phoneThumb.rotation.z = id === "N06" ? 0.4 : 0.35;
+        // FIX-HP1: in N40 the thumb sat on the last 0 of 500.000;
+        // move it down onto the ISI SALDO button.
+        if (id === "N40") {
+          this.phoneThumb.position.set(0.24, -0.60, 0.03);
+          this.phoneThumb.rotation.z = 0.45;
+        }
       }
     }
     // ---- cast (old cast, drawPerson billboards) ----

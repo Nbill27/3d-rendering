@@ -17,7 +17,7 @@
 // No images, no GLB, no AI art, no external URLs. No em dash.
 import { ctex } from "./paint";
 
-export type PhoneState = "wait" | "feed" | "win100" | "zero";
+export type PhoneState = "wait" | "feed" | "win100" | "zero" | "apps" | "transfer" | "win500" | "topup";
 /** Generic Kakek Zeus phone screen, 640x1024.
  *  Layout discipline (old mahjongTex): the Kakek figure ends at
  *  y 700; the dark balance panel runs y 740-990, so SALDO, the number
@@ -26,9 +26,84 @@ export type PhoneState = "wait" | "feed" | "win100" | "zero";
  *  not a giant white oval (the old oval read as an egg and swallowed
  *  the SALDO baseline). The "zero" state is the same screen with the
  *  balance at 0 (N34/N35/N48: the money is gone again, no win, no
- *  feed animation, the old man just stares). */
+ *  feed animation, the old man just stares).
+ *  BLOK HP (2026-12-10): four more states, all generic, no brand,
+ *  no game name, no logo, no URL, no bonus, no invitation to play.
+ *  "apps" (N18): home screen with two generic pinjol app tiles, one
+ *  tagged BELUM LUNAS, one BARU. "transfer" (N20): transfer receipt,
+ *  500.000 in from PINJOL. "win500" (N32): same Kakek layout as
+ *  win100, number 500.000. "topup" (N40): Kakek layout, SALDO
+ *  500.000, gold ISI SALDO button. */
 export const phoneScreen = (state: PhoneState) =>
   ctex(`phone-${state}-rebuild`, 640, 1024, (g) => {
+    if (state === "apps" || state === "transfer") {
+      const bg = g.createLinearGradient(0, 0, 0, 1024);
+      bg.addColorStop(0, "#1A2340");
+      bg.addColorStop(1, "#141A2E");
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 640, 1024);
+      g.fillStyle = "#F5F0E8";
+      g.font = "800 44px Poppins, sans-serif";
+      g.textAlign = "center";
+      if (state === "apps") {
+        g.fillText("APLIKASI", 320, 120);
+        // Two generic pinjol app tiles, side by side: left one
+        // tagged BELUM LUNAS (red), right one BARU (green). No
+        // brand, no logo, just the generic word PINJOL.
+        const tile = (x: number, col: string, tag: string, tagCol: string) => {
+          g.fillStyle = col;
+          g.beginPath();
+          g.roundRect(x, 220, 240, 300, 28);
+          g.fill();
+          g.fillStyle = "#F5F0E8";
+          g.font = "800 40px Poppins, sans-serif";
+          g.fillText("PINJOL", x + 120, 340);
+          g.fillStyle = tagCol;
+          g.beginPath();
+          g.roundRect(x + 30, 400, 180, 64, 32);
+          g.fill();
+          g.fillStyle = "#FFFFFF";
+          g.font = "800 26px Poppins, sans-serif";
+          g.fillText(tag, x + 120, 442);
+        };
+        tile(40, "#3A2A4A", "BELUM LUNAS", "#C03A2E");
+        tile(360, "#2A3A2E", "BARU", "#2E8A4A");
+        g.fillStyle = "#B8C0D0";
+        g.font = "400 30px Poppins, sans-serif";
+        g.fillText("Satu belum lunas,", 320, 640);
+        g.fillText("yang lain sudah dicoba.", 320, 690);
+      } else {
+        // Transfer receipt: a pale card with the amount, a green
+        // MASUK stamp and the generic sender word PINJOL.
+        g.fillText("TRANSFER", 320, 120);
+        g.fillStyle = "#F5F0E8";
+        g.beginPath();
+        g.roundRect(70, 220, 500, 420, 28);
+        g.fill();
+        g.fillStyle = "#2E8A4A";
+        g.beginPath();
+        g.arc(320, 320, 52, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "#FFFFFF";
+        g.lineWidth = 10;
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(292, 320);
+        g.lineTo(314, 344);
+        g.lineTo(352, 296);
+        g.stroke();
+        g.fillStyle = "#141A2E";
+        g.font = "800 76px Poppins, sans-serif";
+        g.fillText("500.000", 320, 470);
+        g.fillStyle = "#2E8A4A";
+        g.font = "800 44px Poppins, sans-serif";
+        g.fillText("MASUK", 320, 540);
+        g.fillStyle = "#B8C0D0";
+        g.font = "400 30px Poppins, sans-serif";
+        g.fillText("DARI PINJOL", 320, 700);
+      }
+      return;
+    }
     const bg = g.createLinearGradient(0, 0, 0, 1024);
     bg.addColorStop(0, "#1A2340");
     bg.addColorStop(0.6, "#2E2440");
@@ -120,6 +195,26 @@ export const phoneScreen = (state: PhoneState) =>
       g.fillStyle = "#FFFFFF";
       g.font = "800 52px Poppins, sans-serif";
       g.fillText("MENANG", 320, 965);
+    } else if (state === "win500") {
+      // Same Kakek layout as win100, number 500.000 (N32: pernah
+      // sekali menang lima ratus ribu). Gold number, MENANG below.
+      g.fillStyle = "#F5C86A";
+      g.fillText("500.000", 320, 890);
+      g.fillStyle = "#FFFFFF";
+      g.font = "800 52px Poppins, sans-serif";
+      g.fillText("MENANG", 320, 965);
+    } else if (state === "topup") {
+      // N40: disuruh isi saldo, tangannya paling cepat. The balance
+      // is filled again and the gold ISI SALDO button sits below it.
+      g.fillStyle = "#F5C86A";
+      g.fillText("500.000", 320, 880);
+      g.fillStyle = "#C9A227";
+      g.beginPath();
+      g.roundRect(170, 910, 300, 64, 32);
+      g.fill();
+      g.fillStyle = "#141A2E";
+      g.font = "800 36px Poppins, sans-serif";
+      g.fillText("ISI SALDO", 320, 954);
     } else if (state === "zero") {
       // Saldo nol: the number is a flat white 0, no gold, no MENANG.
       // The old man keeps his closed mouth from the wait state.

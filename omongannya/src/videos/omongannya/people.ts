@@ -286,6 +286,55 @@ const phoneZero = (p: Pen, x: number, y: number) => {
   rotText(p, "0", x, y, "800 44px Poppins, sans-serif", "#E8F5E8");
 };
 
+/** BLOK HP/PINJOL (2026-12-10): small phone screens drawn on the
+ *  character canvas, all generic, no brand, no logo, no URL, no
+ *  bonus, no invitation to play. Screen rect is (x - 21, y - 42,
+ *  42, 84) inside the 54 x 96 phone body; every inner element stays
+ *  inside it. */
+// N16: generic chat, green header + TEMAN, two grey bill bubbles,
+// one outgoing bubble, red BLOKIR pill at the bottom.
+const waChat = (p: Pen, x: number, y: number) => {
+  phone(p, x, y);
+  p.poly([[x - 21, y - 42], [x + 21, y - 42], [x + 21, y - 24], [x - 21, y - 24]], "#2E8A4A", 0);
+  rotText(p, "TEMAN", x, y - 33, "800 11px Poppins, sans-serif", "#FFFFFF");
+  p.poly([[x - 18, y - 18], [x + 2, y - 18], [x + 2, y - 2], [x - 18, y - 2]], "#E8E0D0", 0);
+  p.poly([[x - 18, y + 2], [x + 2, y + 2], [x + 2, y + 18], [x - 18, y + 18]], "#E8E0D0", 0);
+  p.poly([[x - 2, y + 22], [x + 18, y + 22], [x + 18, y + 34], [x - 2, y + 34]], "#C8E8B8", 0);
+  p.ell(x, y + 36, 19, 6, "#C03A2E", 0);
+  rotText(p, "BLOKIR", x, y + 36, "800 8px Poppins, sans-serif", "#FFFFFF");
+};
+// N17: generic pinjol form, dark header + PINJOL, three form rows,
+// green DISETUJUI pill.
+const pinjolForm = (p: Pen, x: number, y: number) => {
+  phone(p, x, y);
+  p.poly([[x - 21, y - 42], [x + 21, y - 42], [x + 21, y - 24], [x - 21, y - 24]], "#3A2A4A", 0);
+  rotText(p, "PINJOL", x, y - 33, "800 11px Poppins, sans-serif", "#FFFFFF");
+  for (const dy of [-16, -4, 8]) p.stroke([[x - 16, y + dy], [x + 16, y + dy]], 3, "#8A8378");
+  p.ell(x, y + 30, 20, 8, "#2E8A4A", 0);
+  rotText(p, "DISETUJUI", x, y + 30, "800 7px Poppins, sans-serif", "#FFFFFF");
+};
+// N29: the loss screen, red KALAH only, no invented balance.
+const phoneLose = (p: Pen, x: number, y: number) => {
+  phone(p, x, y);
+  rotText(p, "KALAH", x, y - 4, "800 13px Poppins, sans-serif", "#E85A4A");
+};
+// N33: deposit screen, gold 500.000 + gold DEPOSIT button.
+const phoneDeposit = (p: Pen, x: number, y: number) => {
+  phone(p, x, y);
+  rotText(p, "500.000", x, y - 16, "800 12px Poppins, sans-serif", "#F5C86A");
+  p.ell(x, y + 16, 20, 10, "#C9A227", 0);
+  rotText(p, "DEPOSIT", x, y + 16, "800 8px Poppins, sans-serif", "#141A2E");
+};
+// N45: the "pola kemenangan", 3x3 dot grid + a gold zigzag line.
+const phonePattern = (p: Pen, x: number, y: number) => {
+  phone(p, x, y);
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) p.dot(x - 12 + c * 12, y - 24 + r * 14, 3, "#F5F0E8");
+  }
+  p.stroke([[x - 12, y - 24], [x, y - 10], [x + 12, y - 24], [x + 12, y + 4]], 3, "#F5C86A");
+  rotText(p, "POLA", x, y + 26, "800 10px Poppins, sans-serif", "#F5C86A");
+};
+
 /** BLOK TERAS: a generic paper sheet (bill paper / job-offer paper):
  *  white rect, ink rim, grey text lines, no numbers, no brand, no
  *  logo, no URL. 100 x 130, drawn at (x, y); call sites keep it
@@ -1048,6 +1097,93 @@ const POSE: Record<CharPose, PoseDef> = {
       taper(p, [440, 780], [452, 818], 9 * g.u, 4 * g.u, SKIN_TAN);
       cup(p, [170, 600], g.u);
     } },
+  // ---- BLOK HP/PINJOL poses (2026-12-10) ----
+  // All coordinates verified against the same geom() the older
+  // poses use: stand torso x 211-389, KDM text y ~470, SILIWANGI
+  // y ~514, tiger y ~540-620; phones at the side (x 430) stay clear
+  // of the torso right edge (389), hands at x 170-180 stay clear of
+  // the torso left edge (211).
+  // N16 lusa ditagih lagi, WA diblokir: close-up, phone in the
+  // right hand at the side (430, 700) showing the generic chat
+  // with the red BLOKIR pill; left palm open in a shrug (180, 600).
+  // Relieved half-smile, as if the problem were solved (it is not:
+  // the debt is unpaid).
+  blockWa: { mode: "stand", expr: "half", tilt: -7, headTilt: 5, hold: () => H1(430, 700), hold2: () => HL(180, 600),
+    post: (p, g) => { waChat(p, 430, 700); cup(p, [180, 600], g.u); } },
+  // N17 belum selesai utang teman, sudah daftar pinjol: sitting on
+  // the mattress at night, phone showing the generic pinjol form
+  // with the green DISETUJUI stamp in the right hand (430, 700,
+  // same clear spot as sitPhone); left hand points down at the
+  // empty wallet on the floor (cup at (230, 640) + a skin taper
+  // down to (222, 700); FIX-HP1: the first version left the arm
+  // ending in a dark ball, no hand drawn).
+  register: { mode: "sit", expr: "half", tilt: -7, headTilt: 5, hold: () => H1(430, 700), hold2: () => HL(230, 640),
+    post: (p, g) => {
+      pinjolForm(p, 430, 700);
+      cup(p, [230, 640], g.u);
+      taper(p, [230, 640], [222, 700], 9 * g.u, 4 * g.u, SKIN_TAN);
+    } },
+  // N19 pinjol cuma buat modal muter uang: right index finger
+  // draws a circle in the air (cup palm at (470, 360) + a gold
+  // circular arrow around it, leftmost arc point x 415, ~20u clear
+  // of the face edge ~395), confident smile, head tilted toward
+  // the finger.
+  spin: { mode: "stand", expr: "smile", tilt: 6, headTilt: -6, hold: () => H1(470, 360),
+    post: (p, g) => {
+      cup(p, [470, 360], g.u);
+      p.arc(470, 360, 55, 55, -30, 250, 6, "#F5C86A");
+      p.poly([[463, 304], [443, 300], [452, 318]], "#F5C86A", 0);
+    } },
+  // N21 terus hilang tanpa jejak: standing close-up, flat face,
+  // phone showing 0 low in the left hand (255, 700, same spot as
+  // pointZero), right palm open in a small shrug (430, 620).
+  zeroStare: { mode: "stand", expr: "half", tilt: -4, headTilt: 8, hold: () => H1(430, 620), hold2: () => HL(255, 700),
+    post: (p, g) => { phoneZero(p, 255, 700); cup(p, [430, 620], g.u); } },
+  // N29 kalau kalah, server lagi nggak berpihak: close-up, the
+  // right arm points up at the server (old point arm, thick skin
+  // finger, the scene-table beat), the KALAH phone in the left hand
+  // low at the side (255, 700, the pointZero spot), half-closed
+  // eyes. FIX-HP1: the first version shrugged with the same pose,
+  // expression and camera side as N16, so the two shots read as
+  // one frame; this version points up and shoots from the left.
+  losePoint: { mode: "stand", expr: "half", tilt: -7, headTilt: 5, point: 1, hold2: () => HL(255, 700),
+    post: (p) => phoneLose(p, 255, 700) },
+  // N31 langsung merasa dirinya ahli strategi keuangan: phone
+  // raised high in the right hand, tilted toward the left (-14 deg,
+  // the show pattern), head tilted toward the phone, big grin;
+  // left hand on the upper chest (330, 425, above the KDM cap top
+  // 447, the chest-pose spot). Phone centre (445, 295): its
+  // rotated top-left corner lands at (407, 255), ~18u clear of the
+  // face edge (~389).
+  raisePhone: { mode: "stand", expr: "biggrin", tilt: -7, headTilt: -8, hold: () => H1(465, 340), hold2: () => HL(330, 425),
+    post: (p) => {
+      const prev = p.rot;
+      p.rot = [rad(-14), 445, 295];
+      phone(p, 445, 295);
+      p.rot = prev;
+    } },
+  // N32 pernah sekali menang lima ratus ribu: the 500.000 is the
+  // 3D hero phoneCard (world.tsx, like N30's win100); the character
+  // points up-right at it (old point arm) with a big grin, the
+  // left hand low at the side (170, 820).
+  pointWin: { mode: "stand", expr: "biggrin", tilt: 8, point: 1, hold2: () => HL(170, 820) },
+  // N33 utang, malah dipakai deposit lagi: close-up, phone with the
+  // gold DEPOSIT button in the right hand at the side (430, 700),
+  // left hand points down at the empty wallet (cup at (230, 640) +
+  // a skin taper down to (222, 700); FIX-HP1: the first version
+  // left the arm ending in a dark ball, no hand drawn).
+  tapDeposit: { mode: "stand", expr: "smile", tilt: -7, headTilt: 5, hold: () => H1(430, 700), hold2: () => HL(230, 640),
+    post: (p, g) => {
+      phoneDeposit(p, 430, 700);
+      cup(p, [230, 640], g.u);
+      taper(p, [230, 640], [222, 700], 9 * g.u, 4 * g.u, SKIN_TAN);
+    } },
+  // N45 masih sibuk mencari pola kemenangan: close-up, phone with
+  // the 3x3 pattern grid in the right hand at the side (430, 700),
+  // eyes following the pattern (half-closed, focused), left palm
+  // open low (180, 600).
+  patternTap: { mode: "stand", expr: "half", tilt: -7, headTilt: 10, hold: () => H1(430, 700), hold2: () => HL(180, 600),
+    post: (p, g) => { phonePattern(p, 430, 700); cup(p, [180, 600], g.u); } },
 };
 
 /** one person: role + pose + phase. Design space 600 x 1000, feet y 975.
