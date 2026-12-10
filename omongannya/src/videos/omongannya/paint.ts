@@ -99,6 +99,25 @@ export const beam = () => ctex("beam", 256, 256, (g, r) => {
   for (let i = 0; i < 22; i++) { const y = r() * 256; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(90, y + 5, 170, y - 5, 256, y); g.stroke(); }
 });
 
+/** woven bamboo mat (gedek) for the kampung fence: horizontal slats
+ *  over vertical slats, two tans, so the fence reads SOLID and hides
+ *  legs behind it. The warung table lesson applies here too: a fence
+ *  of spaced poles would let billboard legs show through the gaps
+ *  as stripes and read as clipping; a solid woven mat occludes them
+ *  cleanly (world.tsx teras build). */
+export const woven = () => ctex("woven", 512, 256, (g) => {
+  g.fillStyle = "#A89858"; g.fillRect(0, 0, 512, 256);
+  for (let y = 0; y < 256; y += 16) {
+    g.fillStyle = (y / 16) % 2 === 0 ? "#B8A868" : "#98884E";
+    g.fillRect(0, y, 512, 14);
+    g.fillStyle = "rgba(60,45,20,0.35)"; g.fillRect(0, y + 14, 512, 2);
+  }
+  for (let x = 0; x < 512; x += 32) {
+    g.fillStyle = "rgba(120,100,50,0.25)"; g.fillRect(x, 0, 14, 256);
+    g.fillStyle = "rgba(60,45,20,0.3)"; g.fillRect(x + 14, 0, 2, 256);
+  }
+});
+
 export const water = () => ctex("water", 512, 512, (g, r) => {
   const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#3d92da"); gr.addColorStop(0.5, "#3487d0"); gr.addColorStop(1, "#3d92da");
   g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
