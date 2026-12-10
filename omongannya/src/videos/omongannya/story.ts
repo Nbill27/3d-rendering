@@ -127,11 +127,11 @@ export const TEST_SHOTS: TestShot[] = [
  *  N47 f4011: gap between "sedikit," (ends 133.50 s) and "jadi"
  *  (starts 133.76 s). */
 export const BLOK_KAMAR_SHOTS: TestShot[] = [
-  { id: "N01", midFrame: 58, midSeconds: 1.93, subtitleWordAtMid: "kerja", subject: "Close-up Ujangkeju kaos polos, hook, geleng, telapak tangan terbuka" },
-  { id: "N02", midFrame: 174, midSeconds: 5.8, subtitleWordAtMid: "sudah", subject: "Medium Ujangkeju kaos polos, tunjuk ke udara, telapak tangan pemilik perusahaan" },
+  { id: "N01", midFrame: 58, midSeconds: 1.93, subtitleWordAtMid: "kerja", subject: "Close-up Ujangkeju kaos KDM, hook, geleng, telapak tangan terbuka" },
+  { id: "N02", midFrame: 174, midSeconds: 5.8, subtitleWordAtMid: "sudah", subject: "Medium Ujangkeju kaos KDM, tunjuk ke udara, telapak tangan pemilik perusahaan" },
   { id: "N03", midFrame: 290, midSeconds: 9.67, subtitleWordAtMid: "Kerjaannya", subject: "Wide Ujangkeju rebahan di kasur lantai, angkat HP, main HP" },
   { id: "N05", midFrame: 478, midSeconds: 15.93, subtitleWordAtMid: "mandi", subject: "Close-up Ujangkeju baru bangun, menguap, gosok mata, raih HP di samping bantal" },
-  { id: "N07", midFrame: 654, midSeconds: 21.8, subtitleWordAtMid: null, subject: "Close-up Ujangkeju kaos polos, tunjuk dada, angguk yakin, telapak tangan jackpot" },
+  { id: "N07", midFrame: 654, midSeconds: 21.8, subtitleWordAtMid: null, subject: "Close-up Ujangkeju kaos KDM, tunjuk dada, angguk yakin, telapak tangan jackpot" },
   { id: "N08", midFrame: 755, midSeconds: 25.17, subtitleWordAtMid: null, subject: "Medium Ujangkeju kaos KDM duduk di kasur, dompet kosong, struk kalah" },
   { id: "N34", midFrame: 2875, midSeconds: 95.83, subtitleWordAtMid: "harus", subject: "Medium malam Ujangkeju duduk di kasur, HP saldo nol, angkat bahu" },
   { id: "N35", midFrame: 2938, midSeconds: 97.93, subtitleWordAtMid: "lagi.", subject: "Medium malam Ujangkeju tunjuk layar saldo nol, HP jatuh ke kasur" },
@@ -355,9 +355,11 @@ export const glide = (x: number) => {
 /** Idle breathing: a slow scale pulse, 3 s period, amplitude 0.8%. */
 export const breathe = (f: number, seed: number) => 1 + 0.008 * Math.sin((f / 30) * (Math.PI * 2 / 3) + seed);
 /** Roles and poses of the original cast (people.ts ROLES / POSE).
- *  ujangkeju = black long-sleeve KDM shirt from N08; ujangkejuPlain =
- *  the same person, plain olive-khaki shirt, N01-N07; tetangga = the
- *  friend in the checkered shirt and brown cap. */
+ *  ujangkeju = black long-sleeve KDM shirt from N01 to the end
+ *  (FIX-KDM 2026-12-10, wowo: plain shirt never appears in this
+ *  video); ujangkejuPlain = the same person, plain olive-khaki
+ *  shirt, kept as a legacy role but no longer staged anywhere;
+ *  tetangga = the friend in the checkered shirt and brown cap. */
 export type CharRole = "ujangkeju" | "ujangkejuPlain" | "janda" | "tetangga";
 export type CharPose =
   | "ngambek" | "phone" | "shout" | "walk" | "proud" | "fish" | "tap" | "peek" | "wise" | "hangup"
