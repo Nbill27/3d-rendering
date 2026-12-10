@@ -1216,8 +1216,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       // (about 40 design units, ~7 percent of the body width). The hand sits at
       // x ~505, clear of the torso edge (~389), so the finger was never hidden
       // behind the torso; it was swallowed by its own hand dot.
-      taper(p, [pointHand[0] + pointDir[0] * 10 * u, pointHand[1] + pointDir[1] * 10 * u],
-        [pointHand[0] + pointDir[0] * 30 * u, pointHand[1] + pointDir[1] * 30 * u], 4.5 * u, 2 * u);
+      // FIX-TERAS2: the old finger was a 4.5u->2u INK spike (20u long)
+      // and read as an antenna/duri (N12/N41). Now a skin finger,
+      // thicker (6.5u->3.5u) and a touch shorter, like the pointDown
+      // cup finger (9u->4u skin) that already reads well.
+      taper(p, [pointHand[0] + pointDir[0] * 8 * u, pointHand[1] + pointDir[1] * 8 * u],
+        [pointHand[0] + pointDir[0] * 28 * u, pointHand[1] + pointDir[1] * 28 * u], 6.5 * u, 3.5 * u, skin);
     }
   }
   for (const oh of openHandList) {
