@@ -12,10 +12,11 @@
 // for a shot at frame f (pure function of shot + f). Camera comes
 // from story.ts camAt (Majapahit grammar: smootherstep glides,
 // holds creep push-in, framing changes only via hard cut). N04,
-// N06, N13, N30 are built, and BLOK KAMAR (2026-12-10) built N01,
-// N02, N03, N05, N07, N08, N34, N35, N43, N46, N47, N48; any other
-// shot renders the bedroom set only as a placeholder, never claimed
-// as built.
+// N06, N13, N30 are built, BLOK KAMAR (2026-12-10) built N01, N02,
+// N03, N05, N07, N08, N34, N35, N43, N46, N47, N48, and BLOK
+// TERAS/JALAN (2026-12-10) built N09, N10, N11, N12, N15, N37, N38,
+// N39, N41, N42, N49, N50; any other shot renders the bedroom set
+// only as a placeholder, never claimed as built.
 // Every shot has 3 layers: foreground (near the lens, DOF-blurred),
 // midground (where the action happens), background (sky, treeline,
 // wall). Shadows are on, the rim light separates characters from
@@ -25,12 +26,12 @@
 // cones, canvas-painted textures from paint.ts). NO GLB props
 // anywhere. No em dash.
 import * as THREE from "three";
-import { ctex, cloudHD, planksHD, facade, rep, roofHD, cobbleHD } from "./paint";
+import { ctex, cloudHD, planksHD, facade, rep, roofHD, cobbleHD, grassHD, stoneHD, stone, woven } from "./paint";
 import { LIGHTS, LOOK, LightPreset, Phase } from "./lights";
 import { TONE, CHAR, untone, twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage, type Slot } from "./cast";
-import { FPS, shotAt, camAt, focusAt, type Light } from "./story";
+import { FPS, shotAt, camAt, focusAt, clamp01, type Light } from "./story";
 import { phoneScreen, pinjolCallScreen, thumbTexture, fanBlades, motorBike, glintTex, clockFace, receiptSheet } from "./textures";
 
 type Mats = Record<string, THREE.MeshLambertMaterial>;
@@ -102,6 +103,11 @@ const treelineTex = () =>
  *  objection). Every other shot shows the bedroom set as a
  *  placeholder until its own set is built. */
 const WARUNG_SHOTS = new Set(["N13", "N14", "N22", "N23", "N24", "N25", "N26", "N27", "N28", "N30", "N44"]);
+/** Shots set on the terrace / kampung street (BLOK TERAS/JALAN
+ *  2026-12-10): the terrace set + bamboo fence + dirt street are
+ *  built in this.teras; every other shot shows the bedroom set as a
+ *  placeholder until its own set is built. */
+const TERAS_SHOTS = new Set(["N09", "N10", "N11", "N12", "N15", "N37", "N38", "N39", "N41", "N42", "N49", "N50"]);
 /** Character slots per test shot (old cast, drawPerson billboards).
  *  N04/N06 are phone-only. N13: Ujangkeju leans in to ask, Teman
  *  stands with his pay. N30: Ujangkeju proud, phone held up.
@@ -157,6 +163,59 @@ const SLOTS: Record<string, Slot[]> = {
   N46: [{ role: "ujangkeju", pose: "point", x: 0, y: 0, z: -0.6, scale: 1 }],
   N47: [{ role: "ujangkeju", pose: "pointTable", x: 0.7, y: 0, z: -0.4, scale: 1 }],
   N48: [{ role: "ujangkeju", pose: "pointZero", x: 0, y: 0, z: -0.6, scale: 1 }],
+  // BLOK TERAS/JALAN (2026-12-10): KDM shirt from N01 (FIX-KDM),
+  // so every Ujangkeju slot here uses role "ujangkeju", never
+  // "ujangkejuPlain". Teras world layout (see the teras build
+  // below): house wall z -2.2, terrace floor z -2.2..0.7 (top y
+  // 0.18), steps z 0.7..1.15, yard z 1.15..2.2 (y 0), woven bamboo
+  // fence z 2.2 (top y 0.85, gate gap x -0.4..1.0), dirt street
+  // z 2.2..5.2 running along x. Characters at the fence stand on
+  // the yard side (z 1.6-1.9): from the street-side cameras the
+  // solid woven fence crosses the frame at their waist (the
+  // sightline to the waist clears the fence top, the knees hide
+  // behind it), so they read waist-up leaning at the fence, never
+  // clipped through it (the warung table lesson: a solid occluder
+  // in front, not gaps). Standing slots on the terrace use y 0.18
+  // (floor top); yard/street slots use y 0. N39 sits on the
+  // terrace front edge (z 0.7, slot y 0): a sit-mode figure's seat
+  // is at slot y + 0.15, so he sits on the edge with his legs
+  // hanging over it toward the yard, like the bedroom mattress
+  // foot pattern. The debt collector walks (dynamic slot x +
+  // phase, see update()): N37 far down the street at scale 0.6,
+  // N49/N50 passing far on the street at scale 0.75, DOF-blurred.
+  N09: [{ role: "ujangkeju", pose: "begMoney", x: -1.6, y: 0, z: 1.6, scale: 0.9 }], // FIX-TERAS1: solid fence section, not the gate gap
+  N10: [
+    { role: "ujangkeju", pose: "shrugStand", x: 0, y: 0.18, z: -0.3, scale: 0.95 },
+    { role: "tetangga", pose: "stand", x: 1.1, y: 0.18, z: -1.5, scale: 0.85 }, // FIX-TERAS1: inside the +-15 deg cone
+  ],
+  N11: [{ role: "ujangkeju", pose: "pocketsConf", x: 0, y: 0.18, z: -0.3, scale: 0.95 }],
+  N12: [{ role: "ujangkeju", pose: "pointSmall", x: 0, y: 0.18, z: -0.3, scale: 1 }],
+  N15: [
+    { role: "ujangkeju", pose: "shrugPhoneStand", x: -0.2, y: 0, z: 1.6, scale: 0.9 }, // FIX-TERAS1
+    { role: "teman", pose: "flatStand", x: -2.1, y: 0, z: 1.4, scale: 0.9 }, // FIX-TERAS1
+  ],
+  N37: [
+    { role: "tetangga", pose: "peek", x: -1.8, y: 0, z: 1.9, scale: 0.95 }, // FIX-TERAS1
+    { role: "penagih", pose: "walk", x: -4.5, y: 0, z: 2.8, scale: 0.6 }, // FIX-TERAS1: walk path starts here
+  ],
+  N38: [
+    { role: "penagih", pose: "billHold", x: 0.8, y: 0, z: 2.2, scale: 0.9 }, // FIX-TERAS1: fence centre-left
+    { role: "tetangga", pose: "offerPaper", x: 1.4, y: 0, z: 2.2, scale: 0.95 }, // FIX-TERAS1: mirrored at the fence
+  ],
+  N39: [
+    { role: "ujangkeju", pose: "sitShrug", x: 0.2, y: 0.18, z: -0.3, scale: 0.95 }, // FIX-TERAS1: sits on the terrace floor
+    { role: "ibu", pose: "broomCarry", x: 0.7, y: 0.18, z: -1.2, scale: 0.95 }, // FIX-TERAS1
+  ],
+  N41: [{ role: "ujangkeju", pose: "pointUp", x: 0.3, y: 0, z: 1.6, scale: 1 }], // FIX-TERAS1: in the yard, low camera up at the sky
+  N42: [{ role: "ujangkeju", pose: "pointDown", x: 0.3, y: 0, z: 1.6, scale: 1 }], // FIX-TERAS1: in the yard, high camera down at the ground
+  N49: [
+    { role: "ujangkeju", pose: "pointComment", x: 0.3, y: 0, z: 1.6, scale: 0.95 },
+    { role: "penagih", pose: "walk", x: 3.5, y: 0, z: 3.8, scale: 0.75 },
+  ],
+  N50: [
+    { role: "ujangkeju", pose: "pointDown", x: 0.3, y: 0, z: 1.6, scale: 0.95 },
+    { role: "penagih", pose: "walk", x: 3.0, y: 0, z: 3.8, scale: 0.75 },
+  ],
 };
 
 export class World {
@@ -203,6 +262,28 @@ export class World {
   // N04/N06 keep the original height.
   private fgMattress: THREE.Mesh; private fgPillow: THREE.Mesh;
   private bedPhone: THREE.Group;
+  // BLOK TERAS/JALAN members (visible only in teras shots, see
+  // update): teras = the whole terrace/street set; terasCurtains =
+  // the two window curtains on the house wall (left one sways hard
+  // in N38, the peek); terasFanBlades = the pedestal fan on the
+  // terrace (N11/N12); terasMotor = the motor far down the street
+  // (N15/N38); terasSmoke = kitchen smoke sprites from the main
+  // house chimney and the far-left house chimney; terasDust =
+  // afternoon dust motes over the terrace; chickenHead = the pecking chicken
+  // in the yard (N09); catBody = the sleeping cat on the terrace
+  // (N10/N39); terasBroom = the broom leaning on the house wall
+  // (shifts slightly in N38/N39); terasClothes = the clothesline
+  // cloths (N39).
+  private teras: THREE.Group;
+  private terasCurtains: THREE.Mesh[] = [];
+  private terasFanBlades: THREE.Group;
+  private terasMotor: THREE.Mesh;
+  private terasSmoke: { m: THREE.Sprite; x: number; y: number; z: number; ph: number }[] = [];
+  private terasDust: { m: THREE.Sprite; x: number; y: number; z: number; ph: number; sp: number }[] = [];
+  private chickenHead: THREE.Group;
+  private catBody: THREE.Mesh;
+  private terasBroom: THREE.Group;
+  private terasClothes: THREE.Mesh[] = [];
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
@@ -651,7 +732,229 @@ export class World {
     this.tuftBase.forEach((t) => wr.add(t.mesh));
     R.add(wr);
 
-    // ---- hero phone prop (real 3D: body + screen + thumb) ----
+    // ================= TERAS / JALAN KAMPUNG (BLOK TERAS, N09, N10,
+    // N11, N12, N15, N37, N38, N39, N41, N42, N49, N50) =================
+    // 3 layers: foreground = banana leaves near the lens + fence +
+    // grass tufts; midground = terrace, characters, fence, street,
+    // motor; background = house + neighbour houses + far houses +
+    // banana trees + canopy treeline + sky + clouds. Layout (all
+    // metres): house wall z -2.2, terrace floor z -2.2..0.7 (top
+    // y 0.18), steps z 0.7..1.15, yard z 1.15..2.2 (y 0), woven
+    // bamboo fence z 2.2 (top y 0.85, gate gap x -0.4..1.0), dirt
+    // street z 2.2..5.2 running along x, far houses z 8. The same
+    // house is used in every house shot, interior and exterior
+    // (ENVIRONMENT_BIBLE.md). Warm key + cool fill from the shared
+    // light rig; dusk shots use the dusk preset like the warung.
+    const te = this.teras = new THREE.Group();
+    const terasWallMat = mat("terasWall", () => ({ map: facade("terasWall", 7.5, 4.2, { wall: "#E8DCC0", shutter: "#5A4630", door: true, timber: true, glass: ["#f8e2a8", "#e0a050"] }), color: "#E8DCC0" }));
+    const terasStoneMat = mat("terasStone", () => ({ map: stoneHD("terasStone", ["#ddd0bf", "#d3c5b3", "#e5d9c9", "#cabba8"]), color: "#D8CCB8" }));
+    const grassMat = mat("terasGrass", () => ({ map: rep(grassHD(), 8, 8), color: "#5A7A3A" }));
+    const dirtRoadMat = mat("dirtRoad", () => ({ map: rep(stone("dirtRoad", ["#9A7B52", "#8A6B45", "#A8895F", "#7A5F3E"]), 10, 1), color: "#9A7B52" }));
+    const trackMat = mat("trackMat", () => ({ color: "#6A5238" }));
+    const roofTerasMat = mat("roofTeras", () => ({ map: roofHD("#6A3A28"), color: "#6A3A28" })); // FIX-TERAS1: darker, stops reading as a red bar in the sky
+    const clayMat = mat("clay", () => ({ color: "#8A5A3A" }));
+    // FIX-TERAS1: leafMat removed with the foreground fronds.
+    // Ground: grass yard + far side, then the dirt street on top.
+    const terasGround = plane(44, 24, grassMat); terasGround.rotation.x = -Math.PI / 2; terasGround.position.set(0, 0, 4); te.add(terasGround);
+    const street = plane(34, 3.0, dirtRoadMat); street.rotation.x = -Math.PI / 2; street.position.set(0, 0.01, 3.7); te.add(street);
+    // Painted wheel tracks along the street, so the dirt reads as a
+    // road, not a plain brown band.
+    [3.1, 4.3].forEach((z) => {
+      const tr = plane(34, 0.35, trackMat); tr.rotation.x = -Math.PI / 2; tr.position.set(0, 0.02, z); te.add(tr);
+    });
+    // Terrace floor (stone slabs, top y 0.18) + front/side edges so
+    // the slab never shows a void from a low camera + two steps
+    // down to the yard at the gate.
+    const terasFloor = plane(6.8, 2.9, terasStoneMat); terasFloor.rotation.x = -Math.PI / 2; terasFloor.position.set(0, 0.18, -0.75); te.add(terasFloor);
+    const terasEdge = box(6.8, 0.18, 0.12, terasStoneMat); terasEdge.position.set(0, 0.09, 0.72); te.add(terasEdge);
+    [-3.4, 3.4].forEach((x) => {
+      const side = box(0.12, 0.18, 2.9, terasStoneMat); side.position.set(x, 0.09, -0.75); te.add(side);
+    });
+    const step1 = box(2.2, 0.12, 0.2, terasStoneMat); step1.position.set(0.3, 0.06, 0.78); te.add(step1);
+    const step2 = box(2.2, 0.06, 0.2, terasStoneMat); step2.position.set(0.3, 0.03, 0.98); te.add(step2);
+    // House: plaster wall with painted windows + arched door in the
+    // middle bay (facade texture: windows x -2.5/+2.5, door x 0),
+    // timber frame, warm glass. Sloped terracotta roof, ridge high
+    // at the back, eave low over the terrace. Chimney on the roof
+    // for the kitchen smoke.
+    const houseWall = box(7.5, 4.2, 0.3, terasWallMat); houseWall.position.set(0, 2.1, -2.2); te.add(houseWall);
+    const houseRoof = box(7.8, 0.18, 2.6, roofTerasMat); houseRoof.position.set(0, 4.85, -2.55); houseRoof.rotation.x = 0.44; te.add(houseRoof);
+    const chimney = box(0.5, 1.2, 0.5, mat("chimney", () => ({ color: "#8A5A4A" }))); chimney.position.set(-2.8, 5.0, -3.2); te.add(chimney);
+    // Window curtains over the painted windows, swaying; the left
+    // one sways hard in N38 (someone peeking).
+    [-2.5, 2.5].forEach((x) => {
+      const c = plane(0.5, 1.6, new THREE.MeshBasicMaterial({ color: "#C8B8A0", side: THREE.DoubleSide }));
+      c.position.set(x, 1.6, -2.03); c.layers.set(NOINK); this.terasCurtains.push(c); te.add(c);
+    });
+    // Broom leaning on the house wall by the door (shifts slightly
+    // in N38/N39, the "mother's broom" env beat).
+    this.terasBroom = new THREE.Group();
+    const broomStick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.4, 8), woodDark);
+    this.terasBroom.add(broomStick);
+    const broomHead = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.1, 0.3, 8), mat("broomStraw", () => ({ color: "#C9A227" })));
+    broomHead.position.y = -0.8; this.terasBroom.add(broomHead);
+    this.terasBroom.position.set(2.6, 0.75, -2.0); this.terasBroom.rotation.z = 0.15; te.add(this.terasBroom);
+    // Pedestal fan on the terrace (N11/N12): base + pole + turning
+    // blades in a cage ring, like the bedroom wall fan.
+    const fanBase = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.28, 0.05, 14), darkMat);
+    fanBase.position.set(-2.2, 0.2, -1.5); te.add(fanBase);
+    const fanPole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 8), darkMat);
+    fanPole.position.set(-2.2, 0.7, -1.5); te.add(fanPole);
+    this.terasFanBlades = new THREE.Group();
+    const tHub = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 12), darkMat);
+    tHub.rotation.x = Math.PI / 2; this.terasFanBlades.add(tHub);
+    const tBlades = new THREE.Mesh(new THREE.CircleGeometry(0.4, 32), new THREE.MeshBasicMaterial({ map: fanBlades(), transparent: true, side: THREE.DoubleSide }));
+    tBlades.position.z = 0.03; this.terasFanBlades.add(tBlades);
+    this.terasFanBlades.position.set(-2.2, 1.3, -1.5); te.add(this.terasFanBlades);
+    const tCage = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.02, 8, 40), darkMat);
+    tCage.position.set(-2.2, 1.3, -1.48); te.add(tCage);
+    // Sleeping cat on the terrace (N10/N39): curled body + head +
+    // ears + tail ring; the body breathes (scale pulse in update).
+    const cat = new THREE.Group();
+    this.catBody = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10), mat("catOrange", () => ({ color: "#C96A3A" })));
+    this.catBody.scale.set(1, 0.45, 0.8); this.catBody.position.y = 0.14; this.catBody.castShadow = true; cat.add(this.catBody);
+    const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), mat("catOrange2", () => ({ color: "#C96A3A" })));
+    catHead.position.set(0.28, 0.2, 0.1); cat.add(catHead);
+    [[0.24, 0.3], [0.32, 0.3]].forEach(([x, y]) => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.09, 6), mat("catOrange3", () => ({ color: "#C96A3A" })));
+      ear.position.set(x, y, 0.1); cat.add(ear);
+    });
+    const catTail = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 20, Math.PI * 1.2), mat("catOrange4", () => ({ color: "#C96A3A" })));
+    catTail.rotation.x = -Math.PI / 2; catTail.position.set(-0.1, 0.06, 0); cat.add(catTail);
+    cat.position.set(2.3, 0.18, -0.8); cat.rotation.y = -0.6; te.add(cat);
+    // Clay water jars (gentong) by the left wall, rounded props for
+    // the close-ups (checklist: no plain box as the focus).
+    [[-2.8, -0.5], [-2.4, -0.95]].forEach(([x, z]) => {
+      const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.5, 14), clayMat);
+      jar.position.set(x, 0.43, z); jar.castShadow = true; te.add(jar);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.03, 8, 16), clayMat);
+      rim.rotation.x = Math.PI / 2; rim.position.set(x, 0.68, z); te.add(rim);
+    });
+    // Clothesline across the left yard (ENVIRONMENT_BIBLE.md):
+    // poles + line + three cloths that sway.
+    [[-3.5, 0.3], [-1.5, 0.3]].forEach(([x, z]) => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.7, 8), bambooMat);
+      pole.position.set(x, 0.85, z); te.add(pole);
+    });
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 2.0, 6), darkMat);
+    line.rotation.z = Math.PI / 2; line.position.set(-2.5, 1.6, 0.3); te.add(line);
+    ["#E8E0D0", "#7A8A9A", "#C96A3A"].forEach((col, i) => {
+      const cloth = plane(0.4, 0.5, new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+      cloth.position.set(-3.2 + i * 0.55, 1.35, 0.3); cloth.layers.set(NOINK); this.terasClothes.push(cloth); te.add(cloth);
+    });
+    // Woven bamboo fence (gedek) along z 2.2, gate gap x -0.4..1.0.
+    // Solid woven mat (paint.ts woven()) + bamboo poles on top:
+    // the mat is the occluder that hides fence-side characters'
+    // legs (see SLOTS comment); spaced poles alone would let legs
+    // show through the gaps as stripes.
+    const fenceMat = new THREE.MeshLambertMaterial({ map: rep(woven(), 4, 1), side: THREE.DoubleSide });
+    const fenceL = plane(7.6, 0.85, fenceMat); fenceL.position.set(-4.2, 0.425, 2.2); te.add(fenceL);
+    const fenceR = plane(7.0, 0.85, fenceMat); fenceR.position.set(4.5, 0.425, 2.2); te.add(fenceR);
+    [[-4.2, 7.6], [4.5, 7.0]].forEach(([cx, w]) => {
+      [0.15, 0.45, 0.8].forEach((y) => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, w, 8), bambooMat);
+        pole.rotation.z = Math.PI / 2; pole.position.set(cx, y, 2.16); te.add(pole);
+      });
+      for (let x = cx - w / 2; x <= cx + w / 2 + 0.01; x += 1.0) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0, 8), bambooMat);
+        post.position.set(x, 0.5, 2.16); te.add(post);
+      }
+    });
+    [[-0.4], [1.0]].forEach(([x]) => {
+      const gate = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.95, 8), mat("gateBamboo", () => ({ color: "#8A7A4A" })));
+      gate.position.set(x, 0.475, 2.2); gate.castShadow = true; te.add(gate); // FIX-TERAS1: smaller, darker, stops reading as giant pale pillars
+    });
+    // Neighbour houses flanking the main house (same row, facing
+    // the street), so the terrace cameras never see a sky gap past
+    // the main wall's ends.
+    [[-7.5, "nbHouseL"], [7.5, "nbHouseR"]].forEach(([x, key]) => {
+      const w = box(4.5, 3.6, 0.3, mat(key as string, () => ({ map: facade(key as string, 4.5, 3.6, { wall: "#DCC8A0", shutter: "#5A4630", door: true, timber: true }), color: "#DCC8A0" })));
+      w.position.set(x as number, 1.8, -2.2); te.add(w);
+      const r = box(5.0, 0.15, 2.4, roofTerasMat); r.position.set(x as number, 4.0, -2.6); r.rotation.x = 0.4; te.add(r);
+    });
+    // Far houses across the street + far canopy treeline, so the
+    // outward cameras (N49/N50) have a background past the street.
+    const farL = box(4.5, 3.0, 0.3, mat("farHouseL", () => ({ map: facade("farHouseL", 4.5, 3, { wall: "#D8C8A8", shutter: "#5A4630", door: true }), color: "#D8C8A8" })));
+    farL.position.set(-5, 1.5, 8.2); te.add(farL);
+    const farLroof = box(5.0, 0.15, 2.2, roofTerasMat); farLroof.position.set(-5, 3.3, 7.9); farLroof.rotation.x = 0.4; te.add(farLroof);
+    const farLchimney = box(0.5, 1.0, 0.5, mat("chimney2", () => ({ color: "#8A5A4A" }))); farLchimney.position.set(-4.2, 3.6, 7.9); te.add(farLchimney);
+    const farR = box(4.5, 3.0, 0.3, mat("farHouseR", () => ({ map: facade("farHouseR", 4.5, 3, { wall: "#C8B898", shutter: "#5A4630", door: true }), color: "#C8B898" })));
+    farR.position.set(8.5, 1.5, 8.0); te.add(farR);
+    const farRroof = box(5.0, 0.15, 2.2, roofTerasMat); farRroof.position.set(8.5, 3.3, 7.7); farRroof.rotation.x = 0.4; te.add(farRroof);
+    // Canopy treeline: 3D spheres (Lambert, lit by the rig, so they
+    // read in day and dusk alike), behind the far houses and down
+    // the left end of the street.
+    const canopyCols = ["#3A5A2A", "#4A6A35", "#2E4A24"];
+    for (let i = 0; i < 12; i++) {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(1.1 + (i % 3) * 0.2, 10, 8), mat(`canopy${i}`, () => ({ color: canopyCols[i % 3] })));
+      s.position.set(-16 + i * 2.9, 2.2 + (i % 4) * 0.4, 13 + (i % 3)); s.castShadow = true; te.add(s); // FIX-TERAS1: smaller, further back
+    }
+    for (let i = 0; i < 5; i++) {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(1.1 + (i % 2) * 0.2, 10, 8), mat(`canopyX${i}`, () => ({ color: canopyCols[(i + 1) % 3] }))); // FIX-TERAS1: smaller
+      s.position.set(-13, 2.5 + (i % 3) * 0.4, -2 + i * 2); s.castShadow = true; te.add(s);
+    }
+    // Banana trees: two in the yard, two across the street (shared
+    // sway loop with the warung bananas).
+    [[-4.6, 0.8], [4.9, 1.2], [-7.5, 6.0], [7.5, 5.8]].forEach(([x, z]) => {
+      const b = this.buildBanana(x, z);
+      this.bananaFronds.push({ g: b, ph: x * 1.3 + z });
+      te.add(b);
+    });
+    // Grass tufts in the yard and along the street edges.
+    const terasTuftSpots: [number, number, number][] = [];
+    for (let i = 0; i < 18; i++) terasTuftSpots.push([((i * 37) % 13) - 6 + (i % 3) * 0.4, 0, 1.2 + ((i * 53) % 9) * 0.1]);
+    for (let i = 0; i < 10; i++) terasTuftSpots.push([((i * 41) % 17) - 8, 0, 5.3 + (i % 2) * 0.2]);
+    const terasTufts = this.buildTufts(terasTuftSpots);
+    terasTufts.mesh.scale.setScalar(0.7); // FIX-TERAS1: 0.5 m cones read as spikes, 0.35 m effective here (warung tufts untouched)
+    this.tuftBase.push(terasTufts); te.add(terasTufts.mesh);
+    // FIX-TERAS1: foreground banana leaves near the lens REMOVED:
+    // flat dark planes read as floating diamonds / black bars in
+    // the top corners of the terrace close-ups (N09/N15/N37/N38).
+    // Pecking chicken in the yard (N09): cream body, head group
+    // that pecks (rotation.x in update), orange beak, red comb.
+    const chicken = new THREE.Group();
+    const chBody = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), mat("chicken", () => ({ color: "#E8E0D0" })));
+    chBody.scale.set(1, 0.85, 1.3); chBody.position.y = 0.16; chBody.castShadow = true; chicken.add(chBody);
+    this.chickenHead = new THREE.Group();
+    const chHead = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), mat("chicken2", () => ({ color: "#E8E0D0" })));
+    this.chickenHead.add(chHead);
+    const chBeak = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.09, 6), mat("chickenBeak", () => ({ color: "#E8A23A" })));
+    chBeak.rotation.x = Math.PI / 2; chBeak.position.set(0, 0, 0.1); this.chickenHead.add(chBeak);
+    const chComb = box(0.03, 0.05, 0.06, mat("chickenComb", () => ({ color: "#C83A2E" })));
+    chComb.position.set(0, 0.09, 0); this.chickenHead.add(chComb);
+    this.chickenHead.position.set(0, 0.32, 0.18); chicken.add(this.chickenHead);
+    [[-0.05], [0.05]].forEach(([x]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 6), mat("chickenLeg", () => ({ color: "#E8A23A" })));
+      leg.position.set(x as number, 0.06, 0); chicken.add(leg);
+    });
+    const chTail = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.14, 6), mat("chicken3", () => ({ color: "#C8B898" })));
+    chTail.rotation.x = -0.8; chTail.position.set(0, 0.22, -0.2); chicken.add(chTail);
+    chicken.position.set(-2.2, 0, 1.6); chicken.rotation.y = 0.7; te.add(chicken);
+    // Motor far down the street (N15/N38 only, see update): the
+    // same motorBike texture as the warung motor, its own mesh so
+    // it is not hidden with the warung group.
+    this.terasMotor = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: motorBike(), transparent: true, side: THREE.DoubleSide }));
+    this.terasMotor.position.set(-8, 0.7, 3.2); this.terasMotor.layers.set(NOINK); this.terasMotor.visible = false; te.add(this.terasMotor);
+    // Kitchen smoke: 3 sprites over the main house chimney, 3 over
+    // the far-left house chimney; they rise and fade in a loop.
+    [[-2.8, 5.6, -3.2], [-4.2, 4.1, 7.9]].forEach(([sx, sy, sz], ci) => {
+      for (let i = 0; i < 3; i++) {
+        const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(0.92, 0.9, 0.85), transparent: true, opacity: 0.3, depthWrite: false }));
+        m.scale.setScalar(0.5); m.layers.set(NOINK);
+        this.terasSmoke.push({ m, x: sx as number, y: sy as number, z: sz as number, ph: ci * 3 + i });
+        te.add(m);
+      }
+    });
+    // Afternoon dust motes over the terrace (N12/N41/N42: dust in
+    // the afternoon light; small, in-palette, seeded positions so
+    // the render reproduces).
+    for (let i = 0; i < 10; i++) {
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex(), color: new THREE.Color(1, 0.95, 0.8), transparent: true, opacity: 0.5, depthWrite: false }));
+      m.scale.setScalar(0.06 + (i % 3) * 0.03); m.layers.set(NOINK);
+      this.terasDust.push({ m, x: -2 + (i % 5) * 0.9, y: 0.5 + (i % 4) * 0.5, z: -1 + (i % 3) * 0.8, ph: i * 1.7, sp: 0.05 + (i % 3) * 0.02 });
+      te.add(m);
+    }
+    R.add(te);
     this.phoneCard = new THREE.Group();
     const phoneBody = box(0.72, 1.42, 0.06, darkMat);
     phoneBody.position.z = -0.035; this.phoneCard.add(phoneBody);
@@ -820,8 +1123,10 @@ export class World {
     });
     // ---- set gating ----
     const isWarung = WARUNG_SHOTS.has(id);
-    this.bedroom.visible = !isWarung;
+    const isTeras = TERAS_SHOTS.has(id);
+    this.bedroom.visible = !isWarung && !isTeras;
     this.warung.visible = isWarung;
+    this.teras.visible = isTeras;
     const isPhoneShot = id === "N04" || id === "N06" || id === "N30" || id === "N35";
     this.phoneCard.visible = isPhoneShot;
     // BLOK KAMAR gated props: each only in its own shot.
@@ -870,6 +1175,41 @@ export class World {
       this.motor.visible = true;
       this.motor.position.x = -8 + ((f - shot.a) / Math.max(1, shot.b - shot.a)) * 16;
     } else this.motor.visible = false;
+    // ---- BLOK TERAS environment motion (min 3 purposeful
+    // movements per shot, moving from the first second) ----
+    if (isTeras) {
+      this.terasFanBlades.rotation.z = f * 0.3;
+      this.terasCurtains.forEach((c, i) => {
+        // N38: the left curtain (someone peeking) sways hard;
+        // everywhere else both sway gently.
+        const amp = id === "N38" && i === 0 ? 0.25 : 0.08;
+        c.rotation.y = amp * Math.sin(f / 25 + i * 2);
+      });
+      this.terasSmoke.forEach((s, i) => {
+        const p = ((u * 0.12 + i * 0.33) % 1);
+        s.m.position.set(s.x + Math.sin(f / 30 + i) * 0.1 * p, s.y + p * 1.6, s.z);
+        (s.m.material as THREE.SpriteMaterial).opacity = 0.3 * (1 - p);
+        s.m.scale.setScalar(0.5 + p * 0.9);
+      });
+      this.terasDust.forEach((d) => {
+        d.m.position.set(d.x + Math.sin(f * d.sp + d.ph) * 0.12, d.y + Math.sin(f * d.sp * 0.7 + d.ph) * 0.15, d.z);
+      });
+      this.terasClothes.forEach((c, i) => { c.rotation.x = 0.06 * Math.sin(f / 28 + i * 2); });
+      // Chicken pecks in the yard (head dips down and back up).
+      this.chickenHead.rotation.x = 0.15 + 0.45 * Math.max(0, Math.sin(f / 6));
+      // Sleeping cat breathes on the terrace.
+      this.catBody.scale.y = 0.45 * (1 + 0.04 * Math.sin(f / 40));
+      // The leaning broom shifts slightly in N38/N39.
+      this.terasBroom.rotation.z = 0.15 + (id === "N38" || id === "N39" ? 0.02 * Math.sin(f / 20) : 0);
+      // Motor far down the street (N15, N38 only): from the far end
+      // of the visible street toward the house, small in frame.
+      if (id === "N15" || id === "N38") {
+        this.terasMotor.visible = true;
+        const k = (f - shot.a) / Math.max(1, shot.b - shot.a);
+        this.terasMotor.position.x = -10 + k * 4;
+        this.terasMotor.position.z = id === "N15" ? 3.2 : 3.0;
+      } else this.terasMotor.visible = false;
+    }
     // ---- hero phone per shot ----
     if (isPhoneShot) {
       const key = id === "N04" ? "wait" : id === "N06" ? "feed" : id === "N30" ? "win100" : "zero";
@@ -913,8 +1253,24 @@ export class World {
       }
     }
     // ---- cast (old cast, drawPerson billboards) ----
+    // BLOK TERAS: the walking debt collector moves across the shot
+    // (frame-driven slot x + walk phase, so his legs step instead
+    // of freezing mid-stride): N37 far down the street toward the
+    // fence, N49/N50 passing far on the street behind Ujangkeju.
+    // Billboards yaw to face the camera, so he slides sideways
+    // facing the lens, the same convention as every walking figure
+    // in this engine.
+    let slots = SLOTS[id] ?? [];
+    if (id === "N37" || id === "N49" || id === "N50") {
+      const w = id === "N37" ? { x0: -4.5, x1: -3.2, a: 3034, b: 3095 } // FIX-TERAS1: inside the cone
+        : id === "N49" ? { x0: 1.8, x1: 1.0, a: 4180, b: 4240 } // FIX-TERAS1
+        : { x0: 1.0, x1: 0.2, a: 4241, b: 4303 }; // FIX-TERAS1
+      const k = clamp01((f - w.a) / Math.max(1, w.b - w.a));
+      const px = w.x0 + (w.x1 - w.x0) * k;
+      slots = slots.map((s) => (s.role === "penagih" ? { ...s, x: px, phase: (f - w.a) / 24 } : s));
+    }
     const camInfo = { pos: cam.position, right: new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(new THREE.Vector3(c.look[0], c.look[1], c.look[2]), cam.position).normalize(), new THREE.Vector3(0, 1, 0)).normalize(), sun: sunDir };
-    const st = stage(SLOTS[id] ?? [], phase, f, camInfo);
+    const st = stage(slots, phase, f, camInfo);
     this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     this.frustum.setFromProjectionMatrix(this.m4);
     st.places.forEach((p, i) => {
