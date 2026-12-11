@@ -356,9 +356,10 @@ export const makeVillageHouse = (w: number, h: number, d: number, v: HouseVarian
   const roofH = v.colonial ? h * 0.75 : h * 0.45;
   const roof = cone(Math.max(w, d) * 0.75, roofH, new THREE.MeshLambertMaterial({ map: roofHD(v.roof) }), 4);
   roof.position.y = stilt + h + roofH / 2; roof.rotation.y = Math.PI / 4; g.add(roof);
-  // Ridge beam along the roof top.
-  const ridge = box(w * 0.9, 0.06, 0.08, lam("#3A2818"));
-  ridge.position.y = stilt + h + roofH - 0.03; g.add(ridge);
+  // Ridge beam along the roof top. Shortened and lowered so it sits on
+  // the pyramid faces, never floating above the roof as a stray bar.
+  const ridge = box(w * 0.45, 0.06, 0.08, lam("#3A2818"));
+  ridge.position.y = stilt + h + roofH * 0.7; g.add(ridge);
   // 3D open door (dark, swung out) on the chosen side.
   const door = plane(0.34, 0.62, lam("#2A1A0E", { side: THREE.DoubleSide }));
   door.position.set(v.doorLeft ? -w * 0.28 : w * 0.28, stilt + 0.31, d / 2 + 0.18);
