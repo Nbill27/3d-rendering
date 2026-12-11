@@ -135,10 +135,19 @@ jobs:
 
       - name: Create 8 GB swap (EEVEE on llvmpipe is memory-hungry)
         run: |
-          sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          # The runner image already ships an active /swapfile, so creating
+          # a new one at the same path fails with "Text file busy"
+          # (run #2, 11 Des 2026: 14/15 jobs died here in 26 s, before
+          # Blender was even installed). Turn swap off and remove it
+          # first, then create our own 8G file. If the old file still
+          # cannot be removed, fall back to a different path.
+          sudo swapoff -a || true
+          sudo rm -f /swapfile || true
+          if [ -e /swapfile ]; then SWAPFILE=/swapfile2; else SWAPFILE=/swapfile; fi
+          sudo fallocate -l 8G "$SWAPFILE" || sudo dd if=/dev/zero of="$SWAPFILE" bs=1M count=8192
+          sudo chmod 600 "$SWAPFILE"
+          sudo mkswap "$SWAPFILE"
+          sudo swapon "$SWAPFILE"
           free -h
 
       - name: Install Blender 4.5.3 (portable, matches the local build)
