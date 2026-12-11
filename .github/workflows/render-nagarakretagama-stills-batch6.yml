@@ -1,0 +1,95 @@
+# Nagarakretagama stills batch 6 (proof fix + propagation, wowo
+# 2026-12-11 14:29 WIB exception still in force).
+# QA batch 5 proof verdict JALUR A BERSYARAT: 2/8 pass marginal
+# (S09 75, S11a 75), avg 72.0 vs 66.0 for the same shots in batch 4.
+# makeLontar2 and the S11 real-scene twist are proven. Batch 6 fixes
+# the specific proof defects in one pass and propagates the new props
+# to the remaining failing shots:
+# - S01/S02: fire2 moved inside the portrait frustum flanking the
+#   table (batch 5 flames were off-frame, hook had no visible fire),
+#   table/lontar smaller, camera back, foreground props on the table,
+#   capital vision redrawn as a layered city (was a house icon).
+# - S09/S06: bigger wall panels with lontar2, centre banner, rug,
+#   second hanging lamp (wall/floor were ~50% empty).
+# - S11a/S11b: year plates and lontar pulled inside the frame,
+#   Brandes shifted right so the lontar no longer covers his face.
+# - S15/S18: island coasts detailed (no more octagon Kalimantan /
+#   Papua, plank Sumatra / Jawa), relief peaks, KALIMANTAN label clear
+#   of the lamp, compass and boats clear of the stand legs, return
+#   line starts inside the panel with the arrow on its end.
+# - S17: scorch stronger, ash piles, second charred beam, dark smoke,
+#   lontar pulled inside the frame.
+# - Propagation: makeFire2 for EVERY fire (S03/S04/S05/S06/S07/S08,
+#   including passing S03/S07/S08 for continuity between adjacent
+#   shots, re-verified here), script-texture writing leaves + lontar2
+#   stacks S10/S13, smaller year plates, S14 timeline raised and Artha
+#   moved left so 1740 is uncovered, S16 incense smoke enlarged and
+#   banners pulled in, S19 etalase lontar2 + wall pictures/banner in
+#   frame + bordered rug. Dead makeLontar/makeFire builders removed.
+# All 19 shots re-rendered at the LOCKED mid frames (1972 frames,
+# 65.73 s) and re-QA'd 19/19 (bar 80, min 75). Full render only after
+# 19/19 pass. Push this workflow file LAST so it triggers the run.
+# NOTE on audio: the composition is visual-only at still-render time
+# (no <Audio> / staticFile references in src/), so this workflow does
+# NOT decode audio.
+# Mid-shot still frames: S01 f55, S02 f157, S03 f253, S04 f360,
+# S05 f425, S06 f477, S07 f590, S08 f699, S09 f803, S10 f908,
+# S11a f1010, S11b f1081, S13 f1240, S14 f1364, S15 f1475, S16 f1583,
+# S17 f1705, S18 f1786, S19 f1877.
+name: Render Nagarakretagama stills batch6
+
+on:
+  push:
+    branches: [nagarakretagama]
+    paths: [.github/workflows/render-nagarakretagama-stills-batch6.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 55 }
+          - { shot: "02", frame: 157 }
+          - { shot: "03", frame: 253 }
+          - { shot: "04", frame: 360 }
+          - { shot: "05", frame: 425 }
+          - { shot: "06", frame: 477 }
+          - { shot: "07", frame: 590 }
+          - { shot: "08", frame: 699 }
+          - { shot: "09", frame: 803 }
+          - { shot: "10", frame: 908 }
+          - { shot: "11a", frame: 1010 }
+          - { shot: "11b", frame: 1081 }
+          - { shot: "13", frame: 1240 }
+          - { shot: "14", frame: 1364 }
+          - { shot: "15", frame: 1475 }
+          - { shot: "16", frame: 1583 }
+          - { shot: "17", frame: 1705 }
+          - { shot: "18", frame: 1786 }
+          - { shot: "19", frame: 1877 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nagarakretagama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nagarakretagama
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nagarakretagama
+      - run: npx remotion browser install
+        working-directory: nagarakretagama
+      - run: |
+          mkdir -p stills/batch6
+          npx remotion still src/index.ts NagarakretagamaShort stills/batch6/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: nagarakretagama
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nagarakretagama-still-batch6-shot-${{ matrix.shot }}
+          path: nagarakretagama/stills/batch6/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
