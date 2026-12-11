@@ -520,7 +520,8 @@ export const grassHD = () => ctex("grassHD", 1024, 1024, (g, r) => {
   const S = 1024;
   // Differentiation pass: Sulawesi laterite forest floor, not Papua's bright lime savanna lawn.
   // Olive-brown base with red-brown laterite blotches and deep-green patches, grass tufts on top.
-  g.fillStyle = "#7d8a3a"; g.fillRect(0, 0, S, S);
+  // Fix round 1: base and light tufts darkened, the lime-yellow read as garish under the lights.
+  g.fillStyle = "#5f6e2e"; g.fillRect(0, 0, S, S);
   // Round 1f (FASE 1, global ground): the 1e field still read as one
   // flat green because 16 blotches at alpha 0.35 were too few and too
   // faint at camera distance. Now 30 large blotches at alpha 0.5 in
@@ -539,7 +540,7 @@ export const grassHD = () => ctex("grassHD", 1024, 1024, (g, r) => {
   for (let i = 0; i < 1400; i++) { // tufts ~90 per m2
     const x = U(r, 0, S), y = U(r, 0, S), h = U(r, 7, 16), lean = U(r, -3, 3), light = r() < 0.4;
     wrap2(S, S, x, y, 20, (xx, yy) => {
-      g.strokeStyle = light ? "rgba(178,200,110,0.35)" : "rgba(70,110,40,0.45)";
+      g.strokeStyle = light ? "rgba(140,160,85,0.3)" : "rgba(70,110,40,0.45)";
       g.beginPath(); g.moveTo(xx - 3 + lean, yy - h); g.lineTo(xx, yy); g.lineTo(xx + 3 + lean, yy - h * 0.8); g.stroke();
     });
   }

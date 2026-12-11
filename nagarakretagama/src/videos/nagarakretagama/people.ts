@@ -15,7 +15,7 @@
 // Old cast design: round bean head, half-closed eyes, no nose, ink outline,
 // volumed body, real hands. Poses: write (seated, both hands reaching to
 // the low desk, alternating bob), run (old run mode, 12 deg forward lean,
-// high knee), carry (old bags prop on the shoulder), stand, march, lift
+// high knee), carry (bags prop draws a lontar stack), stand, march, lift
 // (right arm points up, the 3D lontar sits at the pointing hand).
 import { Pen, bodyFront, headBlob } from "./toon";
 import type { Outfit, Expr as OldExpr, Prop } from "./toon";
@@ -162,14 +162,20 @@ const POSE: Record<CharPose, PoseDef> = {
   // the lontar leaf and the lamp are 3D props in world.ts.
   write: {
     mode: "sit", expr: "neutral", tilt: 2, headTilt: 12,
-    hold: (g, _role, phase) => ({ side: 1, at: [g.tcx + 1.15 * g.Ta, g.torsoBot + 0.04 * g.HH + Math.sin(phase * Math.PI * 2) * 3] }),
-    hold2: (g, _role, phase) => ({ side: -1, at: [g.tcx - 1.15 * g.Ta, g.torsoBot + 0.04 * g.HH - Math.sin(phase * Math.PI * 2) * 3] }),
+    hold: (g, _role, phase) => ({ side: 1, at: [g.tcx + 1.15 * g.Ta, g.torsoBot - 0.5 * g.HH + Math.sin(phase * Math.PI * 2) * 3] }),
+    hold2: (g, _role, phase) => ({ side: -1, at: [g.tcx - 1.15 * g.Ta, g.torsoBot - 0.5 * g.HH - Math.sin(phase * Math.PI * 2) * 3] }),
+    post: (p, g, _role, phase) => {
+      // a short reed pen in the right hand, tip on the leaf
+      const hx = g.tcx + 1.15 * g.Ta, hy = g.torsoBot - 0.5 * g.HH + Math.sin(phase * Math.PI * 2) * 3;
+      p.stroke([[hx + 2, hy - 16], [hx - 8, hy + 4]], 3, "#3A2A1A");
+      p.dot(hx - 8, hy + 4, 2.5, "#3A2A1A");
+    },
   },
   // S04 penjaga flees, S05/S06 Brandes runs to the library: old run mode
   // (12 deg forward lean, high knee), stern and focused.
   run: { mode: "run", expr: "stern", tilt: 0 },
-  // S07/S08 Brandes carries the lontar stack (old bags prop on the
-  // shoulder, the stack itself is a 3D prop in world.ts).
+  // S07/S08 Brandes carries the lontar stack (the bags prop draws a
+  // lontar leaf stack in the hand, toon.ts fix round 1, never groceries).
   carry: { mode: "march", expr: "neutral", tilt: 4, prop: "bags" },
   // S03 penjaga stands at the gate, S07 KNIL stand at the door, S10 raja
   // stands in the background, S14 Artha stands by the finished copy,
@@ -181,6 +187,9 @@ const POSE: Record<CharPose, PoseDef> = {
   // calm. The spear is NOT drawn; the 3D lontar prop in world.ts sits at
   // the pointing hand (geom.pointHand), so it reads as held, not pasted.
   lift: { mode: "stand", expr: "calm", tilt: 2, headTilt: -8, point: 1 },
+  // S19 pustakawan welcomes the visitor to the etalase: both hands open
+  // at shoulder height, calm.
+  welcome: { mode: "stand", expr: "calm", tilt: 0, openHands: 1 },
 };
 
 /** one person: role + pose + phase. Design space 600 x 1000, feet y 975.

@@ -1380,15 +1380,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.dot(hx, hy, 5.5 * u);
       }
     } else if (prop === "bags") {
-      // a heavy grocery bag at the hand: paper bag with a baguette and leafy greens
-      // poking out of the top, so the "carries heavy bags" beat reads at a glance
-      p.stroke([[hx - 5 * u, hy - 14 * u], [hx + 5 * u, hy - 14 * u]], 3 * u, "#8A5A34");
-      p.poly([[hx - 17 * u, hy - 6 * u], [hx + 17 * u, hy - 6 * u], [hx + 14 * u, hy + 34 * u], [hx - 14 * u, hy + 34 * u]], "#B98A4A", 2.5 * u);
-      p.stroke([[hx - 16 * u, hy + 8 * u], [hx + 16 * u, hy + 8 * u]], 2 * u, "#8A5A34");
-      p.stroke([[hx - 15 * u, hy + 20 * u], [hx + 15 * u, hy + 20 * u]], 2 * u, "#8A5A34");
-      p.band([[hx - 8 * u, hy - 6 * u], [hx + 2 * u, hy - 26 * u]], "#D9A45A", 5 * u, 1.5 * u, "round");
-      p.stroke([[hx + 8 * u, hy - 6 * u], [hx + 4 * u, hy - 22 * u]], 3.5 * u, "#4A7A3A");
-      p.stroke([[hx + 12 * u, hy - 6 * u], [hx + 14 * u, hy - 18 * u]], 3.5 * u, "#5A8A4A");
+      // a stack of lontar leaves gripped in the hand (Nagarakretagama S07/S08):
+      // thin tan leaves with a dark tie cord, held horizontal at the side,
+      // so the "carries the lontar" beat reads at a glance, never groceries
+      p.poly([[hx - 22 * u, hy - 10 * u], [hx + 22 * u, hy - 10 * u], [hx + 22 * u, hy + 10 * u], [hx - 22 * u, hy + 10 * u]], "#C8A868", 2 * u);
+      p.stroke([[hx - 22 * u, hy - 4 * u], [hx + 22 * u, hy - 4 * u]], 1.5 * u, "#A8823A");
+      p.stroke([[hx - 22 * u, hy + 2 * u], [hx + 22 * u, hy + 2 * u]], 1.5 * u, "#A8823A");
+      p.stroke([[hx - 22 * u, hy + 8 * u], [hx + 22 * u, hy + 8 * u]], 1.5 * u, "#A8823A");
+      p.stroke([[hx - 2 * u, hy - 12 * u], [hx + 2 * u, hy + 12 * u]], 3 * u, "#7A2A2A");
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "bucket") {
       // metal bucket hanging from the hand: handle arc over the hand, water glint on top
@@ -1460,7 +1459,7 @@ export type SideOpts = {
   /** push mode: where the hands land at pose 1, in final canvas units (e.g. the swing kid's back) */
   hand?: [number, number];
   /** held prop in side view: bucket hangs from the near hand, hose aims forward from it, form is carried upright in it;
-   *  bags: a heavy grocery bag hangs from each hand, so the "carries heavy bags" beat reads in the walk;
+   *  bags: a stack of lontar leaves gripped in each hand, so the "carries the lontar" beat reads in the walk;
    *  broom: a push-broom held in the near hand, handle down-forward to a straw fan on the ground, so the
    *  "sweeps the street" beat reads (Fix 16, shots 32-33: the push pose had no broom at all) */
   prop?: "bucket" | "hose" | "form" | "bags" | "broom" | "basket" | "yoke";
@@ -1618,23 +1617,22 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     p.line(curve([hx - 4 * u, hy + 6 * u], [hx - 34 * u, hy + 70 * u], [hx - 78 * u, sole - 8 * u]), "#3A3A3A", 9 * u);
     p.dot(hx, hy, 5.5 * u);
   } else if (prop === "bags") {
-    // heavy grocery bags at both hands: the near bag is big with a baguette and leafy
-    // greens poking out, the far bag is smaller behind the torso (Batch 4, shot 21)
+    // a stack of lontar leaves gripped in each hand (Nagarakretagama S07/S08):
+    // thin tan leaves with a dark tie cord, held horizontal at the sides,
+    // so the "carries the lontar" beat reads at a glance, never groceries
     const [hx, hy] = near[2];
-    p.stroke([[hx - 5 * u, hy - 14 * u], [hx + 5 * u, hy - 14 * u]], 3 * u, "#8A5A34");
-    p.poly([[hx - 17 * u, hy - 6 * u], [hx + 17 * u, hy - 6 * u], [hx + 14 * u, hy + 34 * u], [hx - 14 * u, hy + 34 * u]], "#B98A4A", 2.5 * u);
-    p.stroke([[hx - 16 * u, hy + 8 * u], [hx + 16 * u, hy + 8 * u]], 2 * u, "#8A5A34");
-    p.stroke([[hx - 15 * u, hy + 20 * u], [hx + 15 * u, hy + 20 * u]], 2 * u, "#8A5A34");
-    p.band([[hx - 8 * u, hy - 6 * u], [hx + 2 * u, hy - 26 * u]], "#D9A45A", 5 * u, 1.5 * u, "round");
-    p.stroke([[hx + 8 * u, hy - 6 * u], [hx + 4 * u, hy - 22 * u]], 3.5 * u, "#4A7A3A");
-    p.stroke([[hx + 12 * u, hy - 6 * u], [hx + 14 * u, hy - 18 * u]], 3.5 * u, "#5A8A4A");
+    p.poly([[hx - 22 * u, hy - 10 * u], [hx + 22 * u, hy - 10 * u], [hx + 22 * u, hy + 10 * u], [hx - 22 * u, hy + 10 * u]], "#C8A868", 2 * u);
+    p.stroke([[hx - 22 * u, hy - 4 * u], [hx + 22 * u, hy - 4 * u]], 1.5 * u, "#A8823A");
+    p.stroke([[hx - 22 * u, hy + 2 * u], [hx + 22 * u, hy + 2 * u]], 1.5 * u, "#A8823A");
+    p.stroke([[hx - 22 * u, hy + 8 * u], [hx + 22 * u, hy + 8 * u]], 1.5 * u, "#A8823A");
+    p.stroke([[hx - 2 * u, hy - 12 * u], [hx + 2 * u, hy + 12 * u]], 3 * u, "#7A2A2A");
     p.dot(hx, hy, 5.5 * u);
     if (far) {
       const [fx, fy] = far[2];
-      p.stroke([[fx - 4 * u, fy - 12 * u], [fx + 4 * u, fy - 12 * u]], 2.5 * u, "#8A5A34");
-      p.poly([[fx - 14 * u, fy - 5 * u], [fx + 14 * u, fy - 5 * u], [fx + 11 * u, fy + 28 * u], [fx - 11 * u, fy + 28 * u]], "#A87A3E", 2.2 * u);
-      p.stroke([[fx - 13 * u, fy + 6 * u], [fx + 13 * u, fy + 6 * u]], 1.8 * u, "#7A5426");
-      p.band([[fx - 6 * u, fy - 5 * u], [fx, fy - 20 * u]], "#C9984F", 4 * u, 1.2 * u, "round");
+      p.poly([[fx - 18 * u, fy - 8 * u], [fx + 18 * u, fy - 8 * u], [fx + 18 * u, fy + 8 * u], [fx - 18 * u, fy + 8 * u]], "#B08A48", 2 * u);
+      p.stroke([[fx - 18 * u, fy - 2 * u], [fx + 18 * u, fy - 2 * u]], 1.5 * u, "#96783E");
+      p.stroke([[fx - 18 * u, fy + 4 * u], [fx + 18 * u, fy + 4 * u]], 1.5 * u, "#96783E");
+      p.stroke([[fx - 2 * u, fy - 10 * u], [fx + 2 * u, fy + 10 * u]], 2.5 * u, "#6A2424");
       p.dot(fx, fy, 5.5 * u);
     }
   } else if (prop === "basket") {
