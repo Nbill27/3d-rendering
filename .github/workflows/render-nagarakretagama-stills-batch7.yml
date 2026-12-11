@@ -1,0 +1,65 @@
+# Nagarakretagama stills batch 7 (targeted fix round, wowo
+# 2026-12-11 14:58 WIB: satu ronde perbaikan lagi khusus 12 shot
+# yang gagal). QA batch 6: 7/19 pass marginal (S03 75, S06 75,
+# S07 77, S08 76, S09 75, S11a 76, S11b 75), 12/19 fail, avg 73.8.
+# Batch 7 fixes only the 12 failing shots; the 7 passing shots are
+# not re-rendered and their staging is unchanged (one shared change:
+# run pose forward lean, also seen in S06, low regression risk).
+# Fixes: closer cameras cutting empty sky/floor/wall (main score
+# holder), map islands redrawn from real silhouettes + labels
+# separated + west-to-east route + 1970 plate above subtitle zone,
+# subjects moved out of the subtitle zone (S02/S13/S18), S17 lontar
+# inside the right edge, S05 background guard far/small (no ghost
+# face), smoke stronger S01/S02/S16/S17, bigger subjects.
+# LOCKED mid frames. Push this workflow file LAST so it triggers
+# the run. Visual-only composition, no audio decode needed.
+name: Render Nagarakretagama stills batch7
+
+on:
+  push:
+    branches: [nagarakretagama]
+    paths: [.github/workflows/render-nagarakretagama-stills-batch7.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 55 }
+          - { shot: "02", frame: 157 }
+          - { shot: "04", frame: 360 }
+          - { shot: "05", frame: 425 }
+          - { shot: "10", frame: 908 }
+          - { shot: "13", frame: 1240 }
+          - { shot: "14", frame: 1364 }
+          - { shot: "15", frame: 1475 }
+          - { shot: "16", frame: 1583 }
+          - { shot: "17", frame: 1705 }
+          - { shot: "18", frame: 1786 }
+          - { shot: "19", frame: 1877 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nagarakretagama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nagarakretagama
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nagarakretagama
+      - run: npx remotion browser install
+        working-directory: nagarakretagama
+      - run: |
+          mkdir -p stills/batch7
+          npx remotion still src/index.ts NagarakretagamaShort stills/batch7/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: nagarakretagama
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nagarakretagama-still-batch7-shot-${{ matrix.shot }}
+          path: nagarakretagama/stills/batch7/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
