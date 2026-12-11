@@ -101,34 +101,75 @@ const textPlate = (key: string, text: string, fg: string, bg: string, size = 150
 // warm translucent ground, seen shimmering above the lontar. Canvas
 // 512x320, drawn from code.
 const visionTex = () => ctex("nagaVision", 512, 320, (g) => {
+  // Batch 6 redraw: the old vision read as a house icon + two green
+  // circles (batch 5 S02, 68). Layered capital instead: dawn sky, sun,
+  // distant tiered roofs, candi bentar stepped pillars in the middle,
+  // brick wall with gate gap, clustered beringin crowns, banners,
+  // birds, courtyard ground with a path.
   g.clearRect(0, 0, 512, 320);
-  // Warm sky wash.
   const sky = g.createLinearGradient(0, 0, 0, 320);
-  sky.addColorStop(0, "rgba(232,216,168,0.95)"); sky.addColorStop(1, "rgba(200,160,90,0.95)");
+  sky.addColorStop(0, "#F2DCA8"); sky.addColorStop(0.6, "#E4BC7E"); sky.addColorStop(1, "#C89858");
   g.fillStyle = sky; g.fillRect(0, 0, 512, 320);
-  // Brick wall across the bottom.
-  g.fillStyle = "#8A3A22"; g.fillRect(0, 220, 512, 100);
+  g.fillStyle = "rgba(255,236,180,0.9)";
+  g.beginPath(); g.arc(256, 74, 34, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "rgba(255,248,220,0.55)";
+  g.beginPath(); g.arc(256, 74, 52, 0, Math.PI * 2); g.fill();
+  // Birds.
+  g.strokeStyle = "#5A4028"; g.lineWidth = 3; g.lineCap = "round";
+  for (const [bx, by, bs] of [[92, 52, 12], [140, 78, 9], [392, 46, 11], [428, 74, 8]] as const) {
+    g.beginPath(); g.moveTo(bx - bs, by); g.quadraticCurveTo(bx - bs / 2, by - bs * 0.7, bx, by);
+    g.quadraticCurveTo(bx + bs / 2, by - bs * 0.7, bx + bs, by); g.stroke();
+  }
+  // Distant tiered roofs (three meru silhouettes).
+  const meru = (cx: number, base: number, w: number, tiers: number, col: string) => {
+    g.fillStyle = col;
+    for (let t = 0; t < tiers; t++) {
+      const tw = w * (1 - t * 0.22), ty = base - t * 26;
+      g.beginPath(); g.moveTo(cx - tw / 2, ty); g.lineTo(cx, ty - 30); g.lineTo(cx + tw / 2, ty); g.closePath(); g.fill();
+      g.fillRect(cx - tw * 0.32, ty, tw * 0.64, 10);
+    }
+    g.fillStyle = "#C9A227"; g.fillRect(cx - 3, base - tiers * 26 - 34, 6, 18);
+  };
+  meru(128, 196, 150, 3, "#6A4A30");
+  meru(392, 190, 132, 3, "#5A3E28");
+  meru(256, 178, 190, 4, "#4A3220");
+  // Brick wall across the bottom with a gate gap in the middle.
+  g.fillStyle = "#8A3A22"; g.fillRect(0, 224, 206, 96); g.fillRect(306, 224, 206, 96);
   g.fillStyle = "#6A2A1A";
-  for (let y = 228; y < 320; y += 16) for (let x = (y % 32 ? 0 : 20); x < 512; x += 40) g.fillRect(x, y, 36, 4);
-  // Candi bentar: two stepped pillars in the middle.
-  g.fillStyle = "#7A3220";
-  g.fillRect(206, 120, 42, 100); g.fillRect(264, 120, 42, 100);
-  g.fillRect(196, 100, 62, 20); g.fillRect(254, 100, 62, 20);
-  g.fillRect(206, 84, 42, 16); g.fillRect(264, 84, 42, 16);
-  // Palace roof behind, ijuk dark.
-  g.fillStyle = "#3A2A1A";
-  g.beginPath(); g.moveTo(120, 150); g.lineTo(256, 60); g.lineTo(392, 150); g.closePath(); g.fill();
-  g.fillStyle = "#C9A227"; g.fillRect(250, 40, 12, 30);
-  // Gold banners on both sides.
-  g.fillStyle = "#C9A227";
-  g.fillRect(60, 90, 10, 130); g.fillRect(442, 90, 10, 130);
-  g.fillStyle = "#7A2A2A";
-  g.beginPath(); g.moveTo(70, 95); g.lineTo(110, 110); g.lineTo(70, 125); g.closePath(); g.fill();
-  g.beginPath(); g.moveTo(442, 95); g.lineTo(402, 110); g.lineTo(442, 125); g.closePath(); g.fill();
-  // Beringin crowns.
-  g.fillStyle = "#5A6A3A";
-  g.beginPath(); g.arc(90, 200, 42, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(430, 205, 38, 0, Math.PI * 2); g.fill();
+  for (let y = 232; y < 320; y += 16) for (let x = (y % 32 ? 0 : 20); x < 512; x += 40) {
+    if (x > 190 && x < 306) continue;
+    g.fillRect(x, y, 36, 4);
+  }
+  g.fillStyle = "#A04A28"; g.fillRect(0, 218, 512, 10);
+  // Candi bentar: two stepped pillars flanking the gap.
+  for (const px of [206, 264]) {
+    g.fillStyle = "#7A3220";
+    g.fillRect(px, 150, 42, 170);
+    g.fillRect(px - 8, 132, 58, 20); g.fillRect(px - 2, 112, 46, 20);
+    g.fillRect(px + 4, 94, 34, 18); g.fillRect(px + 10, 78, 22, 16);
+    g.fillStyle = "#5E2616";
+    for (let y = 160; y < 316; y += 22) g.fillRect(px + 4, y, 34, 4);
+  }
+  // Courtyard path through the gate.
+  g.fillStyle = "#D8BE8E";
+  g.beginPath(); g.moveTo(232, 320); g.lineTo(248, 232); g.lineTo(264, 232); g.lineTo(282, 320); g.closePath(); g.fill();
+  // Beringin crowns: clustered circles, not one flat disc.
+  const crown = (cx: number, cy: number, r: number) => {
+    g.fillStyle = "#4A5E30"; g.fillRect(cx - 5, cy + r * 0.4, 10, 320 - cy);
+    const blobs: [number, number, number, string][] = [
+      [0, 0, r, "#5A6A3A"], [-r * 0.7, r * 0.25, r * 0.62, "#4E6034"], [r * 0.7, r * 0.2, r * 0.66, "#66763E"],
+      [-r * 0.3, -r * 0.45, r * 0.58, "#66763E"], [r * 0.35, -r * 0.4, r * 0.55, "#5A6A3A"],
+    ];
+    for (const [dx, dy, br, col] of blobs) { g.fillStyle = col; g.beginPath(); g.arc(cx + dx, cy + dy, br, 0, Math.PI * 2); g.fill(); }
+  };
+  crown(72, 188, 40); crown(444, 182, 36);
+  // Gold banners on poles.
+  for (const px of [150, 356]) {
+    g.fillStyle = "#C9A227"; g.fillRect(px, 108, 7, 128);
+    g.fillStyle = "#7A2A2A";
+    g.beginPath(); g.moveTo(px + 7, 114); g.lineTo(px + 44, 128); g.lineTo(px + 7, 142); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(px + 7, 148); g.lineTo(px + 36, 160); g.lineTo(px + 7, 172); g.closePath(); g.fill();
+  }
 });
 const SUN_SPOT: Record<number, { x: number; y: number; s: number; c: string; o: number }> = {
   1: { x: 0.6, y: 0.55, s: 70, c: "#FF8030", o: 1 },
@@ -187,43 +228,6 @@ const makePalmTree = (h = 3.4, seed = 1): Asset => {
   }
   return { g, update: (t) => { fronds.forEach((fr) => { fr.rotation.x = (fr.userData.baseRot as number) + Math.sin(t * 1.1 + (fr.userData.ph as number)) * 0.05; }); } };
 };
-// Lontar leaf bundle: a stack of thin palm-leaf sheets tied with string,
-// one slightly charred edge (the saved copy, PROP_LONTAR_SELAMAT).
-const makeLontar = (charred = false, scale = 1): THREE.Group => {
-  const g = new THREE.Group();
-  const leafMat = lam("nagaLontarLeaf", () => ({ color: "#C8A868" }));
-  const leafMat2 = lam("nagaLontarLeaf2", () => ({ color: "#B89858" }));
-  const charMat = lam("nagaLontarChar", () => ({ color: "#5A3A22" }));
-  for (let i = 0; i < 5; i++) {
-    const leaf = box(0.5 * scale, 0.02, 0.16 * scale, i % 2 ? leafMat2 : leafMat);
-    leaf.position.y = i * 0.025 * scale; leaf.rotation.y = (i % 2 ? 1 : -1) * 0.02;
-    g.add(leaf);
-  }
-  if (charred) {
-    const edge = box(0.06 * scale, 0.12 * scale, 0.16 * scale, charMat);
-    edge.position.set(0.24 * scale, 0.06 * scale, 0); g.add(edge);
-  }
-  const tie = cyl(0.012, 0.012, 0.2 * scale, lam("nagaLontarTie", () => ({ color: "#7A5A2A" })), 6);
-  tie.rotation.x = Math.PI / 2; tie.position.y = 0.06 * scale; g.add(tie);
-  // Round 2: a visible RED tie band around the middle of the stack, so the
-  // lifted lontar (S09/S17) reads as a bound stack, not a comb/rake of
-  // thin leaf edges when tilted toward the camera.
-  // Round 3: band bigger (0.58 wide, 0.07 thick) + thin dark groove lines
-  // on both long side faces + alternating leaf tones; batch 3 the tilted
-  // stack still read as one solid gold bar (the band was only a small
-  // dark dot, the flat top leaf a slab).
-  const grooveMat = lam("nagaLontarGroove", () => ({ color: "#3A2A1A" }));
-  for (let i = 0; i < 4; i++) {
-    for (const side of [-1, 1]) {
-      const gr = box(0.46 * scale, 0.008, 0.004, grooveMat);
-      gr.position.set(0, (i * 0.025 + 0.012) * scale, side * 0.081 * scale);
-      g.add(gr);
-    }
-  }
-  const band = box(0.58 * scale, 0.07 * scale, 0.2 * scale, lam("nagaLontarBand", () => ({ color: "#A02020" })));
-  band.position.y = 0.05 * scale; g.add(band);
-  return g;
-};
 // Library rack: dark wood frame, 3 shelves, rows of lontar leaves.
 const makeRakLontar = (burned = 0): THREE.Group => {
   const g = new THREE.Group();
@@ -261,47 +265,12 @@ const makeGudangMesiu = (): { g: THREE.Group; roof: THREE.Mesh; walls: THREE.Mes
   roofM.position.y = 1.3; roofM.rotation.y = Math.PI / 4; roofM.castShadow = true; g.add(roofM);
   return { g, roof: roofM, walls };
 };
-// One flame: 3 opaque cones side by side + 2 side tongues + a soft glow
-// disc, basic material (emissive, blooms), flickers by scale in update().
-// Round 3: the cones are OPAQUE and offset sideways (not nested and
-// transparent): batch 3 the brick wall showed through the outer cone and
-// the nested cluster read as one smooth traffic cone. The flicker scales
-// each cone in place (update scales the mesh, not its position), so the
-// offsets survive.
-const makeFire = (s = 1): { g: THREE.Group; cones: THREE.Mesh[] } => {
-  const g = new THREE.Group();
-  const mats = [
-    new THREE.MeshBasicMaterial({ color: "#C8321A" }),
-    new THREE.MeshBasicMaterial({ color: "#F09028" }),
-    new THREE.MeshBasicMaterial({ color: "#FFE8A0" }),
-  ];
-  const cones: THREE.Mesh[] = [];
-  const sizes: [number, number, number][] = [[0.38, 1.05, 0], [0.26, 0.85, 0.16], [0.13, 0.6, -0.14]];
-  sizes.forEach(([r, h, dx], i) => {
-    const c = new THREE.Mesh(new THREE.ConeGeometry(r * s, h * s, 8), mats[i]);
-    c.position.set(dx * s, (h * s) / 2, 0); c.layers.set(NOINK); c.userData.base = 1; c.userData.ph = i * 2.1;
-    g.add(c); cones.push(c);
-  });
-  // Two side tongues, tilted outward, so the flame is an irregular
-  // cluster, not one smooth cone.
-  for (const side of [-1, 1]) {
-    const c = new THREE.Mesh(new THREE.ConeGeometry(0.2 * s, 0.65 * s, 8), mats[1]);
-    c.position.set(side * 0.22 * s, 0.32 * s, 0); c.rotation.z = -side * 0.18;
-    c.layers.set(NOINK); c.userData.base = 1; c.userData.ph = side * 1.3;
-    g.add(c); cones.push(c);
-  }
-  // Soft glow disc behind the flames (not in `cones`, so it does not
-  // flicker-scale with them).
-  const glow = plane(1.8 * s, 1.8 * s, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#F09028", transparent: true, opacity: 0.35, depthWrite: false }));
-  glow.position.set(0, 0.55 * s, -0.12 * s); glow.layers.set(NOINK); g.add(glow);
-  return { g, cones };
-};
 // One smoke column: 3 soft discs stacked, rising and fading in a loop.
-const makeSmoke = (dark = false): { g: THREE.Group; puffs: THREE.Mesh[] } => {
+const makeSmoke = (dark = false, scale = 1): { g: THREE.Group; puffs: THREE.Mesh[] } => {
   const g = new THREE.Group();
   const puffs: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
-    const m = plane(1.2, 1.2, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: dark ? "#3A3A3A" : "#8A8A8A", transparent: true, opacity: 0.4, depthWrite: false }));
+    const m = plane(1.2 * scale, 1.2 * scale, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: dark ? "#3A3A3A" : "#C8C8C8", transparent: true, opacity: 0.4, depthWrite: false }));
     m.layers.set(NOINK); m.userData.off = i / 3;
     g.add(m); puffs.push(m);
   }
@@ -388,22 +357,22 @@ const makeLontar2 = (charred = false, scale = 1): THREE.Group => {
 const makeFire2 = (s = 1): { g: THREE.Group; cones: THREE.Mesh[] } => {
   const g = new THREE.Group();
   const cols = ["#C8321A", "#E85A18", "#F09028", "#FFC840", "#FFF0B0"];
-  const profile = [[0.001, 0], [0.15, 0.06], [0.17, 0.3], [0.12, 0.6], [0.05, 0.86], [0.001, 1.0]]
+  const profile = [[0.001, 0], [0.22, 0.06], [0.25, 0.3], [0.17, 0.6], [0.07, 0.86], [0.001, 1.0]]
     .map(([x, y]) => new THREE.Vector2(x, y));
   const tongueGeo = new THREE.LatheGeometry(profile, 10);
   const cones: THREE.Mesh[] = [];
   const tongues: [number, number, number, number][] = [
     // dx, dz, height, colour index
-    [0, 0, 1.15, 1], [-0.2, 0.05, 0.85, 0], [0.2, 0.03, 0.92, 0],
+    [0, 0, 1.2, 1], [-0.26, 0.05, 0.88, 0], [0.26, 0.03, 0.95, 0],
     [-0.11, -0.08, 0.78, 2], [0.12, -0.06, 0.82, 2], [0, 0.06, 0.68, 3], [0.02, 0.1, 0.45, 4],
   ];
   tongues.forEach(([dx, dz, h, ci], i) => {
     const m = new THREE.Mesh(tongueGeo, new THREE.MeshBasicMaterial({ color: cols[ci] }));
-    m.scale.set(s, h * s, 0.5 * s);
+    m.scale.set(s * 1.15, h * s, 0.55 * s);
     m.position.set(dx * s, 0, dz * s);
     m.rotation.z = -dx * 0.55; m.rotation.x = dz * 0.4;
     m.layers.set(NOINK); m.userData.base = 1; m.userData.ph = i * 1.7;
-    m.userData.sy = h * s; m.userData.sxz = s;
+    m.userData.sy = h * s; m.userData.sxz = s * 1.15;
     g.add(m); cones.push(m);
   });
   for (let i = 0; i < 6; i++) {
@@ -428,7 +397,7 @@ const makeEtalase = (): { g: THREE.Group; glass: THREE.Mesh[]; spot: THREE.Mesh 
   plinth.position.y = 0.45; g.add(plinth);
   const velvet = box(1.4, 0.06, 0.85, lam("nagaVelvet", () => ({ color: "#2A1A2A" })));
   velvet.position.y = 0.9; g.add(velvet);
-  const lontar = makeLontar(true, 1.8); lontar.position.y = 0.95; lontar.rotation.y = 0.1; g.add(lontar);
+  const lontar = makeLontar2(true, 1.6); lontar.position.y = 0.93; lontar.rotation.y = 0.1; g.add(lontar);
   const label = plane(0.5, 0.25, lam("nagaNB9Label", () => ({ map: textPlate("nagaNB9", "NB 9", "#2A1A10", "#E8D8A8", 110) })));
   label.position.set(0, 0.5, 0.56); label.rotation.x = 0; g.add(label);
   const glassMat = new THREE.MeshBasicMaterial({ color: "#BFE0F0", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide });
@@ -544,7 +513,9 @@ export class World {
 
   // ---------------- environment builders ----------------
   private addFire(x: number, y: number, z: number, s: number, shots: number[], parent: THREE.Group) {
-    const f = makeFire(s);
+    // Batch 6: every fire is makeFire2 now, including the passing
+    // S03/S07/S08, so adjacent shots do not swap cone for tongues.
+    const f = makeFire2(s);
     f.g.position.set(x, y, z); parent.add(f.g);
     this.fires.push({ g: f.g, cones: f.cones, base: s, shots });
   }
@@ -553,8 +524,8 @@ export class World {
     f.g.position.set(x, y, z); parent.add(f.g);
     this.fires.push({ g: f.g, cones: f.cones, base: s, shots });
   }
-  private addSmoke(x: number, y: number, z: number, shots: number[], parent: THREE.Group, dark = false) {
-    const s = makeSmoke(dark);
+  private addSmoke(x: number, y: number, z: number, shots: number[], parent: THREE.Group, dark = false, scale = 1) {
+    const s = makeSmoke(dark, scale);
     s.g.position.set(x, y, z); parent.add(s.g);
     this.smokes.push({ g: s.g, puffs: s.puffs, shots });
   }
@@ -613,8 +584,11 @@ export class World {
     // (S04 uses the explosion ball instead of a flame cone.)
     // RESTAGING batch 5: S01/S02 fires are the new teardrop flames,
     // flanking the lontar table (right foreground, left background).
-    this.addFire2(0.95, 0, -0.7, 1.15, [1, 2], g);
-    this.addFire2(-1.15, 0, -1.9, 0.85, [1, 2], g);
+    // Batch 6: batch 5 fires sat outside the portrait frustum (half
+    // width at that depth is only ~0.84), so the hook had no visible
+    // fire. Both flames now flank the table inside the frame.
+    this.addFire2(0.72, 0, -1.15, 1.35, [1, 2], g);
+    this.addFire2(-0.8, 0, -1.7, 1.05, [1, 2], g);
     this.addFire(1.0, 0, -2.2, 0.8, [3], g);
     this.addFire(-1.0, 0, -2.2, 0.8, [3], g);
     this.addFire(-0.3, 0, -0.7, 1.4, [5], g);
@@ -623,10 +597,11 @@ export class World {
     // blast ball, so the explosion reads as fire, not a translucent
     // dome (batch 1 cones sat at the ball position and were hidden
     // inside it).
-    this.addFire(2.2, 0, -1.0, 1.6, [4], g);
-    this.addFire(1.5, 0, -1.5, 1.1, [4], g);
+    this.addFire(1.85, 0, -1.15, 1.7, [4], g);
+    this.addFire(1.25, 0, -1.6, 1.2, [4], g);
     // Smoke columns above the fires.
-    this.addSmoke(0.95, 1.3, -0.7, [1, 2], g);
+    this.addSmoke(0.72, 1.5, -1.15, [1, 2], g);
+    this.addSmoke(-0.8, 1.3, -1.7, [1, 2], g);
     this.addSmoke(1.0, 1.2, -2.2, [3], g);
     this.addSmoke(-1.0, 1.2, -2.2, [3], g);
     this.addSmoke(-0.3, 1.2, -0.7, [5], g);
@@ -665,13 +640,22 @@ export class World {
     // the palace reads as burnt, not as a normal palace (batch 3 S17
     // showed no fire and no burn marks at all).
     this.scorch17 = new THREE.Group();
-    const scorchMat = new THREE.MeshBasicMaterial({ color: "#1A1210", transparent: true, opacity: 0.55, depthWrite: false });
-    const sc1 = plane(1.5, 1.0, scorchMat); sc1.position.set(-1.5, 1.0, -3.75); this.scorch17.add(sc1);
-    const sc2 = plane(1.2, 0.9, scorchMat); sc2.position.set(1.8, 0.9, -3.75); this.scorch17.add(sc2);
+    const scorchMat = new THREE.MeshBasicMaterial({ color: "#140E0C", transparent: true, opacity: 0.78, depthWrite: false });
+    const sc1 = plane(1.9, 1.4, scorchMat); sc1.position.set(-1.05, 1.15, -3.75); this.scorch17.add(sc1);
+    const sc2 = plane(1.6, 1.2, scorchMat); sc2.position.set(1.25, 1.05, -3.75); this.scorch17.add(sc2);
+    const sc3 = plane(1.1, 0.8, scorchMat); sc3.position.set(0.1, 1.7, -3.78); this.scorch17.add(sc3);
+    // Ash piles + a second charred beam, so the morning-after reads burnt.
+    const ashMat = lam("nagaAsh", () => ({ color: "#8A8378" }));
+    for (const [ax, az, ar] of [[0.95, -1.15, 0.34], [-0.85, -1.5, 0.26], [0.35, -2.1, 0.3]] as const) {
+      const ash = new THREE.Mesh(new THREE.ConeGeometry(ar, ar * 0.55, 10), ashMat);
+      ash.position.set(ax, ar * 0.27, az); ash.castShadow = true; this.scorch17.add(ash);
+    }
+    const beam2 = box(1.5, 0.11, 0.11, lam("nagaCharBeam2", () => ({ color: "#1E130C" })));
+    beam2.position.set(-0.7, 0.55, -2.3); beam2.rotation.z = 0.62; beam2.rotation.y = -0.3; this.scorch17.add(beam2);
     const beam = box(1.2, 0.12, 0.12, lam("nagaCharBeam", () => ({ color: "#2A1A10" })));
     beam.position.set(0.8, 0.06, -1.5); beam.rotation.y = 0.5; beam.rotation.z = 0.05; this.scorch17.add(beam);
     g.add(this.scorch17);
-    this.addSmoke(0.5, 1.0, -2.0, [17], g);
+    this.addSmoke(0.85, 0.7, -1.6, [17], g, true, 0.8);
   }
 
   private buildPerpus() {
@@ -686,12 +670,22 @@ export class World {
     // brown in batch 3. Two framed lontar panels + a hanging lamp fill
     // the upper wall above the racks.
     const panelMat = lam("nagaPanelFrame", () => ({ color: "#8A6A3A" }));
-    for (const px of [-1.0, 1.0]) {
-      const pframe = box(0.7, 0.9, 0.06, panelMat); pframe.position.set(px, 2.6, -2.95); g.add(pframe);
-      const pinner = plane(0.55, 0.75, lam("nagaPanelInner", () => ({ color: "#2A1A10" })));
-      pinner.position.set(px, 2.6, -2.91); g.add(pinner);
-      const mini = makeLontar(false, 0.7); mini.position.set(px, 2.6, -2.88); mini.rotation.z = 0.1; g.add(mini);
+    for (const px of [-0.88, 0.88]) {
+      const pframe = box(0.8, 1.0, 0.06, panelMat); pframe.position.set(px, 2.5, -2.95); g.add(pframe);
+      const pinner = plane(0.64, 0.85, lam("nagaPanelInner", () => ({ color: "#2A1A10" })));
+      pinner.position.set(px, 2.5, -2.91); g.add(pinner);
+      const mini = makeLontar2(false, 0.85); mini.position.set(px, 2.42, -2.88); mini.rotation.set(-0.4, 0.1, 0.08); g.add(mini);
     }
+    // Centre banner + floor rug + second hanging lamp (batch 6: S09
+    // wall and floor were ~50% empty brown/orange).
+    const wallBanner = plane(0.55, 0.9, lam("nagaPerpusBanner", () => ({ map: bannerTex(), side: THREE.DoubleSide })));
+    wallBanner.position.set(0, 2.62, -2.93); g.add(wallBanner); this.flags.push(wallBanner);
+    const perpusRug = plane(2.5, 1.3, lam("nagaPerpusRug", () => ({ color: "#6E2A24" })));
+    perpusRug.rotation.x = -Math.PI / 2; perpusRug.position.set(0, 0.02, 0.35); g.add(perpusRug);
+    const cord2 = cyl(0.015, 0.015, 0.6, lam("nagaLampCord2", () => ({ color: "#2A1A10" })), 6);
+    cord2.position.set(-0.95, 3.9, -2.9); g.add(cord2);
+    const shade2 = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.25, 8), lam("nagaLampShade2", () => ({ color: "#8A6A3A" })));
+    shade2.position.set(-0.95, 3.55, -2.9); g.add(shade2);
     const cord = cyl(0.015, 0.015, 0.6, lam("nagaLampCord", () => ({ color: "#2A1A10" })), 6);
     cord.position.set(0, 3.9, -2.9); g.add(cord);
     const shade = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.25, 8), lam("nagaLampShade", () => ({ color: "#8A6A3A" })));
@@ -733,12 +727,12 @@ export class World {
     // Fires: at the door threshold (S06), behind the racks (S07/S08), dying (S09).
     // Round 3: S06 fire pulled in to (-1.6, 0, -1.2) (batch 3 it sat at
     // the left frame edge, half cut).
-    this.addFire(-1.6, 0, -1.2, 1.0, [6], g);
+    this.addFire(-1.32, 0, -1.2, 1.1, [6], g);
     this.addFire(-0.6, 0, -2.2, 1.2, [7, 8], g);
     this.addFire(0.9, 0, -2.2, 1.1, [7, 8], g);
     this.addFire(-0.6, 0, -2.2, 0.25, [9], g);
     // Smoke above the racks.
-    this.addSmoke(-1.6, 1.2, -1.2, [6], g);
+    this.addSmoke(-1.32, 1.3, -1.2, [6], g);
     this.addSmoke(-0.6, 1.4, -2.2, [7, 8], g);
     this.addSmoke(0.9, 1.4, -2.2, [7, 8], g);
     this.addSmoke(0, 1.2, -2.2, [9], g);
@@ -789,7 +783,7 @@ export class World {
     desk.position.set(-0.9, 0.12, 0); this.deskGroup.add(desk);
     const inkPot = cyl(0.05, 0.06, 0.08, lam("nagaInkPot", () => ({ color: "#1A1A1A" })), 8);
     inkPot.position.set(-0.6, 0.21, 0.15); this.deskGroup.add(inkPot);
-    const leaf = box(0.4, 0.015, 0.14, lam("nagaBalaiLeaf", () => ({ color: "#C8A868" })));
+    const leaf = box(0.44, 0.015, 0.16, lam("nagaBalaiLeaf", () => ({ map: lontarScriptTex() })));
     leaf.position.set(-0.9, 0.18, 0); leaf.rotation.y = 0.15; this.deskGroup.add(leaf);
     // Round 3: ink script lines on the leaf, so the leaf reads as being
     // written on (batch 3 the leaf was blank and the hands never touched it).
@@ -799,6 +793,8 @@ export class World {
       iline.position.set(-0.9, 0.195, -0.03 + i * 0.03);
       iline.rotation.y = 0.15; this.deskGroup.add(iline);
     }
+    const deskStack = makeLontar2(false, 1.1);
+    deskStack.position.set(-1.5, 0.02, -0.15); deskStack.rotation.y = 0.35; this.deskGroup.add(deskStack);
     g.add(this.deskGroup);
     // Ceremony platform (centre) + gamelan (right edge). Round 3: rebuilt
     // as a bonang (wooden frame + 5 bronze kettle-gongs + hanging gong);
@@ -825,20 +821,20 @@ export class World {
       const gpost2 = box(0.05, 0.6, 0.05, gWood); gpost2.position.set(side * 0.3, 0.75, -0.12); this.gamelan.add(gpost2);
     }
     const gongRail = box(0.65, 0.05, 0.05, gWood); gongRail.position.set(0, 1.05, -0.12); this.gamelan.add(gongRail);
-    this.gamelan.position.set(1.0, 0, -1.2); this.gamelan.scale.setScalar(1.25); g.add(this.gamelan);
+    this.gamelan.position.set(0.92, 0, -1.2); this.gamelan.scale.setScalar(1.25); g.add(this.gamelan);
     // Beringin tree + banners. Round 2: banners pulled in to +/-1.2
     // (batch 2 panji at +/-1.6 were cut at the frame edges in S16).
     const tree = makeNutmegTree(3.2); tree.g.position.set(2.8, 0, -3.2); g.add(tree.g); this.assetUpdates.push(tree.update);
-    this.addBanner(-1.2, 0, -2.2, g);
-    this.addBanner(1.2, 0, -2.2, g);
+    this.addBanner(-1.05, 0, -2.2, g);
+    this.addBanner(1.05, 0, -2.2, g);
     // Incense smoke at the ceremony platform. Round 2: pulled forward
     // to z -1.8 (batch 2 smoke at z -2.5 was behind the platform and
     // invisible); dark so it reads against the wall. Round 3: LIGHT smoke
     // (dark smoke did not read against the red brick wall, batch 3) +
     // burner pots as the smoke source (the pots sit on the platform,
     // top y 0.3, so pot y 0.36).
-    this.addSmoke(0.6, 0.6, -1.8, [10, 11, 12, 16], g, false);
-    this.addSmoke(-0.6, 0.6, -1.8, [16], g, false);
+    this.addSmoke(0.6, 0.55, -1.8, [10, 11, 12, 16], g, false, 1.6);
+    this.addSmoke(-0.6, 0.55, -1.8, [16], g, false, 1.6);
     const potMat = lam("nagaIncensePot", () => ({ color: "#6A4A2A" }));
     for (const px of [0.6, -0.6]) {
       const pot = cyl(0.07, 0.09, 0.12, potMat, 8); pot.position.set(px, 0.36, -1.8); g.add(pot);
@@ -851,7 +847,7 @@ export class World {
     // in front of the balai roof (batch 2 the plate at z -2.5 was
     // occluded by the roof, only "65" peeked over it).
     this.year1365 = plane(1.6, 0.8, lam("nagaYear1365", () => ({ map: textPlate("naga1365", "1365", "#E8C85A", "#241A10", 130) })));
-    this.year1365.position.set(-0.6, 2.1, -1.0); this.year1365.scale.setScalar(0.65); g.add(this.year1365);
+    this.year1365.position.set(-0.45, 2.02, -1.0); this.year1365.scale.setScalar(0.55); g.add(this.year1365);
   }
 
   private buildPondok() {
@@ -867,9 +863,9 @@ export class World {
     desk.position.set(0, 0.1, 0); g.add(desk);
     const mat = box(1.5, 0.03, 1.0, lam("nagaPondokMat", () => ({ color: "#A88858" })));
     mat.position.set(0, 0.015, 0.1); g.add(mat);
-    const stackEmpty = makeLontar(false, 1.2); stackEmpty.position.set(-0.85, 0.16, 0); stackEmpty.rotation.y = 0.1; g.add(stackEmpty);
-    const stackDone = makeLontar(false, 1.2); stackDone.position.set(0.85, 0.16, 0); stackDone.rotation.y = -0.08; g.add(stackDone);
-    const workLeaf = box(0.45, 0.015, 0.15, lam("nagaWorkLeaf", () => ({ color: "#C8A868" })));
+    const stackEmpty = makeLontar2(false, 1.2); stackEmpty.position.set(-0.85, 0.16, 0); stackEmpty.rotation.y = 0.1; g.add(stackEmpty);
+    const stackDone = makeLontar2(false, 1.2); stackDone.position.set(0.85, 0.16, 0); stackDone.rotation.y = -0.08; g.add(stackDone);
+    const workLeaf = box(0.48, 0.015, 0.17, lam("nagaWorkLeaf", () => ({ map: lontarScriptTex() })));
     workLeaf.position.set(0, 0.16, 0.05); workLeaf.rotation.y = 0.05; g.add(workLeaf);
     // Round 3: ink script lines on the work leaf (batch 3 the leaf was
     // blank, so the copying did not read; same fix as the S10 desk leaf).
@@ -911,17 +907,17 @@ export class World {
         gg.fillText("DISALIN", 854, 210);
       }),
     })));
-    this.timeline.position.set(0.1, 1.0, -1.2); this.timeline.scale.setScalar(0.52); g.add(this.timeline);
+    this.timeline.position.set(0.25, 1.5, -1.2); this.timeline.scale.setScalar(0.44); g.add(this.timeline);
     // Gold arrow travelling the timeline (S14 only).
     const arrowGeo = new THREE.ConeGeometry(0.09, 0.3, 4);
     arrowGeo.rotateZ(-Math.PI / 2);
     this.timelineArrow = new THREE.Mesh(arrowGeo,
       new THREE.MeshBasicMaterial({ color: "#C9A227" }));
-    this.timelineArrow.position.set(-0.665, 1.0, -1.1); this.timelineArrow.layers.set(NOINK); g.add(this.timelineArrow);
+    this.timelineArrow.position.set(-0.31, 1.5, -1.1); this.timelineArrow.layers.set(NOINK); g.add(this.timelineArrow);
     // Year plate 1740 (S13 only). Round 2: lowered to y 1.6 (batch 2
     // the plate at y 2.1 was cut at the top frame edge).
     this.year1740 = plane(1.6, 0.8, lam("nagaYear1740", () => ({ map: textPlate("naga1740", "1740", "#E8C85A", "#241A10", 130) })));
-    this.year1740.position.set(0, 1.6, -2.2); this.year1740.scale.setScalar(0.65); g.add(this.year1740);
+    this.year1740.position.set(0.55, 1.78, -2.2); this.year1740.scale.setScalar(0.55); g.add(this.year1740);
   }
 
   private buildPeta() {
@@ -940,12 +936,12 @@ export class World {
     backWall.position.set(0, 3.5, -3.4); g.add(backWall);
     // Hanging lamp above the panel (visual only, flickers with lampFlames).
     const cord = cyl(0.015, 0.015, 0.9, lam("nagaPetaCord", () => ({ color: "#1A1A1A" })), 6);
-    cord.position.set(0, 4.75, -1.7); g.add(cord);
+    cord.position.set(0, 5.0, -1.55); g.add(cord);
     const shade = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.3, 10), lam("nagaPetaShade", () => ({ color: "#8A6A3A" })));
-    shade.position.set(0, 4.25, -1.7); g.add(shade);
+    shade.position.set(0, 4.52, -1.55); g.add(shade);
     const lampFlame = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 8),
       new THREE.MeshBasicMaterial({ color: "#FFE8A0", transparent: true, opacity: 0.95 }));
-    lampFlame.position.set(0, 4.08, -1.7); lampFlame.layers.set(NOINK); g.add(lampFlame);
+    lampFlame.position.set(0, 4.35, -1.55); lampFlame.layers.set(NOINK); g.add(lampFlame);
     this.lampFlames.push(lampFlame);
 
     const panel = new THREE.Group();
@@ -972,13 +968,13 @@ export class World {
         gg.strokeText(text, (x + 1.7) * 200, (2.3 - y) * 200);
         gg.fillStyle = "#F2E4BC"; gg.fillText(text, (x + 1.7) * 200, (2.3 - y) * 200);
       };
-      label("KALIMANTAN", 0.02, 2.14, 40);
-      label("SULAWESI", 0.88, 1.92, 34);
-      label("SUMATRA", -1.0, 0.3, 38);
-      label("JAWA", -0.42, -0.92, 38);
-      label("PAPUA", 1.12, -0.24, 40);
+      label("KALIMANTAN", 0.02, 2.08, 36);
+      label("SULAWESI", 0.95, 1.98, 30);
+      label("SUMATRA", -1.05, 0.16, 34);
+      label("JAWA", -0.4, -0.9, 36);
+      label("PAPUA", 1.1, -0.18, 36);
       // Compass rose, bottom-left sea.
-      const cx = (-1.22 + 1.7) * 200, cy = (2.3 + 1.72) * 200;
+      const cx = (-1.02 + 1.7) * 200, cy = (2.3 + 1.6) * 200;
       gg.strokeStyle = "#E8D8A8"; gg.lineWidth = 3;
       gg.beginPath(); gg.arc(cx, cy, 44, 0, Math.PI * 2); gg.stroke();
       gg.beginPath(); gg.moveTo(cx, cy - 44); gg.lineTo(cx, cy + 44); gg.moveTo(cx - 44, cy); gg.lineTo(cx + 44, cy); gg.stroke();
@@ -992,16 +988,17 @@ export class World {
     const islandMat = lam("nagaIsland", () => ({ color: "#5A7A3A" }));
     const islandMat2 = lam("nagaIsland2", () => ({ color: "#6A8A44" }));
     const islands: [number, number][][] = [
-      // Sumatra: long diagonal, north-west.
-      [[-1.42, 2.0], [-1.16, 2.04], [-1.0, 1.56], [-0.87, 1.06], [-0.77, 0.64], [-0.93, 0.5], [-1.09, 0.86], [-1.25, 1.36], [-1.39, 1.76]],
-      // Kalimantan: big centre-top blob.
-      [[-0.42, 1.78], [0.05, 1.96], [0.48, 1.78], [0.56, 1.3], [0.3, 0.92], [-0.15, 0.85], [-0.48, 1.15], [-0.53, 1.5]],
-      // Sulawesi: K shape.
-      [[0.78, 1.72], [0.96, 1.6], [0.9, 1.32], [1.13, 1.18], [1.02, 0.99], [0.85, 1.12], [0.8, 0.9], [0.67, 1.04], [0.72, 1.35], [0.61, 1.56]],
-      // Jawa: long horizontal island.
-      [[-1.25, -0.42], [-0.4, -0.33], [0.42, -0.39], [0.52, -0.57], [-0.35, -0.67], [-1.2, -0.63]],
-      // Papua: bird-head island, right.
-      [[0.78, 0.42], [1.0, 0.64], [1.42, 0.56], [1.51, 0.28], [1.25, 0.01], [0.92, 0.04], [0.71, 0.22]],
+      // Sumatra: long curving diagonal, north-west (batch 6: more
+      // points, batch 5 read as a straight plank).
+      [[-1.48, 2.02], [-1.3, 2.1], [-1.18, 1.92], [-1.08, 1.62], [-0.96, 1.28], [-0.84, 0.94], [-0.74, 0.66], [-0.82, 0.52], [-0.96, 0.72], [-1.08, 1.02], [-1.2, 1.34], [-1.34, 1.66], [-1.46, 1.86]],
+      // Kalimantan: big centre-top island, irregular coast (was octagon).
+      [[-0.5, 1.62], [-0.28, 1.88], [0.02, 1.98], [0.34, 1.9], [0.52, 1.66], [0.56, 1.38], [0.42, 1.12], [0.18, 0.94], [-0.12, 0.88], [-0.38, 1.0], [-0.52, 1.28]],
+      // Sulawesi: four arms (was a crude K).
+      [[0.72, 1.78], [0.88, 1.84], [0.92, 1.6], [1.06, 1.44], [1.22, 1.34], [1.16, 1.18], [0.96, 1.26], [0.9, 1.08], [0.94, 0.86], [0.8, 0.84], [0.76, 1.08], [0.62, 1.22], [0.52, 1.34], [0.62, 1.48], [0.78, 1.42], [0.74, 1.6]],
+      // Jawa: long horizontal island with a jagged south coast.
+      [[-1.3, -0.4], [-0.9, -0.34], [-0.45, -0.38], [0.0, -0.34], [0.45, -0.4], [0.56, -0.5], [0.3, -0.62], [-0.2, -0.66], [-0.75, -0.62], [-1.22, -0.58]],
+      // Papua: bird-head west, long body east (was octagon).
+      [[0.66, 0.34], [0.78, 0.56], [0.94, 0.62], [1.02, 0.5], [1.24, 0.58], [1.48, 0.5], [1.54, 0.32], [1.34, 0.14], [1.05, 0.08], [0.82, 0.14], [0.68, 0.22]],
     ];
     islands.forEach((pts, ii) => {
       const shape = new THREE.Shape();
@@ -1013,6 +1010,12 @@ export class World {
       m.position.z = 0.02; m.castShadow = true; m.receiveShadow = true;
       panel.add(m);
     });
+    // Relief peaks on the big islands, so the relief reads 3D.
+    const peakMat = lam("nagaIslandPeak", () => ({ color: "#46602E" }));
+    for (const [px, py, pr] of [[-1.12, 1.35, 0.13], [0.02, 1.42, 0.17], [1.18, 0.34, 0.12], [-0.42, -0.5, 0.1]] as const) {
+      const peak = new THREE.Mesh(new THREE.ConeGeometry(pr, pr * 1.1, 7), peakMat);
+      peak.rotation.x = Math.PI / 2; peak.position.set(px, py, 0.1); peak.castShadow = true; panel.add(peak);
+    }
     // Small islands: Bali, Lombok, Sumbawa, Maluku.
     const dots: [number, number, number][] = [[0.64, -0.52, 0.07], [0.83, -0.5, 0.06], [1.04, -0.47, 0.08], [0.96, 0.74, 0.05], [1.14, 0.87, 0.045], [0.8, 0.86, 0.045]];
     dots.forEach(([x, y, r]) => {
@@ -1040,15 +1043,15 @@ export class World {
     }
     const cross = box(2.7, 0.08, 0.08, frameMat); cross.position.set(0, 0.32, -2.12); g.add(cross);
     // Gold route tube (S15): Sumatra -> Jawa -> Kalimantan -> Sulawesi -> Papua.
-    const routePts: [number, number][] = [[-1.1, 1.45], [-0.85, 0.25], [-0.35, -0.5], [0.02, 1.35], [0.86, 1.3], [1.12, 0.3]];
+    const routePts: [number, number][] = [[-1.18, 1.55], [-0.9, 0.55], [-0.45, -0.48], [0.05, 1.4], [0.85, 1.32], [1.15, 0.32]];
     this.routeCurve = new THREE.CatmullRomCurve3(routePts.map(([x, y]) => new THREE.Vector3(x, y, 0.16)));
     const routeGeo = new THREE.TubeGeometry(this.routeCurve, 96, 0.024, 6, false);
     this.routeTube = new THREE.Mesh(routeGeo, new THREE.MeshBasicMaterial({ color: "#E8C85A" }));
     this.routeTube.layers.set(NOINK); panel.add(this.routeTube);
     this.goldShimmer = plane(0.85, 0.85, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#E8C85A", transparent: true, opacity: 0.85, depthWrite: false }));
-    this.goldShimmer.position.set(-1.1, 1.45, 0.2); this.goldShimmer.layers.set(NOINK); panel.add(this.goldShimmer);
+    this.goldShimmer.position.set(-1.18, 1.55, 0.2); this.goldShimmer.layers.set(NOINK); panel.add(this.goldShimmer);
     // Gold return line (S18): from the panel top-right corner home to Jawa.
-    const retPts: [number, number][] = [[1.58, 2.18], [0.9, 1.05], [0.1, 0.12], [-0.35, -0.5]];
+    const retPts: [number, number][] = [[1.42, 2.02], [0.95, 1.1], [0.15, 0.1], [-0.35, -0.48]];
     this.returnCurve = new THREE.CatmullRomCurve3(retPts.map(([x, y]) => new THREE.Vector3(x, y, 0.16)));
     const retGeo = new THREE.TubeGeometry(this.returnCurve, 72, 0.03, 6, false);
     this.returnLine = new THREE.Mesh(retGeo, new THREE.MeshBasicMaterial({ color: "#E8C85A" }));
@@ -1057,12 +1060,12 @@ export class World {
     this.returnArrow = new THREE.Mesh(retArrowGeo, new THREE.MeshBasicMaterial({ color: "#E8C85A" }));
     this.returnArrow.layers.set(NOINK); panel.add(this.returnArrow);
     // Year plate 1970 on the panel, clear sea south-east, fully in frame.
-    this.year1970 = plane(1.15, 0.58, lam("nagaYear1970", () => ({ map: textPlate("naga1970", "1970", "#E8C85A", "#241A10", 130), transparent: true, opacity: 0 })));
-    this.year1970.position.set(0.78, -1.52, 0.1); panel.add(this.year1970);
+    this.year1970 = plane(1.05, 0.52, lam("nagaYear1970", () => ({ map: textPlate("naga1970", "1970", "#E8C85A", "#241A10", 130), transparent: true, opacity: 0 })));
+    this.year1970.position.set(0.72, -1.42, 0.1); panel.add(this.year1970);
     // Two sailboats on the panel sea (flat relief, south-west + south-east).
     const boatMat = lam("nagaBoatHull", () => ({ color: "#5A3A22" }));
     const sailMat = lam("nagaBoatSail", () => ({ color: "#E8E0D0" }));
-    for (const [bx, by] of [[-1.28, -1.15], [1.32, -1.0]] as const) {
+    for (const [bx, by] of [[-1.02, -1.28], [1.08, -1.12]] as const) {
       const boat = new THREE.Group();
       const hull = box(0.34, 0.07, 0.05, boatMat); hull.position.y = -0.1; boat.add(hull);
       const mast = cyl(0.012, 0.012, 0.34, boatMat, 6); mast.position.y = 0.08; boat.add(mast);
@@ -1117,13 +1120,18 @@ export class World {
     // Wall pictures + floor rug (S19): the top 30% wall and bottom 25%
     // floor read as empty white in batch 3.
     const picMat = lam("nagaPicFrame", () => ({ color: "#8A6A3A" }));
-    for (const px of [-1.5, 1.5]) {
-      const picFrame = box(0.7, 0.9, 0.06, picMat); picFrame.position.set(px, 2.8, -3.9); g.add(picFrame);
-      const picInner = plane(0.55, 0.75, lam("nagaPicInner", () => ({ color: "#2A3A5A" })));
-      picInner.position.set(px, 2.8, -3.85); g.add(picInner);
+    for (const px of [-1.05, 1.05]) {
+      const picFrame = box(0.7, 0.9, 0.06, picMat); picFrame.position.set(px, 2.65, -3.9); g.add(picFrame);
+      const picInner = plane(0.55, 0.75, lam(px < 0 ? "nagaPicInnerL" : "nagaPicInnerR",
+        () => ({ map: px < 0 ? visionTex() : bannerTex() })));
+      picInner.position.set(px, 2.65, -3.85); g.add(picInner);
     }
+    const nasBanner = plane(0.6, 0.95, lam("nagaNasBanner", () => ({ map: bannerTex(), side: THREE.DoubleSide })));
+    nasBanner.position.set(0, 2.95, -3.85); g.add(nasBanner); this.flags.push(nasBanner);
+    const rugBorder = plane(2.8, 1.6, lam("nagaRugBorder", () => ({ color: "#C9A227" })));
+    rugBorder.rotation.x = -Math.PI / 2; rugBorder.position.set(0, 0.015, 0.8); g.add(rugBorder);
     const rug = plane(2.6, 1.4, lam("nagaRug", () => ({ color: "#7A2A2A" })));
-    rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.02, 0.8); g.add(rug);
+    rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.025, 0.8); g.add(rug);
   }
 
   private buildProps() {
@@ -1133,26 +1141,41 @@ export class World {
     // script side tilted toward the camera; the burning puri behind.
     // Replaces the floating gold bar + jellyfish hand close-up.
     this.tableGroup = new THREE.Group();
-    const tableTop = box(2.3, 0.09, 1.05, lam("nagaTableTop", () => ({ color: "#5A3A22" })));
+    const tableTop = box(1.95, 0.09, 1.05, lam("nagaTableTop", () => ({ color: "#5A3A22" })));
     tableTop.position.set(0, 0.72, 0.55); this.tableGroup.add(tableTop);
-    for (const [dx, dz] of [[-1.0, 0.15], [1.0, 0.15], [-1.0, 0.95], [1.0, 0.95]] as const) {
+    for (const [dx, dz] of [[-0.85, 0.15], [0.85, 0.15], [-0.85, 0.95], [0.85, 0.95]] as const) {
       const leg = box(0.09, 0.72, 0.09, lam("nagaTableLeg", () => ({ color: "#4A2A1A" })));
       leg.position.set(dx, 0.36, dz); this.tableGroup.add(leg);
     }
-    const cloth = box(1.6, 0.04, 0.78, lam("nagaCloth", () => ({ color: "#7A2A2A" })));
+    const cloth = box(1.4, 0.04, 0.78, lam("nagaCloth", () => ({ color: "#7A2A2A" })));
     cloth.position.set(0, 0.785, 0.55); this.tableGroup.add(cloth);
-    const clothTrim = box(1.64, 0.02, 0.82, lam("nagaClothTrim", () => ({ color: "#C9A227" })));
+    const clothTrim = box(1.44, 0.02, 0.82, lam("nagaClothTrim", () => ({ color: "#C9A227" })));
     clothTrim.position.set(0, 0.765, 0.55); this.tableGroup.add(clothTrim);
+    // Foreground props on the table (batch 6: S01 lower frame was a
+    // flat red/brown band): small lontar stack, oil lamp, loose leaves.
+    const tableStack = makeLontar2(false, 0.9);
+    tableStack.position.set(-0.64, 0.81, 0.66); tableStack.rotation.y = 0.4; this.tableGroup.add(tableStack);
+    const tLampBase = cyl(0.05, 0.08, 0.11, lam("nagaTableLamp", () => ({ color: "#8A6A3A" })), 8);
+    tLampBase.position.set(0.68, 0.87, 0.42); this.tableGroup.add(tLampBase);
+    const tLampFlame = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.15, 8),
+      new THREE.MeshBasicMaterial({ color: "#FFE8A0", transparent: true, opacity: 0.95 }));
+    tLampFlame.position.set(0.68, 1.0, 0.42); tLampFlame.layers.set(NOINK); this.tableGroup.add(tLampFlame);
+    this.lampFlames.push(tLampFlame);
+    const looseMat = lam("nagaLooseLeaf", () => ({ map: lontarScriptTex() }));
+    for (const [lx, lz, lr] of [[-0.3, 0.92, 0.3], [0.25, 0.95, -0.2], [0.55, 0.85, 0.5]] as const) {
+      const loose = box(0.34, 0.012, 0.12, looseMat);
+      loose.position.set(lx, 0.815, lz); loose.rotation.y = lr; this.tableGroup.add(loose);
+    }
     g.add(this.tableGroup);
-    this.handLontar = makeLontar2(true, 1.7);
-    this.handLontar.position.set(0, 0.81, 0.55); this.handLontar.rotation.set(-0.3, 0.1, 0);
+    this.handLontar = makeLontar2(true, 1.45);
+    this.handLontar.position.set(0, 0.82, 0.55); this.handLontar.rotation.set(-0.55, 0.12, 0);
     g.add(this.handLontar);
     // S02: the capital vision shimmering above the lontar.
-    this.vision = plane(1.9, 1.19, new THREE.MeshBasicMaterial({ map: visionTex(), transparent: true, opacity: 0, depthWrite: false }));
-    this.vision.position.set(0, 2.0, -0.7); this.vision.layers.set(NOINK); g.add(this.vision);
+    this.vision = plane(1.75, 1.09, new THREE.MeshBasicMaterial({ map: visionTex(), transparent: true, opacity: 0, depthWrite: false }));
+    this.vision.position.set(0, 2.12, -0.95); this.vision.layers.set(NOINK); g.add(this.vision);
     // S09/S17: the saved lontar lifted at Brandes' pointing hand.
-    this.liftLontar09 = makeLontar2(true, 1.5); this.liftLontar09.position.set(0.95, 1.52, -0.3); this.liftLontar09.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar09);
-    this.liftLontar17 = makeLontar2(true, 1.5); this.liftLontar17.position.set(0.95, 1.52, 0.2); this.liftLontar17.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar17);
+    this.liftLontar09 = makeLontar2(true, 1.5); this.liftLontar09.position.set(0.88, 1.52, -0.3); this.liftLontar09.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar09);
+    this.liftLontar17 = makeLontar2(true, 1.5); this.liftLontar17.position.set(0.8, 1.52, 0.2); this.liftLontar17.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar17);
     // RESTAGING batch 5, S11a/S11b twist as a real scene (was: invisible
     // silhouette + empty stone pedestal, 55/56). S11a: Prapanca lifts the
     // lontar under a big 1365 plate. S11b: same framing, Artha lifts the
@@ -1160,10 +1183,10 @@ export class World {
     // The person + year swap on the cut IS the twist.
     this.liftLontar11 = makeLontar2(false, 1.5);
     this.liftLontar11.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar11);
-    this.plate11a = plane(1.15, 0.58, lam("nagaPlate1365", () => ({ map: textPlate("naga1365b", "1365", "#E8C85A", "#241A10", 130) })));
-    this.plate11a.position.set(-0.58, 2.34, -0.9); g.add(this.plate11a);
-    this.plate11b = plane(1.15, 0.58, lam("nagaPlate1740", () => ({ map: textPlate("naga1740b", "1740", "#E8C85A", "#241A10", 130) })));
-    this.plate11b.position.set(-0.58, 2.34, -0.9); g.add(this.plate11b);
+    this.plate11a = plane(1.0, 0.5, lam("nagaPlate1365", () => ({ map: textPlate("naga1365b", "1365", "#E8C85A", "#241A10", 130) })));
+    this.plate11a.position.set(-0.4, 2.38, -0.9); g.add(this.plate11a);
+    this.plate11b = plane(1.0, 0.5, lam("nagaPlate1740", () => ({ map: textPlate("naga1740b", "1740", "#E8C85A", "#241A10", 130) })));
+    this.plate11b.position.set(-0.4, 2.38, -0.9); g.add(this.plate11b);
   }
 
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
@@ -1378,7 +1401,7 @@ export class World {
     if (id === 1 || id === 2) {
       // Ember glow breathes on the charred edge: a tiny lift-and-settle
       // keeps the still life alive without moving the subject.
-      this.handLontar.position.y = 0.81 + Math.sin(t * 1.2) * 0.006;
+      this.handLontar.position.y = 0.82 + Math.sin(t * 1.2) * 0.006;
     }
     this.vision.visible = id === 2;
     if (id === 2) (this.vision.material as THREE.MeshBasicMaterial).opacity = 0.9 * smooth(Math.min(1, u * 2));
@@ -1392,8 +1415,8 @@ export class World {
     this.liftLontar11.visible = id === 11 || id === 12;
     this.plate11a.visible = id === 11;
     this.plate11b.visible = id === 12;
-    if (id === 11) this.liftLontar11.position.set(0.55, 1.52 + 0.05 * smooth(u), -0.1);
-    if (id === 12) this.liftLontar11.position.set(0.28, 1.5 + 0.05 * smooth(u), -0.1);
+    if (id === 11) this.liftLontar11.position.set(0.42, 1.52 + 0.05 * smooth(u), -0.1);
+    if (id === 12) this.liftLontar11.position.set(0.16, 1.5 + 0.05 * smooth(u), -0.1);
     // Year plates.
     this.year1365.visible = id === 10;
     this.year1740.visible = id === 13;
@@ -1402,7 +1425,7 @@ export class World {
     // the middle of the S13 frame behind Artha).
     this.timeline.visible = id === 14;
     this.timelineArrow.visible = id === 14;
-    if (id === 14) this.timelineArrow.position.x = -0.665 + 1.53 * smooth(u);
+    if (id === 14) this.timelineArrow.position.x = -0.31 + 1.29 * smooth(u);
     // S15: the gold shimmer walks Sumatra -> Papua.
     const gp = goldPhase(f);
     this.goldShimmer.visible = id === 15;
