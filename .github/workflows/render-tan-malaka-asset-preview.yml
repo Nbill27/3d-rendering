@@ -1,0 +1,65 @@
+# Tan Malaka ASSET-FIRST Phase 4 preview aset 3D dan VFX.
+# Satu aset per frame dari komposisi TanMalakaAssetPreview.
+# Push workflow ini TERAKHIR agar memicu run.
+name: Render Tan Malaka asset preview
+
+on:
+  push:
+    branches: [tan-malaka]
+    paths: [.github/workflows/render-tan-malaka-asset-preview.yml]
+  workflow_dispatch:
+
+jobs:
+  asset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { frame: 0, asset: "PROP3D_BUKU_REPUBLIK" }
+          - { frame: 1, asset: "PROP3D_BUKU_MADILOG" }
+          - { frame: 2, asset: "PROP3D_KOPER_PELARIAN" }
+          - { frame: 3, asset: "PROP3D_GEROBAK_BATU_BARA" }
+          - { frame: 4, asset: "PROP3D_BENDERA_MERAH_PUTIH" }
+          - { frame: 5, asset: "PROP3D_MEJA_KERJA_1940" }
+          - { frame: 6, asset: "PROP3D_PELAT_NAMA_TAN_MALAKA" }
+          - { frame: 7, asset: "PROP3D_PELAT_1925" }
+          - { frame: 8, asset: "PROP3D_PELAT_1949" }
+          - { frame: 9, asset: "ENV3D_RUMAH_GADANG" }
+          - { frame: 10, asset: "ENV3D_RUANG_TULIS_KANTON" }
+          - { frame: 11, asset: "ENV3D_PELABUHAN_KAPAL" }
+          - { frame: 12, asset: "ENV3D_PANEL_PETA_RUTE" }
+          - { frame: 13, asset: "ENV3D_TAMBANG_BAYAH" }
+          - { frame: 14, asset: "ENV3D_PANGGUNG_ORASI" }
+          - { frame: 15, asset: "ENV3D_DESA_SELOPANGGUNG" }
+          - { frame: 16, asset: "ENV3D_MAKAM_TANPA_NAMA" }
+          - { frame: 17, asset: "ENV3D_MAKAM_BERNAMA" }
+          - { frame: 18, asset: "ENV3D_RUANG_PENJARA" }
+          - { frame: 19, asset: "ENV3D_KELAPA_TM" }
+          - { frame: 20, asset: "VFX_ASAP_TM" }
+          - { frame: 21, asset: "VFX_ABU_DEBU_TM" }
+          - { frame: 22, asset: "VFX_KABUT_GUNUNG" }
+          - { frame: 23, asset: "VFX_KILAU_MEDALI" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tan-malaka }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: tan-malaka
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: tan-malaka
+      - run: npx remotion browser install
+        working-directory: tan-malaka
+      - run: |
+          mkdir -p assets/previews/3d
+          npx remotion still src/index.ts TanMalakaAssetPreview assets/previews/3d/${{ matrix.asset }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: tan-malaka
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tan-malaka-asset-preview-${{ matrix.asset }}
+          path: tan-malaka/assets/previews/3d/${{ matrix.asset }}.jpg
+          retention-days: 30
