@@ -61,6 +61,15 @@ const textTex = (key: string, lines: string[], bg: string, fg: string, sub?: str
   g.font = "800 36px Poppins, Arial, sans-serif"; g.fillText("TM", 320, 588);
 });
 
+const wideTextTex = (key: string, lines: string[], bg: string, fg: string, sub?: string) => ctex(key, 1024, 384, (g) => {
+  g.fillStyle = bg; g.fillRect(0, 0, 1024, 384);
+  g.strokeStyle = fg; g.lineWidth = 7; g.strokeRect(28, 28, 968, 328);
+  g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
+  const n = lines.length + (sub ? 1 : 0);
+  let y = 192 - (n - 1) * 62;
+  for (const ln of lines) { g.font = `800 ${ln.length > 11 ? 92 : 118}px Poppins, Arial, sans-serif`; g.fillText(ln, 512, y); y += 124; }
+  if (sub) { g.font = "800 72px Poppins, Arial, sans-serif"; g.fillText(sub, 512, y); }
+});
 const M = (color: string, rough = 0.92) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.02 });
 const MT = (map: THREE.Texture, rough = 0.95) => new THREE.MeshStandardMaterial({ map, roughness: rough, metalness: 0.02 });
 function box(g: THREE.Group, w: number, h: number, d: number, mat: THREE.Material, x = 0, y = 0, z = 0, ry = 0) {
@@ -144,7 +153,7 @@ export const makeKoper = (): Asset3D => {
   const labels: Array<[number, number, string]> = [[-0.45, 0.36, "KANTON"], [0.42, 0.36, "MANILA"], [0.02, 0.82, "BANGKOK"]];
   for (const [x, y, t] of labels) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.2),
-      MT(textTex("tmLabel" + t, [t], "#EFE6D2", "#7A2A22")));
+      MT(wideTextTex("tmLabelW" + t, [t], "#EFE6D2", "#7A2A22")));
     p.position.set(x, y, 0.285); g.add(p);
   }
   return asset(g, 1.95, 1.55, 0.8);
@@ -198,7 +207,7 @@ export const makePelatNamaTanMalaka = (): Asset3D => {
   const g = new THREE.Group();
   box(g, 1.7, 1.05, 0.14, M("#3A2410"), 0, 0.78, 0);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.56, 0.92),
-    MT(textTex("tmPelatNama", ["TAN", "MALAKA"], "#3A2410", "#F5D98A", "1897-1949")));
+    MT(wideTextTex("tmPelatNamaW", ["TAN", "MALAKA"], "#3A2410", "#F5D98A", "1897-1949")));
   face.position.set(0, 0.78, 0.08); g.add(face);
   for (const x of [-0.62, 0.62]) box(g, 0.11, 0.55, 0.11, MT(woodTex(true)), x, 0.27, -0.05);
   return asset(g, 1.95, 1.5, 0.55);
@@ -207,7 +216,7 @@ export const makeYearPlateTM = (year: string, sub: string): Asset3D => {
   const g = new THREE.Group();
   box(g, 1.55, 0.95, 0.13, M("#3A2410"), 0, 0.72, 0);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.83),
-    MT(textTex("tmPlate" + year + sub, [year], "#3A2410", "#F5D98A", sub)));
+    MT(wideTextTex("tmPlateW" + year + sub, [year], "#3A2410", "#F5D98A", sub)));
   face.position.set(0, 0.72, 0.075); g.add(face);
   for (const x of [-0.56, 0.56]) box(g, 0.1, 0.5, 0.1, MT(woodTex(true)), x, 0.25, -0.04);
   return asset(g, 1.8, 1.35, 0.5);
@@ -230,11 +239,11 @@ export const makeRumahGadang = (): Asset3D => {
   const roofMat = MT(thatchTex());
   const gonjong = (cx: number, w: number, baseY: number, peak: number) => {
     const shape = new THREE.Shape();
-    shape.moveTo(cx - w / 2, baseY + peak * 0.72);
+    shape.moveTo(cx - w / 2, baseY + peak * 0.98);
     shape.quadraticCurveTo(cx - w * 0.30, baseY + peak * 0.18, cx, baseY + peak * 0.34);
-    shape.quadraticCurveTo(cx + w * 0.30, baseY + peak * 0.18, cx + w / 2, baseY + peak * 0.72);
-    shape.lineTo(cx + w / 2 - 0.16, baseY + peak * 0.86);
-    shape.quadraticCurveTo(cx, baseY + peak, cx - w / 2 + 0.16, baseY + peak * 0.86);
+    shape.quadraticCurveTo(cx + w * 0.30, baseY + peak * 0.18, cx + w / 2, baseY + peak * 0.98);
+    shape.lineTo(cx + w / 2 - 0.16, baseY + peak * 1.12);
+    shape.quadraticCurveTo(cx, baseY + peak * 0.62, cx - w / 2 + 0.16, baseY + peak * 1.12);
     shape.closePath();
     const geo = new THREE.ExtrudeGeometry(shape, { depth: 2.5, bevelEnabled: false });
     geo.translate(0, 0, -1.25);
@@ -243,6 +252,10 @@ export const makeRumahGadang = (): Asset3D => {
   gonjong(0, 5.6, 2.78, 1.9);
   gonjong(-2.15, 2.5, 2.62, 1.35);
   gonjong(2.15, 2.5, 2.62, 1.35);
+  // upturned horn tips so the gonjong silhouette reads from the front
+  for (const [hx, hy, tilt] of [[-2.78, 4.62, 0.62], [2.78, 4.62, -0.62], [-3.38, 3.94, 0.62], [3.38, 3.94, -0.62]] as Array<[number, number, number]>) {
+    const horn = cone(g, 0.17, 1.15, roofMat, hx, hy, 0, 10); horn.rotation.z = tilt;
+  }
   // stairs
   for (let i = 0; i < 5; i++) box(g, 0.9, 0.09, 0.3, MT(woodTex()), 0, 0.22 + i * 0.22, 1.95 - i * 0.2);
   tree(g, -3.3, -0.6, 3.6, "#3E6A34", 7); tree(g, 3.4, -0.9, 4.1, "#355E2E", 11);
@@ -311,7 +324,7 @@ export const makePanelPetaRute = (): Asset3D => {
   const pts: THREE.Vector3[] = [];
   for (const [x, y, t] of stops) {
     const d = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), dotMat); d.position.set(x, y, 0.24); g.add(d);
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.24), MT(textTex("tmRute" + t, [t], "#274B5E", "#F5E6C8")));
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.24), MT(wideTextTex("tmRuteW" + t, [t], "#274B5E", "#F5E6C8")));
     lab.position.set(x, y - 0.27, 0.2); g.add(lab);
     pts.push(new THREE.Vector3(x, y, 0.24));
   }
@@ -333,7 +346,7 @@ export const makeTambangBayah = (): Asset3D => {
   box(g, 2.1, 0.65, 0.1, new THREE.MeshBasicMaterial({ color: "#0C0A08" }), -0.6, 0.32, 0.92);
   for (const x of [-1.78, 0.58]) box(g, 0.24, 1.85, 0.24, MT(woodTex(true)), x, 0.92, 0.98);
   box(g, 2.75, 0.28, 0.28, MT(woodTex(true)), -0.6, 1.92, 0.98);
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.36), MT(textTex("tmBayah", ["BAYAH"], "#3A2410", "#F5D98A")));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.36), MT(wideTextTex("tmBayahW", ["BAYAH"], "#3A2410", "#F5D98A")));
   sign.position.set(-0.6, 2.28, 1.0); g.add(sign);
   const cart = makeGerobakBatuBara(); cart.g.position.set(1.15, 0, 1.55); cart.g.rotation.y = -0.28; g.add(cart.g);
   // coal piles + sacks
@@ -352,7 +365,7 @@ export const makePanggungOrasi = (): Asset3D => {
   box(g, 6.2, 0.16, 3.0, M("#8A3324"), 0, 0.58, 0);
   for (const x of [-2.9, 2.9]) cyl(g, 0.07, 0.09, 3.4, MT(woodTex(true)), x, 2.2, -1.3, 10);
   box(g, 6.0, 1.05, 0.08, M("#F4EDDC"), 0, 3.35, -1.3);
-  const banner = new THREE.Mesh(new THREE.PlaneGeometry(5.7, 0.88), MT(textTex("tmBanner", ["MERDEKA 100%"], "#F4EDDC", "#8A2A22")));
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(5.7, 0.88), MT(wideTextTex("tmBannerW", ["MERDEKA 100%"], "#F4EDDC", "#8A2A22")));
   banner.position.set(0, 3.35, -1.24); g.add(banner);
   const f1 = makeBenderaMerahPutih(3.3); f1.g.position.set(-3.55, 0, 0.9); g.add(f1.g);
   const f2 = makeBenderaMerahPutih(3.3); f2.g.position.set(2.05, 0, 0.9); g.add(f2.g);
@@ -389,7 +402,7 @@ export const makeDesaSelopanggung = (): Asset3D => {
   tree(g, -4.1, 0.5, 3.8, "#355E2E", 71); tree(g, 4.2, 0.2, 4.3, "#3E6A34", 73); tree(g, -1.2, -2.9, 3.0, "#2E5230", 79);
   // dirt path
   const path = box(g, 1.15, 0.05, 4.6, M("#8A6F4C"), 0.25, 0.03, 1.15); path.rotation.y = 0.1;
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.42), MT(textTex("tmSelopanggung", ["SELOPANGGUNG"], "#3A2410", "#F5D98A")));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.42), MT(wideTextTex("tmSelopanggungW", ["SELOPANGGUNG"], "#3A2410", "#F5D98A")));
   sign.position.set(-1.85, 1.12, 1.55); sign.rotation.y = 0.24; g.add(sign);
   box(g, 0.1, 1.15, 0.1, MT(woodTex(true)), -1.85, 0.57, 1.5);
   return asset(g, 10.4, 5.6, 7.4, mist.update);
