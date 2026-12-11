@@ -105,8 +105,11 @@ jobs:
           - job: 14
             start: 1835
             end: 1957
-    # Smoke test: only job 0 runs, and only frames 1-10.
-    if: ${{ !inputs.smoke_test || matrix.job == 0 }}
+    # Smoke test: in smoke mode every job renders frames 1-10 only (the
+    # START/END override lives in the run steps below). A job-level `if`
+    # cannot reference `matrix` here (GitHub rejects the file:
+    # "Unrecognized named-value: 'matrix'"), so the gating stays in the
+    # steps, not in a job-level condition.
 
     defaults:
       run:
