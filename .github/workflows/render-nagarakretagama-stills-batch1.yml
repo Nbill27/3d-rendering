@@ -1,0 +1,89 @@
+# Nagarakretagama stills batch 1: one mid-shot frame per shot (19 shots).
+# Frame table LOCKED dari Whisper (story.ts, locked_table.json, 1972
+# frames, 65.73 s). VO Kira wowo (audio/vo_raw.wav, 65.27 detik);
+# Whisper audio/whisper_vo.json, 19 segmen, 142 kata, kata pertama
+# "Kitab" 0.00 dtk, kata terakhir "Nasional." berakhir 65.02 dtk
+# (f1951); ekor CTA 21 frame. Mid frame di bawah LOCKED (tiap mid jatuh
+# di dalam kata VO yang sedang diucapkan). Naskah LOCKED, 10 kalimat,
+# 142 kata. SPLIT S11 2026-12-11: S11 lama 6.33 dtk dipecah jadi S11a
+# f1010 ("twistnya,") + S11b f1081 ("Brandes"), batas baru f1029;
+# 19/19 shot kini di dalam band 1.2-6.0 dtk.
+# Style: gaya LAMA cartoon-3D (pre-Ricks law) + subtitle Full Ricks baru,
+# preseden VOC dan Blambangan. Hook S01 = lontar di tangan + puri
+# terbakar + label LOMBOK 1894 0-3 detik.
+# Preconditions: the NagarakretagamaShort composition is pushed to branch
+# nagarakretagama (code + fonts); VO diterima, frame table LOCKED dari
+# Whisper (lock_frames_nagarakretagama.py). Push this workflow file LAST so it triggers
+# the run. Re-run needs a comment-only edit (Majapahit lesson: no Run
+# button for workflows not on the default branch). A new batch means a
+# NEW workflow file, not an edit to this one.
+# NOTE on audio: the composition is visual-only at still-render time
+# (no <Audio> / staticFile references in src/), so this workflow does
+# NOT decode audio.
+# Mid-shot still frames (story.ts, boundaries
+# 0/111/204/302/397/437/518/647/751/856/961/1029/1151/1322/1407/1543/1623/1745/
+# 1827/1972): S01 f55, S02 f157, S03 f253, S04 f360, S05 f425,
+# S06 f477, S07 f590, S08 f699, S09 f803, S10 f908, S11a f1010, S11b f1081,
+# S13 f1240, S14 f1364, S15 f1475, S16 f1583, S17 f1705, S18 f1786, S19 f1877.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+# QA lesson from VOC: check transition frames INSIDE shots, not only mids
+# (VOC S02 banner defect passed because its mid was clean); S04 explosion
+# must be checked at f311-337, not only mid f360; S11b lontar fade at
+# f1040-1146; S15 gold shimmer at f1421-1535; S18 return line at f1756-1815.
+name: Render Nagarakretagama stills batch1
+
+on:
+  push:
+    branches: [nagarakretagama]
+    paths: [.github/workflows/render-nagarakretagama-stills-batch1.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 55 }
+          - { shot: "02", frame: 157 }
+          - { shot: "03", frame: 253 }
+          - { shot: "04", frame: 360 }
+          - { shot: "05", frame: 425 }
+          - { shot: "06", frame: 477 }
+          - { shot: "07", frame: 590 }
+          - { shot: "08", frame: 699 }
+          - { shot: "09", frame: 803 }
+          - { shot: "10", frame: 908 }
+          - { shot: "11a", frame: 1010 }
+          - { shot: "11b", frame: 1081 }
+          - { shot: "13", frame: 1240 }
+          - { shot: "14", frame: 1364 }
+          - { shot: "15", frame: 1475 }
+          - { shot: "16", frame: 1583 }
+          - { shot: "17", frame: 1705 }
+          - { shot: "18", frame: 1786 }
+          - { shot: "19", frame: 1877 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nagarakretagama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nagarakretagama
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nagarakretagama
+      - run: npx remotion browser install
+        working-directory: nagarakretagama
+      - run: |
+          mkdir -p stills/batch1
+          npx remotion still src/index.ts NagarakretagamaShort stills/batch1/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: nagarakretagama
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nagarakretagama-still-shot-${{ matrix.shot }}
+          path: nagarakretagama/stills/batch1/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
