@@ -1,0 +1,88 @@
+name: Render PinjolShort (15 parallel)
+on:
+  push:
+    paths: [".github/workflows/render-pinjol-full.yml"]
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: pinjol/remotion/package-lock.json }
+      - name: Install
+        working-directory: pinjol/remotion
+        run: npm ci || npm install
+      - name: Decode font
+        working-directory: pinjol/remotion
+        run: base64 -d public/fonts/Poppins-ExtraBold.ttf.b64 > public/fonts/Poppins-ExtraBold.ttf
+      - name: Install browser
+        working-directory: pinjol/remotion
+        run: npx remotion browser ensure
+      - name: Render chunk
+        working-directory: pinjol/remotion
+        run: |
+          CHUNK=${{ matrix.chunk }}
+          SIZE=242
+          START=$((CHUNK * SIZE))
+          END=$((START + SIZE - 1))
+          if [ "$END" -gt 3623 ]; then END=3623; fi
+          EXPECT=$((END - START + 1))
+          echo "chunk $CHUNK frame $START-$END expect $EXPECT"
+          npx remotion render src/index.ts PinjolShort frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --concurrency=1 --timeout=600000
+          COUNT=$(ls frames/*.jpeg 2>/dev/null | wc -l)
+          echo "rendered $COUNT"
+          test "$COUNT" -eq "$EXPECT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pinjol-frames-chunk-${{ matrix.chunk }}
+          path: pinjol/remotion/frames
+          retention-days: 1
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pinjol-frames-chunk-*
+          path: pinjol/remotion/chunks
+      - name: Rename chunk dirs padded
+        working-directory: pinjol/remotion
+        run: |
+          cd chunks
+          for d in pinjol-frames-chunk-*; do
+            n=$(echo "$d" | sed 's/.*chunk-//')
+            mv "$d" "$(printf 'chunk-%02d' "$n")"
+          done
+          ls
+      - name: Decode final mix
+        working-directory: pinjol
+        run: |
+          cat audio/final_mix_parts/part*.b64 | base64 -d > audio/final_mix.wav
+          echo "421231829fc0898f3cdaa467797cda44520692e908a5924c52549a14ccfb8a16  audio/final_mix.wav" | sha256sum -c -
+      - name: Assemble frames
+        working-directory: pinjol/remotion
+        run: python3 scripts/assemble.py
+      - name: Encode final
+        working-directory: pinjol/remotion
+        run: |
+          ffmpeg -y -framerate 30 -i frames/frame-%04d.jpg -i ../audio/final_mix.wav \
+            -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k \
+            -shortest -movflags +faststart FINAL_PINJOL.mp4
+          COUNT=$(ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=nb_read_frames \
+            -of default=noprint_wrappers=1:nokey=1 FINAL_PINJOL.mp4)
+          echo "frame count $COUNT"
+          test "$COUNT" -eq 3624
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_PINJOL
+          path: pinjol/remotion/FINAL_PINJOL.mp4
+          retention-days: 30

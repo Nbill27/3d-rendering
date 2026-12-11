@@ -1,0 +1,79 @@
+name: Render Pinjol stills QA
+on:
+  push:
+    paths: [".github/workflows/render-pinjol-stills.yml"]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - { shot: P01A, frame: 33, blok: 1 }
+          - { shot: P01B, frame: 104, blok: 1 }
+          - { shot: P02, frame: 171, blok: 1 }
+          - { shot: P03A, frame: 246, blok: 1 }
+          - { shot: P03B, frame: 324, blok: 1 }
+          - { shot: P04, frame: 378, blok: 1 }
+          - { shot: P05, frame: 424, blok: 1 }
+          - { shot: P06, frame: 491, blok: 1 }
+          - { shot: P07A, frame: 575, blok: 1 }
+          - { shot: P07B, frame: 650, blok: 1 }
+          - { shot: P08, frame: 741, blok: 1 }
+          - { shot: P09, frame: 849, blok: 1 }
+          - { shot: P10, frame: 945, blok: 1 }
+          - { shot: P11, frame: 1051, blok: 1 }
+          - { shot: P12A, frame: 1151, blok: 2 }
+          - { shot: P12B, frame: 1235, blok: 2 }
+          - { shot: P13A, frame: 1316, blok: 2 }
+          - { shot: P13B, frame: 1394, blok: 2 }
+          - { shot: P14, frame: 1460, blok: 2 }
+          - { shot: P15, frame: 1541, blok: 2 }
+          - { shot: P16, frame: 1643, blok: 2 }
+          - { shot: P17, frame: 1743, blok: 2 }
+          - { shot: P18, frame: 1866, blok: 2 }
+          - { shot: P19, frame: 1975, blok: 2 }
+          - { shot: P20A, frame: 2051, blok: 2 }
+          - { shot: P20B, frame: 2122, blok: 2 }
+          - { shot: P21, frame: 2195, blok: 2 }
+          - { shot: P22, frame: 2279, blok: 2 }
+          - { shot: P23, frame: 2390, blok: 3 }
+          - { shot: P24, frame: 2486, blok: 3 }
+          - { shot: P25, frame: 2577, blok: 3 }
+          - { shot: P26, frame: 2695, blok: 3 }
+          - { shot: P27, frame: 2803, blok: 3 }
+          - { shot: P28A, frame: 2880, blok: 3 }
+          - { shot: P28B, frame: 2948, blok: 3 }
+          - { shot: P29, frame: 3033, blok: 3 }
+          - { shot: P30, frame: 3107, blok: 3 }
+          - { shot: P31, frame: 3161, blok: 3 }
+          - { shot: P32, frame: 3216, blok: 3 }
+          - { shot: P33, frame: 3307, blok: 3 }
+          - { shot: P34, frame: 3437, blok: 3 }
+          - { shot: P35, frame: 3563, blok: 3 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: pinjol/remotion/package-lock.json }
+      - name: Install
+        working-directory: pinjol/remotion
+        run: npm ci || npm install
+      - name: Decode font
+        working-directory: pinjol/remotion
+        run: base64 -d public/fonts/Poppins-ExtraBold.ttf.b64 > public/fonts/Poppins-ExtraBold.ttf
+      - name: Install browser
+        working-directory: pinjol/remotion
+        run: npx remotion browser ensure
+      - name: Render still
+        working-directory: pinjol/remotion
+        run: |
+          mkdir -p stills/blok${{ matrix.blok }}
+          npx remotion still src/index.ts PinjolShort stills/blok${{ matrix.blok }}/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --image-format=jpeg --jpeg-quality=85 --timeout=600000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pinjol-still-${{ matrix.shot }}
+          path: pinjol/remotion/stills/blok${{ matrix.blok }}/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
