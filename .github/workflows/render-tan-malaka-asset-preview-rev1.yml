@@ -1,0 +1,50 @@
+# Tan Malaka ASSET-FIRST Phase 4 preview aset 3D dan VFX.
+# Satu aset per frame dari komposisi TanMalakaAssetPreview.
+# Push workflow ini TERAKHIR agar memicu run.
+name: Render Tan Malaka asset preview rev1
+
+on:
+  push:
+    branches: [tan-malaka]
+    paths: [.github/workflows/render-tan-malaka-asset-preview-rev1-rev1.yml]
+  workflow_dispatch:
+
+jobs:
+  asset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { frame: 2, asset: "PROP3D_KOPER_PELARIAN" }
+          - { frame: 6, asset: "PROP3D_PELAT_NAMA_TAN_MALAKA" }
+          - { frame: 7, asset: "PROP3D_PELAT_1925" }
+          - { frame: 8, asset: "PROP3D_PELAT_1949" }
+          - { frame: 9, asset: "ENV3D_RUMAH_GADANG" }
+          - { frame: 12, asset: "ENV3D_PANEL_PETA_RUTE" }
+          - { frame: 13, asset: "ENV3D_TAMBANG_BAYAH" }
+          - { frame: 14, asset: "ENV3D_PANGGUNG_ORASI" }
+          - { frame: 15, asset: "ENV3D_DESA_SELOPANGGUNG" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tan-malaka }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: tan-malaka
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: tan-malaka
+      - run: npx remotion browser install
+        working-directory: tan-malaka
+      - run: |
+          mkdir -p assets/previews/3d
+          npx remotion still src/index.ts TanMalakaAssetPreview assets/previews/3d/${{ matrix.asset }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: tan-malaka
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tan-malaka-asset-preview-rev1-${{ matrix.asset }}
+          path: tan-malaka/assets/previews/3d/${{ matrix.asset }}.jpg
+          retention-days: 30
