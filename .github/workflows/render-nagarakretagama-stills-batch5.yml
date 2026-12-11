@@ -1,0 +1,80 @@
+# Nagarakretagama stills batch 5 (RESTAGING proof batch, wowo 2026-12-11
+# "Ganti pendekatan shot terparah, render ulang stills-nya", his explicit
+# exception over the max-3-fix-rounds rule after QA batch 4 JALUR B GAGAL:
+# 3/19 pass marginal, avg 70.2, bar 80 min 75).
+# New concept, not position/scale tweaks:
+# - makeLontar2: nine separate thin palm leaves with air gaps, canvas
+#   script texture on the top leaf, wooden cover boards, real string
+#   through two holes + knot (old box stack read as a gold bar).
+# - makeFire2: seven teardrop flame tongues layered red/orange/gold/pale
+#   core + embers + glow (old cones read as a traffic cone).
+# - S01/S02: still-life hero shot, charred lontar2 on red cloth on a
+#   wooden table, script side to camera, fire2 flanking, puri behind
+#   (was floating gold bar + jellyfish hand).
+# - S11a/S11b: twist as a real scene. S11a Prapanca lifts the lontar
+#   under a big 1365 plate; S11b same framing, Artha lifts the same
+#   lontar under 1740, Brandes witness (was invisible silhouette +
+#   empty stone pedestal, 55/56).
+# - S15/S18: tall portrait relief map panel on a stand, extruded 3D
+#   islands on a canvas sea, gold route/return tubes on the panel face,
+#   1970 plate fully in frame (was flat landscape polygon map, ~60%
+#   empty sea, "970" cut).
+# - S09/S17 lift lontar also makeLontar2 (proof for the lift reading).
+# Passing shots S03/S07/S08 are NOT touched and NOT re-rendered here.
+# Proof batch only: 8 shots. If these pass, the new props propagate to
+# the remaining failing shots and all 19 are re-QA'd.
+# Same LOCKED frame table (1972 frames, 65.73 s). Push this workflow
+# file LAST so it triggers the run. A new batch means a NEW workflow
+# file, not an edit to batch 4.
+# NOTE on audio: the composition is visual-only at still-render time
+# (no <Audio> / staticFile references in src/), so this workflow does
+# NOT decode audio.
+# Mid-shot still frames: S01 f55, S02 f157, S09 f803, S11a f1010,
+# S11b f1081, S15 f1475, S17 f1705, S18 f1786.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Nagarakretagama stills batch5
+
+on:
+  push:
+    branches: [nagarakretagama]
+    paths: [.github/workflows/render-nagarakretagama-stills-batch5.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 55 }
+          - { shot: "02", frame: 157 }
+          - { shot: "09", frame: 803 }
+          - { shot: "11a", frame: 1010 }
+          - { shot: "11b", frame: 1081 }
+          - { shot: "15", frame: 1475 }
+          - { shot: "17", frame: 1705 }
+          - { shot: "18", frame: 1786 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nagarakretagama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nagarakretagama
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nagarakretagama
+      - run: npx remotion browser install
+        working-directory: nagarakretagama
+      - run: |
+          mkdir -p stills/batch5
+          npx remotion still src/index.ts NagarakretagamaShort stills/batch5/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: nagarakretagama
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nagarakretagama-still-batch5-shot-${{ matrix.shot }}
+          path: nagarakretagama/stills/batch5/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
