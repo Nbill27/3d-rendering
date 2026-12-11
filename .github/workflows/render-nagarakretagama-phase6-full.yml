@@ -1,0 +1,141 @@
+# Nagarakretagama Phase 6 full render: 17 parallel chunks (116 frames
+# each, 17 x 116 = 1972) + assemble job that decodes the audio mix,
+# runs assemble.py, and encodes FINAL_NAGARAKRETAGAMA.mp4 with ffmpeg.
+# Preconditions (all hold before this file is pushed):
+# - stills QA rev4: 8/19 marginal, avg 74.1, bar 80 not reached;
+#   wowo explicitly approved the full render at rev4 quality on
+#   2026-12-11 18:02 WIB ("Lanjut render penuh sekarang"). Double
+#   lontar and NB 9 defects are fixed; known remaining defects:
+#   empty areas over 25 percent, subtitle collisions, S14 plate
+#   1740 reads 174.
+# - composition NagarakretagamaPhase6 on branch nagarakretagama is
+#   exactly the rev4 stills code (Phase6.tsx + 32 PNG assets in
+#   nagarakretagama/public/phase6-assets, 3 lift poses rev4).
+#   beats.ts was regenerated from librosa (107.67 BPM, 116 beats)
+#   but Phase6.tsx does not import beats.ts (only the parked
+#   world.ts does), so the rendered visuals are identical to rev4.
+# - frame table LOCKED from Whisper: 1972 frames, 65.7333 s, 30 fps,
+#   1080x1920; words.ts 142 words, last word ends 65.02 s; label
+#   LOMBOK 1894 f0-134; CTA f1951-1971.
+# - final_mix.wav built (65.7333 s, 48 kHz stereo, -16.27 LUFS,
+#   TP -2.16 dBTP) and stored as
+#   nagarakretagama/audio/final_mix_parts/final_mix.wav.b64.part*
+#   in the branch (12 parts, reassembled sha256
+#   89260d9c92468ea19a5f7f866704d0accb2f6be9571aa8d9695b18d8d43df4d3);
+# - remotion/scripts/assemble.py carries the 1972 / 17x116 numbers
+#   (adapted from Blambangan 2355 / 15x157, synthetic-tested locally:
+#   assembles 1972 frames and fails correctly when one is missing).
+# Push order: audio parts first, then beats.ts + assemble.py, this
+# workflow LAST so it triggers the run.
+# Re-run needs a comment-only edit (no Run button for workflows not
+# on the default branch).
+# Subtitles ARE burnt in this render: Full Ricks one-word subtitles
+# in Phase6.tsx read words.ts (real faster-whisper word timestamps
+# from wowo's VO). Audio is never in the composition; it is muxed
+# only in the assemble job.
+# LESSONS FROM VOC / UJANGKEJU / BLAMBANGAN RUNS:
+# 1. The audio decode path MUST match the branch tree exactly:
+#    nagarakretagama/audio/final_mix_parts/final_mix.wav.b64.part*
+#    (local audio/ maps to repo nagarakretagama/audio/).
+# 2. The frame-count gate MUST use ffprobe -count_frames and read
+#    nb_read_frames with a bare-number output format (csv prints a
+#    trailing comma and fails the test even when the video is fine).
+# 3. GitHub run Success does not mean visuals exist (Judol blank
+#    render). The assemble job therefore pixel-checks 20 sampled
+#    frames (19 shot mids + CTA f1965) with Pillow: fewer than 20
+#    unique colours in a 16x16 downscale fails the run.
+name: Render Nagarakretagama Phase 6 full (17 parallel)
+
+on:
+  push:
+    branches: [nagarakretagama]
+    paths: [.github/workflows/render-nagarakretagama-phase6-full.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nagarakretagama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nagarakretagama
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nagarakretagama
+      - run: npx remotion browser install
+        working-directory: nagarakretagama
+      - run: |
+          START=$(( ${{ matrix.chunk }} * 116 ))
+          END=$(( START + 115 ))
+          mkdir -p frames
+          npx remotion render src/index.ts NagarakretagamaPhase6 frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "116"
+        working-directory: nagarakretagama
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nagarakretagama-frames-chunk-${{ matrix.chunk }}
+          path: nagarakretagama/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nagarakretagama }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nagarakretagama-frames-chunk-*
+          path: frames
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat nagarakretagama/audio/final_mix_parts/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          echo "89260d9c92468ea19a5f7f866704d0accb2f6be9571aa8d9695b18d8d43df4d3  final_mix.wav" | sha256sum -c -
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - run: python3 nagarakretagama/scripts/assemble.py frames frames-seq
+      - name: Pixel-check sampled frames (blank/broken guard)
+        run: |
+          pip3 install -q pillow
+          python3 - <<'EOF'
+          from PIL import Image
+          # 19 locked shot mids + CTA check frame 1965.
+          SAMPLES = [55, 157, 253, 360, 425, 477, 590, 699, 803, 908,
+                     1010, 1081, 1240, 1364, 1475, 1583, 1705, 1786,
+                     1877, 1965]
+          bad = []
+          for f in SAMPLES:
+              im = Image.open(f"frames-seq/frame-{f:04d}.jpeg").convert("RGB").resize((16, 16))
+              n = len(set(im.getdata()))
+              print(f"frame {f}: {n} unique colours in 16x16")
+              if n < 20:
+                  bad.append((f, n))
+          if bad:
+              raise SystemExit(f"BLANK/BROKEN frames: {bad}")
+          print(f"pixel check OK: {len(SAMPLES)} sampled frames all have real content")
+          EOF
+      - run: |
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_NAGARAKRETAGAMA.mp4
+          ffprobe -hide_banner FINAL_NAGARAKRETAGAMA.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_NAGARAKRETAGAMA.mp4)
+          echo "frames: $FRAMES"
+          test "$FRAMES" = "1972"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_NAGARAKRETAGAMA
+          path: FINAL_NAGARAKRETAGAMA.mp4
+          retention-days: 30
