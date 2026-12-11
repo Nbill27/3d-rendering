@@ -321,10 +321,10 @@ class ShotBuilder {
     }
     if (opts.overlayLontar) {
       const lontarId = opts.overlayLontar === "hangus" ? "PROP_LONTAR_HANGUS_TEPI" : "PROP_LONTAR_BUNDLE_UTUH";
-      const lontar = this.spritePlane(lontarId, height * 0.235);
+      const lontar = this.spritePlane(lontarId, height * 0.21);
       // Lift sprites hold the lontar at upper right, around 85 percent of
       // canvas height; the overlay makes the charred/intact identity read.
-      lontar.position.set(height * 0.245, height * 0.845, 0.035);
+      lontar.position.set(height * 0.23, height * 0.75, 0.035);
       lontar.rotation.z = -0.06;
       g.add(lontar);
     }
@@ -366,7 +366,7 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
   let camTo: V3 = [0, 2.6, 7.8];
   let targetFrom: V3 = [0, 2.0, -1];
   let targetTo: V3 = [0, 2.0, -1];
-  let fov = 40;
+  let fov = 35;
   let b: ShotBuilder;
 
   switch (shot.id) {
@@ -375,16 +375,16 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b = new ShotBuilder(tex, palette);
       b.add3(makeBangunanPuri(), [0.7, 0, -3.4], { scale: 1.08, rot: [0, -0.12, 0] });
       b.add3(makeKelapa(4.8, 3), [-2.5, 0, -1.8], { scale: 1.05, timeOffset: 0.4 });
-      b.add3(makeApi(1.05), [-1.85, 0, -0.7], { timeOffset: 0.7 });
-      b.add3(makeApi(0.85), [2.0, 0, -1.5], { timeOffset: 2.1 });
+      b.add3(makeApi(1.4), [-1.55, 0, 0.15], { timeOffset: 0.7 });
+      b.add3(makeApi(1.2), [1.7, 0, -0.55], { timeOffset: 2.1 });
       b.add3(makeAsap(1.0, true), [1.15, 1.2, -2.6], { timeOffset: 1.2 });
-      b.add3(makeMejaTulis(), [0, 0, 1.15], { scale: 1.3, rot: [0, 0.08, 0], timeOffset: 0.5 });
-      const lontar = b.add3(makeLontarBundle({ charred: true, scale: 2.55 }), [0, 1.02, 1.32], {
-        rot: [-0.42, -0.1, 0.1],
+      b.add3(makeMejaTulis(), [0, 0, 1.15], { scale: 1.15, rot: [0, 0.08, 0], timeOffset: 0.5 });
+      const lontar = b.add3(makeLontarBundle({ charred: true, scale: 2.0 }), [0, 0.94, 1.3], {
+        rot: [-0.3, -0.08, 0.05],
       });
       b.updaters.push((_f, u, t) => {
-        lontar.g.position.y = 1.02 + Math.sin(t * 1.4) * 0.018;
-        lontar.g.rotation.z = 0.1 + Math.sin(t * 0.9) * 0.012;
+        lontar.g.position.y = 0.94 + Math.sin(t * 1.4) * 0.018;
+        lontar.g.rotation.z = 0.05 + Math.sin(t * 0.9) * 0.012;
         void u;
       });
       b.pointLight([-1.6, 1.4, 0.4], "#FF8A30", 22, 11);
@@ -396,17 +396,17 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       palette = PALETTES.dusk;
       b = new ShotBuilder(tex, palette);
       b.add3(makeBangunanPuri(), [2.5, 0, -4.2], { scale: 0.92, rot: [0, -0.2, 0] });
-      b.add3(makeApi(0.7), [2.35, 0, -1.7], { timeOffset: 1.8 });
+      b.add3(makeApi(1.1), [2.0, 0, -0.9], { timeOffset: 1.8 });
       b.add3(makeAsap(0.8, true), [2.1, 1.0, -2.8], { timeOffset: 0.6 });
-      const vision = b.add3(makeIbukotaMajapahit(), [0, 1.72, -2.15], { scale: 0.46, timeOffset: 0.8 });
+      const vision = b.add3(makeIbukotaMajapahit(), [0, 1.9, -2.15], { scale: 0.54, timeOffset: 0.8 });
       b.updaters.push((_f, u, t) => {
-        const s = lerp(0.4, 0.48, glide(u));
+        const s = lerp(0.48, 0.56, glide(u));
         vision.g.scale.setScalar(s);
-        vision.g.position.y = 1.62 + glide(u) * 0.18 + Math.sin(t * 0.9) * 0.025;
+        vision.g.position.y = 1.82 + glide(u) * 0.16 + Math.sin(t * 0.9) * 0.025;
       });
-      b.add3(makeMejaTulis(), [0, 0, 1.2], { scale: 1.28, rot: [0, 0.06, 0], timeOffset: 0.4 });
-      b.add3(makeLontarBundle({ charred: true, scale: 2.45 }), [0, 1.0, 1.38], { rot: [-0.4, -0.08, 0.09] });
-      b.add3(makeKilauRute(0.72), [0, 1.55, -0.55], { timeOffset: 1.1 });
+      b.add3(makeMejaTulis(), [0, 0, 1.2], { scale: 1.15, rot: [0, 0.06, 0], timeOffset: 0.4 });
+      b.add3(makeLontarBundle({ charred: true, scale: 1.95 }), [0, 0.94, 1.36], { rot: [-0.3, -0.08, 0.05] });
+      b.add3(makeKilauRute(0.5), [0, 1.35, -0.55], { timeOffset: 1.1 });
       b.pointLight([1.9, 1.2, -0.4], "#FF8A30", 14, 9);
       camFrom = [0.25, 2.8, 8.2]; camTo = [-0.1, 2.65, 7.25];
       targetFrom = [0, 2.05, -0.2]; targetTo = [0, 2.1, -0.35];
@@ -421,9 +421,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b.add3(makeKelapa(4.7, 7), [-2.65, 0, -1.2], { timeOffset: 1.1 });
       b.add3(makePanji(3.2), [-1.95, 0, -0.9], { timeOffset: 0.7 });
       b.add3(makeAsap(0.75, true), [1.9, 1.5, -3.8], { timeOffset: 2.0 });
-      b.actor("CHAR_KNIL_MARCH", [-1.55, 0, 0.75], [-0.45, 0, 0.75], 2.95, { altId: "CHAR_KNIL_WALK", stepFrames: 8, bobAmp: 0.045, bobHz: 1.25, mid });
-      b.actor("CHAR_KNIL_MARCH", [-0.55, 0, -0.05], [0.55, 0, -0.05], 2.75, { altId: "CHAR_KNIL_WALK", stepFrames: 8, bobAmp: 0.04, bobHz: 1.25, mid: mid + 4 });
-      b.actor("CHAR_PENJAGA_PURI_STAND", [1.35, 0, 0.25], [1.35, 0, 0.25], 2.85, { bobAmp: 0.012, bobHz: 0.55, mid });
+      b.actor("CHAR_KNIL_MARCH", [-1.25, 0, 0.75], [-0.25, 0, 0.75], 2.7, { altId: "CHAR_KNIL_WALK", stepFrames: 8, bobAmp: 0.045, bobHz: 1.25, mid });
+      b.actor("CHAR_KNIL_MARCH", [-0.35, 0, -0.05], [0.6, 0, -0.05], 2.55, { altId: "CHAR_KNIL_WALK", stepFrames: 8, bobAmp: 0.04, bobHz: 1.25, mid: mid + 4 });
+      b.actor("CHAR_PENJAGA_PURI_STAND", [1.18, 0, 0.25], [1.18, 0, 0.25], 2.65, { bobAmp: 0.012, bobHz: 0.55, mid });
       camFrom = [-0.65, 2.75, 8.7]; camTo = [0.35, 2.65, 8.25];
       targetFrom = [-0.25, 2.0, -0.8]; targetTo = [0.25, 2.0, -0.8];
       break;
@@ -445,8 +445,8 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       void blast;
       b.add3(makeApi(0.95), [-1.55, 0, -0.9], { timeOffset: 2.4 });
       b.add3(makeAsap(1.05, true), [0.9, 1.7, -2.2], { timeOffset: 0.9 });
-      b.add3(makeAbuDebu(1.25), [0, 0, 0.35], { timeOffset: 0.7 });
-      b.actor("CHAR_PENJAGA_PURI_RUN", [1.25, 0, 1.15], [-1.45, 0, 1.15], 3.05, {
+      b.add3(makeAbuDebu(0.7), [1.45, 0, -0.35], { timeOffset: 0.7 });
+      b.actor("CHAR_PENJAGA_PURI_RUN", [1.1, 0, 1.15], [-1.25, 0, 1.15], 2.85, {
         altId: "CHAR_PENJAGA_PURI_WALK", stepFrames: 6, mirror: true, bobAmp: 0.075, bobHz: 2.0, lean: -0.045, mid,
       });
       b.pointLight([0.35, 1.8, -0.2], "#FF7A28", 34, 13);
@@ -457,11 +457,13 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
     case "05": {
       palette = PALETTES.smoke;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeKoridorPuriTerbakar(), [0, 0, -1.55], { scale: 1.12, timeOffset: 0.8 });
-      b.actor("CHAR_BRANDES_RUN", [-1.65, 0, 1.05], [1.55, 0, 1.05], 3.15, {
+      b.add3(makeKoridorPuriTerbakar(), [0, 0, -2.0], { scale: 1.02, timeOffset: 0.8 });
+      b.add3(makeApi(1.05), [-1.85, 0, 0.55], { timeOffset: 1.3 });
+      b.add3(makeApi(0.95), [1.9, 0, -0.25], { timeOffset: 2.8 });
+      b.actor("CHAR_BRANDES_RUN", [-1.35, 0, 1.05], [1.15, 0, 1.05], 2.85, {
         altId: "CHAR_BRANDES_WALK", stepFrames: 6, bobAmp: 0.08, bobHz: 2.15, lean: 0.04, mid,
       });
-      b.actor("CHAR_PENJAGA_PURI_RUN", [1.35, 0, -0.55], [-1.55, 0, -0.55], 2.25, {
+      b.actor("CHAR_PENJAGA_PURI_RUN", [1.15, 0, -0.55], [-1.3, 0, -0.55], 2.05, {
         altId: "CHAR_PENJAGA_PURI_WALK", stepFrames: 6, mirror: true, bobAmp: 0.055, bobHz: 1.9, lean: -0.04, mid: mid + 3,
       });
       b.pointLight([0, 1.7, 0.8], "#FF8A30", 26, 11);
@@ -474,10 +476,10 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b = new ShotBuilder(tex, palette);
       b.add3(makeRuangPerpustakaanPuri(), [0, 0, -2.65], { scale: 1.06, timeOffset: 0.6 });
       b.add3(makeRakLontar(19), [2.15, 0, 0.15], { scale: 0.94, rot: [0, -0.16, 0] });
-      b.add3(makeApi(0.78), [-2.05, 0, 0.85], { timeOffset: 1.4 });
+      b.add3(makeApi(1.1), [-1.8, 0, 1.05], { timeOffset: 1.4 });
       b.add3(makeAsap(0.72, true), [-1.85, 0.9, 0.2], { timeOffset: 0.8 });
       b.add3(makeLampuMinyak(0.9), [1.25, 0, 1.35], { timeOffset: 0.5 });
-      b.actor("CHAR_BRANDES_RUN", [-1.75, 0, 0.85], [-0.2, 0, 0.85], 3.05, {
+      b.actor("CHAR_BRANDES_RUN", [-1.4, 0, 0.85], [0.05, 0, 0.85], 2.85, {
         altId: "CHAR_BRANDES_WALK", stepFrames: 6, bobAmp: 0.07, bobHz: 2.0, lean: 0.035, mid,
       });
       b.pointLight([-1.7, 1.5, 1.1], "#FF8A30", 20, 10);
@@ -491,11 +493,11 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b.add3(makeRuangPerpustakaanPuri(), [0, 0, -2.85], { scale: 1.08, timeOffset: 1.0 });
       b.add3(makeRakLontar(23, true), [-2.25, 0, -0.15], { scale: 0.98, rot: [0, 0.14, 0] });
       b.add3(makeRakLontar(29), [2.25, 0, -0.15], { scale: 0.98, rot: [0, -0.14, 0] });
-      b.add3(makeApi(0.9), [-1.85, 0, -1.35], { timeOffset: 0.9 });
+      b.add3(makeApi(1.15), [-1.7, 0, -1.0], { timeOffset: 0.9 });
       b.add3(makeAsap(0.9, true), [-1.35, 1.45, -2.0], { timeOffset: 1.5 });
       b.prop2d("PROP_DAUN_LONTAR_TULIS", [-1.45, 3.1, 0.55], 0.42, { fall: [3.25, 0.55], rotZ: 0.15 });
-      b.actor("CHAR_KNIL_STAND", [-1.55, 0, -1.15], [-1.55, 0, -1.15], 2.05, { bobAmp: 0.01, bobHz: 0.5, mid });
-      b.actor("CHAR_KNIL_STAND", [1.55, 0, -1.15], [1.55, 0, -1.15], 2.05, { bobAmp: 0.01, bobHz: 0.5, mid });
+      b.actor("CHAR_KNIL_STAND", [-1.32, 0, -1.45], [-1.32, 0, -1.45], 1.9, { bobAmp: 0.01, bobHz: 0.5, mid });
+      b.actor("CHAR_KNIL_STAND", [1.32, 0, -1.45], [1.32, 0, -1.45], 1.9, { bobAmp: 0.01, bobHz: 0.5, mid });
       b.actor("CHAR_BRANDES_CARRY", [0, 0, 0.85], [0, 0, 0.85], 3.18, { bobAmp: 0.025, bobHz: 0.85, mid });
       b.pointLight([-1.6, 1.6, -0.4], "#FF8A30", 22, 11);
       camFrom = [0.25, 2.8, 8.8]; camTo = [-0.05, 2.65, 7.8];
@@ -508,9 +510,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b.add3(makeRuangPerpustakaanPuri(), [-0.35, 0, -3.0], { scale: 1.08, timeOffset: 1.6 });
       b.add3(makeRakLontar(31, true), [-2.3, 0, -0.1], { scale: 1.0, rot: [0, 0.15, 0] });
       b.add3(makeRakLontar(37), [2.3, 0, -0.1], { scale: 1.0, rot: [0, -0.15, 0] });
-      b.add3(makeApi(1.12), [-1.95, 0, -0.75], { timeOffset: 1.9 });
+      b.add3(makeApi(1.35), [-1.8, 0, -0.4], { timeOffset: 1.9 });
       b.add3(makeAsap(0.95, true), [-1.45, 1.5, -1.7], { timeOffset: 0.7 });
-      b.add3(makeAbuDebu(1.35), [0.1, 0, 0.55], { timeOffset: 1.1 });
+      b.add3(makeAbuDebu(0.55), [-1.75, 0, -0.75], { timeOffset: 1.1 });
       b.prop2d("PROP_DAUN_LONTAR_TULIS", [-1.55, 3.2, 0.65], 0.44, { fall: [3.35, 0.6], rotZ: -0.1 });
       b.actor("CHAR_BRANDES_CARRY", [-1.05, 0, 0.9], [0.82, 0, 0.9], 3.12, { bobAmp: 0.055, bobHz: 1.35, lean: 0.025, mid });
       b.pointLight([-1.8, 1.7, 0.2], "#FF8A30", 26, 12);
@@ -542,10 +544,10 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b.add3(makeBalaiMajapahit(), [2.65, 0, -3.15], { scale: 0.82, rot: [0, -0.14, 0], timeOffset: 1.2 });
       b.add3(makeBeringin(13), [-2.75, 0, -1.55], { scale: 0.92, timeOffset: 0.5 });
       b.add3(makePanji(3.35), [2.15, 0, -0.75], { timeOffset: 1.0 });
-      b.add3(makeYearPlate("1365"), [1.42, 0, -0.15], { scale: 1.02, rot: [0, -0.1, 0] });
+      b.add3(makeYearPlate("1365"), [1.02, 0, -0.35], { scale: 0.8, rot: [0, -0.1, 0] });
       b.add3(makeAsap(0.52, false), [1.85, 0.75, -1.65], { timeOffset: 1.4 });
       b.add3(makeMejaTulis(), [-0.45, 0, 1.55], { scale: 1.02, rot: [0, 0.08, 0], timeOffset: 0.8 });
-      b.actor("CHAR_RAJA_MAJAPAHIT_STAND", [1.72, 0, -1.25], [1.72, 0, -1.25], 1.95, { bobAmp: 0.01, bobHz: 0.5, mid });
+      b.actor("CHAR_RAJA_MAJAPAHIT_STAND", [1.5, 0, -1.75], [1.5, 0, -1.75], 1.85, { bobAmp: 0.01, bobHz: 0.5, mid });
       b.actor("CHAR_PRAPANCA_WRITE", [-0.55, 0, 0.72], [-0.55, 0, 0.72], 3.05, { bobAmp: 0.014, bobHz: 1.15, lean: 0.012, mid });
       camFrom = [0.35, 2.82, 8.8]; camTo = [-0.1, 2.66, 7.8];
       targetFrom = [0, 2.02, -0.7]; targetTo = [-0.15, 2.0, -0.35];
@@ -557,9 +559,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b.add3(makeIbukotaMajapahit(), [0, 0, -3.85], { scale: 1.06, timeOffset: 1.5 });
       b.add3(makeBeringin(17), [2.75, 0, -1.7], { scale: 0.9, timeOffset: 1.0 });
       b.add3(makePanji(3.35), [-2.1, 0, -0.85], { timeOffset: 0.4 });
-      b.add3(makeYearPlate("1365"), [0.42, 0, -0.72], { scale: 1.28, rot: [0, -0.06, 0] });
+      b.add3(makeYearPlate("1365"), [0.55, 0, -0.85], { scale: 0.85, rot: [0, -0.06, 0] });
       b.add3(makeAsap(0.5, false), [-1.65, 0.7, -1.8], { timeOffset: 0.9 });
-      b.actor("CHAR_PRAPANCA_LIFT", [-0.72, 0, 0.82], [-0.72, 0.04, 0.82], 3.18, {
+      b.actor("CHAR_PRAPANCA_LIFT", [-0.95, 0, 0.82], [-0.95, 0.04, 0.82], 3.05, {
         bobAmp: 0.016, bobHz: 0.6, overlayLontar: "utuh", mid,
       });
       camFrom = [0.18, 2.78, 8.55]; camTo = [0, 2.68, 7.95];
@@ -571,12 +573,12 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b = new ShotBuilder(tex, palette);
       b.add3(makePondokPenyalin(), [0.72, 0, -3.35], { scale: 1.02, rot: [0, -0.1, 0], timeOffset: 0.8 });
       b.add3(makePisang(9), [-2.55, 0, -1.45], { scale: 1.05, timeOffset: 0.6 });
-      b.add3(makeYearPlate("1740"), [0.42, 0, -0.72], { scale: 1.28, rot: [0, -0.06, 0] });
+      b.add3(makeYearPlate("1740"), [0.55, 0, -0.85], { scale: 0.85, rot: [0, -0.06, 0] });
       b.add3(makeLontarStack(), [2.15, 0, 0.25], { scale: 0.88, rot: [0, -0.16, 0] });
-      b.actor("CHAR_ARTHA_LIFT", [-0.72, 0, 0.82], [-0.72, 0.04, 0.82], 3.18, {
+      b.actor("CHAR_ARTHA_LIFT", [-0.95, 0, 0.82], [-0.95, 0.04, 0.82], 3.05, {
         bobAmp: 0.016, bobHz: 0.6, overlayLontar: "utuh", mid,
       });
-      b.actor("CHAR_BRANDES_STAND", [1.28, 0, 0.62], [1.28, 0, 0.62], 2.92, { bobAmp: 0.012, bobHz: 0.55, mid });
+      b.actor("CHAR_BRANDES_STAND", [1.3, 0, 0.25], [1.3, 0, 0.25], 2.5, { bobAmp: 0.012, bobHz: 0.55, mid });
       camFrom = [0, 2.68, 7.95]; camTo = [0.22, 2.82, 8.65];
       targetFrom = [0, 2.05, -0.5]; targetTo = [0.05, 2.02, -0.7];
       break;
@@ -586,7 +588,7 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b = new ShotBuilder(tex, palette);
       b.add3(makePondokPenyalin(), [0.78, 0, -3.45], { scale: 1.04, rot: [0, -0.1, 0], timeOffset: 1.3 });
       b.add3(makePisang(15), [2.6, 0, -1.35], { scale: 1.08, timeOffset: 1.0 });
-      b.add3(makeYearPlate("1740"), [-1.62, 0, -0.65], { scale: 1.05, rot: [0, 0.12, 0] });
+      b.add3(makeYearPlate("1740"), [-1.18, 0, -0.85], { scale: 0.82, rot: [0, 0.12, 0] });
       b.add3(makeLontarStack(), [2.05, 0, 0.35], { scale: 0.92, rot: [0, -0.15, 0] });
       b.add3(makeMejaTulis(), [-0.25, 0, 1.58], { scale: 1.06, rot: [0, 0.07, 0], timeOffset: 1.1 });
       b.add3(makeLampuMinyak(0.95), [-1.55, 0, 1.35], { timeOffset: 0.7 });
@@ -601,11 +603,11 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b = new ShotBuilder(tex, palette);
       b.add3(makePondokPenyalin(), [0.55, 0, -3.8], { scale: 1.0, rot: [0, -0.08, 0], timeOffset: 1.8 });
       b.add3(makePisang(21), [-2.65, 0, -1.5], { scale: 1.02, timeOffset: 1.4 });
-      b.add3(makeYearPlate("1365"), [-1.42, 0, -0.35], { scale: 1.12, rot: [0, 0.1, 0] });
-      b.add3(makeYearPlate("1740"), [0.78, 0, -0.45], { scale: 1.12, rot: [0, -0.08, 0] });
-      b.add3(makeKilauRute(0.8), [-0.32, 0.82, 0.25], { timeOffset: 0.9, timeScale: 0.72 });
+      b.add3(makeYearPlate("1365"), [-1.05, 0, -0.6], { scale: 0.88, rot: [0, 0.1, 0] });
+      b.add3(makeYearPlate("1740"), [0.35, 0, -0.6], { scale: 0.88, rot: [0, -0.08, 0] });
+      b.add3(makeKilauRute(0.62), [-0.35, 1.0, 0.25], { timeOffset: 0.9, timeScale: 0.72 });
       b.add3(makeLontarStack(), [-2.05, 0, 0.45], { scale: 0.82, rot: [0, 0.16, 0] });
-      b.actor("CHAR_ARTHA_LIFT", [1.42, 0, 0.82], [1.42, 0.04, 0.82], 3.02, {
+      b.actor("CHAR_ARTHA_LIFT", [1.38, 0, 1.05], [1.38, 0.04, 1.05], 2.75, {
         bobAmp: 0.016, bobHz: 0.6, overlayLontar: "utuh", mid,
       });
       camFrom = [-0.55, 2.78, 8.65]; camTo = [0.45, 2.7, 8.2];
@@ -615,14 +617,13 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
     case "15": {
       palette = PALETTES.map;
       b = new ShotBuilder(tex, palette);
-      b.add3(makePanelPetaNusantara(), [0, 0, -1.65], { scale: 1.03, timeOffset: 1.15, timeScale: 0.82 });
-      b.add3(makeMejaTulis(), [0.25, 0, 1.75], { scale: 0.92, rot: [0, 0.06, 0], timeOffset: 0.6 });
+      b.add3(makePanelPetaNusantara(), [0, 0, -1.65], { scale: 0.94, timeOffset: 1.15, timeScale: 0.82 });
+      b.add3(makeMejaTulis(), [0.55, 0, 2.05], { scale: 1.12, rot: [0, 0.06, 0], timeOffset: 0.6 });
       b.add3(makeLampuMinyak(0.9), [-1.85, 0, 1.25], { timeOffset: 0.8 });
-      b.add3(makeKilauRute(0.78), [0, 1.62, -0.35], { timeOffset: 0.55, timeScale: 0.68 });
       b.pointLight([-1.55, 1.5, 1.6], "#FFC080", 13, 9);
       camFrom = [-0.55, 2.95, 8.65]; camTo = [0.5, 2.85, 8.05];
       targetFrom = [-0.2, 2.62, -1.2]; targetTo = [0.2, 2.58, -1.2];
-      fov = 39;
+      fov = 35;
       break;
     }
     case "16": {
@@ -633,9 +634,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b.add3(makeBeringin(23), [-2.8, 0, -1.65], { scale: 0.9, timeOffset: 1.2 });
       b.add3(makePanji(3.45), [-2.05, 0, -0.75], { timeOffset: 0.5 });
       b.add3(makePanji(3.45), [2.05, 0, -0.75], { timeOffset: 1.7 });
-      b.add3(makeGamelan(), [-1.5, 0, 1.15], { scale: 0.92, rot: [0, 0.18, 0], timeOffset: 0.7 });
+      b.add3(makeGamelan(), [-1.32, 0, 1.15], { scale: 0.82, rot: [0, 0.18, 0], timeOffset: 0.7 });
       b.add3(makeAsap(0.55, false), [1.7, 0.7, -1.35], { timeOffset: 1.1 });
-      b.prop2d("PROP_PAYUNG_KEBESARAN_RAJA", [0.82, 0, 0.35], 3.55, { sway: 0.008 });
+      b.prop2d("PROP_PAYUNG_KEBESARAN_RAJA", [0.95, 0, 0.35], 3.3, { sway: 0.008 });
       b.actor("CHAR_RAJA_MAJAPAHIT_STAND", [-0.12, 0, 0.82], [-0.12, 0, 0.82], 3.18, { bobAmp: 0.014, bobHz: 0.55, mid });
       camFrom = [0.3, 2.85, 8.85]; camTo = [-0.05, 2.7, 7.8];
       targetFrom = [0, 2.08, -0.7]; targetTo = [0, 2.08, -0.4];
@@ -648,7 +649,7 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b.add3(makeKelapa(4.8, 29), [-2.55, 0, -1.65], { scale: 1.04, timeOffset: 0.9 });
       b.add3(makeLontarStack(), [2.15, 0, 0.15], { scale: 0.9, rot: [0, -0.16, 0] });
       b.add3(makeAsap(0.78, true), [1.35, 1.15, -2.55], { timeOffset: 2.2 });
-      b.add3(makeAbuDebu(1.42), [0, 0, 0.75], { timeOffset: 1.4 });
+      b.add3(makeAbuDebu(0.6), [1.8, 0, -0.65], { timeOffset: 1.4 });
       b.actor("CHAR_BRANDES_LIFT", [-0.28, 0, 0.88], [-0.28, 0.07, 0.88], 3.22, {
         bobAmp: 0.016, bobHz: 0.58, overlayLontar: "hangus", mid,
       });
@@ -660,22 +661,22 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
     case "18": {
       palette = PALETTES.map;
       b = new ShotBuilder(tex, palette);
-      b.add3(makePanelPetaNusantara(), [0, 0, -1.7], { scale: 1.02, timeOffset: 3.4, timeScale: 0.62 });
+      b.add3(makePanelPetaNusantara(), [0, 0, -1.7], { scale: 0.94, timeOffset: 3.4, timeScale: 0.62 });
       b.add3(makeLampuMinyak(0.9), [1.9, 0, 1.25], { timeOffset: 1.2 });
       b.add3(makeMejaTulis(), [-0.35, 0, 1.8], { scale: 0.88, rot: [0, -0.05, 0], timeOffset: 1.0 });
-      b.add3(makeKilauRute(0.74), [-0.15, 1.72, -0.35], { timeOffset: 2.05, timeScale: 0.78 });
+      b.add3(makeKilauRute(0.55), [-0.15, 1.95, -0.35], { timeOffset: 2.05, timeScale: 0.78 });
       b.pointLight([1.65, 1.5, 1.6], "#FFC080", 13, 9);
       camFrom = [-0.5, 2.9, 8.55]; camTo = [0.42, 2.8, 7.95];
       targetFrom = [-0.18, 2.55, -1.25]; targetTo = [0.18, 2.5, -1.25];
-      fov = 39;
+      fov = 35;
       break;
     }
     case "19": {
       palette = PALETTES.modern;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeRuangPerpusnas(), [0, 0, -2.95], { scale: 1.08, timeOffset: 0.8 });
-      b.add3(makeAbuDebu(0.58), [-0.25, 0.35, 0.9], { timeOffset: 2.0 });
-      b.actor("CHAR_PUSTAKAWAN_WELCOME", [1.12, 0, 0.82], [1.12, 0, 0.82], 3.02, { bobAmp: 0.016, bobHz: 0.62, mid });
+      b.add3(makeRuangPerpusnas(), [0, 0, -2.7], { scale: 1.16, timeOffset: 0.8 });
+      b.add3(makeAbuDebu(0.32), [-1.8, 0, 0.1], { timeOffset: 2.0 });
+      b.actor("CHAR_PUSTAKAWAN_WELCOME", [0.95, 0, 0.82], [0.95, 0, 0.82], 2.85, { bobAmp: 0.016, bobHz: 0.62, mid });
       b.pointLight([-0.2, 3.1, 1.4], "#FFE8B0", 14, 10);
       camFrom = [0.3, 2.85, 8.85]; camTo = [0.02, 2.72, 7.8];
       targetFrom = [0.05, 2.05, -0.85]; targetTo = [0, 2.05, -0.65];
@@ -687,13 +688,17 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
     }
   }
 
+  // QA ronde 1: kamera mundur sebanding FOV lebih sempit dan target
+  // turun agar subjek naik keluar zona subtitle, bidang kosong
+  // atas/bawah terpotong tanpa subjek mengecil.
+  const lift = palette === PALETTES.map ? 0 : 0.22;
   return {
     group: b.group,
     palette,
-    camFrom,
-    camTo,
-    targetFrom,
-    targetTo,
+    camFrom: [camFrom[0], camFrom[1], camFrom[2] * 1.14],
+    camTo: [camTo[0], camTo[1], camTo[2] * 1.14],
+    targetFrom: [targetFrom[0], targetFrom[1] - lift, targetFrom[2]],
+    targetTo: [targetTo[0], targetTo[1] - lift, targetTo[2]],
     fov,
     update: (frame, u, t, camPos) => {
       for (const fn of b.updaters) fn(frame, u, t, camPos);
