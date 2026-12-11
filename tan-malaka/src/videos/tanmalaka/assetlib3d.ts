@@ -388,7 +388,7 @@ export const makeDesaSelopanggung = (): Asset3D => {
   // Gunung Wilis backdrop cone + mist band
   const mt = cone(g, 4.6, 4.8, M("#4E6250"), -1.6, 2.4, -4.6, 26); mt.scale.z = 0.62;
   cone(g, 3.2, 3.4, M("#5E7260"), 3.4, 1.7, -4.2, 22).scale.z = 0.6;
-  const mist = makeKabutTM(1.15); mist.g.position.set(0, 1.5, -3.1); g.add(mist.g);
+  const mist = makeKabutTM(0.55); mist.g.position.set(0, 1.9, -3.4); g.add(mist.g);
   // village huts
   const hut = (x: number, z: number, s: number, ry: number) => {
     const h = new THREE.Group(); h.position.set(x, 0, z); h.rotation.y = ry; h.scale.setScalar(s); g.add(h);
@@ -433,7 +433,7 @@ export const makeMakam = (named: boolean): Asset3D => {
     cone(g, 0.05, 0.34 + r() * 0.25, M("#4E6A34"), x, 0.2, z, 6);
   }
   tree(g, -2.15, -1.15, 3.5, "#2E5230", 97);
-  const mist = makeKabutTM(0.8); mist.g.position.set(0.4, 0.65, -0.7); g.add(mist.g);
+  const mist = makeKabutTM(0.42); mist.g.position.set(0.4, 0.9, -1.4); g.add(mist.g);
   return asset(g, 4.6, 3.9, 3.4, mist.update);
 };
 export const makeRuangPenjara = (): Asset3D => {
@@ -506,12 +506,12 @@ export const makeAbuTM = (s = 1): Asset3D => {
 export const makeKabutTM = (s = 1): Asset3D => {
   const g = new THREE.Group(); const layers: THREE.Mesh[] = [];
   for (let i = 0; i < 7; i++) {
-    const mat = new THREE.MeshStandardMaterial({ color: "#E4E8E2", transparent: true, opacity: 0.20, roughness: 1, depthWrite: false });
-    const p = sph(g, 1, mat, 0, 0, 0, 0.34); p.castShadow = false; p.scale.x = 2.6; p.scale.z = 1.15; layers.push(p);
+    const mat = new THREE.MeshStandardMaterial({ color: "#E4E8E2", transparent: true, opacity: 0.07, roughness: 1, depthWrite: false });
+    const p = sph(g, 1, mat, 0, 0, 0, 0.3); p.castShadow = false; p.scale.x = 1.55; p.scale.z = 0.85; layers.push(p);
   }
   g.scale.setScalar(s);
   return asset(g, 5.6 * s, 1.7 * s, 2.6 * s, (t) => {
-    layers.forEach((p, i) => { p.position.set(Math.sin(t * 0.22 + i * 1.4) * 0.75, i * 0.17, Math.cos(t * 0.18 + i) * 0.3); });
+    layers.forEach((p, i) => { p.position.set(Math.sin(t * 0.22 + i * 1.4) * 0.45, i * 0.11, Math.cos(t * 0.18 + i) * 0.3); });
   });
 };
 export const makeKilauMedali = (s = 1): Asset3D => {

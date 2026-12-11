@@ -456,9 +456,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Hook: makam tanpa nama, kabut tipis tinggi di latar, label awal.
       palette = PALETTES.grave;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeMakam(false), [-0.2, 0, -1.6], { scale: 1.18 });
-      b.add3(makeKelapaTM(), [-2.65, 0, -3.3], { scale: 0.62, timeOffset: 0.4 });
-      b.add3(makeKabutTM(0.85), [0.3, 2.95, -3.6], { timeOffset: 0.8 });
+      b.add3(makeMakam(false), [-0.15, 0, -1.25], { scale: 1.42 });
+      b.add3(makeKelapaTM(), [-1.95, 0, -3.1], { scale: 0.52, timeOffset: 0.4 });
+      b.add3(makeKabutTM(0.6), [0.3, 3.3, -4.0], { timeOffset: 0.8 });
       b.add3(makeAbuTM(0.36), [1.45, 0, 0.55], { timeOffset: 1.1 });
       camFrom = [-0.45, 2.8, 8.7]; camTo = [0.05, 2.62, 7.7];
       targetFrom = [-0.15, 1.85, -1.2]; targetTo = [-0.1, 1.8, -1.0];
@@ -468,11 +468,11 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Pelat 58 TAHUN utuh di kiri atas, makam di kanan.
       palette = PALETTES.grave;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeMakam(false), [0.6, 0, -1.95], { scale: 1.02, timeOffset: 1.4 });
-      b.add3(makeKelapaTM(), [2.6, 0, -3.4], { scale: 0.58, timeOffset: 1.0 });
-      b.add3(makeKabutTM(0.8), [-0.4, 3.05, -3.7], { timeOffset: 2.0 });
+      b.add3(makeMakam(false), [0.5, 0, -1.5], { scale: 1.25, timeOffset: 1.4 });
+      b.add3(makeKelapaTM(), [1.95, 0, -3.2], { scale: 0.5, timeOffset: 1.0 });
+      b.add3(makeKabutTM(0.55), [-0.4, 3.4, -4.1], { timeOffset: 2.0 });
       b.add3(makeAbuTM(0.34), [-1.55, 0, 0.5], { timeOffset: 0.5 });
-      b.prop2d("PROP_PELAT_58_TAHUN", [-1.12, 2.5, 0.15], 1.3, { sway: 0.01 });
+      b.prop2d("PROP_PELAT_58_TAHUN", [-0.68, 2.62, 0.15], 0.88, { sway: 0.01 });
       camFrom = [0.4, 2.78, 8.6]; camTo = [-0.15, 2.64, 7.75];
       targetFrom = [0.15, 1.88, -1.0]; targetTo = [0, 1.84, -0.8];
       break;
@@ -481,10 +481,10 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Rumah gadang + Tan muda bowler + pelat nama 3D utuh kanan.
       palette = PALETTES.day;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeRumahGadang(), [0.4, 0, -3.1], { scale: 0.82, rot: [0, -0.08, 0] });
+      b.add3(makeRumahGadang(), [0.3, 0, -2.85], { scale: 0.95, rot: [0, -0.08, 0] });
       b.add3(makeAsapTM(0.45), [2.35, 1.7, -2.7], { timeOffset: 0.7 });
-      b.add3(makePelatNamaTanMalaka(), [1.22, 0, -0.3], { scale: 0.98, rot: [0, -0.1, 0] });
-      b.actor("CHAR_TAN_MUDA_STAND", [-0.88, 0, 0.78], [-0.88, 0, 0.78], 2.92,
+      b.add3(makePelatNamaTanMalaka(), [0.82, 0, -0.3], { scale: 0.8, rot: [0, -0.1, 0] });
+      b.actor("CHAR_TAN_MUDA_STAND", [-0.58, 0, 0.78], [-0.58, 0, 0.78], 2.66,
         { bobAmp: 0.016, bobHz: 0.6, mid });
       camFrom = [-0.3, 2.8, 8.75]; camTo = [0.12, 2.66, 7.85];
       targetFrom = [-0.1, 1.92, -0.9]; targetTo = [0, 1.88, -0.7];
@@ -494,10 +494,10 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Lahir Sumatra Barat 1897: pelat 1897 kiri atas tidak tertutup.
       palette = PALETTES.day;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeRumahGadang(), [-0.55, 0, -3.45], { scale: 0.94, rot: [0, 0.07, 0], timeOffset: 0.9 });
+      b.add3(makeRumahGadang(), [-0.4, 0, -3.0], { scale: 1.02, rot: [0, 0.07, 0], timeOffset: 0.9 });
       b.add3(makeAsapTM(0.5), [-2.4, 1.9, -2.9], { timeOffset: 1.6 });
-      b.prop2d("PROP_PELAT_TAHUN_1897", [-1.22, 2.68, 0.1], 1.08, { sway: 0.01 });
-      b.actor("CHAR_TAN_MUDA_STAND", [0.72, 0, 0.82], [0.72, 0, 0.82], 2.95,
+      b.prop2d("PROP_PELAT_TAHUN_1897", [-0.68, 2.72, 0.1], 0.84, { sway: 0.01 });
+      b.actor("CHAR_TAN_MUDA_STAND", [0.55, 0, 0.82], [0.55, 0, 0.82], 2.68,
         { bobAmp: 0.016, bobHz: 0.6, mid });
       camFrom = [0.35, 2.82, 8.8]; camTo = [-0.05, 2.68, 7.85];
       targetFrom = [0.1, 1.92, -0.9]; targetTo = [0.05, 1.88, -0.65];
@@ -508,9 +508,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       palette = PALETTES.interior;
       b = new ShotBuilder(tex, palette);
       b.add3(makeRuangTulisKanton(), [0, 0, -2.45], { scale: 1.14, timeOffset: 0.5 });
-      b.add3(makeYearPlateTM("1925", "REPUBLIK"), [1.32, 0, -0.55], { scale: 1.12, rot: [0, -0.1, 0] });
-      b.add3(makeBukuRepublik(), [0.58, 0, 0.95], { scale: 0.82, rot: [0, -0.14, 0] });
-      b.actor("CHAR_TAN_MALAKA_WRITE", [-0.72, 0, 0.72], [-0.72, 0, 0.72], 2.88,
+      b.add3(makeYearPlateTM("1925", "REPUBLIK"), [0.88, 0, -0.55], { scale: 0.9, rot: [0, -0.1, 0] });
+      b.add3(makeBukuRepublik(), [0.42, 0, 0.95], { scale: 0.7, rot: [0, -0.14, 0] });
+      b.actor("CHAR_TAN_MALAKA_WRITE", [-0.55, 0, 0.72], [-0.55, 0, 0.72], 2.66,
         { bobAmp: 0.014, bobHz: 1.15, lean: 0.012, mid });
       b.pointLight([1.5, 2.2, 1.2], "#FFC080", 13, 9);
       camFrom = [-0.35, 2.8, 8.8]; camTo = [0.1, 2.66, 7.85];
@@ -522,9 +522,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       palette = PALETTES.interior;
       b = new ShotBuilder(tex, palette);
       b.add3(makeRuangTulisKanton(), [-0.3, 0, -2.9], { scale: 1.05, timeOffset: 1.3 });
-      b.add3(makeMejaKerja1940(), [0.5, 0, 1.2], { scale: 1.22, rot: [0, 0.06, 0], timeOffset: 0.4 });
-      b.add3(makeBukuRepublik(), [1.42, 0, 0.3], { scale: 0.95, rot: [0, -0.18, 0] });
-      b.actor("CHAR_TAN_MALAKA_WRITE", [-0.85, 0, 0.5], [-0.85, 0, 0.5], 2.9,
+      b.add3(makeMejaKerja1940(), [0.42, 0, 0.95], { scale: 0.92, rot: [0, 0.06, 0], timeOffset: 0.4 });
+      b.add3(makeBukuRepublik(), [0.98, 0, 0.3], { scale: 0.78, rot: [0, -0.18, 0] });
+      b.actor("CHAR_TAN_MALAKA_WRITE", [-0.58, 0, 0.5], [-0.58, 0, 0.5], 2.66,
         { bobAmp: 0.014, bobHz: 1.2, lean: 0.012, mid });
       b.pointLight([1.35, 2.0, 1.7], "#FFB060", 14, 9);
       camFrom = [0.3, 2.82, 8.85]; camTo = [-0.08, 2.68, 7.9];
@@ -535,11 +535,11 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Pelabuhan kapal + RUN + koper 3D + polisi Belanda mengejar.
       palette = PALETTES.dusk;
       b = new ShotBuilder(tex, palette);
-      b.add3(makePelabuhanKapal(), [0, 0, -2.95], { scale: 0.66, timeOffset: 0.6 });
-      b.add3(makeKoper(), [1.32, 0, 0.8], { scale: 0.8, rot: [0, -0.16, 0] });
-      b.actor("CHAR_POLISI_BELANDA_STAND", [-1.5, 0, -0.2], [-1.05, 0, -0.2], 2.38,
+      b.add3(makePelabuhanKapal(), [0, 0, -2.6], { scale: 0.8, timeOffset: 0.6 });
+      b.add3(makeKoper(), [0.95, 0, 0.8], { scale: 0.72, rot: [0, -0.16, 0] });
+      b.actor("CHAR_POLISI_BELANDA_STAND", [-1.0, 0, -0.2], [-0.72, 0, -0.2], 2.18,
         { bobAmp: 0.045, bobHz: 1.7, lean: 0.03, mid });
-      b.actor("CHAR_TAN_MALAKA_RUN", [-1.05, 0, 0.82], [0.55, 0, 0.82], 2.82, {
+      b.actor("CHAR_TAN_MALAKA_RUN", [-0.75, 0, 0.82], [0.32, 0, 0.82], 2.62, {
         altId: "CHAR_TAN_MALAKA_WALK", stepFrames: 6, bobAmp: 0.075, bobHz: 2.0, lean: 0.04, mid,
       });
       camFrom = [-0.65, 2.78, 8.7]; camTo = [0.45, 2.66, 8.15];
@@ -550,10 +550,10 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Panel peta rute + dokumen alias + WALK + koper.
       palette = PALETTES.map;
       b = new ShotBuilder(tex, palette);
-      b.add3(makePanelPetaRute(), [0, 0.18, -2.05], { scale: 1.02, timeOffset: 0.9, timeScale: 0.9 });
-      b.add3(makeKoper(), [1.35, 0, 0.9], { scale: 0.76, rot: [0, -0.2, 0] });
-      b.prop2d("PROP_DOKUMEN_ALIAS", [1.28, 1.95, 0.25], 1.18, { sway: 0.014 });
-      b.actor("CHAR_TAN_MALAKA_WALK", [-1.05, 0, 0.85], [0.05, 0, 0.85], 2.88, {
+      b.add3(makePanelPetaRute(), [0, 0.18, -1.85], { scale: 1.12, timeOffset: 0.9, timeScale: 0.9 });
+      b.add3(makeKoper(), [0.95, 0, 0.9], { scale: 0.7, rot: [0, -0.2, 0] });
+      b.prop2d("PROP_DOKUMEN_ALIAS", [0.78, 2.0, 0.25], 0.92, { sway: 0.014 });
+      b.actor("CHAR_TAN_MALAKA_WALK", [-0.78, 0, 0.85], [-0.05, 0, 0.85], 2.66, {
         altId: "CHAR_TAN_MALAKA_STAND", stepFrames: 8, bobAmp: 0.05, bobHz: 1.35, lean: 0.02, mid,
       });
       b.pointLight([-1.6, 2.4, 1.4], "#FFE0B0", 12, 9);
@@ -565,13 +565,13 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Tambang Bayah + TAN_TAMBANG + gerobak batu bara + pelat 1942.
       palette = PALETTES.dusk;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeTambangBayah(), [-0.3, 0, -2.75], { scale: 0.8, timeOffset: 0.7 });
-      const cart = b.add3(makeGerobakBatuBara(), [1.05, 0, 0.62], { scale: 0.86, rot: [0, -0.25, 0], timeOffset: 0.3 });
-      b.updaters.push((_f, u) => { cart.g.position.x = lerp(1.25, 0.82, glide(u)); });
-      b.prop2d("PROP_KARUNG_BATU_BARA", [1.62, 0, 1.2], 1.02, { bob: 0.008 });
-      b.prop2d("PROP_PELAT_TAHUN_1942", [1.18, 2.88, -0.1], 1.02, { sway: 0.01 });
+      b.add3(makeTambangBayah(), [-0.2, 0, -2.45], { scale: 0.92, timeOffset: 0.7 });
+      const cart = b.add3(makeGerobakBatuBara(), [0.78, 0, 0.62], { scale: 0.78, rot: [0, -0.25, 0], timeOffset: 0.3 });
+      b.updaters.push((_f, u) => { cart.g.position.x = lerp(0.95, 0.62, glide(u)); });
+      b.prop2d("PROP_KARUNG_BATU_BARA", [1.12, 0, 1.2], 0.84, { bob: 0.008 });
+      b.prop2d("PROP_PELAT_TAHUN_1942", [0.68, 2.78, -0.1], 0.84, { sway: 0.01 });
       b.add3(makeAbuTM(0.4), [-1.65, 0, 0.45], { timeOffset: 1.5 });
-      b.actor("CHAR_TAN_TAMBANG_STAND", [-0.82, 0, 0.85], [-0.82, 0, 0.85], 2.92,
+      b.actor("CHAR_TAN_TAMBANG_STAND", [-0.58, 0, 0.85], [-0.58, 0, 0.85], 2.68,
         { bobAmp: 0.018, bobHz: 0.7, mid });
       camFrom = [-0.4, 2.82, 8.85]; camTo = [0.15, 2.68, 7.9];
       targetFrom = [-0.15, 1.92, -0.9]; targetTo = [0, 1.88, -0.65];
@@ -581,9 +581,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Panggung orasi + ORATOR di atas panggung + bendera internal.
       palette = PALETTES.day;
       b = new ShotBuilder(tex, palette);
-      b.add3(makePanggungOrasi(), [0, 0, -2.75], { scale: 0.82, timeOffset: 0.5 });
+      b.add3(makePanggungOrasi(), [0.25, 0, -2.5], { scale: 0.95, timeOffset: 0.5 });
       b.add3(makeAbuTM(0.34), [-1.7, 0, 0.7], { timeOffset: 0.9 });
-      b.actor("CHAR_TAN_MALAKA_ORATOR", [-0.35, 0.54, -1.68], [-0.35, 0.54, -1.68], 2.78,
+      b.actor("CHAR_TAN_MALAKA_ORATOR", [-0.62, 0.54, -1.55], [-0.62, 0.54, -1.55], 2.42,
         { bobAmp: 0.022, bobHz: 0.9, lean: 0.01, mid });
       camFrom = [-0.3, 2.85, 8.8]; camTo = [0.12, 2.7, 7.9];
       targetFrom = [-0.1, 2.02, -1.0]; targetTo = [0, 1.98, -0.85];
@@ -593,9 +593,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Tanpa kompromi: pelat 100 PERSEN utuh kiri, orator kanan.
       palette = PALETTES.day;
       b = new ShotBuilder(tex, palette);
-      b.add3(makePanggungOrasi(), [0.25, 0, -2.9], { scale: 0.86, timeOffset: 1.8 });
-      b.prop2d("PROP_PELAT_100_PERSEN", [-1.3, 2.82, 0.05], 1.06, { sway: 0.012 });
-      b.actor("CHAR_TAN_MALAKA_ORATOR", [0.58, 0.56, -1.72], [0.58, 0.56, -1.72], 2.8,
+      b.add3(makePanggungOrasi(), [-0.15, 0, -2.55], { scale: 0.95, timeOffset: 1.8 });
+      b.prop2d("PROP_PELAT_100_PERSEN", [-0.68, 2.8, 0.05], 0.84, { sway: 0.012 });
+      b.actor("CHAR_TAN_MALAKA_ORATOR", [0.5, 0.56, -1.6], [0.5, 0.56, -1.6], 2.44,
         { bobAmp: 0.024, bobHz: 0.95, lean: -0.01, mid });
       camFrom = [0.45, 2.86, 8.7]; camTo = [-0.1, 2.72, 7.95];
       targetFrom = [0.15, 2.02, -1.0]; targetTo = [0.05, 1.98, -0.85];
@@ -605,14 +605,14 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Desa Selopanggung + pelat 1949 3D utuh + TNI march.
       palette = PALETTES.dusk;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeDesaSelopanggung(), [0, 0, -3.05], { scale: 0.78, timeOffset: 0.6 });
-      b.add3(makeKelapaTM(), [2.55, 0, -2.85], { scale: 0.55, timeOffset: 1.2 });
-      b.add3(makeYearPlateTM("1949", "KEDIRI"), [-1.28, 0, -0.3], { scale: 1.06, rot: [0, 0.1, 0] });
+      b.add3(makeDesaSelopanggung(), [0, 0, -2.65], { scale: 0.92, timeOffset: 0.6 });
+      b.add3(makeKelapaTM(), [1.95, 0, -2.7], { scale: 0.48, timeOffset: 1.2 });
+      b.add3(makeYearPlateTM("1949", "KEDIRI"), [-0.88, 0, -0.3], { scale: 0.88, rot: [0, 0.1, 0] });
       b.add3(makeAbuTM(0.36), [1.65, 0, 0.65], { timeOffset: 0.4 });
-      b.actor("CHAR_TNI_MARCH", [-0.55, 0, -0.18], [0.25, 0, -0.18], 2.42, {
+      b.actor("CHAR_TNI_MARCH", [-0.35, 0, -0.18], [0.15, 0, -0.18], 2.2, {
         altId: "CHAR_TNI_STAND", stepFrames: 8, bobAmp: 0.045, bobHz: 1.3, mid: mid + 4,
       });
-      b.actor("CHAR_TNI_MARCH", [0.15, 0, 0.78], [0.95, 0, 0.78], 2.78, {
+      b.actor("CHAR_TNI_MARCH", [0.05, 0, 0.78], [0.55, 0, 0.78], 2.52, {
         altId: "CHAR_TNI_STAND", stepFrames: 8, bobAmp: 0.05, bobHz: 1.3, mid,
       });
       camFrom = [-0.5, 2.8, 8.75]; camTo = [0.35, 2.66, 8.1];
@@ -625,9 +625,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       b = new ShotBuilder(tex, palette);
       b.add3(makeRuangPenjara(), [0, 0, -2.35], { scale: 1.18, timeOffset: 0.8 });
       b.add3(makeAbuTM(0.28), [-1.7, 0, 0.55], { timeOffset: 1.9 });
-      b.actor("CHAR_TNI_STAND", [1.08, 0, 0.32], [1.08, 0, 0.32], 2.66,
+      b.actor("CHAR_TNI_STAND", [0.82, 0, 0.32], [0.82, 0, 0.32], 2.38,
         { bobAmp: 0.012, bobHz: 0.55, mid });
-      b.actor("CHAR_TAN_MALAKA_ARRESTED", [-0.58, 0, 0.85], [-0.58, 0, 0.85], 2.92,
+      b.actor("CHAR_TAN_MALAKA_ARRESTED", [-0.45, 0, 0.85], [-0.45, 0, 0.85], 2.68,
         { bobAmp: 0.014, bobHz: 0.6, lean: 0.015, mid });
       b.pointLight([-1.9, 1.6, 1.2], "#FFB060", 16, 10);
       camFrom = [0.25, 2.8, 8.7]; camTo = [-0.08, 2.66, 7.8];
@@ -638,9 +638,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Makam tanpa nama + abu skala kecil + kabut tipis tinggi latar.
       palette = PALETTES.grave;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeMakam(false), [0.25, 0, -1.85], { scale: 1.22, timeOffset: 2.2 });
-      b.add3(makeKelapaTM(), [-2.6, 0, -3.35], { scale: 0.6, timeOffset: 1.7 });
-      b.add3(makeKabutTM(0.85), [-0.3, 3.05, -3.7], { timeOffset: 1.2 });
+      b.add3(makeMakam(false), [0.2, 0, -1.35], { scale: 1.45, timeOffset: 2.2 });
+      b.add3(makeKelapaTM(), [-1.95, 0, -3.15], { scale: 0.52, timeOffset: 1.7 });
+      b.add3(makeKabutTM(0.6), [-0.3, 3.4, -4.1], { timeOffset: 1.2 });
       b.add3(makeAbuTM(0.44), [1.5, 0, 0.6], { timeOffset: 0.6 });
       camFrom = [0.45, 2.84, 8.75]; camTo = [-0.05, 2.64, 7.7];
       targetFrom = [0.15, 1.86, -1.1]; targetTo = [0.05, 1.8, -0.95];
@@ -650,10 +650,10 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Makam bernama payoff utuh kiri + peneliti + desa latar + 2007.
       palette = PALETTES.dawn;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeDesaSelopanggung(), [0.65, 0, -3.7], { scale: 0.7, timeOffset: 1.1 });
-      b.add3(makeMakam(true), [-0.68, 0, -1.55], { scale: 1.06, timeOffset: 0.4 });
-      b.prop2d("PROP_PELAT_TAHUN_2007", [-1.38, 2.95, 0.05], 1.02, { sway: 0.01 });
-      b.actor("CHAR_PENELITI_STAND", [1.18, 0, 0.88], [1.18, 0, 0.88], 2.82,
+      b.add3(makeDesaSelopanggung(), [0.5, 0, -3.2], { scale: 0.82, timeOffset: 1.1 });
+      b.add3(makeMakam(true), [-0.48, 0, -1.35], { scale: 1.18, timeOffset: 0.4 });
+      b.prop2d("PROP_PELAT_TAHUN_2007", [-0.68, 2.82, 0.05], 0.84, { sway: 0.01 });
+      b.actor("CHAR_PENELITI_STAND", [0.78, 0, 0.88], [0.78, 0, 0.88], 2.56,
         { bobAmp: 0.016, bobHz: 0.62, mid });
       camFrom = [-0.35, 2.82, 8.8]; camTo = [0.12, 2.68, 7.9];
       targetFrom = [-0.15, 1.9, -0.95]; targetTo = [0, 1.86, -0.75];
@@ -663,11 +663,11 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Padahal 1963: pelat 1963 + kilau medali + makam bernama latar.
       palette = PALETTES.dawn;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeMakam(true), [-0.95, 0, -2.3], { scale: 0.95, timeOffset: 1.3 });
-      b.add3(makeBenderaMerahPutih(3.15), [-1.95, 0, -1.0], { timeOffset: 0.6 });
-      b.add3(makeKilauMedali(0.88), [1.0, 0.3, 0.25], { timeOffset: 0.5 });
-      b.prop2d("PROP_PELAT_TAHUN_1963", [1.05, 2.95, -0.1], 1.1, { sway: 0.01 });
-      b.actor("CHAR_TAN_MALAKA_STAND", [-0.18, 0, 0.85], [-0.18, 0, 0.85], 2.9,
+      b.add3(makeMakam(true), [-0.72, 0, -2.1], { scale: 1.02, timeOffset: 1.3 });
+      b.add3(makeBenderaMerahPutih(2.7), [-1.2, 0, -1.0], { timeOffset: 0.6 });
+      b.add3(makeKilauMedali(0.58), [0.85, 0.3, 0.25], { timeOffset: 0.5 });
+      b.prop2d("PROP_PELAT_TAHUN_1963", [0.68, 2.82, -0.1], 0.84, { sway: 0.01 });
+      b.actor("CHAR_TAN_MALAKA_STAND", [-0.18, 0, 0.85], [-0.18, 0, 0.85], 2.66,
         { bobAmp: 0.016, bobHz: 0.6, mid });
       camFrom = [-0.3, 2.8, 8.75]; camTo = [0.12, 2.66, 7.85];
       targetFrom = [-0.1, 1.9, -0.85]; targetTo = [0, 1.86, -0.6];
@@ -677,11 +677,11 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // Presiden peci + surat pahlawan 1963 + kilau medali + bendera.
       palette = PALETTES.day;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeMakam(true), [-1.15, 0, -2.65], { scale: 0.86, timeOffset: 2.0 });
-      b.add3(makeBenderaMerahPutih(3.35), [1.82, 0, -1.25], { timeOffset: 1.1 });
-      b.add3(makeKilauMedali(0.76), [1.38, 0.18, 0.6], { timeOffset: 1.4 });
-      b.prop2d("PROP_SURAT_PAHLAWAN_1963", [0.72, 2.05, 0.3], 1.5, { sway: 0.012 });
-      b.actor("CHAR_PRESIDEN_PECI_STAND", [-0.85, 0, 0.85], [-0.85, 0, 0.85], 2.92,
+      b.add3(makeMakam(true), [-0.85, 0, -2.4], { scale: 0.95, timeOffset: 2.0 });
+      b.add3(makeBenderaMerahPutih(2.8), [1.25, 0, -1.25], { timeOffset: 1.1 });
+      b.add3(makeKilauMedali(0.52), [0.98, 0.18, 0.6], { timeOffset: 1.4 });
+      b.prop2d("PROP_SURAT_PAHLAWAN_1963", [0.55, 2.05, 0.3], 1.24, { sway: 0.012 });
+      b.actor("CHAR_PRESIDEN_PECI_STAND", [-0.55, 0, 0.85], [-0.55, 0, 0.85], 2.66,
         { bobAmp: 0.016, bobHz: 0.6, mid });
       camFrom = [0.35, 2.82, 8.8]; camTo = [-0.05, 2.68, 7.9];
       targetFrom = [0.1, 1.92, -0.8]; targetTo = [0, 1.88, -0.6];
@@ -693,9 +693,9 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       palette = PALETTES.dawn;
       b = new ShotBuilder(tex, palette);
       b.add3(makeMakam(true), [0.5, 0, -2.0], { scale: 0.92, timeOffset: 0.9 });
-      b.add3(makeKabutTM(0.75), [-0.6, 3.1, -3.8], { timeOffset: 2.4 });
-      b.add3(makePelatNamaTanMalaka(), [1.3, 0, -0.25], { scale: 0.96, rot: [0, -0.12, 0] });
-      b.actor("CHAR_TAN_MALAKA_HOLDBOOK", [-0.6, 0, 0.88], [-0.6, 0, 0.88], 2.96,
+      b.add3(makeKabutTM(0.55), [-0.6, 3.45, -4.2], { timeOffset: 2.4 });
+      b.add3(makePelatNamaTanMalaka(), [0.85, 0, -0.25], { scale: 0.8, rot: [0, -0.12, 0] });
+      b.actor("CHAR_TAN_MALAKA_HOLDBOOK", [-0.5, 0, 0.88], [-0.5, 0, 0.88], 2.68,
         { bobAmp: 0.016, bobHz: 0.62, mid });
       camFrom = [-0.3, 2.82, 8.8]; camTo = [0.1, 2.68, 7.9];
       targetFrom = [-0.1, 1.92, -0.8]; targetTo = [0, 1.88, -0.6];
@@ -706,10 +706,10 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // HOLDBOOK kanan, pelat nama kiri depan, abu kecil.
       palette = PALETTES.dawn;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeMakam(true), [-0.88, 0, -1.75], { scale: 1.06, timeOffset: 1.6 });
-      b.add3(makePelatNamaTanMalaka(), [-1.42, 0, 0.2], { scale: 0.9, rot: [0, 0.12, 0] });
+      b.add3(makeMakam(true), [-0.65, 0, -1.55], { scale: 1.14, timeOffset: 1.6 });
+      b.add3(makePelatNamaTanMalaka(), [-0.88, 0, 0.2], { scale: 0.76, rot: [0, 0.12, 0] });
       b.add3(makeAbuTM(0.36), [1.65, 0, 0.65], { timeOffset: 1.3 });
-      b.actor("CHAR_TAN_MALAKA_HOLDBOOK", [0.72, 0, 0.88], [0.72, 0, 0.88], 2.96,
+      b.actor("CHAR_TAN_MALAKA_HOLDBOOK", [0.55, 0, 0.88], [0.55, 0, 0.88], 2.68,
         { bobAmp: 0.016, bobHz: 0.62, mid });
       camFrom = [0.4, 2.84, 8.75]; camTo = [-0.05, 2.7, 7.95];
       targetFrom = [0.1, 1.92, -0.85]; targetTo = [0, 1.88, -0.65];
@@ -719,11 +719,11 @@ const buildShot = (shot: ShotDef, tex: TexMap): BuiltShot => {
       // CTA: STAND besar + makam bernama latar + bendera utuh kiri.
       palette = PALETTES.dawn;
       b = new ShotBuilder(tex, palette);
-      b.add3(makeMakam(true), [1.0, 0, -2.35], { scale: 0.96, timeOffset: 0.7 });
-      b.add3(makeBenderaMerahPutih(3.45), [-1.9, 0, -0.95], { timeOffset: 0.3 });
-      b.add3(makeKabutTM(0.72), [0.5, 3.15, -3.9], { timeOffset: 1.8 });
+      b.add3(makeMakam(true), [0.78, 0, -2.15], { scale: 1.02, timeOffset: 0.7 });
+      b.add3(makeBenderaMerahPutih(2.85), [-1.18, 0, -0.95], { timeOffset: 0.3 });
+      b.add3(makeKabutTM(0.55), [0.5, 3.5, -4.3], { timeOffset: 1.8 });
       b.add3(makeAbuTM(0.32), [1.7, 0, 0.7], { timeOffset: 2.1 });
-      b.actor("CHAR_TAN_MALAKA_STAND", [-0.38, 0, 1.0], [-0.38, 0, 1.0], 3.18,
+      b.actor("CHAR_TAN_MALAKA_STAND", [-0.3, 0, 1.0], [-0.3, 0, 1.0], 2.86,
         { bobAmp: 0.016, bobHz: 0.6, mid });
       camFrom = [0.25, 2.86, 8.9]; camTo = [-0.05, 2.72, 8.0];
       targetFrom = [0.05, 1.95, -0.8]; targetTo = [-0.05, 1.92, -0.55];
