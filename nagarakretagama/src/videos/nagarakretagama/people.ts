@@ -169,12 +169,14 @@ const POSE: Record<CharPose, PoseDef> = {
     hold: (g, _role, phase) => ({ side: 1, at: [g.tcx + 0.55 * g.Ta, g.torsoBot - 0.18 * g.HH + Math.sin(phase * Math.PI * 2) * 3] }),
     hold2: (g, _role, phase) => ({ side: -1, at: [g.tcx - 0.55 * g.Ta, g.torsoBot - 0.18 * g.HH - Math.sin(phase * Math.PI * 2) * 3] }),
     post: (p, g, _role, phase) => {
-      // a short reed pen in the right hand, tip on the leaf. Round 2:
-      // bigger (width 5, ~45 units long); batch 2 it was a 24-unit
-      // hairline, invisible at frame scale.
+      // a short reed pen in the right hand, tip on the leaf. Round 3:
+      // cream (was dark #3A2A1A, invisible on the dark hand and brown
+      // desk), thicker (width 6) and longer (~50 units). Batch 3 the pen
+      // read only as a thin scratch; the leaf now also carries ink lines
+      // (world.ts deskGroup / workLeaf) so the writing reads.
       const hx = g.tcx + 0.55 * g.Ta, hy = g.torsoBot - 0.18 * g.HH + Math.sin(phase * Math.PI * 2) * 3;
-      p.stroke([[hx + 6, hy - 28], [hx - 12, hy + 8]], 5, "#3A2A1A");
-      p.dot(hx - 12, hy + 8, 4, "#3A2A1A");
+      p.stroke([[hx + 8, hy - 36], [hx - 16, hy + 10]], 6, "#E8D8A8");
+      p.dot(hx - 16, hy + 10, 4, "#2A1A10");
     },
   },
   // S04 penjaga flees, S05/S06 Brandes runs to the library: old run mode

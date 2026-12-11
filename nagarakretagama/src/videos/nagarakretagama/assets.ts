@@ -841,7 +841,7 @@ export const makeCoinStacks = (): Asset => {
 // ---------------------------------------------------------------------------
 export const makeSack = (r: number): Asset => {
   const g = new THREE.Group();
-  const body = sph(r, lam("#6B5A44"), 14, 10);
+  const body = sph(r, lam("#7A6A4A"), 14, 10);
   body.scale.set(1, 0.8, 1); body.position.y = r * 0.8; body.castShadow = true; g.add(body);
   const band = new THREE.Mesh(new THREE.TorusGeometry(r * 0.62, 0.02, 8, 16), lam("#4A3826"));
   band.position.y = r * 1.15; band.rotation.x = Math.PI / 2; g.add(band);

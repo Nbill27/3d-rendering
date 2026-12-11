@@ -505,9 +505,10 @@ export const roofHD = (col: string, slate = false) => ctex("roofHD" + col, 1024,
       });
     }
     // Round 2: course shadow and lower-lip light softened (batch 2 the
-    // roofs read as odd dark horizontal stripes).
-    g.fillStyle = slate ? "rgba(220,230,245,0.18)" : "rgba(255,235,220,0.15)"; g.fillRect(0, y + C - 9, S, 3); // lower-lip light
-    g.fillStyle = slate ? "rgba(15,20,30,0.20)" : "rgba(55,22,18,0.20)"; g.fillRect(0, y + C - 5, S, 5);        // course shadow
+    // roofs read as odd dark horizontal stripes). Round 3: softened again
+    // (batch 3 the stripes were still visible on the big cone roofs).
+    g.fillStyle = slate ? "rgba(220,230,245,0.18)" : "rgba(255,235,220,0.08)"; g.fillRect(0, y + C - 9, S, 3); // lower-lip light
+    g.fillStyle = slate ? "rgba(15,20,30,0.20)" : "rgba(55,22,18,0.10)"; g.fillRect(0, y + C - 5, S, 5);        // course shadow
   }
   for (let i = 0; i < 18; i++) { // weathering
     const x = U(r, 0, S), y = U(r, 0, S), rad = U(r, 40, 120);

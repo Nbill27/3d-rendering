@@ -199,9 +199,13 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     const sc = breatheAt(f, i * 2.1) * (slot.scale ?? 1);
     // Walk steps are quantized to 4 per cycle so the pool caches 4 drawings;
     // the write bob quantizes to 2 (one hand up, one hand down, alternating).
+    // Round 3: stagger the phase by i x 0.25 per slot, so two soldiers in the
+    // same shot never show the identical pose every frame (batch 3, S03:
+    // both KNIL marched in lockstep; the old "seed offsets phase" comment
+    // was never implemented for walk).
     const animated = slot.pose === "march" || slot.pose === "carry" || slot.pose === "run" || slot.pose === "write";
     const steps = slot.pose === "write" ? 2 : 4;
-    const wStep = animated ? Math.round(walkPhase(f, slot.pose) * steps) % steps : 0;
+    const wStep = animated ? Math.round((walkPhase(f, slot.pose) + i * 0.25) * steps) % steps : 0;
     const key = `PPL|${slot.role}|${slot.pose}|${wStep}`;
     const phase = animated ? wStep / steps : 0;
     out.places.push(personPlace(slot.x, slot.y, slot.z, key, (p) => drawPerson(p, slot.role, slot.pose, phase), sc, slot.mirror ?? false));
