@@ -1,0 +1,108 @@
+# Tan Malaka Phase 6 full render: 15 parallel chunks (148 frames
+# each, 15 x 148 = 2220) + assemble job decoding audio mix, running
+# assemble.py, encoding FINAL_TAN_MALAKA.mp4 with ffmpeg.
+# Preconditions: stills rev1 QA avg 76.3, 16/21 above minimum 75,
+# no critical defects (stills/phase6-rev1/SCORES.md); composition
+# TanMalakaPhase6 on branch tan-malaka is exactly rev1 stills code;
+# frame table LOCKED 2220 frames, 74.00 s, 30 fps, 1080x1920;
+# final_mix.wav 74.00 s 48 kHz stereo about -15.4 LUFS stored as
+# tan-malaka/audio/final_mix_parts/final_mix.wav.b64.part* (28 parts,
+# reassembled sha256
+# 4a11fe3d80a06553618bd75b7a2c1dbdc7b549501f5ec88e6c4bca663ab3a1c2).
+# Push order: audio parts first, then assemble.py, workflow LAST.
+# Frame-count gate uses ffprobe -count_frames nb_read_frames bare
+# number. Pixel-check sampled frames guards blank renders.
+name: Render Tan Malaka Phase 6 full (15 parallel)
+
+on:
+  push:
+    branches: [tan-malaka]
+    paths: [.github/workflows/render-tan-malaka-phase6-full.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tan-malaka }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: tan-malaka
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: tan-malaka
+      - run: npx remotion browser install
+        working-directory: tan-malaka
+      - run: |
+          START=$(( ${{ matrix.chunk }} * 148 ))
+          END=$(( START + 147 ))
+          mkdir -p frames
+          npx remotion render src/index.ts TanMalakaPhase6 frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="$START-$END" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "148"
+        working-directory: tan-malaka
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tan-malaka-frames-chunk-${{ matrix.chunk }}
+          path: tan-malaka/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tan-malaka }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tan-malaka-frames-chunk-*
+          path: frames
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat tan-malaka/audio/final_mix_parts/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          echo "4a11fe3d80a06553618bd75b7a2c1dbdc7b549501f5ec88e6c4bca663ab3a1c2  final_mix.wav" | sha256sum -c -
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - run: python3 tan-malaka/scripts/assemble.py frames frames-seq
+      - name: Pixel-check sampled frames (blank/broken guard)
+        run: |
+          pip3 install -q pillow
+          python3 - <<'EOF'
+          from PIL import Image
+          SAMPLES = [52, 168, 262, 352, 469, 579, 667, 743, 873, 1020,
+                     1113, 1213, 1333, 1468, 1632, 1753, 1836, 1917,
+                     2011, 2144, 2205]
+          bad = []
+          for f in SAMPLES:
+              im = Image.open(f"frames-seq/frame-{f:04d}.jpeg").convert("RGB").resize((16, 16))
+              n = len(set(im.getdata()))
+              print(f"frame {f}: {n} unique colours in 16x16")
+              if n < 20:
+                  bad.append((f, n))
+          if bad:
+              raise SystemExit(f"BLANK/BROKEN frames: {bad}")
+          print(f"pixel check OK: {len(SAMPLES)} sampled frames all have real content")
+          EOF
+      - run: |
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_TAN_MALAKA.mp4
+          ffprobe -hide_banner FINAL_TAN_MALAKA.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_TAN_MALAKA.mp4)
+          echo "frames: $FRAMES"
+          test "$FRAMES" = "2220"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_TAN_MALAKA
+          path: FINAL_TAN_MALAKA.mp4
+          retention-days: 30
