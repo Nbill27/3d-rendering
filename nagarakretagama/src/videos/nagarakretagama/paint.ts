@@ -504,8 +504,10 @@ export const roofHD = (col: string, slate = false) => ctex("roofHD" + col, 1024,
         g.fillStyle = slate ? "rgba(20,25,35,0.25)" : "rgba(60,25,20,0.22)"; g.fillRect(xx, y, 2, C); // thin soft joint
       });
     }
-    g.fillStyle = slate ? "rgba(220,230,245,0.18)" : "rgba(255,235,220,0.22)"; g.fillRect(0, y + C - 9, S, 3); // lower-lip light
-    g.fillStyle = slate ? "rgba(15,20,30,0.32)" : "rgba(55,22,18,0.32)"; g.fillRect(0, y + C - 5, S, 5);        // course shadow
+    // Round 2: course shadow and lower-lip light softened (batch 2 the
+    // roofs read as odd dark horizontal stripes).
+    g.fillStyle = slate ? "rgba(220,230,245,0.18)" : "rgba(255,235,220,0.15)"; g.fillRect(0, y + C - 9, S, 3); // lower-lip light
+    g.fillStyle = slate ? "rgba(15,20,30,0.20)" : "rgba(55,22,18,0.20)"; g.fillRect(0, y + C - 5, S, 5);        // course shadow
   }
   for (let i = 0; i < 18; i++) { // weathering
     const x = U(r, 0, S), y = U(r, 0, S), rad = U(r, 40, 120);

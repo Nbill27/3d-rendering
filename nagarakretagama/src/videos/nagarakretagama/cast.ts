@@ -175,7 +175,12 @@ const breatheAt = (f: number, seed: number) => breathe(f, seed);
  *  slow 2-step hand bob (30 frames per step, S10/S12). */
 export const walkPhase = (f: number, pose: string): number => {
   const s = shotAt(f);
-  if (pose === "run") return ((f - s.a) / 20) % 1;
+  // Round 2: the run cycle is offset +0.25 (a quarter step), so the shot
+  // mid-frames (S04 f360, S05 f425, S06 f477) land on maximum stride
+  // instead of the legs-together passing position. Batch 2 the run read
+  // as standing at every mid-frame: the 4-step quantisation landed all
+  // three run mids exactly on phase 0 or 0.5 (sw = 0).
+  if (pose === "run") return (((f - s.a) / 20) + 0.25) % 1;
   if (pose === "write") return ((f - s.a) / 30) % 1;
   return ((f - s.a) / 30) % 1;
 };

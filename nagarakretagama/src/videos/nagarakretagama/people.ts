@@ -162,13 +162,19 @@ const POSE: Record<CharPose, PoseDef> = {
   // the lontar leaf and the lamp are 3D props in world.ts.
   write: {
     mode: "sit", expr: "neutral", tilt: 2, headTilt: 12,
-    hold: (g, _role, phase) => ({ side: 1, at: [g.tcx + 1.15 * g.Ta, g.torsoBot - 0.5 * g.HH + Math.sin(phase * Math.PI * 2) * 3] }),
-    hold2: (g, _role, phase) => ({ side: -1, at: [g.tcx - 1.15 * g.Ta, g.torsoBot - 0.5 * g.HH - Math.sin(phase * Math.PI * 2) * 3] }),
+    // Round 2: hands brought inward (+/-0.55 x Ta, over the leaf) and
+    // down to torsoBot - 0.18 x HH, resting on the desk top (batch 2
+    // they sat at +/-1.15 x Ta, torsoBot - 0.5 x HH, two dark balls at
+    // the waist, well above the desk, so nobody read as writing).
+    hold: (g, _role, phase) => ({ side: 1, at: [g.tcx + 0.55 * g.Ta, g.torsoBot - 0.18 * g.HH + Math.sin(phase * Math.PI * 2) * 3] }),
+    hold2: (g, _role, phase) => ({ side: -1, at: [g.tcx - 0.55 * g.Ta, g.torsoBot - 0.18 * g.HH - Math.sin(phase * Math.PI * 2) * 3] }),
     post: (p, g, _role, phase) => {
-      // a short reed pen in the right hand, tip on the leaf
-      const hx = g.tcx + 1.15 * g.Ta, hy = g.torsoBot - 0.5 * g.HH + Math.sin(phase * Math.PI * 2) * 3;
-      p.stroke([[hx + 2, hy - 16], [hx - 8, hy + 4]], 3, "#3A2A1A");
-      p.dot(hx - 8, hy + 4, 2.5, "#3A2A1A");
+      // a short reed pen in the right hand, tip on the leaf. Round 2:
+      // bigger (width 5, ~45 units long); batch 2 it was a 24-unit
+      // hairline, invisible at frame scale.
+      const hx = g.tcx + 0.55 * g.Ta, hy = g.torsoBot - 0.18 * g.HH + Math.sin(phase * Math.PI * 2) * 3;
+      p.stroke([[hx + 6, hy - 28], [hx - 12, hy + 8]], 5, "#3A2A1A");
+      p.dot(hx - 12, hy + 8, 4, "#3A2A1A");
     },
   },
   // S04 penjaga flees, S05/S06 Brandes runs to the library: old run mode

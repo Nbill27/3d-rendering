@@ -1222,9 +1222,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   }
   for (const oh of openHandList) {
     // open palm: three short finger strokes fanning up-out from the hand dot, so the
-    // hand reads as an open palm, not a ball (shot 34)
+    // hand reads as an open palm, not a ball (shot 34). Round 2: fingers in
+    // the SKIN colour, not the INK default (batch 2 the S19 welcome hand
+    // read as a grey spiky blob: three dark strokes fanning from a dark
+    // dot), and shorter (16u) so they stay fingers, not spikes.
     for (const [dx, dy] of [[0.75, -0.66], [0.98, -0.2], [0.4, -0.91]] as const) {
-      taper(p, oh.hand, [oh.hand[0] + oh.side * dx * 20 * u, oh.hand[1] + dy * 20 * u], 3.5 * u, 2 * u);
+      taper(p, oh.hand, [oh.hand[0] + oh.side * dx * 16 * u, oh.hand[1] + dy * 16 * u], 3.5 * u, 2 * u, o.skin);
     }
   }
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring

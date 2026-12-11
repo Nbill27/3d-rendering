@@ -278,6 +278,11 @@ const makeLontar = (charred = false, scale = 1): THREE.Group => {
   }
   const tie = cyl(0.012, 0.012, 0.2 * scale, lam("nagaLontarTie", () => ({ color: "#7A5A2A" })), 6);
   tie.rotation.x = Math.PI / 2; tie.position.y = 0.06 * scale; g.add(tie);
+  // Round 2: a visible RED tie band around the middle of the stack, so the
+  // lifted lontar (S09/S17) reads as a bound stack, not a comb/rake of
+  // thin leaf edges when tilted toward the camera.
+  const band = box(0.52 * scale, 0.045 * scale, 0.18 * scale, lam("nagaLontarBand", () => ({ color: "#A02020" })));
+  band.position.y = 0.05 * scale; g.add(band);
   return g;
 };
 // Library rack: dark wood frame, 3 shelves, rows of lontar leaves.
@@ -294,7 +299,9 @@ const makeRakLontar = (burned = 0): THREE.Group => {
     shelf.position.y = 0.35 + s * 0.55; g.add(shelf);
     const rows = burned === 2 && s === 2 ? 2 : 6;
     for (let i = 0; i < rows; i++) {
-      const leaf = box(0.16, 0.3, 0.03, lam("nagaRakLeaf", () => ({ color: "#A88848" })));
+      // Round 2: leaves darkened #A88848 -> #6A5230 (batch 2 the pale
+      // leaves under the strong sun read as glowing yellow windows).
+      const leaf = box(0.16, 0.3, 0.03, lam("nagaRakLeaf", () => ({ color: "#6A5230" })));
       leaf.position.set(-0.5 + i * 0.2, 0.52 + s * 0.55, 0.05);
       leaf.rotation.z = (i % 3 - 1) * 0.04;
       g.add(leaf);
@@ -315,13 +322,15 @@ const makeGudangMesiu = (): { g: THREE.Group; roof: THREE.Mesh; walls: THREE.Mes
   roofM.position.y = 1.3; roofM.rotation.y = Math.PI / 4; roofM.castShadow = true; g.add(roofM);
   return { g, roof: roofM, walls };
 };
-// One flame: 3 nested cones, basic material (emissive, blooms), flickers
-// by scale in update(). The outer cone is transparent orange, the middle
-// brighter, the core near-white yellow.
+// One flame: 3 nested cones + 2 side tongues + a soft glow disc, basic
+// material (emissive, blooms), flickers by scale in update(). Round 2:
+// the batch 1 single-cone cluster read as a flat orange traffic cone;
+// the side tongues break the cone silhouette and the glow disc gives it
+// volume. The outer cone is more opaque now (0.9, was 0.75).
 const makeFire = (s = 1): { g: THREE.Group; cones: THREE.Mesh[] } => {
   const g = new THREE.Group();
   const mats = [
-    new THREE.MeshBasicMaterial({ color: "#C8321A", transparent: true, opacity: 0.75 }),
+    new THREE.MeshBasicMaterial({ color: "#C8321A", transparent: true, opacity: 0.9 }),
     new THREE.MeshBasicMaterial({ color: "#F09028", transparent: true, opacity: 0.85 }),
     new THREE.MeshBasicMaterial({ color: "#FFE8A0", transparent: true, opacity: 0.95 }),
   ];
@@ -332,6 +341,18 @@ const makeFire = (s = 1): { g: THREE.Group; cones: THREE.Mesh[] } => {
     c.position.y = (h * s) / 2; c.layers.set(NOINK); c.userData.base = 1; c.userData.ph = i * 2.1;
     g.add(c); cones.push(c);
   });
+  // Two side tongues, tilted outward, so the flame is an irregular
+  // cluster, not one smooth cone.
+  for (const side of [-1, 1]) {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.2 * s, 0.65 * s, 8), mats[1]);
+    c.position.set(side * 0.22 * s, 0.32 * s, 0); c.rotation.z = -side * 0.18;
+    c.layers.set(NOINK); c.userData.base = 1; c.userData.ph = side * 1.3;
+    g.add(c); cones.push(c);
+  }
+  // Soft glow disc behind the flames (not in `cones`, so it does not
+  // flicker-scale with them).
+  const glow = plane(1.8 * s, 1.8 * s, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#F09028", transparent: true, opacity: 0.35, depthWrite: false }));
+  glow.position.set(0, 0.55 * s, -0.12 * s); glow.layers.set(NOINK); g.add(glow);
   return { g, cones };
 };
 // One smoke column: 3 soft discs stacked, rising and fading in a loop.
@@ -346,16 +367,19 @@ const makeSmoke = (dark = false): { g: THREE.Group; puffs: THREE.Mesh[] } => {
   return { g, puffs };
 };
 // An open palm holding the lontar (S01/S02 close-up): palm + 4 curled
-// fingers + thumb, all from code, skin lambert.
+// fingers + thumb, all from code, skin lambert. Round 2: fingers
+// shortened (0.14 -> 0.10) and tucked up (rotation.x -0.5 -> -1.0),
+// so they no longer dangle below the lontar like jellyfish fingers
+// (batch 2 crop zoom).
 const makeHand = (): THREE.Group => {
   const g = new THREE.Group();
   const skin = lam("nagaHandSkin", () => ({ color: "#9A6A3A" }));
   const palm = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), skin);
   palm.scale.set(1.1, 0.35, 1.3); palm.castShadow = true; g.add(palm);
   for (let i = 0; i < 4; i++) {
-    const f = cyl(0.022, 0.02, 0.14, skin, 6);
-    f.position.set(-0.09 + i * 0.06, 0.03, 0.16);
-    f.rotation.x = -0.5; g.add(f);
+    const f = cyl(0.022, 0.02, 0.10, skin, 6);
+    f.position.set(-0.09 + i * 0.06, 0.05, 0.14);
+    f.rotation.x = -1.0; g.add(f);
   }
   const thumb = cyl(0.024, 0.022, 0.12, skin, 6);
   thumb.position.set(0.16, 0.02, 0.05); thumb.rotation.z = -0.9; g.add(thumb);
@@ -425,7 +449,8 @@ export class World {
   private liftLontar09!: THREE.Group; private liftLontar17!: THREE.Group;
   private origLontar!: THREE.Group; private copyLontar!: THREE.Group; private silhouette!: THREE.Mesh;
   private year1365!: THREE.Mesh; private year1740!: THREE.Mesh; private year1970!: THREE.Mesh;
-  private timelineArrow!: THREE.Mesh;
+  private timelineArrow!: THREE.Mesh; private timeline!: THREE.Mesh;
+  private deskGroup!: THREE.Group;
   private mapMesh!: THREE.Mesh; private goldShimmer!: THREE.Mesh; private returnLine!: THREE.Mesh; private returnArrow!: THREE.Mesh;
   private etalaseSpot!: THREE.Mesh;
   private fallLeaves: THREE.Mesh[] = [];
@@ -503,7 +528,7 @@ export class World {
     const g = this.puri;
     // Courtyard: cobble stone.
     const groundTex = cobbleHD(); rep(groundTex, 4, 3);
-    const ground = plane(16, 12, lam("nagaPuriGround", () => ({ map: groundTex })));
+    const ground = plane(16, 12, lam("nagaPuriGround", () => ({ map: groundTex, color: "#A89880" })));
     ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -1); g.add(ground);
     // Back wall (brick) with a gap for the gate.
     const brickMat = lam("nagaPuriBrick", () => ({ map: brick() }));
@@ -528,8 +553,8 @@ export class World {
     // Powder house (east side of the courtyard) + powder sacks.
     this.gudang = makeGudangMesiu();
     this.gudang.g.position.set(2.2, 0, -2); g.add(this.gudang.g);
-    const sack1 = makeSack(0.35); sack1.g.position.set(1.5, 0, -1.4); g.add(sack1.g);
-    const sack2 = makeSack(0.3); sack2.g.position.set(2.9, 0, -1.3); g.add(sack2.g);
+    const sack1 = makeSack(0.25); sack1.g.position.set(1.5, 0, -1.4); g.add(sack1.g);
+    const sack2 = makeSack(0.22); sack2.g.position.set(2.9, 0, -1.3); g.add(sack2.g);
     // Palms and grass at the edges.
     const palm1 = makePalmTree(3.4, 1); palm1.g.position.set(-3.4, 0, -2.5); g.add(palm1.g); this.assetUpdates.push(palm1.update);
     const palm2 = makePalmTree(3.0, 2); palm2.g.position.set(3.5, 0, -3.5); g.add(palm2.g); this.assetUpdates.push(palm2.update);
@@ -541,25 +566,35 @@ export class World {
     // Banners flanking the gate.
     this.addBanner(-2.2, 0, -3.2, g);
     this.addBanner(2.2, 0, -3.2, g);
-    // Fires: S01 small at one corner, S03 bigger, S05 corridor both sides.
+    // Fires: on the camera axis (portrait half-FOV ~13 deg), not at the
+    // courtyard edges. Round 2: the batch 1 positions were all out of
+    // frame (S01 (1.2,0,-1.2) ~21 deg off-axis, S03/S05 at x +/-2.2).
     // (S04 uses the explosion ball instead of a flame cone.)
-    this.addFire(1.2, 0, -1.2, 1.0, [1], g);
-    this.addFire(1.8, 0, -2.5, 0.8, [3], g);
-    this.addFire(-2.5, 0, -2.0, 0.8, [3], g);
-    this.addFire(-2.2, 0, -1.0, 1.4, [5], g);
-    this.addFire(2.2, 0, -1.0, 1.4, [5], g);
-    // S04: real flame cones at the powder house under the blast ball,
-    // so the explosion reads as fire, not a translucent dome.
-    this.addFire(2.2, 0, -2, 1.6, [4], g);
+    this.addFire(0.35, 0, -0.5, 1.0, [1], g);
+    this.addFire(1.0, 0, -2.2, 0.8, [3], g);
+    this.addFire(-1.0, 0, -2.2, 0.8, [3], g);
+    this.addFire(-0.5, 0, -0.6, 1.4, [5], g);
+    this.addFire(1.0, 0, -0.8, 1.4, [5], g);
+    // S04: real flame cones in FRONT of the powder house under the
+    // blast ball, so the explosion reads as fire, not a translucent
+    // dome (batch 1 cones sat at the ball position and were hidden
+    // inside it).
+    this.addFire(2.2, 0, -1.0, 1.6, [4], g);
+    this.addFire(1.5, 0, -1.5, 1.1, [4], g);
     // Smoke columns above the fires.
-    this.addSmoke(1.2, 1.2, -1.2, [1], g);
-    this.addSmoke(1.8, 1.2, -2.5, [1, 3], g);
-    this.addSmoke(-2.2, 1.2, -1.0, [5], g);
-    this.addSmoke(2.2, 1.2, -1.0, [5], g);
+    this.addSmoke(0.35, 1.2, -0.5, [1], g);
+    this.addSmoke(1.0, 1.2, -2.2, [3], g);
+    this.addSmoke(-1.0, 1.2, -2.2, [3], g);
+    this.addSmoke(-0.5, 1.2, -0.6, [5], g);
+    this.addSmoke(1.0, 1.2, -0.8, [5], g);
     this.addSmoke(2.2, 1.5, -2, [4], g, true);
-    // Explosion ball + core at the powder house (S04 only).
+    // Explosion ball + core at the powder house (S04 only). Round 2:
+    // OPAQUE now (transparent false). The batch 1 fade via opacity
+    // (0.9 * (1 - ep * 0.4) = 0.54 at mid-frame) made the blast read
+    // as a translucent yellow dome with the wall visible through it;
+    // the fade is now via scale only.
     this.explosionBall = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12),
-      new THREE.MeshBasicMaterial({ color: "#F09028", transparent: true, opacity: 0.9 }));
+      new THREE.MeshBasicMaterial({ color: "#F09028", transparent: false, opacity: 1 }));
     this.explosionBall.position.set(2.2, 0.9, -2); this.explosionBall.layers.set(NOINK); g.add(this.explosionBall);
     this.explosionCore = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10),
       new THREE.MeshBasicMaterial({ color: "#FFE8A0", transparent: true, opacity: 0.95 }));
@@ -588,8 +623,8 @@ export class World {
     const floorTex = planks(); rep(floorTex, 3, 3);
     const floor = plane(10, 8, lam("nagaPerpusFloor", () => ({ map: floorTex })));
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -1); g.add(floor);
-    const backWall = plane(10, 3.2, lam("nagaPerpusWall", () => ({ color: "#4A2A1A" })));
-    backWall.position.set(0, 1.6, -3); g.add(backWall);
+    const backWall = plane(10, 4.4, lam("nagaPerpusWall", () => ({ color: "#4A2A1A" })));
+    backWall.position.set(0, 2.2, -3); g.add(backWall);
     // Left wall with the door opening (door at x -2, z -1.5).
     const wallMat = lam("nagaPerpusWallSide", () => ({ color: "#3A2018" }));
     const wl = box(0.3, 3.2, 6, wallMat); wl.position.set(-3.2, 1.6, -1); g.add(wl);
@@ -609,18 +644,20 @@ export class World {
     const rackLeftBurned = makeRakLontar(2); rackLeftBurned.position.set(-1.2, 0, -2.5); rackLeftBurned.name = "rackLeftBurned"; g.add(rackLeftBurned);
     const rackMid = makeRakLontar(0); rackMid.position.set(0.2, 0, -2.5); g.add(rackMid);
     const rackSaved = makeRakLontar(0); rackSaved.position.set(1.5, 0, -2.5); g.add(rackSaved);
-    // Reading table + oil lamp (centre).
+    // Reading table + oil lamp. Round 2: moved back to z -1.2 so it
+    // reads as background furniture, not a desk in front of Brandes
+    // while he carries the lontar out (S07/S08 batch 2).
     const table = box(1.0, 0.08, 0.6, lam("nagaPerpusTable", () => ({ color: "#5A3A22" })));
-    table.position.set(0, 0.45, -0.5); g.add(table);
+    table.position.set(0, 0.45, -1.2); g.add(table);
     for (const [dx, dz] of [[-0.4, -0.2], [0.4, -0.2], [-0.4, 0.2], [0.4, 0.2]] as const) {
       const leg = box(0.07, 0.45, 0.07, lam("nagaPerpusTableLeg", () => ({ color: "#4A2A1A" })));
-      leg.position.set(dx, 0.225, -0.5 + dz); g.add(leg);
+      leg.position.set(dx, 0.225, -1.2 + dz); g.add(leg);
     }
     const lampBase = cyl(0.06, 0.09, 0.12, lam("nagaLamp", () => ({ color: "#8A6A3A" })), 8);
-    lampBase.position.set(0.3, 0.55, -0.5); g.add(lampBase);
+    lampBase.position.set(0.3, 0.55, -1.2); g.add(lampBase);
     const lampFlame = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 8),
       new THREE.MeshBasicMaterial({ color: "#FFE8A0", transparent: true, opacity: 0.95 }));
-    lampFlame.position.set(0.3, 0.68, -0.5); lampFlame.layers.set(NOINK); g.add(lampFlame);
+    lampFlame.position.set(0.3, 0.68, -1.2); lampFlame.layers.set(NOINK); g.add(lampFlame);
     this.lampFlames.push(lampFlame);
     // Fires: at the door threshold (S06), behind the racks (S07/S08), dying (S09).
     this.addFire(-2.0, 0, -1.2, 0.9, [6], g);
@@ -633,7 +670,7 @@ export class World {
     this.addSmoke(0.9, 1.4, -2.2, [7, 8], g);
     this.addSmoke(0, 1.2, -2.2, [9], g);
     // Falling lontar leaves from the burning racks (S07/S08).
-    const leafMat = lam("nagaFallLeaf", () => ({ color: "#A88848", side: THREE.DoubleSide }));
+    const leafMat = lam("nagaFallLeaf", () => ({ color: "#7A6234", side: THREE.DoubleSide }));
     for (let i = 0; i < 3; i++) {
       const leaf = plane(0.3, 0.1, leafMat);
       leaf.userData.off = i / 3; leaf.userData.bx = -1.0 + i * 0.5;
@@ -645,7 +682,7 @@ export class World {
     const g = this.ibukota;
     // Grass courtyard + brick wall + candi bentar.
     const grassTex = grassHD(); rep(grassTex, 4, 3);
-    const ground = plane(16, 12, lam("nagaIbGround", () => ({ map: grassTex })));
+    const ground = plane(16, 12, lam("nagaIbGround", () => ({ map: grassTex, color: "#8A8A72" })));
     ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -1); g.add(ground);
     const brickMat = lam("nagaIbBrick", () => ({ map: brick() }));
     for (const side of [-1, 1]) {
@@ -672,12 +709,16 @@ export class World {
     balai.position.set(-1.5, 0, -1.5); g.add(balai);
     // Writing desk in front of Prapanca (S10, at -0.9, 0, -0.3): low desk,
     // leaf and ink pot right under his raised hands, so the writing reads.
+    // Round 2: grouped and gated to id 10 only (batch 2 the desk leaked
+    // into S11a/S11b and S16, where the ibukota group is also visible).
+    this.deskGroup = new THREE.Group();
     const desk = box(0.9, 0.1, 0.55, lam("nagaBalaiDesk", () => ({ color: "#7A5A2A" })));
-    desk.position.set(-0.9, 0.12, 0); g.add(desk);
+    desk.position.set(-0.9, 0.12, 0); this.deskGroup.add(desk);
     const inkPot = cyl(0.05, 0.06, 0.08, lam("nagaInkPot", () => ({ color: "#1A1A1A" })), 8);
-    inkPot.position.set(-0.6, 0.21, 0.15); g.add(inkPot);
+    inkPot.position.set(-0.6, 0.21, 0.15); this.deskGroup.add(inkPot);
     const leaf = box(0.4, 0.015, 0.14, lam("nagaBalaiLeaf", () => ({ color: "#C8A868" })));
-    leaf.position.set(-0.9, 0.18, 0); leaf.rotation.y = 0.15; g.add(leaf);
+    leaf.position.set(-0.9, 0.18, 0); leaf.rotation.y = 0.15; this.deskGroup.add(leaf);
+    g.add(this.deskGroup);
     // Ceremony platform (centre) + gamelan (right edge).
     const platform = box(3.0, 0.3, 2.0, lam("nagaPlatform", () => ({ color: "#8A3A22" })));
     platform.position.set(0, 0.15, -2.5); g.add(platform);
@@ -688,24 +729,29 @@ export class World {
       const bar = box(0.14, 0.04, 0.3, lam("nagaGamelanBar", () => ({ color: i % 2 ? "#C9A227" : "#8A6A3A" })));
       bar.position.set(-0.36 + i * 0.18, 0.52, 0); gamelan.add(bar);
     }
-    gamelan.position.set(1.3, 0, -1.5); g.add(gamelan);
-    // Beringin tree + banners.
+    gamelan.position.set(1.0, 0, -1.2); gamelan.scale.setScalar(1.25); g.add(gamelan);
+    // Beringin tree + banners. Round 2: banners pulled in to +/-1.2
+    // (batch 2 panji at +/-1.6 were cut at the frame edges in S16).
     const tree = makeNutmegTree(3.2); tree.g.position.set(2.8, 0, -3.2); g.add(tree.g); this.assetUpdates.push(tree.update);
-    this.addBanner(-1.6, 0, -2.8, g);
-    this.addBanner(1.6, 0, -2.8, g);
-    // Incense smoke at the ceremony platform.
-    this.addSmoke(0.8, 0.6, -2.5, [10, 16], g);
-    this.addSmoke(-0.8, 0.6, -2.5, [16], g);
-    // Year plate 1365 (S10 only).
+    this.addBanner(-1.2, 0, -2.2, g);
+    this.addBanner(1.2, 0, -2.2, g);
+    // Incense smoke at the ceremony platform. Round 2: pulled forward
+    // to z -1.8 (batch 2 smoke at z -2.5 was behind the platform and
+    // invisible); dark so it reads against the wall.
+    this.addSmoke(0.6, 0.6, -1.8, [10, 16], g, true);
+    this.addSmoke(-0.6, 0.6, -1.8, [16], g, true);
+    // Year plate 1365 (S10 only). Round 2: moved to (-0.6, 2.1, -1.0),
+    // in front of the balai roof (batch 2 the plate at z -2.5 was
+    // occluded by the roof, only "65" peeked over it).
     this.year1365 = plane(1.6, 0.8, lam("nagaYear1365", () => ({ map: textPlate("naga1365", "1365", "#E8C85A", "#241A10", 130) })));
-    this.year1365.position.set(-0.9, 2.1, -2.5); this.year1365.scale.setScalar(0.75); g.add(this.year1365);
+    this.year1365.position.set(-0.6, 2.1, -1.0); this.year1365.scale.setScalar(0.65); g.add(this.year1365);
   }
 
   private buildPondok() {
     const g = this.pondok;
     // Garden floor + pondok house behind the desk.
     const grassTex = grassHD(); rep(grassTex, 4, 3);
-    const ground = plane(14, 10, lam("nagaPondokGround", () => ({ map: grassTex })));
+    const ground = plane(14, 10, lam("nagaPondokGround", () => ({ map: grassTex, color: "#8A8A72" })));
     ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -1); g.add(ground);
     const house = makeVillageHouse(3.2, 2.2, 2.5, { wall: "#7A5A2A", roof: "#3A2A1A", doorLeft: true });
     house.g.position.set(0, 0, -3.8); g.add(house.g); this.assetUpdates.push(house.update);
@@ -731,8 +777,11 @@ export class World {
       tuft.g.position.set(2.6 + (i % 2) * 0.8, 0, -2.6 - Math.floor(i / 2) * 1.2);
       g.add(tuft.g); this.assetUpdates.push(tuft.update);
     }
-    // Timeline strip (S13): parchment band with 1365 left, 1740 right.
-    const timeline = plane(4.4, 1.0, lam("nagaTimeline", () => ({
+    // Timeline strip (S14 only, gated in update). Round 2: shifted
+    // right to x 0.1 and shrunk to 0.52 (batch 2 the 4.4-wide strip
+    // at x -0.2, scale 0.6 was cut at both edges: "1365" read "365",
+    // "DITULIS" read "TULIS").
+    this.timeline = plane(4.4, 1.0, lam("nagaTimeline", () => ({
       map: ctex("nagaTimelineTex", 1024, 256, (gg) => {
         gg.fillStyle = "#E8D8A8"; gg.fillRect(0, 0, 1024, 256);
         gg.strokeStyle = "#C9A227"; gg.lineWidth = 10;
@@ -747,16 +796,17 @@ export class World {
         gg.fillText("DISALIN", 854, 210);
       }),
     })));
-    timeline.position.set(-0.2, 1.0, -1.2); timeline.scale.setScalar(0.6); g.add(timeline);
-    // Gold arrow travelling the timeline (S13 only).
+    this.timeline.position.set(0.1, 1.0, -1.2); this.timeline.scale.setScalar(0.52); g.add(this.timeline);
+    // Gold arrow travelling the timeline (S14 only).
     const arrowGeo = new THREE.ConeGeometry(0.09, 0.3, 4);
     arrowGeo.rotateZ(-Math.PI / 2);
     this.timelineArrow = new THREE.Mesh(arrowGeo,
       new THREE.MeshBasicMaterial({ color: "#C9A227" }));
-    this.timelineArrow.position.set(-1.08, 1.0, -1.1); this.timelineArrow.layers.set(NOINK); g.add(this.timelineArrow);
-    // Year plate 1740 (S13 only).
+    this.timelineArrow.position.set(-0.665, 1.0, -1.1); this.timelineArrow.layers.set(NOINK); g.add(this.timelineArrow);
+    // Year plate 1740 (S13 only). Round 2: lowered to y 1.6 (batch 2
+    // the plate at y 2.1 was cut at the top frame edge).
     this.year1740 = plane(1.6, 0.8, lam("nagaYear1740", () => ({ map: textPlate("naga1740", "1740", "#E8C85A", "#241A10", 130) })));
-    this.year1740.position.set(0, 2.1, -2.2); this.year1740.scale.setScalar(0.75); g.add(this.year1740);
+    this.year1740.position.set(0, 1.6, -2.2); this.year1740.scale.setScalar(0.65); g.add(this.year1740);
   }
 
   private buildPeta() {
@@ -768,22 +818,28 @@ export class World {
     this.mapMesh = plane(8, 5, lam("nagaMap", () => ({ map: nusantaraMapTex() })));
     this.mapMesh.rotation.x = -Math.PI / 2 + 0.12; this.mapMesh.position.set(-0.3, 0.26, -1.5);
     this.mapMesh.scale.setScalar(0.5); g.add(this.mapMesh);
-    // Gold shimmer travelling Sumatra to Papua (S14).
+    // Gold shimmer travelling Sumatra to Papua (S15). Round 2: raised
+    // to y 0.33 (batch 2 it sat at 0.29, ~0.005 below the tilted map
+    // surface, and was occluded by the map); bigger and brighter.
     this.goldShimmer = plane(1.2, 0.8, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#E8C85A", transparent: true, opacity: 0.8, depthWrite: false }));
-    this.goldShimmer.rotation.x = -Math.PI / 2 + 0.12; this.goldShimmer.position.set(-1.62, 0.29, -1.79); this.goldShimmer.scale.setScalar(1.4); this.goldShimmer.layers.set(NOINK); g.add(this.goldShimmer);
-    // Gold return line, drawn from outside the map (top-right) to Indonesia (S17).
-    const lineGeo = new THREE.BoxGeometry(2.6, 0.02, 0.07);
+    this.goldShimmer.rotation.x = -Math.PI / 2 + 0.12; this.goldShimmer.position.set(-1.62, 0.33, -1.79); this.goldShimmer.scale.setScalar(1.8); this.goldShimmer.layers.set(NOINK); g.add(this.goldShimmer);
+    // Gold return line, drawn from outside the map (top-right) to Indonesia (S18).
+    // Round 2: raised to y 0.36 and thickened to 0.12 (batch 2 it sat at
+    // 0.29, ~0.05 below the map surface at z -2.2, and was occluded).
+    const lineGeo = new THREE.BoxGeometry(2.6, 0.02, 0.12);
     lineGeo.translate(1.3, 0, 0);
     this.returnLine = new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ color: "#C9A227" }));
-    this.returnLine.position.set(2.8, 0.29, -2.2); this.returnLine.rotation.y = -2.845; this.returnLine.layers.set(NOINK); g.add(this.returnLine);
+    this.returnLine.position.set(2.8, 0.36, -2.2); this.returnLine.rotation.y = -2.845; this.returnLine.layers.set(NOINK); g.add(this.returnLine);
     // Gold arrowhead at the tip of the return line (S18, moves in update()).
     const retArrowGeo = new THREE.ConeGeometry(0.12, 0.3, 4);
     retArrowGeo.rotateZ(-Math.PI / 2);
     this.returnArrow = new THREE.Mesh(retArrowGeo, new THREE.MeshBasicMaterial({ color: "#C9A227" }));
     this.returnArrow.rotation.y = -2.845; this.returnArrow.layers.set(NOINK); g.add(this.returnArrow);
-    // Year plate 1970 at the end of the return line (S17 only).
+    // Year plate 1970 at the end of the return line (S18 only).
+    // Round 2: moved to (0, 0.33, -0.75) and shrunk to 0.8 (batch 2
+    // it sat at (0.25, 0.29, -1.35) covering islands mid-map).
     this.year1970 = plane(1.2, 0.6, lam("nagaYear1970", () => ({ map: textPlate("naga1970", "1970", "#E8C85A", "#241A10", 130), transparent: true, opacity: 0 })));
-    this.year1970.rotation.x = -Math.PI / 2 + 0.12; this.year1970.position.set(0.25, 0.29, -1.35); g.add(this.year1970);
+    this.year1970.rotation.x = -Math.PI / 2 + 0.12; this.year1970.position.set(0, 0.33, -0.75); this.year1970.scale.setScalar(0.8); g.add(this.year1970);
   }
 
   private buildPerpusnas() {
@@ -816,12 +872,13 @@ export class World {
     const etalase = makeEtalase();
     etalase.g.position.set(0, 0, -1); g.add(etalase.g);
     this.etalaseSpot = etalase.spot;
-    // Plants at the edges.
+    // Plants at the edges. Round 2: pulled in to +/-1.9 (batch 2
+    // plants at +/-2.8 were out of frame, S19 sides were empty white).
     for (const side of [-1, 1]) {
       const pot = cyl(0.22, 0.18, 0.4, lam("nagaPot", () => ({ color: "#8A5A3A" })), 10);
-      pot.position.set(side * 2.8, 0.2, -1.2); g.add(pot);
+      pot.position.set(side * 1.9, 0.2, -0.8); g.add(pot);
       const plant = makeGrassTuft(120 + (side + 1) * 5, 1.4);
-      plant.g.position.set(side * 2.8, 0.4, -1.2); g.add(plant.g); this.assetUpdates.push(plant.update);
+      plant.g.position.set(side * 1.9, 0.4, -0.8); g.add(plant.g); this.assetUpdates.push(plant.update);
     }
   }
 
@@ -830,15 +887,19 @@ export class World {
     // S01/S02: the saved lontar in an open palm, close to the camera.
     this.hand = makeHand(); this.hand.position.set(0, 1.02, 0.8); this.hand.rotation.x = -0.25; g.add(this.hand);
     this.handLontar = makeLontar(true, 1.6); this.handLontar.position.set(0, 1.15, 0.8); this.handLontar.rotation.set(0.08, 0.12, -0.04); g.add(this.handLontar);
-    // S02: the capital vision shimmering above the lontar.
-    this.vision = plane(2.6, 1.6, new THREE.MeshBasicMaterial({ map: visionTex(), transparent: true, opacity: 0, depthWrite: false }));
-    this.vision.position.set(0, 2.1, -0.9); this.vision.layers.set(NOINK); g.add(this.vision);
+    // S02: the capital vision shimmering above the lontar. Round 2:
+    // lowered to y 1.8 and enlarged to 3.0 x 1.9; batch 2 showed only
+    // its bottom half (brick wall + roof triangle) in frame.
+    this.vision = plane(3.0, 1.9, new THREE.MeshBasicMaterial({ map: visionTex(), transparent: true, opacity: 0, depthWrite: false }));
+    this.vision.position.set(0, 1.8, -0.9); this.vision.layers.set(NOINK); g.add(this.vision);
     // S09/S17: the saved lontar lifted at Brandes' pointing hand.
     // Hand position from people.ts geom.pointHand(): canvas (505, 336)
     // at slot scale 1.1 -> world offset (+0.49, 1.52) from the slot.
     // The lontar is offset right and tilted, so it clears his face.
-    this.liftLontar09 = makeLontar(true, 1.5); this.liftLontar09.position.set(0.95, 1.52, -0.3); this.liftLontar09.rotation.set(0.15, 0.1, -0.45); g.add(this.liftLontar09);
-    this.liftLontar17 = makeLontar(true, 1.5); this.liftLontar17.position.set(0.9, 1.52, 0.2); this.liftLontar17.rotation.set(0.15, 0.1, -0.45); g.add(this.liftLontar17);
+    // Round 2: rotation.x -0.5 so the leaf faces show to the camera
+    // (batch 2 read as a comb/rake: only thin leaf edges visible).
+    this.liftLontar09 = makeLontar(true, 1.5); this.liftLontar09.position.set(0.95, 1.52, -0.3); this.liftLontar09.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar09);
+    this.liftLontar17 = makeLontar(true, 1.5); this.liftLontar17.position.set(0.95, 1.52, 0.2); this.liftLontar17.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar17);
     // S11: the original 1365 lontar (darker, older) fades out; the copy
     // shadow (brighter) fades in; Prapanca becomes a memory silhouette.
     // Centred on the camera look (0, 1.0, -0.8) and enlarged, so the
@@ -848,8 +909,11 @@ export class World {
     this.origLontar.position.set(0, 1.0, -0.8); this.origLontar.rotation.y = 0.2; g.add(this.origLontar);
     this.copyLontar = makeLontar(false, 1.8);
     this.copyLontar.position.set(0, 1.0, -0.8); this.copyLontar.rotation.y = 0.2; g.add(this.copyLontar);
-    this.silhouette = plane(1.4, 2.8, new THREE.MeshBasicMaterial({ map: silhouetteTex(), transparent: true, opacity: 0.85, depthWrite: false }));
-    this.silhouette.position.set(0, 1.2, -1.4); this.silhouette.layers.set(NOINK); g.add(this.silhouette);
+    // Round 2: shrunk to 0.9 x 1.8 and lowered to y 0.9 (batch 2 the
+    // 1.4 x 2.8 silhouette at y 1.2 covered the roof and wall like a
+    // giant dark stain); opacity 0.85 -> 0.7.
+    this.silhouette = plane(0.9, 1.8, new THREE.MeshBasicMaterial({ map: silhouetteTex(), transparent: true, opacity: 0.7, depthWrite: false }));
+    this.silhouette.position.set(0, 0.9, -1.6); this.silhouette.layers.set(NOINK); g.add(this.silhouette);
   }
 
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
@@ -957,6 +1021,7 @@ export class World {
     this.puri.visible = (id >= 1 && id <= 5) || id === 17;
     this.perpus.visible = id >= 6 && id <= 9;
     this.ibukota.visible = id === 10 || id === 11 || id === 12 || id === 16;
+    this.deskGroup.visible = id === 10;
     this.pondok.visible = id === 13 || id === 14;
     this.peta.visible = id === 15 || id === 18;
     this.perpusnas.visible = id === 19;
@@ -982,7 +1047,7 @@ export class World {
         const k = ((t * 0.12 + (puff.userData.off as number)) % 1);
         puff.position.y = k * 2.2;
         puff.scale.setScalar(0.7 + k * 1.1);
-        (puff.material as THREE.MeshBasicMaterial).opacity = 0.45 * (1 - k);
+        (puff.material as THREE.MeshBasicMaterial).opacity = 0.6 * (1 - k);
         puff.position.x = Math.sin(t * 0.5 + i * 2.0) * 0.15;
       });
     }
@@ -1001,10 +1066,9 @@ export class World {
     this.explosionBall.visible = blast;
     this.explosionCore.visible = blast;
     if (blast) {
-      const k = 0.2 + ep * 1.0;
+      const k = 0.2 + ep * 0.8;
       this.explosionBall.scale.setScalar(k);
       this.explosionCore.scale.setScalar(k * 0.55);
-      (this.explosionBall.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - ep * 0.4);
       (this.explosionCore.material as THREE.MeshBasicMaterial).opacity = 0.95 * (1 - ep * 0.3);
     }
     this.debris.forEach((d, i) => {
@@ -1052,7 +1116,7 @@ export class World {
     if (id === 1 || id === 2) {
       const bob = Math.sin(t * 1.2) * 0.02;
       this.handLontar.position.y = 1.15 + bob;
-      this.hand.position.y = 1.02 + bob;
+      this.hand.position.y = 1.06 + bob;
     }
     this.vision.visible = id === 2;
     if (id === 2) (this.vision.material as THREE.MeshBasicMaterial).opacity = 0.9 * smooth(Math.min(1, u * 2));
@@ -1074,21 +1138,24 @@ export class World {
       this.origLontar.scale.setScalar(1 - 0.4 * fp);
       this.origLontar.position.y = 1.0 + fp * 0.8;
       this.copyLontar.scale.setScalar(0.6 + 0.4 * fp);
-      (this.silhouette.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - fp);
+      (this.silhouette.material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - fp);
     }
     // Year plates.
     this.year1365.visible = id === 10;
     this.year1740.visible = id === 13;
-    // S14: the gold arrow walks the timeline 1365 -> 1740.
+    // S14: the timeline strip + the gold arrow walks 1365 -> 1740.
+    // Round 2: the strip is gated to id 14 only (batch 2 it washed
+    // the middle of the S13 frame behind Artha).
+    this.timeline.visible = id === 14;
     this.timelineArrow.visible = id === 14;
-    if (id === 14) this.timelineArrow.position.x = -1.08 + 1.76 * smooth(u);
+    if (id === 14) this.timelineArrow.position.x = -0.665 + 1.53 * smooth(u);
     // S15: the gold shimmer walks Sumatra -> Papua.
     const gp = goldPhase(f);
     this.goldShimmer.visible = id === 15;
     if (id === 15) {
       this.goldShimmer.position.x = -1.62 + 2.7 * gp;
       this.goldShimmer.position.z = -1.79 + 0.05 * gp;
-      (this.goldShimmer.material as THREE.MeshBasicMaterial).opacity = 0.5 + 0.3 * Math.sin(t * 3);
+      (this.goldShimmer.material as THREE.MeshBasicMaterial).opacity = 0.7 + 0.25 * Math.sin(t * 3);
     }
     // S18: the return line draws + the 1970 plate appears.
     const rp = returnPhase(f);
@@ -1097,7 +1164,7 @@ export class World {
     this.year1970.visible = id === 18;
     if (id === 18) {
       this.returnLine.scale.x = Math.max(0.001, rp);
-      this.returnArrow.position.set(2.8 - 0.956 * 2.6 * rp, 0.29, -2.2 + 0.292 * 2.6 * rp);
+      this.returnArrow.position.set(2.8 - 0.956 * 2.6 * rp, 0.36, -2.2 + 0.292 * 2.6 * rp);
       (this.year1970.material as THREE.MeshLambertMaterial).opacity = rp;
     }
     // S19: the etalase spotlight breathes.
