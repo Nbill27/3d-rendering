@@ -152,8 +152,21 @@ jobs:
 
       - name: Install Blender 4.5.3 (portable, matches the local build)
         run: |
+          # download.blender.org sometimes answers with a ~61 KB error
+          # page instead of the ~350 MB tarball (run #3, 11 Des 2026:
+          # jobs 10 and 12 died here with "File format not recognized").
+          # Retry up to 3 times and refuse to extract a file that is
+          # obviously not the tarball (real file is > 300 MB).
           cd $GITHUB_WORKSPACE
-          curl -L -o blender.tar.xz https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz
+          for i in 1 2 3; do
+            curl -L -o blender.tar.xz https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz
+            SIZE=$(stat -c%s blender.tar.xz)
+            echo "download attempt $i: $SIZE bytes"
+            if [ "$SIZE" -gt 100000000 ]; then break; fi
+            echo "download too small, retrying in 10 s..."
+            sleep 10
+          done
+          test $(stat -c%s blender.tar.xz) -gt 100000000
           tar -xf blender.tar.xz
           ./blender-4.5.3-linux-x64/blender --version
 
