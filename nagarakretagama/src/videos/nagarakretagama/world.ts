@@ -600,8 +600,8 @@ export class World {
     this.addFire(1.85, 0, -1.15, 1.7, [4], g);
     this.addFire(1.25, 0, -1.6, 1.2, [4], g);
     // Smoke columns above the fires.
-    this.addSmoke(0.72, 1.5, -1.15, [1, 2], g);
-    this.addSmoke(-0.8, 1.3, -1.7, [1, 2], g);
+    this.addSmoke(0.72, 1.35, -1.15, [1, 2], g, true, 1.6); // batch 7: dark, bigger
+    this.addSmoke(-0.8, 1.2, -1.7, [1, 2], g, true, 1.5); // batch 7
     this.addSmoke(1.0, 1.2, -2.2, [3], g);
     this.addSmoke(-1.0, 1.2, -2.2, [3], g);
     this.addSmoke(-0.3, 1.2, -0.7, [5], g);
@@ -655,7 +655,7 @@ export class World {
     const beam = box(1.2, 0.12, 0.12, lam("nagaCharBeam", () => ({ color: "#2A1A10" })));
     beam.position.set(0.8, 0.06, -1.5); beam.rotation.y = 0.5; beam.rotation.z = 0.05; this.scorch17.add(beam);
     g.add(this.scorch17);
-    this.addSmoke(0.85, 0.7, -1.6, [17], g, true, 0.8);
+    this.addSmoke(0.7, 0.55, -1.5, [17], g, true, 1.5); // batch 7: last smoke reads
   }
 
   private buildPerpus() {
@@ -833,8 +833,8 @@ export class World {
     // (dark smoke did not read against the red brick wall, batch 3) +
     // burner pots as the smoke source (the pots sit on the platform,
     // top y 0.3, so pot y 0.36).
-    this.addSmoke(0.6, 0.55, -1.8, [10, 11, 12, 16], g, false, 1.6);
-    this.addSmoke(-0.6, 0.55, -1.8, [16], g, false, 1.6);
+    this.addSmoke(0.6, 0.5, -1.7, [10, 11, 12, 16], g, false, 2.1); // batch 7: incense reads
+    this.addSmoke(-0.6, 0.5, -1.7, [16], g, false, 2.1); // batch 7
     const potMat = lam("nagaIncensePot", () => ({ color: "#6A4A2A" }));
     for (const px of [0.6, -0.6]) {
       const pot = cyl(0.07, 0.09, 0.12, potMat, 8); pot.position.set(px, 0.36, -1.8); g.add(pot);
@@ -863,8 +863,8 @@ export class World {
     desk.position.set(0, 0.1, 0); g.add(desk);
     const mat = box(1.5, 0.03, 1.0, lam("nagaPondokMat", () => ({ color: "#A88858" })));
     mat.position.set(0, 0.015, 0.1); g.add(mat);
-    const stackEmpty = makeLontar2(false, 1.2); stackEmpty.position.set(-0.85, 0.16, 0); stackEmpty.rotation.y = 0.1; g.add(stackEmpty);
-    const stackDone = makeLontar2(false, 1.2); stackDone.position.set(0.85, 0.16, 0); stackDone.rotation.y = -0.08; g.add(stackDone);
+    const stackEmpty = makeLontar2(false, 1.15); stackEmpty.position.set(-0.66, 0.16, 0); // batch 7: inside frame stackEmpty.rotation.y = 0.1; g.add(stackEmpty);
+    const stackDone = makeLontar2(false, 1.15); stackDone.position.set(0.66, 0.16, 0); // batch 7 stackDone.rotation.y = -0.08; g.add(stackDone);
     const workLeaf = box(0.48, 0.015, 0.17, lam("nagaWorkLeaf", () => ({ map: lontarScriptTex() })));
     workLeaf.position.set(0, 0.16, 0.05); workLeaf.rotation.y = 0.05; g.add(workLeaf);
     // Round 3: ink script lines on the work leaf (batch 3 the leaf was
@@ -968,9 +968,9 @@ export class World {
         gg.strokeText(text, (x + 1.7) * 200, (2.3 - y) * 200);
         gg.fillStyle = "#F2E4BC"; gg.fillText(text, (x + 1.7) * 200, (2.3 - y) * 200);
       };
-      label("KALIMANTAN", 0.02, 2.08, 36);
-      label("SULAWESI", 0.95, 1.98, 30);
-      label("SUMATRA", -1.05, 0.16, 34);
+      label("KALIMANTAN", -0.12, 2.1, 32); // batch 7: separated from SULAWESI
+      label("SULAWESI", 1.08, 1.92, 26); // batch 7
+      label("SUMATRA", -1.12, 0.1, 30); // batch 7
       label("JAWA", -0.4, -0.9, 36);
       label("PAPUA", 1.1, -0.18, 36);
       // Compass rose, bottom-left sea.
@@ -988,17 +988,20 @@ export class World {
     const islandMat = lam("nagaIsland", () => ({ color: "#5A7A3A" }));
     const islandMat2 = lam("nagaIsland2", () => ({ color: "#6A8A44" }));
     const islands: [number, number][][] = [
-      // Sumatra: long curving diagonal, north-west (batch 6: more
-      // points, batch 5 read as a straight plank).
-      [[-1.48, 2.02], [-1.3, 2.1], [-1.18, 1.92], [-1.08, 1.62], [-0.96, 1.28], [-0.84, 0.94], [-0.74, 0.66], [-0.82, 0.52], [-0.96, 0.72], [-1.08, 1.02], [-1.2, 1.34], [-1.34, 1.66], [-1.46, 1.86]],
-      // Kalimantan: big centre-top island, irregular coast (was octagon).
-      [[-0.5, 1.62], [-0.28, 1.88], [0.02, 1.98], [0.34, 1.9], [0.52, 1.66], [0.56, 1.38], [0.42, 1.12], [0.18, 0.94], [-0.12, 0.88], [-0.38, 1.0], [-0.52, 1.28]],
-      // Sulawesi: four arms (was a crude K).
-      [[0.72, 1.78], [0.88, 1.84], [0.92, 1.6], [1.06, 1.44], [1.22, 1.34], [1.16, 1.18], [0.96, 1.26], [0.9, 1.08], [0.94, 0.86], [0.8, 0.84], [0.76, 1.08], [0.62, 1.22], [0.52, 1.34], [0.62, 1.48], [0.78, 1.42], [0.74, 1.6]],
-      // Jawa: long horizontal island with a jagged south coast.
-      [[-1.3, -0.4], [-0.9, -0.34], [-0.45, -0.38], [0.0, -0.34], [0.45, -0.4], [0.56, -0.5], [0.3, -0.62], [-0.2, -0.66], [-0.75, -0.62], [-1.22, -0.58]],
-      // Papua: bird-head west, long body east (was octagon).
-      [[0.66, 0.34], [0.78, 0.56], [0.94, 0.62], [1.02, 0.5], [1.24, 0.58], [1.48, 0.5], [1.54, 0.32], [1.34, 0.14], [1.05, 0.08], [0.82, 0.14], [0.68, 0.22]],
+      // Batch 7 redraw: silhouettes traced from the real shapes, many
+      // more coast points, so each island is recognisable at a glance.
+      // Sumatra: long NW-SE diagonal, pointed north tip, bulging
+      // south-west coast, narrow south-east end.
+      [[-1.52, 2.08], [-1.42, 2.14], [-1.34, 2.04], [-1.28, 1.86], [-1.18, 1.66], [-1.06, 1.44], [-0.96, 1.2], [-0.88, 0.98], [-0.8, 0.78], [-0.74, 0.6], [-0.8, 0.5], [-0.9, 0.58], [-0.98, 0.8], [-1.08, 1.04], [-1.18, 1.28], [-1.28, 1.52], [-1.4, 1.74], [-1.5, 1.92]],
+      // Kalimantan: big rounded mass, flat-ish north coast, pointed
+      // east cape, indented south coast. Not a circle, not an octagon.
+      [[-0.52, 1.7], [-0.38, 1.9], [-0.16, 2.0], [0.08, 2.02], [0.3, 1.94], [0.46, 1.8], [0.58, 1.58], [0.54, 1.36], [0.44, 1.16], [0.26, 1.0], [0.06, 0.92], [-0.14, 0.9], [-0.3, 0.96], [-0.42, 1.08], [-0.5, 1.28], [-0.54, 1.5]],
+      // Sulawesi: clear K with four arms, north arm reaching east.
+      [[0.7, 1.86], [0.86, 1.9], [0.94, 1.82], [0.9, 1.64], [1.02, 1.52], [1.2, 1.44], [1.28, 1.34], [1.18, 1.24], [1.0, 1.3], [0.92, 1.16], [0.94, 0.94], [0.98, 0.8], [0.86, 0.76], [0.78, 0.92], [0.74, 1.12], [0.6, 1.2], [0.5, 1.3], [0.54, 1.42], [0.68, 1.44], [0.76, 1.36], [0.74, 1.58], [0.66, 1.72]],
+      // Jawa: long east-west island, wider west end, jagged south coast.
+      [[-1.34, -0.36], [-1.1, -0.32], [-0.8, -0.36], [-0.45, -0.33], [-0.1, -0.37], [0.25, -0.34], [0.52, -0.4], [0.6, -0.5], [0.42, -0.58], [0.12, -0.64], [-0.2, -0.6], [-0.52, -0.66], [-0.85, -0.62], [-1.12, -0.66], [-1.3, -0.56], [-1.36, -0.46]],
+      // Papua: bird head west with beak notch, long body tapering east.
+      [[0.62, 0.3], [0.66, 0.48], [0.78, 0.6], [0.92, 0.64], [0.98, 0.54], [0.94, 0.44], [1.06, 0.48], [1.26, 0.56], [1.46, 0.52], [1.56, 0.4], [1.5, 0.26], [1.32, 0.14], [1.08, 0.08], [0.86, 0.1], [0.7, 0.16], [0.62, 0.22]],
     ];
     islands.forEach((pts, ii) => {
       const shape = new THREE.Shape();
@@ -1043,13 +1046,13 @@ export class World {
     }
     const cross = box(2.7, 0.08, 0.08, frameMat); cross.position.set(0, 0.32, -2.12); g.add(cross);
     // Gold route tube (S15): Sumatra -> Jawa -> Kalimantan -> Sulawesi -> Papua.
-    const routePts: [number, number][] = [[-1.18, 1.55], [-0.9, 0.55], [-0.45, -0.48], [0.05, 1.4], [0.85, 1.32], [1.15, 0.32]];
+    const routePts: [number, number][] = [[-1.3, 1.85], [-1.02, 1.05], [-0.78, 0.35], [-0.55, -0.46], [0.1, -0.5], [0.68, -0.42], [0.86, 0.55], [1.18, 0.34]]; // batch 7: Sumatra down, Jawa east, Lombok, Sulawesi, Papua
     this.routeCurve = new THREE.CatmullRomCurve3(routePts.map(([x, y]) => new THREE.Vector3(x, y, 0.16)));
     const routeGeo = new THREE.TubeGeometry(this.routeCurve, 96, 0.024, 6, false);
     this.routeTube = new THREE.Mesh(routeGeo, new THREE.MeshBasicMaterial({ color: "#E8C85A" }));
     this.routeTube.layers.set(NOINK); panel.add(this.routeTube);
-    this.goldShimmer = plane(0.85, 0.85, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#E8C85A", transparent: true, opacity: 0.85, depthWrite: false }));
-    this.goldShimmer.position.set(-1.18, 1.55, 0.2); this.goldShimmer.layers.set(NOINK); panel.add(this.goldShimmer);
+    this.goldShimmer = plane(0.5, 0.5, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#E8C85A", transparent: true, opacity: 0.7, depthWrite: false })); // batch 7: no glow ball
+    this.goldShimmer.position.set(-1.3, 1.85, 0.2); this.goldShimmer.layers.set(NOINK); panel.add(this.goldShimmer);
     // Gold return line (S18): from the panel top-right corner home to Jawa.
     const retPts: [number, number][] = [[1.42, 2.02], [0.95, 1.1], [0.15, 0.1], [-0.35, -0.48]];
     this.returnCurve = new THREE.CatmullRomCurve3(retPts.map(([x, y]) => new THREE.Vector3(x, y, 0.16)));
@@ -1061,7 +1064,7 @@ export class World {
     this.returnArrow.layers.set(NOINK); panel.add(this.returnArrow);
     // Year plate 1970 on the panel, clear sea south-east, fully in frame.
     this.year1970 = plane(1.05, 0.52, lam("nagaYear1970", () => ({ map: textPlate("naga1970", "1970", "#E8C85A", "#241A10", 130), transparent: true, opacity: 0 })));
-    this.year1970.position.set(0.72, -1.42, 0.1); panel.add(this.year1970);
+    this.year1970.position.set(0.92, -0.82, 0.1); panel.add(this.year1970); // batch 7: above subtitle zone
     // Two sailboats on the panel sea (flat relief, south-west + south-east).
     const boatMat = lam("nagaBoatHull", () => ({ color: "#5A3A22" }));
     const sailMat = lam("nagaBoatSail", () => ({ color: "#E8E0D0" }));
@@ -1168,14 +1171,14 @@ export class World {
     }
     g.add(this.tableGroup);
     this.handLontar = makeLontar2(true, 1.45);
-    this.handLontar.position.set(0, 0.82, 0.55); this.handLontar.rotation.set(-0.55, 0.12, 0);
+    this.handLontar.position.set(0, 0.95, 0.5); this.handLontar.rotation.set(-0.62, 0.12, 0); // batch 7: raised, script side to camera, above subtitle
     g.add(this.handLontar);
     // S02: the capital vision shimmering above the lontar.
     this.vision = plane(1.75, 1.09, new THREE.MeshBasicMaterial({ map: visionTex(), transparent: true, opacity: 0, depthWrite: false }));
     this.vision.position.set(0, 2.12, -0.95); this.vision.layers.set(NOINK); g.add(this.vision);
     // S09/S17: the saved lontar lifted at Brandes' pointing hand.
     this.liftLontar09 = makeLontar2(true, 1.5); this.liftLontar09.position.set(0.88, 1.52, -0.3); this.liftLontar09.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar09);
-    this.liftLontar17 = makeLontar2(true, 1.5); this.liftLontar17.position.set(0.8, 1.52, 0.2); this.liftLontar17.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar17);
+    this.liftLontar17 = makeLontar2(true, 1.45); this.liftLontar17.position.set(0.48, 1.52, 0.2); // batch 7: inside right edge this.liftLontar17.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar17);
     // RESTAGING batch 5, S11a/S11b twist as a real scene (was: invisible
     // silhouette + empty stone pedestal, 55/56). S11a: Prapanca lifts the
     // lontar under a big 1365 plate. S11b: same framing, Artha lifts the
@@ -1332,7 +1335,7 @@ export class World {
         const k = ((t * 0.12 + (puff.userData.off as number)) % 1);
         puff.position.y = k * 2.2;
         puff.scale.setScalar(0.7 + k * 1.1);
-        (puff.material as THREE.MeshBasicMaterial).opacity = 0.6 * (1 - k);
+        (puff.material as THREE.MeshBasicMaterial).opacity = (id === 1 || id === 2 || id === 16 || id === 17 ? 0.9 : 0.6) * (1 - k); // batch 7: smoke must read at mid-frame
         puff.position.x = Math.sin(t * 0.5 + i * 2.0) * 0.15;
       });
     }
@@ -1401,7 +1404,7 @@ export class World {
     if (id === 1 || id === 2) {
       // Ember glow breathes on the charred edge: a tiny lift-and-settle
       // keeps the still life alive without moving the subject.
-      this.handLontar.position.y = 0.82 + Math.sin(t * 1.2) * 0.006;
+      this.handLontar.position.y = 0.95 + Math.sin(t * 1.2) * 0.006;
     }
     this.vision.visible = id === 2;
     if (id === 2) (this.vision.material as THREE.MeshBasicMaterial).opacity = 0.9 * smooth(Math.min(1, u * 2));

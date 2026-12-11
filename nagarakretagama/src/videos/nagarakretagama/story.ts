@@ -173,13 +173,13 @@ export const charSlots = (f: number): CharSlot[] => {
     // (east, x +2.2) toward the west (x decreases). Round 2: path pulled
     // in (x 1.0 - 1.2 x glide, z -0.3); batch 2 he ran at the left frame
     // edge, small and cut.
-    case 4: return [{ role: "penjaga", pose: "run", x: 0.6 - 1.0 * glide(u), y: 0, z: 0.2, scale: 1 }];
+    case 4: return [{ role: "penjaga", pose: "run", x: 0.55 - 1.0 * glide(u), y: 0, z: 0.35, scale: 1.12 }]; // batch 7: bigger, run reads
     // S05: Brandes runs left to right toward the library (Continuity
     // Bible: gerbang timur ke perpustakaan barat, selalu kiri ke kanan);
     // the guard runs the opposite way in the background.
     case 5: return [
-      { role: "brandes", pose: "run", x: -1.3 + 2.2 * glide(u), y: 0, z: 0, scale: 1.05 },
-      { role: "penjaga", pose: "run", x: 1.2 - 1.4 * glide(u), y: 0, z: -0.9, scale: 0.9, mirror: true },
+      { role: "brandes", pose: "run", x: -1.3 + 2.2 * glide(u), y: 0, z: 0.15, scale: 1.15 }, // batch 7: bigger
+      { role: "penjaga", pose: "run", x: -0.1 - 1.3 * glide(u), y: 0, z: -1.7, scale: 0.72, mirror: true }, // batch 7: far background, no ghost face
     ];
     // S06: Brandes runs in through the library door from the left.
     case 6: return [{ role: "brandes", pose: "run", x: -1.2 + 0.8 * glide(u), y: 0, z: -0.5, scale: 1.05 }];
@@ -198,7 +198,7 @@ export const charSlots = (f: number): CharSlot[] => {
     // S10: Prapanca writes at the small balai (left of the courtyard);
     // the king is small in the far background.
     case 10: return [
-      { role: "prapanca", pose: "write", x: -0.9, y: 0, z: -0.05, scale: 1.05 },
+      { role: "prapanca", pose: "write", x: -0.85, y: 0, z: 0.05, scale: 1.18 }, // batch 7: writing centre
       { role: "raja", pose: "stand", x: 1.2, y: 0, z: -1.6, scale: 0.8 },
     ];
     // S11a/S11b RESTAGING batch 5 (wowo ganti pendekatan): twist as a
@@ -211,21 +211,21 @@ export const charSlots = (f: number): CharSlot[] => {
       { role: "brandes", pose: "stand", x: 0.82, y: 0, z: -0.45, scale: 0.95 },
     ];
     // S13: Artha copies at the low desk.
-    case 13: return [{ role: "artha", pose: "write", x: 0, y: 0, z: 0, scale: 1.05 }];
+    case 13: return [{ role: "artha", pose: "write", x: 0, y: 0, z: 0.1, scale: 1.15 }]; // batch 7
     // S14: Artha stands at the right end of the timeline, by the finished copy.
     // Round 2: pulled in to (0.75, 0, -0.3); batch 2 he was half out of
     // frame right (x 1.0, z -0.3, frame edge ~x 1.13 at that depth).
-    case 14: return [{ role: "artha", pose: "stand", x: -0.85, y: 0, z: -0.5, scale: 1.0 }];
+    case 14: return [{ role: "artha", pose: "stand", x: -0.6, y: 0, z: -0.35, scale: 1.08 }]; // batch 7: off the left edge
     // S16: the generic king stands at the ceremony hall.
-    case 16: return [{ role: "raja", pose: "stand", x: 0, y: 0, z: 0, scale: 1.15 }];
+    case 16: return [{ role: "raja", pose: "stand", x: -0.15, y: 0, z: 0.1, scale: 1.28 }]; // batch 7
     // S17: Brandes lifts the saved lontar to the morning light (payoff).
     // Round 2: x 0.2 -> 0.35 (batch 2 his wide hat was cut at the left
     // frame edge, head at x 0.2, frame edge ~x -0.10).
-    case 17: return [{ role: "brandes", pose: "lift", x: 0.35, y: 0, z: 0, scale: 1.1 }];
+    case 17: return [{ role: "brandes", pose: "lift", x: 0.02, y: 0, z: 0, scale: 1.12 }]; // batch 7: lontar inside right edge
     // S19: the librarian stands right of the etalase, hands open toward it.
     // Round 2: pulled in to (0.85, 0, -0.4); batch 2 he was half out of
     // frame right (x 1.1, z -0.6, frame edge ~x 1.13 at that depth).
-    case 19: return [{ role: "pustakawan", pose: "welcome", x: 0.55, y: 0, z: -0.4, scale: 1.05 }];
+    case 19: return [{ role: "pustakawan", pose: "welcome", x: 0.48, y: 0, z: -0.3, scale: 1.12 }]; // batch 7
     default: return [];
   }
 };
@@ -308,17 +308,17 @@ const move = (a: number, b: number, start: Cam, end: Cam): Key[] => [
 // the etalase is at (0, 0.9, -1).
 const CAMS: Record<number, Key[]> = {
   // S01 hook: close on the lontar in the hand, the burning puri behind it.
-  1: move(0, 111, { pos: [0.18, 1.55, 3.45], look: [0, 1.02, 0.3], fov: 44, roll: 0 }, { pos: [0.1, 1.48, 3.2], look: [0, 1.02, 0.3], fov: 44, roll: 0 }),
+  1: move(0, 111, { pos: [0.16, 1.5, 2.95], look: [0, 1.1, 0.3], fov: 44, roll: 0 }, { pos: [0.1, 1.46, 2.75], look: [0, 1.1, 0.3], fov: 44, roll: 0 }), // batch 7: closer, cut empty floor
   // S02: push-in further on the lontar, the capital vision above it.
   // Round 2: look y 1.25 -> 1.35 (the vision was lowered to y 1.8,
   // so the camera looks up a little more to keep it in frame).
-  2: move(111, 204, { pos: [0.1, 1.55, 3.35], look: [0, 1.34, 0.1], fov: 43, roll: 0 }, { pos: [0.06, 1.5, 3.1], look: [0, 1.34, 0.1], fov: 43, roll: 0 }),
+  2: move(111, 204, { pos: [0.1, 1.52, 2.9], look: [0, 1.36, 0.1], fov: 43, roll: 0 }, { pos: [0.06, 1.48, 2.7], look: [0, 1.36, 0.1], fov: 43, roll: 0 }), // batch 7: closer
   // S03: tracking right with the KNIL soldiers at the gate.
   3: move(204, 302, { pos: [-2.2, 1.5, 4.6], look: [-0.4, 1.25, -2], fov: 48, roll: 0 }, { pos: [0.4, 1.5, 4.6], look: [0.6, 1.25, -2], fov: 48, roll: 0 }),
   // S04: pull-out as the powder house explodes (east, x 2.2).
-  4: move(302, 397, { pos: [0.5, 1.7, 5.2], look: [1.2, 1.0, -2], fov: 50, roll: 0 }, { pos: [0.5, 1.9, 6.0], look: [1.2, 1.0, -2], fov: 50, roll: 0 }),
+  4: move(302, 397, { pos: [0.35, 1.55, 4.35], look: [0.95, 1.12, -2], fov: 50, roll: 0 }, { pos: [0.35, 1.7, 5.0], look: [0.95, 1.12, -2], fov: 50, roll: 0 }), // batch 7: closer, cut sky/floor
   // S05: tracking right with Brandes running to the library.
-  5: move(397, 437, { pos: [-1.8, 1.45, 3.9], look: [-0.4, 1.15, -1.5], fov: 47, roll: 0 }, { pos: [0.4, 1.45, 3.9], look: [0.8, 1.15, -1.5], fov: 47, roll: 0 }),
+  5: move(397, 437, { pos: [-1.7, 1.42, 3.3], look: [-0.35, 1.18, -1.5], fov: 47, roll: 0 }, { pos: [0.35, 1.42, 3.3], look: [0.75, 1.18, -1.5], fov: 47, roll: 0 }), // batch 7: closer
   // S06: push-in on the library door (left), Brandes running in.
   6: move(437, 518, { pos: [-1.1, 1.35, 3.3], look: [-1.1, 1.25, -1.5], fov: 47, roll: 0 }, { pos: [-0.9, 1.35, 2.9], look: [-0.9, 1.25, -1.5], fov: 47, roll: 0 }),
   // S07: push-in on Brandes in the middle of the racks.
@@ -329,39 +329,39 @@ const CAMS: Record<number, Key[]> = {
   // lifted lontar sits at (0.95, 1.52, -0.3), world.ts buildProps).
   9: move(751, 856, { pos: [0.25, 1.45, 3.5], look: [0.58, 1.32, -0.5], fov: 48, roll: 0 }, { pos: [0.25, 1.45, 3.25], look: [0.58, 1.32, -0.5], fov: 48, roll: 0 }),
   // S10: push-in on Prapanca writing at the small balai (left courtyard).
-  10: move(856, 961, { pos: [-1.3, 1.35, 3.3], look: [-0.9, 1.05, -1.5], fov: 47, roll: 0 }, { pos: [-1.2, 1.35, 3.0], look: [-0.9, 1.05, -1.5], fov: 47, roll: 0 }),
+  10: move(856, 961, { pos: [-1.25, 1.3, 2.7], look: [-0.85, 1.02, -1.5], fov: 47, roll: 0 }, { pos: [-1.18, 1.3, 2.5], look: [-0.85, 1.02, -1.5], fov: 47, roll: 0 }), // batch 7: closer, writing is centre
   // S11a: push-in on the still-intact original lontar (setup twist).
   // Ends at z 3.2, where S11b starts, so the cut keeps the framing.
   11: move(961, 1029, { pos: [0, 1.42, 4.3], look: [0, 1.24, -0.3], fov: 46, roll: 0 }, { pos: [0, 1.4, 4.1], look: [0, 1.24, -0.3], fov: 46, roll: 0 }),
   // S11b: pull-out as the original lontar fades (cold light, no fire).
   12: move(1029, 1151, { pos: [0, 1.4, 4.1], look: [0, 1.24, -0.3], fov: 46, roll: 0 }, { pos: [0, 1.42, 4.35], look: [0, 1.24, -0.3], fov: 46, roll: 0 }),
   // S13: push-in on the copying desk (Artha, low desk, dusk).
-  13: move(1151, 1322, { pos: [0, 1.25, 2.9], look: [0, 0.65, -0.5], fov: 45, roll: 0 }, { pos: [0, 1.25, 2.6], look: [0, 0.65, -0.5], fov: 45, roll: 0 }),
+  13: move(1151, 1322, { pos: [0, 1.32, 2.5], look: [0, 0.78, -0.5], fov: 45, roll: 0 }, { pos: [0, 1.32, 2.3], look: [0, 0.78, -0.5], fov: 45, roll: 0 }), // batch 7: closer, subject above subtitle zone
   // S14: tracking right with the gold arrow on the timeline (1365 to 1740).
-  14: move(1322, 1407, { pos: [-1.4, 1.35, 4.2], look: [-0.2, 1.15, -1.2], fov: 48, roll: 0 }, { pos: [0.2, 1.35, 4.2], look: [0.35, 1.15, -1.2], fov: 48, roll: 0 }),
+  14: move(1322, 1407, { pos: [-1.25, 1.32, 3.6], look: [-0.1, 1.2, -1.2], fov: 48, roll: 0 }, { pos: [0.15, 1.32, 3.6], look: [0.3, 1.2, -1.2], fov: 48, roll: 0 }), // batch 7: closer
   // S15: top-down over the Nusantara map, tracking right with the gold shimmer.
   // Round 2: camera down to y 4.5, z 2.0, fov 45, pan lookX -1.5 -> 1.5
   // (batch 2 the map was a thin band ~25% of frame height with ~75%
   // empty sea; mid-frame now sits on the map centre, SUMATRA at the
   // start, PAPUA at the end).
-  15: move(1407, 1543, { pos: [-0.4, 2.05, 4.75], look: [0, 1.92, -2.2], fov: 46, roll: 0 }, { pos: [0.4, 2.0, 4.55], look: [0, 1.92, -2.2], fov: 46, roll: 0 }),
+  15: move(1407, 1543, { pos: [-0.35, 2.02, 4.05], look: [0, 1.95, -2.2], fov: 46, roll: 0 }, { pos: [0.35, 1.98, 3.9], look: [0, 1.95, -2.2], fov: 46, roll: 0 }), // batch 7: panel fills frame
   // S16: push-in on the king at the ceremony hall.
-  16: move(1543, 1623, { pos: [0, 1.55, 4.2], look: [0, 1.3, -2.5], fov: 47, roll: 0 }, { pos: [0, 1.55, 3.9], look: [0, 1.3, -2.5], fov: 47, roll: 0 }),
+  16: move(1543, 1623, { pos: [0, 1.5, 3.55], look: [0, 1.34, -2.5], fov: 47, roll: 0 }, { pos: [0, 1.5, 3.35], look: [0, 1.34, -2.5], fov: 47, roll: 0 }), // batch 7: closer
   // S17: push-in on the saved lontar in the morning light, then rest.
   // The lifted lontar sits at (0.95, 1.52, 0.2), world.ts buildProps.
   // Round 2: look left and down (0.45, 1.15) and camera pulled back
   // (batch 2 Brandes' head was cut at the left edge and his feet at
   // the bottom).
-  17: move(1623, 1745, { pos: [0.15, 1.42, 3.85], look: [0.35, 1.15, 0], fov: 45, roll: 0 }, { pos: [0.15, 1.42, 3.6], look: [0.35, 1.15, 0], fov: 45, roll: 0 }),
+  17: move(1623, 1745, { pos: [0.05, 1.4, 3.4], look: [0.12, 1.18, 0], fov: 45, roll: 0 }, { pos: [0.05, 1.4, 3.2], look: [0.12, 1.18, 0], fov: 45, roll: 0 }), // batch 7: closer + look left, lontar in frame
   // S18: top-down over the map again, tracking the gold return line.
   // Round 2: camera down to y 4.5, z 2.0, fov 45, pan lookX 1.2 -> -1.2
   // following the return line from Bali back to Jakarta.
-  18: move(1745, 1827, { pos: [0.35, 2.05, 4.8], look: [0, 1.92, -2.2], fov: 46, roll: 0 }, { pos: [-0.3, 2.0, 4.55], look: [0, 1.92, -2.2], fov: 46, roll: 0 }),
+  18: move(1745, 1827, { pos: [0.3, 2.02, 4.1], look: [0, 1.95, -2.2], fov: 46, roll: 0 }, { pos: [-0.25, 1.98, 3.9], look: [0, 1.95, -2.2], fov: 46, roll: 0 }), // batch 7: panel fills frame
   // S19: push-in on the etalase, then rest (end card + CTA).
   // Round 2: camera closer (z 4.0/3.6 -> 3.5/3.2) and look right
   // (batch 2 the frame was ~59% empty white wall/floor and the
   // librarian was half out of frame right).
-  19: move(1827, 1972, { pos: [0, 1.48, 4.15], look: [0.22, 1.18, -1], fov: 47, roll: 0 }, { pos: [0, 1.48, 3.9], look: [0.22, 1.18, -1], fov: 47, roll: 0 }),
+  19: move(1827, 1972, { pos: [0, 1.45, 3.55], look: [0.18, 1.22, -1], fov: 47, roll: 0 }, { pos: [0, 1.45, 3.35], look: [0.18, 1.22, -1], fov: 47, roll: 0 }), // batch 7: closer, cut wall/carpet
 };
 export const camAt = (id: number, f: number): Cam => run(CAMS[id], f);
 /** frame at which the current key's move has finished (for picking views per key, not per frame) */

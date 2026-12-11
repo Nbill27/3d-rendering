@@ -181,7 +181,7 @@ const POSE: Record<CharPose, PoseDef> = {
   },
   // S04 penjaga flees, S05/S06 Brandes runs to the library: old run mode
   // (12 deg forward lean, high knee), stern and focused.
-  run: { mode: "run", expr: "stern", tilt: 0 },
+  run: { mode: "run", expr: "stern", tilt: 7 }, // batch 7: forward lean so run reads at mid-frame
   // S07/S08 Brandes carries the lontar stack (the bags prop draws a
   // lontar leaf stack in the hand, toon.ts fix round 1, never groceries).
   carry: { mode: "march", expr: "neutral", tilt: 4, prop: "bags" },
