@@ -1,0 +1,9 @@
+/* Poppins ExtraBold lokal untuk subtitle Full Ricks. URL relatif supaya
+   bundler memasukkannya; runner GitHub Actions decode .b64 dulu. */
+@font-face {
+  font-family: "Poppins";
+  src: url("../public/fonts/Poppins-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
