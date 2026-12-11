@@ -1,0 +1,67 @@
+# Nagarakretagama Phase 6 stills (ASSET-FIRST production, wowo
+# approved Phase 6 on 2026-12-11 16:36 WIB). New composition
+# NagarakretagamaPhase6 built only from MANIFEST_FINAL.json assets:
+# 2D PNG characters/props in public/phase6-assets plus 3D/VFX
+# geometry from assetlib3d.ts. LOCKED mid frames, 19 shots, plus one
+# extra CTA check frame 1965 (shot 19cta, outside the 19 scored
+# stills) because CTA opacity is still 0 at mid frame 1877.
+# Push this workflow file LAST so it triggers the run.
+# Visual-only composition, no audio decode needed.
+name: Render Nagarakretagama Phase 6 stills
+
+on:
+  push:
+    branches: [nagarakretagama]
+    paths: [.github/workflows/render-nagarakretagama-phase6-stills.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 55 }
+          - { shot: "02", frame: 157 }
+          - { shot: "03", frame: 253 }
+          - { shot: "04", frame: 360 }
+          - { shot: "05", frame: 425 }
+          - { shot: "06", frame: 477 }
+          - { shot: "07", frame: 590 }
+          - { shot: "08", frame: 699 }
+          - { shot: "09", frame: 803 }
+          - { shot: "10", frame: 908 }
+          - { shot: "11a", frame: 1010 }
+          - { shot: "11b", frame: 1081 }
+          - { shot: "13", frame: 1240 }
+          - { shot: "14", frame: 1364 }
+          - { shot: "15", frame: 1475 }
+          - { shot: "16", frame: 1583 }
+          - { shot: "17", frame: 1705 }
+          - { shot: "18", frame: 1786 }
+          - { shot: "19", frame: 1877 }
+          - { shot: "19cta", frame: 1965 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nagarakretagama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nagarakretagama
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nagarakretagama
+      - run: npx remotion browser install
+        working-directory: nagarakretagama
+      - run: |
+          mkdir -p stills/phase6
+          npx remotion still src/index.ts NagarakretagamaPhase6 stills/phase6/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: nagarakretagama
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nagarakretagama-phase6-still-shot-${{ matrix.shot }}
+          path: nagarakretagama/stills/phase6/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
