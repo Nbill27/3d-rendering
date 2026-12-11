@@ -1,0 +1,93 @@
+# Nagarakretagama stills batch 3 (fix round 2): one mid-shot frame per shot (19 shots).
+# Same LOCKED frame table as batch 1/2 (story.ts, locked_table.json, 1972
+# frames, 65.73 s). Fix round 2 changes (QA batch 2, 1/19 pass, avg 7.1):
+# fires moved onto the camera axis (portrait half-FOV ~13 deg, batch 1
+# positions were out of frame) + makeFire cluster (2 side tongues + glow
+# disc, outer cone 0.9); S04 explosion ball opaque, fade via scale, flame
+# cones in front of the ball, powder sacks shrunk; run phase offset +0.25
+# (S04/S05/S06 mids now show max stride); write hands onto the desk
+# (+/-0.55 Ta, torsoBot - 0.18 HH) + bigger reed pen; open-hand fingers in
+# skin colour; S01 hand fingers tucked up; year plates 1365/1740 moved
+# clear of the balai roof / lowered into frame; S14 timeline shifted
+# right, shrunk to 0.52, gated to id 14 only (no longer washes S13);
+# S11 silhouette shrunk to 0.9 x 1.8, opacity 0.7; ibukota desk gated to
+# id 10 only (no longer leaks into S11/S16); map cameras down to y 4.5,
+# z 2.0, fov 45, wider pans (map fills ~55% of frame height); gold
+# shimmer raised to y 0.33 (no longer occluded by the map) + brighter;
+# return line raised to y 0.36 + thicker; 1970 plate moved to the sea
+# south of Jawa; S15/S18/S17/S19 cameras reframed (S17 head/feet no
+# longer cut, S19 librarian in frame); perpus back wall raised to 4.4
+# (no sky strip indoors); perpus table moved back to z -1.2; rack leaves
+# darkened #6A5230; gamelan enlarged + pulled in, banners pulled in,
+# incense smoke forward + dark; ground tints (puri #A89880, grass
+# #8A8A72); roof course shadow softened to 0.20; S02 vision lowered and
+# enlarged; S03 guard, S04 guard path, S14 Artha, S17 Brandes, S19
+# librarian pulled inside the frame.
+# Push this workflow file LAST so it triggers the run. A new batch means a
+# NEW workflow file, not an edit to batch 2.
+# NOTE on audio: the composition is visual-only at still-render time
+# (no <Audio> / staticFile references in src/), so this workflow does
+# NOT decode audio.
+# Mid-shot still frames (story.ts, boundaries
+# 0/111/204/302/397/437/518/647/751/856/961/1029/1151/1322/1407/1543/1623/1745/
+# 1827/1972): S01 f55, S02 f157, S03 f253, S04 f360, S05 f425,
+# S06 f477, S07 f590, S08 f699, S09 f803, S10 f908, S11a f1010, S11b f1081,
+# S13 f1240, S14 f1364, S15 f1475, S16 f1583, S17 f1705, S18 f1786, S19 f1877.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Nagarakretagama stills batch3
+
+on:
+  push:
+    branches: [nagarakretagama]
+    paths: [.github/workflows/render-nagarakretagama-stills-batch3.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 55 }
+          - { shot: "02", frame: 157 }
+          - { shot: "03", frame: 253 }
+          - { shot: "04", frame: 360 }
+          - { shot: "05", frame: 425 }
+          - { shot: "06", frame: 477 }
+          - { shot: "07", frame: 590 }
+          - { shot: "08", frame: 699 }
+          - { shot: "09", frame: 803 }
+          - { shot: "10", frame: 908 }
+          - { shot: "11a", frame: 1010 }
+          - { shot: "11b", frame: 1081 }
+          - { shot: "13", frame: 1240 }
+          - { shot: "14", frame: 1364 }
+          - { shot: "15", frame: 1475 }
+          - { shot: "16", frame: 1583 }
+          - { shot: "17", frame: 1705 }
+          - { shot: "18", frame: 1786 }
+          - { shot: "19", frame: 1877 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nagarakretagama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nagarakretagama
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nagarakretagama
+      - run: npx remotion browser install
+        working-directory: nagarakretagama
+      - run: |
+          mkdir -p stills/batch3
+          npx remotion still src/index.ts NagarakretagamaShort stills/batch3/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: nagarakretagama
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nagarakretagama-still-batch3-shot-${{ matrix.shot }}
+          path: nagarakretagama/stills/batch3/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
