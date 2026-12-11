@@ -1,0 +1,97 @@
+# Nagarakretagama stills batch 4 (fix round 3, LAST round): one mid-shot frame per shot (19 shots).
+# Same LOCKED frame table as batch 1/2/3 (story.ts, locked_table.json, 1972
+# frames, 65.73 s). Fix round 3 changes (QA batch 3, 3/19 pass, avg 71.6):
+# S01/S02 camera back (S01 z 3.5/3.2, S02 z 2.8/2.6), lontar scale 1.3,
+# hand behind the lontar with fingertips over the top edge (was jellyfish
+# fingers under a full-width lontar); S02 vision shrunk to 1.7 x 1.07 so
+# the whole texture reads as a capital (was a dark pyramid + striped
+# wall); S03 walk phase staggered per slot (soldiers no longer march in
+# lockstep); S04 explosion ball capped (k 0.15 + ep x 0.5), guard closer
+# to camera; makeFire cones opaque + offset side by side (wall no longer
+# shows through, no more traffic cone); S05 left fire pulled in; S06 fire
+# pulled in + perpus wall decor (framed lontar panels + hanging lamp);
+# S07 soldiers pulled in to +/-0.85; S09 fov 48, look x 0.72 (hat brim no
+# longer cut); S10 Prapanca z -0.05 (hands over the leaf), camera back;
+# pen cream + thicker/longer; ink lines on the S10/S13 leaves; S13 camera
+# raised (pos y 1.25, look y 0.65, z 2.9/2.6); S11 silhouette is a real 3D
+# dark figure (was a flat plane that read as a wall shadow) + stone
+# pedestal under the lontar (was floating); gamelan rebuilt as a bonang
+# and gated to id 10/16 only; S14 Artha to (0.4, 0, -0.5) so "1740" is
+# clear; S15/S18 map enlarged to 0.72, camera y 5.2 z 1.2 fov 40, narrower
+# pans, gold shimmer path widened (-2.2 + 3.8 gp), return line origin
+# (1.9, 0.36, -2.0) length 2.4 (now visible at mid-frame), 1970 plate to
+# clear sea, two sailboats on the map sea; S16 incense smoke light (dark
+# did not read on red brick) + burner pots; S17 burn marks (scorch
+# patches + fallen charred beam + thin smoke, storyboard: fire already
+# out), sack pulled right; S19 librarian x 0.55, camera back z 3.9/3.6
+# look x 0.25, plants to +/-0.85, wall pictures + floor rug; makeLontar
+# grooves + bigger red band + alternating leaf tones (no more gold bar);
+# roof course shadow softened to 0.10; sack colour lightened.
+# Push this workflow file LAST so it triggers the run. A new batch means a
+# NEW workflow file, not an edit to batch 3.
+# NOTE on audio: the composition is visual-only at still-render time
+# (no <Audio> / staticFile references in src/), so this workflow does
+# NOT decode audio.
+# Mid-shot still frames (story.ts, boundaries
+# 0/111/204/302/397/437/518/647/751/856/961/1029/1151/1322/1407/1543/1623/1745/
+# 1827/1972): S01 f55, S02 f157, S03 f253, S04 f360, S05 f425,
+# S06 f477, S07 f590, S08 f699, S09 f803, S10 f908, S11a f1010, S11b f1081,
+# S13 f1240, S14 f1364, S15 f1475, S16 f1583, S17 f1705, S18 f1786, S19 f1877.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Nagarakretagama stills batch4
+
+on:
+  push:
+    branches: [nagarakretagama]
+    paths: [.github/workflows/render-nagarakretagama-stills-batch4.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 55 }
+          - { shot: "02", frame: 157 }
+          - { shot: "03", frame: 253 }
+          - { shot: "04", frame: 360 }
+          - { shot: "05", frame: 425 }
+          - { shot: "06", frame: 477 }
+          - { shot: "07", frame: 590 }
+          - { shot: "08", frame: 699 }
+          - { shot: "09", frame: 803 }
+          - { shot: "10", frame: 908 }
+          - { shot: "11a", frame: 1010 }
+          - { shot: "11b", frame: 1081 }
+          - { shot: "13", frame: 1240 }
+          - { shot: "14", frame: 1364 }
+          - { shot: "15", frame: 1475 }
+          - { shot: "16", frame: 1583 }
+          - { shot: "17", frame: 1705 }
+          - { shot: "18", frame: 1786 }
+          - { shot: "19", frame: 1877 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nagarakretagama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nagarakretagama
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nagarakretagama
+      - run: npx remotion browser install
+        working-directory: nagarakretagama
+      - run: |
+          mkdir -p stills/batch4
+          npx remotion still src/index.ts NagarakretagamaShort stills/batch4/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: nagarakretagama
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nagarakretagama-still-batch4-shot-${{ matrix.shot }}
+          path: nagarakretagama/stills/batch4/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
