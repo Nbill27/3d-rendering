@@ -1,0 +1,79 @@
+# Nagarakretagama stills batch 2 (fix round 1): one mid-shot frame per shot (19 shots).
+# Same LOCKED frame table as batch 1 (story.ts, locked_table.json, 1972
+# frames, 65.73 s). Fix round 1 changes (QA batch 1, 1/19 pass, avg 6.7):
+# tighter cameras (closer, fov -3/-4 deg), bigger fires, S04 explosion ball
+# capped + flame cones + dark smoke, carry pose now draws a lontar stack
+# (never grocery bags), write hands raised onto the desk + reed pen,
+# S11 props centred and enlarged, year plates moved inside the frame,
+# S14 timeline shrunk to 2.64 wide, map refit (scale 0.5) + gold shimmer
+# on the islands + return line arrowhead, puri visible in S17, Perpusnas
+# wall raised to 7 + etalase glass frame + NB 9 label on the plinth,
+# S16 gamelan/banners moved into frame, grass darkened, ridge beam fixed.
+# Push this workflow file LAST so it triggers the run. A new batch means a
+# NEW workflow file, not an edit to batch 1.
+# NOTE on audio: the composition is visual-only at still-render time
+# (no <Audio> / staticFile references in src/), so this workflow does
+# NOT decode audio.
+# Mid-shot still frames (story.ts, boundaries
+# 0/111/204/302/397/437/518/647/751/856/961/1029/1151/1322/1407/1543/1623/1745/
+# 1827/1972): S01 f55, S02 f157, S03 f253, S04 f360, S05 f425,
+# S06 f477, S07 f590, S08 f699, S09 f803, S10 f908, S11a f1010, S11b f1081,
+# S13 f1240, S14 f1364, S15 f1475, S16 f1583, S17 f1705, S18 f1786, S19 f1877.
+# Stills are scored one by one (MASTER v1.0 100-point scale, pass 80, min 75).
+name: Render Nagarakretagama stills batch2
+
+on:
+  push:
+    branches: [nagarakretagama]
+    paths: [.github/workflows/render-nagarakretagama-stills-batch2.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "01", frame: 55 }
+          - { shot: "02", frame: 157 }
+          - { shot: "03", frame: 253 }
+          - { shot: "04", frame: 360 }
+          - { shot: "05", frame: 425 }
+          - { shot: "06", frame: 477 }
+          - { shot: "07", frame: 590 }
+          - { shot: "08", frame: 699 }
+          - { shot: "09", frame: 803 }
+          - { shot: "10", frame: 908 }
+          - { shot: "11a", frame: 1010 }
+          - { shot: "11b", frame: 1081 }
+          - { shot: "13", frame: 1240 }
+          - { shot: "14", frame: 1364 }
+          - { shot: "15", frame: 1475 }
+          - { shot: "16", frame: 1583 }
+          - { shot: "17", frame: 1705 }
+          - { shot: "18", frame: 1786 }
+          - { shot: "19", frame: 1877 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nagarakretagama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nagarakretagama
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nagarakretagama
+      - run: npx remotion browser install
+        working-directory: nagarakretagama
+      - run: |
+          mkdir -p stills/batch2
+          npx remotion still src/index.ts NagarakretagamaShort stills/batch2/shot-${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: nagarakretagama
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nagarakretagama-still-batch2-shot-${{ matrix.shot }}
+          path: nagarakretagama/stills/batch2/shot-${{ matrix.shot }}.jpg
+          retention-days: 30
