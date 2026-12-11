@@ -201,8 +201,15 @@ export const charSlots = (f: number): CharSlot[] => {
       { role: "prapanca", pose: "write", x: -0.9, y: 0, z: -0.05, scale: 1.05 },
       { role: "raja", pose: "stand", x: 1.2, y: 0, z: -1.6, scale: 0.8 },
     ];
-    // S11a/S11b: no live characters. The original lontar fades and Prapanca
-    // becomes a memory silhouette (world.ts 3D props, fadePhase in S11b only).
+    // S11a/S11b RESTAGING batch 5 (wowo ganti pendekatan): twist as a
+    // real scene. S11a Prapanca lifts the lontar under the 1365 plate;
+    // S11b same framing, Artha lifts the same lontar under 1740 with
+    // Brandes as witness. The person + year swap on the cut is the twist.
+    case 11: return [{ role: "prapanca", pose: "lift", x: -0.1, y: 0, z: -0.3, scale: 1.1 }];
+    case 12: return [
+      { role: "artha", pose: "lift", x: -0.35, y: 0, z: -0.3, scale: 1.05 },
+      { role: "brandes", pose: "stand", x: 0.72, y: 0, z: -0.45, scale: 0.95 },
+    ];
     // S13: Artha copies at the low desk.
     case 13: return [{ role: "artha", pose: "write", x: 0, y: 0, z: 0, scale: 1.05 }];
     // S14: Artha stands at the right end of the timeline, by the finished copy.
@@ -301,11 +308,11 @@ const move = (a: number, b: number, start: Cam, end: Cam): Key[] => [
 // the etalase is at (0, 0.9, -1).
 const CAMS: Record<number, Key[]> = {
   // S01 hook: close on the lontar in the hand, the burning puri behind it.
-  1: move(0, 111, { pos: [0.2, 1.45, 3.5], look: [0, 1.15, 0.6], fov: 44, roll: 0 }, { pos: [0.15, 1.4, 3.2], look: [0, 1.15, 0.6], fov: 44, roll: 0 }),
+  1: move(0, 111, { pos: [0.2, 1.55, 3.2], look: [0, 1.0, 0.3], fov: 44, roll: 0 }, { pos: [0.12, 1.45, 2.9], look: [0, 1.0, 0.3], fov: 44, roll: 0 }),
   // S02: push-in further on the lontar, the capital vision above it.
   // Round 2: look y 1.25 -> 1.35 (the vision was lowered to y 1.8,
   // so the camera looks up a little more to keep it in frame).
-  2: move(111, 204, { pos: [0.15, 1.35, 2.8], look: [0, 1.35, 0.4], fov: 42, roll: 0 }, { pos: [0.1, 1.3, 2.6], look: [0, 1.35, 0.4], fov: 42, roll: 0 }),
+  2: move(111, 204, { pos: [0.12, 1.5, 2.95], look: [0, 1.28, 0.2], fov: 43, roll: 0 }, { pos: [0.08, 1.45, 2.7], look: [0, 1.28, 0.2], fov: 43, roll: 0 }),
   // S03: tracking right with the KNIL soldiers at the gate.
   3: move(204, 302, { pos: [-2.2, 1.5, 4.6], look: [-0.4, 1.25, -2], fov: 48, roll: 0 }, { pos: [0.4, 1.5, 4.6], look: [0.6, 1.25, -2], fov: 48, roll: 0 }),
   // S04: pull-out as the powder house explodes (east, x 2.2).
@@ -325,9 +332,9 @@ const CAMS: Record<number, Key[]> = {
   10: move(856, 961, { pos: [-1.3, 1.35, 3.3], look: [-0.9, 1.05, -1.5], fov: 47, roll: 0 }, { pos: [-1.2, 1.35, 3.0], look: [-0.9, 1.05, -1.5], fov: 47, roll: 0 }),
   // S11a: push-in on the still-intact original lontar (setup twist).
   // Ends at z 3.2, where S11b starts, so the cut keeps the framing.
-  11: move(961, 1029, { pos: [0, 1.35, 3.4], look: [0, 1.0, -0.8], fov: 45, roll: 0 }, { pos: [0, 1.35, 3.0], look: [0, 1.0, -0.8], fov: 45, roll: 0 }),
+  11: move(961, 1029, { pos: [0, 1.42, 4.0], look: [0.05, 1.22, -0.3], fov: 46, roll: 0 }, { pos: [0, 1.4, 3.8], look: [0.05, 1.22, -0.3], fov: 46, roll: 0 }),
   // S11b: pull-out as the original lontar fades (cold light, no fire).
-  12: move(1029, 1151, { pos: [0, 1.35, 3.0], look: [0, 1.0, -0.8], fov: 45, roll: 0 }, { pos: [0, 1.4, 3.4], look: [0, 1.0, -0.8], fov: 45, roll: 0 }),
+  12: move(1029, 1151, { pos: [0, 1.4, 3.8], look: [0.05, 1.22, -0.3], fov: 46, roll: 0 }, { pos: [0, 1.42, 4.05], look: [0.05, 1.22, -0.3], fov: 46, roll: 0 }),
   // S13: push-in on the copying desk (Artha, low desk, dusk).
   13: move(1151, 1322, { pos: [0, 1.25, 2.9], look: [0, 0.65, -0.5], fov: 45, roll: 0 }, { pos: [0, 1.25, 2.6], look: [0, 0.65, -0.5], fov: 45, roll: 0 }),
   // S14: tracking right with the gold arrow on the timeline (1365 to 1740).
@@ -337,7 +344,7 @@ const CAMS: Record<number, Key[]> = {
   // (batch 2 the map was a thin band ~25% of frame height with ~75%
   // empty sea; mid-frame now sits on the map centre, SUMATRA at the
   // start, PAPUA at the end).
-  15: move(1407, 1543, { pos: [-1.1, 5.2, 1.2], look: [-1.15, 0.2, -2], fov: 40, roll: 0 }, { pos: [1.1, 5.2, 1.2], look: [1.15, 0.2, -2], fov: 40, roll: 0 }),
+  15: move(1407, 1543, { pos: [-0.45, 2.05, 4.5], look: [0, 1.9, -2.2], fov: 46, roll: 0 }, { pos: [0.45, 2.0, 4.3], look: [0, 1.9, -2.2], fov: 46, roll: 0 }),
   // S16: push-in on the king at the ceremony hall.
   16: move(1543, 1623, { pos: [0, 1.55, 4.2], look: [0, 1.3, -2.5], fov: 47, roll: 0 }, { pos: [0, 1.55, 3.9], look: [0, 1.3, -2.5], fov: 47, roll: 0 }),
   // S17: push-in on the saved lontar in the morning light, then rest.
@@ -349,7 +356,7 @@ const CAMS: Record<number, Key[]> = {
   // S18: top-down over the map again, tracking the gold return line.
   // Round 2: camera down to y 4.5, z 2.0, fov 45, pan lookX 1.2 -> -1.2
   // following the return line from Bali back to Jakarta.
-  18: move(1745, 1827, { pos: [0.9, 5.2, 1.2], look: [0.95, 0.2, -2], fov: 40, roll: 0 }, { pos: [-0.9, 5.2, 1.2], look: [-0.95, 0.2, -2], fov: 40, roll: 0 }),
+  18: move(1745, 1827, { pos: [0.4, 2.05, 4.6], look: [0, 1.9, -2.2], fov: 46, roll: 0 }, { pos: [-0.35, 2.0, 4.25], look: [0, 1.9, -2.2], fov: 46, roll: 0 }),
   // S19: push-in on the etalase, then rest (end card + CTA).
   // Round 2: camera closer (z 4.0/3.6 -> 3.5/3.2) and look right
   // (batch 2 the frame was ~59% empty white wall/floor and the
@@ -380,14 +387,14 @@ export const DOF: Dof[] = [
   { f: 647, cInf: 5, focus: () => [0, 1.2, -1] }, // S08 Brandes carrying
   { f: 751, cInf: 6, focus: () => [0.95, 1.5, -0.3] }, // S09 raised lontar
   { f: 856, cInf: 6, focus: () => [-0.9, 1.1, -0.3] }, // S10 Prapanca face
-  { f: 961, cInf: 5, focus: () => [0, 1.1, -1] }, // S11a intact lontar
-  { f: 1029, cInf: 5, focus: () => [0, 1.1, -1] }, // S11b fading lontar
+  { f: 961, cInf: 5, focus: () => [0.2, 1.4, -0.3] }, // S11a Prapanca + lontar
+  { f: 1029, cInf: 5, focus: () => [0.1, 1.4, -0.3] }, // S11b Artha + lontar
   { f: 1151, cInf: 6, focus: () => [0, 0.9, 0] }, // S13 Artha face
   { f: 1322, cInf: 5, focus: () => [0, 1.0, -1] }, // S14 timeline
-  { f: 1407, cInf: 5, focus: () => [0, 0.26, -1.5] }, // S15 map
+  { f: 1407, cInf: 3, focus: () => [0, 1.9, -2.2] }, // S15 relief map panel
   { f: 1543, cInf: 6, focus: () => [0, 1.6, 0] }, // S16 king face
   { f: 1623, cInf: 6, focus: () => [0.9, 1.5, 0.2] }, // S17 saved lontar
-  { f: 1745, cInf: 5, focus: () => [0, 0.26, -1.5] }, // S18 map return line
+  { f: 1745, cInf: 3, focus: () => [0, 1.9, -2.2] }, // S18 relief map panel
   { f: 1827, cInf: 5, focus: () => [0, 1.1, -1] }, // S19 etalase
 ];
 export const dofAt = (f: number) => {

@@ -31,7 +31,7 @@ import { TONE, CHAR } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { Dust } from "./dust";
-import { FPS, SHOTS, camAt, focusAt, explosionPhase, fadePhase, goldPhase, returnPhase, smooth } from "./story";
+import { FPS, SHOTS, camAt, focusAt, explosionPhase, goldPhase, returnPhase, smooth } from "./story";
 import {
   makeCloud3D,
   makeSunHalo,
@@ -130,66 +130,6 @@ const visionTex = () => ctex("nagaVision", 512, 320, (g) => {
   g.beginPath(); g.arc(90, 200, 42, 0, Math.PI * 2); g.fill();
   g.beginPath(); g.arc(430, 205, 38, 0, Math.PI * 2); g.fill();
 });
-// Old paper map of Nusantara, drawn from code (island shapes are a
-// simplified design reference, never pasted). Canvas 1024x640. Paper
-// #E8D8A8, islands green #5A7A3A, sea deep blue #2A4A6A, gold route.
-// Sumatra runs diagonally down the left, Java small centre-left,
-// Kalimantan centre, Sulawesi centre-right, Papua big on the right.
-// Labels SUMATRA (left) and PAPUA (right) sit clear of the subtitle band.
-const nusantaraMapTex = () => ctex("nagaMap", 1024, 640, (g) => {
-  g.fillStyle = "#E8D8A8"; g.fillRect(0, 0, 1024, 640);
-  // Sea: deep blue wash with lighter swell marks.
-  g.fillStyle = "#2A4A6A"; g.fillRect(0, 0, 1024, 640);
-  g.strokeStyle = "rgba(232,216,168,0.25)"; g.lineWidth = 2;
-  [[180, 120], [520, 90], [850, 140], [300, 520], [700, 540], [920, 480]].forEach(([x, y]) => {
-    g.beginPath(); g.moveTo(x - 18, y); g.quadraticCurveTo(x, y - 10, x + 18, y); g.stroke();
-  });
-  const island = (pts: [number, number][]) => {
-    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
-    g.closePath(); g.fillStyle = "#5A7A3A"; g.fill();
-    g.strokeStyle = "#3A5A2A"; g.lineWidth = 3; g.stroke();
-  };
-  // Sumatra: long diagonal island, top-left to bottom-centre-left.
-  island([[120, 90], [190, 110], [230, 180], [250, 260], [230, 340], [190, 400], [150, 380], [130, 300], [110, 200], [105, 130]]);
-  // Java: small long island centre-left.
-  island([[330, 380], [470, 375], [520, 395], [470, 410], [340, 410]]);
-  // Kalimantan: big centre island.
-  island([[430, 180], [540, 170], [600, 220], [590, 300], [520, 340], [450, 300], [420, 240]]);
-  // Sulawesi: K-shaped, centre-right.
-  island([[640, 200], [690, 190], [700, 240], [730, 260], [700, 290], [660, 270], [640, 240]]);
-  // Papua: big island right, bird-head shape.
-  island([[780, 220], [900, 200], [970, 240], [950, 300], [880, 320], [800, 300], [760, 260]]);
-  // Small islands: Bali, Lombok, Maluku dots.
-  [[540, 425], [575, 428], [610, 425]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 10, 6, 0, 0, Math.PI * 2); g.fill(); g.stroke(); });
-  [[720, 330], [750, 350], [700, 380]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 7, 5, 0, 0, Math.PI * 2); g.fill(); g.stroke(); });
-  // Labels.
-  g.fillStyle = "#E8D8A8"; g.textAlign = "center";
-  g.font = "800 40px Poppins, sans-serif";
-  g.fillText("SUMATRA", 175, 480);
-  g.fillText("PAPUA", 875, 390);
-  g.font = "800 28px Poppins, sans-serif";
-  g.fillText("JAWA", 425, 360);
-  g.fillText("KALIMANTAN", 510, 150);
-  g.fillText("SULAWESI", 685, 170);
-  // Compass rose, low in the south sea, clear of the subtitle word zone.
-  g.strokeStyle = "#E8D8A8"; g.lineWidth = 3;
-  g.beginPath(); g.arc(880, 520, 36, 0, Math.PI * 2); g.stroke();
-  g.beginPath(); g.moveTo(880, 484); g.lineTo(880, 556); g.moveTo(844, 520); g.lineTo(916, 520); g.stroke();
-  g.beginPath(); g.moveTo(880, 492); g.lineTo(890, 520); g.lineTo(880, 548); g.lineTo(870, 520); g.closePath();
-  g.fillStyle = "#E8D8A8"; g.fill();
-  g.font = "800 20px Poppins, sans-serif"; g.fillText("N", 880, 476);
-  // Double border frame.
-  g.strokeStyle = "#5A4A30"; g.lineWidth = 3; g.strokeRect(12, 12, 1000, 616);
-  g.lineWidth = 1; g.strokeRect(20, 20, 984, 600);
-  // Vignette + speckles so the parchment is textured, never flat white.
-  const vig = g.createRadialGradient(512, 320, 200, 512, 320, 620);
-  vig.addColorStop(0, "rgba(90,70,40,0)"); vig.addColorStop(1, "rgba(90,70,40,0.30)");
-  g.fillStyle = vig; g.fillRect(0, 0, 1024, 640);
-  g.fillStyle = "rgba(90,70,40,0.08)";
-  for (let i = 0; i < 400; i++) g.fillRect((i * 173) % 1024, (i * 311) % 640, 2, 2);
-});
-// Sun halo spot per shot (x, y = screen position 0..1, s = size, c = colour, o = opacity).
 const SUN_SPOT: Record<number, { x: number; y: number; s: number; c: string; o: number }> = {
   1: { x: 0.6, y: 0.55, s: 70, c: "#FF8030", o: 1 },
   2: { x: -0.4, y: 0.7, s: 26, c: "#FFE0A0", o: 1 },
@@ -367,26 +307,116 @@ const makeSmoke = (dark = false): { g: THREE.Group; puffs: THREE.Mesh[] } => {
   }
   return { g, puffs };
 };
-// An open palm holding the lontar (S01/S02 close-up): palm + 4 curled
-// fingers + thumb, all from code, skin lambert. Round 3: the fingers are
-// longer (0.22) and curl UP over the lontar's top edge (rotation.x -0.2,
-// base behind the palm), so only the fingertips show above the lontar;
-// the thumb grips the lontar's right edge (x 0.34). Batch 3 the fingers
-// dangled below the lontar toward the camera like jellyfish (crop zoom).
-// The hand itself sits BEHIND the lontar (buildProps z 0.60, y 1.16).
-const makeHand = (): THREE.Group => {
-  const g = new THREE.Group();
-  const skin = lam("nagaHandSkin", () => ({ color: "#9A6A3A" }));
-  const palm = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), skin);
-  palm.scale.set(1.1, 0.35, 1.3); palm.castShadow = true; g.add(palm);
-  for (let i = 0; i < 4; i++) {
-    const f = cyl(0.022, 0.02, 0.22, skin, 6);
-    f.position.set(-0.09 + i * 0.06, 0.08, -0.02);
-    f.rotation.x = -0.2; g.add(f);
+// RESTAGING batch 5 (wowo 2026-12-11, ganti pendekatan shot terparah):
+// the old makeLontar box stack read as a solid gold bar in every close-up
+// (S01/S02/S09/S11/S17, three fix rounds). makeLontar2 is a different
+// concept: NINE separate thin palm leaves with air gaps and jitter, the
+// top leaf carrying a canvas-painted script texture (rows of dark wavy
+// aksara strokes + centre string holes), two darker wooden cover boards,
+// and the real lontar string running vertically through two holes with a
+// knot on top. Strata + script + string are what make it read as a leaf
+// manuscript, not a bar.
+const lontarScriptTex = () => ctex("nagaLontarScript", 512, 160, (g) => {
+  g.fillStyle = "#D8B878"; g.fillRect(0, 0, 512, 160);
+  g.strokeStyle = "rgba(122,90,42,0.5)"; g.lineWidth = 2;
+  for (let y = 14; y < 160; y += 18) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+  g.strokeStyle = "#3A2410"; g.lineWidth = 3; g.lineCap = "round";
+  for (let row = 0; row < 4; row++) {
+    const y = 34 + row * 34;
+    for (let x = 26; x < 480; x += 26) {
+      if ((x + row * 37) % 130 < 26) continue; // word gaps
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + 6, y - 9, x + 12, y);
+      g.quadraticCurveTo(x + 17, y + 7, x + 22, y - 2);
+      g.stroke();
+      if ((x * 7 + row) % 3 === 0) { g.beginPath(); g.moveTo(x + 10, y - 10); g.lineTo(x + 12, y + 4); g.stroke(); }
+    }
   }
-  const thumb = cyl(0.024, 0.022, 0.12, skin, 6);
-  thumb.position.set(0.34, 0.02, 0.1); thumb.rotation.z = -0.9; g.add(thumb);
+  for (const hx of [128, 384]) {
+    g.fillStyle = "#2A1A10"; g.beginPath(); g.arc(hx, 80, 9, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#7A5A2A"; g.lineWidth = 3; g.beginPath(); g.arc(hx, 80, 13, 0, Math.PI * 2); g.stroke();
+  }
+  const vig = g.createLinearGradient(0, 0, 512, 0);
+  vig.addColorStop(0, "rgba(90,58,26,0.25)"); vig.addColorStop(0.15, "rgba(90,58,26,0)");
+  vig.addColorStop(0.85, "rgba(90,58,26,0)"); vig.addColorStop(1, "rgba(90,58,26,0.35)");
+  g.fillStyle = vig; g.fillRect(0, 0, 512, 160);
+});
+const makeLontar2 = (charred = false, scale = 1): THREE.Group => {
+  const g = new THREE.Group();
+  const tones = ["#D8B878", "#C8A868", "#BE9A58"];
+  const leafMats = tones.map((c, i) => lam(`nagaLontar2Leaf${i}`, () => ({ color: c })));
+  const scriptMat = lam("nagaLontar2Script", () => ({ map: lontarScriptTex() }));
+  const coverMat = lam("nagaLontar2Cover", () => ({ color: "#7A4A22" }));
+  const charMat = lam("nagaLontar2Char", () => ({ color: "#241612" }));
+  const N = 9, pitch = 0.021 * scale, thick = 0.012 * scale;
+  const coverB = box(0.62 * scale, 0.02 * scale, 0.2 * scale, coverMat);
+  coverB.position.y = 0.01 * scale; g.add(coverB);
+  for (let i = 0; i < N; i++) {
+    const top = i === N - 1;
+    const leaf = box(0.56 * scale, thick, 0.17 * scale, top ? scriptMat : leafMats[i % 3]);
+    leaf.position.set(((i * 37) % 5 - 2) * 0.006 * scale, 0.02 * scale + pitch * (i + 0.5), ((i * 53) % 5 - 2) * 0.005 * scale);
+    leaf.rotation.y = ((i * 29) % 5 - 2) * 0.012 + (i >= N - 3 ? (i - (N - 3)) * 0.05 : 0);
+    g.add(leaf);
+    if (charred) {
+      const tip = box(0.05 * scale, thick, 0.17 * scale, charMat);
+      tip.position.set(0.285 * scale, leaf.position.y, leaf.position.z);
+      tip.rotation.y = leaf.rotation.y; g.add(tip);
+    }
+  }
+  const topY = 0.02 * scale + pitch * N;
+  const coverT = box(0.62 * scale, 0.02 * scale, 0.2 * scale, coverMat);
+  coverT.position.y = topY + 0.01 * scale; coverT.rotation.y = 0.04; g.add(coverT);
+  // The lontar string: vertical through both holes, knot + tassel on top.
+  const stringMat = lam("nagaLontar2String", () => ({ color: "#8A2A1A" }));
+  for (const hx of [-0.14, 0.14]) {
+    const str = cyl(0.008 * scale, 0.008 * scale, topY + 0.05 * scale, stringMat, 6);
+    str.position.set(hx * scale, (topY + 0.02 * scale) / 2, 0); g.add(str);
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.02 * scale, 8, 6), stringMat);
+    knot.position.set(hx * scale, topY + 0.035 * scale, 0); knot.castShadow = true; g.add(knot);
+  }
+  const tassel = cyl(0.006 * scale, 0.012 * scale, 0.09 * scale, stringMat, 6);
+  tassel.position.set(0.17 * scale, topY - 0.01 * scale, 0.05 * scale); tassel.rotation.z = 0.5; g.add(tassel);
   return g;
+};
+// RESTAGING batch 5: makeFire2 replaces the cone cluster (read as a flat
+// traffic cone in S01/S03/S04/S05/S06). Seven teardrop flame tongues
+// (lathe profile, flattened in z), layered red -> orange -> gold -> pale
+// core, varied heights and outward tilts, plus rising ember flecks and
+// the soft glow disc. Same { g, cones } interface: update() flicker-scales
+// each tongue in place.
+const makeFire2 = (s = 1): { g: THREE.Group; cones: THREE.Mesh[] } => {
+  const g = new THREE.Group();
+  const cols = ["#C8321A", "#E85A18", "#F09028", "#FFC840", "#FFF0B0"];
+  const profile = [[0.001, 0], [0.15, 0.06], [0.17, 0.3], [0.12, 0.6], [0.05, 0.86], [0.001, 1.0]]
+    .map(([x, y]) => new THREE.Vector2(x, y));
+  const tongueGeo = new THREE.LatheGeometry(profile, 10);
+  const cones: THREE.Mesh[] = [];
+  const tongues: [number, number, number, number][] = [
+    // dx, dz, height, colour index
+    [0, 0, 1.15, 1], [-0.2, 0.05, 0.85, 0], [0.2, 0.03, 0.92, 0],
+    [-0.11, -0.08, 0.78, 2], [0.12, -0.06, 0.82, 2], [0, 0.06, 0.68, 3], [0.02, 0.1, 0.45, 4],
+  ];
+  tongues.forEach(([dx, dz, h, ci], i) => {
+    const m = new THREE.Mesh(tongueGeo, new THREE.MeshBasicMaterial({ color: cols[ci] }));
+    m.scale.set(s, h * s, 0.5 * s);
+    m.position.set(dx * s, 0, dz * s);
+    m.rotation.z = -dx * 0.55; m.rotation.x = dz * 0.4;
+    m.layers.set(NOINK); m.userData.base = 1; m.userData.ph = i * 1.7;
+    m.userData.sy = h * s; m.userData.sxz = s;
+    g.add(m); cones.push(m);
+  });
+  for (let i = 0; i < 6; i++) {
+    const e = plane(0.045 * s, 0.045 * s, new THREE.MeshBasicMaterial({ color: "#FFC840", transparent: true, opacity: 0.9 }));
+    e.position.set(((i * 41) % 7 - 3) * 0.09 * s, (0.55 + (i % 3) * 0.3) * s, 0.08 * s);
+    e.layers.set(NOINK); g.add(e);
+  }
+  const glow = plane(2.0 * s, 2.0 * s, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#F09028", transparent: true, opacity: 0.38, depthWrite: false }));
+  glow.position.set(0, 0.55 * s, -0.14 * s); glow.layers.set(NOINK); g.add(glow);
+  const coals = new THREE.Mesh(new THREE.SphereGeometry(0.34 * s, 10, 8),
+    new THREE.MeshBasicMaterial({ color: "#5A1E0E" }));
+  coals.scale.set(1, 0.32, 0.7); coals.position.y = 0.03 * s; coals.layers.set(NOINK); g.add(coals);
+  return { g, cones };
 };
 // Glass etalase (S18): wooden base, velvet cloth, glass box, lontar NB 9,
 // small NB 9 label plate under the lontar.
@@ -448,11 +478,12 @@ export class World {
   private explosionBall!: THREE.Mesh; private explosionCore!: THREE.Mesh;
   private debris: { m: THREE.Mesh; dir: THREE.Vector3 }[] = [];
   private gudang!: { g: THREE.Group; roof: THREE.Mesh; walls: THREE.Mesh[] };
-  private handLontar!: THREE.Group; private hand!: THREE.Group; private vision!: THREE.Mesh;
+  private handLontar!: THREE.Group; private tableGroup!: THREE.Group; private vision!: THREE.Mesh;
   private liftLontar09!: THREE.Group; private liftLontar17!: THREE.Group;
-  private origLontar!: THREE.Group; private copyLontar!: THREE.Group; private silhouette!: THREE.Group;
-  private silhouetteMats: THREE.MeshBasicMaterial[] = [];
-  private pedestal11!: THREE.Group; private scorch17!: THREE.Group; private gamelan!: THREE.Group;
+  private liftLontar11!: THREE.Group; private plate11a!: THREE.Mesh; private plate11b!: THREE.Mesh;
+  private routeTube!: THREE.Mesh; private routeCurve!: THREE.CatmullRomCurve3;
+  private returnCurve!: THREE.CatmullRomCurve3;
+  private scorch17!: THREE.Group; private gamelan!: THREE.Group;
   private year1365!: THREE.Mesh; private year1740!: THREE.Mesh; private year1970!: THREE.Mesh;
   private timelineArrow!: THREE.Mesh; private timeline!: THREE.Mesh;
   private deskGroup!: THREE.Group;
@@ -517,6 +548,11 @@ export class World {
     f.g.position.set(x, y, z); parent.add(f.g);
     this.fires.push({ g: f.g, cones: f.cones, base: s, shots });
   }
+  private addFire2(x: number, y: number, z: number, s: number, shots: number[], parent: THREE.Group) {
+    const f = makeFire2(s);
+    f.g.position.set(x, y, z); parent.add(f.g);
+    this.fires.push({ g: f.g, cones: f.cones, base: s, shots });
+  }
   private addSmoke(x: number, y: number, z: number, shots: number[], parent: THREE.Group, dark = false) {
     const s = makeSmoke(dark);
     s.g.position.set(x, y, z); parent.add(s.g);
@@ -575,7 +611,10 @@ export class World {
     // courtyard edges. Round 2: the batch 1 positions were all out of
     // frame (S01 (1.2,0,-1.2) ~21 deg off-axis, S03/S05 at x +/-2.2).
     // (S04 uses the explosion ball instead of a flame cone.)
-    this.addFire(0.35, 0, -0.5, 1.0, [1], g);
+    // RESTAGING batch 5: S01/S02 fires are the new teardrop flames,
+    // flanking the lontar table (right foreground, left background).
+    this.addFire2(0.95, 0, -0.7, 1.15, [1, 2], g);
+    this.addFire2(-1.15, 0, -1.9, 0.85, [1, 2], g);
     this.addFire(1.0, 0, -2.2, 0.8, [3], g);
     this.addFire(-1.0, 0, -2.2, 0.8, [3], g);
     this.addFire(-0.3, 0, -0.7, 1.4, [5], g);
@@ -587,7 +626,7 @@ export class World {
     this.addFire(2.2, 0, -1.0, 1.6, [4], g);
     this.addFire(1.5, 0, -1.5, 1.1, [4], g);
     // Smoke columns above the fires.
-    this.addSmoke(0.35, 1.2, -0.5, [1], g);
+    this.addSmoke(0.95, 1.3, -0.7, [1, 2], g);
     this.addSmoke(1.0, 1.2, -2.2, [3], g);
     this.addSmoke(-1.0, 1.2, -2.2, [3], g);
     this.addSmoke(-0.3, 1.2, -0.7, [5], g);
@@ -798,7 +837,7 @@ export class World {
     // (dark smoke did not read against the red brick wall, batch 3) +
     // burner pots as the smoke source (the pots sit on the platform,
     // top y 0.3, so pot y 0.36).
-    this.addSmoke(0.6, 0.6, -1.8, [10, 16], g, false);
+    this.addSmoke(0.6, 0.6, -1.8, [10, 11, 12, 16], g, false);
     this.addSmoke(-0.6, 0.6, -1.8, [16], g, false);
     const potMat = lam("nagaIncensePot", () => ({ color: "#6A4A2A" }));
     for (const px of [0.6, -0.6]) {
@@ -886,54 +925,152 @@ export class World {
   }
 
   private buildPeta() {
+    // RESTAGING batch 5 (ganti pendekatan): the flat landscape map plane
+    // never filled the portrait frame (S15/S18: polygon islands, ~60%
+    // empty sea, three rounds). New concept: a tall PORTRAIT relief map
+    // panel on a stand in a map room. Islands are extruded 3D shapes
+    // (real relief + shadows) on a canvas-painted sea; the gold route
+    // and the return line are tubes on the panel face. Panel local
+    // coords: x -1.7..1.7, y -2.3..2.3; panel group at (0, 1.95, -2.2).
     const g = this.peta;
-    // Dark table ground under the map (the map is the subject, not the sea).
-    const ground = plane(30, 20, lam("nagaMapGround", () => ({ color: "#22384E" })));
-    ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.02, -1); g.add(ground);
-    // The Nusantara map, flat on the table, tilted slightly toward the camera.
-    // Round 3: enlarged to 0.72 (batch 3 the 0.5 map read as a thin band,
-    // ~30% of frame height, ~65% empty blue sea).
-    this.mapMesh = plane(8, 5, lam("nagaMap", () => ({ map: nusantaraMapTex() })));
-    this.mapMesh.rotation.x = -Math.PI / 2 + 0.12; this.mapMesh.position.set(-0.3, 0.26, -1.5);
-    this.mapMesh.scale.setScalar(0.72); g.add(this.mapMesh);
-    // Gold shimmer travelling Sumatra to Papua (S15). Round 2: raised
-    // to y 0.33 (batch 2 it sat at 0.29, ~0.005 below the tilted map
-    // surface, and was occluded by the map); bigger and brighter.
-    this.goldShimmer = plane(1.2, 0.8, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#E8C85A", transparent: true, opacity: 0.8, depthWrite: false }));
-    this.goldShimmer.rotation.x = -Math.PI / 2 + 0.12; this.goldShimmer.position.set(-1.62, 0.33, -1.79); this.goldShimmer.scale.setScalar(1.8); this.goldShimmer.layers.set(NOINK); g.add(this.goldShimmer);
-    // Gold return line, drawn from outside the map (top-right) to Indonesia (S18).
-    // Round 2: raised to y 0.36 and thickened to 0.12 (batch 2 it sat at
-    // 0.29, ~0.05 below the map surface at z -2.2, and was occluded).
-    // Round 3: origin moved in to (1.9, 0.36, -2.0), length 2.4 (batch 3
-    // the line at mid-frame only spanned x 1.53-2.8, outside the camera).
-    const lineGeo = new THREE.BoxGeometry(2.4, 0.02, 0.12);
-    lineGeo.translate(1.2, 0, 0);
-    this.returnLine = new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ color: "#C9A227" }));
-    this.returnLine.position.set(1.9, 0.36, -2.0); this.returnLine.rotation.y = -2.845; this.returnLine.layers.set(NOINK); g.add(this.returnLine);
-    // Gold arrowhead at the tip of the return line (S18, moves in update()).
-    const retArrowGeo = new THREE.ConeGeometry(0.12, 0.3, 4);
-    retArrowGeo.rotateZ(-Math.PI / 2);
-    this.returnArrow = new THREE.Mesh(retArrowGeo, new THREE.MeshBasicMaterial({ color: "#C9A227" }));
-    this.returnArrow.rotation.y = -2.845; this.returnArrow.layers.set(NOINK); g.add(this.returnArrow);
-    // Year plate 1970 at the end of the return line (S18 only).
-    // Round 2: moved to (0, 0.33, -0.75) and shrunk to 0.8 (batch 2
-    // it sat at (0.25, 0.29, -1.35) covering islands mid-map).
-    // Round 3: moved to (-0.9, 0.24, -0.9), clear sea south of Java
-    // (batch 3 it covered the map centre).
-    this.year1970 = plane(1.2, 0.6, lam("nagaYear1970", () => ({ map: textPlate("naga1970", "1970", "#E8C85A", "#241A10", 130), transparent: true, opacity: 0 })));
-    this.year1970.rotation.x = -Math.PI / 2 + 0.12; this.year1970.position.set(-0.9, 0.24, -0.9); this.year1970.scale.setScalar(0.8); g.add(this.year1970);
-    // Two small sailboats on the map sea (S15/S18): the sea read as 65%
-    // empty blue in batch 3; the boats give it life. They sit on the map
-    // surface (y follows the tilt), clear of the islands.
+    const floorTex = planks(); rep(floorTex, 4, 3);
+    const floor = plane(14, 10, lam("nagaPetaFloor", () => ({ map: floorTex, color: "#9A8266" })));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -1); g.add(floor);
+    const backWall = plane(12, 7, lam("nagaPetaWall", () => ({ color: "#33413F" })));
+    backWall.position.set(0, 3.5, -3.4); g.add(backWall);
+    // Hanging lamp above the panel (visual only, flickers with lampFlames).
+    const cord = cyl(0.015, 0.015, 0.9, lam("nagaPetaCord", () => ({ color: "#1A1A1A" })), 6);
+    cord.position.set(0, 4.75, -1.7); g.add(cord);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.3, 10), lam("nagaPetaShade", () => ({ color: "#8A6A3A" })));
+    shade.position.set(0, 4.25, -1.7); g.add(shade);
+    const lampFlame = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 8),
+      new THREE.MeshBasicMaterial({ color: "#FFE8A0", transparent: true, opacity: 0.95 }));
+    lampFlame.position.set(0, 4.08, -1.7); lampFlame.layers.set(NOINK); g.add(lampFlame);
+    this.lampFlames.push(lampFlame);
+
+    const panel = new THREE.Group();
+    panel.position.set(0, 1.95, -2.2); panel.rotation.x = -0.05; g.add(panel);
+    // Sea + border + labels + compass, canvas-painted (islands are 3D).
+    const seaTex = ctex("nagaMapPanel", 680, 920, (gg) => {
+      const grad = gg.createLinearGradient(0, 0, 0, 920);
+      grad.addColorStop(0, "#2E5A74"); grad.addColorStop(1, "#1E3E56");
+      gg.fillStyle = grad; gg.fillRect(0, 0, 680, 920);
+      gg.strokeStyle = "rgba(232,216,168,0.28)"; gg.lineWidth = 3;
+      const waves: [number, number][] = [[90, 120], [300, 80], [560, 150], [120, 430], [600, 430], [200, 700], [520, 760], [90, 820], [420, 860]];
+      waves.forEach(([x, y]) => {
+        gg.beginPath(); gg.moveTo(x - 26, y); gg.quadraticCurveTo(x, y - 14, x + 26, y); gg.stroke();
+        gg.beginPath(); gg.moveTo(x - 18, y + 16); gg.quadraticCurveTo(x, y + 4, x + 18, y + 16); gg.stroke();
+      });
+      // Parchment border, double frame.
+      gg.strokeStyle = "#C9A86A"; gg.lineWidth = 10; gg.strokeRect(14, 14, 652, 892);
+      gg.strokeStyle = "#8A6A3A"; gg.lineWidth = 3; gg.strokeRect(30, 30, 620, 860);
+      // Labels (panel local -> canvas: cx = (x + 1.7) * 200, cy = (2.3 - y) * 200).
+      gg.textAlign = "center";
+      const label = (text: string, x: number, y: number, size: number) => {
+        gg.font = `800 ${size}px Poppins, sans-serif`;
+        gg.strokeStyle = "rgba(20,32,44,0.85)"; gg.lineWidth = 6;
+        gg.strokeText(text, (x + 1.7) * 200, (2.3 - y) * 200);
+        gg.fillStyle = "#F2E4BC"; gg.fillText(text, (x + 1.7) * 200, (2.3 - y) * 200);
+      };
+      label("KALIMANTAN", 0.02, 2.14, 40);
+      label("SULAWESI", 0.88, 1.92, 34);
+      label("SUMATRA", -1.0, 0.3, 38);
+      label("JAWA", -0.42, -0.92, 38);
+      label("PAPUA", 1.12, -0.24, 40);
+      // Compass rose, bottom-left sea.
+      const cx = (-1.22 + 1.7) * 200, cy = (2.3 + 1.72) * 200;
+      gg.strokeStyle = "#E8D8A8"; gg.lineWidth = 3;
+      gg.beginPath(); gg.arc(cx, cy, 44, 0, Math.PI * 2); gg.stroke();
+      gg.beginPath(); gg.moveTo(cx, cy - 44); gg.lineTo(cx, cy + 44); gg.moveTo(cx - 44, cy); gg.lineTo(cx + 44, cy); gg.stroke();
+      gg.beginPath(); gg.moveTo(cx, cy - 34); gg.lineTo(cx + 11, cy); gg.lineTo(cx, cy + 34); gg.lineTo(cx - 11, cy); gg.closePath();
+      gg.fillStyle = "#E8D8A8"; gg.fill();
+      gg.font = "800 24px Poppins, sans-serif"; gg.fillText("N", cx, cy - 56);
+    });
+    this.mapMesh = plane(3.4, 4.6, lam("nagaMapPanelMat", () => ({ map: seaTex })));
+    panel.add(this.mapMesh);
+    // Extruded island relief.
+    const islandMat = lam("nagaIsland", () => ({ color: "#5A7A3A" }));
+    const islandMat2 = lam("nagaIsland2", () => ({ color: "#6A8A44" }));
+    const islands: [number, number][][] = [
+      // Sumatra: long diagonal, north-west.
+      [[-1.42, 2.0], [-1.16, 2.04], [-1.0, 1.56], [-0.87, 1.06], [-0.77, 0.64], [-0.93, 0.5], [-1.09, 0.86], [-1.25, 1.36], [-1.39, 1.76]],
+      // Kalimantan: big centre-top blob.
+      [[-0.42, 1.78], [0.05, 1.96], [0.48, 1.78], [0.56, 1.3], [0.3, 0.92], [-0.15, 0.85], [-0.48, 1.15], [-0.53, 1.5]],
+      // Sulawesi: K shape.
+      [[0.78, 1.72], [0.96, 1.6], [0.9, 1.32], [1.13, 1.18], [1.02, 0.99], [0.85, 1.12], [0.8, 0.9], [0.67, 1.04], [0.72, 1.35], [0.61, 1.56]],
+      // Jawa: long horizontal island.
+      [[-1.25, -0.42], [-0.4, -0.33], [0.42, -0.39], [0.52, -0.57], [-0.35, -0.67], [-1.2, -0.63]],
+      // Papua: bird-head island, right.
+      [[0.78, 0.42], [1.0, 0.64], [1.42, 0.56], [1.51, 0.28], [1.25, 0.01], [0.92, 0.04], [0.71, 0.22]],
+    ];
+    islands.forEach((pts, ii) => {
+      const shape = new THREE.Shape();
+      shape.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], pts[i][1]);
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 1 });
+      const m = new THREE.Mesh(geo, ii % 2 ? islandMat2 : islandMat);
+      m.position.z = 0.02; m.castShadow = true; m.receiveShadow = true;
+      panel.add(m);
+    });
+    // Small islands: Bali, Lombok, Sumbawa, Maluku.
+    const dots: [number, number, number][] = [[0.64, -0.52, 0.07], [0.83, -0.5, 0.06], [1.04, -0.47, 0.08], [0.96, 0.74, 0.05], [1.14, 0.87, 0.045], [0.8, 0.86, 0.045]];
+    dots.forEach(([x, y, r]) => {
+      const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.07, 12), islandMat2);
+      d.rotation.x = Math.PI / 2; d.position.set(x, y, 0.055); d.castShadow = true; panel.add(d);
+    });
+    // Wooden frame + scroll rolls top/bottom.
+    const frameMat = lam("nagaMapFrame", () => ({ color: "#5A3A22" }));
+    for (const side of [-1, 1]) {
+      const rail = box(0.1, 4.75, 0.08, frameMat); rail.position.set(side * 1.74, 0, 0.03); panel.add(rail);
+    }
+    for (const side of [-1, 1]) {
+      const roll = cyl(0.09, 0.09, 3.75, lam("nagaMapRoll", () => ({ color: "#7A4A22" })), 12);
+      roll.rotation.z = Math.PI / 2; roll.position.set(0, side * 2.42, 0.05); panel.add(roll);
+      const knobL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), frameMat);
+      knobL.position.set(-1.92, side * 2.42, 0.05); knobL.castShadow = true; panel.add(knobL);
+      const knobR = knobL.clone(); knobR.position.x = 1.92; panel.add(knobR);
+    }
+    // Stand legs + crossbar (world space, panel bottom is y -0.35).
+    for (const side of [-1, 1]) {
+      const leg = box(0.09, 1.3, 0.09, frameMat);
+      leg.position.set(side * 1.3, 0.55, -2.0); leg.rotation.x = 0.32; g.add(leg);
+      const foot = box(0.12, 0.08, 0.9, frameMat);
+      foot.position.set(side * 1.3, 0.04, -1.95); g.add(foot);
+    }
+    const cross = box(2.7, 0.08, 0.08, frameMat); cross.position.set(0, 0.32, -2.12); g.add(cross);
+    // Gold route tube (S15): Sumatra -> Jawa -> Kalimantan -> Sulawesi -> Papua.
+    const routePts: [number, number][] = [[-1.1, 1.45], [-0.85, 0.25], [-0.35, -0.5], [0.02, 1.35], [0.86, 1.3], [1.12, 0.3]];
+    this.routeCurve = new THREE.CatmullRomCurve3(routePts.map(([x, y]) => new THREE.Vector3(x, y, 0.16)));
+    const routeGeo = new THREE.TubeGeometry(this.routeCurve, 96, 0.024, 6, false);
+    this.routeTube = new THREE.Mesh(routeGeo, new THREE.MeshBasicMaterial({ color: "#E8C85A" }));
+    this.routeTube.layers.set(NOINK); panel.add(this.routeTube);
+    this.goldShimmer = plane(0.85, 0.85, new THREE.MeshBasicMaterial({ map: softDiscTex(), color: "#E8C85A", transparent: true, opacity: 0.85, depthWrite: false }));
+    this.goldShimmer.position.set(-1.1, 1.45, 0.2); this.goldShimmer.layers.set(NOINK); panel.add(this.goldShimmer);
+    // Gold return line (S18): from the panel top-right corner home to Jawa.
+    const retPts: [number, number][] = [[1.58, 2.18], [0.9, 1.05], [0.1, 0.12], [-0.35, -0.5]];
+    this.returnCurve = new THREE.CatmullRomCurve3(retPts.map(([x, y]) => new THREE.Vector3(x, y, 0.16)));
+    const retGeo = new THREE.TubeGeometry(this.returnCurve, 72, 0.03, 6, false);
+    this.returnLine = new THREE.Mesh(retGeo, new THREE.MeshBasicMaterial({ color: "#E8C85A" }));
+    this.returnLine.layers.set(NOINK); panel.add(this.returnLine);
+    const retArrowGeo = new THREE.ConeGeometry(0.09, 0.26, 8);
+    this.returnArrow = new THREE.Mesh(retArrowGeo, new THREE.MeshBasicMaterial({ color: "#E8C85A" }));
+    this.returnArrow.layers.set(NOINK); panel.add(this.returnArrow);
+    // Year plate 1970 on the panel, clear sea south-east, fully in frame.
+    this.year1970 = plane(1.15, 0.58, lam("nagaYear1970", () => ({ map: textPlate("naga1970", "1970", "#E8C85A", "#241A10", 130), transparent: true, opacity: 0 })));
+    this.year1970.position.set(0.78, -1.52, 0.1); panel.add(this.year1970);
+    // Two sailboats on the panel sea (flat relief, south-west + south-east).
     const boatMat = lam("nagaBoatHull", () => ({ color: "#5A3A22" }));
     const sailMat = lam("nagaBoatSail", () => ({ color: "#E8E0D0" }));
-    for (const [bx, bz, by] of [[-2.2, -0.6, 0.16], [2.3, -0.5, 0.17]] as const) {
+    for (const [bx, by] of [[-1.28, -1.15], [1.32, -1.0]] as const) {
       const boat = new THREE.Group();
-      const hull = box(0.35, 0.08, 0.12, boatMat); hull.position.y = 0.04; boat.add(hull);
-      const mast = cyl(0.015, 0.015, 0.3, boatMat, 6); mast.position.y = 0.2; boat.add(mast);
-      const sail = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.25, 3), sailMat);
-      sail.scale.set(1, 1, 0.1); sail.position.set(0, 0.22, 0); boat.add(sail);
-      boat.position.set(bx, by, bz); boat.rotation.y = 0.4; g.add(boat);
+      const hull = box(0.34, 0.07, 0.05, boatMat); hull.position.y = -0.1; boat.add(hull);
+      const mast = cyl(0.012, 0.012, 0.34, boatMat, 6); mast.position.y = 0.08; boat.add(mast);
+      const sailShape = new THREE.Shape();
+      sailShape.moveTo(0.02, -0.06); sailShape.lineTo(0.02, 0.24); sailShape.lineTo(0.2, -0.06); sailShape.closePath();
+      const sail = new THREE.Mesh(new THREE.ExtrudeGeometry(sailShape, { depth: 0.02, bevelEnabled: false }), sailMat);
+      boat.add(sail);
+      boat.position.set(bx, by, 0.06); panel.add(boat);
     }
   }
 
@@ -991,64 +1128,42 @@ export class World {
 
   private buildProps() {
     const g = this.props;
-    // S01/S02: the saved lontar in an open palm, close to the camera.
-    // Round 3: the hand sits BEHIND the lontar (z 0.60, y 1.16) so the
-    // palm is hidden by the lontar and only the fingertips show over its
-    // top edge; the lontar is smaller (scale 1.3) so it no longer fills
-    // the whole frame width (batch 3 it spanned the full frame).
-    this.hand = makeHand(); this.hand.position.set(0, 1.16, 0.6); this.hand.rotation.x = 0; g.add(this.hand);
-    this.handLontar = makeLontar(true, 1.3); this.handLontar.position.set(0, 1.15, 0.8); this.handLontar.rotation.set(0.08, 0.12, -0.04); g.add(this.handLontar);
-    // S02: the capital vision shimmering above the lontar. Round 2:
-    // lowered to y 1.8 and enlarged to 3.0 x 1.9; batch 2 showed only
-    // its bottom half (brick wall + roof triangle) in frame. Round 3:
-    // shrunk to 1.7 x 1.07 and lowered to y 1.75; batch 3 only the
-    // middle ~47% of the texture was in frame, so it read as a dark
-    // pyramid roof + striped wall, not a capital city.
-    this.vision = plane(1.7, 1.07, new THREE.MeshBasicMaterial({ map: visionTex(), transparent: true, opacity: 0, depthWrite: false }));
-    this.vision.position.set(0, 1.75, -0.9); this.vision.layers.set(NOINK); g.add(this.vision);
+    // RESTAGING batch 5, S01/S02: still-life hero shot. The saved lontar
+    // (makeLontar2, charred edge) rests on a red cloth on a wooden table,
+    // script side tilted toward the camera; the burning puri behind.
+    // Replaces the floating gold bar + jellyfish hand close-up.
+    this.tableGroup = new THREE.Group();
+    const tableTop = box(2.3, 0.09, 1.05, lam("nagaTableTop", () => ({ color: "#5A3A22" })));
+    tableTop.position.set(0, 0.72, 0.55); this.tableGroup.add(tableTop);
+    for (const [dx, dz] of [[-1.0, 0.15], [1.0, 0.15], [-1.0, 0.95], [1.0, 0.95]] as const) {
+      const leg = box(0.09, 0.72, 0.09, lam("nagaTableLeg", () => ({ color: "#4A2A1A" })));
+      leg.position.set(dx, 0.36, dz); this.tableGroup.add(leg);
+    }
+    const cloth = box(1.6, 0.04, 0.78, lam("nagaCloth", () => ({ color: "#7A2A2A" })));
+    cloth.position.set(0, 0.785, 0.55); this.tableGroup.add(cloth);
+    const clothTrim = box(1.64, 0.02, 0.82, lam("nagaClothTrim", () => ({ color: "#C9A227" })));
+    clothTrim.position.set(0, 0.765, 0.55); this.tableGroup.add(clothTrim);
+    g.add(this.tableGroup);
+    this.handLontar = makeLontar2(true, 1.7);
+    this.handLontar.position.set(0, 0.81, 0.55); this.handLontar.rotation.set(-0.3, 0.1, 0);
+    g.add(this.handLontar);
+    // S02: the capital vision shimmering above the lontar.
+    this.vision = plane(1.9, 1.19, new THREE.MeshBasicMaterial({ map: visionTex(), transparent: true, opacity: 0, depthWrite: false }));
+    this.vision.position.set(0, 2.0, -0.7); this.vision.layers.set(NOINK); g.add(this.vision);
     // S09/S17: the saved lontar lifted at Brandes' pointing hand.
-    // Hand position from people.ts geom.pointHand(): canvas (505, 336)
-    // at slot scale 1.1 -> world offset (+0.49, 1.52) from the slot.
-    // The lontar is offset right and tilted, so it clears his face.
-    // Round 2: rotation.x -0.5 so the leaf faces show to the camera
-    // (batch 2 read as a comb/rake: only thin leaf edges visible).
-    this.liftLontar09 = makeLontar(true, 1.5); this.liftLontar09.position.set(0.95, 1.52, -0.3); this.liftLontar09.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar09);
-    this.liftLontar17 = makeLontar(true, 1.5); this.liftLontar17.position.set(0.95, 1.52, 0.2); this.liftLontar17.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar17);
-    // S11: the original 1365 lontar (darker, older) fades out; the copy
-    // shadow (brighter) fades in; Prapanca becomes a memory silhouette.
-    // Centred on the camera look (0, 1.0, -0.8) and enlarged, so the
-    // subject is in frame, not off at the left edge.
-    this.origLontar = makeLontar(false, 1.8);
-    this.origLontar.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) (m.material as THREE.MeshLambertMaterial).color.set("#8A6A3A"); });
-    this.origLontar.position.set(0, 1.0, -0.8); this.origLontar.rotation.y = 0.2; g.add(this.origLontar);
-    this.copyLontar = makeLontar(false, 1.8);
-    this.copyLontar.position.set(0, 1.0, -0.8); this.copyLontar.rotation.y = 0.2; g.add(this.copyLontar);
-    // Round 3: the silhouette is a REAL 3D dark figure now (seated base,
-    // torso, head, writing arm), not a flat canvas plane; batch 3 the
-    // plane read as a shadow on the wall. Unlit dark material, NOINK
-    // layer, opacity follows the fade (0.7 x (1-fp)) in update().
-    this.silhouette = new THREE.Group();
-    const silMat = new THREE.MeshBasicMaterial({ color: "#1E1814", transparent: true, opacity: 0.7 });
-    this.silhouetteMats = [silMat];
-    const silBase = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), silMat);
-    silBase.scale.set(1, 0.6, 0.8); silBase.position.y = 0.35; this.silhouette.add(silBase);
-    const silTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.6, 10), silMat);
-    silTorso.position.y = 0.85; silTorso.rotation.x = 0.15; this.silhouette.add(silTorso);
-    const silHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), silMat);
-    silHead.position.y = 1.35; this.silhouette.add(silHead);
-    const silBun = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), silMat);
-    silBun.position.set(0, 1.52, -0.08); this.silhouette.add(silBun);
-    const silArm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.5, 8), silMat);
-    silArm.position.set(0.18, 0.95, 0.3); silArm.rotation.x = 0.7; this.silhouette.add(silArm);
-    this.silhouette.position.set(0, 0, -1.6);
-    this.silhouette.traverse((o) => { o.layers.set(NOINK); });
-    g.add(this.silhouette);
-    // Round 3: a stone pedestal under the S11 lontar, so the stacks no
-    // longer float in mid-air (batch 3). Gated to id 11/12 in update().
-    this.pedestal11 = new THREE.Group();
-    const ped = box(0.8, 1.0, 0.5, lam("nagaPedestal", () => ({ color: "#8A7A64" })));
-    ped.position.y = 0.5; this.pedestal11.add(ped);
-    this.pedestal11.position.set(0, 0, -0.8); g.add(this.pedestal11);
+    this.liftLontar09 = makeLontar2(true, 1.5); this.liftLontar09.position.set(0.95, 1.52, -0.3); this.liftLontar09.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar09);
+    this.liftLontar17 = makeLontar2(true, 1.5); this.liftLontar17.position.set(0.95, 1.52, 0.2); this.liftLontar17.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar17);
+    // RESTAGING batch 5, S11a/S11b twist as a real scene (was: invisible
+    // silhouette + empty stone pedestal, 55/56). S11a: Prapanca lifts the
+    // lontar under a big 1365 plate. S11b: same framing, Artha lifts the
+    // same lontar under 1740, Brandes standing witness at the right.
+    // The person + year swap on the cut IS the twist.
+    this.liftLontar11 = makeLontar2(false, 1.5);
+    this.liftLontar11.rotation.set(-0.5, 0.2, -0.3); g.add(this.liftLontar11);
+    this.plate11a = plane(1.15, 0.58, lam("nagaPlate1365", () => ({ map: textPlate("naga1365b", "1365", "#E8C85A", "#241A10", 130) })));
+    this.plate11a.position.set(-0.58, 2.34, -0.9); g.add(this.plate11a);
+    this.plate11b = plane(1.15, 0.58, lam("nagaPlate1740", () => ({ map: textPlate("naga1740b", "1740", "#E8C85A", "#241A10", 130) })));
+    this.plate11b.position.set(-0.58, 2.34, -0.9); g.add(this.plate11b);
   }
 
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
@@ -1174,7 +1289,15 @@ export class World {
       if (id === 9) k = fire.base * (1 - 0.75 * smooth(u));
       fire.cones.forEach((cone) => {
         const fl = 1 + 0.12 * Math.sin(t * 7 + (cone.userData.ph as number)) + 0.05 * pulse;
-        cone.scale.set(fl * k, fl * k, fl * k);
+        const sy = cone.userData.sy as number | undefined;
+        if (sy !== undefined) {
+          // makeFire2 tongues carry their own base scale (sxz, sy).
+          const sxz = cone.userData.sxz as number;
+          const kk = id === 9 ? (1 - 0.75 * smooth(u)) : 1;
+          cone.scale.set(fl * sxz * kk, fl * sy * kk, fl * sxz * 0.5 * kk);
+        } else {
+          cone.scale.set(fl * k, fl * k, fl * k);
+        }
       });
     }
     // ---- smoke: puffs rise in a loop, opacity fades with height ----
@@ -1250,12 +1373,12 @@ export class World {
     });
     // ---- per-shot props ----
     // S01/S02: hand + lontar close-up; S02 adds the capital vision.
-    this.hand.visible = id === 1 || id === 2;
+    this.tableGroup.visible = id === 1 || id === 2;
     this.handLontar.visible = id === 1 || id === 2;
     if (id === 1 || id === 2) {
-      const bob = Math.sin(t * 1.2) * 0.02;
-      this.handLontar.position.y = 1.15 + bob;
-      this.hand.position.y = 1.16 + bob;
+      // Ember glow breathes on the charred edge: a tiny lift-and-settle
+      // keeps the still life alive without moving the subject.
+      this.handLontar.position.y = 0.81 + Math.sin(t * 1.2) * 0.006;
     }
     this.vision.visible = id === 2;
     if (id === 2) (this.vision.material as THREE.MeshBasicMaterial).opacity = 0.9 * smooth(Math.min(1, u * 2));
@@ -1264,22 +1387,13 @@ export class World {
     this.liftLontar17.visible = id === 17;
     if (id === 9) this.liftLontar09.position.y = 1.52 + 0.06 * smooth(u);
     if (id === 17) this.liftLontar17.position.y = 1.52 + 0.06 * smooth(u);
-    // S11a/S11b: the original fades, the copy shadow fades in, the silhouette fades.
-    // fadePhase is 0 through S11a (lontar intact) and runs in S11b only.
-    const fp = fadePhase(f);
-    this.origLontar.visible = id === 11 || id === 12;
-    this.copyLontar.visible = id === 11 || id === 12;
-    this.silhouette.visible = id === 11 || id === 12;
-    this.pedestal11.visible = id === 11 || id === 12;
-    if (id === 11 || id === 12) {
-      // Fade via scale + slight rise (the lontar dissolves like smoke):
-      // the leaf meshes share lambert materials, so opacity is driven by
-      // shrinking the group and lifting it instead of transparency.
-      this.origLontar.scale.setScalar(1 - 0.4 * fp);
-      this.origLontar.position.y = 1.0 + fp * 0.8;
-      this.copyLontar.scale.setScalar(0.6 + 0.4 * fp);
-      this.silhouetteMats.forEach((m) => { m.opacity = 0.7 * (1 - fp); });
-    }
+    // S11a/S11b RESTAGING: real twist scene. Prapanca + 1365 (S11a),
+    // Artha + 1740 + Brandes witness (S11b), same framing, same lontar.
+    this.liftLontar11.visible = id === 11 || id === 12;
+    this.plate11a.visible = id === 11;
+    this.plate11b.visible = id === 12;
+    if (id === 11) this.liftLontar11.position.set(0.55, 1.52 + 0.05 * smooth(u), -0.1);
+    if (id === 12) this.liftLontar11.position.set(0.28, 1.5 + 0.05 * smooth(u), -0.1);
     // Year plates.
     this.year1365.visible = id === 10;
     this.year1740.visible = id === 13;
@@ -1292,10 +1406,13 @@ export class World {
     // S15: the gold shimmer walks Sumatra -> Papua.
     const gp = goldPhase(f);
     this.goldShimmer.visible = id === 15;
+    this.routeTube.visible = id === 15;
     if (id === 15) {
-      this.goldShimmer.position.x = -2.2 + 3.8 * gp;
-      this.goldShimmer.position.z = -1.79 + 0.05 * gp;
+      const p = this.routeCurve.getPoint(gp);
+      this.goldShimmer.position.set(p.x, p.y, 0.22);
       (this.goldShimmer.material as THREE.MeshBasicMaterial).opacity = 0.7 + 0.25 * Math.sin(t * 3);
+      const idx = this.routeTube.geometry.index;
+      if (idx) this.routeTube.geometry.setDrawRange(0, Math.floor(idx.count * Math.max(0.02, gp) / 3) * 3);
     }
     // S18: the return line draws + the 1970 plate appears.
     const rp = returnPhase(f);
@@ -1303,8 +1420,12 @@ export class World {
     this.returnArrow.visible = id === 18 && rp > 0.01;
     this.year1970.visible = id === 18;
     if (id === 18) {
-      this.returnLine.scale.x = Math.max(0.001, rp);
-      this.returnArrow.position.set(1.9 - 0.956 * 2.4 * rp, 0.36, -2.0 + 0.292 * 2.4 * rp);
+      const idx = this.returnLine.geometry.index;
+      if (idx) this.returnLine.geometry.setDrawRange(0, Math.floor(idx.count * Math.max(0.01, rp) / 3) * 3);
+      const p = this.returnCurve.getPoint(rp);
+      const tan = this.returnCurve.getTangent(rp);
+      this.returnArrow.position.set(p.x, p.y, 0.18);
+      this.returnArrow.rotation.z = Math.atan2(tan.y, tan.x) - Math.PI / 2;
       (this.year1970.material as THREE.MeshLambertMaterial).opacity = rp;
     }
     // S19: the etalase spotlight breathes.
