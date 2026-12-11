@@ -1,0 +1,72 @@
+# Nagarakretagama ASSET-FIRST Phase 4 preview aset 3D dan VFX.
+# Satu aset per frame dari komposisi NagarakretagamaAssetPreview.
+# Push workflow ini TERAKHIR agar memicu run.
+name: Render Nagarakretagama asset preview
+
+on:
+  push:
+    branches: [nagarakretagama]
+    paths: [.github/workflows/render-nagarakretagama-asset-preview.yml]
+  workflow_dispatch:
+
+jobs:
+  asset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { frame: 0, asset: "PROP3D_LONTAR_BUNDLE" }
+          - { frame: 1, asset: "PROP3D_LONTAR_HANGUS" }
+          - { frame: 2, asset: "PROP3D_LONTAR_STACK" }
+          - { frame: 3, asset: "PROP3D_MEJA_TULIS" }
+          - { frame: 4, asset: "PROP3D_RAK_LONTAR" }
+          - { frame: 5, asset: "PROP3D_ETALASE_NB9" }
+          - { frame: 6, asset: "PROP3D_LAMPU_MINYAK" }
+          - { frame: 7, asset: "PROP3D_GAMELAN" }
+          - { frame: 8, asset: "PROP3D_PANJI" }
+          - { frame: 9, asset: "PROP3D_PELAT_1365" }
+          - { frame: 10, asset: "PROP3D_PELAT_1740" }
+          - { frame: 11, asset: "PROP3D_PELAT_1970" }
+          - { frame: 12, asset: "ENV3D_GERBANG_CANDI_BENTAR" }
+          - { frame: 13, asset: "ENV3D_BANGUNAN_PURI" }
+          - { frame: 14, asset: "ENV3D_GUDANG_MESIU" }
+          - { frame: 15, asset: "ENV3D_BALAI_MAJAPAHIT" }
+          - { frame: 16, asset: "ENV3D_PONDOK_PENYALIN" }
+          - { frame: 17, asset: "ENV3D_RUANG_PERPUSTAKAAN_PURI" }
+          - { frame: 18, asset: "ENV3D_RUANG_PERPUSNAS" }
+          - { frame: 19, asset: "ENV3D_PANEL_PETA_NUSANTARA" }
+          - { frame: 20, asset: "ENV3D_KELAPA" }
+          - { frame: 21, asset: "ENV3D_PISANG" }
+          - { frame: 22, asset: "ENV3D_BERINGIN" }
+          - { frame: 23, asset: "VFX_API" }
+          - { frame: 24, asset: "VFX_ASAP" }
+          - { frame: 25, asset: "VFX_LEDAKAN_MESIU" }
+          - { frame: 26, asset: "VFX_ABU_DEBU" }
+          - { frame: 27, asset: "VFX_KILAU_RUTE" }
+          - { frame: 28, asset: "ENV3D_KORIDOR_PURI_TERBAKAR" }
+          - { frame: 29, asset: "ENV3D_IBUKOTA_MAJAPAHIT" }
+          - { frame: 30, asset: "ENV3D_RUANG_PETA" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nagarakretagama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nagarakretagama
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nagarakretagama
+      - run: npx remotion browser install
+        working-directory: nagarakretagama
+      - run: |
+          mkdir -p assets/previews/3d
+          npx remotion still src/index.ts NagarakretagamaAssetPreview assets/previews/3d/${{ matrix.asset }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: nagarakretagama
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nagarakretagama-asset-preview-${{ matrix.asset }}
+          path: nagarakretagama/assets/previews/3d/${{ matrix.asset }}.jpg
+          retention-days: 30
