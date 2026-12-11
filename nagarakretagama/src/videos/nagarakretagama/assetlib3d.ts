@@ -212,22 +212,24 @@ const strut = (a: THREE.Vector3, b: THREE.Vector3, r: number, mat: THREE.Materia
 };
 const tube = (pts: THREE.Vector3[], r: number, mat: THREE.Material, closed = false, seg = 64) =>
   mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, closed), seg, r, 7, closed), mat);
-/** Hip roof: 4-sided cone scaled to a rectangle, apex ridge flattened. */
+/** Hip roof: 4-sided cone scaled to a rectangle, apex ridge flattened.
+ *  Rotation is baked into the geometry: put() overwrites mesh.rotation,
+ *  which silently un-rotated every roof placed through it (QC Phase 4). */
 const hipRoof = (w: number, h: number, d: number, mat: THREE.Material) => {
-  const m = mesh(new THREE.ConeGeometry(0.72, h, 4, 1), mat);
+  const geo = new THREE.ConeGeometry(0.72, h, 4, 1);
+  geo.rotateY(Math.PI / 4);
+  const m = mesh(geo, mat);
   m.scale.set(w / 1.02, 1, d / 1.02);
-  m.rotation.y = Math.PI / 4;
   return m;
 };
-/** Gabled prism roof along x. */
+/** Gabled prism roof along x. Rotation baked into geometry, see hipRoof. */
 const gableRoof = (w: number, h: number, d: number, mat: THREE.Material) => {
   const shape = new THREE.Shape();
   shape.moveTo(-d / 2, 0); shape.lineTo(d / 2, 0); shape.lineTo(0, h); shape.closePath();
   const geo = new THREE.ExtrudeGeometry(shape, { depth: w, bevelEnabled: false });
   geo.translate(0, 0, -w / 2);
-  const m = mesh(geo, mat);
-  m.rotation.y = Math.PI / 2;
-  return m;
+  geo.rotateY(Math.PI / 2);
+  return mesh(geo, mat);
 };
 
 // ---------------------------------------------------------------------------
@@ -332,10 +334,10 @@ export const makeLontarStack = (): Asset3D => {
   }
   // One bundle leaning against the rack leg.
   const lean = makeLontarBundle({ scale: 1.1, leaves: 8 });
-  lean.g.position.set(0.86, 0.02, 0.3);
+  lean.g.position.set(0.7, 0.02, 0.3);
   lean.g.rotation.set(-0.5, 0.4, 0.12);
   g.add(lean.g);
-  return asset(g, 2.0, y + 0.1, 0.85);
+  return asset(g, 2.3, y + 0.1, 0.85);
 };
 
 // ---------------------------------------------------------------------------
@@ -367,7 +369,7 @@ export const makeMejaTulis = (): Asset3D => {
   // Blank leaves waiting on the left, finished bundle on the right.
   for (let i = 0; i < 5; i++) {
     const blank = mesh(leafGeo(0.92, 0.27, 0.012, 0.01), std(leafTones[i % 4], { roughness: 0.95 }));
-    put(g, blank, -0.62 + (i % 2) * 0.012, 0.505 + i * 0.016, -0.2, 0, 0.22 + i * 0.02, 0);
+    put(g, blank, -0.5 + (i % 2) * 0.012, 0.505 + i * 0.016, -0.2, 0, 0.22 + i * 0.02, 0);
   }
   const done = makeLontarBundle({ scale: 0.82, leaves: 9 });
   done.g.position.set(0.55, 0.5, -0.18);
@@ -667,7 +669,10 @@ export const makePanji = (h = 3.4): Asset3D => {
   const base = Float32Array.from((geo.attributes.position as THREE.BufferAttribute).array);
   const clothMat = std("#FFFFFF", { map: bannerTex(), side: THREE.DoubleSide, roughness: 0.95 });
   const cloth = mesh(geo, clothMat);
-  cloth.position.set(0, barY - clothH / 2 - 0.03, 0.02);
+  // Cloth hangs in FRONT of the pole: wave amplitude reaches ~0.13, pole
+  // radius ~0.04, so z 0.18 keeps the sun motif clear of the pole at all t
+  // (QC Phase 4: pole split the motif at z 0.02).
+  cloth.position.set(0, barY - clothH / 2 - 0.03, 0.18);
   g.add(cloth);
   // Gold fringe cones along the bottom edge, following the wave.
   const fringe: THREE.Mesh[] = [];
@@ -693,7 +698,7 @@ export const makePanji = (h = 3.4): Asset3D => {
     geo.computeVertexNormals();
     fringe.forEach((f, i) => {
       const x = -clothW / 2 + (i / 8) * clothW;
-      f.position.set(x, barY - clothH - 0.09, 0.02 + waveZ(x, -clothH / 2, t));
+      f.position.set(x, barY - clothH - 0.09, 0.18 + waveZ(x, -clothH / 2, t));
     });
   };
   update(0);
@@ -808,7 +813,7 @@ export const makePisang = (seed = 5): Asset3D => {
     }
   }
   const crown = new THREE.Group();
-  crown.position.y = 2.55;
+  crown.position.y = 2.4;
   g.add(crown);
   // Big paddle leaves: tapered, bent plane geometry with a centre rib.
   const leafShapeGeo = (len: number, wid: number) => {
@@ -973,8 +978,7 @@ export const makeGerbangCandiBentar = (): Asset3D => {
     const shrine = box(0.42, 0.72, 0.42, brickMat(1, 1.4));
     put(g, shrine, side * 1.95, 0.58, 1.0);
     const shrineRoof = cone(0.38, 0.34, ijukMat(2, 1), 4);
-    shrineRoof.rotation.y = Math.PI / 4;
-    put(g, shrineRoof, side * 1.95, 1.12, 1.0);
+    put(g, shrineRoof, side * 1.95, 1.12, 1.0, 0, Math.PI / 4, 0);
   }
   // Stone path through the split.
   for (let i = 0; i < 5; i++) {
@@ -1015,7 +1019,7 @@ export const makeBangunanPuri = (): Asset3D => {
   // Two-tier ijuk hip roof with ridge ornaments.
   const roof1 = hipRoof(5.6, 1.25, 4.5, ijukMat(5, 2));
   put(g, roof1, 0, 3.05, 0);
-  put(g, box(2.5, 0.34, 1.7, brickMat(2.4, 0.7)), 0, 3.62, 0);
+  put(g, box(2.5, 0.8, 1.7, brickMat(2.4, 0.7)), 0, 3.45, 0);
   const roof2 = hipRoof(3.3, 1.05, 2.5, ijukMat(4, 2));
   put(g, roof2, 0, 4.28, 0);
   put(g, cone(0.14, 0.5, goldMat(), 8), 0, 5.0, 0);
@@ -1125,7 +1129,9 @@ export const makeBalaiMajapahit = (): Asset3D => {
   for (const [w, h, d, y] of tiers) {
     const roof = hipRoof(w, h, d, ijukMat(6, 2));
     put(g, roof, 0, y, 0);
-    put(g, box(w * 0.52, 0.2, d * 0.52, brickMat(2.6, 0.5)), 0, y + h * 0.42, 0);
+    // Brick drum between tiers: tall and sunk into the slope so it emerges
+    // near the centre as a band, corners never poke through (QC Phase 4).
+    put(g, box(w * 0.44, h * 0.8, d * 0.44, brickMat(2.6, 0.5)), 0, y + h * 0.15, 0);
   }
   put(g, cone(0.13, 0.55, goldMat(), 8), 0, 5.65, 0);
   // Stepped throne with red cushion and gold back.
@@ -1215,7 +1221,7 @@ export const makePondokPenyalin = (): Asset3D => {
   g.add(lamp.g);
   const stack = makeLontarStack();
   stack.g.scale.setScalar(0.8);
-  stack.g.position.set(1.35, 0.96, -0.55);
+  stack.g.position.set(1.08, 0.96, -0.6);
   g.add(stack.g);
   const update = (t: number) => { lamp.update(t); };
   return asset(g, 4.9, 4.95, 4.4, update);
@@ -1400,19 +1406,23 @@ const ISLANDS: { name: string; pts: Pt[]; peak?: Pt }[] = [
   { name: "Sulawesi", peak: [0.8, 1.24], pts: [
     [0.64, 1.76], [0.77, 1.85], [0.85, 1.72], [0.97, 1.66], [1.17, 1.62],
     [1.21, 1.49], [1.02, 1.43], [0.9, 1.37], [1.1, 1.24], [1.25, 1.11],
-    [1.16, 0.99], [0.96, 1.07], [0.88, 1.0], [0.94, 0.79], [0.9, 0.61],
-    [0.77, 0.65], [0.75, 0.88], [0.69, 1.03], [0.55, 0.91], [0.45, 0.79],
-    [0.51, 0.67], [0.64, 0.84], [0.66, 1.05], [0.57, 1.24], [0.6, 1.48],
+    [1.16, 0.99], [0.96, 1.07], [0.88, 1.0], [0.94, 0.84], [0.9, 0.72],
+    [0.77, 0.76], [0.75, 0.92], [0.69, 1.03], [0.55, 0.95], [0.45, 0.85],
+    [0.51, 0.74], [0.64, 0.88], [0.66, 1.05], [0.57, 1.24], [0.6, 1.48],
   ] },
   { name: "Jawa", peak: [-0.45, -0.46], pts: [
     [-1.4, -0.37], [-1.16, -0.29], [-0.86, -0.34], [-0.56, -0.29], [-0.26, -0.35],
     [0.04, -0.31], [0.29, -0.37], [0.43, -0.47], [0.29, -0.58], [0.0, -0.53],
     [-0.3, -0.62], [-0.6, -0.55], [-0.9, -0.64], [-1.18, -0.59], [-1.4, -0.51],
   ] },
-  { name: "Papua", peak: [1.08, 0.27], pts: [
-    [0.6, 0.27], [0.56, 0.43], [0.66, 0.58], [0.83, 0.63], [0.93, 0.53],
-    [0.89, 0.4], [1.03, 0.44], [1.23, 0.5], [1.42, 0.44], [1.52, 0.3],
-    [1.41, 0.15], [1.19, 0.07], [0.95, 0.03], [0.75, 0.07], [0.63, 0.15],
+  // Papua with a clear bird head (Kepala Burung) at the west, neck pinch,
+  // then the body tapering east; the plain oval read as part of Sulawesi
+  // in QC Phase 4.
+  { name: "Papua", peak: [1.15, 0.24], pts: [
+    [0.56, 0.32], [0.6, 0.45], [0.7, 0.53], [0.83, 0.51], [0.88, 0.41],
+    [0.86, 0.33], [0.98, 0.4], [1.18, 0.45], [1.4, 0.4], [1.54, 0.27],
+    [1.45, 0.13], [1.22, 0.03], [0.97, -0.01], [0.8, 0.03], [0.72, 0.13],
+    [0.68, 0.23], [0.62, 0.26],
   ] },
 ];
 const mapSeaTex = () => ctex("a3MapSea", 1024, 1408, (g, r) => {
@@ -2154,8 +2164,7 @@ export const makeIbukotaMajapahit = (): Asset3D => {
   for (const nx of [-3.35, -2.35, 2.35, 3.35]) {
     put(g, box(0.44, 0.72, 0.2, brickMat(0.9, 1.4)), nx, 1.32, -2.1);
     const nicheRoof = cone(0.4, 0.36, ijukMat(2, 1), 4);
-    nicheRoof.rotation.y = Math.PI / 4;
-    put(g, nicheRoof, nx, 1.86, -2.1);
+    put(g, nicheRoof, nx, 1.86, -2.1, 0, Math.PI / 4, 0);
     put(g, sph(0.07, goldMat(), 10, 8), nx, 2.1, -2.1);
     const lamp = makeLampuMinyak(0.85);
     lamp.g.position.set(nx, 0.92, -2.02);
