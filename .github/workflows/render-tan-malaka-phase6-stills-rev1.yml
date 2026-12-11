@@ -1,0 +1,62 @@
+# Tan Malaka Phase 6 stills: mid-frame tiap shot + frame CTA.
+# Komposisi TanMalakaPhase6 (2220 frame). Push workflow ini TERAKHIR
+# agar memicu run. Path filter persis nama file workflow ini sendiri.
+name: Render Tan Malaka phase6 stills rev1
+
+on:
+  push:
+    branches: [tan-malaka]
+    paths: [.github/workflows/render-tan-malaka-phase6-stills-rev1.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { frame: 52, shot: "S01" }
+          - { frame: 168, shot: "S02" }
+          - { frame: 262, shot: "S03" }
+          - { frame: 352, shot: "S04" }
+          - { frame: 469, shot: "S05" }
+          - { frame: 579, shot: "S06" }
+          - { frame: 667, shot: "S07" }
+          - { frame: 743, shot: "S08" }
+          - { frame: 873, shot: "S09" }
+          - { frame: 1020, shot: "S10" }
+          - { frame: 1113, shot: "S11" }
+          - { frame: 1213, shot: "S12" }
+          - { frame: 1333, shot: "S13" }
+          - { frame: 1468, shot: "S14" }
+          - { frame: 1632, shot: "S15" }
+          - { frame: 1753, shot: "S16" }
+          - { frame: 1836, shot: "S17" }
+          - { frame: 1917, shot: "S18" }
+          - { frame: 2011, shot: "S19" }
+          - { frame: 2144, shot: "S20" }
+          - { frame: 2205, shot: "CTA" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tan-malaka }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: tan-malaka
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: tan-malaka
+      - run: npx remotion browser install
+        working-directory: tan-malaka
+      - run: |
+          mkdir -p stills/phase6
+          npx remotion still src/index.ts TanMalakaPhase6 stills/phase6/${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: tan-malaka
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tan-malaka-phase6-stills-rev1-${{ matrix.shot }}
+          path: tan-malaka/stills/phase6/${{ matrix.shot }}.jpg
+          retention-days: 30
