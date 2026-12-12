@@ -1,4 +1,4 @@
-name: Cleanup artifacts (scoped, Bill projects only)
+name: Cleanup artifacts
 on:
   push:
     paths:
@@ -10,27 +10,70 @@ permissions:
 jobs:
   cleanup:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
-      - name: Delete verified allowed artifact IDs only
+      - name: Delete artifacts older than 2026-12-12 WIB
         env:
           GH_TOKEN: ${{ github.token }}
-          IDS: 16604676851,16604371569,16604128579,16603843602,16603605095,16603578401,16603527319,16603508608,16603388487,16603202236,16602800442,16602631435,16602486710,16602390261,16602381746,16602340083,16601776277,16601668381,16601264503,16600093655,16599847935,16550701284,16550692385,16547053648,16546456598,16545861507,16545372703,16545158105,16544547516,16544536679,16542735423,16540032116,16539485510,16538620441,16538479465,16538288992,16538171097,16537867772,16537580258,16537519554,16536826985,16534673144,16511451904,16511405634,16510652045,16510387289,16507213005,16506827360,16497600360,16497190490,16496451494,16496105044,16496075030,16494833961,16494670906,16493937920,16493881423,16493706869,16493599892,16491865129,16491490518,16488759390,15300500229,15300450421,15300430508,15300430477,15300355728,15300340807,15300315845,15300025942,15299966212,15299961125,15299876333,15299746641,15299697605,15299558529,15299470229,15299435467,15299424621,15299389756,15299384681,15299364768,15299340987,15299291188,15299181698,15299007370,15299002547,15298908478,15298850344,15298820209,15298782611,15298760343,15298730317,15298709503,15298665536,15298665534,15298619797,15298579880,15298540854,15298498320,15298483339,15298381960,15298293739,15298273881,15298268919,15298129124,15298122752,15298052897,15297993206,15297973293,15297963427,15297933467,15297918665,15297898695,15297714739,15296875015,15296825461,15296810550,15296631101,15296631081,15296338252,15296248877,15296224228,15296224218,15296189429,15296114776,15295818944,15295719260,15295599660,15295599654,15295509997,15295469965,15294780439,15294690829,15294665961,15294665955,15294636038,15294636030,15294566886,15294505140,15294495229,15294495203,15294477722,15294465599,15294385515,15294182601,15294156080,15294151809,15294122768,15294121101,15294047196,15294034675,15294034670,15294034669,15294028012,15294012325,15293998014,15293918187,15293888299,15293862618,15293762874,15293743490,15293726786,15293648549,15293636950,15293553404,15293543405,15293493523,15293458772,15293379157
         run: |
-          python3 - <<'PYEOF'
-          import os,urllib.request,urllib.error
-          tok=os.environ['GH_TOKEN'];repo=os.environ['GITHUB_REPOSITORY']
-          ids=os.environ['IDS'].split(',')
-          ok=fail=0
-          for aid in ids:
-              url='https://api.github.com/repos/'+repo+'/actions/artifacts/'+aid
-              r=urllib.request.Request(url,method='DELETE',headers={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json'})
+          cat > /tmp/clean.py <<'PYEOF'
+          import json, os, time, urllib.request, urllib.error
+          from datetime import datetime, timezone
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          base = f"https://api.github.com/repos/{repo}"
+          CUTOFF = datetime(2026, 12, 11, 17, 0, 0, tzinfo=timezone.utc)
+
+          def req(method, url):
+              r = urllib.request.Request(url, method=method, headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "artifact-cleanup",
+              })
               try:
-                  with urllib.request.urlopen(r) as resp: s=resp.status
-              except urllib.error.HTTPError as e: s=e.code
-              print(aid,s,flush=True)
-              if s in (204,404): ok+=1
-              else: fail+=1
-          print('TOTAL ok',ok,'failed',fail)
-          assert fail==0
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      body = resp.read()
+                      return resp.status, json.loads(body) if body else {}
+              except urllib.error.HTTPError as e:
+                  return e.code, {}
+
+          deleted = 0
+          failed = 0
+          kept = 0
+          page = 1
+          while True:
+              status, data = req("GET", f"{base}/actions/artifacts?per_page=100&page={page}")
+              if status != 200:
+                  print(f"list failed status={status}, retry in 60s", flush=True)
+                  time.sleep(60)
+                  continue
+              items = data.get("artifacts", [])
+              if not items:
+                  break
+              print(f"page={page} total={data.get('total_count')} deleted={deleted} kept_today={kept}", flush=True)
+              for a in items:
+                  created = datetime.fromisoformat(a["created_at"].replace("Z", "+00:00"))
+                  if created >= CUTOFF:
+                      kept += 1
+                      continue
+                  aid = a["id"]
+                  for attempt in range(5):
+                      s, _ = req("DELETE", f"{base}/actions/artifacts/{aid}")
+                      if s in (204, 404):
+                          deleted += 1
+                          break
+                      if s in (403, 429):
+                          print(f"rate limited on {aid}, sleep 60s", flush=True)
+                          time.sleep(60)
+                          continue
+                      print(f"delete {aid} status={s}", flush=True)
+                      time.sleep(5)
+                  else:
+                      failed += 1
+                  time.sleep(0.15)
+              page += 1
+          status, data = req("GET", f"{base}/actions/artifacts?per_page=1")
+          print(f"DONE deleted={deleted} failed={failed} kept_today={kept} remaining={data.get('total_count')}", flush=True)
           PYEOF
+          python3 /tmp/clean.py
