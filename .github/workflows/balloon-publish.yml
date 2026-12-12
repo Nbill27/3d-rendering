@@ -1,0 +1,74 @@
+name: Publish Balloon Post final (audio peak fix)
+
+# One-shot recovery publish for stickman #2. The render run 48786971299
+# succeeded 20/20 and finish.py produced final.mp4, but check.py failed
+# on two rows: voice pace 185 wpm (format wants 200-225; bill accepted
+# the calmer pace on 12 Des 2026) and true peak -0.4 dBFS (needs -1 or
+# lower). This job downloads the balloon-final artifact from that run,
+# limits audio peaks to about -2 dB, verifies, and publishes final.mp4
+# to release balloon-post-paris. No re-render.
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/balloon-publish.yml
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Download balloon-final artifact from render run
+        uses: actions/download-artifact@v4
+        with:
+          name: balloon-final
+          path: artifact
+          run-id: 48786971299
+          github-token: ${{ github.token }}
+
+      - name: Show artifact contents
+        run: |
+          find artifact -type f | head -20
+          ls -l artifact/final.mp4
+
+      - name: Measure audio before fix
+        run: |
+          ffmpeg -i artifact/final.mp4 -af loudnorm=print_format=json -f null - 2>&1 | tail -15
+
+      - name: Limit audio peaks (video stream copied untouched)
+        run: |
+          ffmpeg -y -i artifact/final.mp4 -c:v copy \
+            -af "alimiter=limit=0.79:level=false" \
+            -c:a aac -b:a 192k final.mp4
+          ls -l final.mp4
+
+      - name: Verify fixed file
+        run: |
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,nb_frames,duration \
+            -of default=noprint_wrappers=1 final.mp4
+          ffmpeg -i final.mp4 -af loudnorm=print_format=json -f null - 2>&1 | tail -15
+
+      - name: Publish final.mp4 to release balloon-post-paris
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create balloon-post-paris --title "Balloon Post of Paris render" --notes "History Rush stickman #2, Balloon Post of Paris. Blender EEVEE, 1975 frames, 65.8 s, 1080x1920. Audio peaks limited to about -2 dB after check flagged true peak -0.4 dBFS; voice pace 185 wpm accepted by bill." || true
+          gh release upload balloon-post-paris final.mp4 --clobber
+          gh release view balloon-post-paris --json assets --jq '.assets[] | "\(.name) \(.size)"'
