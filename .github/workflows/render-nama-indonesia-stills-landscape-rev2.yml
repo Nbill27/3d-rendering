@@ -1,0 +1,82 @@
+# Nama Indonesia landscape stills QA REV2: mid frame of every shot S01-S40.
+# Composition NamaIndonesiaLandscape 1920x1080, frame table LOCKED 8137.
+# Push this workflow LAST so it triggers the run. Path filter is exactly
+# this workflow file name, nothing else.
+name: Render Nama Indonesia stills landscape rev2
+
+on:
+  push:
+    branches: [nama-indonesia]
+    paths: [.github/workflows/render-nama-indonesia-stills-landscape-rev2.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          - { shot: "S01", frame: 87 }
+          - { shot: "S02", frame: 278 }
+          - { shot: "S03", frame: 497 }
+          - { shot: "S04", frame: 729 }
+          - { shot: "S05", frame: 948 }
+          - { shot: "S06", frame: 1160 }
+          - { shot: "S07", frame: 1366 }
+          - { shot: "S08", frame: 1574 }
+          - { shot: "S09", frame: 1790 }
+          - { shot: "S10", frame: 1993 }
+          - { shot: "S11", frame: 2196 }
+          - { shot: "S12", frame: 2398 }
+          - { shot: "S13", frame: 2600 }
+          - { shot: "S14", frame: 2813 }
+          - { shot: "S15", frame: 3031 }
+          - { shot: "S16", frame: 3247 }
+          - { shot: "S17", frame: 3471 }
+          - { shot: "S18", frame: 3699 }
+          - { shot: "S19", frame: 3912 }
+          - { shot: "S20", frame: 4096 }
+          - { shot: "S21", frame: 4257 }
+          - { shot: "S22", frame: 4437 }
+          - { shot: "S23", frame: 4651 }
+          - { shot: "S24", frame: 4859 }
+          - { shot: "S25", frame: 5071 }
+          - { shot: "S26", frame: 5277 }
+          - { shot: "S27", frame: 5473 }
+          - { shot: "S28", frame: 5656 }
+          - { shot: "S29", frame: 5854 }
+          - { shot: "S30", frame: 6057 }
+          - { shot: "S31", frame: 6261 }
+          - { shot: "S32", frame: 6476 }
+          - { shot: "S33", frame: 6671 }
+          - { shot: "S34", frame: 6870 }
+          - { shot: "S35", frame: 7081 }
+          - { shot: "S36", frame: 7271 }
+          - { shot: "S37", frame: 7429 }
+          - { shot: "S38", frame: 7603 }
+          - { shot: "S39", frame: 7808 }
+          - { shot: "S40", frame: 8027 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nama-indonesia }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nama-indonesia
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nama-indonesia
+      - run: npx remotion browser install
+        working-directory: nama-indonesia
+      - run: |
+          mkdir -p stills/landscape-rev2
+          npx remotion still src/index.ts NamaIndonesiaLandscape stills/landscape-rev2/${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: nama-indonesia
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nama-indonesia-stills-landscape-rev2-${{ matrix.shot }}
+          path: nama-indonesia/stills/landscape-rev2/${{ matrix.shot }}.jpg
+          retention-days: 30
