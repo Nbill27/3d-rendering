@@ -109,9 +109,13 @@ jobs:
           print(f"pixel check OK: {len(SAMPLES)} sampled frames all have real content")
           PYEOF
       - run: |
+          # Tanpa -shortest: audio tepat 101,63 dtk memotong frame terakhir
+          # (run 48959210165 terhitung 3048 dari 3049). -frames:v mengunci
+          # tepat 3049 frame video.
           ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -frames:v 3049 \
             -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
-            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            -c:a aac -b:a 192k -ar 48000 -ac 2 -movflags +faststart \
             FINAL_ROHMAN_MOTIVATOR.mp4
           ffprobe -hide_banner FINAL_ROHMAN_MOTIVATOR.mp4
           FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_ROHMAN_MOTIVATOR.mp4)
