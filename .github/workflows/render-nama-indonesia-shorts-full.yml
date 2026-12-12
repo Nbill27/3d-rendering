@@ -1,0 +1,122 @@
+# Nama Indonesia SHORTS teaser FULL render: 8 parallel chunks plus
+# assemble job decoding audio mix, running assemble_shorts.py,
+# encoding FINAL_NAMA_INDONESIA_SHORTS.mp4 with ffmpeg.
+# Composition NamaIndonesiaShorts 1080x1920 30 fps, frame table
+# LOCKED 1627 frames = 54.233 s. Cut: hook 1850 + creator rejects
+# INDUNESIA + Logan changes U to O + payoff + comment question,
+# then blur end card with YouTube logo from code, watch-full text,
+# INFOIN AJA and @elbill7761 largest (wowo direction 2026-12-12).
+# Chunk plan: chunks 0-6 = 204 frames each, chunk 7 = 199 frames,
+# total 7 * 204 + 199 = 1627, no gap, no overlap.
+# Audio: nama-indonesia/audio/shorts_mix_flac_parts/shorts_mix.flac.b64.part*
+# (6 parts) reassembles to shorts_mix.flac, lossless, PCM identical
+# to shorts_mix.wav (54.233 s, 48 kHz stereo, -15.63 LUFS,
+# TP -1.51 dBTP). FLAC sha256 6a9a5fe7e701d6c52fc456bea42d67
+# efa9ce5a3a409b4890d6942e71b8986455. FLAC sha check runs in the
+# assemble job before encoding.
+# Push order: audio parts and code first, workflow LAST so it
+# triggers the run. Path filter is exactly this workflow file
+# name, nothing else.
+# Frame-count gate uses ffprobe -count_frames nb_read_frames bare
+# number, must be exactly 1627. Pixel-check sampled frames (mid
+# frame of all 9 shots plus blur end card) guards blank renders.
+# No -shortest: audio and video are both 54.233 s.
+name: Render Nama Indonesia shorts full (8 parallel)
+
+on:
+  push:
+    branches: [nama-indonesia]
+    paths: [.github/workflows/render-nama-indonesia-shorts-full.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - { chunk: 0, start: 0, end: 203, count: 204 }
+          - { chunk: 1, start: 204, end: 407, count: 204 }
+          - { chunk: 2, start: 408, end: 611, count: 204 }
+          - { chunk: 3, start: 612, end: 815, count: 204 }
+          - { chunk: 4, start: 816, end: 1019, count: 204 }
+          - { chunk: 5, start: 1020, end: 1223, count: 204 }
+          - { chunk: 6, start: 1224, end: 1427, count: 204 }
+          - { chunk: 7, start: 1428, end: 1626, count: 199 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nama-indonesia }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nama-indonesia
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nama-indonesia
+      - run: npx remotion browser install
+        working-directory: nama-indonesia
+      - run: |
+          mkdir -p frames
+          npx remotion render src/index.ts NamaIndonesiaShorts frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="${{ matrix.start }}-${{ matrix.end }}" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "${{ matrix.count }}"
+        working-directory: nama-indonesia
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nama-indonesia-shorts-frames-chunk-${{ matrix.chunk }}
+          path: nama-indonesia/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nama-indonesia }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nama-indonesia-shorts-frames-chunk-*
+          path: frames
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode shorts audio mix
+        run: |
+          cat nama-indonesia/audio/shorts_mix_flac_parts/shorts_mix.flac.b64.part* | base64 -d > shorts_mix.flac
+          echo "6a9a5fe7e701d6c52fc456bea42d67efa9ce5a3a409b4890d6942e71b8986455  shorts_mix.flac" | sha256sum -c -
+          ffmpeg -y -i shorts_mix.flac -ar 48000 -ac 2 -c:a pcm_s16le shorts_mix.wav
+          ls -l shorts_mix.flac shorts_mix.wav
+          ffprobe -hide_banner shorts_mix.wav
+      - run: python3 nama-indonesia/scripts/assemble_shorts.py frames frames-seq
+      - name: Pixel-check sampled frames (blank/broken guard)
+        run: |
+          pip3 install -q pillow
+          python3 - <<'EOF'
+          from PIL import Image
+          SAMPLES = [87, 278, 497, 724, 937, 1121, 1281, 1396, 1480, 1600]
+          bad = []
+          for f in SAMPLES:
+              im = Image.open(f"frames-seq/frame-{f:05d}.jpeg").convert("RGB").resize((16, 16))
+              n = len(set(im.getdata()))
+              print(f"frame {f}: {n} unique colours in 16x16")
+              if n < 20:
+                  bad.append((f, n))
+          if bad:
+              raise SystemExit(f"BLANK/BROKEN frames: {bad}")
+          print(f"pixel check OK: {len(SAMPLES)} sampled frames all have real content")
+          EOF
+      - run: |
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%05d.jpeg -i shorts_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -movflags +faststart \
+            FINAL_NAMA_INDONESIA_SHORTS.mp4
+          ffprobe -hide_banner FINAL_NAMA_INDONESIA_SHORTS.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_NAMA_INDONESIA_SHORTS.mp4)
+          echo "frames: $FRAMES"
+          test "$FRAMES" = "1627"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_NAMA_INDONESIA_SHORTS
+          path: FINAL_NAMA_INDONESIA_SHORTS.mp4
+          retention-days: 30
