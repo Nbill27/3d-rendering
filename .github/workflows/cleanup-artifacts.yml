@@ -10,20 +10,32 @@ permissions:
 jobs:
   cleanup:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
-      - name: Delete artifacts older than 2026-12-12 WIB
+      - name: Delete INFOIN AJA artifacts by name pattern
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > /tmp/clean.py <<'PYEOF'
-          import json, os, time, urllib.request, urllib.error
-          from datetime import datetime, timezone
+          import json, os, re, time, urllib.request, urllib.error
+          from collections import defaultdict
 
           token = os.environ["GH_TOKEN"]
           repo = os.environ["GITHUB_REPOSITORY"]
           base = f"https://api.github.com/repos/{repo}"
-          CUTOFF = datetime(2026, 12, 11, 17, 0, 0, tzinfo=timezone.utc)
+          PATTERNS = [
+              "nama-indonesia", "nama_indonesia", "rohman", "bowo",
+              "tan-malaka", "tan_malaka", "pinjol", "ujangkeju", "judol",
+              "omongannya", "kicaumania", "blambangan", "nagarakretagama",
+              "trulekjawa", "candisukuh", "rangkong", "keumalahayati",
+              "ratushima", "singhasari", "majapahit", "borobudur", "konda",
+              "api-papua", "minecraft-desa", "podcast-tirta", "badak",
+              "komodo", "orangutan", "gunungapi", "rinjani", "toba",
+              "rupiah", "350tahun", "ijen", "siminvest", "surabaya-story",
+              "bayangan", "manusia-sawit", "chatphone", "lyric-studio",
+              "vscode-jawa", "vscode-wiro", "typography-jawa", "bullying",
+              "stubby", "final_voc", "voc-frames", "voc-stills", "mbg",
+          ]
 
           def req(method, url):
               r = urllib.request.Request(url, method=method, headers={
@@ -38,9 +50,8 @@ jobs:
               except urllib.error.HTTPError as e:
                   return e.code, {}
 
-          # Collect all target IDs first; deleting while paging skips items
           targets = []
-          kept = 0
+          kept = []
           page = 1
           while True:
               status, data = req("GET", f"{base}/actions/artifacts?per_page=100&page={page}")
@@ -52,33 +63,42 @@ jobs:
               if not items:
                   break
               for a in items:
-                  created = datetime.fromisoformat(a["created_at"].replace("Z", "+00:00"))
-                  if created >= CUTOFF:
-                      kept += 1
+                  name = a["name"].lower()
+                  if any(p in name for p in PATTERNS):
+                      targets.append(a)
                   else:
-                      targets.append(a["id"])
-              print(f"page={page} targets={len(targets)} kept_today={kept}", flush=True)
+                      kept.append(a)
               page += 1
-          print(f"deleting {len(targets)} artifacts, keeping {kept} from today", flush=True)
+
+          print(f"targets={len(targets)} size_GB={sum(a['size_in_bytes'] for a in targets)/1e9:.2f}", flush=True)
+          groups = defaultdict(lambda: [0, 0])
+          for a in kept:
+              key = re.sub(r"[-_]?\d+$", "", a["name"])
+              groups[key][0] += 1
+              groups[key][1] += a["size_in_bytes"]
+          print(f"kept={len(kept)} size_GB={sum(a['size_in_bytes'] for a in kept)/1e9:.2f}", flush=True)
+          for key, (n, size) in sorted(groups.items(), key=lambda kv: -kv[1][1]):
+              print(f"KEPT {size/1e6:.1f} MB x{n} {key}", flush=True)
+
           deleted = 0
           failed = 0
-          if True:
-              for aid in targets:
-                  for attempt in range(5):
-                      s, _ = req("DELETE", f"{base}/actions/artifacts/{aid}")
-                      if s in (204, 404):
-                          deleted += 1
-                          break
-                      if s in (403, 429):
-                          print(f"rate limited on {aid}, sleep 60s", flush=True)
-                          time.sleep(60)
-                          continue
-                      print(f"delete {aid} status={s}", flush=True)
-                      time.sleep(5)
-                  else:
-                      failed += 1
-                  time.sleep(0.15)
+          for a in targets:
+              aid = a["id"]
+              for attempt in range(5):
+                  s, _ = req("DELETE", f"{base}/actions/artifacts/{aid}")
+                  if s in (204, 404):
+                      deleted += 1
+                      break
+                  if s in (403, 429):
+                      print(f"rate limited on {aid}, sleep 60s", flush=True)
+                      time.sleep(60)
+                      continue
+                  print(f"delete {aid} status={s}", flush=True)
+                  time.sleep(5)
+              else:
+                  failed += 1
+              time.sleep(0.15)
           status, data = req("GET", f"{base}/actions/artifacts?per_page=1")
-          print(f"DONE deleted={deleted} failed={failed} kept_today={kept} remaining={data.get('total_count')}", flush=True)
+          print(f"DONE deleted={deleted} failed={failed} remaining={data.get('total_count')}", flush=True)
           PYEOF
           python3 /tmp/clean.py
