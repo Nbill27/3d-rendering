@@ -1,0 +1,143 @@
+# Nama Indonesia landscape FULL render: 24 parallel chunks plus
+# assemble job decoding audio mix, running assemble.py, encoding
+# FINAL_NAMA_INDONESIA.mp4 with ffmpeg.
+# Composition NamaIndonesiaLandscape 1920x1080 30 fps, frame table
+# LOCKED 8137 frames = 271.233 s. Staging rev3 approved by wowo;
+# this workflow changes no staging code.
+# Chunk plan: chunk 0 = 340 frames (0-339), chunks 1-23 = 339
+# frames each, total 340 + 23 * 339 = 8137, no gap, no overlap.
+# Audio: nama-indonesia/audio/final_mix_flac_parts/final_mix.flac.b64.part*
+# (29 parts) reassembles to final_mix.flac, lossless, PCM identical
+# to final_mix.wav (271.233 s, 48 kHz stereo, -15.56 LUFS,
+# TP -1.51 dBTP). FLAC sha256 ff784deccff27fb2d77c7ba5bef09b72610
+# fdf71692bfc7f9d3da186b4f35ad1. FLAC sha check runs in the
+# assemble job before encoding; decoded PCM is sample-identical
+# to final_mix.wav (WAV header bytes differ by ffmpeg version,
+# so no WAV file sha gate).
+# Push order: audio parts first, then scripts/assemble.py,
+# workflow LAST so it triggers the run. Path filter is exactly
+# this workflow file name, nothing else.
+# Frame-count gate uses ffprobe -count_frames nb_read_frames bare
+# number, must be exactly 8137. Pixel-check sampled frames (mid
+# frame of all 40 shots, same list as stills rev3) guards blank
+# renders. No -shortest: audio and video are both 271.233 s, so
+# nothing may be cut.
+name: Render Nama Indonesia landscape full (24 parallel)
+
+on:
+  push:
+    branches: [nama-indonesia]
+    paths: [.github/workflows/render-nama-indonesia-landscape-full.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { chunk: 0, start: 0, end: 339, count: 340 }
+          - { chunk: 1, start: 340, end: 678, count: 339 }
+          - { chunk: 2, start: 679, end: 1017, count: 339 }
+          - { chunk: 3, start: 1018, end: 1356, count: 339 }
+          - { chunk: 4, start: 1357, end: 1695, count: 339 }
+          - { chunk: 5, start: 1696, end: 2034, count: 339 }
+          - { chunk: 6, start: 2035, end: 2373, count: 339 }
+          - { chunk: 7, start: 2374, end: 2712, count: 339 }
+          - { chunk: 8, start: 2713, end: 3051, count: 339 }
+          - { chunk: 9, start: 3052, end: 3390, count: 339 }
+          - { chunk: 10, start: 3391, end: 3729, count: 339 }
+          - { chunk: 11, start: 3730, end: 4068, count: 339 }
+          - { chunk: 12, start: 4069, end: 4407, count: 339 }
+          - { chunk: 13, start: 4408, end: 4746, count: 339 }
+          - { chunk: 14, start: 4747, end: 5085, count: 339 }
+          - { chunk: 15, start: 5086, end: 5424, count: 339 }
+          - { chunk: 16, start: 5425, end: 5763, count: 339 }
+          - { chunk: 17, start: 5764, end: 6102, count: 339 }
+          - { chunk: 18, start: 6103, end: 6441, count: 339 }
+          - { chunk: 19, start: 6442, end: 6780, count: 339 }
+          - { chunk: 20, start: 6781, end: 7119, count: 339 }
+          - { chunk: 21, start: 7120, end: 7458, count: 339 }
+          - { chunk: 22, start: 7459, end: 7797, count: 339 }
+          - { chunk: 23, start: 7798, end: 8136, count: 339 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nama-indonesia }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nama-indonesia
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nama-indonesia
+      - run: npx remotion browser install
+        working-directory: nama-indonesia
+      - run: |
+          mkdir -p frames
+          npx remotion render src/index.ts NamaIndonesiaLandscape frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="${{ matrix.start }}-${{ matrix.end }}" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "${{ matrix.count }}"
+        working-directory: nama-indonesia
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nama-indonesia-frames-chunk-${{ matrix.chunk }}
+          path: nama-indonesia/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nama-indonesia }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nama-indonesia-frames-chunk-*
+          path: frames
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat nama-indonesia/audio/final_mix_flac_parts/final_mix.flac.b64.part* | base64 -d > final_mix.flac
+          echo "ff784deccff27fb2d77c7ba5bef09b72610fdf71692bfc7f9d3da186b4f35ad1  final_mix.flac" | sha256sum -c -
+          ffmpeg -y -i final_mix.flac -ar 48000 -ac 2 -c:a pcm_s16le final_mix.wav
+          ls -l final_mix.flac final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - run: python3 nama-indonesia/scripts/assemble.py frames frames-seq
+      - name: Pixel-check sampled frames (blank/broken guard)
+        run: |
+          pip3 install -q pillow
+          python3 - <<'EOF'
+          from PIL import Image
+          SAMPLES = [87, 278, 497, 729, 948, 1160, 1366, 1574, 1790,
+                     1993, 2196, 2398, 2600, 2813, 3031, 3247, 3471,
+                     3699, 3912, 4096, 4257, 4437, 4651, 4859, 5071,
+                     5277, 5473, 5656, 5854, 6057, 6261, 6476, 6671,
+                     6870, 7081, 7271, 7429, 7603, 7808, 8027]
+          bad = []
+          for f in SAMPLES:
+              im = Image.open(f"frames-seq/frame-{f:05d}.jpeg").convert("RGB").resize((16, 16))
+              n = len(set(im.getdata()))
+              print(f"frame {f}: {n} unique colours in 16x16")
+              if n < 20:
+                  bad.append((f, n))
+          if bad:
+              raise SystemExit(f"BLANK/BROKEN frames: {bad}")
+          print(f"pixel check OK: {len(SAMPLES)} sampled frames all have real content")
+          EOF
+      - run: |
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%05d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -movflags +faststart \
+            FINAL_NAMA_INDONESIA.mp4
+          ffprobe -hide_banner FINAL_NAMA_INDONESIA.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_NAMA_INDONESIA.mp4)
+          echo "frames: $FRAMES"
+          test "$FRAMES" = "8137"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_NAMA_INDONESIA
+          path: FINAL_NAMA_INDONESIA.mp4
+          retention-days: 30
