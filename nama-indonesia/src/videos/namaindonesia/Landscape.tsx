@@ -1,23 +1,38 @@
 // Landscape.tsx - produksi landscape Asal Mula Nama Indonesia (INFOIN AJA).
-// Rev1 staging stills 2026-12-12: kamera lebih dekat semua shot,
-// karakter/subjek membesar, env mengisi frame, cacat SCORES.md
-// diperbaiki (occluder gudang, overlay dobel, mirror S19, bendera
-// S26, pelat wajah S32, label Bastian, kerumunan S35, peta dikenali).
-// Frame table dan subtitle tidak berubah.
+// Rev2 staging 2026-12-12 (arahan wowo: kamera terasa di dalam ruangan,
+// bukan studio syuting): fov 44, camz 7.4-7.8, kamera rendah y 2.42-2.32
+// target y 1.64, glide sempit plus minus 0.34. ShotBuilder shell
+// anti-studio: interior/library/congress/map dibingkai kusen pintu atau
+// tepi rak buku dekat kamera, lampu gantung sudut, balok langit-langit
+// sudut atas, dinding samping dan karpet lantai; outdoor tanah
+// bertekstur sampai bawah kamera, foreground tepi frame (palma, pagar,
+// semak, peti dan barrel pelabuhan), horizon pohon dan bukit, awan dan
+// burung bergerak. Cacat rev1 diperbaiki: papan INDONESIA tidak lagi
+// tertutup kepala S31/S33/S38/S39, tanggal S32/S35 terbaca, balok huruf
+// foreground utuh S22/S26/S40, badan S05 tidak terpotong platform,
+// jurnal dobel S14 disisakan satu, tumpukan papan S24/S27/S28 dipisah,
+// ikon tanya S03/S18 dan label S07/S09 tidak kepotong, S23 panel dekat
+// plus meja foreground. Env interior diasumsikan ruangan tertutup penuh
+// dari assetlib3d (dinding belakang lebar, dinding samping memanjang ke
+// kamera, lantai sampai bawah kamera); staging env ditarik dekat dan
+// dibesarkan secukupnya tanpa menutup karakter. Frame table 8137 dan
+// subtitle 692 kata tidak berubah, Earl kiri Logan kanan tetap.
 // Video reguler 1920x1080, 30 fps, frame table LOCKED 8137 frame
 // (VO 270.24 dtk + tail CTA 0.99 dtk). 40 shot S01-S40, batas shot dari
 // timing subtitle_words.json, detail di STORYBOARD_LANDSCAPE.md.
 // Hanya aset manifest: sprite PNG 2D dari public/landscape-assets
 // (nama file sama dengan ID aset) dan builder 3D/VFX assetlib3d.
+// Shell ruangan dan foreground adalah staging infrastructure seperti
+// backdrop lama, bukan aset manifest baru.
 // Pola komposisi diadaptasi dari Phase6 Tan Malaka: sprite PNG plane via
 // TextureLoader staticFile, bayangan grounded alpha-tested, shot dibangun
 // sekali lalu visibility toggling karena tekstur canvas bersama, subtitle
-// satu kata. Diadaptasi landscape: kamera gliding lebar, rule of thirds,
-// Earl kiri Logan kanan, subtitle bawah tengah sekitar 86 persen,
-// label bab lower-third 4.5 dtk di awal bab, CTA pertanyaan komentar.
-// Angka layar hanya 1847, 1850, 1884, 1894, 1928, 1945,
-// 28 Oktober 1928, 17 Agustus 1945. Tanpa gambar AI, GLB, ElevenLabs,
-// em dash, en dash. Render hanya GitHub Actions, tidak di VM.
+// satu kata. Diadaptasi landscape: kamera gliding lebar di dalam ruang,
+// rule of thirds, Earl kiri Logan kanan, subtitle bawah tengah sekitar
+// 86 persen, label bab lower-third 4.5 dtk di awal bab, CTA pertanyaan
+// komentar di atas balok huruf. Angka layar hanya 1847, 1850, 1884,
+// 1894, 1928, 1945, 28 Oktober 1928, 17 Agustus 1945. Tanpa gambar AI,
+// GLB, ElevenLabs, em dash, en dash. Render hanya GitHub Actions.
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import {
@@ -167,126 +182,126 @@ const loadTextures = (): Promise<TexMap> => {
 
 // Frame table LOCKED, generated from STORYBOARD_LANDSCAPE.md shot table.
 const SHOTS: ShotSpec[] = [
-  { id: "S01", a: 0, b: 175, mid: 87, pal: "interior", camz: 8.95, glide: 1,
-    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.4, s: 1.41, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.4, s: 1.02, rot: 0 }, { key: "debu", x: 2.39, y: 1.6, z: 0.5, s: 0.59, rot: 0 }],
-    spr: [{ id: "CHAR_EARL_STAND", x: -2.72, y: 0, z: 0.95, h: 3.62, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 2.72, y: 0, z: 0.95, h: 3.62, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.43, z: 0.45, h: 1.27, sway: 0.012 }, { id: "PROP_PELAT_1850", x: 0, y: 2.23, z: 0.45, h: 1.06, sway: 0.012 }] },
-  { id: "S02", a: 175, b: 382, mid: 278, pal: "day", camz: 8.6, glide: -1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }, { key: "kelapa", x: -4.9, y: 0, z: -1.6, s: 0.95, rot: 0 }],
-    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.16, y: 0, z: 0.95, h: 3.72, bob: 0.028 }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.16, y: 0, z: 0.95, h: 3.72, bob: 0.028 }, { id: "PROP_TANDA_TANYA", x: 0, y: 3.43, z: 0.45, h: 1.45, sway: 0.012 }] },
-  { id: "S03", a: 382, b: 612, mid: 497, pal: "interior", camz: 8.75, glide: 1,
-    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.4, s: 1.41, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.5, s: 0.96, rot: 0 }, { key: "debu", x: -2.39, y: 1.8, z: 0.5, s: 0.54, rot: 0 }],
-    spr: [{ id: "CHAR_EARL_WRITE", x: -2.97, y: 0, z: 0.95, h: 3.46, bob: 0.028, altId: "CHAR_EARL_STAND" }, { id: "CHAR_LOGAN_POINT", x: 2.97, y: 0, z: 0.95, h: 3.46, bob: 0.028, altId: "CHAR_LOGAN_STAND" }, { id: "PROP_DOKUMEN_INDUNESIA_CORET", x: 0, y: 2.89, z: 0.45, h: 1.57, sway: 0.012 }, { id: "PROP_TANDA_TANYA", x: 0, y: 3.43, z: 0.45, h: 0.92, sway: 0.012 }] },
-  { id: "S04", a: 612, b: 846, mid: 729, pal: "day", camz: 8.6, glide: -1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }, { key: "kelapa", x: -4.9, y: 0, z: -1.6, s: 0.95, rot: 0 }, { key: "kelapa", x: 4.9, y: 0, z: -1.6, s: 0.95, rot: 0 }],
-    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.48, y: 0, z: 0.95, h: 3.66, bob: 0.028 }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.48, y: 0, z: 0.95, h: 3.66, bob: 0.028 }, { id: "PROP_PETA_KEPULAUAN_TANPA_NAMA", x: 0, y: 3.12, z: 0.45, h: 2.2, sway: 0.012 }] },
-  { id: "S05", a: 846, b: 1051, mid: 948, pal: "day", camz: 8.6, glide: 1,
-    env: [{ key: "kepulauan", x: 0, y: 0, z: -2.45, s: 1.42, rot: 0 }, { key: "garis", x: 0, y: 0.9, z: -0.75, s: 0.95, rot: 0 }],
-    spr: [{ id: "CHAR_PEDAGANG_ASING", x: -2.88, y: 0, z: 0.95, h: 3.6, bob: 0.028, moveToX: -1.95 }, { id: "CHAR_PEDAGANG_ASING_2", x: 2.88, y: 0, z: 0.95, h: 3.6, bob: 0.028, moveToX: 1.95 }, { id: "CHAR_PENDUDUK_PULAU", x: 0, y: 0, z: 1.05, h: 3.41, bob: 0.028 }] },
-  { id: "S06", a: 1051, b: 1269, mid: 1160, pal: "map", camz: 8.3, glide: -1,
-    env: [{ key: "panelPeta", x: 0, y: 0, z: -2.05, s: 1.28, rot: 0 }, { key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }],
-    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.55, y: 0, z: 0.95, h: 3.66, bob: 0.028 }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.55, y: 0, z: 0.95, h: 3.66, bob: 0.028 }, { id: "PROP_TANDA_TANYA", x: 0, y: 3.43, z: 0.45, h: 1.05, sway: 0.012 }] },
-  { id: "S07", a: 1269, b: 1463, mid: 1366, pal: "dusk", camz: 8.5, glide: 1,
-    env: [{ key: "pelHindia", x: 0, y: 0, z: -2.7, s: 1.06, rot: 0 }, { key: "asap", x: -2.99, y: 2.2, z: -1.75, s: 0.8, rot: 0 }],
-    spr: [{ id: "CHAR_PEDAGANG_ASING", x: -2.56, y: 0, z: 0.95, h: 3.84, bob: 0.028 }, { id: "CHAR_PEDAGANG_ASING_2", x: 2.56, y: 0, z: 0.95, h: 3.84, bob: 0.028 }, { id: "PROP_SURAT_LAPORAN", x: 0, y: 3.22, z: 0.45, h: 1.62, sway: 0.012 }] },
-  { id: "S08", a: 1463, b: 1686, mid: 1574, pal: "map", camz: 8.3, glide: -1,
-    env: [{ key: "panelPeta", x: -0.95, y: 0, z: -2.05, s: 1.28, rot: 0 }, { key: "debu", x: 2.64, y: 1.7, z: 0.45, s: 0.5, rot: 0 }],
-    spr: [{ id: "CHAR_PEDAGANG_ASING_2", x: 2.72, y: 0, z: 0.95, h: 3.78, bob: 0.028 }, { id: "PROP_SURAT_LAPORAN", x: -2.9, y: 1.72, z: 0.8, h: 1.45, sway: 0.012 }, { id: "PROP_LABEL_HINDIA", x: 1.05, y: 3.95, z: 0.45, h: 1.1, sway: 0.012 }] },
-  { id: "S09", a: 1686, b: 1895, mid: 1790, pal: "dusk", camz: 8.5, glide: 1,
-    env: [{ key: "pelHindia", x: 0, y: 0, z: -2.7, s: 1.06, rot: 0 }, { key: "asap", x: 3.17, y: 2.3, z: -1.95, s: 0.75, rot: 0 }],
-    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.96, y: 0, z: 0.95, h: 3.47, bob: 0.028 }, { id: "CHAR_PEDAGANG_ASING", x: 2.96, y: 0, z: 0.95, h: 3.47, bob: 0.028 }, { id: "PROP_PANEL_HINDIA_VS_INDIA", x: 0, y: 2.68, z: 0.45, h: 2.38, sway: 0.012 }, { id: "PROP_LABEL_HINDIA", x: -1.85, y: 4, z: 0.45, h: 1.08, sway: 0.012 }, { id: "PROP_LABEL_INDIA", x: 1.85, y: 4, z: 0.45, h: 1.08, sway: 0.012 }] },
-  { id: "S10", a: 1895, b: 2092, mid: 1993, pal: "dusk", camz: 8.5, glide: -1,
-    env: [{ key: "pelHindia", x: 0, y: 0, z: -2.7, s: 1.06, rot: 0 }, { key: "asap", x: -3.34, y: 2.2, z: -1.75, s: 0.8, rot: 0 }],
-    spr: [{ id: "CHAR_PEDAGANG_ASING", x: -2.72, y: 0, z: 0.95, h: 3.78, bob: 0.028 }, { id: "CHAR_PEDAGANG_ASING_2", x: 2.72, y: 0, z: 0.95, h: 3.78, bob: 0.028 }, { id: "PROP_SURAT_LAPORAN", x: 0, y: 2.92, z: 0.45, h: 1.78, sway: 0.012 }, { id: "PROP_LABEL_HINDIA", x: -1.8, y: 4, z: 0.45, h: 1.08, sway: 0.03 }, { id: "PROP_LABEL_INDIA", x: 1.8, y: 4, z: 0.45, h: 1.08, sway: 0.03 }] },
-  { id: "S11", a: 2092, b: 2300, mid: 2196, pal: "dusk", camz: 8.5, glide: 1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }, { key: "pelHindia", x: 1.6, y: 0, z: -5.3, s: 0.82, rot: 0 }],
-    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.64, y: 0, z: 0.95, h: 3.72, bob: 0.028 }, { id: "CHAR_SARJANA_BELANDA", x: 2.64, y: 0, z: 0.95, h: 3.72, bob: 0.028 }, { id: "PROP_LABEL_HINDIA_BELANDA", x: 0, y: 3.9, z: 0.45, h: 1.22, sway: 0.012 }] },
-  { id: "S12", a: 2300, b: 2497, mid: 2398, pal: "interior", camz: 8.4, glide: -1,
-    env: [{ key: "ruangJurnal", x: 0.48, y: 0, z: -2.35, s: 1.46, rot: 0 }, { key: "debu", x: -2.64, y: 1.8, z: 0.45, s: 0.5, rot: 0 }, { key: "jurnal3d", x: 1.6, y: 0, z: -0.2, s: 1.6, rot: -0.12 }],
-    spr: [{ id: "CHAR_SARJANA_BELANDA", x: -2.6, y: 0, z: 0.95, h: 3.95, bob: 0.028 }, { id: "PROP_PENA_BULU", x: -0.55, y: 2.92, z: 0.45, h: 1.32, sway: 0.012 }] },
-  { id: "S13", a: 2497, b: 2703, mid: 2600, pal: "dawn", camz: 8.55, glide: 1,
-    env: [{ key: "pelSingapura", x: 0, y: 0, z: -2.7, s: 1.06, rot: 0 }, { key: "asap", x: -3.34, y: 2.4, z: -1.75, s: 0.85, rot: 0 }],
-    spr: [{ id: "CHAR_LOGAN_STAND", x: 2.6, y: 0, z: 0.95, h: 3.95, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_PELAT_1847", x: -1.95, y: 3.43, z: 0.45, h: 1.18, sway: 0.012 }] },
-  { id: "S14", a: 2703, b: 2923, mid: 2813, pal: "interior", camz: 8.35, glide: -1,
-    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.35, s: 1.46, rot: 0 }, { key: "meja", x: 0.25, y: 0, z: -0.55, s: 1.12, rot: 0 }, { key: "jurnal3d", x: -1.75, y: 0, z: -0.15, s: 1.72, rot: -0.15 }],
-    spr: [{ id: "CHAR_LOGAN_STAND", x: 2.64, y: 0, z: 0.95, h: 3.95, bob: 0.028, altId: "CHAR_LOGAN_POINT" }] },
-  { id: "S15", a: 2923, b: 3139, mid: 3031, pal: "interior", camz: 8.35, glide: 1,
-    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.35, s: 1.46, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.55, s: 1.12, rot: 0 }, { key: "debu", x: 2.38, y: 1.9, z: 0.45, s: 0.5, rot: 0 }],
-    spr: [{ id: "CHAR_EARL_WRITE", x: -2.64, y: 0, z: 0.95, h: 3.95, bob: 0.028, altId: "CHAR_EARL_STAND" }, { id: "CHAR_LOGAN_STAND", x: 2.64, y: 0, z: 0.95, h: 3.95, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_PENA_BULU", x: 0, y: 2.92, z: 0.45, h: 1.4, sway: 0.012 }] },
-  { id: "S16", a: 3139, b: 3355, mid: 3247, pal: "interior", camz: 9.15, glide: -1,
-    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.4, s: 1.41, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.6, s: 0.96, rot: 0 }, { key: "pelat1850_3d", x: 0, y: 0, z: 0.15, s: 1.07, rot: 0 }],
-    spr: [{ id: "CHAR_EARL_STAND", x: -3.1, y: 0, z: 0.95, h: 3.4, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 3.11, y: 0, z: 0.95, h: 3.4, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_DOKUMEN_INDUNESIA_CORET", x: -1.43, y: 3.43, z: 0.45, h: 1.35, sway: 0.012 }, { id: "PROP_DOKUMEN_MALAYUNESIA", x: 1.43, y: 3.43, z: 0.45, h: 1.35, sway: 0.012, fadeIn: [0.55, 0.8] }] },
-  { id: "S17", a: 3355, b: 3587, mid: 3471, pal: "interior", camz: 8.95, glide: 1,
-    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.4, s: 1.39, rot: 0 }, { key: "meja", x: 0.37, y: 0, z: -0.6, s: 0.94, rot: 0 }, { key: "debu", x: -2.58, y: 1.8, z: 0.5, s: 0.54, rot: 0 }],
-    spr: [{ id: "CHAR_EARL_STAND", x: -3.01, y: 0, z: 0.95, h: 3.46, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 3.2, y: 0, z: 0.95, h: 2.97, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_KATA_INDUNESIA", x: -1.24, y: 3.43, z: 0.45, h: 1.08, sway: 0.012 }, { id: "PROP_DOKUMEN_MALAYUNESIA", x: 1.24, y: 2.79, z: 0.45, h: 1.73, sway: 0.012 }] },
-  { id: "S18", a: 3587, b: 3812, mid: 3699, pal: "day", camz: 8.6, glide: -1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }, { key: "debu", x: 2.9, y: 1.7, z: 0.2, s: 0.55, rot: 0 }],
-    spr: [{ id: "CHAR_EARL_STAND", x: -2.72, y: 0, z: 0.95, h: 3.78, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.72, y: 0, z: 0.95, h: 3.6, bob: 0.028 }, { id: "PROP_KATA_INDUNESIA", x: 0, y: 3.43, z: 0.45, h: 1.38, sway: 0.012 }, { id: "PROP_TANDA_TANYA", x: 2.05, y: 3.43, z: 0.45, h: 1.03, sway: 0.012 }] },
-  { id: "S19", a: 3812, b: 4013, mid: 3912, pal: "interior", camz: 8.35, glide: 1,
-    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.35, s: 1.46, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.55, s: 1.12, rot: 0 }, { key: "debu", x: 0.35, y: 1.5, z: 0.55, s: 0.65, rot: 0 }],
-    spr: [{ id: "CHAR_EARL_STAND", x: -2.72, y: 0, z: 0.95, h: 3.84, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_POINT", x: 2.68, y: 0, z: 0.95, h: 3.95, bob: 0.028, altId: "CHAR_LOGAN_STAND" }, { id: "PROP_DOKUMEN_INDUNESIA_CORET", x: 0, y: 3.32, z: 0.45, h: 1.62, sway: 0.035, moveToY: 2.62, moveU: [0.15, 0.75] }, { id: "PROP_HURUF_U", x: -1.6, y: 2.25, z: 0.45, h: 0.98, sway: 0.012 }] },
-  { id: "S20", a: 4013, b: 4180, mid: 4096, pal: "interior", camz: 8.25, glide: -1,
-    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.35, s: 1.46, rot: 0 }, { key: "meja", x: -0.24, y: 0, z: -0.55, s: 1.12, rot: 0 }, { key: "kilau", x: -0.4, y: 1.5, z: 0.05, s: 0.92, rot: 0 }],
-    spr: [{ id: "CHAR_LOGAN_POINT", x: 2.68, y: 0, z: 0.95, h: 3.95, bob: 0.028, altId: "CHAR_LOGAN_STAND" }, { id: "CHAR_EARL_STAND", x: -2.96, y: 0, z: 0.95, h: 3.35, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "PROP_KATA_INDUNESIA", x: -0.4, y: 3.43, z: 0.45, h: 1.28, sway: 0.012 }, { id: "PROP_HURUF_U", x: -0.4, y: 2.32, z: 0.45, h: 1.3, sway: 0.012, moveToX: -2.25, moveToY: 3.78, moveU: [0.3, 0.85], fadeOut: [0.55, 0.95] }, { id: "PROP_HURUF_O", x: 1.95, y: 1.68, z: 0.45, h: 1.3, sway: 0.012, moveToX: -0.4, moveToY: 2.32, moveU: [0.35, 0.9] }] },
-  { id: "S21", a: 4180, b: 4334, mid: 4257, pal: "day", camz: 8.6, glide: 1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }, { key: "kilau", x: 0, y: 2.52, z: 0, s: 1.02, rot: 0 }],
-    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.64, y: 0, z: 0.95, h: 3.66, bob: 0.028 }, { id: "CHAR_LOGAN_POINT", x: 2.68, y: 0, z: 0.95, h: 3.84, bob: 0.028, altId: "CHAR_LOGAN_STAND" }, { id: "PROP_HURUF_O", x: 0, y: 3.43, z: 0.45, h: 1.52, sway: 0.012 }] },
-  { id: "S22", a: 4334, b: 4541, mid: 4437, pal: "dawn", camz: 8.55, glide: -1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }, { key: "huruf3d", x: 0, y: 0, z: -0.55, s: 1.12, rot: 0 }, { key: "kilau", x: 1.75, y: 2.25, z: 0.05, s: 0.9, rot: 0 }],
-    spr: [{ id: "CHAR_EARL_STAND", x: -3, y: 0, z: 0.95, h: 3.41, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 3, y: 0, z: 0.95, h: 3.41, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.43, z: 0.45, h: 1.53, sway: 0.012 }] },
-  { id: "S23", a: 4541, b: 4761, mid: 4651, pal: "map", camz: 8.05, glide: 1,
-    env: [{ key: "panelPeta", x: 0, y: 0, z: -2.05, s: 1.28, rot: 0 }, { key: "debu", x: -2.82, y: 1.8, z: 0.45, s: 0.45, rot: 0 }],
-    spr: [{ id: "PROP_INDOS", x: -2.12, y: 2.48, z: 0.45, h: 1.52, sway: 0.012, moveToX: -1.18 }, { id: "PROP_NESOS", x: 2.13, y: 2.48, z: 0.45, h: 1.52, sway: 0.012, moveToX: 1.18 }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.43, z: 0.45, h: 1.12, sway: 0.012 }, { id: "PROP_TANDA_TANYA", x: 3.15, y: 3.43, z: 0.45, h: 0.98, sway: 0.012 }] },
-  { id: "S24", a: 4761, b: 4957, mid: 4859, pal: "map", camz: 8.3, glide: -1,
-    env: [{ key: "panelPeta", x: 0, y: 0, z: -2.05, s: 1.28, rot: 0 }, { key: "asap", x: 3.34, y: 2.2, z: -1.55, s: 0.6, rot: 0 }],
-    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.96, y: 0, z: 0.95, h: 3.47, bob: 0.028 }, { id: "CHAR_PEDAGANG_ASING", x: 2.96, y: 0, z: 0.95, h: 3.47, bob: 0.028 }, { id: "PROP_PANEL_HINDIA_VS_INDIA", x: 0, y: 2.62, z: 0.45, h: 2.3, sway: 0.012 }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.43, z: 0.45, h: 1.08, sway: 0.012 }] },
-  { id: "S25", a: 4957, b: 5185, mid: 5071, pal: "day", camz: 8.6, glide: 1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }],
-    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.72, y: 0, z: 0.95, h: 3.66, bob: 0.028 }, { id: "CHAR_PEDAGANG_ASING", x: -1.28, y: 0, z: 1.12, h: 3.45, bob: 0.028 }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.72, y: 0, z: 0.95, h: 3.66, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: 0.3, y: 3.43, z: 0.45, h: 1.44, sway: 0.012 }] },
-  { id: "S26", a: 5185, b: 5370, mid: 5277, pal: "dawn", camz: 8.55, glide: -1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }, { key: "huruf3d", x: 0.38, y: 0, z: -0.55, s: 1.16, rot: 0 }, { key: "kilau", x: 2.05, y: 2.35, z: 0.05, s: 0.88, rot: 0 }, { key: "bendera3d", x: -3.6, y: 0, z: -1.3, s: 1.06, rot: 0 }],
-    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: 2.72, y: 0, z: 0.95, h: 3.91, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: 0.38, y: 3.43, z: 0.45, h: 1.4, sway: 0.012 }] },
-  { id: "S27", a: 5370, b: 5576, mid: 5473, pal: "library", camz: 8.35, glide: 1,
-    env: [{ key: "perpus", x: 0, y: 0, z: -2.5, s: 1.3, rot: 0 }, { key: "debu", x: 2.64, y: 1.8, z: 0.45, s: 0.5, rot: 0 }],
-    spr: [{ id: "CHAR_SARJANA_BELANDA", x: -2.6, y: 0, z: 0.95, h: 3.95, bob: 0.028 }, { id: "PROP_LABEL_HINDIA_BELANDA", x: 1.55, y: 3.98, z: 0.45, h: 1.08, sway: 0.012 }, { id: "PROP_KATA_INDONESIA", x: 1.55, y: 2.72, z: 0.45, h: 1.08, sway: 0.012, fadeIn: [0.2, 0.6] }] },
-  { id: "S28", a: 5576, b: 5737, mid: 5656, pal: "library", camz: 8.4, glide: -1,
-    env: [{ key: "perpus", x: 0, y: 0, z: -2.5, s: 1.3, rot: 0 }, { key: "debu", x: -2.64, y: 1.9, z: 0.45, s: 0.5, rot: 0 }],
-    spr: [{ id: "CHAR_BASTIAN_STAND", x: -2.55, y: 0, z: 0.95, h: 3.98, bob: 0.028, altId: "CHAR_BASTIAN_WRITE" }, { id: "PROP_KATA_INDONESIA", x: 1.72, y: 3.43, z: 0.45, h: 1.22, sway: 0.012 }] },
-  { id: "S29", a: 5737, b: 5972, mid: 5854, pal: "library", camz: 8.35, glide: 1,
-    env: [{ key: "perpus", x: 0, y: 0, z: -2.5, s: 1.3, rot: 0 }, { key: "buku3d", x: 1.68, y: 0, z: -0.1, s: 1.68, rot: -0.15 }],
-    spr: [{ id: "CHAR_BASTIAN_WRITE", x: -2.65, y: 0, z: 0.95, h: 3.95, bob: 0.028, altId: "CHAR_BASTIAN_STAND" }, { id: "PROP_PELAT_1884_1894", x: 0.05, y: 3.43, z: 0.45, h: 1.18, sway: 0.012 }] },
-  { id: "S30", a: 5972, b: 6143, mid: 6057, pal: "library", camz: 8.35, glide: -1,
-    env: [{ key: "panelPeta", x: -0.6, y: 0, z: -2.05, s: 1.32, rot: 0 }, { key: "debu", x: 2.46, y: 1.7, z: 0.45, s: 0.55, rot: 0 }],
-    spr: [{ id: "CHAR_SARJANA_BELANDA", x: 2.78, y: 0, z: 0.95, h: 3.62, bob: 0.028 }, { id: "PROP_BUKU_BASTIAN", x: 1.95, y: 1.98, z: 0.75, h: 1.92, sway: 0.012 }, { id: "PROP_KATA_INDONESIA", x: -0.35, y: 3.43, z: 0.45, h: 1.1, sway: 0.012 }] },
-  { id: "S31", a: 6143, b: 6379, mid: 6261, pal: "congress", camz: 8.5, glide: 1,
-    env: [{ key: "kongresWide", x: 0, y: 0, z: -2.5, s: 1.24, rot: 0 }, { key: "debu", x: -2.73, y: 1.8, z: 0.45, s: 0.5, rot: 0 }],
-    spr: [{ id: "CHAR_PEMUDA_1928_STAND", x: -2.64, y: 0, z: 0.95, h: 3.78, bob: 0.028, altId: "CHAR_PEMUDA_1928_ORATOR" }, { id: "CHAR_PEMUDA_1928_2", x: 0, y: 0, z: 1.05, h: 3.84, bob: 0.028 }, { id: "CHAR_PEMUDA_1928_3", x: 2.64, y: 0, z: 0.95, h: 3.78, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.43, z: 0.45, h: 1.06, sway: 0.012 }] },
-  { id: "S32", a: 6379, b: 6573, mid: 6476, pal: "congress", camz: 8.5, glide: -1,
-    env: [{ key: "kongresWide", x: 0, y: 0, z: -2.5, s: 1.24, rot: 0 }, { key: "debu", x: -3, y: 1.8, z: 0.2, s: 0.5, rot: 0 }],
-    spr: [{ id: "CHAR_PEMUDA_1928_STAND", x: -2.68, y: 0, z: 0.95, h: 3.66, bob: 0.028, altId: "CHAR_PEMUDA_1928_ORATOR" }, { id: "CHAR_PEMUDA_1928_ORATOR", x: 0, y: 0, z: 1.05, h: 3.95, bob: 0.028, altId: "CHAR_PEMUDA_1928_STAND" }, { id: "CHAR_PEMUDA_1928_2", x: 2.68, y: 0, z: 0.95, h: 3.66, bob: 0.028 }] },
-  { id: "S33", a: 6573, b: 6769, mid: 6671, pal: "congress", camz: 8.5, glide: 1,
-    env: [{ key: "kongres", x: -0.85, y: 0, z: -2.35, s: 1.42, rot: 0 }, { key: "debu", x: 2.64, y: 1.9, z: 0.45, s: 0.5, rot: 0 }],
-    spr: [{ id: "CHAR_PEMUDA_1928_ORATOR", x: -2.68, y: 0, z: 0.95, h: 3.78, bob: 0.028, altId: "CHAR_PEMUDA_1928_STAND" }, { id: "CHAR_PEMUDA_1928_2", x: 0, y: 0, z: 1.05, h: 3.95, bob: 0.028 }, { id: "CHAR_PEMUDA_1928_3", x: 2.68, y: 0, z: 0.95, h: 3.78, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.43, z: 0.45, h: 1.08, sway: 0.012 }] },
-  { id: "S34", a: 6769, b: 6971, mid: 6870, pal: "congress", camz: 9.55, glide: -1,
-    env: [{ key: "kongresWide", x: 0, y: 0, z: -2.7, s: 1.2, rot: 0 }, { key: "bendera3d", x: 4, y: 0, z: -1, s: 0.98, rot: 0 }],
-    spr: [{ id: "CHAR_PEMUDA_1928_STAND", x: -3.01, y: 0, z: 0.95, h: 3.29, bob: 0.028, altId: "CHAR_PEMUDA_1928_ORATOR" }, { id: "CHAR_PEMUDA_1928_ORATOR", x: -0.36, y: 0, z: 1.05, h: 3.56, bob: 0.028, altId: "CHAR_PEMUDA_1928_STAND" }, { id: "CHAR_PEMUDA_1928_2", x: 2.3, y: 0, z: 0.95, h: 3.29, bob: 0.028 }, { id: "PROP_BENDERA_MERAH_PUTIH", x: -4, y: 0, z: 0.45, h: 2.59, sway: 0.012 }] },
-  { id: "S35", a: 6971, b: 7192, mid: 7081, pal: "merdeka", camz: 8.5, glide: 1,
-    env: [{ key: "panggung", x: 0, y: 0, z: -2.55, s: 1.28, rot: 0 }],
-    spr: [{ id: "CHAR_PROKLAMATOR_GENERIK", x: -0.35, y: 0, z: 1.05, h: 3.98, bob: 0.028 }, { id: "CHAR_PEMUDA_1928_STAND", x: 2.78, y: 0, z: 0.95, h: 3.6, bob: 0.028, altId: "CHAR_PEMUDA_1928_ORATOR" }, { id: "PROP_PELAT_17_AGUSTUS_1945", x: 0, y: 3.43, z: 0.45, h: 1.12, sway: 0.012 }] },
-  { id: "S36", a: 7192, b: 7351, mid: 7271, pal: "dawn", camz: 8.55, glide: -1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }, { key: "bendera3d", x: -2.25, y: 0, z: -0.85, s: 1.22, rot: 0 }, { key: "kilau", x: 2.15, y: 2.45, z: 0.05, s: 0.85, rot: 0 }],
-    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -3.18, y: 0, z: 0.95, h: 3.55, bob: 0.028 }, { id: "CHAR_PROKLAMATOR_GENERIK", x: 2.72, y: 0, z: 0.95, h: 3.91, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: 0.72, y: 3.43, z: 0.45, h: 1.44, sway: 0.012 }, { id: "PROP_PELAT_1945", x: 1.38, y: 1.68, z: 0.8, h: 1.06, sway: 0.012 }] },
-  { id: "S37", a: 7351, b: 7508, mid: 7429, pal: "interior", camz: 8.35, glide: 1,
-    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.35, s: 1.46, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.55, s: 1.12, rot: 0 }, { key: "debu", x: 2.38, y: 1.8, z: 0.45, s: 0.5, rot: 0 }],
-    spr: [{ id: "CHAR_EARL_STAND", x: -2.68, y: 0, z: 0.95, h: 3.91, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 2.68, y: 0, z: 0.95, h: 3.91, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_TANDA_TANYA", x: 0, y: 3.43, z: 0.45, h: 1.38, sway: 0.012 }, { id: "PROP_DOKUMEN_INDUNESIA_CORET", x: 0, y: 2.38, z: 0.45, h: 1.48, sway: 0.012 }] },
-  { id: "S38", a: 7508, b: 7699, mid: 7603, pal: "day", camz: 8.6, glide: -1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }, { key: "kelapa", x: -4.9, y: 0, z: -1.6, s: 0.95, rot: 0 }],
-    spr: [{ id: "CHAR_EARL_STAND", x: -3.15, y: 0, z: 0.95, h: 3.28, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 3.15, y: 0, z: 0.95, h: 3.28, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "CHAR_PENDUDUK_PULAU", x: -1.48, y: 0, z: 0.95, h: 3.88, bob: 0.028 }, { id: "CHAR_PEMUDA_1928_STAND", x: 1.48, y: 0, z: 0.95, h: 3.88, bob: 0.028, altId: "CHAR_PEMUDA_1928_ORATOR" }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.43, z: 0.45, h: 1.4, sway: 0.012 }] },
-  { id: "S39", a: 7699, b: 7918, mid: 7808, pal: "dawn", camz: 8.55, glide: 1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -2.55, s: 1.16, rot: 0 }, { key: "kilau", x: -2.35, y: 2.55, z: 0.05, s: 0.85, rot: 0 }],
-    spr: [{ id: "CHAR_PEMUDA_1928_ORATOR", x: -2.68, y: 0, z: 0.95, h: 3.84, bob: 0.028, altId: "CHAR_PEMUDA_1928_STAND" }, { id: "CHAR_PROKLAMATOR_GENERIK", x: 0, y: 0, z: 1.05, h: 3.95, bob: 0.028 }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.68, y: 0, z: 0.95, h: 3.72, bob: 0.028 }, { id: "PROP_BENDERA_MERAH_PUTIH", x: -3.92, y: 0, z: 0.35, h: 2.75, sway: 0.012 }, { id: "PROP_KATA_INDONESIA", x: 0.45, y: 3.43, z: 0.45, h: 1.12, sway: 0.012 }] },
-  { id: "S40", a: 7918, b: 8137, mid: 8027, pal: "dawn", camz: 9.55, glide: -1,
-    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.4, s: 1.05, rot: 0 }, { key: "huruf3d", x: 0, y: 0, z: -0.7, s: 0.98, rot: 0 }, { key: "bendera3d", x: -4, y: 0, z: -0.8, s: 1.09, rot: 0 }, { key: "kilau", x: 2.12, y: 2.8, z: 0.4, s: 0.91, rot: 0 }],
-    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.83, y: 0, z: 0.95, h: 3.19, bob: 0.028 }, { id: "CHAR_PEMUDA_1928_2", x: 2.97, y: 0, z: 0.95, h: 3.29, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.43, z: 0.45, h: 1.3, sway: 0.012 }] },
+  { id: "S01", a: 0, b: 175, mid: 87, pal: "interior", camz: 7.55, glide: 1,
+    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.2, s: 1.42, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.35, s: 0.98, rot: 0 }, { key: "debu", x: 2.39, y: 1.6, z: 0.5, s: 0.59, rot: 0 }],
+    spr: [{ id: "CHAR_EARL_STAND", x: -2.6, y: 0, z: 0.95, h: 3.55, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 2.6, y: 0, z: 0.95, h: 3.55, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.62, z: 0.45, h: 1.15, sway: 0.012 }, { id: "PROP_PELAT_1850", x: 0, y: 2.32, z: 0.45, h: 0.95, sway: 0.012 }] },
+  { id: "S02", a: 175, b: 382, mid: 278, pal: "day", camz: 7.7, glide: -1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.05, s: 1.08, rot: 0 }, { key: "kelapa", x: -4.35, y: 0, z: -1.4, s: 0.9, rot: 0 }],
+    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.35, y: 0, z: 0.95, h: 3.6, bob: 0.028 }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.35, y: 0, z: 0.95, h: 3.6, bob: 0.028 }, { id: "PROP_TANDA_TANYA", x: 0, y: 3.6, z: 0.45, h: 1.3, sway: 0.012 }] },
+  { id: "S03", a: 382, b: 612, mid: 497, pal: "interior", camz: 7.55, glide: 1,
+    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.2, s: 1.42, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.45, s: 0.92, rot: 0 }, { key: "debu", x: -2.39, y: 1.8, z: 0.5, s: 0.54, rot: 0 }],
+    spr: [{ id: "CHAR_EARL_WRITE", x: -2.85, y: 0, z: 0.95, h: 3.4, bob: 0.028, altId: "CHAR_EARL_STAND" }, { id: "CHAR_LOGAN_POINT", x: 2.85, y: 0, z: 0.95, h: 3.4, bob: 0.028, altId: "CHAR_LOGAN_STAND" }, { id: "PROP_DOKUMEN_INDUNESIA_CORET", x: -0.25, y: 3.0, z: 0.45, h: 1.45, sway: 0.012 }, { id: "PROP_TANDA_TANYA", x: 1.6, y: 3.84, z: 0.45, h: 0.85, sway: 0.012 }] },
+  { id: "S04", a: 612, b: 846, mid: 729, pal: "day", camz: 7.7, glide: -1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.05, s: 1.08, rot: 0 }, { key: "kelapa", x: -4.35, y: 0, z: -1.4, s: 0.9, rot: 0 }, { key: "kelapa", x: 4.35, y: 0, z: -1.4, s: 0.9, rot: 0 }],
+    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.5, y: 0, z: 0.95, h: 3.55, bob: 0.028 }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.5, y: 0, z: 0.95, h: 3.55, bob: 0.028 }, { id: "PROP_PETA_KEPULAUAN_TANPA_NAMA", x: 0, y: 3.05, z: 0.45, h: 2.05, sway: 0.012 }] },
+  { id: "S05", a: 846, b: 1051, mid: 948, pal: "day", camz: 7.7, glide: 1,
+    env: [{ key: "kepulauan", x: 0, y: 0, z: -3.35, s: 1.28, rot: 0 }, { key: "garis", x: 0, y: 0.72, z: -0.15, s: 0.9, rot: 0 }],
+    spr: [{ id: "CHAR_PEDAGANG_ASING", x: -2.75, y: 0, z: 0.95, h: 3.5, bob: 0.028, moveToX: -1.9 }, { id: "CHAR_PEDAGANG_ASING_2", x: 2.75, y: 0, z: 0.95, h: 3.5, bob: 0.028, moveToX: 1.9 }, { id: "CHAR_PENDUDUK_PULAU", x: 0, y: 0, z: 1.05, h: 3.35, bob: 0.028 }] },
+  { id: "S06", a: 1051, b: 1269, mid: 1160, pal: "map", camz: 7.5, glide: -1,
+    env: [{ key: "panelPeta", x: 0, y: 0, z: -1.95, s: 1.3, rot: 0 }, { key: "kepulauanWide", x: 0, y: 0, z: -3.5, s: 1.02, rot: 0 }],
+    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.6, y: 0, z: 0.95, h: 3.55, bob: 0.028 }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.6, y: 0, z: 0.95, h: 3.55, bob: 0.028 }, { id: "PROP_TANDA_TANYA", x: 0, y: 3.72, z: 0.45, h: 1.0, sway: 0.012 }] },
+  { id: "S07", a: 1269, b: 1463, mid: 1366, pal: "dusk", camz: 7.65, glide: 1,
+    env: [{ key: "pelHindia", x: 0.1, y: 0, z: -2.9, s: 0.92, rot: 0 }, { key: "asap", x: -2.99, y: 2.2, z: -1.75, s: 0.8, rot: 0 }],
+    spr: [{ id: "CHAR_PEDAGANG_ASING", x: -2.55, y: 0, z: 0.95, h: 3.7, bob: 0.028 }, { id: "CHAR_PEDAGANG_ASING_2", x: 2.55, y: 0, z: 0.95, h: 3.7, bob: 0.028 }, { id: "PROP_SURAT_LAPORAN", x: 0, y: 3.3, z: 0.45, h: 1.55, sway: 0.012 }] },
+  { id: "S08", a: 1463, b: 1686, mid: 1574, pal: "map", camz: 7.5, glide: -1,
+    env: [{ key: "panelPeta", x: -0.95, y: 0, z: -1.95, s: 1.3, rot: 0 }, { key: "debu", x: 2.64, y: 1.7, z: 0.45, s: 0.5, rot: 0 }],
+    spr: [{ id: "CHAR_PEDAGANG_ASING_2", x: 2.6, y: 0, z: 0.95, h: 3.65, bob: 0.028 }, { id: "PROP_SURAT_LAPORAN", x: -2.75, y: 1.95, z: 0.8, h: 1.4, sway: 0.012 }, { id: "PROP_LABEL_HINDIA", x: 1.15, y: 4.1, z: 0.7, h: 1.0, sway: 0.012 }] },
+  { id: "S09", a: 1686, b: 1895, mid: 1790, pal: "dusk", camz: 7.65, glide: 1,
+    env: [{ key: "pelHindia", x: 0.1, y: 0, z: -2.9, s: 0.92, rot: 0 }, { key: "asap", x: 3.17, y: 2.3, z: -1.95, s: 0.75, rot: 0 }],
+    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.85, y: 0, z: 0.95, h: 3.4, bob: 0.028 }, { id: "CHAR_PEDAGANG_ASING", x: 2.85, y: 0, z: 0.95, h: 3.4, bob: 0.028 }, { id: "PROP_PANEL_HINDIA_VS_INDIA", x: 0, y: 2.5, z: 0.45, h: 2.15, sway: 0.012 }, { id: "PROP_LABEL_HINDIA", x: -1.8, y: 4.17, z: 0.85, h: 0.9, sway: 0.012 }, { id: "PROP_LABEL_INDIA", x: 1.8, y: 4.17, z: 0.85, h: 0.9, sway: 0.012 }] },
+  { id: "S10", a: 1895, b: 2092, mid: 1993, pal: "dusk", camz: 7.65, glide: -1,
+    env: [{ key: "pelHindia", x: 0.1, y: 0, z: -2.9, s: 0.92, rot: 0 }, { key: "asap", x: -3.34, y: 2.2, z: -1.75, s: 0.8, rot: 0 }],
+    spr: [{ id: "CHAR_PEDAGANG_ASING", x: -2.62, y: 0, z: 0.95, h: 3.48, bob: 0.028 }, { id: "CHAR_PEDAGANG_ASING_2", x: 2.62, y: 0, z: 0.95, h: 3.48, bob: 0.028 }, { id: "PROP_SURAT_LAPORAN", x: 0, y: 3.05, z: 0.45, h: 1.65, sway: 0.012 }, { id: "PROP_LABEL_HINDIA", x: -1.75, y: 4.17, z: 0.85, h: 0.9, sway: 0.03 }, { id: "PROP_LABEL_INDIA", x: 1.75, y: 4.17, z: 0.85, h: 0.9, sway: 0.03 }] },
+  { id: "S11", a: 2092, b: 2300, mid: 2196, pal: "dusk", camz: 7.7, glide: 1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.05, s: 1.08, rot: 0 }, { key: "pelHindia", x: 1.7, y: 0, z: -5.6, s: 0.78, rot: 0 }],
+    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.55, y: 0, z: 0.95, h: 3.6, bob: 0.028 }, { id: "CHAR_SARJANA_BELANDA", x: 2.55, y: 0, z: 0.95, h: 3.6, bob: 0.028 }, { id: "PROP_LABEL_HINDIA_BELANDA", x: 0, y: 4.08, z: 0.45, h: 1.1, sway: 0.012 }] },
+  { id: "S12", a: 2300, b: 2497, mid: 2398, pal: "interior", camz: 7.45, glide: -1,
+    env: [{ key: "ruangJurnal", x: 0.4, y: 0, z: -2.15, s: 1.44, rot: 0 }, { key: "debu", x: -2.64, y: 1.8, z: 0.45, s: 0.5, rot: 0 }, { key: "jurnal3d", x: 1.55, y: 0, z: -0.15, s: 1.5, rot: -0.12 }],
+    spr: [{ id: "CHAR_SARJANA_BELANDA", x: -2.55, y: 0, z: 0.95, h: 3.75, bob: 0.028 }, { id: "PROP_PENA_BULU", x: -0.55, y: 2.9, z: 0.45, h: 1.2, sway: 0.012 }] },
+  { id: "S13", a: 2497, b: 2703, mid: 2600, pal: "dawn", camz: 7.6, glide: 1,
+    env: [{ key: "pelSingapura", x: 0.1, y: 0, z: -2.9, s: 0.94, rot: 0 }, { key: "asap", x: -3.34, y: 2.4, z: -1.75, s: 0.85, rot: 0 }],
+    spr: [{ id: "CHAR_LOGAN_STAND", x: 2.55, y: 0, z: 0.95, h: 3.75, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_PELAT_1847", x: -1.9, y: 3.6, z: 0.45, h: 1.1, sway: 0.012 }] },
+  { id: "S14", a: 2703, b: 2923, mid: 2813, pal: "interior", camz: 7.45, glide: -1,
+    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.2, s: 1.42, rot: 0 }, { key: "meja", x: -0.65, y: 0, z: -0.5, s: 1.05, rot: 0 }, { key: "debu", x: 1.2, y: 1.9, z: 0.45, s: 0.5, rot: 0 }],
+    spr: [{ id: "CHAR_LOGAN_STAND", x: 2.55, y: 0, z: 0.95, h: 3.75, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_PENA_BULU", x: -1.75, y: 2.95, z: 0.45, h: 1.15, sway: 0.012 }] },
+  { id: "S15", a: 2923, b: 3139, mid: 3031, pal: "interior", camz: 7.45, glide: 1,
+    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.2, s: 1.42, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.5, s: 1.05, rot: 0 }, { key: "debu", x: 2.38, y: 1.9, z: 0.45, s: 0.5, rot: 0 }],
+    spr: [{ id: "CHAR_EARL_WRITE", x: -2.55, y: 0, z: 0.95, h: 3.75, bob: 0.028, altId: "CHAR_EARL_STAND" }, { id: "CHAR_LOGAN_STAND", x: 2.55, y: 0, z: 0.95, h: 3.75, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_PENA_BULU", x: 0, y: 2.9, z: 0.45, h: 1.25, sway: 0.012 }] },
+  { id: "S16", a: 3139, b: 3355, mid: 3247, pal: "interior", camz: 7.75, glide: -1,
+    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.25, s: 1.4, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.55, s: 0.92, rot: 0 }, { key: "pelat1850_3d", x: 0, y: 0, z: 0.1, s: 1.02, rot: 0 }],
+    spr: [{ id: "CHAR_EARL_STAND", x: -2.88, y: 0, z: 0.95, h: 3.4, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 2.88, y: 0, z: 0.95, h: 3.4, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_DOKUMEN_INDUNESIA_CORET", x: -1.4, y: 3.62, z: 0.45, h: 1.22, sway: 0.012 }, { id: "PROP_DOKUMEN_MALAYUNESIA", x: 1.4, y: 3.62, z: 0.45, h: 1.22, sway: 0.012, fadeIn: [0.55, 0.8] }] },
+  { id: "S17", a: 3355, b: 3587, mid: 3471, pal: "interior", camz: 7.6, glide: 1,
+    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.2, s: 1.42, rot: 0 }, { key: "meja", x: 0.35, y: 0, z: -0.55, s: 0.92, rot: 0 }, { key: "debu", x: -2.58, y: 1.8, z: 0.5, s: 0.54, rot: 0 }],
+    spr: [{ id: "CHAR_EARL_STAND", x: -2.88, y: 0, z: 0.95, h: 3.4, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 2.92, y: 0, z: 0.95, h: 3.18, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_KATA_INDUNESIA", x: -1.0, y: 3.62, z: 0.45, h: 0.88, sway: 0.012 }, { id: "PROP_DOKUMEN_MALAYUNESIA", x: 1.35, y: 2.85, z: 0.45, h: 1.6, sway: 0.012 }] },
+  { id: "S18", a: 3587, b: 3812, mid: 3699, pal: "day", camz: 7.7, glide: -1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.05, s: 1.08, rot: 0 }, { key: "debu", x: 2.9, y: 1.7, z: 0.2, s: 0.55, rot: 0 }],
+    spr: [{ id: "CHAR_EARL_STAND", x: -2.6, y: 0, z: 0.95, h: 3.65, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.6, y: 0, z: 0.95, h: 3.5, bob: 0.028 }, { id: "PROP_KATA_INDUNESIA", x: -0.25, y: 3.62, z: 0.45, h: 1.2, sway: 0.012 }, { id: "PROP_TANDA_TANYA", x: 2.72, y: 3.89, z: 0.45, h: 0.88, sway: 0.012 }] },
+  { id: "S19", a: 3812, b: 4013, mid: 3912, pal: "interior", camz: 7.45, glide: 1,
+    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.2, s: 1.42, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.5, s: 1.05, rot: 0 }, { key: "debu", x: 0.35, y: 1.5, z: 0.55, s: 0.65, rot: 0 }],
+    spr: [{ id: "CHAR_EARL_STAND", x: -2.6, y: 0, z: 0.95, h: 3.7, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_POINT", x: 2.58, y: 0, z: 0.95, h: 3.75, bob: 0.028, altId: "CHAR_LOGAN_STAND" }, { id: "PROP_DOKUMEN_INDUNESIA_CORET", x: 0, y: 3.35, z: 0.45, h: 1.5, sway: 0.035, moveToY: 2.7, moveU: [0.15, 0.75] }, { id: "PROP_HURUF_U", x: -1.6, y: 2.3, z: 0.45, h: 0.95, sway: 0.012 }] },
+  { id: "S20", a: 4013, b: 4180, mid: 4096, pal: "interior", camz: 7.4, glide: -1,
+    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.2, s: 1.42, rot: 0 }, { key: "meja", x: -0.2, y: 0, z: -0.5, s: 1.05, rot: 0 }, { key: "kilau", x: -0.4, y: 1.5, z: 0.05, s: 0.92, rot: 0 }],
+    spr: [{ id: "CHAR_LOGAN_POINT", x: 2.58, y: 0, z: 0.95, h: 3.75, bob: 0.028, altId: "CHAR_LOGAN_STAND" }, { id: "CHAR_EARL_STAND", x: -2.85, y: 0, z: 0.95, h: 3.3, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "PROP_KATA_INDUNESIA", x: -0.4, y: 3.62, z: 0.45, h: 1.15, sway: 0.012 }, { id: "PROP_HURUF_U", x: -0.4, y: 2.35, z: 0.45, h: 1.2, sway: 0.012, moveToX: -2.25, moveToY: 3.65, moveU: [0.3, 0.85], fadeOut: [0.55, 0.95] }, { id: "PROP_HURUF_O", x: 1.85, y: 1.75, z: 0.45, h: 1.2, sway: 0.012, moveToX: -0.4, moveToY: 2.35, moveU: [0.35, 0.9] }] },
+  { id: "S21", a: 4180, b: 4334, mid: 4257, pal: "day", camz: 7.7, glide: 1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.05, s: 1.08, rot: 0 }, { key: "kilau", x: 0, y: 2.6, z: 0, s: 1.02, rot: 0 }],
+    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.55, y: 0, z: 0.95, h: 3.55, bob: 0.028 }, { id: "CHAR_LOGAN_POINT", x: 2.6, y: 0, z: 0.95, h: 3.7, bob: 0.028, altId: "CHAR_LOGAN_STAND" }, { id: "PROP_HURUF_O", x: 0, y: 3.62, z: 0.45, h: 1.4, sway: 0.012 }] },
+  { id: "S22", a: 4334, b: 4541, mid: 4437, pal: "dawn", camz: 7.65, glide: -1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.1, s: 1.06, rot: 0 }, { key: "huruf3d", x: 0, y: 0, z: 1.12, s: 0.85, rot: 0 }, { key: "kilau", x: 1.7, y: 2.4, z: 0.05, s: 0.9, rot: 0 }],
+    spr: [{ id: "CHAR_EARL_STAND", x: -2.9, y: 0, z: 0.95, h: 3.45, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 2.9, y: 0, z: 0.95, h: 3.45, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.8, z: 0.45, h: 1.05, sway: 0.012 }] },
+  { id: "S23", a: 4541, b: 4761, mid: 4651, pal: "map", camz: 7.45, glide: 1,
+    env: [{ key: "panelPeta", x: 0, y: 0, z: -1.7, s: 1.36, rot: 0 }, { key: "meja", x: 0, y: 0, z: 1.12, s: 0.88, rot: 0 }, { key: "debu", x: -2.82, y: 1.8, z: 0.45, s: 0.45, rot: 0 }],
+    spr: [{ id: "PROP_INDOS", x: -2.05, y: 2.55, z: 0.45, h: 1.45, sway: 0.012, moveToX: -1.15 }, { id: "PROP_NESOS", x: 2.05, y: 2.55, z: 0.45, h: 1.45, sway: 0.012, moveToX: 1.15 }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.82, z: 0.45, h: 0.92, sway: 0.012 }, { id: "PROP_TANDA_TANYA", x: 2.95, y: 3.76, z: 0.45, h: 0.88, sway: 0.012 }] },
+  { id: "S24", a: 4761, b: 4957, mid: 4859, pal: "map", camz: 7.55, glide: -1,
+    env: [{ key: "panelPeta", x: 0, y: 0, z: -1.95, s: 1.3, rot: 0 }, { key: "asap", x: 3.34, y: 2.2, z: -1.55, s: 0.6, rot: 0 }],
+    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.85, y: 0, z: 0.95, h: 3.4, bob: 0.028 }, { id: "CHAR_PEDAGANG_ASING", x: 2.85, y: 0, z: 0.95, h: 3.4, bob: 0.028 }, { id: "PROP_PANEL_HINDIA_VS_INDIA", x: 0, y: 2.45, z: 0.45, h: 2.05, sway: 0.012 }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.9, z: 0.45, h: 0.82, sway: 0.012 }] },
+  { id: "S25", a: 4957, b: 5185, mid: 5071, pal: "day", camz: 7.7, glide: 1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.05, s: 1.08, rot: 0 }],
+    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.6, y: 0, z: 0.95, h: 3.55, bob: 0.028 }, { id: "CHAR_PEDAGANG_ASING", x: -1.25, y: 0, z: 1.12, h: 3.28, bob: 0.028 }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.6, y: 0, z: 0.95, h: 3.55, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: 0.3, y: 3.8, z: 0.45, h: 1.12, sway: 0.012 }] },
+  { id: "S26", a: 5185, b: 5370, mid: 5277, pal: "dawn", camz: 7.65, glide: -1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.1, s: 1.06, rot: 0 }, { key: "huruf3d", x: -0.2, y: 0, z: 1.12, s: 0.85, rot: 0 }, { key: "kilau", x: 1.9, y: 2.45, z: 0.05, s: 0.88, rot: 0 }, { key: "bendera3d", x: -3.95, y: 0, z: -0.9, s: 0.95, rot: 0 }],
+    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: 2.92, y: 0, z: 0.95, h: 3.6, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: -0.2, y: 3.8, z: 0.45, h: 1.05, sway: 0.012 }] },
+  { id: "S27", a: 5370, b: 5576, mid: 5473, pal: "library", camz: 7.5, glide: 1,
+    env: [{ key: "perpus", x: -0.5, y: 0, z: -2.3, s: 1.22, rot: 0 }, { key: "debu", x: 2.64, y: 1.8, z: 0.45, s: 0.5, rot: 0 }],
+    spr: [{ id: "CHAR_SARJANA_BELANDA", x: -2.8, y: 0, z: 0.95, h: 3.7, bob: 0.028 }, { id: "PROP_LABEL_HINDIA_BELANDA", x: 2.0, y: 4.12, z: 0.45, h: 0.95, sway: 0.012 }, { id: "PROP_KATA_INDONESIA", x: 2.0, y: 2.5, z: 0.45, h: 0.92, sway: 0.012, fadeIn: [0.2, 0.6] }] },
+  { id: "S28", a: 5576, b: 5737, mid: 5656, pal: "library", camz: 7.5, glide: -1,
+    env: [{ key: "perpus", x: -0.5, y: 0, z: -2.3, s: 1.22, rot: 0 }, { key: "debu", x: -2.64, y: 1.9, z: 0.45, s: 0.5, rot: 0 }],
+    spr: [{ id: "CHAR_BASTIAN_STAND", x: -2.6, y: 0, z: 0.95, h: 3.75, bob: 0.028, altId: "CHAR_BASTIAN_WRITE" }, { id: "PROP_KATA_INDONESIA", x: 2.0, y: 2.42, z: 0.45, h: 0.95, sway: 0.012 }] },
+  { id: "S29", a: 5737, b: 5972, mid: 5854, pal: "library", camz: 7.5, glide: 1,
+    env: [{ key: "perpus", x: -0.3, y: 0, z: -2.3, s: 1.22, rot: 0 }, { key: "buku3d", x: 1.65, y: 0, z: -0.05, s: 1.55, rot: -0.15 }],
+    spr: [{ id: "CHAR_BASTIAN_WRITE", x: -2.6, y: 0, z: 0.95, h: 3.75, bob: 0.028, altId: "CHAR_BASTIAN_STAND" }, { id: "PROP_PELAT_1884_1894", x: 0.05, y: 3.68, z: 0.45, h: 1.05, sway: 0.012 }] },
+  { id: "S30", a: 5972, b: 6143, mid: 6057, pal: "library", camz: 7.5, glide: -1,
+    env: [{ key: "panelPeta", x: -0.6, y: 0, z: -1.9, s: 1.3, rot: 0 }, { key: "debu", x: 2.46, y: 1.7, z: 0.45, s: 0.55, rot: 0 }],
+    spr: [{ id: "CHAR_SARJANA_BELANDA", x: 2.68, y: 0, z: 0.95, h: 3.5, bob: 0.028 }, { id: "PROP_BUKU_BASTIAN", x: 1.9, y: 1.85, z: 0.75, h: 1.72, sway: 0.012 }, { id: "PROP_KATA_INDONESIA", x: -0.4, y: 3.8, z: 0.45, h: 0.95, sway: 0.012 }] },
+  { id: "S31", a: 6143, b: 6379, mid: 6261, pal: "congress", camz: 7.6, glide: 1,
+    env: [{ key: "kongresWide", x: 0, y: 0, z: -2.65, s: 1.3, rot: 0 }, { key: "debu", x: -2.73, y: 1.8, z: 0.45, s: 0.5, rot: 0 }],
+    spr: [{ id: "CHAR_PEMUDA_1928_STAND", x: -2.6, y: 0, z: 0.95, h: 3.55, bob: 0.028, altId: "CHAR_PEMUDA_1928_ORATOR" }, { id: "CHAR_PEMUDA_1928_2", x: 0, y: 0, z: 1.02, h: 3.45, bob: 0.028 }, { id: "CHAR_PEMUDA_1928_3", x: 2.6, y: 0, z: 0.95, h: 3.55, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.83, z: 0.45, h: 0.95, sway: 0.012 }] },
+  { id: "S32", a: 6379, b: 6573, mid: 6476, pal: "congress", camz: 7.6, glide: -1,
+    env: [{ key: "kongresWide", x: 1.0, y: 0, z: -2.65, s: 1.3, rot: 0 }, { key: "debu", x: -3, y: 1.8, z: 0.2, s: 0.5, rot: 0 }],
+    spr: [{ id: "CHAR_PEMUDA_1928_STAND", x: -2.9, y: 0, z: 0.95, h: 3.35, bob: 0.028, altId: "CHAR_PEMUDA_1928_ORATOR" }, { id: "CHAR_PEMUDA_1928_ORATOR", x: -0.95, y: 0, z: 1.02, h: 3.6, bob: 0.028, altId: "CHAR_PEMUDA_1928_STAND" }, { id: "CHAR_PEMUDA_1928_2", x: 3.0, y: 0, z: 0.95, h: 3.3, bob: 0.028 }] },
+  { id: "S33", a: 6573, b: 6769, mid: 6671, pal: "congress", camz: 7.6, glide: 1,
+    env: [{ key: "kongres", x: -0.8, y: 0, z: -2.3, s: 1.38, rot: 0 }, { key: "debu", x: 2.64, y: 1.9, z: 0.45, s: 0.5, rot: 0 }],
+    spr: [{ id: "CHAR_PEMUDA_1928_ORATOR", x: -2.6, y: 0, z: 0.95, h: 3.55, bob: 0.028, altId: "CHAR_PEMUDA_1928_STAND" }, { id: "CHAR_PEMUDA_1928_2", x: 0, y: 0, z: 1.02, h: 3.45, bob: 0.028 }, { id: "CHAR_PEMUDA_1928_3", x: 2.6, y: 0, z: 0.95, h: 3.55, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.83, z: 0.45, h: 0.95, sway: 0.012 }] },
+  { id: "S34", a: 6769, b: 6971, mid: 6870, pal: "congress", camz: 7.8, glide: -1,
+    env: [{ key: "kongresWide", x: 0.7, y: 0, z: -2.7, s: 1.28, rot: 0 }, { key: "bendera3d", x: 3.65, y: 0, z: -1.15, s: 0.9, rot: 0 }],
+    spr: [{ id: "CHAR_PEMUDA_1928_STAND", x: -2.95, y: 0, z: 0.95, h: 3.3, bob: 0.028, altId: "CHAR_PEMUDA_1928_ORATOR" }, { id: "CHAR_PEMUDA_1928_ORATOR", x: -1.5, y: 0, z: 1.02, h: 3.5, bob: 0.028, altId: "CHAR_PEMUDA_1928_STAND" }, { id: "CHAR_PEMUDA_1928_2", x: 2.85, y: 0, z: 0.95, h: 3.3, bob: 0.028 }, { id: "PROP_BENDERA_MERAH_PUTIH", x: -4.15, y: 0, z: 0.4, h: 2.45, sway: 0.012 }] },
+  { id: "S35", a: 6971, b: 7192, mid: 7081, pal: "merdeka", camz: 7.65, glide: 1,
+    env: [{ key: "panggung", x: -0.35, y: 0, z: -2.75, s: 1.18, rot: 0 }],
+    spr: [{ id: "CHAR_PROKLAMATOR_GENERIK", x: -0.85, y: 0, z: 1.02, h: 3.48, bob: 0.028 }, { id: "CHAR_PEMUDA_1928_STAND", x: 2.68, y: 0, z: 0.95, h: 3.45, bob: 0.028, altId: "CHAR_PEMUDA_1928_ORATOR" }, { id: "PROP_PELAT_17_AGUSTUS_1945", x: 0.35, y: 3.88, z: 0.45, h: 0.88, sway: 0.012 }] },
+  { id: "S36", a: 7192, b: 7351, mid: 7271, pal: "dawn", camz: 7.65, glide: -1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.05, s: 1.08, rot: 0 }, { key: "bendera3d", x: -2.75, y: 0, z: -0.8, s: 1.05, rot: 0 }, { key: "kilau", x: 2.15, y: 2.45, z: 0.05, s: 0.85, rot: 0 }],
+    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -3.0, y: 0, z: 0.95, h: 3.4, bob: 0.028 }, { id: "CHAR_PROKLAMATOR_GENERIK", x: 2.62, y: 0, z: 0.95, h: 3.7, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: 0.35, y: 3.68, z: 0.45, h: 1.18, sway: 0.012 }, { id: "PROP_PELAT_1945", x: 1.35, y: 1.72, z: 0.8, h: 1.0, sway: 0.012 }] },
+  { id: "S37", a: 7351, b: 7508, mid: 7429, pal: "interior", camz: 7.45, glide: 1,
+    env: [{ key: "ruangJurnal", x: 0, y: 0, z: -2.2, s: 1.42, rot: 0 }, { key: "meja", x: 0, y: 0, z: -0.5, s: 1.05, rot: 0 }, { key: "debu", x: 2.38, y: 1.8, z: 0.45, s: 0.5, rot: 0 }],
+    spr: [{ id: "CHAR_EARL_STAND", x: -2.6, y: 0, z: 0.95, h: 3.7, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 2.6, y: 0, z: 0.95, h: 3.7, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "PROP_TANDA_TANYA", x: 0, y: 3.72, z: 0.45, h: 1.05, sway: 0.012 }, { id: "PROP_DOKUMEN_INDUNESIA_CORET", x: 0, y: 2.48, z: 0.45, h: 1.35, sway: 0.012 }] },
+  { id: "S38", a: 7508, b: 7699, mid: 7603, pal: "day", camz: 7.8, glide: -1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.05, s: 1.08, rot: 0 }, { key: "kelapa", x: -4.35, y: 0, z: -1.4, s: 0.9, rot: 0 }],
+    spr: [{ id: "CHAR_EARL_STAND", x: -2.92, y: 0, z: 0.95, h: 3.25, bob: 0.028, altId: "CHAR_EARL_WRITE" }, { id: "CHAR_LOGAN_STAND", x: 2.92, y: 0, z: 0.95, h: 3.25, bob: 0.028, altId: "CHAR_LOGAN_POINT" }, { id: "CHAR_PENDUDUK_PULAU", x: -1.5, y: 0, z: 0.95, h: 3.5, bob: 0.028 }, { id: "CHAR_PEMUDA_1928_STAND", x: 1.5, y: 0, z: 0.95, h: 3.5, bob: 0.028, altId: "CHAR_PEMUDA_1928_ORATOR" }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.9, z: 0.45, h: 0.95, sway: 0.012 }] },
+  { id: "S39", a: 7699, b: 7918, mid: 7808, pal: "dawn", camz: 7.7, glide: 1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.05, s: 1.08, rot: 0 }, { key: "kilau", x: -2.35, y: 2.55, z: 0.05, s: 0.85, rot: 0 }],
+    spr: [{ id: "CHAR_PEMUDA_1928_ORATOR", x: -2.62, y: 0, z: 0.95, h: 3.6, bob: 0.028, altId: "CHAR_PEMUDA_1928_STAND" }, { id: "CHAR_PROKLAMATOR_GENERIK", x: 0, y: 0, z: 1.02, h: 3.42, bob: 0.028 }, { id: "CHAR_PENDUDUK_PULAU_2", x: 2.62, y: 0, z: 0.95, h: 3.5, bob: 0.028 }, { id: "PROP_BENDERA_MERAH_PUTIH", x: -3.95, y: 0, z: 0.35, h: 2.6, sway: 0.012 }, { id: "PROP_KATA_INDONESIA", x: 0.25, y: 3.85, z: 0.45, h: 0.95, sway: 0.012 }] },
+  { id: "S40", a: 7918, b: 8137, mid: 8027, pal: "dawn", camz: 7.8, glide: -1,
+    env: [{ key: "kepulauanWide", x: 0, y: 0, z: -3.2, s: 1.05, rot: 0 }, { key: "huruf3d", x: 0, y: 0, z: 1.05, s: 0.82, rot: 0 }, { key: "bendera3d", x: -3.9, y: 0, z: -0.75, s: 1.0, rot: 0 }, { key: "kilau", x: 2.05, y: 2.65, z: 0.4, s: 0.91, rot: 0 }],
+    spr: [{ id: "CHAR_PENDUDUK_PULAU", x: -2.85, y: 0, z: 0.95, h: 3.5, bob: 0.028 }, { id: "CHAR_PEMUDA_1928_2", x: 2.85, y: 0, z: 0.95, h: 3.5, bob: 0.028 }, { id: "PROP_KATA_INDONESIA", x: 0, y: 3.84, z: 0.45, h: 1.0, sway: 0.012 }] },
 ];
 const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -327,26 +342,118 @@ const PALETTES: Record<string, Palette> = {
 type Updater = (frame: number, u: number, t: number, camPos: THREE.Vector3) => void;
 type BuiltShot = { group: THREE.Group; palette: Palette; update: Updater };
 
+// Shell staging anti-studio rev2: ruangan tertutup yang membingkai shot
+// dari dekat kamera untuk palet interior, dan tanah bertekstur plus
+// foreground tepi frame dan horizon terisi untuk palet outdoor. Ini
+// staging infrastructure seperti backdrop silinder dan ground disc lama,
+// bukan aset manifest baru. Tekstur canvas prosedural di-cache bersama
+// antar shot dan tidak pernah di-dispose karena grup shot di-cache.
+type ShellVariant = "room" | "library" | "maproom" | "congress" | "island" | "harbor" | "stage";
+
+const shellTexCache = new Map<string, THREE.CanvasTexture>();
+const shellTexture = (kind: string): THREE.CanvasTexture => {
+  const cached = shellTexCache.get(kind);
+  if (cached) return cached;
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext("2d") as CanvasRenderingContext2D;
+  let seed = 987654321;
+  const rnd = (): number => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+  const skyTop: Record<string, string> = {
+    sky_dawn: "#F2C894", sky_day: "#9CC8E4", sky_dusk: "#E8A878", sky_merdeka: "#A8D0E8",
+  };
+  if (kind.startsWith("sky_")) {
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, skyTop[kind] ?? "#BFE0EE");
+    grad.addColorStop(0.72, "#F6E8CC");
+    grad.addColorStop(1, "#E8D9BE");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 256);
+  } else {
+    const base: Record<string, string> = {
+      wood: "#8A6844", dock: "#7A5C38", grass: "#6E8A44",
+      sand: "#C9B184", dirt: "#7A6242", stone: "#8A8578",
+    };
+    ctx.fillStyle = base[kind] ?? "#7A6A4E";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2600; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? "rgba(255,244,214,0.10)" : "rgba(24,16,8,0.12)";
+      ctx.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 5, 1 + rnd() * 3);
+    }
+    if (kind === "wood" || kind === "dock") {
+      for (let row = 0; row < 4; row++) {
+        const y = row * 64;
+        ctx.fillStyle = row % 2 ? "rgba(255,230,190,0.07)" : "rgba(30,18,8,0.08)";
+        ctx.fillRect(0, y, 256, 64);
+        ctx.fillStyle = "rgba(28,16,6,0.75)";
+        ctx.fillRect(0, y, 256, 3);
+        ctx.fillRect(((row * 97) % 256), y, 3, 64);
+        ctx.strokeStyle = "rgba(52,32,14,0.35)";
+        for (let gLine = 0; gLine < 7; gLine++) {
+          ctx.beginPath();
+          const gy = y + 8 + rnd() * 50;
+          ctx.moveTo(0, gy);
+          ctx.bezierCurveTo(80, gy + rnd() * 6 - 3, 170, gy + rnd() * 6 - 3, 256, gy);
+          ctx.stroke();
+        }
+      }
+    } else if (kind === "grass") {
+      ctx.strokeStyle = "rgba(38,66,26,0.55)";
+      for (let i = 0; i < 900; i++) {
+        const x = rnd() * 256;
+        const y = rnd() * 256;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + rnd() * 4 - 2, y - 4 - rnd() * 6);
+        ctx.stroke();
+      }
+      for (let i = 0; i < 26; i++) {
+        ctx.fillStyle = "rgba(122,98,58,0.20)";
+        ctx.beginPath();
+        ctx.ellipse(rnd() * 256, rnd() * 256, 12 + rnd() * 26, 6 + rnd() * 12, rnd() * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (kind === "stone") {
+      ctx.strokeStyle = "rgba(40,36,30,0.6)";
+      ctx.lineWidth = 3;
+      for (let i = 0; i <= 4; i++) {
+        ctx.beginPath(); ctx.moveTo(i * 64, 0); ctx.lineTo(i * 64, 256); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * 64); ctx.lineTo(256, i * 64); ctx.stroke();
+      }
+    } else {
+      for (let i = 0; i < 34; i++) {
+        ctx.fillStyle = rnd() > 0.5 ? "rgba(255,240,205,0.14)" : "rgba(70,50,28,0.16)";
+        ctx.beginPath();
+        ctx.ellipse(rnd() * 256, rnd() * 256, 14 + rnd() * 34, 7 + rnd() * 16, rnd() * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  if (!kind.startsWith("sky_")) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(12, 12);
+  }
+  shellTexCache.set(kind, tex);
+  return tex;
+};
+
 class ShotBuilder {
   group = new THREE.Group();
   updaters: Updater[] = [];
-  constructor(private tex: TexMap, palette: Palette) {
-    // Backdrop and ground are staging infrastructure so the manifest
-    // environments sit in a lit wide diorama instead of floating in void.
-    const backdrop = new THREE.Mesh(
-      new THREE.CylinderGeometry(36, 36, 42, 32, 1, true),
-      new THREE.MeshBasicMaterial({ color: palette.bg, side: THREE.BackSide, fog: false }),
-    );
-    backdrop.position.y = 13;
-    this.group.add(backdrop);
-    const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(34, 48),
-      new THREE.MeshStandardMaterial({ color: palette.ground, roughness: 1 }),
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.01;
-    ground.receiveShadow = true;
-    this.group.add(ground);
+  constructor(
+    private tex: TexMap,
+    palette: Palette,
+    private pal: string,
+    private variant: ShellVariant,
+  ) {
     const hemi = new THREE.HemisphereLight(palette.hemiSky, palette.hemiGround, palette.hemi);
     this.group.add(hemi);
     const key = new THREE.DirectionalLight(palette.key, palette.keyI);
@@ -367,6 +474,409 @@ class ShotBuilder {
     const rim = new THREE.DirectionalLight(palette.rim, palette.rimI);
     rim.position.set(-6, 8, -9);
     this.group.add(rim);
+    if (variant === "island" || variant === "harbor" || variant === "stage") {
+      this.outdoorShell();
+    } else {
+      this.roomShell();
+    }
+  }
+
+  private std(color: string, rough = 0.95): THREE.MeshStandardMaterial {
+    return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0 });
+  }
+
+  private texMat(kind: string, tint = "#FFFFFF"): THREE.MeshStandardMaterial {
+    return new THREE.MeshStandardMaterial({
+      map: shellTexture(kind), color: tint, roughness: 1, metalness: 0,
+    });
+  }
+
+  private box(
+    w: number, h: number, d: number, mat: THREE.Material,
+    x: number, y: number, z: number, ry = 0, rz = 0,
+  ): THREE.Mesh {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.rotation.set(0, ry, rz);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    this.group.add(m);
+    return m;
+  }
+
+  private cyl(
+    rt: number, rb: number, h: number, mat: THREE.Material,
+    x: number, y: number, z: number, seg = 12,
+  ): THREE.Mesh {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    this.group.add(m);
+    return m;
+  }
+
+  private sph(
+    r: number, mat: THREE.Material, x: number, y: number, z: number, sy = 1,
+  ): THREE.Mesh {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), mat);
+    m.position.set(x, y, z);
+    m.scale.y = sy;
+    m.castShadow = true;
+    m.receiveShadow = true;
+    this.group.add(m);
+    return m;
+  }
+
+  private groundPlane(kind: string, tint: string, w: number, d: number, z: number): void {
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(w, d), this.texMat(kind, tint));
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.set(0, -0.02, z);
+    ground.receiveShadow = true;
+    this.group.add(ground);
+  }
+
+  /** Ruangan tertutup membingkai shot: lantai kayu sampai bawah kamera,
+   *  dinding belakang dan samping, langit-langit dan balok sudut atas,
+   *  kusen pintu atau tepi rak buku dan lampu gantung dekat kamera di
+   *  tepi frame. Tengah frame bebas untuk subjek dan pelat. */
+  private roomShell(): void {
+    const wall: Record<string, string> = {
+      interior: "#77593A", library: "#65482E", map: "#3A5A66", congress: "#DEC79E",
+    };
+    const wallSide: Record<string, string> = {
+      interior: "#5E452C", library: "#4E3824", map: "#2E4852", congress: "#C8AC7C",
+    };
+    const trim = this.std(this.pal === "congress" ? "#8A6A44" : "#4A3220");
+    const trimLight = this.std(this.pal === "congress" ? "#F0E2C2" : "#8A6844");
+    this.groundPlane("wood", this.pal === "congress" ? "#FFFFFF" : "#C8A888", 60, 44, -6);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(36, 14), this.std(wall[this.pal] ?? "#77593A"));
+    back.position.set(0, 4.6, -10.5);
+    back.receiveShadow = true;
+    this.group.add(back);
+    for (const side of [-1, 1]) {
+      const sideWall = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 14), this.std(wallSide[this.pal] ?? "#5E452C"),
+      );
+      sideWall.position.set(side * 8.4, 4.6, -3);
+      sideWall.rotation.y = -side * Math.PI / 2;
+      sideWall.receiveShadow = true;
+      this.group.add(sideWall);
+    }
+    const ceiling = new THREE.Mesh(
+      new THREE.PlaneGeometry(36, 30),
+      this.std(this.pal === "congress" ? "#CBB894" : "#4E3826"),
+    );
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.set(0, 6.1, -4);
+    this.group.add(ceiling);
+    for (const bz of [1.6, -0.4, -2.4, -4.4]) this.box(17, 0.32, 0.34, trim, 0, 5.72, bz);
+    // Balok langit-langit sudut atas dekat kamera, tengah atas bebas.
+    for (const side of [-1, 1]) this.box(2.7, 0.3, 0.32, trim, side * 3.05, 3.66, 3.42);
+    // Karpet tengah lantai foreground, strip lantai kosong hilang.
+    this.box(5.0, 0.03, 2.9, this.std("#4E2A20"), 0, 0.012, 2.55);
+    this.box(4.6, 0.035, 2.55, this.std(this.pal === "map" ? "#2E5A5E" : "#6E342A"), 0, 0.02, 2.55);
+
+    const bookCols = ["#7A2A22", "#24382E", "#2A3A5A", "#8A6A2E", "#5A3A5E", "#355E4E"];
+    const swayers: Array<{ m: THREE.Object3D; phase: number; amp: number }> = [];
+    for (const side of [-1, 1]) {
+      if (this.variant === "library") {
+        // Tepi rak buku dekat kamera membingkai kiri dan kanan frame.
+        this.box(0.72, 4.7, 0.6, this.std("#3E2A18"), side * 3.05, 2.35, 3.35);
+        for (let row = 0; row < 6; row++) {
+          const y = 0.72 + row * 0.62;
+          this.box(0.66, 0.06, 0.1, trim, side * 3.05, y - 0.3, 3.66);
+          for (let i = 0; i < 5; i++) {
+            this.box(
+              0.11, 0.44 + ((row + i) % 3) * 0.04, 0.08,
+              this.std(bookCols[(row * 5 + i + (side > 0 ? 2 : 0)) % bookCols.length]),
+              side * 3.05 + (i - 2) * 0.13, y, 3.67,
+            );
+          }
+        }
+      } else if (this.variant === "congress") {
+        // Kolom aula dan tirai merah tepi frame.
+        this.cyl(0.24, 0.29, 4.7, this.std("#EFE4CC"), side * 3.0, 2.35, 3.42, 16);
+        this.box(0.64, 0.3, 0.62, trim, side * 3.0, 4.42, 3.42);
+        this.box(0.64, 0.34, 0.62, trim, side * 3.0, 0.17, 3.42);
+        const drape = this.box(0.22, 3.6, 0.1, this.std("#7A2A22"), side * 2.7, 2.3, 3.35);
+        swayers.push({ m: drape, phase: side * 1.7, amp: 0.012 });
+      } else {
+        // Kusen pintu dan panel dinding dekat kamera, seperti kamera
+        // berdiri di ambang ruangan. Maproom ditambah gulungan peta.
+        this.box(1.15, 4.9, 0.28, this.std(wallSide[this.pal] ?? "#5E452C"), side * 3.42, 2.45, 3.42);
+        this.box(0.4, 4.7, 0.42, trim, side * 2.98, 2.35, 3.42);
+        this.box(0.12, 4.7, 0.46, trimLight, side * 2.74, 2.35, 3.42);
+        this.box(1.15, 0.9, 0.32, trim, side * 3.42, 0.45, 3.42);
+        const curtain = this.box(0.16, 3.2, 0.08, this.std("#5E2A22"), side * 2.66, 2.2, 3.3);
+        swayers.push({ m: curtain, phase: side * 2.3, amp: 0.014 });
+        if (this.variant === "maproom") {
+          for (let i = 0; i < 3; i++) {
+            const roll = this.cyl(
+              0.055, 0.055, 1.5, this.std(i % 2 ? "#EFE4CC" : "#D8C49C"),
+              side * (2.62 + i * 0.13), 0.75, 3.12, 10,
+            );
+            roll.rotation.z = side * 0.16;
+          }
+        }
+      }
+      // Lampu gantung sudut atas, berayun halus dan berkedip lembut.
+      const lamp = new THREE.Group();
+      lamp.position.set(side * 2.62, 3.74, 3.32);
+      this.group.add(lamp);
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 8), this.std("#2A2018"));
+      cord.position.y = -0.21;
+      lamp.add(cord);
+      const shade = new THREE.Mesh(
+        new THREE.ConeGeometry(0.27, 0.3, 18),
+        this.std(this.pal === "map" ? "#2E4A42" : "#6E4E22", 0.6),
+      );
+      shade.position.y = -0.56;
+      shade.castShadow = true;
+      lamp.add(shade);
+      const bulbMat = new THREE.MeshStandardMaterial({
+        color: "#FFE2B8", emissive: "#FFC080", emissiveIntensity: 1.6, roughness: 0.4,
+      });
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), bulbMat);
+      bulb.position.y = -0.72;
+      lamp.add(bulb);
+      swayers.push({ m: lamp, phase: side * 0.9, amp: 0.045 });
+      this.updaters.push((_frame, _u, t) => {
+        bulbMat.emissiveIntensity = 1.6 + 0.18 * Math.sin(t * 9.1 + side) + 0.07 * Math.sin(t * 23.7);
+      });
+    }
+    if (this.variant === "congress") {
+      // Bunting merah putih sudut atas aula, bergelombang halus.
+      const triShape = new THREE.Shape();
+      triShape.moveTo(-0.16, 0);
+      triShape.lineTo(0.16, 0);
+      triShape.lineTo(0, -0.34);
+      triShape.closePath();
+      const triGeo = new THREE.ShapeGeometry(triShape);
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 6; i++) {
+          const m = new THREE.Mesh(
+            triGeo,
+            new THREE.MeshStandardMaterial({
+              color: i % 2 ? "#F6F1E2" : "#B82A2A", side: THREE.DoubleSide, roughness: 0.95,
+            }),
+          );
+          m.position.set(side * (1.85 + i * 0.34), 3.5 - Math.sin((i / 5) * Math.PI) * 0.1, 3.3);
+          this.group.add(m);
+          const phase = i * 0.8 + side;
+          this.updaters.push((_frame, _u, t) => {
+            m.rotation.x = Math.sin(t * 2.1 + phase) * 0.16;
+          });
+        }
+      }
+    }
+    this.updaters.push((_frame, _u, t) => {
+      for (const s of swayers) s.m.rotation.z = Math.sin(t * 1.35 + s.phase) * s.amp;
+    });
+  }
+
+  /** Outdoor anti-studio: langit gradasi, bukit dan barisan pohon di
+   *  horizon, tanah bertekstur sampai bawah kamera, foreground tepi
+   *  frame sesuai lokasi, awan dan burung bergerak. */
+  private outdoorShell(): void {
+    const sky = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 38),
+      new THREE.MeshBasicMaterial({ map: shellTexture("sky_" + this.pal), fog: false }),
+    );
+    sky.position.set(0, 9.5, -24);
+    this.group.add(sky);
+    const groundKind = this.variant === "harbor" ? "dock"
+      : this.pal === "dawn" ? "sand"
+      : this.pal === "dusk" ? "dirt" : "grass";
+    const groundTint = this.pal === "dusk" ? "#D8B898" : "#FFFFFF";
+    this.groundPlane(groundKind, groundTint, 120, 84, -14);
+    if (this.variant === "harbor") {
+      const water = new THREE.Mesh(
+        new THREE.PlaneGeometry(120, 18), this.std("#2E6A7E", 0.35),
+      );
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(0, 0.0, -17);
+      water.receiveShadow = true;
+      this.group.add(water);
+      for (let i = 0; i < 8; i++) {
+        const wave = this.box(
+          1.6, 0.04, 0.16, this.std("#9CC8D8", 0.4),
+          -10 + i * 2.8, 0.05, -10.5 - (i % 3) * 1.8,
+        );
+        wave.castShadow = false;
+        const baseX = wave.position.x;
+        this.updaters.push((_frame, _u, t) => {
+          wave.position.x = baseX + Math.sin(t * 1.1 + i * 1.7) * 0.35;
+        });
+      }
+    } else {
+      // Jalan tanah tengah menuju subjek, lantai depan tidak polos.
+      this.box(2.3, 0.025, 8.5, this.texMat("sand", "#E4D2AC"), 0, 0.012, 0.9);
+    }
+    // Bukit jauh dan barisan pohon horizon.
+    const hillMat = this.std(this.pal === "dusk" ? "#6E6A4E" : "#5E7A4E");
+    for (const [hx, hs] of [[-10, 8], [0, 10], [10, 8]] as Array<[number, number]>) {
+      const hill = this.sph(1, hillMat, hx, 0.2, -18.5, 1);
+      hill.scale.set(hs, 2.3, 2.6);
+      hill.castShadow = false;
+    }
+    const trunkMat = this.std("#5A4230");
+    const leafMat = this.std(this.pal === "dusk" ? "#4E5E34" : "#3E6A34");
+    for (let i = -7; i <= 7; i++) {
+      if (this.variant === "harbor" && Math.abs(i) <= 3) continue;
+      const x = i * 2.15 + ((i % 3) * 0.4);
+      const z = -12.5 - (Math.abs(i) % 3) * 1.1;
+      const hgt = 1.5 + ((Math.abs(i) * 37) % 10) * 0.09;
+      this.cyl(0.09, 0.13, hgt, trunkMat, x, hgt / 2, z, 8);
+      const canopy = this.sph(0.85, leafMat, x, hgt + 0.55, z, 0.82);
+      canopy.castShadow = false;
+    }
+    if (this.variant === "harbor") {
+      // Tiang dan layar kapal jauh di horizon pelabuhan.
+      for (const mx of [-4.2, 3.4]) {
+        this.cyl(0.05, 0.07, 3.6, trunkMat, mx, 1.8, -13.2, 8);
+        const sailShape = new THREE.Shape();
+        sailShape.moveTo(0, 0);
+        sailShape.lineTo(0, 2.2);
+        sailShape.lineTo(1.25, 0.15);
+        sailShape.closePath();
+        const sail = new THREE.Mesh(
+          new THREE.ShapeGeometry(sailShape),
+          new THREE.MeshStandardMaterial({ color: "#F4EDDC", side: THREE.DoubleSide, roughness: 0.95 }),
+        );
+        sail.position.set(mx + 0.06, 1.15, -13.15);
+        this.group.add(sail);
+      }
+    }
+    // Awan melayang dan burung melintas, latar selalu hidup.
+    const cloudMat = new THREE.MeshStandardMaterial({
+      color: "#FFFFFF", roughness: 1, transparent: true, opacity: 0.92,
+    });
+    for (let i = 0; i < 4; i++) {
+      const cloud = new THREE.Group();
+      for (let k = 0; k < 4; k++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.55 + (k % 2) * 0.22, 14, 10), cloudMat);
+        puff.position.set(k * 0.72 - 1.08, (k % 2) * 0.16, 0);
+        puff.scale.y = 0.55;
+        cloud.add(puff);
+      }
+      const baseX = -9 + i * 6;
+      cloud.position.set(baseX, 5.7 + (i % 2) * 1.0, -14.5 - i * 1.2);
+      this.group.add(cloud);
+      this.updaters.push((_frame, _u, t) => {
+        cloud.position.x = baseX + Math.sin(t * 0.07 + i * 2.1) * 1.3;
+      });
+    }
+    for (let i = 0; i < 3; i++) {
+      const bird = new THREE.Group();
+      const wingMat = this.std("#33373D");
+      const wings: THREE.Mesh[] = [];
+      for (const side of [-1, 1]) {
+        const wingGeo = new THREE.BoxGeometry(0.46, 0.04, 0.13);
+        wingGeo.translate(side * 0.23, 0, 0);
+        const wing = new THREE.Mesh(wingGeo, wingMat);
+        bird.add(wing);
+        wings.push(wing);
+      }
+      bird.position.set(0, 5.4, -11);
+      this.group.add(bird);
+      this.updaters.push((_frame, _u, t) => {
+        const k = (t * 0.022 + i * 0.37) % 1;
+        bird.position.x = -11 + k * 22;
+        bird.position.y = 5.3 + i * 0.45 + Math.sin(t * 1.7 + i * 2.2) * 0.22;
+        const flap = Math.sin(t * 9 + i * 1.9) * 0.55;
+        wings[0].rotation.z = flap;
+        wings[1].rotation.z = -flap;
+      });
+    }
+    // Foreground tepi frame dekat kamera, tengah bebas.
+    const woodMat = this.texMat("wood", "#D8BE98");
+    const darkWood = this.std("#5A4230");
+    const swayers: Array<{ m: THREE.Object3D; phase: number; amp: number }> = [];
+    for (const side of [-1, 1]) {
+      if (this.variant === "harbor") {
+        this.box(0.92, 0.92, 0.92, woodMat, side * 3.15, 0.46, 3.0, side * 0.25);
+        this.box(0.68, 0.68, 0.68, woodMat, side * 3.28, 1.24, 3.05, -side * 0.18);
+        this.cyl(0.34, 0.38, 0.88, darkWood, side * 2.68, 0.44, 3.35, 14);
+        const rope = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 10, 24), this.std("#C9B184"));
+        rope.rotation.x = Math.PI / 2;
+        rope.position.set(side * 2.3, 0.07, 3.6);
+        rope.castShadow = true;
+        rope.receiveShadow = true;
+        this.group.add(rope);
+        // Tiang lentera dermaga sudut atas berayun halus.
+        this.cyl(0.06, 0.08, 3.7, darkWood, side * 3.08, 1.85, 3.22, 10);
+        const lantern = new THREE.Group();
+        lantern.position.set(side * 2.86, 3.62, 3.22);
+        this.group.add(lantern);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.07, 0.07), darkWood);
+        arm.position.x = side * 0.11;
+        lantern.add(arm);
+        const lampMat = new THREE.MeshStandardMaterial({
+          color: "#FFD9A8", emissive: "#FFB060", emissiveIntensity: 1.3, roughness: 0.5,
+        });
+        const lampBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.32, 0.24), lampMat);
+        lampBox.position.set(-side * 0.12, -0.3, 0);
+        lantern.add(lampBox);
+        swayers.push({ m: lantern, phase: side * 1.3, amp: 0.05 });
+        this.updaters.push((_frame, _u, t) => {
+          lampMat.emissiveIntensity = 1.3 + 0.22 * Math.sin(t * 8.3 + side * 2);
+        });
+      } else {
+        // Batang palma miring dan pelepah sudut atas.
+        const trunk = this.cyl(0.09, 0.15, 4.7, this.std("#7A5E42"), side * 3.1, 2.3, 3.15, 10);
+        trunk.rotation.z = side * 0.1;
+        const fronds = new THREE.Group();
+        fronds.position.set(side * 2.86, 4.58, 3.15);
+        fronds.scale.x = side;
+        this.group.add(fronds);
+        for (let i = 0; i < 6; i++) {
+          const frondGeo = new THREE.BoxGeometry(1.55, 0.05, 0.3);
+          frondGeo.translate(0.72, 0, 0);
+          const frond = new THREE.Mesh(frondGeo, this.std("#4E7A3E"));
+          frond.rotation.set(0, (i - 2.5) * 0.42, 0.55 - i * 0.19);
+          frond.castShadow = true;
+          fronds.add(frond);
+        }
+        swayers.push({ m: fronds, phase: side * 0.7, amp: 0.03 });
+        // Pagar, semak, batu, dan rumput sudut bawah.
+        for (let i = 0; i < 4; i++) {
+          this.box(0.09, 0.85, 0.09, darkWood, side * (2.62 + i * 0.42), 0.42, 3.28);
+        }
+        this.box(1.55, 0.08, 0.06, darkWood, side * 3.25, 0.68, 3.28, 0, side * 0.03);
+        this.box(1.55, 0.08, 0.06, darkWood, side * 3.25, 0.34, 3.28, 0, side * 0.03);
+        this.sph(0.62, leafMat, side * 3.18, 0.32, 2.92, 0.62);
+        this.sph(0.42, this.std("#4E7A3E"), side * 2.82, 0.24, 3.18, 0.6);
+        this.sph(0.34, this.std("#8A8578"), side * 2.7, 0.15, 3.42, 0.55);
+        for (let i = 0; i < 5; i++) {
+          const tuft = new THREE.Mesh(
+            new THREE.ConeGeometry(0.09, 0.44, 7), this.std("#55853F"),
+          );
+          tuft.position.set(side * (2.45 + i * 0.24), 0.2, 3.45 - (i % 2) * 0.22);
+          tuft.castShadow = true;
+          this.group.add(tuft);
+          swayers.push({ m: tuft, phase: i * 1.1 + side, amp: 0.07 });
+        }
+        if (this.variant === "stage") {
+          // Bendera kecil merah putih di tiang pagar, berkibar.
+          const flag = new THREE.Group();
+          flag.position.set(side * 2.62, 1.02, 3.28);
+          this.group.add(flag);
+          const red = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.15, 0.03), this.std("#B82A2A"));
+          red.position.set(-side * 0.22, 0.08, 0);
+          flag.add(red);
+          const white = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.15, 0.03), this.std("#F6F1E2"));
+          white.position.set(-side * 0.22, -0.07, 0);
+          flag.add(white);
+          this.updaters.push((_frame, _u, t) => {
+            flag.rotation.y = Math.sin(t * 3.1 + side) * 0.28;
+          });
+        }
+      }
+    }
+    this.updaters.push((_frame, _u, t) => {
+      for (const s of swayers) s.m.rotation.z = Math.sin(t * 1.55 + s.phase) * s.amp;
+    });
   }
 
   add3(spec: EnvSpec): void {
@@ -469,10 +979,19 @@ class ShotBuilder {
 
 const buildShot = (shot: ShotSpec, tex: TexMap): BuiltShot => {
   const palette = PALETTES[shot.pal];
-  const b = new ShotBuilder(tex, palette);
+  const keys = shot.env.map((e) => e.key);
+  const variant: ShellVariant =
+    shot.pal === "interior" ? "room"
+    : shot.pal === "library" ? "library"
+    : shot.pal === "map" ? "maproom"
+    : shot.pal === "congress" ? "congress"
+    : keys.some((k) => k === "pelHindia" || k === "pelSingapura") ? "harbor"
+    : keys.includes("panggung") ? "stage"
+    : "island";
+  const b = new ShotBuilder(tex, palette, shot.pal, variant);
   for (const e of shot.env) b.add3(e);
   for (const s of shot.spr) b.sprite(s, shot.mid);
-  if (shot.pal === "interior" || shot.pal === "library") {
+  if (variant === "room" || variant === "library" || variant === "maproom" || variant === "congress") {
     b.pointLight([2.2, 2.6, 2.2], "#FFC080", 16);
     b.pointLight([-2.6, 2.2, 1.6], "#FFB060", 11);
   }
@@ -500,20 +1019,23 @@ const Inner: React.FC<{ tex: TexMap }> = ({ tex }) => {
   for (const [id, b] of shotCache) b.group.visible = id === shot.id;
   const u = (frame - shot.a) / Math.max(1, shot.b - shot.a);
   const t = (frame - shot.a) / FPS;
-  // Rev1 kamera lebih dekat (arahan wowo 2026-12-12): subjek hero
-  // 55-75 persen tinggi frame, kosong langit/lantai maks 25 persen.
-  // Glide menyapu sempit, target menjaga kaki di atas zona subtitle
-  // sekitar 86 persen dan pelat utuh di safe zone.
-  const gx = shot.glide * lerp(-0.6, 0.6, glideEase(u));
-  const camPos = new THREE.Vector3(gx, lerp(2.92, 2.8, glideEase(u)), shot.camz - 0.45 * glideEase(u));
-  const target = new THREE.Vector3(gx * 0.35, 1.47, -0.8);
+  // Rev2 kamera di dalam ruangan (arahan wowo 2026-12-12): fov 44,
+  // camz shot 7.4-7.8 dengan push-in halus 0.22, kamera rendah
+  // y 2.42 ke 2.32 dan target y 1.64 supaya langit-langit dan dinding
+  // atas mengisi frame dan strip lantai studio depan menyusut. Glide
+  // sempit plus minus 0.34 supaya subjek tepi dan foreground ruangan
+  // tidak kepotong atau menutup tengah. Kaki karakter tetap di atas
+  // zona subtitle sekitar 86 persen, pelat utuh di safe zone.
+  const gx = shot.glide * lerp(-0.34, 0.34, glideEase(u));
+  const camPos = new THREE.Vector3(gx, lerp(2.42, 2.32, glideEase(u)), shot.camz - 0.22 * glideEase(u));
+  const target = new THREE.Vector3(gx * 0.35, 1.64, -0.8);
   const cam = camera as THREE.PerspectiveCamera;
-  cam.fov = 38;
+  cam.fov = 44;
   cam.position.copy(camPos);
   cam.lookAt(target);
   cam.updateProjectionMatrix();
   scene.background = new THREE.Color(built.palette.bg);
-  scene.fog = new THREE.Fog(built.palette.bg, 18, 44);
+  scene.fog = new THREE.Fog(built.palette.bg, 16, 52);
   built.update(frame, u, t, camPos);
   return (
     <>
@@ -573,7 +1095,7 @@ const CtaOverlay: React.FC = () => {
   return (
     <AbsoluteFill style={{ pointerEvents: "none", zIndex: 11 }}>
       <div style={{
-        position: "absolute", top: 688, left: 0, right: 0, textAlign: "center",
+        position: "absolute", top: 540, left: 0, right: 0, textAlign: "center",
         color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
         fontSize: 58, lineHeight: 1.25, padding: "0 160px", opacity,
         WebkitTextStroke: "5px #0B0B0B", paintOrder: "stroke fill",
@@ -615,7 +1137,7 @@ export const NamaIndonesiaLandscape: React.FC = () => {
           height={1080}
           shadows
           gl={{ antialias: true, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.04 }}
-          camera={{ fov: 38, near: 0.1, far: 140 }}
+          camera={{ fov: 44, near: 0.1, far: 140 }}
         >
           <Inner tex={tex} />
         </ThreeCanvas>
