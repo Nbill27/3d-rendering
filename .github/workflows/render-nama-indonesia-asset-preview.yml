@@ -1,0 +1,58 @@
+# Nama Indonesia ASSET-FIRST Phase 3 preview aset 3D dan VFX.
+# Satu aset per frame dari komposisi NamaIndonesiaAssetPreview.
+# Push workflow ini TERAKHIR agar memicu run.
+name: Render Nama Indonesia asset preview
+
+on:
+  push:
+    branches: [nama-indonesia]
+    paths: [.github/workflows/render-nama-indonesia-asset-preview.yml]
+  workflow_dispatch:
+
+jobs:
+  asset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { frame: 0, asset: "PROP3D_JURNAL_JIAEA" }
+          - { frame: 1, asset: "PROP3D_MEJA_JURNAL_1850" }
+          - { frame: 2, asset: "PROP3D_PELAT_1850" }
+          - { frame: 3, asset: "PROP3D_PELAT_1928" }
+          - { frame: 4, asset: "PROP3D_PELAT_1945" }
+          - { frame: 5, asset: "PROP3D_HURUF_INDONESIA" }
+          - { frame: 6, asset: "PROP3D_BENDERA_MERAH_PUTIH" }
+          - { frame: 7, asset: "PROP3D_PANEL_PETA_KEPULAUAN" }
+          - { frame: 8, asset: "ENV3D_RUANG_JURNAL_SINGAPURA" }
+          - { frame: 9, asset: "ENV3D_PELABUHAN_SINGAPURA_1850" }
+          - { frame: 10, asset: "ENV3D_KEPULAUAN_DIORAMA" }
+          - { frame: 11, asset: "ENV3D_RUANG_KONGRES_1928" }
+          - { frame: 12, asset: "ENV3D_PANGGUNG_PROKLAMASI_1945" }
+          - { frame: 13, asset: "ENV3D_KELAPA" }
+          - { frame: 14, asset: "VFX_KILAU_HURUF" }
+          - { frame: 15, asset: "VFX_DEBU_KERTAS" }
+          - { frame: 16, asset: "VFX_ASAP_PELABUHAN" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: nama-indonesia }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: nama-indonesia
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: nama-indonesia
+      - run: npx remotion browser install
+        working-directory: nama-indonesia
+      - run: |
+          mkdir -p assets/previews/3d
+          npx remotion still src/index.ts NamaIndonesiaAssetPreview assets/previews/3d/${{ matrix.asset }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: nama-indonesia
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nama-indonesia-asset-preview-${{ matrix.asset }}
+          path: nama-indonesia/assets/previews/3d/${{ matrix.asset }}.jpg
+          retention-days: 30
