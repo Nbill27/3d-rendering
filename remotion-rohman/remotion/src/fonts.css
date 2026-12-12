@@ -1,0 +1,9 @@
+/* Poppins ExtraBold (OFL, Poppins Project) untuk subtitle Full Ricks
+   dan end card. File lokal di public/fonts, tanpa CDN webfont. */
+@font-face {
+  font-family: "Poppins";
+  src: url("../public/fonts/Poppins-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
