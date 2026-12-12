@@ -1,0 +1,113 @@
+name: Cleanup branches and workflows
+on:
+  push:
+    paths:
+      - '.github/workflows/cleanup-branches.yml'
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Delete old branches, workflow files, disable old workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/clean2.py <<'PYEOF'
+          import json, os, time, urllib.request, urllib.error, urllib.parse
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          base = f"https://api.github.com/repos/{repo}"
+          KEEP_BRANCHES = {"main", "nama-indonesia", "tan-malaka", "nagarakretagama",
+                           "remotion-rohman", "remotion-bowo", "remotion-pinjol",
+                           "roblox-bayangan-kabur", "roblox-manusia-sawit"}
+          KEEP_WORKFLOWS = {"cleanup-artifacts.yml", "cleanup-branches.yml"}
+
+          def req(method, url, payload=None):
+              data = json.dumps(payload).encode() if payload is not None else None
+              r = urllib.request.Request(url, method=method, data=data, headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "branch-cleanup",
+                  "Content-Type": "application/json",
+              })
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      body = resp.read()
+                      return resp.status, json.loads(body) if body else {}
+              except urllib.error.HTTPError as e:
+                  return e.code, {}
+
+          # 1. Delete branches
+          branches = []
+          page = 1
+          while True:
+              s, data = req("GET", f"{base}/branches?per_page=100&page={page}")
+              if s != 200 or not data:
+                  break
+              branches += [b["name"] for b in data]
+              page += 1
+          print(f"branches total={len(branches)}", flush=True)
+          deleted_br = 0
+          failed_br = []
+          for name in branches:
+              if name in KEEP_BRANCHES:
+                  continue
+              enc = urllib.parse.quote(name, safe="")
+              s, _ = req("DELETE", f"{base}/git/refs/heads/{enc}")
+              if s in (204, 404):
+                  deleted_br += 1
+              else:
+                  failed_br.append((name, s))
+              time.sleep(0.1)
+          print(f"branches deleted={deleted_br} failed={failed_br}", flush=True)
+
+          # 2. Try deleting workflow files on main
+          s, files = req("GET", f"{base}/contents/.github/workflows?ref=main")
+          deleted_wf = 0
+          wf_blocked = False
+          if s == 200 and isinstance(files, list):
+              targets = [f for f in files if f["name"] not in KEEP_WORKFLOWS]
+              print(f"workflow files on main to delete={len(targets)}", flush=True)
+              for f in targets:
+                  s2, _ = req("DELETE", f"{base}/contents/{f['path']}", {
+                      "message": f"Cleanup: remove old workflow {f['name']}",
+                      "sha": f["sha"],
+                      "branch": "main",
+                  })
+                  if s2 in (200, 204):
+                      deleted_wf += 1
+                  else:
+                      print(f"delete workflow file {f['name']} status={s2}", flush=True)
+                      wf_blocked = True
+                      break
+                  time.sleep(0.1)
+          print(f"workflow files deleted={deleted_wf} blocked={wf_blocked}", flush=True)
+
+          # 3. Disable remaining active workflows except cleanup ones
+          disabled = 0
+          page = 1
+          while True:
+              s, data = req("GET", f"{base}/actions/workflows?per_page=100&page={page}")
+              items = data.get("workflows", []) if s == 200 else []
+              if not items:
+                  break
+              for w in items:
+                  path = w.get("path", "")
+                  fname = path.rsplit("/", 1)[-1]
+                  if fname in KEEP_WORKFLOWS:
+                      continue
+                  if w.get("state") == "active":
+                      s2, _ = req("PUT", f"{base}/actions/workflows/{w['id']}/disable")
+                      if s2 in (204, 200):
+                          disabled += 1
+                      time.sleep(0.1)
+              page += 1
+          print(f"workflows disabled={disabled}", flush=True)
+          print(f"DONE branches_deleted={deleted_br} workflow_files_deleted={deleted_wf} wf_blocked={wf_blocked} workflows_disabled={disabled}", flush=True)
+          PYEOF
+          python3 /tmp/clean2.py
