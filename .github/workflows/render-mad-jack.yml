@@ -1,0 +1,614 @@
+name: Render Mad Jack Churchill (Blender, long-form)
+
+# History Rush long-form #1: Mad Jack Churchill, 16:9 1920x1080,
+# 9144 frames (304.8 s at 30 fps) + 312 dissolve handles, 77 shots.
+# 102 render jobs of 90 frames (last chunk 54), EEVEE on ubuntu-latest,
+# queued in waves by the account concurrency limit. Chunk size matches
+# the proven Truce/Balloon pattern: worst chunk ~3.5 h, inside the
+# 300-minute job limit.
+#
+# Artifact economics: raw JPG frames would be ~3.7 GB of artifacts
+# (9456 frames at ~390 KB), a real GitHub artifact-quota risk. Each
+# chunk job therefore encodes its frames (and its sparse dissolve
+# handles, with a manifest of frame numbers) to near-lossless x264
+# crf 12 intermediate video (~3-8 MB per chunk, ~0.5 GB total). The
+# finish job decodes back to JPG frame-exactly, verifies 9144 + 312
+# with no gaps, then runs the landscape finish/check scripts that ride
+# in the story folder. Dissolve/caption logic is unchanged.
+#
+# Repo layout assumed (folder stickman/ in this repo):
+#   stickman/kit/render.py, studio.py, finish.py, check.py (existing)
+#   stickman/kit/art_v3b.zip            (unzipped -> kit/art_v3b/)
+#   stickman/fonts/Nunito.ttf           (existing)
+#   stickman/story-mad-jack/scene.py, cast.json, cast_art2.json,
+#     timing.json, edit.json, photo_mad_jack_1941.jpg,
+#     finish_landscape.py, check_landscape.py,
+#     voice.flac (lossless, decoded to voice.wav in finish job;
+#       voice.wav itself is 29 MB, over the 25 MB web-upload limit),
+#     cast-a.zip + cast-b.zip (cast split in two for the same limit,
+#       unzipped -> story-mad-jack/cast/)
+#
+# Lessons baked in from Stubby/Balloon/Truce (11-12 Des 2026):
+# - runner image ships an active /swapfile: swapoff + remove first.
+# - download.blender.org sometimes serves a ~61 KB error page:
+#   rotate main site + 4 official mirrors, refuse under 300 MB.
+# - publish job needs checkout + GH_TOKEN + contents: write.
+# - artifact names unique per chunk.
+#
+# Trigger: push of this file to main, or workflow_dispatch. Upload
+# the story-mad-jack files FIRST and this workflow file LAST, so the
+# run starts with everything in place.
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/render-mad-jack.yml
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - job: 0
+            start: 1
+            end: 90
+          - job: 1
+            start: 91
+            end: 180
+          - job: 2
+            start: 181
+            end: 270
+          - job: 3
+            start: 271
+            end: 360
+          - job: 4
+            start: 361
+            end: 450
+          - job: 5
+            start: 451
+            end: 540
+          - job: 6
+            start: 541
+            end: 630
+          - job: 7
+            start: 631
+            end: 720
+          - job: 8
+            start: 721
+            end: 810
+          - job: 9
+            start: 811
+            end: 900
+          - job: 10
+            start: 901
+            end: 990
+          - job: 11
+            start: 991
+            end: 1080
+          - job: 12
+            start: 1081
+            end: 1170
+          - job: 13
+            start: 1171
+            end: 1260
+          - job: 14
+            start: 1261
+            end: 1350
+          - job: 15
+            start: 1351
+            end: 1440
+          - job: 16
+            start: 1441
+            end: 1530
+          - job: 17
+            start: 1531
+            end: 1620
+          - job: 18
+            start: 1621
+            end: 1710
+          - job: 19
+            start: 1711
+            end: 1800
+          - job: 20
+            start: 1801
+            end: 1890
+          - job: 21
+            start: 1891
+            end: 1980
+          - job: 22
+            start: 1981
+            end: 2070
+          - job: 23
+            start: 2071
+            end: 2160
+          - job: 24
+            start: 2161
+            end: 2250
+          - job: 25
+            start: 2251
+            end: 2340
+          - job: 26
+            start: 2341
+            end: 2430
+          - job: 27
+            start: 2431
+            end: 2520
+          - job: 28
+            start: 2521
+            end: 2610
+          - job: 29
+            start: 2611
+            end: 2700
+          - job: 30
+            start: 2701
+            end: 2790
+          - job: 31
+            start: 2791
+            end: 2880
+          - job: 32
+            start: 2881
+            end: 2970
+          - job: 33
+            start: 2971
+            end: 3060
+          - job: 34
+            start: 3061
+            end: 3150
+          - job: 35
+            start: 3151
+            end: 3240
+          - job: 36
+            start: 3241
+            end: 3330
+          - job: 37
+            start: 3331
+            end: 3420
+          - job: 38
+            start: 3421
+            end: 3510
+          - job: 39
+            start: 3511
+            end: 3600
+          - job: 40
+            start: 3601
+            end: 3690
+          - job: 41
+            start: 3691
+            end: 3780
+          - job: 42
+            start: 3781
+            end: 3870
+          - job: 43
+            start: 3871
+            end: 3960
+          - job: 44
+            start: 3961
+            end: 4050
+          - job: 45
+            start: 4051
+            end: 4140
+          - job: 46
+            start: 4141
+            end: 4230
+          - job: 47
+            start: 4231
+            end: 4320
+          - job: 48
+            start: 4321
+            end: 4410
+          - job: 49
+            start: 4411
+            end: 4500
+          - job: 50
+            start: 4501
+            end: 4590
+          - job: 51
+            start: 4591
+            end: 4680
+          - job: 52
+            start: 4681
+            end: 4770
+          - job: 53
+            start: 4771
+            end: 4860
+          - job: 54
+            start: 4861
+            end: 4950
+          - job: 55
+            start: 4951
+            end: 5040
+          - job: 56
+            start: 5041
+            end: 5130
+          - job: 57
+            start: 5131
+            end: 5220
+          - job: 58
+            start: 5221
+            end: 5310
+          - job: 59
+            start: 5311
+            end: 5400
+          - job: 60
+            start: 5401
+            end: 5490
+          - job: 61
+            start: 5491
+            end: 5580
+          - job: 62
+            start: 5581
+            end: 5670
+          - job: 63
+            start: 5671
+            end: 5760
+          - job: 64
+            start: 5761
+            end: 5850
+          - job: 65
+            start: 5851
+            end: 5940
+          - job: 66
+            start: 5941
+            end: 6030
+          - job: 67
+            start: 6031
+            end: 6120
+          - job: 68
+            start: 6121
+            end: 6210
+          - job: 69
+            start: 6211
+            end: 6300
+          - job: 70
+            start: 6301
+            end: 6390
+          - job: 71
+            start: 6391
+            end: 6480
+          - job: 72
+            start: 6481
+            end: 6570
+          - job: 73
+            start: 6571
+            end: 6660
+          - job: 74
+            start: 6661
+            end: 6750
+          - job: 75
+            start: 6751
+            end: 6840
+          - job: 76
+            start: 6841
+            end: 6930
+          - job: 77
+            start: 6931
+            end: 7020
+          - job: 78
+            start: 7021
+            end: 7110
+          - job: 79
+            start: 7111
+            end: 7200
+          - job: 80
+            start: 7201
+            end: 7290
+          - job: 81
+            start: 7291
+            end: 7380
+          - job: 82
+            start: 7381
+            end: 7470
+          - job: 83
+            start: 7471
+            end: 7560
+          - job: 84
+            start: 7561
+            end: 7650
+          - job: 85
+            start: 7651
+            end: 7740
+          - job: 86
+            start: 7741
+            end: 7830
+          - job: 87
+            start: 7831
+            end: 7920
+          - job: 88
+            start: 7921
+            end: 8010
+          - job: 89
+            start: 8011
+            end: 8100
+          - job: 90
+            start: 8101
+            end: 8190
+          - job: 91
+            start: 8191
+            end: 8280
+          - job: 92
+            start: 8281
+            end: 8370
+          - job: 93
+            start: 8371
+            end: 8460
+          - job: 94
+            start: 8461
+            end: 8550
+          - job: 95
+            start: 8551
+            end: 8640
+          - job: 96
+            start: 8641
+            end: 8730
+          - job: 97
+            start: 8731
+            end: 8820
+          - job: 98
+            start: 8821
+            end: 8910
+          - job: 99
+            start: 8911
+            end: 9000
+          - job: 100
+            start: 9001
+            end: 9090
+          - job: 101
+            start: 9091
+            end: 9144
+
+    defaults:
+      run:
+        working-directory: stickman
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show runner resources
+        run: |
+          df -h
+          free -h
+          nproc
+
+      - name: Install system libraries (Mesa GL for EEVEE on llvmpipe, ffmpeg)
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            unzip ffmpeg libgl1 libegl1 libglx-mesa0 libgl1-mesa-dri \
+            mesa-vulkan-drivers libxi6 libxrender1 libxfixes3 \
+            libxkbcommon0 libsm6 libxxf86vm1
+
+      - name: Create 8 GB swap (EEVEE on llvmpipe is memory-hungry)
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /swapfile || true
+          if [ -e /swapfile ]; then SWAPFILE=/swapfile2; else SWAPFILE=/swapfile; fi
+          sudo fallocate -l 8G "$SWAPFILE" || sudo dd if=/dev/zero of="$SWAPFILE" bs=1M count=8192
+          sudo chmod 600 "$SWAPFILE"
+          sudo mkswap "$SWAPFILE"
+          sudo swapon "$SWAPFILE"
+          free -h
+
+      - name: Install Blender 4.5.3 (portable, matches the local build)
+        run: |
+          cd $GITHUB_WORKSPACE
+          URLS="https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz https://mirror.clarkson.edu/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz https://mirrors.dotsrc.org/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz"
+          OK=0
+          for URL in $URLS $URLS; do
+            echo "trying $URL"
+            curl -L --max-time 600 -o blender.tar.xz "$URL" || true
+            SIZE=$(stat -c%s blender.tar.xz 2>/dev/null || echo 0)
+            echo "downloaded $SIZE bytes"
+            if [ "$SIZE" -gt 300000000 ]; then OK=1; break; fi
+            echo "too small (error page?), retrying in 15 s..."
+            sleep 15
+          done
+          test "$OK" = "1"
+          tar -xf blender.tar.xz
+          ./blender-4.5.3-linux-x64/blender --version
+
+      - name: Unzip art pack and cast
+        run: |
+          unzip -q -o kit/art_v3b.zip -d kit/
+          unzip -q -o story-mad-jack/cast-a.zip -d story-mad-jack/
+          unzip -q -o story-mad-jack/cast-b.zip -d story-mad-jack/
+          test -f kit/art_v3b/cobble_ground.png
+          test -f story-mad-jack/cast/meta.json
+          ls kit/art_v3b | wc -l
+          ls story-mad-jack/cast | wc -l
+
+      - name: Render frames ${{ matrix.start }}-${{ matrix.end }}
+        env:
+          STUDIO_HDRI: "0"
+        run: |
+          echo "rendering frames ${{ matrix.start }}-${{ matrix.end }}"
+          $GITHUB_WORKSPACE/blender-4.5.3-linux-x64/blender -b --factory-startup \
+            --python kit/render.py -- story-mad-jack --v3b --frames ${{ matrix.start }}-${{ matrix.end }}
+
+      - name: Render dissolve handles ${{ matrix.start }}-${{ matrix.end }}
+        env:
+          STUDIO_HDRI: "0"
+        run: |
+          echo "rendering handles in ${{ matrix.start }}-${{ matrix.end }}"
+          $GITHUB_WORKSPACE/blender-4.5.3-linux-x64/blender -b --factory-startup \
+            --python kit/render.py -- story-mad-jack --v3b --handles --frames ${{ matrix.start }}-${{ matrix.end }}
+
+      - name: Verify chunk and encode intermediate video (crf 12)
+        run: |
+          EXPECTED=$(( ${{ matrix.end }} - ${{ matrix.start }} + 1 ))
+          GOT=$(ls story-mad-jack/frames/*.jpg 2>/dev/null | wc -l)
+          echo "frames: got $GOT, expected $EXPECTED"
+          test "$GOT" = "$EXPECTED"
+          mkdir -p chunk story-mad-jack/frames_h
+          ls story-mad-jack/frames_h/*.jpg 2>/dev/null | xargs -r -n1 basename | sed 's/.jpg//' | sort -n > chunk/handles.txt || true
+          touch chunk/handles.txt
+          echo "handles in chunk: $(wc -l < chunk/handles.txt)"
+          find story-mad-jack/frames story-mad-jack/frames_h -name '*.jpg' -size 0 | tee empty.txt
+          test ! -s empty.txt
+          printf 'job=%s\nstart=%s\nend=%s\n' "${{ matrix.job }}" "${{ matrix.start }}" "${{ matrix.end }}" > chunk/chunk.txt
+          ffmpeg -v error -y -framerate 30 -start_number ${{ matrix.start }} \
+            -i story-mad-jack/frames/%04d.jpg \
+            -c:v libx264 -preset medium -crf 12 -pix_fmt yuv420p -r 30 chunk/frames.mp4
+          test $(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 chunk/frames.mp4) = "$EXPECTED"
+          if [ -s chunk/handles.txt ]; then
+            mkdir -p hseq; i=1
+            while read -r f; do
+              cp "story-mad-jack/frames_h/$(printf '%04d' "$f").jpg" "hseq/$(printf '%04d' "$i").jpg"
+              i=$((i+1))
+            done < chunk/handles.txt
+            ffmpeg -v error -y -framerate 30 -start_number 1 -i hseq/%04d.jpg \
+              -c:v libx264 -preset medium -crf 12 -pix_fmt yuv420p -r 30 chunk/handles.mp4
+            test $(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 chunk/handles.mp4) = "$(wc -l < chunk/handles.txt)"
+          fi
+          cp story-mad-jack/edit.json chunk/edit.json
+          ls -l chunk/
+          df -h
+
+      - name: Upload chunk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: madjack-chunk-${{ matrix.job }}
+          path: stickman/chunk/
+          retention-days: 2
+
+  finish:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+      actions: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install ffmpeg and Python deps
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg
+          python3 -m pip install --break-system-packages --quiet pillow numpy
+          ffmpeg -version | head -1
+          df -h
+
+      - name: Download all chunk artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: madjack-chunk-*
+          path: merged
+          merge-multiple: false
+
+      - name: Decode chunks and verify 9144 frames + 312 handles, no gaps
+        run: |
+          python3 - <<'PYEOF'
+          import glob, os, subprocess, sys
+          frames_dir = "stickman/story-mad-jack/frames"
+          handles_dir = "stickman/story-mad-jack/frames_h"
+          os.makedirs(frames_dir, exist_ok=True)
+          os.makedirs(handles_dir, exist_ok=True)
+          chunks = sorted(glob.glob("merged/madjack-chunk-*"),
+                          key=lambda p: int(p.rsplit("-", 1)[1]))
+          assert len(chunks) == 102, f"expected 102 chunk artifacts, got {len(chunks)}"
+          for c in chunks:
+              meta = dict(line.split("=", 1) for line in open(os.path.join(c, "chunk.txt")).read().splitlines())
+              start, end = int(meta["start"]), int(meta["end"])
+              subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(c, "frames.mp4"),
+                              "-start_number", str(start), "-q:v", "3",
+                              os.path.join(frames_dir, "%04d.jpg")], check=True)
+              handles = [int(x) for x in open(os.path.join(c, "handles.txt")).read().split()]
+              if handles:
+                  tmp = os.path.join(c, "hdec"); os.makedirs(tmp, exist_ok=True)
+                  subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(c, "handles.mp4"),
+                                  "-start_number", "1", "-q:v", "3",
+                                  os.path.join(tmp, "%04d.jpg")], check=True)
+                  for i, f in enumerate(handles, 1):
+                      os.rename(os.path.join(tmp, f"{i:04d}.jpg"),
+                                os.path.join(handles_dir, f"{f:04d}.jpg"))
+              print(c, start, end, "handles", len(handles), flush=True)
+          have = {int(f[:-4]) for f in os.listdir(frames_dir) if f.endswith(".jpg")}
+          missing = [f for f in range(1, 9145) if f not in have]
+          assert not missing, f"missing frames: {missing[:20]}"
+          assert len(have) == 9144, len(have)
+          hh = {int(f[:-4]) for f in os.listdir(handles_dir) if f.endswith(".jpg")}
+          assert len(hh) == 312, f"handles {len(hh)}, expected 312"
+          for d in (frames_dir, handles_dir):
+              empty = [f for f in os.listdir(d) if os.path.getsize(os.path.join(d, f)) == 0]
+              assert not empty, f"empty files in {d}: {empty[:20]}"
+          print("all 9144 frames + 312 handles present, none empty")
+          PYEOF
+          ls stickman/story-mad-jack/frames | wc -l
+          ls stickman/story-mad-jack/frames_h | wc -l
+          df -h
+
+      - name: Decode voice.flac to voice.wav (lossless)
+        run: |
+          ffmpeg -v error -y -i stickman/story-mad-jack/voice.flac stickman/story-mad-jack/voice.wav
+          ls -l stickman/story-mad-jack/voice.wav
+
+      - name: Write runner env.json (ffmpeg + caption font)
+        run: |
+          cat > stickman/kit/env.json <<EOF
+          {
+           "python": "python3",
+           "blender": "blender",
+           "ffmpeg": "/usr/bin/ffmpeg",
+           "font": "$GITHUB_WORKSPACE/stickman/fonts/Nunito.ttf"
+          }
+          EOF
+          cat stickman/kit/env.json
+          test -f stickman/fonts/Nunito.ttf
+
+      - name: Finish landscape (dissolves, grade, captions, voice) -> final.mp4
+        run: python3 stickman/story-mad-jack/finish_landscape.py stickman/story-mad-jack
+
+      - name: Verify final.mp4
+        run: |
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,nb_frames,duration \
+            -of default=noprint_wrappers=1 stickman/story-mad-jack/final.mp4
+          ls -l stickman/story-mad-jack/final.mp4
+
+      - name: Check landscape (format, loudness, cuts, black frames, captions)
+        id: check
+        continue-on-error: true
+        run: python3 stickman/story-mad-jack/check_landscape.py stickman/story-mad-jack
+
+      - name: Upload final + check report (always, even if check fails)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: madjack-final
+          path: |
+            stickman/story-mad-jack/final.mp4
+            stickman/story-mad-jack/captions.json
+            stickman/story-mad-jack/check/
+          retention-days: 7
+
+      - name: Publish final.mp4 to release mad-jack-churchill
+        if: steps.check.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l stickman/story-mad-jack/final.mp4
+          cat stickman/story-mad-jack/check/report.md
+          gh release create mad-jack-churchill --title "Mad Jack Churchill long-form render" --notes "History Rush long-form #1, Mad Jack Churchill. Blender EEVEE, 9144 frames, 304.8 s, 1920x1080." || true
+          gh release upload mad-jack-churchill stickman/story-mad-jack/final.mp4 --clobber
+
+      - name: Delete chunk artifacts (free artifact storage)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name | startswith("madjack-chunk-")) | .id' \
+            | while read -r id; do
+                gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
+              done
+          echo "chunk artifact cleanup done"
