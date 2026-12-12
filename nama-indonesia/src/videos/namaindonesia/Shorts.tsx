@@ -25,9 +25,10 @@
 // blur masuk. End card arahan wowo 2026-12-12: adegan terakhir blur
 // bertahap frame 1520-1560 (backdrop-filter 0 ke 18px plus gelap
 // tipis, bukan potong hitam), logo YouTube digambar dari kode SVG
-// (kotak merah membulat dan segitiga play putih), teks ajakan,
-// INFOIN AJA kecil, lalu handle @elbill7761 terbesar, fade dan scale
-// in frame 1535-1560, tahan sampai frame akhir 1626.
+// (kotak merah membulat dan segitiga play putih), teks tunggal
+// "full on YouTube @elbill7761" dua baris, handle terbesar, fade
+// dan scale in frame 1535-1560, tahan sampai frame akhir 1626.
+// Revisi teks end card arahan wowo 2026-12-12 15:17 WIB.
 // Tanpa gambar AI, GLB, ElevenLabs, em dash, en dash. Render hanya
 // GitHub Actions, bukan VM.
 import React, { useEffect, useMemo, useState } from "react";
@@ -804,8 +805,9 @@ const CtaOverlay: React.FC = () => {
 // frame 1520-1560 (backdrop-filter blur 0 ke 18px plus gelap tipis,
 // bukan potong hitam), lalu logo YouTube digambar dari kode SVG
 // (kotak merah membulat dan segitiga play putih, bukan gambar AI
-// atau aset berlisensi), teks ajakan, INFOIN AJA kecil, dan handle
-// @elbill7761 paling besar dan menonjol. Fade dan scale in frame
+// atau aset berlisensi), teks tunggal "full on YouTube
+// @elbill7761" dua baris dengan handle paling besar dan menonjol
+// (revisi arahan wowo 2026-12-12 15:17 WIB, tanpa teks lain). Fade dan scale in frame
 // 1535-1560, tahan sampai frame akhir 1626. Subtitle selesai frame
 // 1531 sebelum blur penuh, pertanyaan komentar sudah memudar.
 const EndCard: React.FC = () => {
@@ -832,25 +834,16 @@ const EndCard: React.FC = () => {
           <polygon points="126,62 126,154 206,108" fill="#FFFFFF" />
         </svg>
         <div style={{
-          marginTop: 54, textAlign: "center", padding: "0 84px",
+          marginTop: 54, textAlign: "center", whiteSpace: "nowrap",
           color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
           fontSize: 86, lineHeight: 1.16,
           WebkitTextStroke: "6px #0B0B0B", paintOrder: "stroke fill",
           textShadow: "7px 7px 0 #0B0B0B",
         }}>
-          Nonton full-nya di YouTube aku
+          full on YouTube
         </div>
         <div style={{
-          marginTop: 52, textAlign: "center",
-          color: "#F6F1E2", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-          fontSize: 44, letterSpacing: 8,
-          WebkitTextStroke: "3px #0B0B0B", paintOrder: "stroke fill",
-          textShadow: "4px 4px 0 #0B0B0B",
-        }}>
-          INFOIN AJA
-        </div>
-        <div style={{
-          marginTop: 18, textAlign: "center", whiteSpace: "nowrap",
+          marginTop: 24, textAlign: "center", whiteSpace: "nowrap",
           color: "#FFFFFF", fontFamily: '"Poppins", sans-serif', fontWeight: 800,
           fontSize: 112, lineHeight: 1.1,
           WebkitTextStroke: "8px #0B0B0B", paintOrder: "stroke fill",
