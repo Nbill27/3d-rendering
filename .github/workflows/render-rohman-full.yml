@@ -1,0 +1,124 @@
+# Rohman motivator full render: 15 chunk paralel (4 x 204 + 11 x 203
+# = 3049 frame) + assemble job decode audio mix, assemble.py, encode
+# FINAL_ROHMAN_MOTIVATOR.mp4 dengan ffmpeg (install ffmpeg WAJIB di job
+# assemble, pelajaran pinjol: runner tidak selalu punya ffmpeg).
+# Prasyarat: stills disetujui wowo. Komposisi RohmanMotivator branch
+# remotion-rohman persis kode stills yang disetujui. Frame table
+# terkunci 3049 frame, 101,63 detik, 30 fps, 1080x1920.
+# final_mix.wav tersimpan remotion-rohman/audio/final_mix_parts/
+# final_mix.wav.b64.part* dan sha256 rakitan diverifikasi di job
+# assemble. sha256 rakitan 0a71f502047e5171dd539be3b015dd03d8afabfecf8af3bc82dde10826575311
+# (101,63 detik, 38 parts).
+# Urutan push: kode, audio parts, workflow ini TERAKHIR (held_batch).
+# Gerbang frame count nyata ffprobe -count_frames nb_read_frames.
+# Pixel-check frame mid tiap shot menjaga render kosong.
+# Symlink node_modules di root folder aplikasi wajib: assets/ di luar
+# remotion/ mengimpor three, resolusi modul naik ke folder aplikasi.
+name: Render Rohman motivator full (15 parallel)
+
+on:
+  push:
+    branches: [remotion-rohman]
+    paths: [.github/workflows/render-rohman-full.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { chunk: 0, start: 0, end: 203, count: 204 }
+          - { chunk: 1, start: 204, end: 407, count: 204 }
+          - { chunk: 2, start: 408, end: 611, count: 204 }
+          - { chunk: 3, start: 612, end: 815, count: 204 }
+          - { chunk: 4, start: 816, end: 1018, count: 203 }
+          - { chunk: 5, start: 1019, end: 1221, count: 203 }
+          - { chunk: 6, start: 1222, end: 1424, count: 203 }
+          - { chunk: 7, start: 1425, end: 1627, count: 203 }
+          - { chunk: 8, start: 1628, end: 1830, count: 203 }
+          - { chunk: 9, start: 1831, end: 2033, count: 203 }
+          - { chunk: 10, start: 2034, end: 2236, count: 203 }
+          - { chunk: 11, start: 2237, end: 2439, count: 203 }
+          - { chunk: 12, start: 2440, end: 2642, count: 203 }
+          - { chunk: 13, start: 2643, end: 2845, count: 203 }
+          - { chunk: 14, start: 2846, end: 3048, count: 203 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-rohman }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: remotion-rohman/remotion
+      - run: ln -s remotion/node_modules node_modules
+        working-directory: remotion-rohman
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: remotion-rohman/remotion
+      - run: npx remotion browser install
+        working-directory: remotion-rohman/remotion
+      - run: |
+          mkdir -p frames
+          npx remotion render src/index.ts RohmanMotivator frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="${{ matrix.start }}-${{ matrix.end }}" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "${{ matrix.count }}"
+        working-directory: remotion-rohman/remotion
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rohman-frames-chunk-${{ matrix.chunk }}
+          path: remotion-rohman/remotion/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-rohman }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rohman-frames-chunk-*
+          path: frames
+      - name: Install ffmpeg (wajib, pelajaran pinjol)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat remotion-rohman/audio/final_mix_parts/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          echo "0a71f502047e5171dd539be3b015dd03d8afabfecf8af3bc82dde10826575311  final_mix.wav" | sha256sum -c -
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - run: python3 remotion-rohman/remotion/scripts/assemble.py frames frames-seq
+      - name: Pixel-check sampled frames (blank/broken guard)
+        run: |
+          pip3 install -q pillow
+          python3 - <<'PYEOF'
+          from PIL import Image
+          SAMPLES = [47, 153, 239, 312, 405, 488, 560, 625, 687, 766, 856, 928, 993, 1056, 1124, 1219, 1310, 1370, 1469, 1570, 1648, 1730, 1815, 1915, 2012, 2095, 2182, 2266, 2353, 2460, 2563, 2642, 2717, 2800, 2888, 2996]
+          bad = []
+          for f in SAMPLES:
+              im = Image.open(f"frames-seq/frame-{f:04d}.jpeg").convert("RGB").resize((16, 16))
+              n = len(set(im.getdata()))
+              print(f"frame {f}: {n} unique colours in 16x16")
+              if n < 20:
+                  bad.append((f, n))
+          if bad:
+              raise SystemExit(f"BLANK/BROKEN frames: {bad}")
+          print(f"pixel check OK: {len(SAMPLES)} sampled frames all have real content")
+          PYEOF
+      - run: |
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_ROHMAN_MOTIVATOR.mp4
+          ffprobe -hide_banner FINAL_ROHMAN_MOTIVATOR.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_ROHMAN_MOTIVATOR.mp4)
+          echo "frames: $FRAMES"
+          test "$FRAMES" = "3049"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_ROHMAN_MOTIVATOR
+          path: FINAL_ROHMAN_MOTIVATOR.mp4
+          retention-days: 30

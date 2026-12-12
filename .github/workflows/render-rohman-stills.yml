@@ -1,0 +1,82 @@
+# Rohman motivator stills: mid frame tiap shot (35 shot VO + end card).
+# Komposisi RohmanMotivator 1080x1920 30fps, frame table terkunci 3049.
+# Push workflow ini TERAKHIR agar memicu run. Path filter persis nama
+# file workflow ini sendiri. Branch remotion-rohman, folder remotion-rohman/.
+# Symlink node_modules di root folder aplikasi wajib: assets/ di luar
+# remotion/ mengimpor three, resolusi modul naik ke folder aplikasi.
+name: Render Rohman motivator stills
+
+on:
+  push:
+    branches: [remotion-rohman]
+    paths: [.github/workflows/render-rohman-stills.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "R01A", frame: 47 }
+          - { shot: "R01B", frame: 153 }
+          - { shot: "R02", frame: 239 }
+          - { shot: "R03", frame: 312 }
+          - { shot: "R04", frame: 405 }
+          - { shot: "R05A", frame: 488 }
+          - { shot: "R05B", frame: 560 }
+          - { shot: "R06A", frame: 625 }
+          - { shot: "R06B", frame: 687 }
+          - { shot: "R07", frame: 766 }
+          - { shot: "R08", frame: 856 }
+          - { shot: "R09A", frame: 928 }
+          - { shot: "R09B", frame: 993 }
+          - { shot: "R10", frame: 1056 }
+          - { shot: "R11", frame: 1124 }
+          - { shot: "R12", frame: 1219 }
+          - { shot: "R13A", frame: 1310 }
+          - { shot: "R13B", frame: 1370 }
+          - { shot: "R14", frame: 1469 }
+          - { shot: "R15", frame: 1570 }
+          - { shot: "R16", frame: 1648 }
+          - { shot: "R17", frame: 1730 }
+          - { shot: "R18", frame: 1815 }
+          - { shot: "R19", frame: 1915 }
+          - { shot: "R20", frame: 2012 }
+          - { shot: "R21", frame: 2095 }
+          - { shot: "R22", frame: 2182 }
+          - { shot: "R23A", frame: 2266 }
+          - { shot: "R23B", frame: 2353 }
+          - { shot: "R24", frame: 2460 }
+          - { shot: "R25", frame: 2563 }
+          - { shot: "R26", frame: 2642 }
+          - { shot: "R27", frame: 2717 }
+          - { shot: "R28", frame: 2800 }
+          - { shot: "R29", frame: 2888 }
+          - { shot: "R30", frame: 2996 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-rohman }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: remotion-rohman/remotion
+      - run: ln -s remotion/node_modules node_modules
+        working-directory: remotion-rohman
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: remotion-rohman/remotion
+      - run: npx remotion browser install
+        working-directory: remotion-rohman/remotion
+      - run: |
+          mkdir -p stills
+          npx remotion still src/index.ts RohmanMotivator stills/${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: remotion-rohman/remotion
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rohman-stills-${{ matrix.shot }}
+          path: remotion-rohman/remotion/stills/${{ matrix.shot }}.jpg
+          retention-days: 30
