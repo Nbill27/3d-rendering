@@ -193,18 +193,33 @@ const starGeo = () => {
   return new THREE.ExtrudeGeometry(shape, { depth: 0.09, bevelEnabled: false });
 };
 
-// Siluet pulau Indonesia (revisi peta rev2 2026-12-12): u ke timur,
-// v ke selatan. Sumatra band diagonal sempit barat laut ke tenggara,
-// Kalimantan besar pantai utara datar + semenanjung tenggara, Jawa
-// band horizontal tipis ujung timur runcing, Sulawesi K lengan kurus
-// dua kaki selatan terpisah celah laut, Papua kepala burung leher
-// sempit lalu badan besar timur.
+// Siluet pulau Indonesia (iterasi poligon rev3 2026-12-12, digambar
+// ulang mengikuti geografi asli lalu distilisasi supaya dikenali
+// tanpa label, terverifikasi rasterisasi poligon lokal PIL di
+// stills/map-polygon-check-rev3.png): u ke timur, v ke selatan.
+// Sumatra lebar di utara (ujung Aceh miring, pantai timur berlekuk
+// Medan-Riau-Jambi) menyempit melengkung ke ujung selatan Lampung.
+// Kalimantan pantai barat laut diagonal datar miring, sudut timur
+// laut Kudat tegas, pantai timur cekung, semenanjung tenggara
+// Balikpapan, pantai selatan berlekuk, barat daya menonjol. Jawa
+// pantai utara lurus horizontal, pantai selatan bergerigi, barat
+// tebal timur menyempit runcing. Sulawesi K lengan kurus dua kaki
+// selatan terpisah celah laut. Papua kepala burung kecil terpisah
+// leher sempit, badan utama memanjang timur-barat pantai selatan
+// lurus ujung timur runcing. Pulau kecil Nusa Tenggara dan Maluku
+// bentuk tidak beraturan, bukan oval seragam.
 const ISLAND_POLYS: Record<string, Array<[number, number]>> = {
-  sumatra: [[0.03,0.30],[0.06,0.14],[0.15,0.03],[0.24,0.08],[0.34,0.20],[0.48,0.36],[0.62,0.52],[0.76,0.68],[0.90,0.83],[1,0.95],[0.90,1],[0.79,0.89],[0.65,0.73],[0.51,0.57],[0.37,0.41],[0.25,0.29],[0.15,0.27]],
-  kalimantan: [[0.10,0.32],[0.22,0.15],[0.40,0.07],[0.60,0.05],[0.78,0.10],[0.92,0.22],[0.97,0.38],[0.88,0.52],[0.84,0.64],[0.96,0.84],[0.88,0.96],[0.72,0.93],[0.54,0.95],[0.36,0.97],[0.20,0.89],[0.08,0.70],[0.03,0.50],[0.05,0.38]],
-  jawa: [[0.01,0.40],[0.05,0.22],[0.18,0.12],[0.40,0.09],[0.64,0.11],[0.85,0.17],[0.99,0.34],[0.95,0.53],[0.81,0.69],[0.59,0.81],[0.35,0.85],[0.15,0.77],[0.03,0.59]],
-  sulawesi: [[0.34,0.17],[0.58,0.07],[0.81,0.03],[0.97,0.06],[0.98,0.13],[0.79,0.17],[0.61,0.21],[0.52,0.34],[0.74,0.35],[0.92,0.40],[0.99,0.48],[0.79,0.53],[0.63,0.55],[0.60,0.64],[0.68,0.82],[0.66,0.98],[0.56,1],[0.52,0.84],[0.48,0.66],[0.40,0.58],[0.36,0.78],[0.34,0.97],[0.23,1],[0.20,0.86],[0.20,0.62],[0.16,0.44],[0.20,0.30],[0.27,0.20]],
-  papua: [[0.01,0.32],[0.05,0.17],[0.14,0.07],[0.24,0.09],[0.30,0.28],[0.40,0.16],[0.56,0.10],[0.74,0.09],[0.89,0.17],[1,0.33],[0.93,0.52],[0.81,0.67],[0.65,0.79],[0.49,0.85],[0.39,0.76],[0.33,0.48],[0.23,0.58],[0.12,0.54],[0.04,0.45]],
+  sumatra: [[0.02,0.10],[0.10,0.02],[0.24,0.04],[0.40,0.11],[0.43,0.21],[0.62,0.30],[0.62,0.41],[0.76,0.51],[0.74,0.61],[0.86,0.73],[0.92,0.88],[0.84,0.99],[0.72,0.92],[0.62,0.80],[0.48,0.66],[0.37,0.52],[0.27,0.38],[0.18,0.26],[0.10,0.18]],
+  kalimantan: [[0.04,0.58],[0.08,0.50],[0.14,0.44],[0.24,0.39],[0.36,0.30],[0.46,0.22],[0.58,0.14],[0.70,0.07],[0.80,0.05],[0.90,0.17],[0.94,0.31],[0.82,0.44],[0.80,0.56],[0.88,0.72],[0.89,0.84],[0.75,0.89],[0.58,0.84],[0.42,0.91],[0.26,0.86],[0.13,0.81],[0.05,0.72]],
+  jawa: [[0.01,0.52],[0.05,0.24],[0.16,0.17],[0.32,0.12],[0.47,0.15],[0.62,0.12],[0.73,0.20],[0.86,0.28],[0.98,0.44],[0.90,0.58],[0.76,0.70],[0.60,0.84],[0.48,0.68],[0.34,0.86],[0.25,0.66],[0.12,0.84],[0.05,0.74]],
+  sulawesi: [[0.28,0.30],[0.38,0.17],[0.58,0.08],[0.82,0.03],[0.98,0.07],[0.85,0.15],[0.63,0.19],[0.47,0.30],[0.60,0.35],[0.84,0.39],[0.98,0.49],[0.83,0.55],[0.63,0.52],[0.55,0.60],[0.63,0.77],[0.62,0.98],[0.49,0.99],[0.45,0.78],[0.41,0.62],[0.35,0.80],[0.33,0.98],[0.20,0.97],[0.19,0.73],[0.22,0.50],[0.24,0.38]],
+  papua: [[0.02,0.40],[0.04,0.22],[0.12,0.14],[0.20,0.20],[0.24,0.34],[0.33,0.32],[0.46,0.32],[0.62,0.24],[0.80,0.22],[0.90,0.26],[0.99,0.40],[0.88,0.60],[0.78,0.72],[0.62,0.73],[0.47,0.74],[0.36,0.70],[0.30,0.60],[0.25,0.56],[0.17,0.70],[0.09,0.66],[0.03,0.54]],
+  bali: [[0.05,0.45],[0.25,0.25],[0.55,0.18],[0.85,0.30],[0.98,0.50],[0.75,0.72],[0.45,0.85],[0.15,0.75]],
+  lombok: [[0.08,0.35],[0.35,0.15],[0.70,0.20],[0.95,0.45],[0.80,0.75],[0.45,0.90],[0.15,0.70]],
+  sumbawa: [[0.02,0.40],[0.20,0.22],[0.38,0.35],[0.55,0.18],[0.78,0.25],[0.98,0.42],[0.85,0.65],[0.55,0.78],[0.25,0.72],[0.05,0.60]],
+  flores: [[0.01,0.45],[0.25,0.30],[0.50,0.38],[0.75,0.28],[0.99,0.40],[0.85,0.60],[0.55,0.68],[0.28,0.62],[0.08,0.65]],
+  seram: [[0.02,0.45],[0.30,0.25],[0.65,0.20],[0.98,0.40],[0.80,0.65],[0.45,0.78],[0.12,0.68]],
+  maluku: [[0.30,0.02],[0.48,0.10],[0.42,0.35],[0.75,0.30],[0.95,0.45],[0.70,0.58],[0.55,0.75],[0.60,0.98],[0.40,0.95],[0.35,0.65],[0.10,0.55],[0.05,0.30],[0.22,0.35]],
 };
 const islandShape = (name: string, w: number, h: number) => {
   const shape = new THREE.Shape();
@@ -219,13 +234,13 @@ const islandShape = (name: string, w: number, h: number) => {
 // paling belakang, rim pasir, daratan, inti dataran tinggi lebih muda
 // supaya siluet tajam, tidak gumpal.
 function islandPanel(g: THREE.Group, name: string, x: number, y: number, w: number, h: number) {
-  const coast = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(name, w * 1.15, h * 1.15), { depth: 0.04, bevelEnabled: false }), M("#173F35"));
+  const coast = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(name, w * 1.08, h * 1.08), { depth: 0.04, bevelEnabled: false }), M("#12332B"));
   coast.position.set(x, y, 0.115); g.add(coast);
-  const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(name, w * 1.075, h * 1.075), { depth: 0.05, bevelEnabled: false }), M("#E2D2A4"));
+  const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(name, w * 1.04, h * 1.04), { depth: 0.05, bevelEnabled: false }), M("#E2D2A4"));
   rim.position.set(x, y, 0.13); g.add(rim);
   const land = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(name, w, h), { depth: 0.1, bevelEnabled: false }), M("#5E9A44"));
   land.position.set(x, y, 0.15); land.castShadow = true; g.add(land);
-  const core = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(name, w * 0.86, h * 0.86), { depth: 0.03, bevelEnabled: false }), M("#74AC52"));
+  const core = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(name, w * 0.92, h * 0.92), { depth: 0.03, bevelEnabled: false }), M("#74AC52"));
   core.position.set(x, y, 0.25); g.add(core);
   return land;
 }
@@ -436,7 +451,7 @@ export const makePanelPetaKepulauan = (backdrop = true): Asset3D => {
     box(g, 3.2, 0.045, 4.2, M("#33586B"), 0, 0.185, 1.9);
   }
   box(g, 7.6, 3.9, 0.18, M("#3A2C1C"), 0, 2.35, 0);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 3.55), M("#274B5E", 0.7));
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 3.55), M("#1F4356", 0.7));
   sea.position.set(0, 2.35, 0.11); g.add(sea);
   for (const ty of [0.55, 4.15]) box(g, 7.35, 0.07, 0.05, M("#C9A227", 0.45), 0, ty, 0.12);
   for (const tx of [-3.64, 3.64]) box(g, 0.07, 3.65, 0.05, M("#C9A227", 0.45), tx, 2.35, 0.12);
@@ -444,13 +459,19 @@ export const makePanelPetaKepulauan = (backdrop = true): Asset3D => {
   // tinggi di barat, Kalimantan besar tengah utara, Jawa band tipis
   // selatan, Sulawesi K, Papua kepala burung di timur. Tanpa label
   // INDONESIA dan tanpa tanda tanya bawaan (sprite staged terpisah).
-  islandPanel(g, "sumatra", -2.55, 2.78, 1.22, 1.88);
-  islandPanel(g, "kalimantan", -0.82, 3.02, 1.78, 1.66);
-  islandPanel(g, "jawa", -1.12, 1.38, 2.62, 0.6);
-  islandPanel(g, "sulawesi", 0.98, 2.72, 1.02, 1.58);
-  islandPanel(g, "papua", 2.62, 3.06, 1.92, 1.36);
-  for (const [x, y, sc] of [[0.62, 1.3, 1], [1.18, 1.24, 0.85], [1.74, 1.28, 0.9], [2.28, 1.42, 0.8], [2.05, 1.92, 0.75], [1.68, 2.2, 0.65]] as Array<[number, number, number]>)
-    sph(g, 0.13 * sc, M("#5E9A44"), x, y, 0.2, 0.62).scale.x = 1.7;
+  islandPanel(g, "sumatra", -2.72, 2.78, 1.5, 1.95);
+  islandPanel(g, "kalimantan", -0.82, 3.02, 1.9, 1.65);
+  islandPanel(g, "jawa", -1.2, 1.28, 2.8, 0.6);
+  islandPanel(g, "sulawesi", 0.88, 2.8, 1.08, 1.62);
+  islandPanel(g, "papua", 2.52, 3.0, 1.9, 1.28);
+  // Nusa Tenggara berderet timur Jawa, Maluku di utara deretan itu:
+  // poligon tidak beraturan, bukan oval seragam.
+  islandPanel(g, "bali", 0.62, 1.3, 0.34, 0.22);
+  islandPanel(g, "lombok", 1.18, 1.24, 0.3, 0.24);
+  islandPanel(g, "sumbawa", 1.74, 1.28, 0.46, 0.24);
+  islandPanel(g, "flores", 2.32, 1.42, 0.52, 0.2);
+  islandPanel(g, "seram", 2.05, 1.92, 0.42, 0.22);
+  islandPanel(g, "maluku", 1.68, 2.2, 0.3, 0.42);
   const compass = new THREE.Group(); compass.position.set(-3.22, 1.12, 0.22); g.add(compass);
   const disc = cyl(compass, 0.24, 0.24, 0.05, M("#F7EED2"), 0, 0, 0, 20);
   disc.rotation.x = Math.PI / 2;
@@ -598,8 +619,10 @@ export const makePelabuhanSingapura1850 = (): Asset3D => {
 };
 export const makeKepulauanDiorama = (): Asset3D => {
   const g = new THREE.Group(); const r = rng(139);
-  // Laut terbuka luas (rev2), tanpa kotak kayu meja diorama.
-  seaPlane(g, 30, 18, 0, 0.08, -3.0);
+  // Laut terbuka di belakang pantai (rev3): tepi depan laut berhenti
+  // di belakang kaki karakter, permukaan y0 di bawah daratan pijakan
+  // supaya karakter tidak lagi berdiri di atas air.
+  seaPlane(g, 30, 12, 0, 0, -3.7);
   for (const [x, z, sc] of [[-7.5, -4.5, 1.3], [7.8, -5.0, 1.5], [-8.5, -0.5, 1.0], [8.8, 0.0, 1.1]] as Array<[number, number, number]>) {
     sph(g, 0.9 * sc, M("#E2D2A4"), x, 0.02, z, 0.22).scale.x = 1.9;
     sph(g, 0.82 * sc, M("#4E7A3E"), x, 0.12, z, 0.42).scale.x = 1.8;
@@ -613,8 +636,11 @@ export const makeKepulauanDiorama = (): Asset3D => {
   islandTable(g, "jawa", -1.35, 1.55, 2.9, 0.72, 0.3);
   islandTable(g, "sulawesi", 1.15, -0.55, 0.95, 1.55, 0.36);
   islandTable(g, "papua", 2.95, -1.0, 2.05, 1.45, 0.4);
-  for (const [x, z] of [[0.35, 1.62], [0.85, 1.68], [1.4, 1.72], [2.0, 1.55], [2.25, 0.35]] as Array<[number, number]>)
-    sph(g, 0.2, M("#55853F"), x, 0.15, z, 0.45).scale.x = 1.6;
+  islandTable(g, "bali", 0.35, 1.62, 0.44, 0.3, 0.22);
+  islandTable(g, "lombok", 0.85, 1.68, 0.4, 0.32, 0.22);
+  islandTable(g, "sumbawa", 1.4, 1.72, 0.58, 0.32, 0.22);
+  islandTable(g, "flores", 2.0, 1.55, 0.64, 0.28, 0.22);
+  islandTable(g, "maluku", 2.25, 0.35, 0.4, 0.56, 0.22);
   const frondSets: Array<Array<{ m: THREE.Mesh; rx: number }>> = [];
   const treeSpots: Array<[number, number]> = [
     [-3.35, -1.25], [-2.8, -0.55], [-1.15, -1.35], [-0.55, -0.8],
@@ -649,7 +675,7 @@ export const makeKepulauanDiorama = (): Asset3D => {
   }
   return asset(g, 9.4, 4.1, 6.4, (t) => {
     const a = t * 0.22;
-    boat.position.set(Math.cos(a) * 4.3, 0.14 + Math.sin(t * 2.1) * 0.035, Math.sin(a) * 2.5);
+    boat.position.set(Math.cos(a) * 4.3, 0.14 + Math.sin(t * 2.1) * 0.035, -0.55 + Math.sin(a) * 1.85);
     boat.rotation.y = -a - Math.PI / 2; boat.rotation.z = Math.sin(t * 1.8) * 0.06;
     clouds.forEach((c, i) => { c.position.x = -3 + i * 3 + Math.sin(t * 0.16 + i * 2.1) * 0.55; });
     rings.forEach((ring, i) => {
@@ -740,26 +766,40 @@ export const makePanggungProklamasi1945 = (): Asset3D => {
   }
   box(g, 13.4, 0.22, 0.5, M("#E2D8C2"), 0, 3.82, -0.25);
   // banner across the terrace
-  box(g, 4.6, 0.95, 0.07, M("#F4EDDC"), 0, 3.15, -0.18);
-  const banner = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.8),
+  box(g, 5.7, 0.9, 0.07, M("#F4EDDC"), 0, 3.34, -0.18);
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 0.76),
     MT(wideTextTex("niBannerProklamasi", ["INDONESIA"], "#F4EDDC", "#8A2A22")));
-  banner.position.set(0, 3.15, -0.13); g.add(banner);
+  banner.position.set(0, 3.34, -0.13); g.add(banner);
   // flag pole in the yard, crowd silhouettes, palms and trees
   const flag = makeBenderaMerahPutihNI(4.6); flag.g.position.set(-1.9, 0, 1.35); g.add(flag.g);
   const r = rng(149); const crowdMats = [M("#3E4A5A"), M("#5A4632"), M("#44543C"), M("#6A3A34"), M("#EFE8D8")];
   const heads: THREE.Mesh[] = [];
-  // Kerumunan kecil di dua sisi depan, berbadan dan berpeci/berambut,
-  // tengah kosong untuk proklamator (revisi kepala telur di kotak).
+  // Kerumunan berbadan di dua sisi halaman (rev3): torso silinder,
+  // lengan, kaki, kepala berpeci hitam atau berambut, semua grounded
+  // di rumput halaman y0.04. Tengah kosong untuk proklamator.
+  const skinMats = [M("#9A6A3A"), M("#B07C46"), M("#8A5A30")];
   for (let row = 0; row < 2; row++) for (let i = 0; i < 8; i++) {
     const side = i < 4 ? -1 : 1;
-    const x = side * (2.15 + (i % 4) * 0.58) + (r() - 0.5) * 0.12 + row * 0.24;
-    const z = 2.15 + row * 0.72;
-    const body = box(g, 0.4, 0.78, 0.3, crowdMats[Math.floor(r() * 5)], x, 0.39, z);
-    body.rotation.y = (r() - 0.5) * 0.3;
-    const head = sph(g, 0.155, M("#9A6A3A"), x, 0.95, z, 1.05);
+    const x = side * (2.3 + (i % 4) * 0.72) + (r() - 0.5) * 0.1 + row * 0.3;
+    const z = 1.85 + row * 0.78;
+    const person = new THREE.Group(); person.position.set(x, 0.04, z);
+    person.rotation.y = (r() - 0.5) * 0.35; g.add(person);
+    const cloth = crowdMats[Math.floor(r() * 5)];
+    for (const lx of [-0.11, 0.11]) box(person, 0.15, 0.52, 0.18, M("#3A3430"), lx, 0.26, 0);
+    cyl(person, 0.21, 0.3, 0.72, cloth, 0, 0.86, 0, 14);
+    for (const ax of [-0.3, 0.3]) {
+      const arm = cyl(person, 0.07, 0.08, 0.58, cloth, ax, 0.82, 0, 10);
+      arm.rotation.z = ax > 0 ? -0.18 : 0.18;
+      sph(person, 0.075, skinMats[i % 3], ax * 1.18, 0.52, 0);
+    }
+    const head = sph(person, 0.21, skinMats[(i + row) % 3], 0, 1.42, 0, 1.08);
     heads.push(head);
-    const cap = sph(g, 0.16, M(i % 2 ? "#22252A" : "#3A2A1E"), x, 1.04, z, 0.55);
-    cap.scale.z = 0.9;
+    if ((i + row) % 3 === 2) {
+      const hair = sph(person, 0.215, M("#241A12"), 0, 1.5, -0.02, 0.72);
+      hair.scale.z = 0.92;
+    } else {
+      cyl(person, 0.2, 0.215, 0.17, M("#1C1E22"), 0, 1.62, 0, 16);
+    }
   }
   const fronds = [...palm(g, -4.35, -0.6, 4.1, 0.13, 151), ...palm(g, 4.45, -0.9, 3.7, -0.15, 157),
     ...palm(g, -6.9, 0.3, 4.6, 0.12, 167), ...palm(g, 6.9, 0.1, 4.4, -0.13, 169),
@@ -776,12 +816,18 @@ export const makePanggungProklamasi1945 = (): Asset3D => {
     box(g, 0.07, 0.07, 6.2, MT(woodTex(true)), side * 5.8, 0.74, 3.45);
     box(g, 0.07, 0.07, 6.2, MT(woodTex(true)), side * 5.8, 0.44, 3.45);
     for (let i = 0; i < 5; i++) sph(g, 0.42, M("#4E7A3E"), side * 4.95, 0.3, 0.9 + i * 1.15, 0.72).scale.x = 1.25;
-    for (let i = 0; i < 7; i++)
-      sph(g, 0.09, M(["#B82A2A", "#E8B83A", "#F6F1E2"][i % 3]), side * 1.55, 0.15, 0.9 + i * 0.75, 0.85);
+    // Pagar tanaman rendah sepanjang jalan, bunga kecil di atasnya,
+    // bukan bola warna lepas di tanah (rev3).
+    for (let i = 0; i < 6; i++) {
+      sph(g, 0.3, M("#4E7A3E"), side * 1.62, 0.22, 0.9 + i * 0.82, 0.72).scale.x = 1.15;
+      for (let k = 0; k < 3; k++)
+        sph(g, 0.045, M(["#B82A2A", "#E8B83A", "#F6F1E2"][(i + k) % 3]),
+          side * 1.62 + (k - 1) * 0.17, 0.42, 0.9 + i * 0.82 + (k % 2) * 0.14, 0.85);
+    }
   }
   return asset(g, 17.5, 6.2, 10.5, (t) => {
     flag.update(t);
-    heads.forEach((h, i) => { h.position.y = 0.95 + Math.abs(Math.sin(t * 2.7 + i * 0.85)) * 0.05; });
+    heads.forEach((h, i) => { h.position.y = 1.42 + Math.abs(Math.sin(t * 2.7 + i * 0.85)) * 0.04; });
     fronds.forEach((f, i) => { f.m.rotation.x = f.rx + Math.sin(t * 1.6 + i) * 0.035; });
   });
 };
@@ -828,25 +874,25 @@ export const makeKilauHuruf = (s = 1): Asset3D => {
 export const makeDebuKertas = (s = 1): Asset3D => {
   const g = new THREE.Group(); const sheets: THREE.Mesh[] = []; const bits: THREE.Mesh[] = [];
   const r = rng(181);
-  for (let i = 0; i < 12; i++) {
-    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.68),
+  for (let i = 0; i < 8; i++) {
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.48),
       new THREE.MeshStandardMaterial({ map: paperTex("niSheet" + (i % 3)), side: THREE.DoubleSide, roughness: 0.95 }));
     sheet.castShadow = true; g.add(sheet); sheets.push(sheet);
   }
-  for (let i = 0; i < 60; i++) {
-    const b = sph(g, 0.03 + r() * 0.045, M(i % 4 ? "#E2D2A4" : "#C9B184"), 0, 0, 0, 0.8);
+  for (let i = 0; i < 36; i++) {
+    const b = sph(g, 0.02 + r() * 0.03, M(i % 4 ? "#E2D2A4" : "#C9B184"), 0, 0, 0, 0.8);
     b.castShadow = false; bits.push(b);
   }
   g.scale.setScalar(s);
   return asset(g, 3.8 * s, 3.0 * s, 2.6 * s, (t) => {
     sheets.forEach((sheet, i) => {
       const k = frac(t * 0.09 + i * 0.137);
-      sheet.position.set(-1.7 + k * 3.4, 0.45 + Math.sin(k * 7 + i * 1.9) * 0.55 + (i % 3) * 0.62, Math.cos(i * 2.1) * 0.75);
+      sheet.position.set(-1.35 + k * 2.7, 0.25 + Math.sin(k * 7 + i * 1.9) * 0.4 + (i % 3) * 0.45, Math.cos(i * 2.1) * 0.55);
       sheet.rotation.set(t * 0.9 + i * 1.3, t * 0.7 + i, Math.sin(t * 1.6 + i) * 0.6);
     });
     bits.forEach((b, i) => {
       const k = frac(t * 0.12 + i * 0.173);
-      b.position.set(-1.8 + k * 3.6, 0.25 + Math.sin(k * 9 + i) * 0.6 + (i % 5) * 0.42, Math.cos(i * 2.3) * 0.95);
+      b.position.set(-1.45 + k * 2.9, 0.15 + Math.sin(k * 9 + i) * 0.45 + (i % 5) * 0.3, Math.cos(i * 2.3) * 0.7);
     });
   });
 };
@@ -886,10 +932,10 @@ function routeDots(points: THREE.Vector3[], dotR = 0.075) {
 }
 export const makeKepulauanWide = (): Asset3D => {
   const g = new THREE.Group(); const r = rng(211);
-  // Laut terbuka luas ke semua tepi frame (rev2), tanpa kotak kayu
-  // platform diorama. Permukaan laut rendah y0.08 supaya memanjang
-  // ke kamera di bawah kaki karakter, bukan memotong betis.
-  seaPlane(g, 34, 20, 0, 0.08, -3.5);
+  // Laut terbuka di belakang pantai (rev3): tepi depan laut berhenti
+  // di belakang kaki karakter dan permukaan y0 di bawah daratan
+  // pijakan pantai, jadi strip bawah frame adalah darat, bukan air.
+  seaPlane(g, 34, 13.5, 0, 0, -4.35);
   for (const [x, z, sc] of [[-9.5, -5.5, 1.6], [9.8, -6.0, 1.9], [-11, -1.5, 1.2], [11.5, -1.0, 1.3]] as Array<[number, number, number]>) {
     sph(g, 0.9 * sc, M("#E2D2A4"), x, 0.02, z, 0.22).scale.x = 1.9;
     sph(g, 0.82 * sc, M("#4E7A3E"), x, 0.12, z, 0.42).scale.x = 1.8;
@@ -904,8 +950,12 @@ export const makeKepulauanWide = (): Asset3D => {
   islandTable(g, "jawa", -2.15, 1.72, 4.6, 0.95, 0.32);
   islandTable(g, "sulawesi", 1.55, -0.65, 1.35, 2.35, 0.38);
   islandTable(g, "papua", 4.55, -1.1, 3.2, 2.4, 0.44);
-  for (const [x, z] of [[0.55, 1.85], [1.35, 1.92], [2.2, 1.95], [3.05, 1.8], [3.35, 0.45], [2.85, 0.85]] as Array<[number, number]>)
-    sph(g, 0.26, M("#55853F"), x, 0.16, z, 0.45).scale.x = 1.7;
+  islandTable(g, "bali", 0.55, 1.85, 0.58, 0.4, 0.26);
+  islandTable(g, "lombok", 1.35, 1.92, 0.52, 0.42, 0.26);
+  islandTable(g, "sumbawa", 2.2, 1.95, 0.76, 0.42, 0.26);
+  islandTable(g, "flores", 3.05, 1.8, 0.84, 0.36, 0.26);
+  islandTable(g, "seram", 3.35, 0.45, 0.66, 0.4, 0.26);
+  islandTable(g, "maluku", 2.85, 0.85, 0.48, 0.68, 0.26);
   const frondSets: Array<Array<{ m: THREE.Mesh; rx: number }>> = [];
   const treeSpots: Array<[number, number]> = [
     [-5.5, -1.9], [-4.85, -0.95], [-4.2, 0.05], [-2.1, -1.7], [-1.2, -1.0],
@@ -940,14 +990,14 @@ export const makeKepulauanWide = (): Asset3D => {
   return asset(g, 14.5, 4.4, 7.0, (t) => {
     route.update(t);
     const a = t * 0.16;
-    boat.position.set(Math.cos(a) * 6.6, 0.14 + Math.sin(t * 2.1) * 0.035, Math.sin(a) * 2.75);
+    boat.position.set(Math.cos(a) * 6.6, 0.14 + Math.sin(t * 2.1) * 0.035, -0.7 + Math.sin(a) * 1.9);
     boat.rotation.y = -a - Math.PI / 2; boat.rotation.z = Math.sin(t * 1.8) * 0.06;
     clouds.forEach((c, i) => { c.position.x = -5 + i * 3.3 + Math.sin(t * 0.16 + i * 2.1) * 0.55; });
     frondSets.flat().forEach((f, i) => { f.m.rotation.x = f.rx + Math.sin(t * 1.7 + i) * 0.04; });
   });
 };
 
-export const makePerpustakaanBastian = (): Asset3D => {
+export const makePerpustakaanBastian = (bannerText = "BASTIAN"): Asset3D => {
   const g = new THREE.Group();
   roomShell(g, { roomHalf: 5.0, backZ: -2.5, frontZ: 4.8, ceilY: 4.75, backW: 15.5, backH: 5.9, wall: "#D8C49C", side: "#CBB894", wainscot: "#6E4E30" });
   sideShelf(g, -1, 5.0, 0.45, 241);
@@ -966,7 +1016,7 @@ export const makePerpustakaanBastian = (): Asset3D => {
   }
   box(g, 4.9, 1.82, 0.08, M("#5E2A22"), 0, 3.55, -2.38);
   const banner = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 1.66),
-    MT(wideTextTex("niBannerBastian", ["BASTIAN"], "#5E2A22", "#F5D98A")));
+    MT(wideTextTex("niBanner" + bannerText, [bannerText], "#5E2A22", "#F5D98A")));
   banner.position.set(0, 3.55, -2.32); g.add(banner);
   const mapPanel = makePanelPetaKepulauan(false); mapPanel.g.scale.setScalar(0.38);
   mapPanel.g.position.set(0, 0.55, -2.3); g.add(mapPanel.g);
@@ -1147,26 +1197,29 @@ export const makePelat1847 = (): Asset3D => makeYearPlateNI("1847", "JURNAL LOGA
 export const makePelat1884_1894 = (): Asset3D => makeYearPlateNI("1884-1894", "BUKU BASTIAN");
 export const makeGarisRute = (s = 1): Asset3D => {
   const g = new THREE.Group();
-  // Tanpa kotak kayu (rev2): bidang laut saja sebagai alas rute.
-  seaPlane(g, 8.2, 3.8, 0, 0.36, 0);
+  // Alas laut setinggi permukaan air y0 (rev3): versi rev2 melayang
+  // y0.36 dan ter-stage y0.72 sehingga pita air memotong badan S05
+  // setinggi pinggang. Sekarang pulau kecil dan rute di belakang
+  // karakter, di atas permukaan laut latar.
+  seaPlane(g, 8.2, 3.8, 0, 0, 0);
   const isles: Array<[number, number, number]> = [[-2.55, -0.35, 1.15], [-0.15, 0.55, 0.85], [2.55, -0.3, 1.05]];
   isles.forEach(([x, z, w], idx) => {
-    const sand = sph(g, 0.5, M("#E2D2A4"), x, 0.36, z, 0.3); sand.scale.x = w * 1.15; sand.scale.z = w * 0.8;
-    const land = sph(g, 0.5, M("#4E7A3E"), x, 0.44, z, 0.52); land.scale.x = w; land.scale.z = w * 0.68;
-    cone(g, 0.26, 0.62, M("#3E6A34"), x - w * 0.18, 0.86, z - 0.08, 12);
+    const sand = sph(g, 0.5, M("#E2D2A4"), x, 0.02, z, 0.3); sand.scale.x = w * 1.15; sand.scale.z = w * 0.8;
+    const land = sph(g, 0.5, M("#4E7A3E"), x, 0.1, z, 0.52); land.scale.x = w; land.scale.z = w * 0.68;
+    cone(g, 0.26, 0.62, M("#3E6A34"), x - w * 0.18, 0.52, z - 0.08, 12);
     tree(g, x + w * 0.28, z + 0.12, 0.85, "#356B2E", 600 + idx);
   });
   const route = routeDots([
-    new THREE.Vector3(-2.55, 1.0, -0.35), new THREE.Vector3(-1.45, 1.75, 0.25),
-    new THREE.Vector3(-0.15, 1.25, 0.55), new THREE.Vector3(1.25, 1.8, 0.15),
-    new THREE.Vector3(2.55, 1.0, -0.3),
+    new THREE.Vector3(-2.55, 0.68, -0.35), new THREE.Vector3(-1.45, 1.25, 0.25),
+    new THREE.Vector3(-0.15, 0.85, 0.55), new THREE.Vector3(1.25, 1.3, 0.15),
+    new THREE.Vector3(2.55, 0.68, -0.3),
   ], 0.085);
   g.add(route.g);
   const rings: THREE.Mesh[] = [];
   for (const [x, z] of [[-2.55, -0.35], [2.55, -0.3]] as Array<[number, number]>) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 10, 40),
       new THREE.MeshBasicMaterial({ color: "#F5D98A", transparent: true, opacity: 0.9 }));
-    ring.rotation.x = Math.PI / 2; ring.position.set(x, 1.02, z); g.add(ring); rings.push(ring);
+    ring.rotation.x = Math.PI / 2; ring.position.set(x, 0.7, z); g.add(ring); rings.push(ring);
   }
   const boat = new THREE.Group(); g.add(boat);
   box(boat, 0.62, 0.18, 0.27, MT(woodTex(true)), 0, 0.09, 0);
@@ -1189,5 +1242,108 @@ export const makeGarisRute = (s = 1): Asset3D => {
     boat.lookAt(ahead.x, boat.position.y, ahead.z);
     boat.rotateY(-Math.PI / 2);
     boat.rotation.z = Math.sin(t * 2) * 0.05;
+  });
+};
+
+// ---------------------------------------------------------------- pijakan pantai (rev3)
+// Daratan pijakan nyata untuk shot kepulauan: pantai rumput lebar
+// dengan rim pasir dan garis pantai bergelombang di belakang kaki
+// karakter, laut hanya di sekeliling dan belakang pantai. Karakter
+// shot kepulauan berdiri di z0.95-1.12, garis pantai rumput paling
+// depan z-0.66, jadi kaki selalu di darat dengan margin di atas
+// 1.6 satuan, termasuk glide kamera plus minus 0.34. Daratan
+// memanjang x-8..8 dan ke depan z5.2 melewati bawah frame, strip
+// bawah frame darat bertekstur, bukan air kosong. Jalan pasir tengah
+// dan detail rumput, batu, semak, buih pantai yang bergerak.
+
+const groundTex = (kind: "grass" | "sand") => {
+  const t = ctex(kind === "grass" ? "niGrass" : "niSand", 256, 256, (g, r) => {
+    g.fillStyle = kind === "grass" ? "#6E9A4C" : "#DCC493";
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2400; i++) {
+      g.fillStyle = r() > 0.5 ? "rgba(255,244,214,0.10)" : "rgba(24,40,14,0.13)";
+      g.fillRect(r() * 256, r() * 256, 2 + r() * 5, 1 + r() * 3);
+    }
+    if (kind === "grass") {
+      g.strokeStyle = "rgba(38,66,26,0.55)";
+      for (let i = 0; i < 800; i++) {
+        const x = r() * 256, y = r() * 256;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + r() * 4 - 2, y - 4 - r() * 6); g.stroke();
+      }
+    }
+  });
+  t.repeat.set(0.55, 0.55);
+  return t;
+};
+const SHORE_BACK: Array<[number, number]> = [
+  [-8, -2.05], [-5.5, -1.62], [-3.5, -1.16], [-1.5, -0.68], [0, -0.85],
+  [1.5, -0.66], [3.5, -1.18], [5.5, -1.62], [8, -2.05],
+];
+function shoreShape(backOffset: number) {
+  const shape = new THREE.Shape();
+  SHORE_BACK.forEach(([x, z], i) => {
+    if (i === 0) shape.moveTo(x, -(z + backOffset));
+    else shape.lineTo(x, -(z + backOffset));
+  });
+  shape.lineTo(8, -5.2);
+  shape.lineTo(-8, -5.2);
+  shape.closePath();
+  return shape;
+}
+export const makePijakanPantai = (): Asset3D => {
+  const g = new THREE.Group(); const r = rng(307);
+  const sand = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(shoreShape(-0.24), { depth: 0.035, bevelEnabled: false }),
+    MT(groundTex("sand")),
+  );
+  sand.rotation.x = -Math.PI / 2; sand.receiveShadow = true; g.add(sand);
+  const grass = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(shoreShape(0), { depth: 0.075, bevelEnabled: false }),
+    MT(groundTex("grass")),
+  );
+  grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true; g.add(grass);
+  // Jalan pasir tengah menuju pantai, di atas rumput.
+  box(g, 2.05, 0.02, 6.0, M("#CDB27E"), 0, 0.082, 2.25);
+  box(g, 1.7, 0.022, 6.0, M("#DCC493"), 0, 0.086, 2.25);
+  // Bercak tanah dan rumput kering supaya permukaan tidak polos.
+  for (let i = 0; i < 26; i++) {
+    const x = -6.4 + r() * 12.8, z = -0.35 + r() * 3.6;
+    if (Math.abs(x) < 1.25) continue;
+    const patch = sph(g, 0.32 + r() * 0.4, M(i % 2 ? "#7FA856" : "#5E8A42"), x, 0.055, z, 0.16);
+    patch.scale.x = 1.6; patch.castShadow = false;
+  }
+  // Rumpun rumput di belakang garis kaki dan tepi frame, berayun.
+  const tufts: THREE.Mesh[] = [];
+  for (let i = 0; i < 42; i++) {
+    const side = i % 2 ? -1 : 1;
+    const x = side * (1.45 + r() * 4.6);
+    const z = i < 30 ? -0.55 + r() * 0.85 : 1.7 + r() * 1.5;
+    const tuft = cone(g, 0.09, 0.42, M(i % 3 ? "#55853F" : "#6E9A4C"), x, 0.27, z, 7);
+    tufts.push(tuft);
+  }
+  // Semak dan batu di darat dekat garis pantai, pohon kecil tepi.
+  for (const [x, z, sc] of [[-4.7, -0.72, 1], [4.7, -0.72, 1.1], [-3.85, 0.05, 0.8], [3.85, 0.05, 0.85]] as Array<[number, number, number]>) {
+    sph(g, 0.46 * sc, M("#4E7A3E"), x, 0.3 * sc, z, 0.72).scale.x = 1.3;
+    sph(g, 0.32 * sc, M("#5E8A42"), x + 0.34 * sc, 0.24 * sc, z + 0.18, 0.7).scale.x = 1.25;
+  }
+  for (const [x, z, sc] of [[-2.15, -0.42, 1], [2.3, -0.4, 0.8], [-5.6, 0.55, 1.2], [5.7, 0.5, 1]] as Array<[number, number, number]>)
+    sph(g, 0.24 * sc, M("#8A8578"), x, 0.13 * sc, z, 0.58).scale.x = 1.35;
+  tree(g, -5.15, -0.95, 1.55, "#3E6A34", 311);
+  tree(g, 5.2, -0.95, 1.45, "#356B2E", 313);
+  // Buih ombak di garis pantai pasir, maju mundur halus.
+  const foams: THREE.Mesh[] = [];
+  SHORE_BACK.slice(1, -1).forEach(([x, z]) => {
+    const foam = sph(g, 0.3, M("#F2F7F2", 0.5), x, 0.045, z - 0.34, 0.16);
+    foam.scale.x = 3.1; foam.castShadow = false;
+    (foam.material as THREE.MeshStandardMaterial).transparent = true;
+    (foam.material as THREE.MeshStandardMaterial).opacity = 0.72;
+    foams.push(foam);
+  });
+  return asset(g, 16, 2.2, 7.4, (t) => {
+    tufts.forEach((tuft, i) => { tuft.rotation.z = Math.sin(t * 1.9 + i * 1.13) * 0.09; });
+    foams.forEach((foam, i) => {
+      foam.position.z = SHORE_BACK[i + 1][1] - 0.34 + Math.sin(t * 1.25 + i * 1.4) * 0.09;
+      foam.scale.x = 3.1 + Math.sin(t * 1.25 + i * 1.4) * 0.35;
+    });
   });
 };
