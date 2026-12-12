@@ -1,0 +1,76 @@
+name: Cleanup artifacts
+on:
+  push:
+    paths:
+      - '.github/workflows/cleanup-artifacts.yml'
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Delete all artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/clean.py <<'PYEOF'
+          import json, os, time, urllib.request, urllib.error
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          base = f"https://api.github.com/repos/{repo}"
+
+          def req(method, url):
+              r = urllib.request.Request(url, method=method, headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "artifact-cleanup",
+              })
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      body = resp.read()
+                      return resp.status, json.loads(body) if body else {}
+              except urllib.error.HTTPError as e:
+                  return e.code, {}
+
+          deleted = 0
+          failed = 0
+          while True:
+              status, data = req("GET", f"{base}/actions/artifacts?per_page=100")
+              if status != 200:
+                  print(f"list failed status={status}, retry in 60s", flush=True)
+                  time.sleep(60)
+                  continue
+              items = data.get("artifacts", [])
+              total = data.get("total_count", 0)
+              print(f"remaining={total} deleted_so_far={deleted} failed={failed}", flush=True)
+              if not items:
+                  break
+              progress = 0
+              for a in items:
+                  aid = a["id"]
+                  for attempt in range(5):
+                      s, _ = req("DELETE", f"{base}/actions/artifacts/{aid}")
+                      if s in (204, 404):
+                          deleted += 1
+                          progress += 1
+                          break
+                      if s in (403, 429):
+                          print(f"rate limited on {aid}, sleep 60s", flush=True)
+                          time.sleep(60)
+                          continue
+                      print(f"delete {aid} status={s}", flush=True)
+                      time.sleep(5)
+                  else:
+                      failed += 1
+                  time.sleep(0.15)
+              if progress == 0:
+                  print("no progress in a full page, stopping", flush=True)
+                  break
+          status, data = req("GET", f"{base}/actions/artifacts?per_page=1")
+          print(f"DONE deleted={deleted} failed={failed} remaining={data.get('total_count')}", flush=True)
+          PYEOF
+          python3 /tmp/clean.py
