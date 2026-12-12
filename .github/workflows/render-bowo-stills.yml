@@ -1,0 +1,80 @@
+# Bowo self-love stills: mid frame tiap shot (33 shot VO + end card).
+# Komposisi BowoSelfLove 1080x1920 30fps, frame table terkunci 2828.
+# Push workflow ini TERAKHIR agar memicu run. Path filter persis nama
+# file workflow ini sendiri. Branch remotion-bowo, folder remotion-bowo/.
+# Symlink node_modules di root folder aplikasi wajib: assets/ di luar
+# remotion/ mengimpor three, resolusi modul naik ke folder aplikasi.
+name: Render Bowo self-love stills
+
+on:
+  push:
+    branches: [remotion-bowo]
+    paths: [.github/workflows/render-bowo-stills.yml]
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { shot: "B01", frame: 54 }
+          - { shot: "B02", frame: 149 }
+          - { shot: "B03", frame: 231 }
+          - { shot: "B04", frame: 321 }
+          - { shot: "B05", frame: 407 }
+          - { shot: "B06A", frame: 473 }
+          - { shot: "B06B", frame: 537 }
+          - { shot: "B07", frame: 605 }
+          - { shot: "B08A", frame: 678 }
+          - { shot: "B08B", frame: 755 }
+          - { shot: "B09A", frame: 821 }
+          - { shot: "B09B", frame: 891 }
+          - { shot: "B10", frame: 993 }
+          - { shot: "B11", frame: 1103 }
+          - { shot: "B12", frame: 1186 }
+          - { shot: "B13", frame: 1265 }
+          - { shot: "B14", frame: 1370 }
+          - { shot: "B15", frame: 1470 }
+          - { shot: "B16", frame: 1559 }
+          - { shot: "B17A", frame: 1636 }
+          - { shot: "B17B", frame: 1709 }
+          - { shot: "B18", frame: 1770 }
+          - { shot: "B19A", frame: 1838 }
+          - { shot: "B19B", frame: 1910 }
+          - { shot: "B20", frame: 2003 }
+          - { shot: "B21", frame: 2088 }
+          - { shot: "B22A", frame: 2164 }
+          - { shot: "B22B", frame: 2253 }
+          - { shot: "B23A", frame: 2340 }
+          - { shot: "B23B", frame: 2421 }
+          - { shot: "B24A", frame: 2507 }
+          - { shot: "B24B", frame: 2588 }
+          - { shot: "B24C", frame: 2668 }
+          - { shot: "B25", frame: 2768 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-bowo }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: remotion-bowo/remotion
+      - run: ln -s remotion/node_modules node_modules
+        working-directory: remotion-bowo
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: remotion-bowo/remotion
+      - run: npx remotion browser install
+        working-directory: remotion-bowo/remotion
+      - run: |
+          mkdir -p stills
+          npx remotion still src/index.ts BowoSelfLove stills/${{ matrix.shot }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: remotion-bowo/remotion
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bowo-stills-${{ matrix.shot }}
+          path: remotion-bowo/remotion/stills/${{ matrix.shot }}.jpg
+          retention-days: 30

@@ -1,0 +1,123 @@
+# Bowo self-love full render: 15 chunk paralel (8 x 189 + 7 x 188
+# = 2828 frame) + assemble job decode audio mix, assemble.py, encode
+# FINAL_BOWO_SELFLOVE.mp4 dengan ffmpeg (install ffmpeg WAJIB di job
+# assemble, pelajaran pinjol: runner tidak selalu punya ffmpeg).
+# Prasyarat: stills disetujui wowo. Komposisi BowoSelfLove branch
+# remotion-bowo persis kode stills yang disetujui. Frame table
+# terkunci 2828 frame, 94,27 detik, 30 fps, 1080x1920.
+# final_mix.wav 94,27 detik 48 kHz stereo -16,06 LUFS TP -1,51
+# tersimpan remotion-bowo/audio/final_mix_parts/final_mix.wav.b64.part*
+# (35 parts, sha256 rakitan 5e1a4d2aa84644f1ad286cb9b837fb19248addf28b8abf3aca2f0a5dec654b54).
+# Urutan push: kode, audio parts, workflow ini TERAKHIR.
+# Gerbang frame count nyata ffprobe -count_frames nb_read_frames.
+# Pixel-check frame mid tiap shot menjaga render kosong.
+# Symlink node_modules di root folder aplikasi wajib: assets/ di luar
+# remotion/ mengimpor three, resolusi modul naik ke folder aplikasi.
+name: Render Bowo self-love full (15 parallel)
+
+on:
+  push:
+    branches: [remotion-bowo]
+    paths: [.github/workflows/render-bowo-full.yml]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { chunk: 0, start: 0, end: 188, count: 189 }
+          - { chunk: 1, start: 189, end: 377, count: 189 }
+          - { chunk: 2, start: 378, end: 566, count: 189 }
+          - { chunk: 3, start: 567, end: 755, count: 189 }
+          - { chunk: 4, start: 756, end: 944, count: 189 }
+          - { chunk: 5, start: 945, end: 1133, count: 189 }
+          - { chunk: 6, start: 1134, end: 1322, count: 189 }
+          - { chunk: 7, start: 1323, end: 1511, count: 189 }
+          - { chunk: 8, start: 1512, end: 1699, count: 188 }
+          - { chunk: 9, start: 1700, end: 1887, count: 188 }
+          - { chunk: 10, start: 1888, end: 2075, count: 188 }
+          - { chunk: 11, start: 2076, end: 2263, count: 188 }
+          - { chunk: 12, start: 2264, end: 2451, count: 188 }
+          - { chunk: 13, start: 2452, end: 2639, count: 188 }
+          - { chunk: 14, start: 2640, end: 2827, count: 188 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-bowo }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: remotion-bowo/remotion
+      - run: ln -s remotion/node_modules node_modules
+        working-directory: remotion-bowo
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: remotion-bowo/remotion
+      - run: npx remotion browser install
+        working-directory: remotion-bowo/remotion
+      - run: |
+          mkdir -p frames
+          npx remotion render src/index.ts BowoSelfLove frames --sequence --image-format=jpeg --jpeg-quality=85 --frames="${{ matrix.start }}-${{ matrix.end }}" --timeout=300000 --concurrency=1
+          test "$(ls frames/*.jpeg | wc -l)" = "${{ matrix.count }}"
+        working-directory: remotion-bowo/remotion
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bowo-frames-chunk-${{ matrix.chunk }}
+          path: remotion-bowo/remotion/frames/
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: remotion-bowo }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bowo-frames-chunk-*
+          path: frames
+      - name: Install ffmpeg (wajib, pelajaran pinjol)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Decode final audio mix
+        run: |
+          cat remotion-bowo/audio/final_mix_parts/final_mix.wav.b64.part* | base64 -d > final_mix.wav
+          echo "5e1a4d2aa84644f1ad286cb9b837fb19248addf28b8abf3aca2f0a5dec654b54  final_mix.wav" | sha256sum -c -
+          ls -l final_mix.wav
+          ffprobe -hide_banner final_mix.wav
+      - run: python3 remotion-bowo/remotion/scripts/assemble.py frames frames-seq
+      - name: Pixel-check sampled frames (blank/broken guard)
+        run: |
+          pip3 install -q pillow
+          python3 - <<'PYEOF'
+          from PIL import Image
+          SAMPLES = [54, 149, 231, 321, 407, 473, 537, 605, 678, 755, 821, 891, 993, 1103, 1186, 1265, 1370, 1470, 1559, 1636, 1709, 1770, 1838, 1910, 2003, 2088, 2164, 2253, 2340, 2421, 2507, 2588, 2668, 2768]
+          bad = []
+          for f in SAMPLES:
+              im = Image.open(f"frames-seq/frame-{f:04d}.jpeg").convert("RGB").resize((16, 16))
+              n = len(set(im.getdata()))
+              print(f"frame {f}: {n} unique colours in 16x16")
+              if n < 20:
+                  bad.append((f, n))
+          if bad:
+              raise SystemExit(f"BLANK/BROKEN frames: {bad}")
+          print(f"pixel check OK: {len(SAMPLES)} sampled frames all have real content")
+          PYEOF
+      - run: |
+          ffmpeg -y -framerate 30 -i frames-seq/frame-%04d.jpeg -i final_mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            FINAL_BOWO_SELFLOVE.mp4
+          ffprobe -hide_banner FINAL_BOWO_SELFLOVE.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 FINAL_BOWO_SELFLOVE.mp4)
+          echo "frames: $FRAMES"
+          test "$FRAMES" = "2828"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FINAL_BOWO_SELFLOVE
+          path: FINAL_BOWO_SELFLOVE.mp4
+          retention-days: 30
