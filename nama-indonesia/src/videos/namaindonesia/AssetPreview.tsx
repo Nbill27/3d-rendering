@@ -12,7 +12,9 @@ import {
   makeBenderaMerahPutihNI, makePanelPetaKepulauan, makeRuangJurnalSingapura,
   makePelabuhanSingapura1850, makeKepulauanDiorama, makeRuangKongres1928,
   makePanggungProklamasi1945, makeKelapaNI, makeKilauHuruf, makeDebuKertas,
-  makeAsapPelabuhan,
+  makeAsapPelabuhan, makeKepulauanWide, makePerpustakaanBastian,
+  makePelabuhanHindia, makeRuangKongresWide, makeBukuBastian, makePelat1847,
+  makePelat1884_1894, makeGarisRute,
 } from "./assetlib3d";
 
 export type PreviewEntry = {
@@ -38,6 +40,14 @@ export const PREVIEW_ASSETS: PreviewEntry[] = [
   { id: "VFX_KILAU_HURUF", label: "Kilau huruf O", medium: "VFX", build: () => makeKilauHuruf(1.15), azimuth: 0.3, elevation: 0.24 },
   { id: "VFX_DEBU_KERTAS", label: "Debu dan lembar kertas beterbangan", medium: "VFX", build: () => makeDebuKertas(1.1), azimuth: 0.35, elevation: 0.26 },
   { id: "VFX_ASAP_PELABUHAN", label: "Asap kapal pelabuhan", medium: "VFX", build: () => makeAsapPelabuhan(1.0), azimuth: 0.3, elevation: 0.2 },
+  { id: "ENV3D_KEPULAUAN_WIDE", label: "Diorama kepulauan lebar garis rute", medium: "ENV3D", build: makeKepulauanWide, azimuth: 0.24, elevation: 0.3 },
+  { id: "ENV3D_PERPUSTAKAAN_BASTIAN", label: "Perpustakaan Bastian", medium: "ENV3D", build: makePerpustakaanBastian, azimuth: 0.2, elevation: 0.24 },
+  { id: "ENV3D_PELABUHAN_HINDIA", label: "Pelabuhan Hindia kapal layar", medium: "ENV3D", build: makePelabuhanHindia, azimuth: 0.3, elevation: 0.22 },
+  { id: "ENV3D_RUANG_KONGRES_WIDE", label: "Ruang kongres lebar 28 Oktober 1928", medium: "ENV3D", build: makeRuangKongresWide, azimuth: 0.18, elevation: 0.22 },
+  { id: "PROP3D_BUKU_BASTIAN", label: "Buku Bastian 1884-1894", medium: "PROP3D", build: makeBukuBastian, azimuth: 0.42, elevation: 0.3 },
+  { id: "PROP3D_PELAT_1847", label: "Pelat tahun 1847 jurnal Logan", medium: "PROP3D", build: makePelat1847, azimuth: 0.34, elevation: 0.3 },
+  { id: "PROP3D_PELAT_1884_1894", label: "Pelat tahun 1884-1894 buku Bastian", medium: "PROP3D", build: makePelat1884_1894, azimuth: 0.34, elevation: 0.3 },
+  { id: "VFX_GARIS_RUTE", label: "Garis rute pelayaran menyala", medium: "VFX", build: () => makeGarisRute(1.0), azimuth: 0.3, elevation: 0.3 },
 ];
 
 const FOV = 38;
