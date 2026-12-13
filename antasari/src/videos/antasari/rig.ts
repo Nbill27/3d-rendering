@@ -67,10 +67,10 @@ const STAND_GEOMETRY: Record<PartName, PartGeometry> = {
   legUpperR: { size: [0.1633, 0.21], at: [0.0533, 0], z: 0.011, w: 196, h: 252, pivot: [0.5, 0.1984] },
   legLowerL: { size: [0.165, 0.1933], at: [-0.0083, -0.12], z: 0.012, w: 198, h: 232, pivot: [0.4949, 0.2414] },
   legLowerR: { size: [0.165, 0.1933], at: [0.0083, -0.12], z: 0.013, w: 198, h: 232, pivot: [0.5051, 0.2414] },
-  armUpperL: { size: [0.18, 0.2433], at: [-0.11, 0.19], z: 0.020, w: 216, h: 292, pivot: [0.6574, 0.2192] },
-  armUpperR: { size: [0.18, 0.2433], at: [0.11, 0.19], z: 0.021, w: 216, h: 292, pivot: [0.3426, 0.2192] },
-  armLowerL: { size: [0.1883, 0.26], at: [-0.0533, -0.125], z: 0.022, w: 226, h: 312, pivot: [0.4956, 0.2115] },
-  armLowerR: { size: [0.1883, 0.26], at: [0.0533, -0.125], z: 0.023, w: 226, h: 312, pivot: [0.5044, 0.2115] },
+  armUpperL: { size: [0.18, 0.2433], at: [-0.11, 0.19], z: 0.034, w: 216, h: 292, pivot: [0.6574, 0.2192] },
+  armUpperR: { size: [0.18, 0.2433], at: [0.11, 0.19], z: 0.035, w: 216, h: 292, pivot: [0.3426, 0.2192] },
+  armLowerL: { size: [0.1883, 0.26], at: [-0.0533, -0.125], z: 0.036, w: 226, h: 312, pivot: [0.4956, 0.2115] },
+  armLowerR: { size: [0.1883, 0.26], at: [0.0533, -0.125], z: 0.037, w: 226, h: 312, pivot: [0.5044, 0.2115] },
   torso: { size: [0.32, 0.31], at: [0, 0.0017], z: 0.030, w: 384, h: 372, pivot: [0.5, 0.8495] },
   head: { size: [0.5467, 0.5767], at: [0, 0.2167], z: 0.040, w: 656, h: 692, pivot: [0.5, 0.8382] },
   eyelid: { size: [0.28, 0.0983], at: [0, 0.1717], z: 0.041, w: 336, h: 118, pivot: [0.5, 0.4915] },
@@ -80,10 +80,10 @@ const SEATED_GEOMETRY: Record<PartName, PartGeometry> = {
   legUpperR: { size: [0.24, 0.19], at: [0.0433, 0], z: 0.011, w: 288, h: 228, pivot: [0.3472, 0.3333] },
   legLowerL: { size: [0.1633, 0.2433], at: [-0.08, -0.0533], z: 0.012, w: 196, h: 292, pivot: [0.4796, 0.2192] },
   legLowerR: { size: [0.1633, 0.2433], at: [0.08, -0.0533], z: 0.013, w: 196, h: 292, pivot: [0.5204, 0.2192] },
-  armUpperL: { size: [0.18, 0.2433], at: [-0.11, 0.1917], z: 0.020, w: 216, h: 292, pivot: [0.6574, 0.2123] },
-  armUpperR: { size: [0.18, 0.2433], at: [0.11, 0.1917], z: 0.021, w: 216, h: 292, pivot: [0.3426, 0.2123] },
-  armLowerL: { size: [0.2083, 0.25], at: [-0.06, -0.125], z: 0.022, w: 250, h: 300, pivot: [0.368, 0.2133] },
-  armLowerR: { size: [0.2083, 0.25], at: [0.06, -0.125], z: 0.023, w: 250, h: 300, pivot: [0.632, 0.2133] },
+  armUpperL: { size: [0.18, 0.2433], at: [-0.11, 0.1917], z: 0.034, w: 216, h: 292, pivot: [0.6574, 0.2123] },
+  armUpperR: { size: [0.18, 0.2433], at: [0.11, 0.1917], z: 0.035, w: 216, h: 292, pivot: [0.3426, 0.2123] },
+  armLowerL: { size: [0.2083, 0.25], at: [-0.06, -0.125], z: 0.036, w: 250, h: 300, pivot: [0.368, 0.2133] },
+  armLowerR: { size: [0.2083, 0.25], at: [0.06, -0.125], z: 0.037, w: 250, h: 300, pivot: [0.632, 0.2133] },
   torso: { size: [0.32, 0.31], at: [0, -0.0067], z: 0.030, w: 384, h: 372, pivot: [0.5, 0.8495] },
   head: { size: [0.5467, 0.61], at: [0, 0.2167], z: 0.040, w: 656, h: 732, pivot: [0.5, 0.847] },
   eyelid: { size: [0.28, 0.0983], at: [0, 0.1717], z: 0.041, w: 336, h: 118, pivot: [0.5, 0.4915] },
@@ -137,7 +137,7 @@ export const ANIM_SPEC = {
   walkBob: 0.020, // 16 px at 800 (spec 12 to 20), twice per cycle
   runHipDeg: 35, // spec 30 to 40
   runLeanDeg: 10, // spec 8 to 12
-  orateSwingDeg: 22, // spec 15 to 30 at shoulder and elbow
+  orateSwingDeg: 30, // spec 15 to 30 at shoulder and elbow
   coughJerkX: 0.013, // about 10 px at 800 (spec 8 to 12)
   bowHeadDeg: 12, // spec 10 to 14
 } as const;
@@ -335,9 +335,9 @@ export function gesturePose(kind: GestureKind, u: number, t: number, seed: numbe
       // swing inside spec 15 to 30 degrees, head sweeps the ranks.
       const swing = Math.sin(t * 3.1 + seed) * ANIM_SPEC.orateSwingDeg;
       return {
-        armUpperR: { rot: (-38 + swing * 0.55) * hold },
-        armLowerR: { rot: (-26 + swing) * hold },
-        armUpperL: { rot: 16 * hold }, armLowerL: { rot: 20 * hold },
+        armUpperR: { rot: (52 + swing * 0.55) * hold },
+        armLowerR: { rot: (18 + swing) * hold },
+        armUpperL: { rot: -24 * hold }, armLowerL: { rot: -30 * hold },
         head: { rot: Math.sin(t * 0.9 + seed) * 5 * hold, x: Math.sin(t * 0.9 + seed) * ANIM_SPEC.headShiftX * hold },
         torso: { rot: Math.sin(t * 1.55 + seed) * 2.4 * hold },
         brow: { y: -0.006 * hold },
@@ -345,22 +345,22 @@ export function gesturePose(kind: GestureKind, u: number, t: number, seed: numbe
     }
     case "point":
       return {
-        armUpperR: { rot: -82 * hold }, armLowerR: { rot: -4 * hold },
-        armUpperL: { rot: 12 * hold },
+        armUpperR: { rot: 84 * hold }, armLowerR: { rot: 6 * hold },
+        armUpperL: { rot: -14 * hold },
         head: { rot: -ANIM_SPEC.headTurnDeg * hold, x: ANIM_SPEC.headShiftX * hold },
         torso: { rot: -3 * hold },
       };
     case "raiseWeapon":
       return {
-        armUpperR: { rot: -148 * hold }, armLowerR: { rot: -18 * hold },
-        armUpperL: { rot: 22 * hold }, armLowerL: { rot: 26 * hold },
+        armUpperR: { rot: 150 * hold }, armLowerR: { rot: 14 * hold },
+        armUpperL: { rot: -24 * hold }, armLowerL: { rot: -28 * hold },
         head: { rot: -3 * hold, y: 0.008 * hold },
         torso: { rot: -3.5 * hold }, rootY: 0.012 * hold,
       };
     case "oath":
       return {
-        armUpperR: { rot: -128 * hold }, armLowerR: { rot: -34 * hold },
-        armUpperL: { rot: 10 * hold }, armLowerL: { rot: 30 * hold },
+        armUpperR: { rot: 132 * hold }, armLowerR: { rot: 20 * hold },
+        armUpperL: { rot: -16 * hold }, armLowerL: { rot: -34 * hold },
         head: { rot: 2 * hold, y: 0.010 * hold },
         torso: { sy: 1 + 0.012 * hold },
       };
@@ -370,8 +370,8 @@ export function gesturePose(kind: GestureKind, u: number, t: number, seed: numbe
       return {
         head: { rot: 9 * env, x: ANIM_SPEC.coughJerkX * pulses * 2.2, y: -0.014 * env },
         torso: { rot: 8 * env, x: ANIM_SPEC.coughJerkX * pulses * 1.6, sy: 1 - 0.014 * env },
-        armUpperR: { rot: -34 * env }, armLowerR: { rot: -96 * env },
-        armUpperL: { rot: 18 * env }, armLowerL: { rot: 30 * env },
+        armUpperR: { rot: 30 * env }, armLowerR: { rot: 108 * env },
+        armUpperL: { rot: -20 * env }, armLowerL: { rot: -34 * env },
         brow: { y: -0.010 * env },
       };
     }
@@ -391,29 +391,29 @@ export function gesturePose(kind: GestureKind, u: number, t: number, seed: numbe
     }
     case "greet":
       return {
-        armUpperR: { rot: -58 * hold }, armLowerR: { rot: -10 * hold + Math.sin(t * 7) * 7 * hold },
+        armUpperR: { rot: 62 * hold }, armLowerR: { rot: 16 * hold + Math.sin(t * 7) * 9 * hold },
         head: { rot: -4 * hold }, torso: { rot: -3 * hold },
       };
     case "holdProp":
       return {
-        armUpperR: { rot: -30 * hold }, armLowerR: { rot: -44 * hold },
-        armUpperL: { rot: 26 * hold }, armLowerL: { rot: 40 * hold },
+        armUpperR: { rot: 34 * hold }, armLowerR: { rot: 48 * hold },
+        armUpperL: { rot: -30 * hold }, armLowerL: { rot: -44 * hold },
         head: { rot: 3 * hold },
       };
     case "surprise":
       return {
         head: { rot: -5 * env, x: -0.010 * env, y: 0.012 * env },
         brow: { y: 0.012 * env },
-        armUpperL: { rot: 30 * env }, armUpperR: { rot: -30 * env },
-        armLowerL: { rot: 24 * env }, armLowerR: { rot: -24 * env },
+        armUpperL: { rot: -34 * env }, armUpperR: { rot: 34 * env },
+        armLowerL: { rot: -28 * env }, armLowerR: { rot: 28 * env },
         rootY: 0.014 * env,
       };
     case "slash": {
       // Keris/mandau arc 70 to 110 degrees, fast through the middle.
       const sweep = easeInOut(clamp01(u)) * 2 - 1;
       return {
-        armUpperR: { rot: (-30 - sweep * 48) },
-        armLowerR: { rot: -20 - sweep * 30 },
+        armUpperR: { rot: (40 + sweep * 52) },
+        armLowerR: { rot: 24 + sweep * 32 },
         torso: { rot: -sweep * 6, x: -sweep * 0.014 },
         head: { rot: -sweep * 4 },
         legUpperL: { rot: 14 * env }, legUpperR: { rot: -12 * env },
@@ -421,8 +421,8 @@ export function gesturePose(kind: GestureKind, u: number, t: number, seed: numbe
     }
     case "fan":
       return {
-        armUpperR: { rot: -46 * hold },
-        armLowerR: { rot: -38 * hold + Math.sin(t * 6.4 + seed) * 20 * hold },
+        armUpperR: { rot: 50 * hold },
+        armLowerR: { rot: 42 * hold + Math.sin(t * 6.4 + seed) * 24 * hold },
         head: { rot: 4 * hold },
       };
     default:
