@@ -1,0 +1,73 @@
+# Antasari stills QA: 14 shot mids (AntasariStills frame 0-13 maps to
+# locked mids 31,120,254,417,568,710,871,1025,1170,1324,1494,1668,
+# 1840,1999) plus static-camera motion gate (AntasariMotionTest:
+# jalan 0-59, orasi 60-119, batuk 120-179, lari serbu 180-239).
+# Push workflow ini TERAKHIR agar memicu run.
+name: Render Antasari stills rev4
+
+on:
+  push:
+    branches: [antasari]
+    paths: ['.github/workflows/render-antasari-stills-rev4.yml']
+  workflow_dispatch:
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: "AntasariStills", frame: 0, name: "S01" }
+          - { comp: "AntasariStills", frame: 1, name: "S02" }
+          - { comp: "AntasariStills", frame: 2, name: "S03" }
+          - { comp: "AntasariStills", frame: 3, name: "S04" }
+          - { comp: "AntasariStills", frame: 4, name: "S05" }
+          - { comp: "AntasariStills", frame: 5, name: "S06" }
+          - { comp: "AntasariStills", frame: 6, name: "S07" }
+          - { comp: "AntasariStills", frame: 7, name: "S08" }
+          - { comp: "AntasariStills", frame: 8, name: "S09" }
+          - { comp: "AntasariStills", frame: 9, name: "S10" }
+          - { comp: "AntasariStills", frame: 10, name: "S11" }
+          - { comp: "AntasariStills", frame: 11, name: "S12" }
+          - { comp: "AntasariStills", frame: 12, name: "S13" }
+          - { comp: "AntasariStills", frame: 13, name: "S14" }
+          - { comp: "AntasariMotionTest", frame: 0, name: "motion-jalan-00" }
+          - { comp: "AntasariMotionTest", frame: 15, name: "motion-jalan-15" }
+          - { comp: "AntasariMotionTest", frame: 30, name: "motion-jalan-30" }
+          - { comp: "AntasariMotionTest", frame: 45, name: "motion-jalan-45" }
+          - { comp: "AntasariMotionTest", frame: 60, name: "motion-orasi-00" }
+          - { comp: "AntasariMotionTest", frame: 75, name: "motion-orasi-15" }
+          - { comp: "AntasariMotionTest", frame: 90, name: "motion-orasi-30" }
+          - { comp: "AntasariMotionTest", frame: 105, name: "motion-orasi-45" }
+          - { comp: "AntasariMotionTest", frame: 120, name: "motion-batuk-00" }
+          - { comp: "AntasariMotionTest", frame: 135, name: "motion-batuk-15" }
+          - { comp: "AntasariMotionTest", frame: 150, name: "motion-batuk-30" }
+          - { comp: "AntasariMotionTest", frame: 165, name: "motion-batuk-45" }
+          - { comp: "AntasariMotionTest", frame: 180, name: "motion-lari-00" }
+          - { comp: "AntasariMotionTest", frame: 195, name: "motion-lari-15" }
+          - { comp: "AntasariMotionTest", frame: 210, name: "motion-lari-30" }
+          - { comp: "AntasariMotionTest", frame: 225, name: "motion-lari-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: antasari }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: antasari
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: antasari
+      - run: npx remotion browser install
+        working-directory: antasari
+      - run: |
+          mkdir -p stills/antasari
+          npx remotion still src/index.ts ${{ matrix.comp }} stills/antasari/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: antasari
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antasari-stills-rev4-${{ matrix.name }}
+          path: antasari/stills/antasari/${{ matrix.name }}.jpg
+          retention-days: 2
