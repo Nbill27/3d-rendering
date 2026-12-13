@@ -129,7 +129,7 @@ const SHOTS: Shot[] = [
         { char: "CHAR_PRAJURIT_BANJAR_1", x: -1.75, z: 0.5, h: 2.3, seed: 22, mode: "walk", move: [1.35, 0.5], propR: "PROP_TOMBAK" },
         { char: "CHAR_DAYAK_1", x: -2.0, z: -0.7, h: 2.25, seed: 23, mode: "walk", move: [1.5, 0.6], propR: "PROP_MANDAU", propL: "PROP_PERISAI_DAYAK" },
         { char: "CHAR_DAYAK_2", x: -1.45, z: -1.6, h: 2.15, seed: 24, mode: "walk", move: [1.3, 0.5], propR: "PROP_MANDAU" },
-        { char: "CHAR_PERWIRA_BELANDA", x: 0.98, z: -0.35, h: 2.4, seed: 25, gesture: "surprise", gu: win(0.35, 0.85), lookAt: -1 },
+        { char: "CHAR_PERWIRA_BELANDA", x: 1.18, z: 1.05, h: 2.45, seed: 25, gesture: "surprise", gu: win(0.35, 0.85), lookAt: -1 },
       ],
     }],
   },
@@ -138,11 +138,10 @@ const SHOTS: Shot[] = [
     segs: [
       {
         until: 0.55, env: makeEnvPondokKomando, bg: "#2E2015", floorY: 0.16, sunI: 1.5,
-        camFrom: [-0.25, 1.9, 5.2], camTo: [0, 1.82, 4.8], target: [0.1, 1.42, -0.2],
+        camFrom: [-0.2, 1.85, 5.0], camTo: [0, 1.78, 4.6], target: [-0.15, 1.5, 0.4],
         cast: [
-          { char: "CHAR_ANTASARI", x: 0.3, z: 2.05, y: 0.72, h: 2.6, seed: 31, mode: "lie", gesture: "cough", gu: win(0.15, 0.95), gw: 0.8 },
-          { char: "CHAR_PRAJURIT_BANJAR_1", x: -1.28, z: 0.55, h: 1.95, seed: 32, gesture: "bow", gu: hold },
-          { char: "CHAR_DAYAK_1", x: 1.3, z: 0.6, h: 1.9, seed: 33, gesture: "bow", gu: hold, propR: "PROP_MANDAU" },
+          { char: "CHAR_ANTASARI", x: -0.42, z: 1.55, y: 0.62, h: 2.75, seed: 31, mode: "sit", gesture: "cough", gu: win(0.15, 0.95), gw: 0.9 },
+          { char: "CHAR_DAYAK_1", x: 1.05, z: 0.75, h: 2.05, seed: 33, gesture: "bow", gu: hold, propR: "PROP_MANDAU", lookAt: -0.8 },
         ],
       },
       {
@@ -175,14 +174,14 @@ const SHOTS: Shot[] = [
     id: "S05", start: 503, end: 633,
     segs: [{
       until: 1, env: makeEnvSungaiBarito, bg: "#C4E2DC",
-      camFrom: [-0.55, 2.2, 9.2], camTo: [0.15, 2.05, 8.5], target: [0, 1.75, 0.4],
+      camFrom: [-0.45, 2.1, 8.1], camTo: [0.1, 2.0, 7.6], target: [0, 1.75, 0.6],
       cast: [
         { char: "CHAR_ANTASARI", x: -0.55, z: 2.95, h: 2.7, seed: 51, gesture: "orate", gu: (u) => 0.34 + 0.52 * u, propL: "PROP_KERIS" },
         { char: "CHAR_PRAJURIT_BANJAR_1", x: 1.05, z: 3.15, h: 2.35, seed: 52, gesture: "raiseWeapon", gu: win(0.62, 1), propR: "PROP_TOMBAK", lookAt: -0.6 },
         { char: "CHAR_DAYAK_1", x: -2.0, z: 3.3, h: 2.3, seed: 53, gesture: "raiseWeapon", gu: win(0.66, 1), propR: "PROP_MANDAU", propL: "PROP_PERISAI_DAYAK", lookAt: 0.6 },
-        { char: "CHAR_PERWIRA_BELANDA", x: 1.3, z: -2.55, y: 0.3, h: 2.4, seed: 54, gesture: "point", gu: hold, facing: -1 },
-        { char: "CHAR_PRAJURIT_BELANDA_1", x: 0.3, z: -2.7, y: 0.3, h: 2.35, seed: 55, gesture: "holdProp", gu: hold, propR: "PROP_SENAPAN", amp: 0.7 },
-        { char: "CHAR_PRAJURIT_BELANDA_2", x: 2.3, z: -2.7, y: 0.3, h: 2.35, seed: 56, gesture: "holdProp", gu: hold, propR: "PROP_SENAPAN", amp: 0.7 },
+        { char: "CHAR_PERWIRA_BELANDA", x: 1.3, z: -1.75, y: 0.3, h: 2.4, seed: 54, gesture: "point", gu: hold, facing: -1 },
+        { char: "CHAR_PRAJURIT_BELANDA_1", x: 0.3, z: -1.9, y: 0.3, h: 2.35, seed: 55, gesture: "holdProp", gu: hold, propR: "PROP_SENAPAN", amp: 0.7 },
+        { char: "CHAR_PRAJURIT_BELANDA_2", x: 2.3, z: -1.9, y: 0.3, h: 2.35, seed: 56, gesture: "holdProp", gu: hold, propR: "PROP_SENAPAN", amp: 0.7 },
       ],
     }],
   },
@@ -190,13 +189,13 @@ const SHOTS: Shot[] = [
     id: "S06", start: 634, end: 787, plate: "PROP_PELAT_1859",
     segs: [{
       until: 1, env: makeEnvTambangPengaron, bg: "#E8D9B8",
-      camFrom: [0.25, 2.05, 7.2], camTo: [0, 1.95, 6.8], target: [-0.1, 1.7, 0.1],
+      camFrom: [0.2, 2.0, 6.6], camTo: [0, 1.92, 6.25], target: [-0.05, 1.68, 0.3],
       cast: [
         { char: "CHAR_ANTASARI", x: -1.15, z: 1.6, h: 2.85, seed: 61, mode: "run", move: [1.55, 0.5], gesture: "raiseWeapon", gu: hold, propR: "PROP_KERIS" },
         { char: "CHAR_DAYAK_1", x: -2.05, z: 0.4, h: 2.4, seed: 62, mode: "run", move: [2.0, 0.6], gesture: "raiseWeapon", gu: hold, propR: "PROP_MANDAU", propL: "PROP_PERISAI_DAYAK" },
         { char: "CHAR_PRAJURIT_BANJAR_1", x: -1.9, z: -0.8, h: 2.35, seed: 63, mode: "run", move: [1.9, 0.7], propR: "PROP_TOMBAK" },
         { char: "CHAR_PRAJURIT_BELANDA_1", x: 1.05, z: 0.9, h: 2.4, seed: 64, mode: "run", move: [1.35, 0.8], facing: 1, gesture: "surprise", gu: hold, propR: "PROP_SENAPAN" },
-        { char: "CHAR_PERWIRA_BELANDA", x: 1.45, z: -0.9, h: 2.35, seed: 65, mode: "run", move: [1.2, 0.8], gesture: "surprise", gu: hold },
+        { char: "CHAR_PERWIRA_BELANDA", x: 1.3, z: 0.15, h: 2.5, seed: 65, mode: "run", move: [1.1, 0.7], gesture: "surprise", gu: hold },
       ],
     }],
   },
@@ -233,7 +232,7 @@ const SHOTS: Shot[] = [
         { char: "CHAR_PERWIRA_BELANDA", x: -1.55, z: 1.5, h: 2.65, seed: 81, mode: "walk", move: [1.8, 0.3], gesture: "oath", gu: win(0.45, 0.8), lookAt: 0.8 },
         { char: "CHAR_PRAJURIT_BELANDA_1", x: -3.0, z: 0.55, h: 2.4, seed: 82, mode: "walk", move: [2.2, 0.4], propR: "PROP_SENAPAN" },
         { char: "CHAR_PRAJURIT_BELANDA_2", x: -2.55, z: -0.35, h: 2.35, seed: 83, mode: "walk", move: [2.1, 0.4], propR: "PROP_SENAPAN", amp: 0.9 },
-        { char: "CHAR_ANTASARI", x: 1.45, z: -1.15, h: 2.75, seed: 84, mode: "walk", move: [-2.4, 0.2], propR: "PROP_KERIS", amp: 0.9 },
+        { char: "CHAR_ANTASARI", x: 1.25, z: -0.35, h: 2.9, seed: 84, mode: "walk", move: [-2.4, 0.2], propR: "PROP_KERIS", amp: 0.9 },
       ],
     }],
   },
@@ -265,12 +264,10 @@ const SHOTS: Shot[] = [
     id: "S10", start: 1245, end: 1404,
     segs: [{
       until: 1, env: makeEnvPondokKomando, bg: "#2A1D12", floorY: 0.16, sun: "#FFD9A0", sunI: 1.35,
-      camFrom: [-0.25, 1.88, 5.2], camTo: [0, 1.8, 4.8], target: [0.08, 1.4, -0.2],
+      camFrom: [-0.2, 1.85, 5.0], camTo: [0, 1.78, 4.6], target: [-0.15, 1.5, 0.4],
       cast: [
-        { char: "CHAR_ANTASARI", x: 0.3, z: 2.05, y: 0.72, h: 2.65, seed: 101, mode: "lie", gesture: "cough", gu: (u) => u, gw: 1 },
-        { char: "CHAR_PRAJURIT_BANJAR_1", x: -1.3, z: 0.55, h: 1.95, seed: 102, gesture: "bow", gu: hold },
-        { char: "CHAR_DAYAK_1", x: 1.32, z: 0.6, h: 1.9, seed: 103, gesture: "fan", gu: () => 0.5, lookAt: 0.8 },
-        { char: "CHAR_PRAJURIT_BANJAR_2", x: -0.85, z: -0.3, h: 1.85, seed: 104, gesture: "bow", gu: hold, amp: 0.9 },
+        { char: "CHAR_ANTASARI", x: -0.42, z: 1.55, y: 0.62, h: 2.8, seed: 101, mode: "sit", gesture: "cough", gu: (u) => u, gw: 1 },
+        { char: "CHAR_DAYAK_1", x: 1.05, z: 0.75, h: 2.1, seed: 103, gesture: "fan", gu: () => 0.5, lookAt: -0.8 },
       ],
     }],
   },
@@ -601,9 +598,9 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg }> = [
     label: "3 BATUK",
     seg: {
       until: 1, env: makeEnvPondokKomando, bg: "#2E2015", floorY: 0.16, sunI: 1.5,
-      camFrom: [0, 1.9, 5.1], camTo: [0, 1.9, 5.1], target: [0.2, 1.45, -0.5],
+      camFrom: [0, 1.82, 4.8], camTo: [0, 1.82, 4.8], target: [-0.15, 1.5, 0.4],
       cast: [
-        { char: "CHAR_ANTASARI", x: 0.45, z: 0.35, y: 0.78, h: 2.55, seed: 221, mode: "lie", gesture: "cough", gu: (u) => u },
+        { char: "CHAR_ANTASARI", x: -0.42, z: 1.55, y: 0.62, h: 2.8, seed: 221, mode: "sit", gesture: "cough", gu: (u) => u, gw: 1 },
         { char: "CHAR_MUHAMMAD_SEMAN", x: -1.05, z: 1.05, h: 2.15, seed: 222, gesture: "bow", gu: hold },
         { char: "CHAR_PERWIRA_BELANDA", x: 1.25, z: 1.2, h: 2.1, seed: 223, gesture: "fan", gu: () => 0.5, facing: -1 },
       ],
