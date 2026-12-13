@@ -1,0 +1,70 @@
+# Antasari ASSET-FIRST preview aset 3D.
+# Satu aset per frame dari komposisi AntasariAssetPreview.
+# Urutan matrix sama persis dengan PREVIEW_ASSETS dan MANIFEST_3D.json.
+# Push workflow ini TERAKHIR agar memicu run.
+name: Render Antasari asset preview
+
+on:
+  push:
+    branches: [antasari]
+    paths: [.github/workflows/render-antasari-asset-preview.yml]
+  workflow_dispatch:
+
+jobs:
+  asset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { frame: 0, asset: "ENV_HUTAN_BARITO" }
+          - { frame: 1, asset: "ENV_SUNGAI_BARITO" }
+          - { frame: 2, asset: "ENV_TAMBANG_PENGARON" }
+          - { frame: 3, asset: "ENV_BENTENG_HUTAN" }
+          - { frame: 4, asset: "ENV_PONDOK_KOMANDO" }
+          - { frame: 5, asset: "ENV_ISTANA_BANJAR" }
+          - { frame: 6, asset: "ENV_PELABUHAN" }
+          - { frame: 7, asset: "ENV_BARAS_KUNING" }
+          - { frame: 8, asset: "ENV_PETA_KALIMANTAN" }
+          - { frame: 9, asset: "PROP_GEROBAK_BATU_BARA" }
+          - { frame: 10, asset: "PROP_KAPAL_UAP" }
+          - { frame: 11, asset: "PROP_PERAHU_JUKUNG" }
+          - { frame: 12, asset: "PROP_BENDERA_BELANDA" }
+          - { frame: 13, asset: "PROP_BENDERA_BANJAR" }
+          - { frame: 14, asset: "PROP_API_UNGGUN" }
+          - { frame: 15, asset: "PROP_LAMPU_MINYAK" }
+          - { frame: 16, asset: "PROP_RANJANG_SAKIT" }
+          - { frame: 17, asset: "PROP_MEJA_PETA" }
+          - { frame: 18, asset: "PROP_TAKHTA" }
+          - { frame: 19, asset: "PROP_KARUNG_DAGANG" }
+          - { frame: 20, asset: "PROP_PELAT_46_TAHUN" }
+          - { frame: 21, asset: "PROP_PELAT_300" }
+          - { frame: 22, asset: "PROP_PELAT_43_TAHUN" }
+          - { frame: 23, asset: "PROP_PELAT_50_TAHUN" }
+          - { frame: 24, asset: "PROP_PELAT_1859" }
+          - { frame: 25, asset: "PROP_PELAT_1862" }
+          - { frame: 26, asset: "PROP_PELAT_1905" }
+          - { frame: 27, asset: "PROP_PELAT_10000_GULDEN" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: antasari }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: antasari
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: antasari
+      - run: npx remotion browser install
+        working-directory: antasari
+      - run: |
+          mkdir -p assets/previews/3d
+          npx remotion still src/index.ts AntasariAssetPreview assets/previews/3d/${{ matrix.asset }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: antasari
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antasari-asset-preview-${{ matrix.asset }}
+          path: antasari/assets/previews/3d/${{ matrix.asset }}.jpg
+          retention-days: 3
