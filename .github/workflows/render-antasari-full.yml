@@ -1,0 +1,83 @@
+# Antasari full render 2070 frame 30fps 1080x1920, 15 chunk x 138 frame
+# plus assemble concat dan gate ffprobe count_frames = 2070.
+# Stills rev4 lolos bar 80,1 minimum 76, motion gate hidup semua.
+# Push workflow ini TERAKHIR agar memicu run.
+name: Render Antasari full
+
+on:
+  push:
+    branches: [antasari]
+    paths: ['.github/workflows/render-antasari-full.yml']
+  workflow_dispatch:
+
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        include:
+          - { chunk: 00, frames: "0-137" }
+          - { chunk: 01, frames: "138-275" }
+          - { chunk: 02, frames: "276-413" }
+          - { chunk: 03, frames: "414-551" }
+          - { chunk: 04, frames: "552-689" }
+          - { chunk: 05, frames: "690-827" }
+          - { chunk: 06, frames: "828-965" }
+          - { chunk: 07, frames: "966-1103" }
+          - { chunk: 08, frames: "1104-1241" }
+          - { chunk: 09, frames: "1242-1379" }
+          - { chunk: 10, frames: "1380-1517" }
+          - { chunk: 11, frames: "1518-1655" }
+          - { chunk: 12, frames: "1656-1793" }
+          - { chunk: 13, frames: "1794-1931" }
+          - { chunk: 14, frames: "1932-2069" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: antasari }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: antasari
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: antasari
+      - run: npx remotion browser install
+        working-directory: antasari
+      - run: |
+          mkdir -p out
+          npx remotion render src/index.ts Antasari out/chunk-${{ matrix.chunk }}.mp4 --frames=${{ matrix.frames }} --codec=h264 --crf=18 --timeout=600000
+        working-directory: antasari
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antasari-full-chunk-${{ matrix.chunk }}
+          path: antasari/out/chunk-${{ matrix.chunk }}.mp4
+          retention-days: 2
+  assemble:
+    needs: chunk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: antasari-full-chunk-*
+          path: chunks
+          merge-multiple: true
+      - run: |
+          ls -la chunks
+          for i in $(seq -w 0 14); do echo "file '$PWD/chunks/chunk-$i.mp4'" >> list.txt; done
+          cat list.txt
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy FINAL_ANTASARI.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames,width,height,r_frame_rate -show_entries format=duration,size -of default=noprint_wrappers=1 FINAL_ANTASARI.mp4 | tee probe.txt
+          FRAMES=$(grep nb_read_frames probe.txt | cut -d= -f2)
+          echo "frames=$FRAMES"
+          test "$FRAMES" = "2070"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antasari-full-final
+          path: |
+            FINAL_ANTASARI.mp4
+            probe.txt
+          retention-days: 2
