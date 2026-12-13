@@ -122,11 +122,10 @@ const carpetTex = () => ctex("antCarpet", 512, 512, (g) => {
 // concave east coast, south-east peninsula, notched south coast,
 // protruding south-west. u east, v south.
 export const KALIMANTAN_POLY: Array<[number, number]> = [
-  [0.04, 0.58], [0.08, 0.50], [0.14, 0.44], [0.24, 0.39], [0.36, 0.30],
-  [0.46, 0.22], [0.58, 0.14], [0.70, 0.07], [0.80, 0.05], [0.90, 0.17],
-  [0.94, 0.31], [0.82, 0.44], [0.80, 0.56], [0.88, 0.72], [0.89, 0.84],
-  [0.75, 0.89], [0.58, 0.84], [0.42, 0.91], [0.26, 0.86], [0.13, 0.81],
-  [0.05, 0.72],
+  [0.05, 0.54], [0.09, 0.43], [0.18, 0.35], [0.32, 0.27], [0.46, 0.21],
+  [0.60, 0.16], [0.72, 0.10], [0.83, 0.13], [0.88, 0.25], [0.80, 0.37],
+  [0.77, 0.50], [0.81, 0.62], [0.88, 0.76], [0.86, 0.85], [0.73, 0.88],
+  [0.58, 0.84], [0.42, 0.90], [0.26, 0.86], [0.12, 0.79], [0.05, 0.67],
 ];
 // Locator points in the same u/v space, on land, separation exaggerated
 // slightly so the three labels never collide at Short size.
@@ -163,9 +162,7 @@ const mapTex = () => ctex("antMapKalimantan", 1024, 1024, (g, r) => {
   // Neighbour land hints at the frame edges, muted, for orientation:
   // Sumatra sliver north-west, Java strip south, Sulawesi arm east.
   g.fillStyle = "#8A9A6A"; g.strokeStyle = "#14332B"; g.lineWidth = 5;
-  trace([[0, 0.30], [0.035, 0.36], [0.02, 0.52], [0, 0.60]]); g.fill(); g.stroke();
   trace([[0.18, 1.0], [0.30, 0.975], [0.62, 0.985], [0.78, 1.0]]); g.fill(); g.stroke();
-  trace([[1.0, 0.38], [0.975, 0.44], [0.99, 0.58], [1.0, 0.66]]); g.fill(); g.stroke();
   // Kalimantan: sand rim, green land, dark coast line, highland core.
   trace(KALIMANTAN_POLY.map(([u, v]) => [0.5 + (u - 0.5) * 1.045, 0.5 + (v - 0.5) * 1.045] as [number, number]));
   g.fillStyle = "#E2D2A4"; g.fill();
@@ -195,10 +192,10 @@ const mapTex = () => ctex("antMapKalimantan", 1024, 1024, (g, r) => {
   g.fillStyle = "#F6EBC8"; g.font = "800 74px Poppins, Arial, sans-serif";
   g.fillText("KALIMANTAN", 512, 58);
   g.fillStyle = "rgba(220,242,250,0.85)"; g.font = "800 34px Poppins, Arial, sans-serif";
-  g.fillText("LAUT JAWA", 400, 958);
+  g.fillText("LAUT JAWA", 640, 958);
   g.save();
-  g.translate(px(0.545), py(0.72)); g.rotate(Math.PI / 2.25);
-  g.fillStyle = "#0E3A52"; g.font = "800 30px Poppins, Arial, sans-serif";
+  g.translate(px(0.525), py(0.72)); g.rotate(Math.PI / 2.1);
+  g.fillStyle = "#0E3A52"; g.font = "800 26px Poppins, Arial, sans-serif";
   g.fillText("SUNGAI BARITO", 0, 0);
   g.restore();
   // Location dots with white halo and bold labels on dark pills.
@@ -745,7 +742,7 @@ function jukungBoat(s = 1) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     cyl(g, 0.035, 0.035, 0.85, MT(woodTex(true)), sx * 0.72 - 0.2, 0.75, sz * 0.24, 8);
   }
-  const canopy = prismRoof(g, 1.9, 0.42, 0.78, MT(thatchTex()), -0.2, 1.16, 0);
+  const canopy = prismRoof(g, 0.85, 0.42, 1.95, MT(thatchTex()), -0.2, 1.16, 0);
   canopy.rotation.y = Math.PI / 2;
   sack(g, 1.05, 0.34, 0, 0.62);
   crate(g, -1.25, 0.62, 0, 0.52, 0.2);
@@ -926,19 +923,19 @@ export const makeEnvSungaiBarito = (): Asset3D => {
   const g = new THREE.Group();
   const ups: Updater[] = [];
   // Near bank (foreground land) and far bank, water between.
-  groundSlab(g, 13, 3.4, "grass", 0, 3.1, 0.22);
-  groundSlab(g, 13, 3.0, "grass", 0, -4.3, 0.30);
-  groundSlab(g, 13, 1.1, "sand", 0, 1.55, 0.10);
-  groundSlab(g, 13, 1.0, "sand", 0, -2.95, 0.14);
-  ups.push(waterSurface(g, 13, 4.1, 0, 0.02, -0.7, 59));
+  groundSlab(g, 13, 3.0, "grass", 0, 3.9, 0.22);
+  groundSlab(g, 13, 2.6, "grass", 0, -4.9, 0.30);
+  groundSlab(g, 13, 0.9, "sand", 0, 2.35, 0.10);
+  groundSlab(g, 13, 0.9, "sand", 0, -3.45, 0.14);
+  ups.push(waterSurface(g, 13, 5.6, 0, 0.02, -0.55, 59));
   // Wooden dock on the near bank reaching over the water edge.
-  for (let i = 0; i < 7; i++) box(g, 0.34, 0.09, 2.5, MT(woodTex()), -2.6 + i * 0.37, 0.42, 1.15);
-  for (const sx of [-3.6, -1.5]) for (const sz of [0.15, 2.1]) {
+  for (let i = 0; i < 7; i++) box(g, 0.34, 0.09, 2.9, MT(woodTex()), -2.6 + i * 0.37, 0.42, 1.55);
+  for (const sx of [-3.6, -1.5]) for (const sz of [0.35, 2.7]) {
     cyl(g, 0.09, 0.11, 0.85, MT(woodTex(true)), sx, 0.05, sz, 9);
   }
-  crate(g, -3.9, 0.72, 2.6, 0.72, 0.15);
-  sack(g, -3.0, 0.44, 2.85, 0.85);
-  barrel(g, 3.4, 2.7, 1);
+  crate(g, -3.9, 0.72, 3.3, 0.72, 0.15);
+  sack(g, -3.0, 0.44, 3.55, 0.85);
+  barrel(g, 3.4, 3.4, 1);
   // Far bank rainforest wall.
   const farTrees: Array<[number, number, number, number]> = [
     [-5.2, -4.6, 6.0, 61], [-3.2, -5.0, 6.8, 62], [-0.8, -4.8, 6.3, 63],
@@ -950,24 +947,24 @@ export const makeEnvSungaiBarito = (): Asset3D => {
   }
   ups.push(rainTree(g, 5.3, 3.2, 5.2, 67));
   ups.push(rainTree(g, -5.6, 3.4, 4.8, 68));
-  bush(g, 2.4, 3.3, 1.1, 71);
+  bush(g, 2.4, 4.0, 1.1, 71);
   bush(g, -1.8, -3.6, 1.0, 72);
   // Reeds at the water edge swaying.
   const reeds: THREE.Mesh[] = [];
   const r = rng(73);
   for (let i = 0; i < 26; i++) {
     const x = (r() - 0.5) * 11.5;
-    const z = i % 2 ? 1.35 + r() * 0.3 : -2.65 - r() * 0.3;
+    const z = i % 2 ? 2.05 + r() * 0.3 : -3.15 - r() * 0.3;
     const reed = cone(g, 0.05, 0.95 + r() * 0.5, M(i % 2 ? "#4C7A34" : "#5E8A3A"), x, 0.45, z, 6);
     reeds.push(reed);
   }
   // Jukung crossing the river, ping-pong so it never jumps.
-  const boat = jukungBoat(1.05);
-  boat.g.position.set(0, 0.06, -0.9);
+  const boat = jukungBoat(1.32);
+  boat.g.position.set(0, 0.06, -0.55);
   g.add(boat.g);
   ups.push((t) => {
     const k = tri(t / 16);
-    boat.g.position.x = (k - 0.5) * 8.6;
+    boat.g.position.x = (k - 0.5) * 7.6;
     boat.g.rotation.y = frac(t / 16) < 0.5 ? 0 : Math.PI;
     boat.update(t);
     reeds.forEach((reed, i) => { reed.rotation.z = Math.sin(t * 1.6 + i * 1.3) * 0.09; });
@@ -986,10 +983,10 @@ export const makeEnvTambangPengaron = (): Asset3D => {
   const hill = sph(g, 3.4, M("#4E5E3A"), -3.6, -0.7, -3.4, 0.78);
   hill.scale.x = 1.25;
   sph(g, 2.4, M("#445434"), -1.4, -0.9, -3.9, 0.8);
-  box(g, 1.9, 2.3, 0.5, M("#14100C"), -3.6, 1.15, -1.85);
-  for (const sx of [-1, 1]) box(g, 0.30, 2.6, 0.34, MT(woodTex(true)), -3.6 + sx * 1.05, 1.3, -1.78);
-  box(g, 2.5, 0.34, 0.36, MT(woodTex(true)), -3.6, 2.62, -1.78);
-  const sign = box(g, 2.3, 0.62, 0.08, MT(wideTextTex("antSignPengaron", ["PENGARON"], "#2E1C0E", "#F5D98A")), -3.6, 3.25, -1.80);
+  box(g, 2.35, 2.6, 0.5, M("#14100C"), -3.6, 1.3, -1.85);
+  for (const sx of [-1, 1]) box(g, 0.32, 2.9, 0.34, MT(woodTex(true)), -3.6 + sx * 1.28, 1.45, -1.78);
+  box(g, 2.9, 0.36, 0.36, MT(woodTex(true)), -3.6, 2.95, -1.78);
+  const sign = box(g, 2.3, 0.62, 0.08, MT(wideTextTex("antSignPengaron", ["PENGARON"], "#2E1C0E", "#F5D98A")), -3.6, 3.58, -1.80);
   void sign;
   // Warehouse and chimney, back right.
   warehouse(g, 3.7, -3.1, 4.4, 2.7, 3.0, -0.10);
@@ -1008,8 +1005,22 @@ export const makeEnvTambangPengaron = (): Asset3D => {
   }
   sack(g, 1.9, 0, 1.9, 0.9, "#4A4238");
   sack(g, 2.7, 0, 2.2, 0.8, "#554A3E");
+  sack(g, 3.4, 0, 1.7, 0.95, "#4A4238");
+  sack(g, -1.9, 0, 2.4, 0.85, "#554A3E");
   crate(g, -4.9, 0.4, 1.6, 0.8, 0.2);
+  crate(g, -4.85, 1.15, 1.55, 0.65, -0.12);
+  crate(g, 4.9, 0.4, 1.9, 0.8, -0.18);
   barrel(g, -4.0, 2.1, 1);
+  barrel(g, -3.25, 2.45, 0.9);
+  barrel(g, 5.7, 2.3, 0.95);
+  // Timber stack, spare rails and rocks fill the bare foreground dirt.
+  for (let i = 0; i < 4; i++) {
+    const beam = cyl(g, 0.13, 0.15, 2.6, MT(woodTex(true)), -5.6 + (i % 2) * 0.3, 0.16 + Math.floor(i / 2) * 0.27, -0.4, 9);
+    beam.rotation.z = Math.PI / 2; beam.rotation.y = 0.08;
+  }
+  for (let i = 0; i < 7; i++) sph(g, 0.16 + r() * 0.18, M("#5E564C"), -5.8 + r() * 11.6, 0.12, 2.9 + r() * 0.9, 0.7);
+  bush(g, -6.0, 0.9, 0.95, 105);
+  bush(g, 0.4, -3.6, 0.9, 106);
   // Rails and moving coal cart across the foreground.
   const cart = coalCart(1.12, 2.9, 97);
   cart.g.position.set(0, 0, 0.75);
@@ -1019,7 +1030,7 @@ export const makeEnvTambangPengaron = (): Asset3D => {
   ups.push(flagOnPole(g, 1.35, -2.9, 5.6, ["#B82A2A", "#F6F1E2", "#2A3E7A"], 1.85, 1.12));
   // Background trees and dust.
   ups.push(rainTree(g, -6.0, -3.8, 5.6, 101));
-  ups.push(rainTree(g, 6.3, -1.2, 4.9, 102));
+  ups.push(rainTree(g, 6.4, 1.6, 4.3, 102));
   ups.push(dustMotes(g, 26, { x: 10, y: 2.8, z: 5 }, 103, "#D8C4A0", 0.045));
   return asset(g, 12.5, 7.6, 8.5, combine(ups));
 };
@@ -1386,16 +1397,16 @@ export const makePropKapalUap = (): Asset3D => {
 
 export const makePropPerahuJukung = (): Asset3D => {
   const g = new THREE.Group();
-  const water = waterSurface(g, 8.5, 4.6, 0, 0.0, 0, 251);
-  const boat = jukungBoat(1.35);
+  const water = waterSurface(g, 9.2, 5.4, 0, 0.0, 0, 251);
+  const boat = jukungBoat(1.68);
   boat.g.position.set(0, 0.06, 0);
   g.add(boat.g);
   // Bank edge in front so the boat reads moored at land, not floating
   // in void; characters board from this bank.
-  groundSlab(g, 8.5, 1.6, "sand", 0, 2.6, 0.10);
-  bush(g, -3.4, 2.7, 0.9, 257);
-  bush(g, 3.5, 2.8, 0.8, 258);
-  return asset(g, 7.4, 3.0, 5.4, combine([water, boat.update]));
+  groundSlab(g, 9.2, 1.6, "sand", 0, 3.1, 0.10);
+  bush(g, -3.8, 3.2, 0.9, 257);
+  bush(g, 3.9, 3.3, 0.8, 258);
+  return asset(g, 8.6, 3.7, 6.2, combine([water, boat.update]));
 };
 
 export const makePropBenderaBelanda = (): Asset3D => {
