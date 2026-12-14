@@ -1,0 +1,675 @@
+{
+ "fps": 30,
+ "frames": 1873,
+ "edits": [
+  {
+   "edit": 69,
+   "frm": 0,
+   "to": 1,
+   "frames": 0,
+   "kind": "cut",
+   "t": 2.267
+  },
+  {
+   "edit": 144,
+   "frm": 1,
+   "to": 2,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 4.767
+  },
+  {
+   "edit": 221,
+   "frm": 2,
+   "to": 3,
+   "frames": 0,
+   "kind": "cut",
+   "t": 7.333
+  },
+  {
+   "edit": 254,
+   "frm": 3,
+   "to": 4,
+   "frames": 0,
+   "kind": "cut",
+   "t": 8.433
+  },
+  {
+   "edit": 317,
+   "frm": 4,
+   "to": 5,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 10.533
+  },
+  {
+   "edit": 365,
+   "frm": 5,
+   "to": 6,
+   "frames": 0,
+   "kind": "cut",
+   "t": 12.133
+  },
+  {
+   "edit": 410,
+   "frm": 6,
+   "to": 7,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 13.633
+  },
+  {
+   "edit": 458,
+   "frm": 7,
+   "to": 8,
+   "frames": 0,
+   "kind": "cut",
+   "t": 15.233
+  },
+  {
+   "edit": 505,
+   "frm": 8,
+   "to": 9,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 16.8
+  },
+  {
+   "edit": 533,
+   "frm": 9,
+   "to": 10,
+   "frames": 0,
+   "kind": "cut",
+   "t": 17.733
+  },
+  {
+   "edit": 571,
+   "frm": 10,
+   "to": 11,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 19.0
+  },
+  {
+   "edit": 655,
+   "frm": 11,
+   "to": 12,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 21.8
+  },
+  {
+   "edit": 709,
+   "frm": 12,
+   "to": 13,
+   "frames": 0,
+   "kind": "cut",
+   "t": 23.6
+  },
+  {
+   "edit": 767,
+   "frm": 13,
+   "to": 14,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 25.533
+  },
+  {
+   "edit": 819,
+   "frm": 14,
+   "to": 15,
+   "frames": 0,
+   "kind": "cut",
+   "t": 27.267
+  },
+  {
+   "edit": 879,
+   "frm": 15,
+   "to": 16,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 29.267
+  },
+  {
+   "edit": 979,
+   "frm": 16,
+   "to": 17,
+   "frames": 0,
+   "kind": "cut",
+   "t": 32.6
+  },
+  {
+   "edit": 1021,
+   "frm": 17,
+   "to": 18,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 34.0
+  },
+  {
+   "edit": 1058,
+   "frm": 18,
+   "to": 19,
+   "frames": 0,
+   "kind": "cut",
+   "t": 35.233
+  },
+  {
+   "edit": 1079,
+   "frm": 19,
+   "to": 20,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 35.933
+  },
+  {
+   "edit": 1135,
+   "frm": 20,
+   "to": 21,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 37.8
+  },
+  {
+   "edit": 1196,
+   "frm": 21,
+   "to": 22,
+   "frames": 0,
+   "kind": "cut",
+   "t": 39.833
+  },
+  {
+   "edit": 1228,
+   "frm": 22,
+   "to": 23,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 40.9
+  },
+  {
+   "edit": 1272,
+   "frm": 23,
+   "to": 24,
+   "frames": 0,
+   "kind": "cut",
+   "t": 42.367
+  },
+  {
+   "edit": 1292,
+   "frm": 24,
+   "to": 25,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 43.033
+  },
+  {
+   "edit": 1371,
+   "frm": 25,
+   "to": 26,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 45.667
+  },
+  {
+   "edit": 1430,
+   "frm": 26,
+   "to": 27,
+   "frames": 0,
+   "kind": "cut",
+   "t": 47.633
+  },
+  {
+   "edit": 1496,
+   "frm": 27,
+   "to": 28,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 49.833
+  },
+  {
+   "edit": 1551,
+   "frm": 28,
+   "to": 29,
+   "frames": 0,
+   "kind": "cut",
+   "t": 51.667
+  },
+  {
+   "edit": 1638,
+   "frm": 29,
+   "to": 30,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 54.567
+  },
+  {
+   "edit": 1747,
+   "frm": 30,
+   "to": 31,
+   "frames": 0,
+   "kind": "cut",
+   "t": 58.2
+  }
+ ],
+ "handles": [
+  140,
+  141,
+  142,
+  143,
+  144,
+  145,
+  146,
+  147,
+  313,
+  314,
+  315,
+  316,
+  317,
+  318,
+  319,
+  320,
+  406,
+  407,
+  408,
+  409,
+  410,
+  411,
+  412,
+  413,
+  501,
+  502,
+  503,
+  504,
+  505,
+  506,
+  507,
+  508,
+  567,
+  568,
+  569,
+  570,
+  571,
+  572,
+  573,
+  574,
+  651,
+  652,
+  653,
+  654,
+  655,
+  656,
+  657,
+  658,
+  763,
+  764,
+  765,
+  766,
+  767,
+  768,
+  769,
+  770,
+  875,
+  876,
+  877,
+  878,
+  879,
+  880,
+  881,
+  882,
+  1017,
+  1018,
+  1019,
+  1020,
+  1021,
+  1022,
+  1023,
+  1024,
+  1075,
+  1076,
+  1077,
+  1078,
+  1079,
+  1080,
+  1081,
+  1082,
+  1131,
+  1132,
+  1133,
+  1134,
+  1135,
+  1136,
+  1137,
+  1138,
+  1224,
+  1225,
+  1226,
+  1227,
+  1228,
+  1229,
+  1230,
+  1231,
+  1288,
+  1289,
+  1290,
+  1291,
+  1292,
+  1293,
+  1294,
+  1295,
+  1367,
+  1368,
+  1369,
+  1370,
+  1371,
+  1372,
+  1373,
+  1374,
+  1492,
+  1493,
+  1494,
+  1495,
+  1496,
+  1497,
+  1498,
+  1499,
+  1634,
+  1635,
+  1636,
+  1637,
+  1638,
+  1639,
+  1640,
+  1641
+ ],
+ "pass_": "main",
+ "shots": [
+  {
+   "i": 0,
+   "t0": 0.0,
+   "t1": 2.28,
+   "start": 1,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "hook"
+  },
+  {
+   "i": 1,
+   "t0": 2.28,
+   "t1": 4.751,
+   "start": 69,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "number"
+  },
+  {
+   "i": 2,
+   "t0": 4.751,
+   "t1": 7.331,
+   "start": 144,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "mascot"
+  },
+  {
+   "i": 3,
+   "t0": 7.331,
+   "t1": 8.439,
+   "start": 221,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "deck"
+  },
+  {
+   "i": 4,
+   "t0": 8.439,
+   "t1": 10.539,
+   "start": 254,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "map"
+  },
+  {
+   "i": 5,
+   "t0": 10.539,
+   "t1": 12.138,
+   "start": 317,
+   "look": "story_late",
+   "kind": "Cam",
+   "name": "sinking"
+  },
+  {
+   "i": 6,
+   "t0": 12.138,
+   "t1": 13.618,
+   "start": 365,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "ashore"
+  },
+  {
+   "i": 7,
+   "t0": 13.618,
+   "t1": 15.232,
+   "start": 410,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "survivors"
+  },
+  {
+   "i": 8,
+   "t0": 15.232,
+   "t1": 16.792,
+   "start": 458,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "no_water"
+  },
+  {
+   "i": 9,
+   "t0": 16.792,
+   "t1": 17.724,
+   "start": 505,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "spring"
+  },
+  {
+   "i": 10,
+   "t0": 17.724,
+   "t1": 19.004,
+   "start": 533,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "water"
+  },
+  {
+   "i": 11,
+   "t0": 19.004,
+   "t1": 21.814,
+   "start": 571,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "alive_wide"
+  },
+  {
+   "i": 12,
+   "t0": 21.814,
+   "t1": 23.614,
+   "start": 655,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "sumatra"
+  },
+  {
+   "i": 13,
+   "t0": 23.614,
+   "t1": 25.534,
+   "start": 709,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "captured"
+  },
+  {
+   "i": 14,
+   "t0": 25.534,
+   "t1": 27.254,
+   "start": 767,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "medan_label"
+  },
+  {
+   "i": 15,
+   "t0": 27.254,
+   "t1": 29.265,
+   "start": 819,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "registered"
+  },
+  {
+   "i": 16,
+   "t0": 29.265,
+   "t1": 32.605,
+   "start": 879,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "only_dog"
+  },
+  {
+   "i": 17,
+   "t0": 32.605,
+   "t1": 33.985,
+   "start": 979,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "frank"
+  },
+  {
+   "i": 18,
+   "t0": 33.985,
+   "t1": 35.249,
+   "start": 1021,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "rice"
+  },
+  {
+   "i": 19,
+   "t0": 35.249,
+   "t1": 35.929,
+   "start": 1058,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "warn"
+  },
+  {
+   "i": 20,
+   "t0": 35.929,
+   "t1": 37.801,
+   "start": 1079,
+   "look": "story_late",
+   "kind": "Cam",
+   "name": "guards_near"
+  },
+  {
+   "i": 21,
+   "t0": 37.801,
+   "t1": 39.841,
+   "start": 1135,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "prison_ship"
+  },
+  {
+   "i": 22,
+   "t0": 39.841,
+   "t1": 40.901,
+   "start": 1196,
+   "look": "story_late",
+   "kind": "Cam",
+   "name": "torpedoed"
+  },
+  {
+   "i": 23,
+   "t0": 40.901,
+   "t1": 42.37,
+   "start": 1228,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "wreckage"
+  },
+  {
+   "i": 24,
+   "t0": 42.37,
+   "t1": 43.03,
+   "start": 1272,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "recaptured"
+  },
+  {
+   "i": 25,
+   "t0": 43.03,
+   "t1": 45.676,
+   "start": 1292,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "railway"
+  },
+  {
+   "i": 26,
+   "t0": 45.676,
+   "t1": 47.636,
+   "start": 1371,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "walk_out"
+  },
+  {
+   "i": 27,
+   "t0": 47.636,
+   "t1": 49.835,
+   "start": 1430,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "home"
+  },
+  {
+   "i": 28,
+   "t0": 49.835,
+   "t1": 51.655,
+   "start": 1496,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "medal_label"
+  },
+  {
+   "i": 29,
+   "t0": 51.655,
+   "t1": 54.552,
+   "start": 1551,
+   "look": "story_room",
+   "kind": "Cam",
+   "name": "photo"
+  },
+  {
+   "i": 30,
+   "t0": 54.552,
+   "t1": 58.211,
+   "start": 1638,
+   "look": "story_gold",
+   "kind": "Cam",
+   "name": "africa"
+  },
+  {
+   "i": 31,
+   "t0": 58.211,
+   "t1": 62.441,
+   "start": 1747,
+   "look": "story_gold",
+   "kind": "Cam",
+   "name": "punchline"
+  }
+ ]
+}
