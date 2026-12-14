@@ -1,0 +1,344 @@
+name: Render Mad Jack Churchill (recovery-2, 5 chunks)
+
+# RECOVERY-2 workflow. Main run 48969206558: 69/102 chunks success.
+# Recovery run 49107200559: 61/66 halves success. Five halves rendered
+# frames AND handles fine, then failed in "Verify chunk and encode"
+# on a bash printf octal bug: handles.txt holds zero-padded frame
+# numbers (e.g. 0905) and printf '%04d' "$f" parses a leading zero as
+# octal -> "printf: 0905: invalid octal number", then cp cannot stat
+# frames_h/0000.jpg. Failed ranges: 271-315, 406-450, 631-675,
+# 676-720, 901-945. This workflow re-renders only those 5 ranges
+# (45 frames each; render+handles took 2.9-3.6 h, inside 300 min),
+# with the octal bug fixed via 10#$f, then merges THREE artifact
+# sources: main run madjack-chunk-*, recovery run madjack-rec-*,
+# this run madjack-rec2-*. Later sources win overlaps. Decode
+# verifies union coverage 1..9144 exactly once + 312 handles.
+#
+# RETENTION WARNING: main-run chunk artifacts expire starting
+# 2026-12-14 evening. Run this immediately on upload.
+#
+# Trigger: push of this file to main, or workflow_dispatch.
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/render-mad-jack-recovery2.yml
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - start: 271
+            end: 315
+          - start: 406
+            end: 450
+          - start: 631
+            end: 675
+          - start: 676
+            end: 720
+          - start: 901
+            end: 945
+
+    defaults:
+      run:
+        working-directory: stickman
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show runner resources
+        run: |
+          df -h
+          free -h
+          nproc
+
+      - name: Install system libraries (Mesa GL for EEVEE on llvmpipe, ffmpeg)
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            unzip ffmpeg libgl1 libegl1 libglx-mesa0 libgl1-mesa-dri \
+            mesa-vulkan-drivers libxi6 libxrender1 libxfixes3 \
+            libxkbcommon0 libsm6 libxxf86vm1
+
+      - name: Create 8 GB swap (EEVEE on llvmpipe is memory-hungry)
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /swapfile || true
+          if [ -e /swapfile ]; then SWAPFILE=/swapfile2; else SWAPFILE=/swapfile; fi
+          sudo fallocate -l 8G "$SWAPFILE" || sudo dd if=/dev/zero of="$SWAPFILE" bs=1M count=8192
+          sudo chmod 600 "$SWAPFILE"
+          sudo mkswap "$SWAPFILE"
+          sudo swapon "$SWAPFILE"
+          free -h
+
+      - name: Install Blender 4.5.3 (portable, matches the local build)
+        run: |
+          cd $GITHUB_WORKSPACE
+          URLS="https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz https://mirror.clarkson.edu/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz https://mirrors.dotsrc.org/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz"
+          OK=0
+          for URL in $URLS $URLS; do
+            echo "trying $URL"
+            curl -L --max-time 600 -o blender.tar.xz "$URL" || true
+            SIZE=$(stat -c%s blender.tar.xz 2>/dev/null || echo 0)
+            echo "downloaded $SIZE bytes"
+            if [ "$SIZE" -gt 300000000 ]; then OK=1; break; fi
+            echo "too small (error page?), retrying in 15 s..."
+            sleep 15
+          done
+          test "$OK" = "1"
+          tar -xf blender.tar.xz
+          ./blender-4.5.3-linux-x64/blender --version
+
+      - name: Unzip art pack and cast
+        run: |
+          unzip -q -o kit/art_v3b.zip -d kit/
+          unzip -q -o story-mad-jack/cast-a.zip -d story-mad-jack/
+          unzip -q -o story-mad-jack/cast-b.zip -d story-mad-jack/
+          test -f kit/art_v3b/cobble_ground.png
+          test -f story-mad-jack/cast/meta.json
+          ls kit/art_v3b | wc -l
+          ls story-mad-jack/cast | wc -l
+
+      - name: Render frames ${{ matrix.start }}-${{ matrix.end }}
+        env:
+          STUDIO_HDRI: "0"
+        run: |
+          echo "rendering frames ${{ matrix.start }}-${{ matrix.end }}"
+          $GITHUB_WORKSPACE/blender-4.5.3-linux-x64/blender -b --factory-startup \
+            --python kit/render.py -- story-mad-jack --v3b --frames ${{ matrix.start }}-${{ matrix.end }}
+
+      - name: Render dissolve handles ${{ matrix.start }}-${{ matrix.end }}
+        env:
+          STUDIO_HDRI: "0"
+        run: |
+          echo "rendering handles in ${{ matrix.start }}-${{ matrix.end }}"
+          $GITHUB_WORKSPACE/blender-4.5.3-linux-x64/blender -b --factory-startup \
+            --python kit/render.py -- story-mad-jack --v3b --handles --frames ${{ matrix.start }}-${{ matrix.end }}
+
+      - name: Verify chunk and encode intermediate video (crf 12)
+        run: |
+          EXPECTED=$(( ${{ matrix.end }} - ${{ matrix.start }} + 1 ))
+          GOT=$(ls story-mad-jack/frames/*.jpg 2>/dev/null | wc -l)
+          echo "frames: got $GOT, expected $EXPECTED"
+          test "$GOT" = "$EXPECTED"
+          mkdir -p chunk story-mad-jack/frames_h
+          ls story-mad-jack/frames_h/*.jpg 2>/dev/null | xargs -r -n1 basename | sed 's/.jpg//' | sort -n > chunk/handles.txt || true
+          touch chunk/handles.txt
+          echo "handles in chunk: $(wc -l < chunk/handles.txt)"
+          find story-mad-jack/frames story-mad-jack/frames_h -name '*.jpg' -size 0 | tee empty.txt
+          test ! -s empty.txt
+          printf 'job=rec2-%s-%s\nstart=%s\nend=%s\n' "${{ matrix.start }}" "${{ matrix.end }}" "${{ matrix.start }}" "${{ matrix.end }}" > chunk/chunk.txt
+          ffmpeg -v error -y -framerate 30 -start_number ${{ matrix.start }} \
+            -i story-mad-jack/frames/%04d.jpg \
+            -c:v libx264 -preset medium -crf 12 -pix_fmt yuv420p -r 30 chunk/frames.mp4
+          test $(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 chunk/frames.mp4) = "$EXPECTED"
+          if [ -s chunk/handles.txt ]; then
+            mkdir -p hseq; i=1
+            while read -r f; do
+              cp "story-mad-jack/frames_h/$(printf '%04d' "$((10#$f))").jpg" "hseq/$(printf '%04d' "$((10#$i))").jpg"
+              i=$((i+1))
+            done < chunk/handles.txt
+            ffmpeg -v error -y -framerate 30 -start_number 1 -i hseq/%04d.jpg \
+              -c:v libx264 -preset medium -crf 12 -pix_fmt yuv420p -r 30 chunk/handles.mp4
+            test $(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 chunk/handles.mp4) = "$(wc -l < chunk/handles.txt)"
+          fi
+          cp story-mad-jack/edit.json chunk/edit.json
+          ls -l chunk/
+          df -h
+
+      - name: Upload recovery-2 chunk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: madjack-rec2-${{ matrix.start }}-${{ matrix.end }}
+          path: stickman/chunk/
+          retention-days: 4
+
+  finish:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+      actions: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install ffmpeg and Python deps
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg
+          python3 -m pip install --break-system-packages --quiet pillow numpy
+          ffmpeg -version | head -1
+          df -h
+
+      - name: Download main run chunk artifacts (cross-run)
+        uses: actions/download-artifact@v4
+        with:
+          pattern: madjack-chunk-*
+          path: merged-main
+          merge-multiple: false
+          run-id: 48969206558
+          github-token: ${{ github.token }}
+
+      - name: Download recovery chunk artifacts (cross-run)
+        uses: actions/download-artifact@v4
+        with:
+          pattern: madjack-rec-*
+          path: merged-rec
+          merge-multiple: false
+          run-id: 49107200559
+          github-token: ${{ github.token }}
+
+      - name: Download recovery-2 chunk artifacts (this run)
+        uses: actions/download-artifact@v4
+        with:
+          pattern: madjack-rec2-*
+          path: merged-rec2
+          merge-multiple: false
+
+      - name: Decode chunks and verify 9144 frames + 312 handles, no gaps
+        run: |
+          python3 - <<'PYEOF'
+          import glob, os, subprocess
+          frames_dir = "stickman/story-mad-jack/frames"
+          handles_dir = "stickman/story-mad-jack/frames_h"
+          os.makedirs(frames_dir, exist_ok=True)
+          os.makedirs(handles_dir, exist_ok=True)
+
+          def load(pattern):
+              out = []
+              for c in sorted(glob.glob(pattern)):
+                  meta = dict(line.split("=", 1) for line in
+                              open(os.path.join(c, "chunk.txt")).read().splitlines())
+                  out.append((c, int(meta["start"]), int(meta["end"])))
+              return out
+
+          rec2 = load("merged-rec2/madjack-rec2-*")
+          rec = load("merged-rec/madjack-rec-*")
+          main = load("merged-main/madjack-chunk-*")
+          assert rec2, "no recovery-2 chunk artifacts downloaded"
+          assert rec, "no recovery chunk artifacts downloaded (expired?)"
+          assert main, "no main run chunk artifacts downloaded (expired?)"
+          # Later sources win: drop chunks overlapped by a newer source.
+          def drop_overlapped(chunks, winners):
+              return [(c, s, e) for (c, s, e) in chunks
+                      if not any(s <= we and ws <= e for (_, ws, we) in winners)]
+          kept_rec = drop_overlapped(rec, rec2)
+          kept_main = drop_overlapped(main, kept_rec + rec2)
+          chunks = sorted(kept_main + kept_rec + rec2, key=lambda t: t[1])
+          print(f"main chunks {len(main)} (kept {len(kept_main)}), "
+                f"recovery chunks {len(rec)} (kept {len(kept_rec)}), "
+                f"recovery-2 chunks {len(rec2)}, total {len(chunks)}")
+          # Union must cover 1..9144 exactly once.
+          expect = 1
+          for (c, s, e) in chunks:
+              assert s == expect, f"gap/overlap before {c}: starts {s}, expected {expect}"
+              expect = e + 1
+          assert expect == 9145, f"coverage ends at {expect - 1}, expected 9144"
+          for (c, start, end) in chunks:
+              subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(c, "frames.mp4"),
+                              "-start_number", str(start), "-q:v", "3",
+                              os.path.join(frames_dir, "%04d.jpg")], check=True)
+              handles = [int(x) for x in open(os.path.join(c, "handles.txt")).read().split()]
+              if handles:
+                  tmp = os.path.join(c, "hdec"); os.makedirs(tmp, exist_ok=True)
+                  subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(c, "handles.mp4"),
+                                  "-start_number", "1", "-q:v", "3",
+                                  os.path.join(tmp, "%04d.jpg")], check=True)
+                  for i, f in enumerate(handles, 1):
+                      os.rename(os.path.join(tmp, f"{i:04d}.jpg"),
+                                os.path.join(handles_dir, f"{f:04d}.jpg"))
+              print(c, start, end, "handles", len(handles), flush=True)
+          have = {int(f[:-4]) for f in os.listdir(frames_dir) if f.endswith(".jpg")}
+          missing = [f for f in range(1, 9145) if f not in have]
+          assert not missing, f"missing frames: {missing[:20]}"
+          assert len(have) == 9144, len(have)
+          hh = {int(f[:-4]) for f in os.listdir(handles_dir) if f.endswith(".jpg")}
+          assert len(hh) == 312, f"handles {len(hh)}, expected 312"
+          for d in (frames_dir, handles_dir):
+              empty = [f for f in os.listdir(d) if os.path.getsize(os.path.join(d, f)) == 0]
+              assert not empty, f"empty files in {d}: {empty[:20]}"
+          print("all 9144 frames + 312 handles present, none empty")
+          PYEOF
+          ls stickman/story-mad-jack/frames | wc -l
+          ls stickman/story-mad-jack/frames_h | wc -l
+          df -h
+
+      - name: Decode voice.flac to voice.wav (lossless)
+        run: |
+          ffmpeg -v error -y -i stickman/story-mad-jack/voice.flac stickman/story-mad-jack/voice.wav
+          ls -l stickman/story-mad-jack/voice.wav
+
+      - name: Write runner env.json (ffmpeg + caption font)
+        run: |
+          cat > stickman/kit/env.json <<EOF
+          {
+           "python": "python3",
+           "blender": "blender",
+           "ffmpeg": "/usr/bin/ffmpeg",
+           "font": "$GITHUB_WORKSPACE/stickman/fonts/Nunito.ttf"
+          }
+          EOF
+          cat stickman/kit/env.json
+          test -f stickman/fonts/Nunito.ttf
+
+      - name: Finish landscape (dissolves, grade, captions, voice) -> final.mp4
+        run: python3 stickman/story-mad-jack/finish_landscape.py stickman/story-mad-jack
+
+      - name: Verify final.mp4
+        run: |
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,nb_frames,duration \
+            -of default=noprint_wrappers=1 stickman/story-mad-jack/final.mp4
+          ls -l stickman/story-mad-jack/final.mp4
+
+      - name: Check landscape (format, loudness, cuts, black frames, captions)
+        id: check
+        continue-on-error: true
+        run: python3 stickman/story-mad-jack/check_landscape.py stickman/story-mad-jack
+
+      - name: Upload final + check report (always, even if check fails)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: madjack-final
+          path: |
+            stickman/story-mad-jack/final.mp4
+            stickman/story-mad-jack/captions.json
+            stickman/story-mad-jack/check/
+          retention-days: 7
+
+      - name: Publish final.mp4 to release mad-jack-churchill
+        if: steps.check.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l stickman/story-mad-jack/final.mp4
+          cat stickman/story-mad-jack/check/report.md
+          gh release create mad-jack-churchill --title "Mad Jack Churchill long-form render" --notes "History Rush long-form #1, Mad Jack Churchill. Blender EEVEE, 9144 frames, 304.8 s, 1920x1080." || true
+          gh release upload mad-jack-churchill stickman/story-mad-jack/final.mp4 --clobber
+
+      - name: Delete chunk artifacts (only after successful publish path)
+        if: steps.check.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for run in "${{ github.run_id }}" "49107200559" "48969206558"; do
+            gh api "repos/${{ github.repository }}/actions/runs/$run/artifacts?per_page=100" \
+              --jq '.artifacts[] | select(.name | startswith("madjack-rec2-") or startswith("madjack-rec-") or startswith("madjack-chunk-")) | .id' \
+              | while read -r id; do
+                  gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
+                done
+          done
+          echo "chunk artifact cleanup done"
