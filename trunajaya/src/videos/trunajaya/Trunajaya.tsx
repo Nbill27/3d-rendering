@@ -133,8 +133,8 @@ const SHOTS: Shot[] = [
       { until: 0.68, env: makeEnvPantaiMadura, bg: "#D8DCC8",
         camFrom: [-0.1, 1.9, 5.4], camTo: [0.05, 1.85, 5.1], target: [0.05, 1.58, 0.4],
         cast: [
-          { char: "CHAR_TRUNAJAYA", x: -0.28, z: 1.35, h: 2.85, seed: 33, gesture: "mourn", gu: win(0.15, 0.95) },
-          { char: "CHAR_PENDUDUK_2", x: 0.82, z: 0.35, h: 2.25, seed: 34, gesture: "bow", gu: hold, lookAt: -0.8 },
+          { char: "CHAR_TRUNAJAYA", x: -0.02, z: 1.15, h: 2.85, seed: 33, gesture: "mourn", gu: win(0.15, 0.95) },
+          { char: "CHAR_PENDUDUK_2", x: 0.98, z: 0.15, h: 2.25, seed: 34, gesture: "bow", gu: hold, lookAt: -0.8 },
         ] },
       { until: 1, env: makeEnvKeratonPleredInterior, bg: "#33241A", sunI: 1.6,
         camFrom: [0.4, 2.1, 6.2], camTo: [0.05, 2.0, 5.7], target: [0.1, 1.8, -0.8],
@@ -148,7 +148,7 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvPantaiMadura, bg: "#CDE4DC",
       camFrom: [0, 1.85, 5.5], camTo: [0, 1.82, 6.1], target: [-0.1, 1.5, 0.6],
       cast: [
-        { char: "CHAR_TRUNAJAYA", x: -0.35, z: 0.2, h: 2.9, seed: 41, mode: "walk", move: [0.25, 1.5], gesture: "raiseWeapon", gu: win(0.35, 1), propR: "PROP_KERIS" },
+        { char: "CHAR_TRUNAJAYA", x: -0.5, z: 0.0, h: 2.9, seed: 41, mode: "walk", move: [0.15, 0.95], gesture: "raiseWeapon", gu: win(0.35, 1), propR: "PROP_KERIS" },
         { char: "CHAR_PENDUDUK_1", x: 1.05, z: -0.9, h: 2.2, seed: 42, mode: "walk", move: [-0.9, 0.5], amp: 0.8 },
       ] }] },
   { id: "S05", start: 537, end: 692,
@@ -173,12 +173,12 @@ const SHOTS: Shot[] = [
       ] }] },
   { id: "S07", start: 798, end: 902, label: "Pantai Utara Jawa",
     segs: [{ until: 1, env: makeEnvPelabuhanPesisirUtara, bg: "#BFDCE8",
-      camFrom: [-0.25, 2.0, 6.0], camTo: [0.05, 1.94, 5.7], target: [0, 1.68, 0.5],
+      camFrom: [-0.25, 1.88, 5.7], camTo: [0.05, 1.84, 5.45], target: [0, 1.48, 0.5],
       cast: [
-        { char: "CHAR_TRUNAJAYA", x: -0.85, z: 1.6, h: 2.75, seed: 71, mode: "walk", move: [1.1, 0.3], gesture: "point", gu: win(0.15, 0.9), propL: "PROP_KERIS", lookAt: 0.8 },
-        { char: "CHAR_PENDUDUK_1", x: 1.15, z: 1.2, h: 2.3, seed: 72, mode: "walk", move: [-1.5, 0.25], amp: 0.9 },
+        { char: "CHAR_TRUNAJAYA", x: -0.85, z: 1.6, h: 2.75, seed: 71, mode: "walk", move: [0.65, 0.3], gesture: "point", gu: win(0.15, 0.9), propL: "PROP_KERIS", lookAt: 0.8 },
+        { char: "CHAR_PENDUDUK_1", x: 1.2, z: 1.0, h: 2.3, seed: 72, mode: "walk", move: [-0.55, 0.25], amp: 0.9 },
         { char: "CHAR_MAKASSAR_2", x: 0.75, z: -0.4, h: 2.35, seed: 73, gesture: "holdProp", gu: hold, propR: "PROP_TOMBAK", amp: 0.85 },
-        { char: "CHAR_PENDUDUK_2", x: -1.35, z: -0.5, h: 2.2, seed: 74, mode: "walk", move: [1.3, 0.4], amp: 0.8 },
+        { char: "CHAR_PENDUDUK_2", x: -1.35, z: -0.5, h: 2.2, seed: 74, mode: "walk", move: [0.75, 0.4], amp: 0.8 },
       ] }] },
   { id: "S08", start: 903, end: 1004,
     segs: [{ until: 1, env: makeEnvKeratonPleredInterior, bg: "#33241A", sunI: 1.55,
@@ -194,10 +194,10 @@ const SHOTS: Shot[] = [
       extra: [{ build: makePropTakhta, x: 0.1, z: -1.7, s: 1.0 }],
       cast: [
         { char: "CHAR_AMANGKURAT_1", x: 0.1, z: -1.45, y: 0.95, h: 2.55, seed: 91, gesture: "cough", gu: (u) => u, gw: 0.9 },
-        { char: "CHAR_PANGERAN_1", x: -0.85, z: 1.15, h: 2.65, seed: 92, gesture: "point", gu: win(0.1, 0.9), lookAt: 0.9 },
-        { char: "CHAR_PANGERAN_2", x: 0.95, z: 1.0, h: 2.6, seed: 93, gesture: "point", gu: win(0.3, 1), facing: -1, lookAt: -0.9 },
-        { char: "CHAR_PANGERAN_2", x: -0.78, z: 0.1, h: 2.42, seed: 94, gesture: "point", gu: win(0.2, 0.95), lookAt: 0.9 },
-        { char: "CHAR_PANGERAN_1", x: 0.8, z: 0.05, h: 2.42, seed: 95, gesture: "point", gu: win(0.45, 1), facing: -1, lookAt: -0.9 },
+        { char: "CHAR_PANGERAN_1", x: -0.72, z: 1.15, h: 2.6, seed: 92, gesture: "point", gu: win(0.1, 0.9), lookAt: 0.9 },
+        { char: "CHAR_PANGERAN_2", x: 0.82, z: 1.0, h: 2.55, seed: 93, gesture: "point", gu: win(0.3, 1), facing: -1, lookAt: -0.9 },
+        { char: "CHAR_PANGERAN_2", x: -1.18, z: -0.15, h: 2.5, seed: 94, gesture: "point", gu: win(0.2, 0.95), lookAt: 0.9 },
+        { char: "CHAR_PANGERAN_1", x: 1.22, z: -0.2, h: 2.5, seed: 95, gesture: "point", gu: win(0.45, 1), facing: -1, lookAt: -0.9 },
       ] }] },
   { id: "S10", start: 1144, end: 1298, plate: "PROP_PELAT_1677", label: "Plered",
     segs: [
@@ -244,8 +244,8 @@ const SHOTS: Shot[] = [
         extra: [{ build: makePropTandu, x: 0.05, y: 0.42, z: 0.05, s: 0.8 }],
         cast: [
           { char: "CHAR_AMANGKURAT_1", x: 0.05, z: 0.2, y: 0.98, h: 2.4, seed: 121, gesture: "cough", gu: win(0.05, 0.8), gw: 0.75 },
-          { char: "CHAR_PRAJURIT_MATARAM_1", x: -1.0, z: 1.35, h: 2.4, seed: 122, mode: "run", move: [0.55, 0.15], amp: 0.8 },
-          { char: "CHAR_PRAJURIT_MATARAM_2", x: 1.05, z: 1.35, h: 2.4, seed: 123, mode: "run", move: [0.45, 0.15], amp: 0.8 },
+          { char: "CHAR_PRAJURIT_MATARAM_1", x: -0.88, z: 1.05, h: 2.35, seed: 122, mode: "run", move: [0.55, 0.15], amp: 0.8 },
+          { char: "CHAR_PRAJURIT_MATARAM_2", x: 0.92, z: 1.05, h: 2.35, seed: 123, mode: "run", move: [0.45, 0.15], amp: 0.8 },
         ] },
       { until: 1, env: makeEnvJalanTegal, bg: "#2A2638", sun: "#BFD0E8", sunI: 1.0,
         camFrom: [0.05, 1.98, 6.6], camTo: [0.15, 1.95, 6.4], target: [0, 1.7, 0],
@@ -455,7 +455,7 @@ const PlaceLabel: React.FC<{ text: string; localFrame: number; belowPlate?: bool
   });
   return (
     <div style={{
-      position: "absolute", top: belowPlate ? 300 : 56, left: 48, opacity,
+      position: "absolute", top: belowPlate ? 438 : 56, left: 48, opacity,
       fontFamily: '"Poppins", sans-serif', fontWeight: 800, fontSize: 52,
       color: "#FFFFFF", letterSpacing: 2,
       WebkitTextStroke: "6px #000000", paintOrder: "stroke fill",
