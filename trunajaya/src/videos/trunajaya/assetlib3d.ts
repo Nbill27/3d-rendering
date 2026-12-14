@@ -1081,13 +1081,13 @@ export const makeEnvGegodog = (): Asset3D => {
     mound.scale.x = 1.5;
   }
   const cannon = cannonMesh(1.25, 217);
-  cannon.g.position.set(1.9, 0, 0.9); cannon.g.rotation.y = -0.38;
+  cannon.g.position.set(2.7, 0, 0.2); cannon.g.rotation.y = -0.38;
   g.add(cannon.g); ups.push(cannon.update);
   const cannon2 = cannonMesh(1.05, 219);
   cannon2.g.position.set(-3.4, 0, 0.4); cannon2.g.rotation.y = -0.55;
   g.add(cannon2.g);
   ups.push((t) => cannon2.update(t + 2.25));
-  ups.push(campfire(g, -0.9, 1.9, 1.05, 223));
+  ups.push(campfire(g, -2.3, 1.7, 0.9, 223));
   ups.push(flagOnPole(g, 3.6, 1.7, 5.2, ["#B82A2A"], 1.7, 1.05));
   ups.push(flagOnPole(g, -5.0, 1.4, 4.7, ["#E8B83A", "#5E2438"], 1.5, 0.95));
   // Spear racks and fallen logs.
@@ -1129,8 +1129,8 @@ export const makeEnvPelabuhanPesisirUtara = (): Asset3D => {
   crate(g, 2.5, 0.95, 1.15, 0.85, 0.1);
   crate(g, 2.55, 1.78, 1.1, 0.72, -0.14);
   crate(g, 3.5, 0.92, 1.3, 0.8, 0.3);
-  sack(g, 1.35, 0.57, 1.25, 0.95);
-  sack(g, 0.55, 0.57, 1.45, 0.85, "#C8AE7A");
+  sack(g, 2.6, 0.57, 1.0, 0.8);
+  sack(g, 2.15, 0.57, 1.55, 0.72, "#C8AE7A");
   sack(g, -1.7, 0.46, 2.5, 1.0);
   barrel(g, -2.7, 2.4, 1.05);
   barrel(g, -3.35, 2.75, 0.95);
@@ -1306,7 +1306,7 @@ export const makeEnvPantaiMadura = (): Asset3D => {
   ups.push(palmTree(g, -6.0, 3.2, 6.0, 331));
   ups.push(palmTree(g, 6.1, 3.4, 5.6, 332));
   ups.push(palmTree(g, 5.6, 1.6, 4.8, 333));
-  ups.push(flagOnPole(g, 0.4, 3.4, 5.0, ["#B82A2A", "#F6F1E2"], 1.6, 1.0, 0.2));
+  ups.push(flagOnPole(g, -2.7, 2.2, 5.0, ["#B82A2A", "#F6F1E2"], 1.6, 1.0, 0.2));
   bush(g, -5.6, 4.6, 1.0, 334);
   bush(g, 5.8, 4.7, 1.1, 335);
   ups.push(dustMotes(g, 20, { x: 10, y: 2.8, z: 5 }, 337, "#FFE9B0", 0.04));
@@ -1540,9 +1540,9 @@ export const makePropTandu = (): Asset3D => {
   groundSlab(g, 6.6, 3.4, "dirt", 0, 0);
   const litter = new THREE.Group(); litter.position.y = 0.55; g.add(litter);
   for (const sz of [-1, 1]) {
-    const pole = cyl(litter, 0.065, 0.065, 6.0, MT(woodTex(true)), 0, 0.55, sz * 0.78, 10);
+    const pole = cyl(litter, 0.065, 0.065, 4.4, MT(woodTex(true)), 0, 0.55, sz * 0.78, 10);
     pole.rotation.z = Math.PI / 2;
-    for (const sx of [-1, 1]) sph(litter, 0.11, M("#C9A227", 0.4), sx * 3.0, 0.55, sz * 0.78);
+    for (const sx of [-1, 1]) sph(litter, 0.11, M("#C9A227", 0.4), sx * 2.2, 0.55, sz * 0.78);
   }
   box(litter, 3.1, 0.18, 1.85, MT(woodTex(true)), 0, 0.72, 0);
   box(litter, 2.9, 0.30, 1.65, M("#8A2432"), 0, 0.96, 0);

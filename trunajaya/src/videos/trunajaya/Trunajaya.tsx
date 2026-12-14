@@ -100,7 +100,7 @@ const SHOTS: Shot[] = [
       camFrom: [0.3, 2.05, 7.2], camTo: [0.05, 1.95, 6.6], target: [-0.2, 1.72, 0],
       cast: [
         { char: "CHAR_TRUNAJAYA", x: -0.55, z: 1.6, h: 3.05, seed: 11, gesture: "raiseWeapon", gu: hold, propR: "PROP_KERIS", lookFrom: -1, lookAt: 0 },
-        { char: "CHAR_MAKASSAR_1", x: 1.05, z: -0.6, h: 2.25, seed: 12, mode: "walk", move: [-1.2, 0.5], propR: "PROP_TOMBAK", amp: 0.85 },
+        { char: "CHAR_MAKASSAR_1", x: 0.95, z: 0.35, h: 2.25, seed: 12, mode: "walk", move: [-1.2, 0.5], propR: "PROP_TOMBAK", amp: 0.85 },
         { char: "CHAR_PRAJURIT_MATARAM_1", x: -1.5, z: -1.2, h: 2.2, seed: 13, mode: "walk", move: [1.1, 0.5], propR: "PROP_TOMBAK", amp: 0.8 },
       ] }] },
   { id: "S02", start: 122, end: 270, label: "Plered",
@@ -131,10 +131,10 @@ const SHOTS: Shot[] = [
           { char: "CHAR_PENDUDUK_1", x: 1.0, z: -0.4, h: 2.2, seed: 32, mode: "walk", move: [-1.1, 0.4], amp: 0.8 },
         ] },
       { until: 0.68, env: makeEnvPantaiMadura, bg: "#D8DCC8",
-        camFrom: [-0.2, 1.95, 7.3], camTo: [0.05, 1.9, 6.8], target: [0, 1.6, 0],
+        camFrom: [-0.2, 1.85, 5.9], camTo: [0.05, 1.8, 5.5], target: [0, 1.45, 0.4],
         cast: [
-          { char: "CHAR_TRUNAJAYA", x: -0.45, z: 1.2, h: 2.45, seed: 33, gesture: "mourn", gu: win(0.15, 0.95) },
-          { char: "CHAR_PENDUDUK_2", x: 0.85, z: 0.5, h: 2.25, seed: 34, gesture: "bow", gu: hold, lookAt: -0.8 },
+          { char: "CHAR_TRUNAJAYA", x: -0.55, z: 1.35, h: 2.8, seed: 33, gesture: "mourn", gu: win(0.15, 0.95) },
+          { char: "CHAR_PENDUDUK_2", x: 0.8, z: 0.55, h: 2.35, seed: 34, gesture: "bow", gu: hold, lookAt: -0.8 },
         ] },
       { until: 1, env: makeEnvKeratonPleredInterior, bg: "#33241A", sunI: 1.6,
         camFrom: [0.4, 2.1, 6.2], camTo: [0.05, 2.0, 5.7], target: [0.1, 1.8, -0.8],
@@ -146,7 +146,7 @@ const SHOTS: Shot[] = [
     ] },
   { id: "S04", start: 448, end: 536, plate: "PROP_PELAT_18_TAHUN",
     segs: [{ until: 1, env: makeEnvPantaiMadura, bg: "#CDE4DC",
-      camFrom: [0, 1.95, 6.2], camTo: [0, 1.9, 7.0], target: [-0.1, 1.65, 0.6],
+      camFrom: [0, 1.85, 5.5], camTo: [0, 1.82, 6.1], target: [-0.1, 1.5, 0.6],
       cast: [
         { char: "CHAR_TRUNAJAYA", x: -0.35, z: 0.2, h: 2.9, seed: 41, mode: "walk", move: [0.25, 1.5], gesture: "raiseWeapon", gu: win(0.35, 1), propR: "PROP_KERIS" },
         { char: "CHAR_PENDUDUK_1", x: 1.05, z: -0.9, h: 2.2, seed: 42, mode: "walk", move: [-0.9, 0.5], amp: 0.8 },
@@ -173,7 +173,7 @@ const SHOTS: Shot[] = [
       ] }] },
   { id: "S07", start: 798, end: 902, label: "Pantai Utara Jawa",
     segs: [{ until: 1, env: makeEnvPelabuhanPesisirUtara, bg: "#BFDCE8",
-      camFrom: [-0.35, 2.05, 7.6], camTo: [0.05, 1.95, 7.1], target: [0, 1.7, 0.5],
+      camFrom: [-0.35, 1.95, 6.6], camTo: [0.05, 1.88, 6.2], target: [0, 1.55, 0.5],
       cast: [
         { char: "CHAR_TRUNAJAYA", x: -0.85, z: 1.6, h: 2.75, seed: 71, mode: "walk", move: [1.1, 0.3], gesture: "point", gu: win(0.15, 0.9), propL: "PROP_KERIS", lookAt: 0.8 },
         { char: "CHAR_PENDUDUK_1", x: 1.15, z: 1.2, h: 2.3, seed: 72, mode: "walk", move: [-1.5, 0.25], amp: 0.9 },
@@ -188,7 +188,7 @@ const SHOTS: Shot[] = [
         { char: "CHAR_PENDUDUK_1", x: -1.0, z: 0.9, h: 2.3, seed: 81, mode: "walk", move: [1.5, -0.3], amp: 0.85 },
         { char: "CHAR_PRAJURIT_MATARAM_2", x: 1.05, z: 0.3, h: 2.35, seed: 82, gesture: "bow", gu: win(0.4, 1), propR: "PROP_TOMBAK" },
       ] }] },
-  { id: "S09", start: 1005, end: 1143,
+  { id: "S09", start: 1005, end: 1143, plate: "PROP_PELAT_4",
     segs: [{ until: 1, env: makeEnvKeratonPleredInterior, bg: "#33241A", sunI: 1.6,
       camFrom: [0.35, 2.1, 6.4], camTo: [0.05, 2.0, 5.9], target: [0.05, 1.78, -0.8],
       extra: [{ build: makePropTakhta, x: 0.1, z: -1.7, s: 1.0 }],
@@ -196,7 +196,8 @@ const SHOTS: Shot[] = [
         { char: "CHAR_AMANGKURAT_1", x: 0.1, z: -1.45, y: 0.95, h: 2.55, seed: 91, gesture: "cough", gu: (u) => u, gw: 0.9 },
         { char: "CHAR_PANGERAN_1", x: -0.85, z: 1.15, h: 2.65, seed: 92, gesture: "point", gu: win(0.1, 0.9), lookAt: 0.9 },
         { char: "CHAR_PANGERAN_2", x: 0.95, z: 1.0, h: 2.6, seed: 93, gesture: "point", gu: win(0.3, 1), facing: -1, lookAt: -0.9 },
-        { char: "CHAR_PENDUDUK_2", x: -1.25, z: -0.3, h: 2.25, seed: 94, mode: "walk", move: [1.2, 0.3], amp: 0.75 },
+        { char: "CHAR_PANGERAN_2", x: -0.62, z: -0.15, h: 2.3, seed: 94, gesture: "point", gu: win(0.2, 0.95), lookAt: 0.9 },
+        { char: "CHAR_PANGERAN_1", x: 0.68, z: -0.25, h: 2.3, seed: 95, gesture: "point", gu: win(0.45, 1), facing: -1, lookAt: -0.9 },
       ] }] },
   { id: "S10", start: 1144, end: 1298, plate: "PROP_PELAT_1677", label: "Plered",
     segs: [
@@ -239,20 +240,20 @@ const SHOTS: Shot[] = [
   { id: "S12", start: 1442, end: 1570, label: "Tegal",
     segs: [
       { until: 0.62, env: makeEnvJalanTegal, bg: "#2E2A3E", sun: "#BFD0E8", sunI: 1.15,
-        camFrom: [-0.3, 2.0, 7.3], camTo: [0.05, 1.92, 6.8], target: [0, 1.6, 0.2],
-        extra: [{ build: makePropTandu, x: 0.1, y: 0.55, z: 0.55, s: 0.92 }],
+        camFrom: [-0.3, 2.05, 8.0], camTo: [0.05, 1.98, 7.6], target: [0, 1.7, 0],
+        extra: [{ build: makePropTandu, x: 0.1, y: 0.35, z: -0.35, s: 0.62 }],
         cast: [
-          { char: "CHAR_AMANGKURAT_1", x: 0.1, z: 0.7, y: 1.05, h: 2.35, seed: 121, gesture: "cough", gu: win(0.05, 0.8), gw: 0.75 },
-          { char: "CHAR_PRAJURIT_MATARAM_1", x: -0.95, z: 1.05, h: 2.4, seed: 122, mode: "run", move: [0.75, 0.2], amp: 0.8 },
-          { char: "CHAR_PRAJURIT_MATARAM_2", x: 1.1, z: 1.05, h: 2.4, seed: 123, mode: "run", move: [0.65, 0.2], amp: 0.8 },
+          { char: "CHAR_AMANGKURAT_1", x: 0.1, z: -0.2, y: 0.78, h: 2.15, seed: 121, gesture: "cough", gu: win(0.05, 0.8), gw: 0.75 },
+          { char: "CHAR_PRAJURIT_MATARAM_1", x: -1.0, z: 1.35, h: 2.4, seed: 122, mode: "run", move: [0.55, 0.15], amp: 0.8 },
+          { char: "CHAR_PRAJURIT_MATARAM_2", x: 1.05, z: 1.35, h: 2.4, seed: 123, mode: "run", move: [0.45, 0.15], amp: 0.8 },
         ] },
       { until: 1, env: makeEnvJalanTegal, bg: "#2A2638", sun: "#BFD0E8", sunI: 1.0,
-        camFrom: [0.05, 1.92, 6.8], camTo: [0.15, 1.9, 6.55], target: [0, 1.58, 0.2],
-        extra: [{ build: makePropTandu, x: 0.1, y: 0.42, z: 0.55, s: 0.92 }],
+        camFrom: [0.05, 1.98, 7.6], camTo: [0.15, 1.95, 7.35], target: [0, 1.68, 0],
+        extra: [{ build: makePropTandu, x: 0.1, y: 0.28, z: -0.35, s: 0.62 }],
         cast: [
-          { char: "CHAR_AMANGKURAT_1", x: 0.1, z: 0.7, y: 0.92, h: 2.35, seed: 121, gesture: "mourn", gu: win(0.65, 1), gw: 0.8 },
-          { char: "CHAR_PRAJURIT_MATARAM_1", x: -0.85, z: 1.05, h: 2.4, seed: 122, gesture: "bow", gu: win(0.68, 1) },
-          { char: "CHAR_PRAJURIT_MATARAM_2", x: 1.0, z: 1.05, h: 2.4, seed: 123, gesture: "bow", gu: win(0.7, 1) },
+          { char: "CHAR_AMANGKURAT_1", x: 0.1, z: -0.2, y: 0.7, h: 2.15, seed: 121, gesture: "mourn", gu: win(0.65, 1), gw: 0.8 },
+          { char: "CHAR_PRAJURIT_MATARAM_1", x: -0.95, z: 1.35, h: 2.4, seed: 122, gesture: "bow", gu: win(0.68, 1) },
+          { char: "CHAR_PRAJURIT_MATARAM_2", x: 1.0, z: 1.35, h: 2.4, seed: 123, gesture: "bow", gu: win(0.7, 1) },
         ] },
     ] },
   { id: "S13", start: 1571, end: 1678,
@@ -409,8 +410,8 @@ const Plate: React.FC<{ file: string; localFrame: number; small?: boolean; fadeI
     : 1;
   return (
     <Img src={staticFile(`main-assets/${file}.png`)} alt="" style={{
-      position: "absolute", top: small ? 452 : 118,
-      left: small ? 64 : "50%", width: small ? 330 : 660,
+      position: "absolute", top: small ? 452 : 56,
+      left: small ? 64 : "50%", width: small ? 330 : 600,
       transform: small ? `scale(${pop})` : `translateX(-50%) scale(${pop})`,
       transformOrigin: small ? "left top" : "center top",
       opacity, filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.35))",
@@ -483,7 +484,7 @@ const TrunajayaScene: React.FC<{ frame: number; audio: boolean }> = ({ frame, au
         </ThreeCanvas>
       ) : null}
       <AbsoluteFill style={{ pointerEvents: "none" }}>
-        {shot.label && !shot.plate ? <PlaceLabel text={shot.label} localFrame={local} /> : null}
+        {shot.label ? <PlaceLabel text={shot.label} localFrame={local} /> : null}
         {shot.plate && !showPlate2 ? <Plate file={shot.plate} localFrame={local} /> : null}
         {showPlate2 ? (
           <Plate file={shot.plate2!} localFrame={Math.max(0, local - Math.floor((shot.plate2At ?? 0.6) * (shot.end - shot.start)))} />
