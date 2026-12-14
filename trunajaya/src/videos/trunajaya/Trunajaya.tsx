@@ -131,10 +131,10 @@ const SHOTS: Shot[] = [
           { char: "CHAR_PENDUDUK_1", x: 1.0, z: -0.4, h: 2.2, seed: 32, mode: "walk", move: [-1.1, 0.4], amp: 0.8 },
         ] },
       { until: 0.68, env: makeEnvPantaiMadura, bg: "#D8DCC8",
-        camFrom: [-0.2, 1.85, 5.9], camTo: [0.05, 1.8, 5.5], target: [0, 1.45, 0.4],
+        camFrom: [-0.1, 1.9, 5.4], camTo: [0.05, 1.85, 5.1], target: [0.05, 1.58, 0.4],
         cast: [
-          { char: "CHAR_TRUNAJAYA", x: -0.55, z: 1.35, h: 2.8, seed: 33, gesture: "mourn", gu: win(0.15, 0.95) },
-          { char: "CHAR_PENDUDUK_2", x: 0.8, z: 0.55, h: 2.35, seed: 34, gesture: "bow", gu: hold, lookAt: -0.8 },
+          { char: "CHAR_TRUNAJAYA", x: -0.28, z: 1.35, h: 2.85, seed: 33, gesture: "mourn", gu: win(0.15, 0.95) },
+          { char: "CHAR_PENDUDUK_2", x: 0.82, z: 0.35, h: 2.25, seed: 34, gesture: "bow", gu: hold, lookAt: -0.8 },
         ] },
       { until: 1, env: makeEnvKeratonPleredInterior, bg: "#33241A", sunI: 1.6,
         camFrom: [0.4, 2.1, 6.2], camTo: [0.05, 2.0, 5.7], target: [0.1, 1.8, -0.8],
@@ -173,7 +173,7 @@ const SHOTS: Shot[] = [
       ] }] },
   { id: "S07", start: 798, end: 902, label: "Pantai Utara Jawa",
     segs: [{ until: 1, env: makeEnvPelabuhanPesisirUtara, bg: "#BFDCE8",
-      camFrom: [-0.35, 1.95, 6.6], camTo: [0.05, 1.88, 6.2], target: [0, 1.55, 0.5],
+      camFrom: [-0.25, 2.0, 6.0], camTo: [0.05, 1.94, 5.7], target: [0, 1.68, 0.5],
       cast: [
         { char: "CHAR_TRUNAJAYA", x: -0.85, z: 1.6, h: 2.75, seed: 71, mode: "walk", move: [1.1, 0.3], gesture: "point", gu: win(0.15, 0.9), propL: "PROP_KERIS", lookAt: 0.8 },
         { char: "CHAR_PENDUDUK_1", x: 1.15, z: 1.2, h: 2.3, seed: 72, mode: "walk", move: [-1.5, 0.25], amp: 0.9 },
@@ -196,8 +196,8 @@ const SHOTS: Shot[] = [
         { char: "CHAR_AMANGKURAT_1", x: 0.1, z: -1.45, y: 0.95, h: 2.55, seed: 91, gesture: "cough", gu: (u) => u, gw: 0.9 },
         { char: "CHAR_PANGERAN_1", x: -0.85, z: 1.15, h: 2.65, seed: 92, gesture: "point", gu: win(0.1, 0.9), lookAt: 0.9 },
         { char: "CHAR_PANGERAN_2", x: 0.95, z: 1.0, h: 2.6, seed: 93, gesture: "point", gu: win(0.3, 1), facing: -1, lookAt: -0.9 },
-        { char: "CHAR_PANGERAN_2", x: -0.62, z: -0.15, h: 2.3, seed: 94, gesture: "point", gu: win(0.2, 0.95), lookAt: 0.9 },
-        { char: "CHAR_PANGERAN_1", x: 0.68, z: -0.25, h: 2.3, seed: 95, gesture: "point", gu: win(0.45, 1), facing: -1, lookAt: -0.9 },
+        { char: "CHAR_PANGERAN_2", x: -0.78, z: 0.1, h: 2.42, seed: 94, gesture: "point", gu: win(0.2, 0.95), lookAt: 0.9 },
+        { char: "CHAR_PANGERAN_1", x: 0.8, z: 0.05, h: 2.42, seed: 95, gesture: "point", gu: win(0.45, 1), facing: -1, lookAt: -0.9 },
       ] }] },
   { id: "S10", start: 1144, end: 1298, plate: "PROP_PELAT_1677", label: "Plered",
     segs: [
@@ -240,18 +240,18 @@ const SHOTS: Shot[] = [
   { id: "S12", start: 1442, end: 1570, label: "Tegal",
     segs: [
       { until: 0.62, env: makeEnvJalanTegal, bg: "#2E2A3E", sun: "#BFD0E8", sunI: 1.15,
-        camFrom: [-0.3, 2.05, 8.0], camTo: [0.05, 1.98, 7.6], target: [0, 1.7, 0],
-        extra: [{ build: makePropTandu, x: 0.1, y: 0.35, z: -0.35, s: 0.62 }],
+        camFrom: [-0.25, 2.05, 6.9], camTo: [0.05, 1.98, 6.6], target: [0, 1.72, 0],
+        extra: [{ build: makePropTandu, x: 0.05, y: 0.42, z: 0.05, s: 0.8 }],
         cast: [
-          { char: "CHAR_AMANGKURAT_1", x: 0.1, z: -0.2, y: 0.78, h: 2.15, seed: 121, gesture: "cough", gu: win(0.05, 0.8), gw: 0.75 },
+          { char: "CHAR_AMANGKURAT_1", x: 0.05, z: 0.2, y: 0.98, h: 2.4, seed: 121, gesture: "cough", gu: win(0.05, 0.8), gw: 0.75 },
           { char: "CHAR_PRAJURIT_MATARAM_1", x: -1.0, z: 1.35, h: 2.4, seed: 122, mode: "run", move: [0.55, 0.15], amp: 0.8 },
           { char: "CHAR_PRAJURIT_MATARAM_2", x: 1.05, z: 1.35, h: 2.4, seed: 123, mode: "run", move: [0.45, 0.15], amp: 0.8 },
         ] },
       { until: 1, env: makeEnvJalanTegal, bg: "#2A2638", sun: "#BFD0E8", sunI: 1.0,
-        camFrom: [0.05, 1.98, 7.6], camTo: [0.15, 1.95, 7.35], target: [0, 1.68, 0],
-        extra: [{ build: makePropTandu, x: 0.1, y: 0.28, z: -0.35, s: 0.62 }],
+        camFrom: [0.05, 1.98, 6.6], camTo: [0.15, 1.95, 6.4], target: [0, 1.7, 0],
+        extra: [{ build: makePropTandu, x: 0.05, y: 0.35, z: 0.05, s: 0.8 }],
         cast: [
-          { char: "CHAR_AMANGKURAT_1", x: 0.1, z: -0.2, y: 0.7, h: 2.15, seed: 121, gesture: "mourn", gu: win(0.65, 1), gw: 0.8 },
+          { char: "CHAR_AMANGKURAT_1", x: 0.05, z: 0.2, y: 0.9, h: 2.4, seed: 121, gesture: "mourn", gu: win(0.65, 1), gw: 0.8 },
           { char: "CHAR_PRAJURIT_MATARAM_1", x: -0.95, z: 1.35, h: 2.4, seed: 122, gesture: "bow", gu: win(0.68, 1) },
           { char: "CHAR_PRAJURIT_MATARAM_2", x: 1.0, z: 1.35, h: 2.4, seed: 123, gesture: "bow", gu: win(0.7, 1) },
         ] },
@@ -449,13 +449,13 @@ const shotAt = (frame: number): { shot: Shot; seg: Seg; segIdx: number; segU: nu
   return { shot, seg: shot.segs[segIdx], segIdx, segU };
 };
 
-const PlaceLabel: React.FC<{ text: string; localFrame: number }> = ({ text, localFrame }) => {
+const PlaceLabel: React.FC<{ text: string; localFrame: number; belowPlate?: boolean }> = ({ text, localFrame, belowPlate }) => {
   const opacity = interpolate(localFrame, [0, 10, 120, 145], [0, 1, 1, 0], {
     extrapolateLeft: "clamp", extrapolateRight: "clamp",
   });
   return (
     <div style={{
-      position: "absolute", top: 56, left: 48, opacity,
+      position: "absolute", top: belowPlate ? 300 : 56, left: 48, opacity,
       fontFamily: '"Poppins", sans-serif', fontWeight: 800, fontSize: 52,
       color: "#FFFFFF", letterSpacing: 2,
       WebkitTextStroke: "6px #000000", paintOrder: "stroke fill",
@@ -484,7 +484,7 @@ const TrunajayaScene: React.FC<{ frame: number; audio: boolean }> = ({ frame, au
         </ThreeCanvas>
       ) : null}
       <AbsoluteFill style={{ pointerEvents: "none" }}>
-        {shot.label ? <PlaceLabel text={shot.label} localFrame={local} /> : null}
+        {shot.label ? <PlaceLabel text={shot.label} localFrame={local} belowPlate={Boolean(shot.plate)} /> : null}
         {shot.plate && !showPlate2 ? <Plate file={shot.plate} localFrame={local} /> : null}
         {showPlate2 ? (
           <Plate file={shot.plate2!} localFrame={Math.max(0, local - Math.floor((shot.plate2At ?? 0.6) * (shot.end - shot.start)))} />
