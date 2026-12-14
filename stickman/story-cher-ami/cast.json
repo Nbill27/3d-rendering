@@ -1,0 +1,4 @@
+{"chars":{"whittlesey":{"outfit":"#5a5a3a","trim":"#d8cfa8","hat":"helmet","hat_color":"#4a4a32","hair":"short","hair_color":"#3b2a1e","extras":["belt","buttons"],"facial":"mustache"},"handler":{"outfit":"#5a5a3a","trim":"#d8cfa8","hat":"helmet","hat_color":"#4a4a32","hair":"short","hair_color":"#1f1a17","extras":["belt"],"facial":"none"}},
+"groups":{"doughboys":{"count":8,"seed":11,"base":{"outfit":"#5f5f3d","hat":"helmet","hat_color":"#4a4a32","extras":["belt","buttons"]},"vary":{"hair_color":["#3b2a1e","#6b4423","#1f1a17"],"facial":["none","stubble","mustache"]}},
+"germans":{"count":4,"seed":13,"base":{"outfit":"#6b6f66","hat":"helmet","hat_color":"#555a52","extras":["belt"]},"vary":{"hair_color":["#1f1a17","#3b2a1e"]}}},
+"crowd":{"count":6,"seed":3}}

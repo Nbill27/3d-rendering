@@ -1,0 +1,617 @@
+{
+ "fps": 30,
+ "frames": 1893,
+ "edits": [
+  {
+   "edit": 87,
+   "frm": 0,
+   "to": 1,
+   "frames": 0,
+   "kind": "cut",
+   "t": 2.867
+  },
+  {
+   "edit": 142,
+   "frm": 1,
+   "to": 2,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 4.7
+  },
+  {
+   "edit": 243,
+   "frm": 2,
+   "to": 3,
+   "frames": 0,
+   "kind": "cut",
+   "t": 8.067
+  },
+  {
+   "edit": 262,
+   "frm": 3,
+   "to": 4,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 8.7
+  },
+  {
+   "edit": 362,
+   "frm": 4,
+   "to": 5,
+   "frames": 0,
+   "kind": "cut",
+   "t": 12.033
+  },
+  {
+   "edit": 408,
+   "frm": 5,
+   "to": 6,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 13.567
+  },
+  {
+   "edit": 423,
+   "frm": 6,
+   "to": 7,
+   "frames": 0,
+   "kind": "cut",
+   "t": 14.067
+  },
+  {
+   "edit": 534,
+   "frm": 7,
+   "to": 8,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 17.767
+  },
+  {
+   "edit": 575,
+   "frm": 8,
+   "to": 9,
+   "frames": 0,
+   "kind": "cut",
+   "t": 19.133
+  },
+  {
+   "edit": 632,
+   "frm": 9,
+   "to": 10,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 21.033
+  },
+  {
+   "edit": 705,
+   "frm": 10,
+   "to": 11,
+   "frames": 0,
+   "kind": "cut",
+   "t": 23.467
+  },
+  {
+   "edit": 745,
+   "frm": 11,
+   "to": 12,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 24.8
+  },
+  {
+   "edit": 804,
+   "frm": 12,
+   "to": 13,
+   "frames": 0,
+   "kind": "cut",
+   "t": 26.767
+  },
+  {
+   "edit": 851,
+   "frm": 13,
+   "to": 14,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 28.333
+  },
+  {
+   "edit": 905,
+   "frm": 14,
+   "to": 15,
+   "frames": 0,
+   "kind": "cut",
+   "t": 30.133
+  },
+  {
+   "edit": 925,
+   "frm": 15,
+   "to": 16,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 30.8
+  },
+  {
+   "edit": 979,
+   "frm": 16,
+   "to": 17,
+   "frames": 0,
+   "kind": "cut",
+   "t": 32.6
+  },
+  {
+   "edit": 1020,
+   "frm": 17,
+   "to": 18,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 33.967
+  },
+  {
+   "edit": 1082,
+   "frm": 18,
+   "to": 19,
+   "frames": 0,
+   "kind": "cut",
+   "t": 36.033
+  },
+  {
+   "edit": 1127,
+   "frm": 19,
+   "to": 20,
+   "frames": 0,
+   "kind": "cut",
+   "t": 37.533
+  },
+  {
+   "edit": 1218,
+   "frm": 20,
+   "to": 21,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 40.567
+  },
+  {
+   "edit": 1283,
+   "frm": 21,
+   "to": 22,
+   "frames": 0,
+   "kind": "cut",
+   "t": 42.733
+  },
+  {
+   "edit": 1307,
+   "frm": 22,
+   "to": 23,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 43.533
+  },
+  {
+   "edit": 1394,
+   "frm": 23,
+   "to": 24,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 46.433
+  },
+  {
+   "edit": 1452,
+   "frm": 24,
+   "to": 25,
+   "frames": 0,
+   "kind": "cut",
+   "t": 48.367
+  },
+  {
+   "edit": 1475,
+   "frm": 25,
+   "to": 26,
+   "frames": 8,
+   "kind": "dissolve",
+   "t": 49.133
+  },
+  {
+   "edit": 1561,
+   "frm": 26,
+   "to": 27,
+   "frames": 0,
+   "kind": "cut",
+   "t": 52.0
+  },
+  {
+   "edit": 1685,
+   "frm": 27,
+   "to": 28,
+   "frames": 0,
+   "kind": "cut",
+   "t": 56.133
+  },
+  {
+   "edit": 1784,
+   "frm": 28,
+   "to": 29,
+   "frames": 0,
+   "kind": "cut",
+   "t": 59.433
+  }
+ ],
+ "handles": [
+  138,
+  139,
+  140,
+  141,
+  142,
+  143,
+  144,
+  145,
+  258,
+  259,
+  260,
+  261,
+  262,
+  263,
+  264,
+  265,
+  404,
+  405,
+  406,
+  407,
+  408,
+  409,
+  410,
+  411,
+  530,
+  531,
+  532,
+  533,
+  534,
+  535,
+  536,
+  537,
+  628,
+  629,
+  630,
+  631,
+  632,
+  633,
+  634,
+  635,
+  741,
+  742,
+  743,
+  744,
+  745,
+  746,
+  747,
+  748,
+  847,
+  848,
+  849,
+  850,
+  851,
+  852,
+  853,
+  854,
+  921,
+  922,
+  923,
+  924,
+  925,
+  926,
+  927,
+  928,
+  1016,
+  1017,
+  1018,
+  1019,
+  1020,
+  1021,
+  1022,
+  1023,
+  1214,
+  1215,
+  1216,
+  1217,
+  1218,
+  1219,
+  1220,
+  1221,
+  1303,
+  1304,
+  1305,
+  1306,
+  1307,
+  1308,
+  1309,
+  1310,
+  1390,
+  1391,
+  1392,
+  1393,
+  1394,
+  1395,
+  1396,
+  1397,
+  1471,
+  1472,
+  1473,
+  1474,
+  1475,
+  1476,
+  1477,
+  1478
+ ],
+ "pass_": "main",
+ "shots": [
+  {
+   "i": 0,
+   "t0": 0.0,
+   "t1": 2.88,
+   "start": 1,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "hook"
+  },
+  {
+   "i": 1,
+   "t0": 2.88,
+   "t1": 4.704,
+   "start": 87,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "ruined_leg"
+  },
+  {
+   "i": 2,
+   "t0": 4.704,
+   "t1": 8.064,
+   "start": 142,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "signal_corps"
+  },
+  {
+   "i": 3,
+   "t0": 8.064,
+   "t1": 8.688,
+   "start": 243,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "loft"
+  },
+  {
+   "i": 4,
+   "t0": 8.688,
+   "t1": 12.028,
+   "start": 262,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "argonne_label"
+  },
+  {
+   "i": 5,
+   "t0": 12.028,
+   "t1": 13.574,
+   "start": 362,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "trapped"
+  },
+  {
+   "i": 6,
+   "t0": 13.574,
+   "t1": 14.074,
+   "start": 408,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "germans"
+  },
+  {
+   "i": 7,
+   "t0": 14.074,
+   "t1": 17.781,
+   "start": 423,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "surrounded"
+  },
+  {
+   "i": 8,
+   "t0": 17.781,
+   "t1": 19.121,
+   "start": 534,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "no_runners"
+  },
+  {
+   "i": 9,
+   "t0": 19.121,
+   "t1": 21.041,
+   "start": 575,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "basket"
+  },
+  {
+   "i": 10,
+   "t0": 21.041,
+   "t1": 23.481,
+   "start": 632,
+   "look": "story_late",
+   "kind": "Cam",
+   "name": "artillery"
+  },
+  {
+   "i": 11,
+   "t0": 23.481,
+   "t1": 24.806,
+   "start": 705,
+   "look": "story_late",
+   "kind": "Cam",
+   "name": "shelling"
+  },
+  {
+   "i": 12,
+   "t0": 24.806,
+   "t1": 26.766,
+   "start": 745,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "note"
+  },
+  {
+   "i": 13,
+   "t0": 26.766,
+   "t1": 28.344,
+   "start": 804,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "begged"
+  },
+  {
+   "i": 14,
+   "t0": 28.344,
+   "t1": 30.124,
+   "start": 851,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "tied"
+  },
+  {
+   "i": 15,
+   "t0": 30.124,
+   "t1": 30.81,
+   "start": 905,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "release"
+  },
+  {
+   "i": 16,
+   "t0": 30.81,
+   "t1": 32.61,
+   "start": 925,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "legend"
+  },
+  {
+   "i": 17,
+   "t0": 32.61,
+   "t1": 33.981,
+   "start": 979,
+   "look": "story_late",
+   "kind": "Cam",
+   "name": "shot"
+  },
+  {
+   "i": 18,
+   "t0": 33.981,
+   "t1": 36.041,
+   "start": 1020,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "severed"
+  },
+  {
+   "i": 19,
+   "t0": 36.041,
+   "t1": 37.546,
+   "start": 1082,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "capsule"
+  },
+  {
+   "i": 20,
+   "t0": 37.546,
+   "t1": 40.561,
+   "start": 1127,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "map"
+  },
+  {
+   "i": 21,
+   "t0": 40.561,
+   "t1": 42.741,
+   "start": 1218,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "arrival"
+  },
+  {
+   "i": 22,
+   "t0": 42.741,
+   "t1": 43.52,
+   "start": 1283,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "arrived"
+  },
+  {
+   "i": 23,
+   "t0": 43.52,
+   "t1": 46.418,
+   "start": 1307,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "rescuers"
+  },
+  {
+   "i": 24,
+   "t0": 46.418,
+   "t1": 48.378,
+   "start": 1394,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "walk_out"
+  },
+  {
+   "i": 25,
+   "t0": 48.378,
+   "t1": 49.127,
+   "start": 1452,
+   "look": "story_morning",
+   "kind": "Cam",
+   "name": "walked"
+  },
+  {
+   "i": 26,
+   "t0": 49.127,
+   "t1": 52.011,
+   "start": 1475,
+   "look": "story_day",
+   "kind": "Cam",
+   "name": "medal"
+  },
+  {
+   "i": 27,
+   "t0": 52.011,
+   "t1": 56.117,
+   "start": 1561,
+   "look": "story_room",
+   "kind": "Cam",
+   "name": "photo"
+  },
+  {
+   "i": 28,
+   "t0": 56.117,
+   "t1": 59.419,
+   "start": 1685,
+   "look": "story_room",
+   "kind": "Cam",
+   "name": "debate"
+  },
+  {
+   "i": 29,
+   "t0": 59.419,
+   "t1": 63.098,
+   "start": 1784,
+   "look": "story_gold",
+   "kind": "Cam",
+   "name": "punchline"
+  }
+ ]
+}
