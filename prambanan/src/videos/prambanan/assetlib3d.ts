@@ -623,7 +623,7 @@ export const makePerwaraCounter = (progress = 1): Asset3D => {
   const ups: Updater[] = [];
   groundSlab(g, 15.5, 10.5, "grass", 0, -0.4);
   groundSlab(g, 14.6, 9.4, "paving", 0, -0.4, 0.03);
-  const cols = 10, rows = 6;
+  const cols = 8, rows = 5;
   const restoredCount = Math.round(clamp01(progress) * 6);
   // Restored positions: front row, spread so they read as a small set.
   const restoredIdx = new Set([1, 3, 5, 7, 12, 17].slice(0, restoredCount));
@@ -631,14 +631,14 @@ export const makePerwaraCounter = (progress = 1): Asset3D => {
   let idx = 0;
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      const x = (col - (cols - 1) / 2) * 1.42;
+      const x = (col - (cols - 1) / 2) * 1.38;
       const z = 3.1 - row * 1.38;
       const isRestored = restoredIdx.has(idx);
       const seed = 300 + idx * 7;
       const r = rng(seed);
       const shrine = isRestored
-        ? perwara(2.05, 0, seed, true)
-        : perwara(1.55 + r() * 0.35, 0.45 + r() * 0.5, seed);
+        ? perwara(2.35, 0, seed, true)
+        : perwara(1.85 + r() * 0.35, 0.45 + r() * 0.5, seed);
       shrine.position.set(x, 0.05, z);
       g.add(shrine);
       if (isRestored) {
@@ -957,7 +957,7 @@ export const makeEnvPrambananUtama = (): Asset3D => {
   bush(g, -3.1, 2.9, 1.1, 143); bush(g, 3.2, 3.0, 1.0, 145);
   bush(g, -6.0, 3.4, 0.9, 147); bush(g, 6.1, 3.5, 0.95, 149);
   for (const sx of [-1, 1]) {
-    ups.push(flagOnPole(g, sx * 2.5, 3.6, 3.4, ["#B82A2A", "#F5EFE0"], 1.35, 0.85));
+    ups.push(flagOnPole(g, sx * 3.5, 0.4, 3.1, ["#B82A2A", "#F5EFE0"], 1.1, 0.7));
   }
   ups.push(circlingBirds(g, 5, 4.6, 8.3, 151));
   ups.push(fallingLeaves(g, 16, { x: 13, z: 8, top: 5.2 }, 153));
@@ -990,7 +990,8 @@ export const makeEnvPerwaraRuntuh = (): Asset3D => {
   standingArca.position.set(3.9, 0.03, 2.6); standingArca.rotation.y = -0.35; g.add(standingArca);
   ups.push(rainTree(g, -6.7, -1.2, 4.8, 191));
   ups.push(rainTree(g, 6.8, -1.6, 4.4, 193));
-  ups.push(rainTree(g, 0.4, -4.6, 5.2, 197));
+  ups.push(rainTree(g, -5.9, -4.4, 3.7, 197));
+  ups.push(rainTree(g, 6.0, -4.4, 3.5, 198));
   bush(g, -6.2, 2.8, 1.2, 199); bush(g, 6.3, 3.1, 1.1, 201);
   ups.push(grassTufts(g, 42, { x: 14, z: 9 }, 203));
   ups.push(mistSheets(g, 4, 14, 205));

@@ -93,7 +93,7 @@ const win = (a: number, b: number) => (u: number) =>
 const SHOTS: Shot[] = [
   { id: "S01", start: 0, end: 152, plate: "PROP_PELAT_218", plate2: "PROP_PELAT_6", plate2At: 0.65,
     segs: [{ until: 1, env: makeEnvPrambananUtama, bg: "#DCE8D8",
-      camFrom: [0.4, 2.6, 10.6], camTo: [0.05, 2.45, 9.8], target: [-0.2, 2.5, 0],
+      camFrom: [0.4, 2.6, 12.3], camTo: [0.05, 2.45, 11.5], target: [-0.2, 2.5, 0],
       cast: [
         { char: "CHAR_ARKEOLOG", x: -0.65, z: 3.4, h: 3.05, seed: 11, gesture: "point", gu: hold, propL: "PROP_PAHAT", lookFrom: -1, lookAt: 0 },
         { char: "CHAR_PEKERJA_1", x: 1.15, z: 1.6, h: 2.3, seed: 12, mode: "walk", move: [-1.3, 0.5], propR: "PROP_BATU", amp: 0.85 },
@@ -101,14 +101,14 @@ const SHOTS: Shot[] = [
       ] }] },
   { id: "S02", start: 153, end: 237, label: "Prambanan",
     segs: [{ until: 1, env: makeEnvPerwaraRuntuh, bg: "#E4DCC4",
-      camFrom: [-0.3, 2.2, 8.2], camTo: [0.05, 2.1, 7.6], target: [0, 1.9, 0.4],
+      camFrom: [-0.3, 2.2, 9.9], camTo: [0.05, 2.1, 9.3], target: [0, 1.9, 0.4],
       cast: [
         { char: "CHAR_ARKEOLOG", x: -0.35, z: 2.4, h: 2.95, seed: 21, gesture: "surprise", gu: win(0.1, 0.95), lookAt: 0.7 },
         { char: "CHAR_ARKEOLOG_2", x: 1.1, z: 1.0, h: 2.35, seed: 22, gesture: "point", gu: win(0.4, 1), facing: -1, lookAt: -0.8 },
       ] }] },
   { id: "S03", start: 238, end: 333, plate: "PROP_PELAT_240",
     segs: [{ until: 1, env: makeEnvPrambananUtama, bg: "#F0E2BC",
-      camFrom: [-0.5, 2.7, 11.4], camTo: [0.1, 2.55, 10.4], target: [0, 2.6, 0],
+      camFrom: [-0.5, 2.7, 13.1], camTo: [0.1, 2.55, 12.1], target: [0, 2.6, 0],
       cast: [
         { char: "CHAR_RAJA_MATARAM", x: -0.55, z: 3.2, h: 2.95, seed: 31, gesture: "orate", gu: (u) => 0.15 + 0.6 * u, lookAt: 0.6 },
         { char: "CHAR_PUNGGAWA_1", x: 1.05, z: 1.7, h: 2.4, seed: 32, gesture: "bow", gu: hold, facing: -1 },
@@ -117,12 +117,12 @@ const SHOTS: Shot[] = [
   { id: "S04", start: 334, end: 480, plate: "PROP_PELAT_224", plate2: "PROP_PELAT_6", plate2At: 0.58,
     segs: [
       { until: 0.58, env: () => makePerwaraCounter(0), bg: "#DCE8D8",
-        camFrom: [0.5, 4.4, 11.8], camTo: [0.1, 4.1, 11.0], target: [0, 1.3, 0],
+        camFrom: [0.5, 5.2, 10.6], camTo: [0.1, 4.9, 10.0], target: [0, 1.0, 0],
         cast: [
           { char: "CHAR_ARKEOLOG", x: -0.8, z: 4.2, h: 2.9, seed: 41, gesture: "point", gu: hold, lookAt: 0.8 },
         ] },
       { until: 1, env: () => makePerwaraCounter(1), bg: "#DCE8D8",
-        camFrom: [0.1, 4.1, 11.0], camTo: [-0.3, 3.7, 10.2], target: [0, 1.25, 0],
+        camFrom: [0.1, 4.9, 10.0], camTo: [-0.3, 4.6, 9.4], target: [0, 1.0, 0],
         cast: [
           { char: "CHAR_ARKEOLOG", x: -0.8, z: 4.2, h: 2.9, seed: 41, gesture: "surprise", gu: win(0.6, 1), lookAt: 0.8 },
           { char: "CHAR_ARKEOLOG_2", x: 1.15, z: 3.4, h: 2.35, seed: 42, mode: "walk", move: [-0.9, 0.4], amp: 0.85 },
@@ -130,14 +130,14 @@ const SHOTS: Shot[] = [
     ] },
   { id: "S05", start: 481, end: 568, label: "Reruntuhan",
     segs: [{ until: 1, env: makeEnvPerwaraRuntuh, bg: "#E0D6BA",
-      camFrom: [0.3, 2.15, 7.8], camTo: [0, 2.05, 7.2], target: [-0.1, 1.85, 0.4],
+      camFrom: [0.3, 2.15, 9.5], camTo: [0, 2.05, 8.9], target: [-0.1, 1.85, 0.4],
       cast: [
         { char: "CHAR_ARKEOLOG", x: -0.55, z: 2.5, h: 2.95, seed: 51, gesture: "point", gu: hold, propR: "PROP_BATU", lookAt: 0.8 },
         { char: "CHAR_PEKERJA_2", x: 1.1, z: 1.2, h: 2.35, seed: 52, mode: "walk", move: [-1.2, 0.5], propR: "PROP_BATU", amp: 0.85 },
       ] }] },
   { id: "S06", start: 569, end: 696, label: "Trimurti",
     segs: [{ until: 1, env: makeEnvPrambananUtama, bg: "#F2E4C0",
-      camFrom: [0.4, 2.65, 11.0], camTo: [0, 2.5, 10.2], target: [0, 2.6, 0],
+      camFrom: [0.4, 2.65, 12.7], camTo: [0, 2.5, 11.9], target: [0, 2.6, 0],
       cast: [
         { char: "CHAR_PUNGGAWA_1", x: -0.7, z: 3.1, h: 2.85, seed: 61, gesture: "orate", gu: (u) => 0.15 + 0.6 * u, lookAt: 0.7 },
         { char: "CHAR_PUNGGAWA_2", x: 1.0, z: 1.8, h: 2.4, seed: 62, gesture: "bow", gu: hold, facing: -1 },
@@ -145,7 +145,7 @@ const SHOTS: Shot[] = [
       ] }] },
   { id: "S07", start: 697, end: 820, label: "Jawa Timur",
     segs: [{ until: 1, env: makeEnvPrambananUtama, bg: "#E8D9B8",
-      camFrom: [-0.4, 2.5, 10.4], camTo: [0.2, 2.4, 9.8], target: [0, 2.4, 0],
+      camFrom: [-0.4, 2.5, 12.1], camTo: [0.2, 2.4, 11.5], target: [0, 2.4, 0],
       cast: [
         { char: "CHAR_RAJA_MATARAM", x: -1.15, z: 2.9, h: 2.85, seed: 71, mode: "walk", move: [1.9, 0.35], gesture: "point", gu: win(0.1, 0.8), lookAt: 0.9 },
         { char: "CHAR_PUNGGAWA_1", x: -1.7, z: 1.4, h: 2.4, seed: 72, mode: "walk", move: [1.8, 0.4], amp: 0.85 },
@@ -153,21 +153,21 @@ const SHOTS: Shot[] = [
       ] }] },
   { id: "S08", start: 821, end: 907, label: "Gempa",
     segs: [{ until: 1, env: makeEnvGempa, bg: "#D8C8A8", sunI: 1.9,
-      camFrom: [0.3, 2.5, 10.2], camTo: [-0.1, 2.35, 9.5], target: [0, 2.4, 0],
+      camFrom: [0.3, 2.5, 11.9], camTo: [-0.1, 2.35, 11.2], target: [0, 2.4, 0],
       cast: [
         { char: "CHAR_WARGA_1", x: -0.85, z: 3.0, h: 2.8, seed: 81, mode: "run", move: [1.5, 0.4], gesture: "surprise", gu: hold },
         { char: "CHAR_WARGA_2", x: 1.05, z: 1.7, h: 2.4, seed: 82, mode: "run", move: [-1.5, 0.5], gesture: "surprise", gu: hold, facing: -1 },
       ] }] },
   { id: "S09", start: 908, end: 990,
     segs: [{ until: 1, env: makeEnvPerwaraRuntuh, bg: "#4A4038", sun: "#FFC890", sunI: 1.5,
-      camFrom: [0, 2.1, 7.4], camTo: [0, 2.05, 6.8], target: [0, 1.85, 0.4],
+      camFrom: [0, 2.1, 9.1], camTo: [0, 2.05, 8.5], target: [0, 1.85, 0.4],
       cast: [
         { char: "CHAR_ARKEOLOG", x: -0.3, z: 2.5, h: 3.0, seed: 91, gesture: "surprise", gu: win(0.15, 1), lookFrom: 0.8, lookAt: 0 },
         { char: "CHAR_ARKEOLOG_2", x: 1.05, z: 1.1, h: 2.35, seed: 92, gesture: "point", gu: hold, facing: -1, lookAt: -0.8 },
       ] }] },
   { id: "S10", start: 991, end: 1136, label: "Batu Dijarah",
     segs: [{ until: 1, env: makeEnvPenjarahanBatu, bg: "#E4D4AC",
-      camFrom: [-0.35, 2.2, 8.6], camTo: [0.05, 2.1, 8.0], target: [0, 1.9, 0.4],
+      camFrom: [-0.35, 2.2, 10.3], camTo: [0.05, 2.1, 9.7], target: [0, 1.9, 0.4],
       cast: [
         { char: "CHAR_WARGA_1", x: -1.15, z: 2.6, h: 2.75, seed: 101, mode: "walk", move: [1.6, 0.35], propR: "PROP_BATU" },
         { char: "CHAR_WARGA_2", x: -1.6, z: 1.1, h: 2.4, seed: 102, mode: "walk", move: [1.7, 0.4], propR: "PROP_ARCA", amp: 0.85 },
@@ -175,7 +175,7 @@ const SHOTS: Shot[] = [
       ] }] },
   { id: "S11", start: 1137, end: 1229, plate: "PROP_PELAT_1918",
     segs: [{ until: 1, env: makeEnvPemugaran1918, bg: "#E8DCBE",
-      camFrom: [0.35, 2.35, 9.2], camTo: [0, 2.25, 8.6], target: [0, 2.15, 0.2],
+      camFrom: [0.35, 2.35, 10.9], camTo: [0, 2.25, 10.3], target: [0, 2.15, 0.2],
       cast: [
         { char: "CHAR_PEKERJA_1", x: -0.8, z: 2.8, h: 2.85, seed: 111, gesture: "holdProp", gu: hold, propR: "PROP_BATU" },
         { char: "CHAR_PEKERJA_2", x: 0.95, z: 1.6, h: 2.4, seed: 112, mode: "walk", move: [-1.2, 0.45], propR: "PROP_BATU", amp: 0.85 },
@@ -183,7 +183,7 @@ const SHOTS: Shot[] = [
       ] }] },
   { id: "S12", start: 1230, end: 1432, label: "10-30%",
     segs: [{ until: 1, env: makeEnvPerwaraRuntuh, bg: "#E0D2B0",
-      camFrom: [-0.3, 2.15, 8.0], camTo: [0.05, 2.05, 7.4], target: [-0.05, 1.85, 0.4],
+      camFrom: [-0.3, 2.15, 9.7], camTo: [0.05, 2.05, 9.1], target: [-0.05, 1.85, 0.4],
       extra: [{ build: makePropBatuPuzzle, x: 1.15, z: 0.6, s: 0.8 }],
       cast: [
         { char: "CHAR_ARKEOLOG", x: -0.6, z: 2.5, h: 2.95, seed: 121, gesture: "point", gu: win(0.35, 1), propL: "PROP_PAHAT", lookAt: 0.9 },
@@ -191,7 +191,7 @@ const SHOTS: Shot[] = [
       ] }] },
   { id: "S13", start: 1433, end: 1594, label: "Puzzle Raksasa",
     segs: [{ until: 1, env: makeEnvPerwaraPugar, bg: "#DCE4C8",
-      camFrom: [0.35, 2.25, 8.8], camTo: [0, 2.15, 8.2], target: [0, 1.95, 0.3],
+      camFrom: [0.35, 2.25, 10.5], camTo: [0, 2.15, 9.9], target: [0, 1.95, 0.3],
       extra: [{ build: makePropBatuPuzzle, x: -1.25, z: 0.8, s: 0.85 },
               { build: makePropArca, x: 1.3, z: 0.2, s: 0.8 }],
       cast: [
@@ -201,7 +201,7 @@ const SHOTS: Shot[] = [
   { id: "S14", start: 1595, end: 1909, plate: "PROP_PELAT_2026", plate2: "PROP_PELAT_218", plate2At: 0.44,
     segs: [
       { until: 0.44, env: makeEnvRestorasi2026, bg: "#D8E8DC",
-        camFrom: [-0.35, 2.45, 9.8], camTo: [0.05, 2.35, 9.2], target: [0, 2.3, 0.2],
+        camFrom: [-0.35, 2.45, 11.5], camTo: [0.05, 2.35, 10.9], target: [0, 2.3, 0.2],
         extra: [{ build: makePropPerancah, x: 1.35, z: -0.6, s: 0.75 }],
         cast: [
           { char: "CHAR_ARKEOLOG", x: -0.7, z: 2.9, h: 2.9, seed: 141, gesture: "point", gu: hold, lookAt: 0.8 },
@@ -209,7 +209,7 @@ const SHOTS: Shot[] = [
           { char: "CHAR_PEKERJA_1", x: -1.6, z: 1.2, h: 2.35, seed: 143, mode: "walk", move: [1.3, 0.4], propR: "PROP_BATU", amp: 0.85 },
         ] },
       { until: 1, env: makeEnvPrambananUtama, bg: "#DCE8D8",
-        camFrom: [0.05, 2.45, 9.8], camTo: [0.4, 2.6, 10.6], target: [-0.2, 2.5, 0],
+        camFrom: [0.05, 2.45, 11.5], camTo: [0.4, 2.6, 12.3], target: [-0.2, 2.5, 0],
         cast: [
           { char: "CHAR_ARKEOLOG", x: -0.65, z: 3.4, h: 3.05, seed: 151, gesture: "point", gu: (u) => 0.42 * (1 - u * 0.6), propL: "PROP_PAHAT", lookAt: 0 },
           { char: "CHAR_PEKERJA_1", x: -1.8, z: 0.6, h: 2.3, seed: 152, mode: "walk", move: [2.4, 0.5], propR: "PROP_BATU", amp: 0.85 },
