@@ -957,7 +957,7 @@ export const makeEnvPrambananUtama = (): Asset3D => {
   bush(g, -3.1, 2.9, 1.1, 143); bush(g, 3.2, 3.0, 1.0, 145);
   bush(g, -6.0, 3.4, 0.9, 147); bush(g, 6.1, 3.5, 0.95, 149);
   for (const sx of [-1, 1]) {
-    ups.push(flagOnPole(g, sx * 3.5, 0.4, 3.1, ["#B82A2A", "#F5EFE0"], 1.1, 0.7));
+    ups.push(flagOnPole(g, sx * 2.9, 0.4, 3.1, ["#B82A2A", "#F5EFE0"], 1.1, 0.7));
   }
   ups.push(circlingBirds(g, 5, 4.6, 8.3, 151));
   ups.push(fallingLeaves(g, 16, { x: 13, z: 8, top: 5.2 }, 153));
