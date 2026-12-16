@@ -1265,21 +1265,11 @@ export const makeEnvPasarEmas = (): Asset3D => {
       seg.castShadow = false;
     }
   }
-  // Banner over the lane and pennants at the corners.
-  for (const sx of [-1, 1]) cyl(g, 0.05, 0.06, 5.4, MT(woodTex(true)), sx * 2.05, 2.7, 3.65, 9);
-  const bannerTex = wideTextTex("adiBannerPasar", ["PASAR EMAS"], "#5E1E14", "#F5D98A", "SWARNADWIPA");
-  const banner = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.95),
-    new THREE.MeshStandardMaterial({ map: bannerTex, side: THREE.DoubleSide, roughness: 0.9, bumpMap: noiseTex(), bumpScale: 0.3 }));
-  banner.position.set(0, 4.55, 3.65); banner.castShadow = true; g.add(banner);
-  const bannerBase = Float32Array.from((banner.geometry.attributes.position as THREE.BufferAttribute).array as Float32Array);
-  ups.push((t) => {
-    const pos = banner.geometry.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < pos.count; i++) {
-      const bx = bannerBase[i * 3], by = bannerBase[i * 3 + 1];
-      pos.setZ(i, Math.sin(bx * 2.4 - t * 3.6) * 0.07 * (0.5 - by / 1.55));
-    }
-    pos.needsUpdate = true; banner.geometry.computeVertexNormals();
-  });
+  // No text banner: rev4 foreground banner cropped at frame top
+  // and hid PASAR EMAS. Tall pennants fill the sky instead, the
+  // shot label carries the words.
+  ups.push(umbul(g, -1.85, 0.5, 5.6, ["#B82A2A", "#F5EFE0", "#C9971F", "#B82A2A"], 695));
+  ups.push(umbul(g, 1.85, 0.5, 5.6, ["#C9971F", "#B82A2A", "#F5EFE0", "#C9971F"], 697));
   const stripes = ["#B82A2A", "#F5EFE0", "#C9971F", "#B82A2A"];
   ups.push(umbul(g, -6.9, 4.2, 4.7, stripes, 691));
   ups.push(umbul(g, 6.9, 4.2, 4.7, stripes, 701));
