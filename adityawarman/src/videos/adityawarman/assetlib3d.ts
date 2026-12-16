@@ -1266,11 +1266,11 @@ export const makeEnvPasarEmas = (): Asset3D => {
     }
   }
   // Banner over the lane and pennants at the corners.
-  for (const sx of [-1, 1]) cyl(g, 0.05, 0.06, 4.9, MT(woodTex(true)), sx * 2.35, 2.45, -0.55, 9);
+  for (const sx of [-1, 1]) cyl(g, 0.05, 0.06, 5.4, MT(woodTex(true)), sx * 2.05, 2.7, 3.65, 9);
   const bannerTex = wideTextTex("adiBannerPasar", ["PASAR EMAS"], "#5E1E14", "#F5D98A", "SWARNADWIPA");
   const banner = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.95),
     new THREE.MeshStandardMaterial({ map: bannerTex, side: THREE.DoubleSide, roughness: 0.9, bumpMap: noiseTex(), bumpScale: 0.3 }));
-  banner.position.set(0, 4.12, -0.55); banner.castShadow = true; g.add(banner);
+  banner.position.set(0, 4.55, 3.65); banner.castShadow = true; g.add(banner);
   const bannerBase = Float32Array.from((banner.geometry.attributes.position as THREE.BufferAttribute).array as Float32Array);
   ups.push((t) => {
     const pos = banner.geometry.attributes.position as THREE.BufferAttribute;
