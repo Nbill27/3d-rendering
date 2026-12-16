@@ -1,0 +1,67 @@
+# Adityawarman stills 14 shot + motion gate 16 frame. Push TERAKHIR.
+name: Render Adityawarman stills
+on:
+  push:
+    branches: [adityawarman]
+    paths: [.github/workflows/render-adityawarman-stills-rev3.yml]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: AdityawarmanStills, frame: 0, name: "S01" }
+          - { comp: AdityawarmanStills, frame: 1, name: "S02" }
+          - { comp: AdityawarmanStills, frame: 2, name: "S03" }
+          - { comp: AdityawarmanStills, frame: 3, name: "S04" }
+          - { comp: AdityawarmanStills, frame: 4, name: "S05" }
+          - { comp: AdityawarmanStills, frame: 5, name: "S06" }
+          - { comp: AdityawarmanStills, frame: 6, name: "S07" }
+          - { comp: AdityawarmanStills, frame: 7, name: "S08" }
+          - { comp: AdityawarmanStills, frame: 8, name: "S09" }
+          - { comp: AdityawarmanStills, frame: 9, name: "S10" }
+          - { comp: AdityawarmanStills, frame: 10, name: "S11" }
+          - { comp: AdityawarmanStills, frame: 11, name: "S12" }
+          - { comp: AdityawarmanStills, frame: 12, name: "S13" }
+          - { comp: AdityawarmanStills, frame: 13, name: "S14" }
+          - { comp: AdityawarmanMotionTest, frame: 0, name: "motion-jalan-00" }
+          - { comp: AdityawarmanMotionTest, frame: 15, name: "motion-jalan-15" }
+          - { comp: AdityawarmanMotionTest, frame: 30, name: "motion-jalan-30" }
+          - { comp: AdityawarmanMotionTest, frame: 45, name: "motion-jalan-45" }
+          - { comp: AdityawarmanMotionTest, frame: 60, name: "motion-orasi-00" }
+          - { comp: AdityawarmanMotionTest, frame: 75, name: "motion-orasi-15" }
+          - { comp: AdityawarmanMotionTest, frame: 90, name: "motion-orasi-30" }
+          - { comp: AdityawarmanMotionTest, frame: 105, name: "motion-orasi-45" }
+          - { comp: AdityawarmanMotionTest, frame: 120, name: "motion-lari-00" }
+          - { comp: AdityawarmanMotionTest, frame: 135, name: "motion-lari-15" }
+          - { comp: AdityawarmanMotionTest, frame: 150, name: "motion-lari-30" }
+          - { comp: AdityawarmanMotionTest, frame: 165, name: "motion-lari-45" }
+          - { comp: AdityawarmanMotionTest, frame: 180, name: "motion-angkat-00" }
+          - { comp: AdityawarmanMotionTest, frame: 195, name: "motion-angkat-15" }
+          - { comp: AdityawarmanMotionTest, frame: 210, name: "motion-angkat-30" }
+          - { comp: AdityawarmanMotionTest, frame: 225, name: "motion-angkat-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: adityawarman }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: adityawarman
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: adityawarman
+      - run: npx remotion browser install
+        working-directory: adityawarman
+      - run: |
+          mkdir -p stills-out
+          npx remotion still src/index.ts ${{ matrix.comp }} stills-out/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: adityawarman
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adityawarman-rev3-${{ matrix.name }}
+          path: adityawarman/stills-out/${{ matrix.name }}.jpg
+          retention-days: 2
