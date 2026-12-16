@@ -1231,6 +1231,8 @@ export const makeEnvPasarEmas = (): Asset3D => {
   // Village roofs behind the market so the back layer stays full.
   rumahGadang(g, -4.6, -4.6, 5.6, 1, 601, 0.16, ups);
   rumahGadang(g, 4.7, -4.7, 5.6, 1, 607, -0.16, ups);
+  // Centre back house, gonjong peaks fill the sky band rev5 left empty.
+  rumahGadang(g, 0, -6.0, 7.2, 2, 603, 0, ups);
   // Stall rows: back row faces camera, side rows face the lane.
   ups.push(marketStall(g, -3.3, -2.15, 0, 613, "#B82A2A", "#F5EFE0", "gold"));
   ups.push(marketStall(g, 3.35, -2.15, 0, 617, "#2E6E5E", "#F5EFE0", "gold"));
@@ -1268,8 +1270,8 @@ export const makeEnvPasarEmas = (): Asset3D => {
   // No text banner: rev4 foreground banner cropped at frame top
   // and hid PASAR EMAS. Tall pennants fill the sky instead, the
   // shot label carries the words.
-  ups.push(umbul(g, -1.85, 0.5, 5.6, ["#B82A2A", "#F5EFE0", "#C9971F", "#B82A2A"], 695));
-  ups.push(umbul(g, 1.85, 0.5, 5.6, ["#C9971F", "#B82A2A", "#F5EFE0", "#C9971F"], 697));
+  ups.push(umbul(g, -1.35, -0.6, 6.2, ["#B82A2A", "#F5EFE0", "#C9971F", "#B82A2A"], 695));
+  ups.push(umbul(g, 1.35, -0.6, 6.2, ["#C9971F", "#B82A2A", "#F5EFE0", "#C9971F"], 697));
   const stripes = ["#B82A2A", "#F5EFE0", "#C9971F", "#B82A2A"];
   ups.push(umbul(g, -6.9, 4.2, 4.7, stripes, 691));
   ups.push(umbul(g, 6.9, 4.2, 4.7, stripes, 701));
