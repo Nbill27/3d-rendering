@@ -137,8 +137,8 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvSungaiEmas, bg: "#D8E8D0",
       camFrom: [0.5, 2.45, 10.6], camTo: [-0.2, 2.3, 9.8], target: [0, 2.05, -0.2],
       cast: [
-        { char: "CHAR_PENAMBANG", x: -1.15, z: 2.8, h: 2.85, seed: 71, mode: "walk", move: [2.2, 0.2], propR: "PROP_EMAS" },
-        { char: "CHAR_ADITYA", x: 0.75, z: 2.2, h: 2.9, seed: 72, gesture: "point", gu: hold },
+        { char: "CHAR_PENAMBANG", x: -1.45, z: 1.6, h: 2.4, seed: 71, mode: "walk", move: [1.2, 0.2], propR: "PROP_EMAS" },
+        { char: "CHAR_ADITYA", x: 0.35, z: 3.25, h: 3.1, seed: 72, gesture: "point", gu: hold },
         { char: "CHAR_WARGA_MINANG", x: -1.65, z: 0.7, h: 2.25, seed: 73, mode: "walk", move: [1.9, 0.4], propR: "PROP_KARUNG_EMAS" },
       ] }] },
   { id: "S08", start: 531, end: 660, label: "JALUR EMAS",
