@@ -3,7 +3,7 @@ name: Render Adityawarman stills
 on:
   push:
     branches: [adityawarman]
-    paths: [.github/workflows/render-adityawarman-rev1-rev1.yml]
+    paths: [.github/workflows/render-adityawarman-stills-rev1.yml]
   workflow_dispatch:
 jobs:
   still:
