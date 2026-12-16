@@ -23,7 +23,7 @@ import {
 import { SUBTITLE_WORDS } from "./subtitleWords";
 
 export const ADITYA_FRAMES = 1469;
-export const SHOT_MIDS = [33,102,161,234,344,421,484,596,747,855,906,1025,1134,1280,1393];
+export const SHOT_MIDS = [33,102,161,234,344,421,484,596,747,905,1017,1134,1264,1393];
 export const MOTION_FRAMES = 240;
 
 const PROP_META: Record<string, { size: [number, number]; pivot: [number, number]; h: number }> = {
@@ -127,18 +127,18 @@ const SHOTS: Shot[] = [
       ] }] },
   { id: "S06", start: 406, end: 436, plate: "PROP_PELAT_EMAS",
     segs: [{ until: 1, env: makeEnvSungaiEmas, bg: "#F0E4B8",
-      camFrom: [0, 2.1, 8.2], camTo: [0, 2.05, 7.6], target: [0, 2.0, 0.8],
+      camFrom: [0, 2.15, 9.9], camTo: [0, 2.1, 9.3], target: [-0.2, 2.0, 0.8],
       extra: [{ build: makePropTumpukanEmas, x: 0.95, z: 1.7, s: 1.1 }],
       cast: [
-        { char: "CHAR_ADITYA", x: -0.75, z: 3.0, h: 3.15, seed: 61, gesture: "holdProp", gu: hold, propR: "PROP_EMAS" },
+        { char: "CHAR_ADITYA", x: -0.45, z: 3.0, h: 3.15, seed: 61, gesture: "holdProp", gu: hold, propR: "PROP_EMAS" },
         { char: "CHAR_PENAMBANG", x: 1.35, z: 1.1, h: 2.35, seed: 62, facing: -1, gesture: "point", gu: hold },
       ] }] },
   { id: "S07", start: 437, end: 530, label: "BUKIT BARISAN",
     segs: [{ until: 1, env: makeEnvSungaiEmas, bg: "#D8E8D0",
-      camFrom: [0.7, 2.9, 12.2], camTo: [-0.3, 2.6, 11.0], target: [0, 2.5, -0.4],
+      camFrom: [0.5, 2.45, 10.6], camTo: [-0.2, 2.3, 9.8], target: [0, 2.05, -0.2],
       cast: [
         { char: "CHAR_PENAMBANG", x: -1.15, z: 2.8, h: 2.85, seed: 71, mode: "walk", move: [2.2, 0.2], propR: "PROP_EMAS" },
-        { char: "CHAR_ADITYA", x: 0.85, z: 1.7, h: 2.6, seed: 72, gesture: "point", gu: hold },
+        { char: "CHAR_ADITYA", x: 0.75, z: 2.2, h: 2.9, seed: 72, gesture: "point", gu: hold },
         { char: "CHAR_WARGA_MINANG", x: -1.65, z: 0.7, h: 2.25, seed: 73, mode: "walk", move: [1.9, 0.4], propR: "PROP_KARUNG_EMAS" },
       ] }] },
   { id: "S08", start: 531, end: 660, label: "JALUR EMAS",
@@ -150,7 +150,7 @@ const SHOTS: Shot[] = [
         { char: "CHAR_PEDAGANG", x: 1.2, z: 1.5, h: 2.35, seed: 82, facing: -1, gesture: "greet", gu: win(0.3, 0.9), propL: "PROP_KARUNG_EMAS" },
         { char: "CHAR_PENAMBANG", x: -1.7, z: 0.6, h: 2.25, seed: 83, mode: "walk", move: [1.6, 0.4], propR: "PROP_EMAS" },
       ] }] },
-  { id: "S09", start: 661, end: 832, plate: "PROP_PELAT_PAGARUYUNG", label: "PAGARUYUNG",
+  { id: "S09", start: 661, end: 832, plate: "PROP_PELAT_PAGARUYUNG",
     segs: [{ until: 1, env: makeEnvRumahGadang, bg: "#E2E4C4",
       camFrom: [0.5, 2.6, 11.6], camTo: [-0.1, 2.4, 10.6], target: [-0.1, 2.45, 0],
       cast: [
@@ -160,7 +160,7 @@ const SHOTS: Shot[] = [
       ] }] },
   { id: "S10", start: 833, end: 976, label: "MENGAMBIL ALIH",
     segs: [{ until: 1, env: makeEnvIstanaPagaruyung, bg: "#EAD9AE",
-      camFrom: [-0.4, 2.5, 11.0], camTo: [0.2, 2.35, 10.1], target: [0, 2.35, 0.2],
+      camFrom: [-0.3, 2.3, 10.0], camTo: [0.15, 2.2, 9.4], target: [0, 2.05, 0.2],
       cast: [
         { char: "CHAR_ADITYA", x: -0.6, z: 3.3, h: 3.05, seed: 101, gesture: "orate", gu: (u) => 0.1 + 0.8 * u, propL: "PROP_KERIS" },
         { char: "CHAR_UTUSAN", x: 1.25, z: 1.4, h: 2.3, seed: 102, facing: -1, gesture: "greet", gu: win(0.4, 1) },
@@ -175,9 +175,9 @@ const SHOTS: Shot[] = [
         { char: "CHAR_PEDAGANG", x: -1.4, z: 1.2, h: 2.3, seed: 112, mode: "walk", move: [1.5, 0.4], propR: "PROP_KARUNG_EMAS" },
         { char: "CHAR_PEDAGANG", x: 1.45, z: 0.8, h: 2.25, seed: 113, facing: -1, gesture: "greet", gu: win(0.3, 0.9) },
       ] }] },
-  { id: "S12", start: 1058, end: 1210, plate: "PROP_PELAT_28", label: "28 TAHUN",
+  { id: "S12", start: 1058, end: 1210, plate: "PROP_PELAT_28",
     segs: [{ until: 1, env: makeEnvIstanaPagaruyung, bg: "#E8D9B0",
-      camFrom: [0.6, 2.7, 12.0], camTo: [0, 2.5, 11.0], target: [-0.1, 2.5, 0],
+      camFrom: [0.4, 2.4, 10.8], camTo: [0, 2.3, 10.0], target: [-0.1, 2.15, 0],
       cast: [
         { char: "CHAR_ADITYA", x: -0.65, z: 3.4, h: 3.05, seed: 121, gesture: "orate", gu: (u) => 0.15 + 0.7 * u, propL: "PROP_KERIS" },
         { char: "CHAR_PENGAWAL", x: 1.2, z: 1.5, h: 2.3, seed: 122, mode: "walk", move: [-1.6, 0.5] },
