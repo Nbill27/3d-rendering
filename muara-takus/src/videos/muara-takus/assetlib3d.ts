@@ -415,8 +415,8 @@ function grassTufts(g: THREE.Group, count: number, seed: number, cx = 0, cz = 0,
   const r = rng(seed);
   for (let i = 0; i < count; i++) {
     const x = cx + (r() - 0.5) * 2 * ax, z = cz + (r() - 0.5) * 2 * az;
-    const h = 0.24 + r() * 0.34;
-    const blade = cone(g, 0.07 + r() * 0.06, h, leafMat(70 + (i % 6), 0x5E9040), x, y + h / 2, z, 6);
+    const h = 0.15 + r() * 0.22;
+    const blade = cone(g, 0.045 + r() * 0.04, h, leafMat(70 + (i % 6), 0x5E9040), x, y + h / 2, z, 6);
     blade.rotation.z = (r() - 0.5) * 0.35;
     blade.castShadow = false;
   }
@@ -432,14 +432,14 @@ function rock(g: THREE.Group, x: number, z: number, s: number, seed: number, y =
 function fallingLeaves(g: THREE.Group, count: number, seed: number, top = 6.5): Updater {
   const r = rng(seed);
   const leaves: Array<{ m: THREE.Mesh; x: number; z: number; ph: number; sp: number }> = [];
-  const geo = new THREE.PlaneGeometry(0.17, 0.12);
+  const geo = new THREE.PlaneGeometry(0.11, 0.08);
   for (let i = 0; i < count; i++) {
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
       color: i % 3 ? "#7FA84E" : "#C9A84C", roughness: 0.9, side: THREE.DoubleSide,
     }));
     m.castShadow = false;
     g.add(m);
-    leaves.push({ m, x: (r() - 0.5) * 9, z: -2 + r() * 6, ph: r(), sp: 0.10 + r() * 0.10 });
+    leaves.push({ m, x: (r() - 0.5) * 9, z: -2.5 + r() * 4.5, ph: r(), sp: 0.10 + r() * 0.10 });
   }
   return (t) => {
     for (const L of leaves) {
@@ -453,16 +453,16 @@ function fallingLeaves(g: THREE.Group, count: number, seed: number, top = 6.5): 
     }
   };
 }
-function circlingBirds(g: THREE.Group, count: number, seed: number, height = 8.5, radius = 7): Updater {
+function circlingBirds(g: THREE.Group, count: number, seed: number, height = 11, radius = 9): Updater {
   const r = rng(seed);
   const birds: Array<{ grp: THREE.Group; wl: THREE.Mesh; wr: THREE.Mesh; ph: number; rad: number; h: number }> = [];
-  const mat = plainMat("#2E3A42", 0.85, 12);
+  const mat = plainMat("#4A5A62", 0.85, 12);
   for (let i = 0; i < count; i++) {
     const grp = new THREE.Group();
-    const body = sph(grp, 0.13, mat, 0, 0, 0, 0.8);
+    const body = sph(grp, 0.09, mat, 0, 0, 0, 0.8);
     body.scale.z = 1.7;
-    const wl = box(grp, 0.62, 0.035, 0.22, mat, -0.36, 0.05, 0);
-    const wr = box(grp, 0.62, 0.035, 0.22, mat, 0.36, 0.05, 0);
+    const wl = box(grp, 0.44, 0.03, 0.16, mat, -0.26, 0.04, 0);
+    const wr = box(grp, 0.44, 0.03, 0.16, mat, 0.26, 0.04, 0);
     grp.traverse((o) => { o.castShadow = false; });
     g.add(grp);
     birds.push({ grp, wl, wr, ph: r() * 6.28, rad: radius * (0.75 + r() * 0.5), h: height + (r() - 0.5) * 2.2 });
@@ -708,15 +708,15 @@ function yearBoard(
   bd.rotation.y = ry;
   bd.scale.setScalar(s);
   g.add(bd);
-  cyl(bd, 0.07, 0.09, 2.5, woodMat(true), -0.85, 1.25, 0, 10);
-  cyl(bd, 0.07, 0.09, 2.5, woodMat(true), 0.85, 1.25, 0, 10);
+  cyl(bd, 0.07, 0.09, 3.9, woodMat(true), -0.75, 1.95, 0, 10);
+  cyl(bd, 0.07, 0.09, 3.9, woodMat(true), 0.75, 1.95, 0, 10);
   const tex = boardTex("mtBoard" + lines.join("_") + sub, lines, bg, fg, sub);
-  const board = mesh(bd, new THREE.BoxGeometry(2.7, 1.35, 0.12),
+  const board = mesh(bd, new THREE.BoxGeometry(2.05, 1.05, 0.12),
     [woodMat(true), woodMat(true), woodMat(true), woodMat(true),
      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }), woodMat(true)],
-    0, 2.15, 0);
+    0, 3.35, 0);
   board.castShadow = true;
-  box(bd, 2.9, 0.14, 0.3, woodMat(true), 0, 2.92, 0);
+  box(bd, 2.25, 0.14, 0.3, woodMat(true), 0, 3.95, 0);
   contact(g, x, z, 1.5 * s, 0.3);
   if (ups) {
     const ph = x * 1.3 + z;
@@ -730,14 +730,14 @@ function mapBoard(g: THREE.Group, x: number, z: number, ry = 0, s = 1) {
   bd.rotation.y = ry;
   bd.scale.setScalar(s);
   g.add(bd);
-  cyl(bd, 0.07, 0.09, 2.3, woodMat(true), -0.8, 1.15, 0, 10);
-  cyl(bd, 0.07, 0.09, 2.3, woodMat(true), 0.8, 1.15, 0, 10);
+  cyl(bd, 0.07, 0.09, 4.3, woodMat(true), -0.7, 2.15, 0, 10);
+  cyl(bd, 0.07, 0.09, 4.3, woodMat(true), 0.7, 2.15, 0, 10);
   const tex = mapTex();
-  mesh(bd, new THREE.BoxGeometry(2.25, 2.25, 0.12),
+  mesh(bd, new THREE.BoxGeometry(1.9, 1.9, 0.12),
     [woodMat(true), woodMat(true), woodMat(true), woodMat(true),
      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }), woodMat(true)],
-    0, 2.15, 0);
-  box(bd, 2.45, 0.14, 0.3, woodMat(true), 0, 3.36, 0);
+    0, 3.55, 0);
+  box(bd, 2.1, 0.14, 0.3, woodMat(true), 0, 4.58, 0);
   contact(g, x, z, 1.4 * s, 0.3);
   return bd;
 }
@@ -761,12 +761,12 @@ function boatGroup(s = 1, seed = 71): { grp: THREE.Group; update: Updater } {
     bow.scale.z = 0.55;
   }
   // Atap anyaman di tengah.
-  for (const px of [-0.85, 0.85]) for (const pz of [-0.55, 0.55]) {
-    cyl(grp, 0.045, 0.045, 1.25, woodMat(true), px, 1.2, pz, 8);
+  for (const px of [-0.95, 0.95]) for (const pz of [-0.55, 0.55]) {
+    cyl(grp, 0.045, 0.045, 2.35, woodMat(true), px, 1.75, pz, 8);
   }
-  const roof = box(grp, 2.25, 0.12, 1.65, clothMat("#B98A4E", "#8A6234"), 0, 1.92, 0);
+  const roof = box(grp, 2.35, 0.12, 1.65, clothMat("#B98A4E", "#8A6234"), 0, 2.98, 0);
   roof.rotation.z = 0.03;
-  const roof2 = box(grp, 2.25, 0.10, 0.95, clothMat("#A67C42", "#7E5A2C"), 0, 2.08, 0);
+  const roof2 = box(grp, 2.35, 0.10, 0.95, clothMat("#A67C42", "#7E5A2C"), 0, 3.14, 0);
   roof2.rotation.x = 0.0;
   // Muatan: karung dan guci.
   for (let i = 0; i < 4; i++) {
@@ -787,6 +787,11 @@ function boatGroup(s = 1, seed = 71): { grp: THREE.Group; update: Updater } {
   };
   return { grp, update };
 }
+export const makePropMapBoard = (): Asset3D => {
+  const g = new THREE.Group();
+  mapBoard(g, 0, 0, 0, 1);
+  return asset(g, 2.1, 4.7, 0.4, fallingLeaves(g, 6, 99, 4.6));
+};
 export const makePropPerahu = (): Asset3D => {
   const { grp, update } = boatGroup(1, 73);
   return asset(grp, 5.4, 3.0, 1.6, update);
@@ -853,8 +858,8 @@ export const makeEnvStupaTepiSungai = (): Asset3D => {
   grassTufts(g, 46, 117, 0, 1.8, 5.2, 3.4, 0.34);
   rock(g, -3.3, 3.6, 0.42, 118, 0.3);
   rock(g, 1.9, -0.6, 0.34, 119, 0.34);
-  bannerPole(g, -2.55, 0.9, 3.9, ["#E07B2A", "#F2C14E", "#E07B2A"], 121, ups);
-  bannerPole(g, 2.35, 0.7, 3.9, ["#C93A2A", "#F2C14E", "#C93A2A"], 122, ups);
+  bannerPole(g, -3.2, -0.6, 3.9, ["#E07B2A", "#F2C14E", "#E07B2A"], 121, ups);
+  bannerPole(g, 3.2, -0.6, 3.9, ["#C93A2A", "#F2C14E", "#C93A2A"], 122, ups);
   ups.push(fallingLeaves(g, 22, 123, 7.5));
   ups.push(circlingBirds(g, 5, 124, 9.2, 7.5));
   ups.push(mistSheets(g, 4, 125, 1.0));
@@ -869,15 +874,15 @@ export const makeEnvDebatAhli = (): Asset3D => {
   groundBase(g, "grass");
   box(g, 10, 0.3, 7.6, groundMat("dirt", 6, 5), 0, 0.15, -0.4);
   mahligaiStupa(g, 0.2, -4.4, 0.92, 32);
-  yearBoard(g, -1.72, -0.9, ["ABAD", "KE-7"], "KARBON 2022", "#3E5A3A", "#F6EBC8", 0.16, 0.88, ups);
-  yearBoard(g, 1.82, -0.9, ["ABAD", "KE-11"], "AHLI LAIN", "#7E3B26", "#F6EBC8", -0.16, 0.88, ups);
+  yearBoard(g, -1.08, -0.7, ["ABAD", "KE-7"], "KARBON 2022", "#3E5A3A", "#F6EBC8", 0.08, 1, ups);
+  yearBoard(g, 1.08, -0.7, ["ABAD", "KE-11"], "AHLI LAIN", "#7E3B26", "#F6EBC8", -0.08, 1, ups);
   // Tali galian dan patok oranye.
   const ropeMat = plainMat("#E07B2A", 0.8, 8);
-  for (const [x, z] of [[-3.4, 1.9], [3.4, 1.9], [-3.4, 3.6], [3.4, 3.6]] as Array<[number, number]>) {
+  for (const [x, z] of [[-3.4, 0.9], [3.4, 0.9]] as Array<[number, number]>) {
     cyl(g, 0.04, 0.05, 0.85, woodMat(true), x, 0.72, z, 8);
     sph(g, 0.09, ropeMat, x, 1.18, z);
   }
-  for (const z of [1.9, 3.6]) {
+  for (const z of [0.9]) {
     const rope = cyl(g, 0.028, 0.028, 6.8, ropeMat, 0, 1.14, z, 8);
     rope.rotation.z = Math.PI / 2;
   }
@@ -887,7 +892,7 @@ export const makeEnvDebatAhli = (): Asset3D => {
   box(g, 0.95, 0.55, 0.66, woodMat(true), 3.2, 0.58, 2.8, -0.25);
   cyl(g, 0.30, 0.24, 0.55, plainMat("#5E7A8A", 0.5, 6), 2.35, 0.58, 3.3, 16);
   const pile = makePropTumpukanBata();
-  pile.g.position.set(-1.9, 0.3, 3.1); pile.g.scale.setScalar(0.8);
+  pile.g.position.set(-2.7, 0.3, 2.1); pile.g.scale.setScalar(0.65);
   g.add(pile.g); ups.push(pile.update);
   rainTree(g, -4.5, -2.4, 6.8, 132, ups);
   rainTree(g, 4.6, -2.8, 6.2, 133, ups);
@@ -914,15 +919,14 @@ export const makeEnvKompleks = (): Asset3D => {
   brickWallRun(g, -3.4, 1.15, 4.6, 0.06);
   brickWallRun(g, 3.7, 1.15, 4.2, -0.06);
   brickGate(g, 0.15, 1.25, 0, 0.92);
-  mapBoard(g, -1.62, 0.55, 0.18, 0.85);
   rainTree(g, -4.8, -3.4, 7.4, 142, ups);
   rainTree(g, 4.9, -3.8, 6.6, 143, ups);
   palmTree(g, 4.6, 1.9, 5.4, 144, ups);
   bush(g, -1.8, 3.2, 0.9, 145);
   bush(g, 2.6, 3.5, 0.8, 146);
   grassTufts(g, 42, 147, 0, 2.8, 5.6, 2.4, 0.32);
-  bannerPole(g, -1.55, 0.2, 4.1, ["#E07B2A", "#F2C14E"], 148, ups);
-  bannerPole(g, 1.95, 0.2, 4.1, ["#C93A2A", "#F2C14E"], 149, ups);
+  bannerPole(g, -3.1, -0.7, 4.1, ["#E07B2A", "#F2C14E"], 148, ups);
+  bannerPole(g, 3.1, -0.7, 4.1, ["#C93A2A", "#F2C14E"], 149, ups);
   ups.push(fallingLeaves(g, 20, 150, 7.5));
   ups.push(circlingBirds(g, 5, 151, 9.4, 8));
   ups.push(mistSheets(g, 3, 152, 1.1));
@@ -938,22 +942,22 @@ export const makeEnvStupa14 = (): Asset3D => {
   groundBase(g, "grass");
   box(g, 10, 0.32, 8, groundMat("paving", 6, 5), 0, 0.16, -0.6);
   mahligaiStupa(g, -0.5, -2.9, 1.22, 34);
-  distantStupa(g, -3.9, -8.5, 1.05, "#7E94A0");
-  distantStupa(g, 3.8, -9.2, 0.9, "#8AA0A4");
-  distantStupa(g, 6.3, -7.4, 0.66, "#94A8AC");
+  distantStupa(g, -3.15, -7.6, 1.18, "#7E94A0");
+  distantStupa(g, 3.05, -8.0, 1.02, "#8AA0A4");
+  distantStupa(g, 5.6, -7.0, 0.66, "#94A8AC");
   // Tiang pengukur 14 meter dengan tanda tiap 2 meter.
   const ruler = new THREE.Group();
-  ruler.position.set(1.82, 0.32, 0.6);
+  ruler.position.set(1.58, 0.32, 0.6);
   g.add(ruler);
   cyl(ruler, 0.06, 0.08, 8.6, woodMat(true), 0, 4.3, 0, 10);
   for (let i = 0; i <= 7; i++) {
     const y = 0.5 + i * 1.13;
     box(ruler, i % 2 ? 0.42 : 0.66, 0.09, 0.09,
-      plainMat(i === 7 ? "#D63A2A" : "#F6EBC8", 0.7, 8), 0.28, y, 0);
+      plainMat(i === 7 ? "#D63A2A" : "#F6EBC8", 0.7, 8), -0.28, y, 0);
   }
-  const flagTop = box(ruler, 0.85, 0.4, 0.03, clothMat("#D63A2A", "#A82A1E"), 0.48, 8.42, 0);
+  const flagTop = box(ruler, 0.85, 0.4, 0.03, clothMat("#D63A2A", "#A82A1E"), -0.48, 8.42, 0);
   ups.push((t) => { flagTop.rotation.y = Math.sin(t * 3.4) * 0.42; });
-  contact(g, 1.82, 0.6, 0.5, 0.3, 0.34);
+  contact(g, 1.58, 0.6, 0.5, 0.3, 0.34);
   rainTree(g, -4.4, -1.2, 6.2, 162, ups);
   palmTree(g, 4.7, 1.4, 5.8, 163, ups);
   palmTree(g, -4.8, 2.2, 5.0, 164, ups);
@@ -961,7 +965,7 @@ export const makeEnvStupa14 = (): Asset3D => {
   bush(g, 3.9, 3.4, 0.85, 166);
   grassTufts(g, 44, 167, 0, 2.6, 5.4, 2.8, 0.32);
   rock(g, -2.4, 3.8, 0.4, 168, 0.3);
-  bannerPole(g, -2.7, 0.8, 4.0, ["#E07B2A", "#F2C14E", "#E07B2A"], 169, ups);
+  bannerPole(g, -3.25, -0.5, 4.0, ["#E07B2A", "#F2C14E", "#E07B2A"], 169, ups);
   ups.push(fallingLeaves(g, 22, 170, 8.5));
   ups.push(circlingBirds(g, 6, 171, 10.4, 8));
   ups.push(mistSheets(g, 4, 172, 1.2));
@@ -1048,25 +1052,25 @@ export const makeEnvGarisWaktu = (): Asset3D => {
   groundBase(g, "grass");
   box(g, 10.5, 0.3, 8, groundMat("dirt", 6, 5), 0, 0.15, -0.5);
   mahligaiStupa(g, 0.1, -4.8, 0.9, 37);
-  yearBoard(g, -1.95, -1.15, ["ABAD", "KE-7"], "KARBON 2022", "#3E5A3A", "#F6EBC8", 0.14, 0.85, ups);
-  yearBoard(g, 2.0, -1.15, ["ABAD", "KE-11"], "AHLI LAIN", "#7E3B26", "#F6EBC8", -0.14, 0.85, ups);
+  yearBoard(g, -1.08, -0.85, ["ABAD", "KE-7"], "KARBON 2022", "#3E5A3A", "#F6EBC8", 0.08, 1, ups);
+  yearBoard(g, 1.08, -0.85, ["ABAD", "KE-11"], "AHLI LAIN", "#7E3B26", "#F6EBC8", -0.08, 1, ups);
   // Balok garis waktu di tanah depan papan.
   const beamMat = plainMat("#C9A84C", 0.45, 6);
-  const beam = box(g, 1, 0.20, 0.34, beamMat, 0, 0.62, 1.05);
-  const marker = sph(g, 0.30, plainMat("#D63A2A", 0.5, 8), 0, 1.02, 1.05);
-  const postL = cyl(g, 0.07, 0.09, 1.05, woodMat(true), -0.4, 0.52, 1.05, 10);
-  const postR = cyl(g, 0.07, 0.09, 1.05, woodMat(true), 0.4, 0.52, 1.05, 10);
+  const beam = box(g, 1, 0.16, 0.28, beamMat, 0, 0.48, 0.55);
+  const marker = sph(g, 0.15, plainMat("#D63A2A", 0.5, 8), 0, 0.72, 0.55);
+  const postL = cyl(g, 0.06, 0.08, 0.62, woodMat(true), -0.4, 0.31, 0.55, 10);
+  const postR = cyl(g, 0.06, 0.08, 0.62, woodMat(true), 0.4, 0.31, 0.55, 10);
   const tickMat = plainMat("#F6EBC8", 0.7, 8);
   const ticks: THREE.Mesh[] = [];
-  for (let i = 0; i < 9; i++) ticks.push(box(g, 0.10, 0.42, 0.10, tickMat, 0, 0.62, 1.05));
+  for (let i = 0; i < 9; i++) ticks.push(box(g, 0.08, 0.30, 0.08, tickMat, 0, 0.48, 0.55));
   ups.push((_t, u = 0.5) => {
     const k = 0.16 + clamp01(u) * 0.84;
-    const len = 0.9 + k * 6.1;
+    const len = 0.8 + k * 2.9;
     beam.scale.x = len;
     postL.position.x = -len / 2;
     postR.position.x = len / 2;
     marker.position.x = -len / 2 + k * len;
-    marker.position.y = 1.02 + Math.sin(clamp01(u) * Math.PI) * 0.22;
+    marker.position.y = 0.72 + Math.sin(clamp01(u) * Math.PI) * 0.12;
     ticks.forEach((tick, i) => {
       tick.position.x = -len / 2 + (i / 8) * len;
       tick.visible = i / 8 <= k + 0.02;
@@ -1079,7 +1083,7 @@ export const makeEnvGarisWaktu = (): Asset3D => {
   bush(g, -4.2, 3.0, 0.85, 226);
   grassTufts(g, 40, 227, 0, 3.0, 5.4, 2.4, 0.3);
   const pile = makePropTumpukanBata();
-  pile.g.position.set(2.6, 0.3, 3.2); pile.g.scale.setScalar(0.75);
+  pile.g.position.set(2.9, 0.3, 2.3); pile.g.scale.setScalar(0.6);
   g.add(pile.g); ups.push(pile.update);
   ups.push(fallingLeaves(g, 18, 228, 7));
   ups.push(circlingBirds(g, 4, 229, 9.2, 7.5));
@@ -1170,7 +1174,7 @@ export const makeEnvPencatatan1860 = (): Asset3D => {
   contact(g, -3.9, 0.9, 1.7, 0.3, 0.32);
   // Meja peta dengan gulungan dan buku.
   const table = new THREE.Group();
-  table.position.set(2.9, 0.3, 2.2);
+  table.position.set(2.35, 0.3, 1.7);
   table.rotation.y = -0.3;
   g.add(table);
   box(table, 1.9, 0.12, 1.05, woodMat(false), 0, 0.95, 0);
@@ -1181,9 +1185,9 @@ export const makeEnvPencatatan1860 = (): Asset3D => {
   const scroll = cyl(table, 0.09, 0.09, 0.95, plainMat("#E8DCC0", 0.9, 10), 0.62, 1.10, 0.18, 12);
   scroll.rotation.z = Math.PI / 2;
   box(table, 0.5, 0.14, 0.38, plainMat("#7E3B26", 0.85, 9), 0.55, 1.08, -0.28, 0.4);
-  contact(g, 2.9, 2.2, 1.25, 0.3, 0.32);
+  contact(g, 2.35, 1.7, 1.25, 0.3, 0.32);
   const tripod = makePropTripod();
-  tripod.g.position.set(1.55, 0.3, 0.7);
+  tripod.g.position.set(1.95, 0.3, -0.5);
   g.add(tripod.g); ups.push(tripod.update);
   box(g, 1.05, 0.58, 0.7, woodMat(true), -2.5, 0.59, 2.9, 0.25);
   cyl(g, 0.30, 0.24, 0.6, plainMat("#8A4E34", 0.85, 7), 4.15, 0.6, 3.2, 14);
@@ -1193,7 +1197,7 @@ export const makeEnvPencatatan1860 = (): Asset3D => {
   bush(g, -1.9, 3.6, 0.9, 255);
   bush(g, 0.8, 3.9, 0.8, 256);
   grassTufts(g, 42, 257, 0, 3.0, 5.6, 2.6, 0.3);
-  bannerPole(g, -2.2, -0.2, 4.0, ["#E4D8BE", "#C93A2A"], 258, ups);
+  bannerPole(g, -3.15, -0.8, 4.0, ["#E4D8BE", "#C93A2A"], 258, ups);
   ups.push(fallingLeaves(g, 18, 259, 7.5));
   ups.push(circlingBirds(g, 4, 260, 9.4, 7.5));
   ups.push(mistSheets(g, 3, 261, 0.9));

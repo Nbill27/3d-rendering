@@ -16,7 +16,7 @@ import {
   makeEnvDebatAhli, makeEnvGarisWaktu, makeEnvHutanMenelan,
   makeEnvKompleks, makeEnvPencatatan1860, makeEnvPerahuKampar,
   makeEnvStupa14, makeEnvStupaTepiSungai, makeEnvSungaiSriwijaya,
-  makePropPerahu, makePropTripod, makePropTumpukanBata,
+  makePropMapBoard, makePropPerahu, makePropTripod, makePropTumpukanBata,
 } from "./assetlib3d";
 import {
   CHAR_IDS, animateRig, attachHandProp, billboardRig, buildRig,
@@ -30,9 +30,9 @@ export const SHOT_MIDS = [50, 144, 239, 321, 421, 562, 704, 826, 967, 1134, 1248
 export const MOTION_FRAMES = 240;
 
 const PROP_META: Record<string, { size: [number, number]; pivot: [number, number]; h: number }> = {
-  PROP_DAYUNG: { size: [300, 1100], pivot: [0.5, 0.145], h: 1.55 },
-  PROP_KITAB: { size: [700, 560], pivot: [0.5, 0.5], h: 0.58 },
-  PROP_BATA: { size: [640, 420], pivot: [0.5, 0.5], h: 0.52 },
+  PROP_DAYUNG: { size: [300, 1100], pivot: [0.5, 0.145], h: 0.58 },
+  PROP_KITAB: { size: [700, 560], pivot: [0.5, 0.5], h: 0.21 },
+  PROP_BATA: { size: [640, 420], pivot: [0.5, 0.5], h: 0.17 },
 };
 type TexMap = Map<string, THREE.Texture>;
 let propPromise: Promise<TexMap> | null = null;
@@ -96,8 +96,8 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvStupaTepiSungai, bg: "#CFE4DA", floorY: 0.34,
       camFrom: [0.4, 2.5, 11.8], camTo: [0.05, 2.35, 10.9], target: [-0.2, 2.6, 0],
       cast: [
-        { char: "CHAR_BIKSU", x: -0.75, z: 3.4, h: 3.1, seed: 11, gesture: "point", gu: hold, lookFrom: -1, lookAt: 0 },
-        { char: "CHAR_BIKSU2", x: 1.25, z: 1.5, h: 2.35, seed: 12, mode: "walk", move: [-1.4, 0.5], amp: 0.85 },
+        { char: "CHAR_BIKSU", x: -0.95, z: 3.4, h: 3.0, seed: 11, gesture: "point", gu: hold, lookFrom: -1, lookAt: 0 },
+        { char: "CHAR_BIKSU2", x: 1.5, z: 1.5, h: 2.3, seed: 12, mode: "walk", move: [-0.75, 0.45], amp: 0.85 },
         { char: "CHAR_PENDAYUNG", x: -1.85, z: 0.6, h: 2.3, seed: 13, mode: "walk", move: [1.3, 0.5], amp: 0.8, propR: "PROP_DAYUNG" },
       ] }] },
   // S02: Umur candi ini, ahli saja masih debat.
@@ -105,8 +105,8 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvDebatAhli, bg: "#D8E8DC", floorY: 0.3,
       camFrom: [-0.5, 2.3, 10.4], camTo: [0.3, 2.2, 9.6], target: [0, 2.3, 0.2],
       cast: [
-        { char: "CHAR_AHLI1", x: -0.85, z: 3.2, h: 3.0, seed: 21, gesture: "scratch", gu: (u) => 0.25 + 0.55 * u },
-        { char: "CHAR_AHLI2", x: 1.05, z: 2.2, h: 2.7, seed: 22, facing: -1, gesture: "point", gu: win(0.35, 0.95), propL: "PROP_BATA" },
+        { char: "CHAR_AHLI1", x: -0.62, z: 3.2, h: 2.8, seed: 21, gesture: "scratch", gu: (u) => 0.25 + 0.55 * u },
+        { char: "CHAR_AHLI2", x: 0.78, z: 2.2, h: 2.55, seed: 22, facing: -1, gesture: "point", gu: win(0.35, 0.95), propL: "PROP_BATA" },
         { char: "CHAR_BIKSU", x: -1.85, z: 0.9, h: 2.3, seed: 23, mode: "walk", move: [1.5, 0.4] },
       ] }] },
   // S03: Namanya Muara Takus. Di Kampar, Riau.
@@ -121,10 +121,11 @@ const SHOTS: Shot[] = [
   // S04: Satu-satunya candi di provinsi ini.
   { id: "S04", start: 290, end: 353, label: "KAMPAR, RIAU",
     segs: [{ until: 1, env: makeEnvKompleks, bg: "#D4E6D2", floorY: 0.32,
-      camFrom: [-0.7, 2.3, 10.2], camTo: [-0.2, 2.2, 9.5], target: [-0.5, 2.2, 0.4],
+      camFrom: [-0.3, 2.3, 10.4], camTo: [0.1, 2.2, 9.7], target: [0, 2.25, 0.4],
+      extra: [{ build: makePropMapBoard, x: -0.92, y: 0.32, z: 2.9, s: 0.62, ry: 0.08 }],
       cast: [
-        { char: "CHAR_AHLI1", x: -0.55, z: 3.1, h: 2.95, seed: 41, facing: -1, gesture: "point", gu: hold },
-        { char: "CHAR_AHLI2", x: 0.85, z: 2.0, h: 2.6, seed: 42, facing: -1, gesture: "surprise", gu: win(0.3, 0.9) },
+        { char: "CHAR_AHLI1", x: 0.42, z: 3.1, h: 2.85, seed: 41, facing: -1, gesture: "point", gu: hold },
+        { char: "CHAR_AHLI2", x: 1.18, z: 1.9, h: 2.45, seed: 42, facing: -1, gesture: "surprise", gu: win(0.3, 0.9) },
         { char: "CHAR_BIKSU2", x: 1.75, z: 0.8, h: 2.3, seed: 43, mode: "walk", move: [-1.7, 0.4], facing: -1 },
       ] }] },
   // S05: Stupa Mahligainya empat belas meter, bentuknya teratai raksasa.
@@ -133,7 +134,7 @@ const SHOTS: Shot[] = [
       camFrom: [0.3, 1.95, 11.6], camTo: [-0.1, 3.3, 10.8], target: [-0.3, 3.4, -1],
       cast: [
         { char: "CHAR_BIKSU", x: -0.95, z: 3.3, h: 3.0, seed: 51, gesture: "point", gu: (u) => 0.2 + 0.5 * u, lookAt: 1 },
-        { char: "CHAR_AHLI1", x: 1.35, z: 1.7, h: 2.4, seed: 52, mode: "walk", move: [-1.3, 0.5], propR: "PROP_BATA" },
+        { char: "CHAR_AHLI1", x: 1.08, z: 1.7, h: 2.35, seed: 52, mode: "walk", move: [-0.9, 0.45], propR: "PROP_BATA" },
         { char: "CHAR_BIKSU2", x: -2.0, z: 0.7, h: 2.3, seed: 53, gesture: "greet", gu: win(0.4, 1) },
       ] }] },
   // S06: Di Indonesia tidak ada duanya. Miripnya justru di Thailand dan Myanmar.
@@ -148,30 +149,30 @@ const SHOTS: Shot[] = [
   // S07: Tapi tunggu. Siapa yang membangun sebesar ini, di pedalaman sungai?
   { id: "S07", start: 636, end: 773, label: "TAPI TUNGGU",
     segs: [{ until: 1, env: makeEnvPerahuKampar, bg: "#CFE4DA", floorY: 0,
-      camFrom: [0.5, 2.4, 11.2], camTo: [-0.1, 2.3, 10.4], target: [0, 2.1, 0.4],
-      extra: [{ build: makePropPerahu, x: 0.35, y: 0.10, z: 2.35, s: 0.94, ry: -0.10, move: [-0.55, 0.25] }],
+      camFrom: [0.3, 2.55, 9.6], camTo: [-0.1, 2.45, 9.0], target: [0, 2.15, 0.4],
+      extra: [{ build: makePropPerahu, x: 0.1, y: 0.10, z: 2.35, s: 0.94, ry: -0.10, move: [-0.45, 0.2] }],
       cast: [
-        { char: "CHAR_BIKSU", x: -0.55, z: 2.45, y: 1.02, h: 2.75, seed: 71, mode: "sit", gesture: "surprise", gu: win(0.05, 0.55), move: [-0.55, 0.25] },
-        { char: "CHAR_PENDAYUNG", x: 1.45, z: 2.3, y: 1.02, h: 2.6, seed: 72, mode: "sit", gesture: "paddle", gu: (u) => 0.45 * (1 - u) + 0.1, propR: "PROP_DAYUNG", move: [-0.55, 0.25] },
-        { char: "CHAR_BIKSU2", x: -1.72, z: 2.55, y: 1.02, h: 2.5, seed: 73, mode: "sit", gesture: "point", gu: win(0.4, 1), move: [-0.55, 0.25] },
+        { char: "CHAR_BIKSU", x: -0.42, z: 2.45, y: 1.02, h: 2.7, seed: 71, mode: "sit", gesture: "surprise", gu: win(0.05, 0.55), move: [-0.45, 0.2] },
+        { char: "CHAR_PENDAYUNG", x: 0.92, z: 2.3, y: 1.02, h: 2.55, seed: 72, mode: "sit", gesture: "paddle", gu: (u) => 0.45 * (1 - u) + 0.1, propR: "PROP_DAYUNG", move: [-0.45, 0.2] },
+        { char: "CHAR_BIKSU2", x: -1.22, z: 2.55, y: 1.02, h: 2.45, seed: 73, mode: "sit", gesture: "point", gu: win(0.4, 1), move: [-0.45, 0.2] },
       ] }] },
   // S08: Biksu Buddha menyusuri Sungai Kampar pada masa Sriwijaya.
   { id: "S08", start: 774, end: 878, label: "MASA SRIWIJAYA",
     segs: [{ until: 1, env: makeEnvSungaiSriwijaya, bg: "#DCEAD8", floorY: 0,
-      camFrom: [-0.6, 2.45, 11.4], camTo: [0.3, 2.3, 10.6], target: [0, 2.15, 0.2],
-      extra: [{ build: makePropPerahu, x: -1.15, y: 0.10, z: 2.2, s: 0.96, ry: 0.08, move: [1.7, 0.35] }],
+      camFrom: [-0.4, 2.55, 9.8], camTo: [0.2, 2.45, 9.2], target: [0, 2.15, 0.2],
+      extra: [{ build: makePropPerahu, x: -0.55, y: 0.10, z: 2.2, s: 0.96, ry: 0.08, move: [1.0, 0.25] }],
       cast: [
-        { char: "CHAR_BIKSU", x: -1.95, z: 2.3, y: 1.04, h: 2.75, seed: 81, mode: "sit", gesture: "orate", gu: (u) => 0.2 + 0.6 * u, move: [1.7, 0.35] },
-        { char: "CHAR_PENDAYUNG", x: 0.05, z: 2.15, y: 1.04, h: 2.6, seed: 82, mode: "sit", gesture: "paddle", gu: () => 0.5, propR: "PROP_DAYUNG", move: [1.7, 0.35] },
-        { char: "CHAR_BIKSU2", x: -0.95, z: 2.05, y: 1.04, h: 2.45, seed: 83, mode: "sit", gesture: "greet", gu: win(0.3, 0.95), move: [1.7, 0.35] },
+        { char: "CHAR_BIKSU", x: -1.18, z: 2.3, y: 1.04, h: 2.7, seed: 81, mode: "sit", gesture: "orate", gu: (u) => 0.2 + 0.6 * u, move: [1.0, 0.25] },
+        { char: "CHAR_PENDAYUNG", x: 0.42, z: 2.15, y: 1.04, h: 2.55, seed: 82, mode: "sit", gesture: "paddle", gu: () => 0.5, propR: "PROP_DAYUNG", move: [1.0, 0.25] },
+        { char: "CHAR_BIKSU2", x: -0.38, z: 2.05, y: 1.04, h: 2.4, seed: 83, mode: "sit", gesture: "greet", gu: win(0.3, 0.95), move: [1.0, 0.25] },
       ] }] },
   // S09: Penelitian karbon 2022 bilang, pembangunannya mulai abad ketujuh.
   { id: "S09", start: 879, end: 1055, label: "KARBON 2022",
     segs: [{ until: 1, env: makeEnvGarisWaktu, bg: "#D8E8DC", floorY: 0.3,
       camFrom: [-0.7, 2.35, 10.8], camTo: [-0.1, 2.25, 10.0], target: [-0.4, 2.3, 0],
       cast: [
-        { char: "CHAR_AHLI1", x: -1.25, z: 3.15, h: 2.95, seed: 91, gesture: "point", gu: win(0.25, 0.9), propL: "PROP_KITAB" },
-        { char: "CHAR_AHLI2", x: 1.0, z: 2.1, h: 2.6, seed: 92, facing: -1, gesture: "scratch", gu: (u) => 0.3 + 0.45 * u },
+        { char: "CHAR_AHLI1", x: -0.82, z: 3.15, h: 2.8, seed: 91, gesture: "point", gu: win(0.25, 0.9), propL: "PROP_KITAB" },
+        { char: "CHAR_AHLI2", x: 0.85, z: 2.1, h: 2.5, seed: 92, facing: -1, gesture: "scratch", gu: (u) => 0.3 + 0.45 * u },
         { char: "CHAR_BIKSU", x: 2.0, z: 0.9, h: 2.3, seed: 93, mode: "walk", move: [-1.8, 0.4], facing: -1 },
       ] }] },
   // S10: Masalahnya, ahli lain bilang bangunan tersisa baru abad kesebelas.
@@ -179,8 +180,8 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvGarisWaktu, bg: "#E2E4C4", floorY: 0.3,
       camFrom: [0.7, 2.35, 10.8], camTo: [0.1, 2.25, 10.0], target: [0.4, 2.3, 0],
       cast: [
-        { char: "CHAR_AHLI2", x: 1.15, z: 3.15, h: 2.95, seed: 101, facing: -1, gesture: "point", gu: win(0.2, 0.9), propR: "PROP_BATA" },
-        { char: "CHAR_AHLI1", x: -1.05, z: 2.1, h: 2.6, seed: 102, gesture: "surprise", gu: win(0.35, 0.9) },
+        { char: "CHAR_AHLI2", x: 0.82, z: 3.15, h: 2.8, seed: 101, facing: -1, gesture: "point", gu: win(0.2, 0.9), propR: "PROP_BATA" },
+        { char: "CHAR_AHLI1", x: -0.85, z: 2.1, h: 2.5, seed: 102, gesture: "surprise", gu: win(0.35, 0.9) },
         { char: "CHAR_BIKSU2", x: -2.05, z: 0.9, h: 2.3, seed: 103, mode: "walk", move: [1.8, 0.4] },
       ] }] },
   // S11: Selisihnya empat ratus tahun.
@@ -188,9 +189,9 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvGarisWaktu, bg: "#E8D9B0", floorY: 0.3,
       camFrom: [0, 2.25, 10.2], camTo: [0, 2.2, 9.6], target: [0, 2.2, 0.2],
       cast: [
-        { char: "CHAR_AHLI1", x: -1.05, z: 3.1, h: 2.95, seed: 111, gesture: "scratch", gu: (u) => 0.35 + 0.4 * u },
-        { char: "CHAR_AHLI2", x: 1.05, z: 3.0, h: 2.9, seed: 112, facing: -1, gesture: "scratch", gu: (u) => 0.3 + 0.45 * u },
-        { char: "CHAR_BIKSU", x: 0, z: 0.9, h: 2.35, seed: 113, gesture: "surprise", gu: win(0.3, 0.9) },
+        { char: "CHAR_AHLI1", x: -0.78, z: 3.1, h: 2.75, seed: 111, gesture: "scratch", gu: (u) => 0.35 + 0.4 * u },
+        { char: "CHAR_AHLI2", x: 0.78, z: 3.0, h: 2.7, seed: 112, facing: -1, gesture: "scratch", gu: (u) => 0.3 + 0.45 * u },
+        { char: "CHAR_BIKSU", x: 0, z: 1.35, h: 2.3, seed: 113, gesture: "surprise", gu: win(0.3, 0.9) },
       ] }] },
   // S12: Dibangun bertahap, dipakai, ditinggalkan, hilang dari catatan.
   { id: "S12", start: 1283, end: 1494, label: "HILANG DARI CATATAN",
@@ -205,10 +206,10 @@ const SHOTS: Shot[] = [
   { id: "S13", start: 1495, end: 1596, plate: "PROP_PELAT_1860",
     segs: [{ until: 1, env: makeEnvPencatatan1860, bg: "#DCE8D4", floorY: 0.3,
       camFrom: [-0.5, 2.4, 11.0], camTo: [0.1, 2.3, 10.2], target: [0, 2.4, -0.2],
-      extra: [{ build: makePropTumpukanBata, x: -2.3, y: 0.3, z: 3.3, s: 0.8 }],
+      extra: [{ build: makePropTumpukanBata, x: -1.9, y: 0.3, z: 2.6, s: 0.62 }],
       cast: [
         { char: "CHAR_PENCATAT", x: -0.65, z: 3.25, h: 3.0, seed: 131, gesture: "write", gu: (u) => 0.25 + 0.55 * u, propL: "PROP_KITAB" },
-        { char: "CHAR_AHLI1", x: 1.3, z: 1.8, h: 2.45, seed: 132, facing: -1, gesture: "point", gu: win(0.35, 0.95) },
+        { char: "CHAR_AHLI1", x: 1.42, z: 1.8, h: 2.4, seed: 132, facing: -1, gesture: "point", gu: win(0.35, 0.95) },
         { char: "CHAR_BIKSU", x: -2.05, z: 0.9, h: 2.3, seed: 133, mode: "walk", move: [1.6, 0.4] },
       ] }] },
   // S14 penutup loop frame 1: pusat Sriwijaya atau tempat singgah?
@@ -216,8 +217,8 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvStupaTepiSungai, bg: "#CFE4DA", floorY: 0.34,
       camFrom: [0.05, 2.35, 10.9], camTo: [0.4, 2.5, 11.8], target: [-0.2, 2.6, 0],
       cast: [
-        { char: "CHAR_BIKSU", x: -0.75, z: 3.4, h: 3.1, seed: 141, gesture: "point", gu: (u) => 0.42 * (1 - u * 0.55) },
-        { char: "CHAR_BIKSU2", x: 1.25, z: 1.5, h: 2.35, seed: 142, mode: "walk", move: [-1.4, 0.5], amp: 0.85 },
+        { char: "CHAR_BIKSU", x: -0.95, z: 3.4, h: 3.0, seed: 141, gesture: "point", gu: (u) => 0.42 * (1 - u * 0.55) },
+        { char: "CHAR_BIKSU2", x: 1.5, z: 1.5, h: 2.3, seed: 142, mode: "walk", move: [-0.75, 0.45], amp: 0.85 },
         { char: "CHAR_PENDAYUNG", x: -1.85, z: 0.6, h: 2.3, seed: 143, mode: "walk", move: [1.3, 0.5], amp: 0.8, propR: "PROP_DAYUNG" },
       ] }] },
 ];
@@ -412,9 +413,9 @@ const PlaceLabel: React.FC<{ text: string; localFrame: number }> = ({ text, loca
   });
   return (
     <div style={{
-      position: "absolute", top: 56, left: 48, opacity,
-      fontFamily: '"Poppins", sans-serif', fontWeight: 800, fontSize: 52,
-      color: "#FFFFFF", letterSpacing: 2,
+      position: "absolute", top: 48, left: 42, opacity,
+      fontFamily: '"Poppins", sans-serif', fontWeight: 800, fontSize: 64,
+      color: "#FFFFFF", letterSpacing: 1,
       WebkitTextStroke: "6px #000000", paintOrder: "stroke fill",
       textShadow: "0 4px 0 rgba(0,0,0,0.5)",
     }}>
@@ -478,11 +479,11 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg }> = [
       ] } },
   { label: "3 DAYUNG KAMPAR", seg: {
       until: 1, env: makeEnvPerahuKampar, bg: "#CFE4DA", floorY: 0,
-      camFrom: [0, 2.35, 10.2], camTo: [0, 2.35, 10.2], target: [0, 2.1, 0.4],
-      extra: [{ build: makePropPerahu, x: -0.8, y: 0.10, z: 2.3, s: 0.94, ry: -0.06, move: [1.6, 0.2] }],
+      camFrom: [0, 2.5, 9.4], camTo: [0, 2.5, 9.4], target: [0, 2.15, 0.4],
+      extra: [{ build: makePropPerahu, x: -0.5, y: 0.10, z: 2.3, s: 0.94, ry: -0.06, move: [1.0, 0.15] }],
       cast: [
-        { char: "CHAR_PENDAYUNG", x: 0.3, z: 2.25, y: 1.02, h: 2.65, seed: 221, mode: "sit", gesture: "paddle", gu: () => 0.5, propR: "PROP_DAYUNG", move: [1.6, 0.2] },
-        { char: "CHAR_BIKSU", x: -1.7, z: 2.4, y: 1.02, h: 2.75, seed: 222, mode: "sit", gesture: "orate", gu: (u) => 0.2 + 0.6 * u, move: [1.6, 0.2] },
+        { char: "CHAR_PENDAYUNG", x: 0.35, z: 2.25, y: 1.02, h: 2.6, seed: 221, mode: "sit", gesture: "paddle", gu: () => 0.5, propR: "PROP_DAYUNG", move: [1.0, 0.15] },
+        { char: "CHAR_BIKSU", x: -1.05, z: 2.4, y: 1.02, h: 2.7, seed: 222, mode: "sit", gesture: "orate", gu: (u) => 0.2 + 0.6 * u, move: [1.0, 0.15] },
       ] } },
   { label: "4 TULIS 1860", seg: {
       until: 1, env: makeEnvPencatatan1860, bg: "#DCE8D4", floorY: 0.3,
