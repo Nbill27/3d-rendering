@@ -166,13 +166,13 @@ const boardTex = (key: string, lines: string[], bg: string, fg: string, sub?: st
     g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
     const n = lines.length;
     lines.forEach((line, i) => {
-      const size = line.length > 12 ? 104 : line.length > 8 ? 132 : 168;
+      const size = line.length > 12 ? 104 : line.length > 8 ? 132 : sub ? 148 : 168;
       g.font = `800 ${size}px Poppins, sans-serif`;
-      g.fillText(line, 512, sub ? 118 + i * 118 : 192 + (i - (n - 1) / 2) * 140);
+      g.fillText(line, 512, sub ? 102 + i * 112 : 192 + (i - (n - 1) / 2) * 140);
     });
     if (sub) {
-      g.font = "800 58px Poppins, sans-serif";
-      g.fillText(sub, 512, 306);
+      g.font = "800 52px Poppins, sans-serif";
+      g.fillText(sub, 512, 322);
     }
   });
 // Peta Sumatra dari poligon kode: pulau memanjang barat laut ke
@@ -186,10 +186,9 @@ const mapTex = () => ctex("mtMapSumatra", 768, 768, (g, r) => {
   }
   // Sumatra: ujung Aceh di kiri atas, Lampung di kanan bawah.
   const pts: Array<[number, number]> = [
-    [96, 120], [150, 96], [205, 128], [250, 185], [300, 250], [355, 320],
-    [420, 395], [485, 470], [545, 545], [600, 620], [640, 672], [600, 690],
-    [545, 640], [490, 575], [430, 505], [372, 438], [318, 372], [268, 308],
-    [222, 248], [180, 196], [138, 158],
+    [88, 112], [168, 78], [242, 140], [312, 220], [392, 310], [472, 405],
+    [546, 500], [612, 595], [656, 664], [586, 702], [506, 616], [426, 526],
+    [350, 442], [274, 362], [204, 286], [144, 210], [104, 156],
   ];
   g.beginPath();
   pts.forEach(([x, y], i) => (i === 0 ? g.moveTo(x, y) : g.lineTo(x, y)));
@@ -198,21 +197,26 @@ const mapTex = () => ctex("mtMapSumatra", 768, 768, (g, r) => {
   g.strokeStyle = "#2E4E26"; g.lineWidth = 7; g.stroke();
   // Bukit Barisan di sisi barat daya.
   g.strokeStyle = "rgba(90,70,40,0.75)"; g.lineWidth = 13; g.lineCap = "round";
-  g.beginPath(); g.moveTo(150, 170); g.lineTo(300, 350); g.lineTo(470, 540); g.lineTo(585, 650); g.stroke();
+  g.beginPath(); g.moveTo(150, 180); g.lineTo(290, 350); g.lineTo(450, 530); g.lineTo(580, 655); g.stroke();
   // Sungai Kampar mengalir ke timur dari tengah pulau.
   g.strokeStyle = "#2E7EA6"; g.lineWidth = 9;
-  g.beginPath(); g.moveTo(330, 330); g.quadraticCurveTo(440, 300, 545, 330); g.stroke();
+  g.lineWidth = 12;
+  g.beginPath(); g.moveTo(350, 345); g.quadraticCurveTo(470, 310, 600, 345); g.stroke();
   // Titik Muara Takus.
   g.fillStyle = "#D63A2A";
-  g.beginPath(); g.arc(392, 318, 17, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(428, 330, 23, 0, Math.PI * 2); g.fill();
   g.strokeStyle = "#FFFFFF"; g.lineWidth = 6; g.stroke();
   g.fillStyle = "#17301E"; g.textAlign = "left"; g.textBaseline = "middle";
-  g.font = "800 44px Poppins, sans-serif";
-  g.fillText("MUARA TAKUS", 424, 292);
+  g.font = "800 42px Poppins, sans-serif";
+  g.strokeStyle = "#FFFFFF"; g.lineWidth = 8;
+  g.strokeText("MUARA TAKUS", 464, 298);
+  g.fillText("MUARA TAKUS", 464, 298);
   g.font = "800 36px Poppins, sans-serif";
-  g.fillText("KAMPAR, RIAU", 424, 342);
-  g.font = "800 52px Poppins, sans-serif";
-  g.fillText("SUMATERA", 84, 700);
+  g.strokeText("KAMPAR, RIAU", 464, 350);
+  g.fillText("KAMPAR, RIAU", 464, 350);
+  g.font = "800 60px Poppins, sans-serif";
+  g.strokeText("SUMATERA", 66, 716);
+  g.fillText("SUMATERA", 66, 716);
 });
 const skyTex = (top: string, mid: string, bot: string) =>
   ctex("mtSky" + top + mid + bot, 64, 512, (g) => {
@@ -322,6 +326,24 @@ function skyDome(g: THREE.Group, top = "#7FB6D9", mid = "#CFE4DA", bot = "#F2E3B
   halo.position.set(14, 17, -42.5);
   g.add(halo);
   return m;
+}
+function cloudPuffs(g: THREE.Group, seed: number): Updater {
+  const r = rng(seed);
+  const mat = new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.88, fog: false });
+  const clouds: Array<{ grp: THREE.Group; x: number; ph: number }> = [];
+  for (const [cx, cy, cz, cs] of [[-6.5, 8.6, -14, 1.15], [0.5, 9.6, -16, 1.35], [7, 8.2, -13, 1.0], [-2.5, 7.4, -11, 0.8]] as Array<[number, number, number, number]>) {
+    const grp = new THREE.Group();
+    grp.position.set(cx, cy, cz);
+    for (let i = 0; i < 5; i++) {
+      const m = sph(grp, (0.85 + r() * 0.55) * cs, mat, (i - 2) * 0.95 * cs, (r() - 0.5) * 0.35, (r() - 0.5) * 0.4, 0.52);
+      m.castShadow = false; m.receiveShadow = false;
+    }
+    g.add(grp);
+    clouds.push({ grp, x: cx, ph: r() * 6.28 });
+  }
+  return (t) => {
+    for (const c of clouds) c.grp.position.x = c.x + Math.sin(t * 0.11 + c.ph) * 0.9;
+  };
 }
 function distantTreeline(g: THREE.Group, seed: number, zBack = -17) {
   const r = rng(seed);
@@ -708,15 +730,15 @@ function yearBoard(
   bd.rotation.y = ry;
   bd.scale.setScalar(s);
   g.add(bd);
-  cyl(bd, 0.07, 0.09, 3.9, woodMat(true), -0.75, 1.95, 0, 10);
-  cyl(bd, 0.07, 0.09, 3.9, woodMat(true), 0.75, 1.95, 0, 10);
+  cyl(bd, 0.07, 0.09, 4.65, woodMat(true), -0.75, 2.32, 0, 10);
+  cyl(bd, 0.07, 0.09, 4.65, woodMat(true), 0.75, 2.32, 0, 10);
   const tex = boardTex("mtBoard" + lines.join("_") + sub, lines, bg, fg, sub);
   const board = mesh(bd, new THREE.BoxGeometry(2.05, 1.05, 0.12),
     [woodMat(true), woodMat(true), woodMat(true), woodMat(true),
      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }), woodMat(true)],
-    0, 3.35, 0);
+    0, 4.08, 0);
   board.castShadow = true;
-  box(bd, 2.25, 0.14, 0.3, woodMat(true), 0, 3.95, 0);
+  box(bd, 2.25, 0.14, 0.3, woodMat(true), 0, 4.68, 0);
   contact(g, x, z, 1.5 * s, 0.3);
   if (ups) {
     const ph = x * 1.3 + z;
@@ -985,9 +1007,12 @@ export const makeEnvPerahuKampar = (): Asset3D => {
   box(g, 4.6, 0.55, 20, groundMat("sand", 3, 8), 5.7, 0.28, 0.4).rotation.y = 0.05;
   box(g, 5.2, 0.9, 20, groundMat("grass", 4, 8), -8.6, 0.45, -0.6);
   box(g, 5.2, 0.9, 20, groundMat("grass", 4, 8), 8.7, 0.45, -0.8);
-  mahligaiStupa(g, -5.9, -6.4, 0.8, 35);
-  rainTree(g, -5.2, -2.6, 6.6, 182, ups);
-  rainTree(g, 5.4, -3.4, 7.0, 183, ups);
+  mahligaiStupa(g, -4.7, -6.2, 0.98, 35);
+  ups.push(cloudPuffs(g, 180));
+  rainTree(g, -4.5, -2.8, 8.4, 182, ups);
+  rainTree(g, 4.7, -3.4, 8.8, 183, ups);
+  bannerPole(g, -3.9, 0.8, 4.6, ["#E07B2A", "#F2C14E", "#C93A2A"], 197, ups);
+  bannerPole(g, 4.1, 0.6, 4.6, ["#C93A2A", "#F2C14E", "#E07B2A"], 198, ups);
   rainTree(g, -6.1, 2.8, 5.8, 184, ups);
   rainTree(g, 6.2, 2.2, 6.0, 185, ups);
   palmTree(g, -4.9, 4.6, 5.4, 186, ups);
@@ -1018,16 +1043,17 @@ export const makeEnvSungaiSriwijaya = (): Asset3D => {
   ups.push(riverBand(g, 0.6, 1.2, 8.4, 22, -0.06, 0.06));
   box(g, 5.0, 0.6, 20, groundMat("sand", 3, 8), -5.9, 0.3, 0.2);
   box(g, 5.0, 0.6, 20, groundMat("grass", 4, 8), 6.4, 0.3, -0.4);
-  mahligaiStupa(g, 5.6, -5.6, 0.86, 36);
-  smallStupa(g, -5.8, -5.2, 0.7, 45);
+  mahligaiStupa(g, 4.7, -5.8, 1.0, 36);
+  smallStupa(g, -4.9, -5.4, 0.85, 45);
+  ups.push(cloudPuffs(g, 200));
   const far1 = boatGroup(0.72, 202);
   far1.grp.position.set(-2.5, 0.10, -5.4); far1.grp.rotation.y = 0.5;
   g.add(far1.grp); ups.push(far1.update);
   const far2 = boatGroup(0.58, 203);
   far2.grp.position.set(2.9, 0.10, -7.2); far2.grp.rotation.y = -0.4;
   g.add(far2.grp); ups.push(far2.update);
-  rainTree(g, -5.6, -1.8, 6.8, 204, ups);
-  rainTree(g, 6.0, -1.4, 6.4, 205, ups);
+  rainTree(g, -4.7, -2.0, 8.6, 204, ups);
+  rainTree(g, 5.0, -1.8, 8.2, 205, ups);
   palmTree(g, -5.1, 3.4, 5.6, 206, ups);
   palmTree(g, 5.5, 3.8, 5.2, 207, ups);
   bannerPole(g, -4.35, 1.6, 4.3, ["#E07B2A", "#F2C14E", "#C93A2A"], 208, ups);
