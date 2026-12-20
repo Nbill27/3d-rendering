@@ -1,0 +1,67 @@
+# Muara Takus stills rev4 14 shot + motion gate 16 frame. Push TERAKHIR.
+name: Render Muara Takus stills rev4
+on:
+  push:
+    branches: [muara-takus]
+    paths: [.github/workflows/render-muara-takus-stills-rev4.yml]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: MuaraTakusStills, frame: 0, name: "S01" }
+          - { comp: MuaraTakusStills, frame: 1, name: "S02" }
+          - { comp: MuaraTakusStills, frame: 2, name: "S03" }
+          - { comp: MuaraTakusStills, frame: 3, name: "S04" }
+          - { comp: MuaraTakusStills, frame: 4, name: "S05" }
+          - { comp: MuaraTakusStills, frame: 5, name: "S06" }
+          - { comp: MuaraTakusStills, frame: 6, name: "S07" }
+          - { comp: MuaraTakusStills, frame: 7, name: "S08" }
+          - { comp: MuaraTakusStills, frame: 8, name: "S09" }
+          - { comp: MuaraTakusStills, frame: 9, name: "S10" }
+          - { comp: MuaraTakusStills, frame: 10, name: "S11" }
+          - { comp: MuaraTakusStills, frame: 11, name: "S12" }
+          - { comp: MuaraTakusStills, frame: 12, name: "S13" }
+          - { comp: MuaraTakusStills, frame: 13, name: "S14" }
+          - { comp: MuaraTakusMotionTest, frame: 0, name: "motion-jalan-00" }
+          - { comp: MuaraTakusMotionTest, frame: 15, name: "motion-jalan-15" }
+          - { comp: MuaraTakusMotionTest, frame: 30, name: "motion-jalan-30" }
+          - { comp: MuaraTakusMotionTest, frame: 45, name: "motion-jalan-45" }
+          - { comp: MuaraTakusMotionTest, frame: 60, name: "motion-garuk-00" }
+          - { comp: MuaraTakusMotionTest, frame: 75, name: "motion-garuk-15" }
+          - { comp: MuaraTakusMotionTest, frame: 90, name: "motion-garuk-30" }
+          - { comp: MuaraTakusMotionTest, frame: 105, name: "motion-garuk-45" }
+          - { comp: MuaraTakusMotionTest, frame: 120, name: "motion-dayung-00" }
+          - { comp: MuaraTakusMotionTest, frame: 135, name: "motion-dayung-15" }
+          - { comp: MuaraTakusMotionTest, frame: 150, name: "motion-dayung-30" }
+          - { comp: MuaraTakusMotionTest, frame: 165, name: "motion-dayung-45" }
+          - { comp: MuaraTakusMotionTest, frame: 180, name: "motion-tulis-00" }
+          - { comp: MuaraTakusMotionTest, frame: 195, name: "motion-tulis-15" }
+          - { comp: MuaraTakusMotionTest, frame: 210, name: "motion-tulis-30" }
+          - { comp: MuaraTakusMotionTest, frame: 225, name: "motion-tulis-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: muara-takus }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: muara-takus
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: muara-takus
+      - run: npx remotion browser install
+        working-directory: muara-takus
+      - run: |
+          mkdir -p stills-out
+          npx remotion still src/index.ts ${{ matrix.comp }} stills-out/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: muara-takus
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muara-takus-stills-rev4-${{ matrix.name }}
+          path: muara-takus/stills-out/${{ matrix.name }}.jpg
+          retention-days: 2
