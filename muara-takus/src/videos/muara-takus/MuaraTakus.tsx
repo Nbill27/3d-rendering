@@ -149,22 +149,22 @@ const SHOTS: Shot[] = [
   // S07: Tapi tunggu. Siapa yang membangun sebesar ini, di pedalaman sungai?
   { id: "S07", start: 636, end: 773, label: "TAPI TUNGGU",
     segs: [{ until: 1, env: makeEnvPerahuKampar, bg: "#CFE4DA", floorY: 0,
-      camFrom: [0.3, 2.1, 9.4], camTo: [-0.1, 2.0, 8.8], target: [0, 1.68, 0.4],
-      extra: [{ build: makePropPerahu, x: 0.1, y: 0.10, z: 2.35, s: 0.94, ry: -0.10, move: [-0.45, 0.2] }],
+      camFrom: [0.25, 2.55, 10.9], camTo: [-0.1, 2.4, 10.2], target: [0, 1.95, 0.2],
+      extra: [{ build: makePropPerahu, x: 0.05, y: 0.10, z: 2.2, s: 0.94, ry: -0.06, move: [-0.4, 0.2] }],
       cast: [
-        { char: "CHAR_BIKSU", x: -0.42, z: 2.45, y: 1.02, h: 2.7, seed: 71, mode: "sit", gesture: "surprise", gu: win(0.05, 0.55), move: [-0.45, 0.2] },
-        { char: "CHAR_PENDAYUNG", x: 0.92, z: 2.3, y: 1.02, h: 2.55, seed: 72, mode: "sit", gesture: "paddle", gu: (u) => 0.45 * (1 - u) + 0.1, propR: "PROP_DAYUNG", move: [-0.45, 0.2] },
-        { char: "CHAR_BIKSU2", x: -1.22, z: 2.55, y: 1.02, h: 2.45, seed: 73, mode: "sit", gesture: "point", gu: win(0.4, 1), move: [-0.45, 0.2] },
+        { char: "CHAR_BIKSU", x: -0.28, z: 2.35, y: 1.02, h: 2.65, seed: 71, mode: "sit", gesture: "surprise", gu: win(0.05, 0.55), move: [-0.4, 0.2] },
+        { char: "CHAR_PENDAYUNG", x: 0.82, z: 2.2, y: 1.02, h: 2.5, seed: 72, mode: "sit", gesture: "paddle", gu: (u) => 0.45 * (1 - u) + 0.1, propR: "PROP_DAYUNG", move: [-0.4, 0.2] },
+        { char: "CHAR_BIKSU2", x: -1.08, z: 2.55, y: 1.02, h: 2.35, seed: 73, mode: "sit", gesture: "point", gu: win(0.4, 1), move: [-0.4, 0.2] },
       ] }] },
   // S08: Biksu Buddha menyusuri Sungai Kampar pada masa Sriwijaya.
   { id: "S08", start: 774, end: 878, label: "MASA SRIWIJAYA",
     segs: [{ until: 1, env: makeEnvSungaiSriwijaya, bg: "#DCEAD8", floorY: 0,
-      camFrom: [-0.4, 2.1, 9.6], camTo: [0.2, 2.0, 9.0], target: [0, 1.68, 0.2],
-      extra: [{ build: makePropPerahu, x: -0.55, y: 0.10, z: 2.2, s: 0.96, ry: 0.08, move: [1.0, 0.25] }],
+      camFrom: [-0.35, 2.55, 11.0], camTo: [0.15, 2.4, 10.3], target: [0, 1.95, 0.1],
+      extra: [{ build: makePropPerahu, x: -0.45, y: 0.10, z: 2.15, s: 0.96, ry: 0.05, move: [0.8, 0.25] }],
       cast: [
-        { char: "CHAR_BIKSU", x: -1.18, z: 2.3, y: 1.04, h: 2.7, seed: 81, mode: "sit", gesture: "orate", gu: (u) => 0.2 + 0.6 * u, move: [1.0, 0.25] },
-        { char: "CHAR_PENDAYUNG", x: 0.42, z: 2.15, y: 1.04, h: 2.55, seed: 82, mode: "sit", gesture: "paddle", gu: () => 0.5, propR: "PROP_DAYUNG", move: [1.0, 0.25] },
-        { char: "CHAR_BIKSU2", x: -0.38, z: 2.05, y: 1.04, h: 2.4, seed: 83, mode: "sit", gesture: "greet", gu: win(0.3, 0.95), move: [1.0, 0.25] },
+        { char: "CHAR_BIKSU", x: -1.02, z: 2.25, y: 1.04, h: 2.65, seed: 81, mode: "sit", gesture: "orate", gu: (u) => 0.2 + 0.6 * u, move: [0.8, 0.25] },
+        { char: "CHAR_PENDAYUNG", x: 0.58, z: 2.1, y: 1.04, h: 2.5, seed: 82, mode: "sit", gesture: "paddle", gu: () => 0.5, propR: "PROP_DAYUNG", move: [0.8, 0.25] },
+        { char: "CHAR_BIKSU2", x: -0.22, z: 2.5, y: 1.04, h: 2.35, seed: 83, mode: "sit", gesture: "greet", gu: win(0.3, 0.95), move: [0.8, 0.25] },
       ] }] },
   // S09: Penelitian karbon 2022 bilang, pembangunannya mulai abad ketujuh.
   { id: "S09", start: 879, end: 1055, label: "KARBON 2022",
