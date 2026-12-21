@@ -1,0 +1,94 @@
+# Leang Karampuang full render: 1800 frame, 14 chunk, assemble ffmpeg. Push TERAKHIR.
+# Comp LeangKarampuang, 1800 frame gate persis.
+name: Render Leang Karampuang full
+on:
+  push:
+    branches: [leang-karampuang]
+    paths: [.github/workflows/render-leang-karampuang-full.yml]
+  workflow_dispatch:
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        include:
+          - { idx: "00", frames: "0-128" }
+          - { idx: "01", frames: "129-257" }
+          - { idx: "02", frames: "258-386" }
+          - { idx: "03", frames: "387-515" }
+          - { idx: "04", frames: "516-644" }
+          - { idx: "05", frames: "645-773" }
+          - { idx: "06", frames: "774-902" }
+          - { idx: "07", frames: "903-1031" }
+          - { idx: "08", frames: "1032-1159" }
+          - { idx: "09", frames: "1160-1287" }
+          - { idx: "10", frames: "1288-1415" }
+          - { idx: "11", frames: "1416-1543" }
+          - { idx: "12", frames: "1544-1671" }
+          - { idx: "13", frames: "1672-1799" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: leang-karampuang }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: leang-karampuang
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: leang-karampuang
+      - run: npx remotion browser install
+        working-directory: leang-karampuang
+      - run: |
+          mkdir -p out
+          npx remotion render src/index.ts LeangKarampuang out/chunk-${{ matrix.idx }}.mp4 --frames=${{ matrix.frames }} --codec=h264 --crf=18 --timeout=600000
+        working-directory: leang-karampuang
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leang-karampuang-full-chunk-${{ matrix.idx }}
+          path: leang-karampuang/out/chunk-${{ matrix.idx }}.mp4
+          retention-days: 2
+          if-no-files-found: error
+  assemble:
+    needs: chunk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: leang-karampuang-full-chunk-*
+          path: chunks
+          merge-multiple: true
+      - name: Verify exact chunk names
+        run: |
+          ls -la chunks
+          for i in 00 01 02 03 04 05 06 07 08 09 10 11 12 13; do
+            test -s "chunks/chunk-$i.mp4" || { echo "MISSING chunk-$i.mp4"; exit 1; }
+          done
+      - name: Concat and encode final
+        run: |
+          : > concat.txt
+          for i in 00 01 02 03 04 05 06 07 08 09 10 11 12 13; do
+            echo "file 'chunks/chunk-$i.mp4'" >> concat.txt
+          done
+          cat concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -frames:v 1800 -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -movflags +faststart FINAL_LEANG_KARAMPUANG.mp4
+      - name: Verify final frames and streams
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -show_entries format=duration,size -of default=noprint_wrappers=1 FINAL_LEANG_KARAMPUANG.mp4
+          FRAMES=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 FINAL_LEANG_KARAMPUANG.mp4 | tr -d ',')
+          echo "frames=$FRAMES"
+          test "$FRAMES" = "1800"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leang-karampuang-full-final
+          path: FINAL_LEANG_KARAMPUANG.mp4
+          retention-days: 2
+          if-no-files-found: error
