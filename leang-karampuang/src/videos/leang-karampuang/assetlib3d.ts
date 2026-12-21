@@ -70,6 +70,10 @@ const rockTex = (dark = false) => ctex("lkRock" + dark, 512, 512,
 // mirip manusia, satu memegang tongkat dekat leher babi.
 const paintingTex = (faded = false) => ctex("lkPaint" + faded, 1024, 1024, (g, r) => {
   rockBase(g, r, 1024, 1024, false);
+  // lukisan diskala 0,62 di tengah dinding: babi terbaca utuh,
+  // figur merah terlihat, dinding batu tetap dominan di tepi.
+  g.save();
+  g.translate(512, 545); g.scale(0.62, 0.62); g.translate(-512, -545);
   const red = faded ? "rgba(150,62,40,0.55)" : "#A83E28";
   const red2 = faded ? "rgba(170,80,50,0.45)" : "#C85A38";
   // badan babi
@@ -81,7 +85,9 @@ const paintingTex = (faded = false) => ctex("lkPaint" + faded, 1024, 1024, (g, r
   g.bezierCurveTo(270, 735, 170, 650, 190, 520);
   g.fill();
   g.fillStyle = red2;
-  g.beginPath(); g.ellipse(540, 550, 300, 165, -0.05, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(500, 540, 215, 118, -0.05, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#7A2E20"; g.lineWidth = 12;
+  g.beginPath(); g.moveTo(300, 700); g.bezierCurveTo(480, 765, 700, 745, 815, 665); g.stroke();
   // kepala, moncong, telinga
   g.fillStyle = red;
   g.beginPath();
@@ -96,7 +102,7 @@ const paintingTex = (faded = false) => ctex("lkPaint" + faded, 1024, 1024, (g, r
   g.beginPath(); g.ellipse(855, 510, 15, 19, 0, 0, Math.PI * 2); g.fill();
   // kaki dan ekor
   g.fillStyle = red;
-  for (const x of [300, 430, 680, 790]) g.fillRect(x, 720, 54, 165);
+  for (const x of [300, 445, 665, 785]) { g.fillRect(x, 715, 52, 175); g.fillRect(x - 6, 875, 72, 26); }
   g.strokeStyle = red; g.lineWidth = 22; g.lineCap = "round";
   g.beginPath(); g.moveTo(205, 500); g.bezierCurveTo(120, 450, 105, 350, 165, 300); g.stroke();
   // bulu punggung
@@ -122,7 +128,7 @@ const paintingTex = (faded = false) => ctex("lkPaint" + faded, 1024, 1024, (g, r
   figure(760, 205, 0.66, -1);
   // tongkat figur kiri ke arah leher babi
   g.strokeStyle = "#6E3A22"; g.lineWidth = 13;
-  g.beginPath(); g.moveTo(225, 360); g.lineTo(745, 500); g.stroke();
+  g.beginPath(); g.moveTo(240, 375); g.lineTo(730, 495); g.stroke();
   // lapisan kalsit tipis di atas pigmen
   for (let i = 0; i < 46; i++) {
     g.fillStyle = `rgba(246,240,222,${0.10 + r() * 0.22})`;
@@ -130,6 +136,7 @@ const paintingTex = (faded = false) => ctex("lkPaint" + faded, 1024, 1024, (g, r
     g.ellipse(180 + r() * 680, 330 + r() * 430, 18 + r() * 80, 4 + r() * 13, (r() - 0.5) * 0.5, 0, Math.PI * 2);
     g.fill();
   }
+  g.restore();
   // cap tangan kecil di sudut
   g.fillStyle = "rgba(150,62,40,0.65)";
   g.beginPath(); g.ellipse(105, 880, 42, 52, 0.2, 0, Math.PI * 2); g.fill();
@@ -197,27 +204,28 @@ const mapSulawesiTex = () => ctex("lkMapSulawesi", 768, 768, (g, r) => {
   g.fillStyle = "rgba(214,196,150,0.55)";
   g.beginPath(); g.ellipse(28, 360, 105, 230, 0.25, 0, Math.PI * 2); g.fill();
   const sul: Array<[number, number]> = [
-    [300, 430], [330, 360], [300, 300], [350, 250], [430, 215], [540, 165],
-    [650, 120], [705, 135], [660, 185], [560, 225], [500, 270], [545, 320],
-    [640, 350], [700, 405], [660, 455], [565, 430], [520, 480], [565, 570],
-    [620, 665], [575, 700], [505, 610], [455, 520], [420, 600], [430, 705],
-    [375, 720], [340, 620], [315, 540], [275, 500],
+    [332, 432], [358, 342], [392, 288], [472, 242], [582, 192],
+    [678, 150], [722, 172], [688, 218], [588, 258], [502, 302],
+    [468, 352], [562, 362], [662, 392], [716, 442], [674, 488],
+    [578, 456], [518, 430], [498, 482], [546, 562], [602, 662],
+    [564, 702], [500, 600], [464, 514], [428, 500], [446, 592],
+    [456, 702], [398, 726], [364, 610], [348, 518], [312, 468],
   ];
   g.beginPath();
   sul.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
   g.closePath();
   g.fillStyle = "#5E9A44"; g.fill();
   g.strokeStyle = "#23401E"; g.lineWidth = 9; g.stroke();
-  g.fillStyle = "rgba(238,226,170,0.55)";
-  g.beginPath(); g.ellipse(430, 420, 120, 150, 0.4, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "rgba(238,226,170,0.35)";
+  g.beginPath(); g.ellipse(430, 420, 52, 70, 0.4, 0, Math.PI * 2); g.fill();
   for (let i = 0; i < 90; i++) {
     g.fillStyle = `rgba(30,70,26,${0.14 + r() * 0.22})`;
     g.beginPath(); g.ellipse(300 + r() * 380, 150 + r() * 540, 5 + r() * 18, 3 + r() * 10, r() * 3, 0, Math.PI * 2); g.fill();
   }
   // pin Maros di lengan selatan barat
-  const px = 352, py = 565;
+  const px = 378, py = 588;
   g.strokeStyle = "#FFFFFF"; g.lineWidth = 7;
-  g.beginPath(); g.moveTo(px, py); g.lineTo(190, 640); g.stroke();
+  g.beginPath(); g.moveTo(px, py); g.lineTo(196, 520); g.stroke();
   g.fillStyle = "#E83A2E"; g.strokeStyle = "#FFFFFF"; g.lineWidth = 8;
   g.beginPath(); g.ellipse(px, py, 27, 27, 0, 0, Math.PI * 2); g.fill(); g.stroke();
   g.fillStyle = "#FFFFFF";
@@ -227,9 +235,9 @@ const mapSulawesiTex = () => ctex("lkMapSulawesi", 768, 768, (g, r) => {
   g.lineWidth = 12; g.strokeStyle = "rgba(16,40,52,0.9)";
   g.strokeText("SULAWESI", 430, 66); g.fillStyle = "#FFFFFF"; g.fillText("SULAWESI", 430, 66);
   g.font = "800 52px Poppins, sans-serif";
-  g.strokeText("MAROS", 190, 682); g.fillText("MAROS", 190, 682);
+  g.strokeText("MAROS", 178, 478); g.fillText("MAROS", 178, 478);
   g.font = "800 34px Poppins, sans-serif";
-  g.strokeText("LEANG KARAMPUANG", 300, 728); g.fillText("LEANG KARAMPUANG", 300, 728);
+  g.strokeText("LEANG KARAMPUANG", 384, 730); g.fillText("LEANG KARAMPUANG", 384, 730);
   // panah utara
   g.fillStyle = "#FFFFFF";
   g.beginPath(); g.moveTo(712, 52); g.lineTo(736, 112); g.lineTo(712, 96); g.lineTo(688, 112); g.closePath(); g.fill();
@@ -573,8 +581,8 @@ export const makeEnvPeta = (): Asset3D => {
     for (let i = 0; i < 5; i++)
       sph(g, 0.55 + (i % 3) * 0.2, leafMat(310 + i, 0x4E7A38), x + (i - 2) * 0.55, h + 0.25, -5.2, 0.75);
   }
-  rainTree(g, -3.3, 0.6, 6.8, 321, ups);
-  rainTree(g, 3.4, 0.2, 7.4, 322, ups);
+  rainTree(g, -4.3, -0.6, 5.9, 321, ups);
+  rainTree(g, 4.4, -0.8, 6.3, 322, ups);
   bush(g, -2.5, 2.8, 0.85, 323); bush(g, 2.6, 3.0, 0.9, 324);
   rock(g, -2.1, 3.8, 0.42, 325); rock(g, 2.2, 4.1, 0.36, 326);
   return asset(g, 12, 9, 12, combine(ups));
@@ -618,7 +626,7 @@ export const makeEnvJedaKalsit = (): Asset3D => {
 export const makeEnvLaser = (): Asset3D => {
   const { g, ups } = caveBase(707);
   // tripod alat ukur di kanan, berkas laser menyapu titik di lukisan
-  const tripod = new THREE.Group(); tripod.position.set(1.85, 0, 2.9); g.add(tripod);
+  const tripod = new THREE.Group(); tripod.position.set(1.42, 0, 2.9); g.add(tripod);
   for (let i = 0; i < 3; i++) {
     const leg = cyl(tripod, 0.045, 0.06, 2.05, plainMat("#2E3438", 0.55, 710 + i),
       Math.cos(i * 2.1) * 0.42, 0.98, Math.sin(i * 2.1) * 0.42, 10);
@@ -627,23 +635,23 @@ export const makeEnvLaser = (): Asset3D => {
   }
   box(tripod, 0.72, 0.5, 0.55, plainMat("#2E4A5E", 0.5, 714), 0, 2.12, 0);
   box(tripod, 0.5, 0.3, 0.06, plainMat("#7FD4D4", 0.3, 715), 0, 2.16, 0.31);
-  contact(g, 1.85, 2.9, 0.85, 0.34);
+  contact(g, 1.42, 2.9, 0.85, 0.34);
   const beamMat = new THREE.MeshBasicMaterial({
     color: "#FF4A3A", transparent: true, opacity: 0.85, depthWrite: false,
   });
-  const beam = mesh(g, new THREE.CylinderGeometry(0.022, 0.022, 1, 8), beamMat, 0, 0, 0);
+  const beam = mesh(g, new THREE.CylinderGeometry(0.045, 0.045, 1, 8), beamMat, 0, 0, 0);
   beam.castShadow = false; beam.receiveShadow = false;
-  const dot = sph(g, 0.11, new THREE.MeshBasicMaterial({ color: "#FF6A5A" }), 0, 4, -0.96);
+  const dot = sph(g, 0.17, new THREE.MeshBasicMaterial({ color: "#FF6A5A" }), 0, 4, -0.96);
   dot.castShadow = false;
-  const ring = mesh(g, new THREE.TorusGeometry(0.34, 0.035, 10, 32),
+  const ring = mesh(g, new THREE.TorusGeometry(0.42, 0.05, 10, 32),
     new THREE.MeshBasicMaterial({ color: "#FFD98A", transparent: true, opacity: 0.9 }), 0, 4, -0.94);
   ring.castShadow = false;
-  textBoard(g, ["LASER", "KALSIT"], "UKUR LAPISAN TIPIS", -2.05, 4.85, 0.7, 2.35, "#17384A", "#BFEFF2");
+  textBoard(g, ["LASER", "KALSIT"], "UKUR LAPISAN TIPIS", -1.28, 5.05, 0.7, 2.05, "#17384A", "#BFEFF2");
   ups.push((t, u) => {
     const k = clamp01(u ?? 0);
     const tx = -1.7 + k * 3.4 + Math.sin(t * 1.4) * 0.16;
     const ty = 3.1 + Math.sin(k * Math.PI * 2.2) * 1.05;
-    const from = new THREE.Vector3(1.85, 2.2, 2.75);
+    const from = new THREE.Vector3(1.42, 2.2, 2.75);
     const to = new THREE.Vector3(tx, ty, -0.96);
     const mid = from.clone().add(to).multiplyScalar(0.5);
     beam.position.copy(mid);
@@ -678,8 +686,8 @@ export const makeEnvLapisanKalsit = (): Asset3D => {
     if (i === 2) calcite = m;
   });
   // label strata utuh di kiri dan kanan, tidak ketutup cast tengah
-  textBoard(g, ["KALSIT"], "DI ATAS PIGMEN", -2.15, 5.55, 0.55, 2.15, "#5E4A2E", "#FFF3D0");
-  textBoard(g, ["PIGMEN"], "MERAH", 2.2, 5.55, 0.55, 2.15, "#6E2A1E", "#FFE0C8");
+  textBoard(g, ["KALSIT"], "DI ATAS PIGMEN", -1.32, 5.45, 0.55, 1.95, "#5E4A2E", "#FFF3D0");
+  textBoard(g, ["PIGMEN"], "MERAH", 1.32, 5.45, 0.55, 1.95, "#6E2A1E", "#FFE0C8");
   stalactites(g, 808, 8.3, 0.2);
   ups.push(caveDust(g, 110, 809), waterDrips(g, 810));
   const glow = mesh(g, new THREE.PlaneGeometry(7.2, 0.85),
@@ -694,7 +702,7 @@ export const makeEnvLapisanKalsit = (): Asset3D => {
   return asset(g, 10, 8.8, 8, combine(ups));
 };
 export const makeEnvDindingKosong = (): Asset3D => {
-  const { g, ups } = caveBase(909, true, false);
+  const { g, ups } = caveBase(909, true, true);
   // cap tangan samar saja, kontras dengan adegan penuh tokoh
   const r = rng(915);
   for (let i = 0; i < 7; i++) {
@@ -703,8 +711,22 @@ export const makeEnvDindingKosong = (): Asset3D => {
       (r() - 0.5) * 5.8, 2.4 + r() * 3.4, -1.06, 1.25);
     m.scale.z = 0.18; m.castShadow = false;
   }
-  textBoard(g, ["DINDING", "LAIN"], "SEPI", 2.05, 5.2, 0.6, 2.2, "#3A342C", "#D8CFB8");
-  ups.push(torchFlames(g, [[-2.55, 1.4, 2.8]]));
+  // lapisan batu horizontal + pigmen samar + cahaya obor dua sisi
+  for (let i = 0; i < 5; i++) {
+    const band = box(g, 7.5, 0.34, 0.16, stoneMat(920 + i, i % 2 ? 0x9A8468 : 0x7A6248),
+      0, 1.5 + i * 1.35, -1.02);
+    band.rotation.z = (i % 2 ? 1 : -1) * 0.014;
+  }
+  const wash = mesh(g, new THREE.PlaneGeometry(5.6, 4.6),
+    new THREE.MeshBasicMaterial({ color: "#FFD98A", transparent: true, opacity: 0.12, depthWrite: false }),
+    0, 3.9, -0.94);
+  wash.castShadow = false; wash.receiveShadow = false;
+  ups.push((t) => {
+    (wash.material as THREE.MeshBasicMaterial).opacity =
+      0.10 + Math.sin(t * 8.5) * 0.03 + Math.sin(t * 21) * 0.015;
+  });
+  textBoard(g, ["DINDING", "LAIN"], "SEPI", 1.3, 5.15, 0.6, 1.95, "#3A342C", "#D8CFB8");
+  ups.push(torchFlames(g, [[-2.55, 1.4, 2.8], [2.55, 1.4, 2.8]]));
   return asset(g, 10, 8.6, 8, combine(ups));
 };
 export const makeEnvAdeganHidup = (): Asset3D => {
@@ -714,35 +736,59 @@ export const makeEnvAdeganHidup = (): Asset3D => {
 };
 export const makeEnvMulutGua = (): Asset3D => {
   const { g, ups } = forestBase(1111);
-  // tebing karst dengan mulut gua gelap di tengah
-  for (const sx of [-1, 1]) {
-    const cliff = mesh(g, new THREE.CylinderGeometry(2.0, 2.9, 9.2, 10), rockMat(false, 2.4, 3.4),
-      sx * 3.55, 4.6, -3.4);
-    cliff.scale.z = 0.78;
-    for (let i = 0; i < 6; i++)
-      sph(g, 0.6 + (i % 3) * 0.24, leafMat(1120 + i, 0x4E7A38), sx * 3.55 + (i - 2.5) * 0.62, 9.35, -3.2, 0.75);
-    bush(g, sx * 2.75, 0.8, 0.95, 1130 + (sx > 0 ? 1 : 0));
-    rainTree(g, sx * 3.55, 2.2, 7.2, 1140 + (sx > 0 ? 1 : 0), ups);
-  }
-  box(g, 8.6, 2.3, 2.6, rockMat(true, 3, 1.4), 0, 8.15, -3.4); // lintel karst
-  const mouth = mesh(g, new THREE.CircleGeometry(2.15, 28),
-    new THREE.MeshStandardMaterial({ color: "#1E1610", roughness: 1 }), 0, 3.15, -3.05);
-  mouth.scale.set(1, 1.42, 1); mouth.castShadow = false;
-  const inner = mesh(g, new THREE.CircleGeometry(1.55, 28),
-    new THREE.MeshStandardMaterial({ color: "#3A2A1C", roughness: 1,
-      emissive: "#E8861C", emissiveIntensity: 0.16 }), 0, 2.85, -2.98);
-  inner.scale.set(1, 1.35, 1); inner.castShadow = false;
-  // lukisan babi kecil terlihat di dalam mulut gua
-  const mini = mesh(g, new THREE.PlaneGeometry(2.5, 2.5), paintingMat(false), 0, 3.0, -2.92);
+  // muka tebing karst lebar, mulut gua melengkung (arch) di tengah,
+  // hutan rapat dua sisi, cahaya luar menyapu mulut gua.
+  const face = box(g, 10.5, 9.4, 2.2, rockMat(false, 3.2, 3.2), 0, 4.7, -4.3);
+  face.castShadow = false;
+  for (let i = 0; i < 7; i++)
+    sph(g, 0.62 + (i % 3) * 0.26, leafMat(1120 + i, 0x4E7A38),
+      (i - 3) * 1.35, 9.55, -3.9, 0.72);
+  const arch = (w: number, h: number, mat: THREE.Material, z: number) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-w / 2, 0); sh.lineTo(-w / 2, h - w / 2);
+    sh.absarc(0, h - w / 2, w / 2, Math.PI, 0, true);
+    sh.lineTo(w / 2, 0); sh.closePath();
+    const m = mesh(g, new THREE.ShapeGeometry(sh, 24), mat, 0, 0, z);
+    m.castShadow = false; m.receiveShadow = false;
+    return m;
+  };
+  arch(4.7, 6.1, stoneMat(1135, 0x6E563E), -3.16);
+  arch(4.05, 5.6, new THREE.MeshStandardMaterial({ color: "#241811", roughness: 1 }), -3.10);
+  const inner = arch(3.35, 5.0, new THREE.MeshStandardMaterial({
+    color: "#453322", roughness: 1, emissive: "#E8861C", emissiveIntensity: 0.15,
+  }), -3.04);
+  // lukisan babi terbaca di dinding dalam mulut gua
+  const mini = mesh(g, new THREE.PlaneGeometry(3.1, 3.1), paintingMat(false), 0, 2.75, -2.98);
   mini.castShadow = false;
-  (mini.material as THREE.MeshStandardMaterial).transparent = true;
-  (mini.material as THREE.MeshStandardMaterial).opacity = 0.92;
-  stalactites(g, 1150, 7.15, -2.5);
-  rock(g, -1.9, 3.6, 0.5, 1160); rock(g, 2.0, 4.0, 0.44, 1161);
-  textBoard(g, ["MAROS", "SULAWESI"], "BUKAN EROPA", -2.0, 5.35, 0.9, 2.5, "#23401E", "#EAF5D8");
+  // stalaktit menggantung di bibir arch + sulur daun
+  for (let i = 0; i < 7; i++) {
+    const x = (i - 3) * 0.58;
+    const m = cone(g, 0.17, 0.75 + (3 - Math.abs(i - 3)) * 0.22,
+      stoneMat(1150 + i, 0x9A8468), x, 5.35 - Math.abs(i - 3) * 0.30, -2.9, 10);
+    m.rotation.x = Math.PI;
+    const vine = cyl(g, 0.035, 0.05, 1.5 + (i % 3) * 0.5, leafMat(1160 + i, 0x466F38),
+      x + 0.28, 4.9 - Math.abs(i - 3) * 0.3, -2.82, 7);
+    vine.rotation.z = (i - 3) * 0.05;
+    sph(g, 0.30, leafMat(1170 + i, 0x557F3C), x + 0.28, 4.05 - Math.abs(i - 3) * 0.3, -2.8, 0.8);
+  }
+  for (const sx of [-1, 1]) {
+    rainTree(g, sx * 3.9, 1.4, 7.6, 1140 + (sx > 0 ? 1 : 0), ups);
+    rainTree(g, sx * 4.6, -1.6, 6.4, 1142 + (sx > 0 ? 1 : 0), ups);
+    bush(g, sx * 2.65, 1.1, 1.0, 1130 + (sx > 0 ? 1 : 0));
+    bush(g, sx * 3.3, 3.4, 0.85, 1132 + (sx > 0 ? 1 : 0));
+    rock(g, sx * 2.05, 3.7, 0.48, 1160 + (sx > 0 ? 1 : 0));
+  }
+  grassTufts(g, 40, 1180, 2.6);
+  // sapuan cahaya matahari di mulut gua
+  const sweep = mesh(g, new THREE.PlaneGeometry(1.6, 6.2),
+    new THREE.MeshBasicMaterial({ color: "#FFF0B8", transparent: true, opacity: 0.14, depthWrite: false }),
+    -1.8, 3.1, -2.86);
+  sweep.castShadow = false; sweep.receiveShadow = false;
+  textBoard(g, ["MAROS", "SULAWESI"], "BUKAN EROPA", -1.34, 4.35, 0.9, 2.0, "#23401E", "#EAF5D8");
   ups.push((t) => {
     (inner.material as THREE.MeshStandardMaterial).emissiveIntensity =
       0.13 + Math.sin(t * 9.5) * 0.05 + Math.sin(t * 23) * 0.02;
+    sweep.position.x = -2.1 + frac(t * 0.06) * 4.2;
   });
   return asset(g, 12, 10, 12, combine(ups));
 };
