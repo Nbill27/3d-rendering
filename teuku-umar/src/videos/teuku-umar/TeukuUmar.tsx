@@ -147,10 +147,10 @@ const SHOTS: Shot[] = [
   { id: "S06", start: 614, end: 697, label: "ACEH BESAR",
     segs: [{ until: 1, env: makeEnvPeta, bg: "#CFE4DA", floorY: 0.02,
       camFrom: [0.3, 2.75, 11.6], camTo: [-0.15, 2.6, 10.8], target: [0, 3.0, -0.4],
-      extra: [{ build: makePropPetaAceh, x: 0, y: 0.55, z: 0.35, s: 0.92 }],
+      extra: [{ build: makePropPetaAceh, x: 0, y: 1.05, z: 0.2, s: 0.84 }],
       cast: [
-        { char: "CHAR_TEUKU_UMAR", x: 1.05, z: 3.25, h: 2.9, seed: 61, facing: -1, gesture: "point", gu: hold },
-        { char: "CHAR_PEJABAT", x: -1.18, z: 2.4, h: 2.5, seed: 62, mode: "walk", move: [0.8, 0.4] },
+        { char: "CHAR_TEUKU_UMAR", x: 0.72, z: 3.25, h: 2.55, seed: 61, facing: -1, gesture: "point", gu: hold },
+        { char: "CHAR_PEJABAT", x: -0.95, z: 2.4, h: 2.3, seed: 62, mode: "walk", move: [0.45, 0.4] },
         { char: "CHAR_LEGIUN", x: -1.55, z: 0.95, h: 2.3, seed: 63, mode: "walk", move: [1.15, 0.35], propR: "PROP_SENAPAN" },
       ] }] },
   // S07: Sejarawan memperdebatkan niat awalnya, dua bayangan.
@@ -310,7 +310,11 @@ const Stage: React.FC<{
   for (const { rig, cast } of built.rigs) {
     const dx = (cast.move?.[0] ?? 0) * u;
     const dz = (cast.move?.[1] ?? 0) * u;
-    rig.root.position.set(cast.x + dx, (seg.floorY ?? 0) + (cast.y ?? 0), cast.z + dz);
+    // Clamp tepi per kedalaman: kepala utuh, foreground paling ketat.
+    const zz = cast.z + dz;
+    const maxX = zz >= 2.7 ? 0.74 : zz >= 1.8 ? 1.0 : 1.3;
+    const cx = Math.max(-maxX, Math.min(maxX, cast.x + dx));
+    rig.root.position.set(cx, (seg.floorY ?? 0) + (cast.y ?? 0), zz);
     const travelled = Math.hypot(dx, dz);
     const stride = (cast.mode === "run" ? 0.95 : 0.62) * cast.h;
     const look = cast.lookFrom !== undefined
@@ -420,24 +424,6 @@ const shotAt = (frame: number): { shot: Shot; seg: Seg; segIdx: number; segU: nu
   return { shot, seg: shot.segs[segIdx], segIdx, segU };
 };
 
-const PlaceLabel: React.FC<{ text: string; localFrame: number }> = ({ text, localFrame }) => {
-  const opacity = interpolate(localFrame, [0, 10, 120, 145], [0, 1, 1, 0], {
-    extrapolateLeft: "clamp", extrapolateRight: "clamp",
-  });
-  return (
-    <div style={{
-      position: "absolute", top: 92, left: 0, right: 0, textAlign: "center", opacity, whiteSpace: "nowrap",
-      fontFamily: '"Poppins", sans-serif', fontWeight: 800,
-      fontSize: text.length > 16 ? 46 : text.length > 12 ? 54 : 62,
-      color: "#FFFFFF", letterSpacing: 1,
-      WebkitTextStroke: "6px #000000", paintOrder: "stroke fill",
-      textShadow: "0 4px 0 rgba(0,0,0,0.5)",
-    }}>
-      {text}
-    </div>
-  );
-};
-
 const TeukuScene: React.FC<{ frame: number; audio: boolean }> = ({ frame, audio }) => {
   const tex = useAssets();
   const { shot, seg, segIdx, segU } = shotAt(frame);
@@ -454,7 +440,8 @@ const TeukuScene: React.FC<{ frame: number; audio: boolean }> = ({ frame, audio 
         </ThreeCanvas>
       ) : null}
       <AbsoluteFill style={{ pointerEvents: "none" }}>
-        {shot.label ? <PlaceLabel text={shot.label} localFrame={local} /> : null}
+        {/* Label atas overlay dihapus rev2: papan 3D tiap shot sudah
+            membawa teks yang sama, dobel di rev1. */}
         {shot.plate ? <Plate file={shot.plate} localFrame={local} /> : null}
         <Subtitle frame={frame} />
       </AbsoluteFill>

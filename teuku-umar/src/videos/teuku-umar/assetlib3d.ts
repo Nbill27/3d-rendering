@@ -107,7 +107,7 @@ const boardTex = (key: string, lines: string[], bg: string, fg: string, sub?: st
   });
 // Peta Aceh Besar: ujung utara Sumatera diagonal NW ke SE, Selat
 // Malaka di timur laut, Samudera Hindia di barat daya, pin Kutaraja.
-const mapAcehTex = () => ctex("tuMapAceh", 768, 768, (g, r) => {
+const mapAcehTex = () => ctex("tuMapAcehRev2", 768, 768, (g, r) => {
   const sea = g.createLinearGradient(0, 0, 768, 768);
   sea.addColorStop(0, "#2E7A96"); sea.addColorStop(1, "#1E5A74");
   g.fillStyle = sea; g.fillRect(0, 0, 768, 768);
@@ -116,67 +116,80 @@ const mapAcehTex = () => ctex("tuMapAceh", 768, 768, (g, r) => {
     g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, 768); g.stroke();
     g.beginPath(); g.moveTo(0, i * 128); g.lineTo(768, i * 128); g.stroke();
   }
-  // Semenanjung Malaya samar di seberang selat, kanan atas
-  g.fillStyle = "rgba(214,196,150,0.5)";
+  // Semenanjung Malaya di seberang Selat Malaka, kanan atas, bentuk
+  // daratan menjorok ke selatan, terpisah jelas oleh selat diagonal.
   g.beginPath();
-  g.moveTo(768, 40); g.lineTo(768, 330); g.lineTo(660, 250);
-  g.lineTo(640, 120); g.lineTo(700, 40); g.closePath(); g.fill();
-  // Daratan Sumatera utara: ujung Aceh di kiri atas, badan pulau
-  // menurun diagonal ke kanan bawah, pantai barat curam di kiri.
+  const malaya: Array<[number, number]> = [
+    [768, 0], [768, 300], [700, 392], [648, 330], [640, 210],
+    [668, 96], [716, 0],
+  ];
+  malaya.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+  g.closePath();
+  g.fillStyle = "#C9B183"; g.fill();
+  g.strokeStyle = "#5E4A26"; g.lineWidth = 7; g.stroke();
+  // Sumatera utara: ujung Aceh melengkung di kiri atas, pantai barat
+  // cekung menghadap Samudera Hindia, pantai timur landai ke Selat
+  // Malaka, badan pulau melebar lalu menurun ke kanan bawah.
   const sum: Array<[number, number]> = [
-    [96, 196], [150, 128], [238, 92], [330, 104], [402, 158],
-    [452, 232], [520, 322], [596, 428], [664, 540], [712, 768],
-    [420, 768], [356, 640], [300, 520], [248, 412], [196, 318],
-    [138, 248],
+    [118, 252], [112, 196], [148, 138], [214, 96], [296, 78],
+    [376, 96], [440, 140], [492, 208], [548, 300], [610, 410],
+    [672, 532], [716, 656], [730, 768], [430, 768], [392, 668],
+    [348, 556], [306, 452], [262, 360], [214, 292], [158, 262],
   ];
   g.beginPath();
   sum.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
   g.closePath();
   g.fillStyle = "#5E9A44"; g.fill();
-  g.strokeStyle = "#23401E"; g.lineWidth = 9; g.stroke();
-  // pegunungan Bukit Barisan sejajar pantai barat
-  g.strokeStyle = "rgba(70,52,30,0.55)"; g.lineWidth = 7; g.lineCap = "round";
+  g.strokeStyle = "#23401E"; g.lineWidth = 10; g.stroke();
+  // garis pantai terang supaya bentuk pulau terbaca sekilas
+  g.strokeStyle = "rgba(246,232,190,0.85)"; g.lineWidth = 4; g.stroke();
+  // Bukit Barisan sejajar pantai barat
+  g.strokeStyle = "rgba(70,52,30,0.6)"; g.lineWidth = 8; g.lineCap = "round";
   g.beginPath();
-  g.moveTo(250, 210); g.lineTo(320, 340); g.lineTo(392, 478); g.lineTo(452, 620);
+  g.moveTo(238, 196); g.lineTo(300, 322); g.lineTo(362, 462); g.lineTo(416, 606);
   g.stroke();
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 90; i++) {
     g.fillStyle = `rgba(30,70,26,${0.13 + r() * 0.2})`;
     g.beginPath();
-    g.ellipse(170 + r() * 420, 130 + r() * 560, 5 + r() * 17, 3 + r() * 9, r() * 3, 0, Math.PI * 2);
+    g.ellipse(180 + r() * 430, 130 + r() * 540, 5 + r() * 17, 3 + r() * 9, r() * 3, 0, Math.PI * 2);
     g.fill();
   }
-  // wilayah Aceh Besar di ujung utara, oranye
+  // Provinsi Aceh di ujung utara, oranye, mengikuti lengkung ujung.
   g.beginPath();
-  const ab: Array<[number, number]> = [
-    [150, 128], [238, 92], [330, 104], [402, 158], [430, 206],
-    [356, 238], [272, 232], [198, 196], [158, 160],
+  const aceh: Array<[number, number]> = [
+    [118, 252], [112, 196], [148, 138], [214, 96], [296, 78],
+    [376, 96], [440, 140], [474, 182], [398, 226], [300, 238],
+    [208, 252], [158, 262],
   ];
-  ab.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+  aceh.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
   g.closePath();
-  g.fillStyle = "rgba(232,134,28,0.82)"; g.fill();
+  g.fillStyle = "rgba(232,134,28,0.88)"; g.fill();
   g.strokeStyle = "#7A3A10"; g.lineWidth = 7; g.stroke();
-  // pin Kutaraja
-  const px = 292, py = 168;
+  // pin Kutaraja di pantai utara Aceh Besar
+  const px = 300, py = 150;
   g.fillStyle = "#E83A2E"; g.strokeStyle = "#FFFFFF"; g.lineWidth = 8;
-  g.beginPath(); g.ellipse(px, py, 26, 26, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(px, py, 27, 27, 0, 0, Math.PI * 2); g.fill(); g.stroke();
   g.fillStyle = "#FFFFFF";
   g.beginPath(); g.ellipse(px, py, 10, 10, 0, 0, Math.PI * 2); g.fill();
   g.textAlign = "center"; g.textBaseline = "middle";
-  const label = (s: string, x: number, y: number, size: number, rot = 0) => {
+  const label = (txt: string, x: number, y: number, size: number, rot = 0) => {
     g.save(); g.translate(x, y); g.rotate(rot);
     g.font = `800 ${size}px Poppins, sans-serif`;
     g.lineWidth = 11; g.strokeStyle = "rgba(14,38,50,0.92)";
-    g.strokeText(s, 0, 0); g.fillStyle = "#FFFFFF"; g.fillText(s, 0, 0);
+    g.strokeText(txt, 0, 0); g.fillStyle = "#FFFFFF"; g.fillText(txt, 0, 0);
     g.restore();
   };
-  label("ACEH BESAR", 292, 268, 56);
-  label("KUTARAJA", 292, 118, 44);
-  label("SUMATERA", 512, 640, 52, 0.62);
-  label("SELAT MALAKA", 612, 168, 40, 0.72);
-  label("SAMUDERA HINDIA", 148, 560, 38, -1.12);
+  // Semua teks di paruh atas/tengah peta, jauh dari tepi bawah yang
+  // tertutup cast di shot.
+  label("KUTARAJA", 300, 102, 42);
+  label("ACEH BESAR", 292, 288, 54);
+  label("SUMATERA", 470, 520, 50, 0.72);
+  label("SELAT MALAKA", 596, 250, 38, 0.85);
+  label("SAMUDERA", 104, 430, 36, -1.25);
+  label("HINDIA", 132, 430, 36, -1.25);
   g.fillStyle = "#FFFFFF";
-  g.beginPath(); g.moveTo(712, 660); g.lineTo(736, 720); g.lineTo(712, 704); g.lineTo(688, 720); g.closePath(); g.fill();
-  g.font = "800 40px Poppins, sans-serif"; g.fillText("U", 712, 640);
+  g.beginPath(); g.moveTo(700, 636); g.lineTo(724, 696); g.lineTo(700, 680); g.lineTo(676, 696); g.closePath(); g.fill();
+  g.font = "800 38px Poppins, sans-serif"; g.fillText("U", 700, 618);
   g.strokeStyle = "#17384A"; g.lineWidth = 12; g.strokeRect(8, 8, 752, 752);
 });
 const skyTex = (top: string, mid: string, bot: string) =>
@@ -200,7 +213,7 @@ const flagTex = (kind: "dutch" | "white" | "aceh") => ctex("tuFlag" + kind, 384,
   } else {
     g.fillStyle = "#F4F0E4"; g.fillRect(0, 0, 384, 256);
   }
-  noiseOver(g, r, 384, 256, 160);
+  noiseOver(g, r, 384, 256, kind === "white" ? 36 : 160);
 });
 
 // ---------------------------------------------------------------- materials
@@ -292,7 +305,7 @@ function cloudPuffs(g: THREE.Group, seed: number, night = false): Updater {
     color: night ? "#5E6E8E" : "#FFFFFF", transparent: true, opacity: night ? 0.55 : 0.88, fog: false,
   });
   const clouds: Array<{ grp: THREE.Group; x: number; ph: number }> = [];
-  for (const [cx, cy, cz, cs] of [[-5.4, 7.1, -11, 1.2], [0.6, 8.0, -13, 1.4], [5.8, 6.8, -10.5, 1.05], [-1.6, 6.3, -9.5, 0.9]] as Array<[number, number, number, number]>) {
+  for (const [cx, cy, cz, cs] of [[-4.6, 6.1, -10, 1.45], [0.4, 6.7, -11.5, 1.65], [4.9, 5.9, -9.5, 1.3], [-1.4, 5.5, -8.5, 1.05], [3.2, 6.4, -12, 1.2]] as Array<[number, number, number, number]>) {
     const grp = new THREE.Group(); grp.position.set(cx, cy, cz);
     for (let i = 0; i < 5; i++) {
       const m = sph(grp, (0.85 + r() * 0.55) * cs, mat, (i - 2) * 0.95 * cs, (r() - 0.5) * 0.35, (r() - 0.5) * 0.4, 0.52);
@@ -316,7 +329,7 @@ function birds(g: THREE.Group, seed: number): Updater {
       wing.rotation.z = sx * 0.5;
     }
     g.add(grp);
-    flock.push({ grp, ph: i * 0.9 + seed, y: 6.4 + (i % 3) * 0.5 });
+    flock.push({ grp, ph: i * 0.9 + seed, y: 5.5 + (i % 3) * 0.45 });
   }
   return (t) => {
     flock.forEach((b, i) => {
@@ -330,19 +343,34 @@ function birds(g: THREE.Group, seed: number): Updater {
 }
 function rainTree(g: THREE.Group, x: number, z: number, h: number, seed: number, ups?: Updater[], dark = false) {
   const r = rng(seed);
-  const trunk = cyl(g, 0.14, 0.26, h * 0.62, trunkMat(seed), x, h * 0.31, z, 10);
+  const trunk = cyl(g, 0.15, 0.3, h * 0.62, trunkMat(seed), x, h * 0.31, z, 10);
   trunk.rotation.z = (r() - 0.5) * 0.08;
-  for (let i = 0; i < 3; i++) {
-    const br = cyl(g, 0.05, 0.1, h * 0.34, trunkMat(seed + 1),
-      x + (i - 1) * h * 0.14, h * 0.68, z + (r() - 0.5) * 0.3, 8);
-    br.rotation.z = (i - 1) * 0.75;
+  for (let i = 0; i < 4; i++) { // akar papan di pangkal batang
+    const root = box(g, 0.09, h * 0.16, 0.34, trunkMat(seed + 2),
+      x + Math.cos(i * 1.7 + seed) * 0.3, h * 0.07, z + Math.sin(i * 1.7 + seed) * 0.3);
+    root.rotation.y = -i * 1.7;
+  }
+  for (let i = 0; i < 5; i++) {
+    const br = cyl(g, 0.045, 0.11, h * 0.38, trunkMat(seed + 1),
+      x + (i - 2) * h * 0.11, h * 0.7, z + (r() - 0.5) * 0.35, 8);
+    br.rotation.z = (i - 2) * 0.55;
+    br.rotation.x = (r() - 0.5) * 0.4;
   }
   const crown = new THREE.Group(); crown.position.set(x, h * 0.86, z); g.add(crown);
-  const cols = dark ? [0x2E4E2A, 0x3A5E32, 0x274226] : [0x4E7A38, 0x5E8A42, 0x3E6A30];
-  for (let i = 0; i < 7; i++) {
-    sph(crown, h * (0.2 + r() * 0.13), leafMat(seed + i, cols[i % 3]),
-      (r() - 0.5) * h * 0.62, (r() - 0.5) * h * 0.3, (r() - 0.5) * h * 0.4, 0.82);
+  const cols = dark ? [0x2E4E2A, 0x3A5E32, 0x274226, 0x44683A] : [0x4E7A38, 0x5E8A42, 0x3E6A30, 0x6E9A4A];
+  // tajuk berlapis: gumpalan kecil banyak, tiga lapis ketinggian,
+  // bukan satu blob besar
+  for (let layer = 0; layer < 3; layer++) {
+    const n = 7 - layer;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + layer * 0.7 + r() * 0.5;
+      const rad = h * (0.3 - layer * 0.085) * (0.55 + r() * 0.55);
+      sph(crown, h * (0.115 + r() * 0.07), leafMat(seed + layer * 7 + i, cols[(i + layer) % 4]),
+        Math.cos(a) * rad, (layer - 1) * h * 0.13 + (r() - 0.5) * h * 0.07,
+        Math.sin(a) * rad * 0.62, 0.8);
+    }
   }
+  sph(crown, h * 0.17, leafMat(seed + 30, cols[1]), 0, h * 0.16, 0, 0.82);
   contact(g, x, z, h * 0.34, 0.3);
   ups?.push((t) => { crown.rotation.z = Math.sin(t * 0.7 + seed) * 0.02; crown.position.x = x + Math.sin(t * 0.5 + seed) * 0.05; });
   return crown;
@@ -527,15 +555,17 @@ function cannon(g: THREE.Group, x: number, z: number, ry: number) {
   contact(g, x, z, 0.95, 0.36);
 }
 function flagPole(g: THREE.Group, x: number, z: number, h: number,
-  kind: "dutch" | "white" | "aceh", ups: Updater[]) {
+  kind: "dutch" | "white" | "aceh", ups: Updater[], flagScale = 1) {
   cyl(g, 0.05, 0.08, h, woodMat(true), x, h / 2, z, 10);
   sph(g, 0.11, metalMat("#C9A227", 3), x, h + 0.08, z);
-  const geo = new THREE.PlaneGeometry(1.55, 1.0, 14, 6);
+  const fw = 1.55 * flagScale, fh = 1.0 * flagScale;
+  const geo = new THREE.PlaneGeometry(fw, fh, 16, 7);
   const flag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
     map: flagTex(kind), side: THREE.DoubleSide, roughness: 0.92,
-    emissive: "#FFFFFF", emissiveMap: flagTex(kind), emissiveIntensity: 0.1,
+    emissive: "#FFFFFF", emissiveMap: flagTex(kind),
+    emissiveIntensity: kind === "white" ? 0.34 : 0.1,
   }));
-  flag.position.set(x + 0.82, h - 0.62, z);
+  flag.position.set(x + fw / 2 + 0.05, h - fh / 2 - 0.12, z);
   flag.castShadow = true;
   g.add(flag);
   const base = geo.attributes.position.array.slice();
@@ -543,8 +573,8 @@ function flagPole(g: THREE.Group, x: number, z: number, h: number,
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const bx = base[i * 3], by = base[i * 3 + 1];
-      const k = (bx + 0.775) / 1.55;
-      pos.setZ(i, Math.sin(t * 5.2 + bx * 3.4 + by * 1.6) * 0.16 * k);
+      const k = (bx + fw / 2) / fw;
+      pos.setZ(i, Math.sin(t * 5.2 + bx * 3.4 + by * 1.6) * 0.2 * k);
       pos.setY(i, by + Math.sin(t * 4.1 + bx * 2.6) * 0.05 * k);
     }
     pos.needsUpdate = true;
@@ -565,6 +595,28 @@ function textBoard(g: THREE.Group, lines: string[], sub: string | undefined,
     cyl(g, 0.06, 0.08, y - h / 2, woodMat(true), x + sx, (y - h / 2) / 2, z - 0.08, 9);
   }
   return m;
+}
+
+
+function fortSmoke(g: THREE.Group, seed: number): Updater {
+  const mat = new THREE.MeshBasicMaterial({ color: "#E8E2D4", transparent: true, opacity: 0.34, fog: false });
+  const puffs: Array<{ m: THREE.Mesh; x: number; ph: number }> = [];
+  for (const sx of [-3.6, 3.8]) {
+    cyl(g, 0.16, 0.2, 1.1, stoneMat(seed + 3, 0x8E7A62), sx, 5.15, -3.5, 10);
+    for (let i = 0; i < 5; i++) {
+      const m = sph(g, 0.34, mat, sx, 5.9, -3.6, 0.78);
+      m.castShadow = false; m.receiveShadow = false;
+      puffs.push({ m, x: sx, ph: i / 5 + (sx > 0 ? 0.37 : 0) });
+    }
+  }
+  return (t) => {
+    for (const p of puffs) {
+      const k = frac(t * 0.07 + p.ph);
+      p.m.position.set(p.x + k * 1.15, 5.85 + k * 1.9, -3.6);
+      const sc = 0.65 + k * 1.5;
+      p.m.scale.set(sc, sc * 0.72, sc);
+    }
+  };
 }
 
 // ---------------------------------------------------------------- fort
@@ -623,6 +675,7 @@ function fortBase(seed: number, night = false, dusk = false): { g: THREE.Group; 
   const path = box(g, 2.9, 0.06, 9.5, plainMat(night ? "#5E5244" : "#B89A6E", 0.97, seed), 0, 0.03, 1.4);
   path.castShadow = false;
   fortWall(g, night);
+  ups.push(fortSmoke(g, seed));
   flagPole(g, 0, -3.35, 7.6, "dutch", ups);
   rainTree(g, -5.9, -0.6, 5.4, seed + 21, ups, night);
   rainTree(g, 6.1, -1.1, 4.8, seed + 22, ups, night);
@@ -668,6 +721,19 @@ function forestBase(seed: number, night = false): { g: THREE.Group; ups: Updater
   sph(g, 0.55, stoneMat(seed + 57, 0x7A7468), -1.9, 0.28, 1.1, 0.72);
   sph(g, 0.42, stoneMat(seed + 58, 0x8A8474), 2.1, 0.22, 0.4, 0.7);
   cyl(g, 0.4, 0.48, 0.55, trunkMat(seed + 59), 1.8, 0.27, 2.6, 12);
+  // ranting pembingkai atas kiri kanan plus sulur gantung
+  for (const sx of [-1, 1]) {
+    const br = cyl(g, 0.05, 0.1, 3.4, trunkMat(seed + 70), sx * 3.1, 6.15, 1.8, 8);
+    br.rotation.z = sx * 1.18;
+    for (let i = 0; i < 6; i++) {
+      sph(g, 0.42 + (i % 3) * 0.1, leafMat(seed + 71 + i, i % 2 ? 0x527E3A : 0x40682E),
+        sx * (2.1 + i * 0.42), 6.35 - Math.abs(i - 2) * 0.14, 1.8 + (i % 2) * 0.3, 0.78);
+    }
+    for (let i = 0; i < 3; i++) {
+      cyl(g, 0.025, 0.035, 1.15 + i * 0.3, leafMat(seed + 78 + i, 0x4E7A38),
+        sx * (2.5 + i * 0.55), 5.55 - i * 0.16, 1.9, 6);
+    }
+  }
   ups.push(fallingLeaves(g, 26, seed + 60));
   ups.push(dustMotes(g, 26, seed + 61));
   return { g, ups };
@@ -677,8 +743,13 @@ function forestBase(seed: number, night = false): { g: THREE.Group; ups: Updater
 // S01 frame1: benteng gelap senja, tumpukan senapan kiri, peti kanan.
 export const makeEnvFrame1 = (): Asset3D => {
   const { g, ups } = fortBase(101, false, true);
-  rifleStack(g, -1.72, 1.55, 1.18, 0.35);
-  rifleStack(g, -2.65, 0.1, 0.95, -0.3);
+  rifleStack(g, -1.82, 2.8, 1.42, 0.22);
+  rifleStack(g, -2.55, 0.55, 1.05, -0.3);
+  // senapan bersandar peti kiri depan, laras terbaca sekilas
+  crate(g, -2.35, 0, 3.15, 0.92, 0.3, "800");
+  for (let i = 0; i < 4; i++) {
+    rifle3d(g, -1.95 + i * 0.3, 0.78, 3.32, Math.PI / 2, 0.62, 1.3);
+  }
   crate(g, 2.15, 0, 0.9, 1.05, -0.25, "800");
   crate(g, 2.3, 0.76, 0.75, 0.9, 0.18);
   barrelProp(g, 3.05, 1.9, 1.0);
@@ -710,7 +781,7 @@ export const makeEnvLegiun = (): Asset3D => {
 // S04 kelihatannya menyerah: bendera putih, gerbang, papan tanya.
 export const makeEnvMenyerah = (): Asset3D => {
   const { g, ups } = fortBase(404, false, true);
-  flagPole(g, -2.15, 0.7, 4.6, "white", ups);
+  flagPole(g, -1.95, 1.7, 5.3, "white", ups, 1.45);
   textBoard(g, ["MENYERAH?"], undefined, 0.55, 5.35, -2.2, 3.7, "#3A2A18", "#FFFFFF");
   rifleStack(g, 2.55, 1.2, 1.0, -0.35);
   crate(g, -2.7, 0, 2.4, 0.9, 0.25);
