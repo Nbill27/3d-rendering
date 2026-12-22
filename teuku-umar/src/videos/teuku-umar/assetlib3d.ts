@@ -781,7 +781,7 @@ export const makeEnvLegiun = (): Asset3D => {
 // S04 kelihatannya menyerah: bendera putih, gerbang, papan tanya.
 export const makeEnvMenyerah = (): Asset3D => {
   const { g, ups } = fortBase(404, false, true);
-  flagPole(g, -1.95, 1.7, 5.3, "white", ups, 1.45);
+  flagPole(g, -2.35, -0.55, 4.35, "white", ups, 0.72);
   textBoard(g, ["MENYERAH?"], undefined, 0.55, 5.35, -2.2, 3.7, "#3A2A18", "#FFFFFF");
   rifleStack(g, 2.55, 1.2, 1.0, -0.35);
   crate(g, -2.7, 0, 2.4, 0.9, 0.25);
