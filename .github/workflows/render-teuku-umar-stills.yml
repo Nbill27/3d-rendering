@@ -1,0 +1,68 @@
+# Teuku Umar stills 14 shot + motion gate 16 frame. Push TERAKHIR.
+# Shot mids final batas kalimat Whisper: 66 218 391 499 567 655 743 871 1034 1171 1283 1367 1434 1561.
+name: Render Teuku Umar stills
+on:
+  push:
+    branches: [teuku-umar]
+    paths: [.github/workflows/render-teuku-umar-stills.yml]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: TeukuUmar, frame: 66, name: "S01" }
+          - { comp: TeukuUmar, frame: 218, name: "S02" }
+          - { comp: TeukuUmar, frame: 391, name: "S03" }
+          - { comp: TeukuUmar, frame: 499, name: "S04" }
+          - { comp: TeukuUmar, frame: 567, name: "S05" }
+          - { comp: TeukuUmar, frame: 655, name: "S06" }
+          - { comp: TeukuUmar, frame: 743, name: "S07" }
+          - { comp: TeukuUmar, frame: 871, name: "S08" }
+          - { comp: TeukuUmar, frame: 1034, name: "S09" }
+          - { comp: TeukuUmar, frame: 1171, name: "S10" }
+          - { comp: TeukuUmar, frame: 1283, name: "S11" }
+          - { comp: TeukuUmar, frame: 1367, name: "S12" }
+          - { comp: TeukuUmar, frame: 1434, name: "S13" }
+          - { comp: TeukuUmar, frame: 1561, name: "S14" }
+          - { comp: TeukuUmarMotionTest, frame: 0, name: "motion-jalan-00" }
+          - { comp: TeukuUmarMotionTest, frame: 15, name: "motion-jalan-15" }
+          - { comp: TeukuUmarMotionTest, frame: 30, name: "motion-jalan-30" }
+          - { comp: TeukuUmarMotionTest, frame: 45, name: "motion-jalan-45" }
+          - { comp: TeukuUmarMotionTest, frame: 60, name: "motion-senapan-00" }
+          - { comp: TeukuUmarMotionTest, frame: 75, name: "motion-senapan-15" }
+          - { comp: TeukuUmarMotionTest, frame: 90, name: "motion-senapan-30" }
+          - { comp: TeukuUmarMotionTest, frame: 105, name: "motion-senapan-45" }
+          - { comp: TeukuUmarMotionTest, frame: 120, name: "motion-rencong-00" }
+          - { comp: TeukuUmarMotionTest, frame: 135, name: "motion-rencong-15" }
+          - { comp: TeukuUmarMotionTest, frame: 150, name: "motion-rencong-30" }
+          - { comp: TeukuUmarMotionTest, frame: 165, name: "motion-rencong-45" }
+          - { comp: TeukuUmarMotionTest, frame: 180, name: "motion-obor-00" }
+          - { comp: TeukuUmarMotionTest, frame: 195, name: "motion-obor-15" }
+          - { comp: TeukuUmarMotionTest, frame: 210, name: "motion-obor-30" }
+          - { comp: TeukuUmarMotionTest, frame: 225, name: "motion-obor-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: teuku-umar }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: teuku-umar
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: teuku-umar
+      - run: npx remotion browser install
+        working-directory: teuku-umar
+      - run: |
+          mkdir -p stills-out
+          npx remotion still src/index.ts ${{ matrix.comp }} stills-out/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: teuku-umar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teuku-umar-stills-${{ matrix.name }}
+          path: teuku-umar/stills-out/${{ matrix.name }}.jpg
+          retention-days: 2
