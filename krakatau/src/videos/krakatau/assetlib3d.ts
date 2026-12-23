@@ -611,7 +611,7 @@ function volcano(g: THREE.Group, x: number, z: number, s: number,
   // miring searah angin, bukan cakram datar di atas gunung
   const column: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
-    const cm = new THREE.Mesh(new THREE.CylinderGeometry(0.62 + i * 0.34, 0.34 + i * 0.2, 1.9, 14),
+    const cm = new THREE.Mesh(new THREE.CylinderGeometry(0.5 + i * 0.22, 0.32 + i * 0.18, 1.9, 14),
       i === 0 ? ashMat : i === 1 ? ashMat2 : ashMat3);
     cm.position.set(i * 0.34, 5.35 + i * 1.35, 0);
     cm.rotation.z = -0.16 - i * 0.05;
@@ -650,10 +650,10 @@ function volcano(g: THREE.Group, x: number, z: number, s: number,
       const k = frac(t * 0.09 + p.ph);
       const hgt = green && erupt < 0.2 ? 1.4 : 3.6;
       // gumpalan naik rapat sepanjang kolom, melebar hanya di payung atas
-      const spread = k < 0.72 ? 0.55 : 0.55 + (k - 0.72) * 3.4;
+      const spread = k < 0.72 ? 0.5 : 0.5 + (k - 0.72) * 1.5;
       p.m.position.set(p.x * spread + k * k * 1.15, 4.85 + k * hgt * (0.3 + e), (p.ph - 0.5) * 0.8);
       const sc = (0.42 + k * 0.95) * (0.25 + e * 0.9);
-      p.m.scale.set(sc * (k > 0.8 ? 1.35 : 1), sc * 0.92, sc);
+      p.m.scale.set(sc * 0.95, sc * 1.08, sc);
       p.m.visible = e > 0.04 || k < 0.4;
     }
     for (const b of bombs) {
@@ -1168,15 +1168,15 @@ export const makeEnvHening = (): Asset3D => {
   const crest: THREE.Mesh[] = [];
   const r = rng(1013);
   for (let i = 0; i < 30; i++) {
-    const mm = sph(waveGrp, 0.34 + r() * 0.42, i % 2 ? foamMat : foamMat2,
+    const mm = sph(waveGrp, 0.16 + r() * 0.2, i % 2 ? foamMat : foamMat2,
       -6.4 + i * 0.45 + (r() - 0.5) * 0.2, 2.55 + r() * 0.45, 1.0 + (r() - 0.5) * 0.3, 0.8);
     mm.castShadow = false; crest.push(mm);
   }
   for (let row = 0; row < 3; row++) { // streak buih menuruni muka
     for (let i = 0; i < 16; i++) {
-      const mm = sph(waveGrp, 0.2 + r() * 0.26, row % 2 ? foamMat2 : foamMat,
+      const mm = sph(waveGrp, 0.1 + r() * 0.14, row % 2 ? foamMat2 : foamMat,
         -6 + i * 0.8 + (r() - 0.5) * 0.5, 1.75 - row * 0.62 + (r() - 0.5) * 0.2, 1.32 - row * 0.14, 0.55);
-      mm.scale.x *= 1.9; mm.castShadow = false; crest.push(mm);
+      mm.scale.x *= 2.6; mm.castShadow = false; crest.push(mm);
     }
   }
   // perahu kecil terangkat miring di kaki gelombang, skala terbaca
@@ -1199,8 +1199,8 @@ export const makeEnvHening = (): Asset3D => {
     smallBoat.position.y = 0.55 + Math.sin(t * 2.1) * 0.09 + k * 0.22;
     smallBoat.rotation.z = 0.34 + Math.sin(t * 1.8) * 0.07;
   });
-  palm(g, -3.15, 1.6, 4.6, 1014, ups, 0.7);
-  palm(g, 3.35, 1.3, 5.0, 1015, ups, 0.85);
+  palm(g, -4.35, 0.7, 4.6, 1014, ups, 0.7);
+  palm(g, 4.5, 0.5, 5.0, 1015, ups, 0.85);
   bush(g, -3.0, 2.7, 0.85, 1016);
   bush(g, 3.1, 2.9, 0.9, 1017);
   ups.push(birds(g, 1018, true));

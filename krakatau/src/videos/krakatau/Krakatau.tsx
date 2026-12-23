@@ -30,7 +30,7 @@ import { SUBTITLE_WORDS } from "./subtitleWords";
 
 export const KRAKATAU_FRAMES = 1698;
 export const SHOT_MIDS = [65, 187, 320, 441, 559, 673, 765, 1000, 1143, 1271, 1407, 1593];
-export const MOTION_FRAMES = 240;
+export const MOTION_FRAMES = 360;
 
 const PROP_META: Record<string, { size: [number, number]; pivot: [number, number]; h: number }> = {
   // Prop tangan unit rig (root diskala tinggi karakter), bukan world.
@@ -83,7 +83,7 @@ type Extra = {
 type Seg = {
   until: number; env: () => Asset3D; cast: Cast[]; floorY?: number;
   camFrom: [number, number, number]; camTo: [number, number, number];
-  target: [number, number, number]; bg: string; sun?: string; sunI?: number;
+  target: [number, number, number]; targetTo?: [number, number, number]; bg: string; sun?: string; sunI?: number;
   extra?: Extra[];
 };
 type Shot = {
@@ -100,7 +100,7 @@ const SHOTS: Shot[] = [
   // besar kanan bawah tutup telinga, plate 4.800 KM utuh.
   { id: "S01", start: 0, end: 129, plate: "PROP_PELAT_4800",
     segs: [{ until: 1, env: makeEnvFrame1, bg: "#2A2018", floorY: 0.02, sun: "#FFC98A", sunI: 1.7,
-      camFrom: [0.3, 2.55, 10.9], camTo: [0.0, 2.45, 10.2], target: [0, 2.95, -0.4],
+      camFrom: [-1.55, 2.95, 11.9], camTo: [0.85, 2.35, 9.9], target: [0.35, 3.05, -0.4], targetTo: [-0.3, 2.9, -0.4],
       cast: [
         { char: "CHAR_PELAUT", x: 0.72, z: 3.0, h: 3.3, seed: 11, facing: -1, gesture: "coverEars", gu: hold },
         { char: "CHAR_PETUGAS", x: -1.35, z: 1.2, h: 2.35, seed: 12, mode: "walk", move: [0.8, 0.5], propR: "PROP_BUKU" },
@@ -110,7 +110,7 @@ const SHOTS: Shot[] = [
   // delapan puluh tiga. Pulau utuh hijau, kapal lewat, pantai.
   { id: "S02", start: 130, end: 244, label: "27 AGUSTUS 1883",
     segs: [{ until: 1, env: makeEnvPulauUtuh, bg: "#CFE4DA", floorY: 0.06,
-      camFrom: [-0.45, 2.6, 11.1], camTo: [0.2, 2.5, 10.3], target: [0, 2.95, -0.5],
+      camFrom: [-1.7, 2.95, 11.8], camTo: [0.9, 2.35, 9.8], target: [0.3, 3.0, -0.5], targetTo: [-0.25, 2.9, -0.5],
       cast: [
         { char: "CHAR_PELAUT", x: -0.88, z: 3.0, h: 3.0, seed: 21, gesture: "point", gu: win(0.25, 0.95), propR: "PROP_TEROPONG" },
         { char: "CHAR_PETUGAS", x: 0.92, z: 2.8, h: 2.85, seed: 22, facing: -1, gesture: "write", gu: (u) => 0.2 + 0.65 * u, propL: "PROP_BUKU" },
@@ -121,7 +121,7 @@ const SHOTS: Shot[] = [
   // di Selat Sunda. Kolom abu tumbuh, cast tutup telinga.
   { id: "S03", start: 245, end: 394, label: "10.02",
     segs: [{ until: 1, env: makeEnvLedakan, bg: "#4A3428", floorY: 0.02, sun: "#FFC98A", sunI: 1.8,
-      camFrom: [0.45, 2.65, 11.2], camTo: [-0.15, 2.55, 10.4], target: [0, 3.0, -0.5],
+      camFrom: [1.65, 3.0, 11.9], camTo: [-0.9, 2.4, 9.8], target: [-0.3, 3.05, -0.5], targetTo: [0.25, 2.95, -0.5],
       cast: [
         { char: "CHAR_PELAUT", x: -0.85, z: 3.05, h: 3.1, seed: 31, gesture: "coverEars", gu: win(0.15, 0.95) },
         { char: "CHAR_PETUGAS", x: 0.95, z: 2.75, h: 2.8, seed: 32, facing: -1, gesture: "surprise", gu: win(0.3, 0.95), propR: "PROP_BUKU" },
@@ -131,7 +131,7 @@ const SHOTS: Shot[] = [
   // terdengar. Peta bentuk Australia terbaca, garis ke Perth.
   { id: "S04", start: 395, end: 487, label: "PERTH 3.110 KM",
     segs: [{ until: 1, env: makeEnvPeta, bg: "#CFE4DA", floorY: 0.06,
-      camFrom: [0.3, 2.75, 11.6], camTo: [-0.15, 2.6, 10.8], target: [0, 3.05, -0.4],
+      camFrom: [1.35, 3.15, 12.3], camTo: [-0.8, 2.55, 10.4], target: [-0.25, 3.1, -0.4], targetTo: [0.2, 3.0, -0.4],
       extra: [{ build: makePropPetaPerth, x: 0, y: 0.95, z: 0.1, s: 0.88 }],
       cast: [
         { char: "CHAR_PETUGAS", x: 0.95, z: 3.25, h: 2.3, seed: 41, facing: -1, gesture: "point", gu: hold },
@@ -142,7 +142,7 @@ const SHOTS: Shot[] = [
   // tembakan meriam kapal. Polisi dan warga menoleh kaget.
   { id: "S05", start: 488, end: 630, label: "MERIAM?",
     segs: [{ until: 1, env: makeEnvRodrigues, bg: "#CFE4DA", floorY: 0.06,
-      camFrom: [-0.45, 2.6, 11.1], camTo: [0.2, 2.5, 10.3], target: [0, 2.95, -0.5],
+      camFrom: [-1.7, 2.95, 11.8], camTo: [0.9, 2.35, 9.8], target: [0.3, 3.0, -0.5], targetTo: [-0.25, 2.9, -0.5],
       cast: [
         { char: "CHAR_POLISI", x: -0.88, z: 3.0, h: 3.0, seed: 51, gesture: "point", gu: win(0.2, 0.95) },
         { char: "CHAR_WARGA", x: 0.92, z: 2.85, h: 2.9, seed: 52, facing: -1, gesture: "surprise", gu: win(0.3, 0.95) },
@@ -153,7 +153,7 @@ const SHOTS: Shot[] = [
   // kosong, meriam dicoret, tanda tanya melayang.
   { id: "S06", start: 631, end: 716, label: "KAPAL PERANG?",
     segs: [{ until: 1, env: makeEnvLautKosong, bg: "#CFE4DA", floorY: 0.02,
-      camFrom: [0.4, 2.6, 11.0], camTo: [-0.15, 2.5, 10.3], target: [0, 2.95, -0.5],
+      camFrom: [1.65, 2.95, 11.7], camTo: [-0.9, 2.35, 9.8], target: [-0.3, 3.0, -0.5], targetTo: [0.25, 2.9, -0.5],
       cast: [
         { char: "CHAR_POLISI", x: 0.85, z: 3.0, h: 2.95, seed: 61, facing: -1, gesture: "scratch", gu: (u) => 0.2 + 0.65 * u },
         { char: "CHAR_WARGA", x: -0.92, z: 2.8, h: 2.8, seed: 62, gesture: "point", gu: win(0.25, 0.95) },
@@ -163,7 +163,7 @@ const SHOTS: Shot[] = [
   // hancur. Cincin raksasa di atas samudra.
   { id: "S07", start: 717, end: 814, label: "GELOMBANG TEKANAN",
     segs: [{ until: 1, env: makeEnvGelombang, bg: "#4A3428", floorY: 0.02, sun: "#FFC98A", sunI: 1.75,
-      camFrom: [-0.45, 2.6, 11.1], camTo: [0.2, 2.5, 10.3], target: [0, 2.95, -0.5],
+      camFrom: [-1.7, 3.0, 11.8], camTo: [0.9, 2.35, 9.8], target: [0.3, 3.0, -0.5], targetTo: [-0.25, 2.9, -0.5],
       cast: [
         { char: "CHAR_PELAUT", x: -0.88, z: 3.0, h: 3.0, seed: 71, gesture: "coverEars", gu: win(0.1, 0.9) },
         { char: "CHAR_PETUGAS", x: 0.95, z: 2.75, h: 2.8, seed: 72, facing: -1, gesture: "point", gu: win(0.25, 0.95), propL: "PROP_BUKU" },
@@ -175,14 +175,14 @@ const SHOTS: Shot[] = [
   { id: "S08", start: 815, end: 1070, label: "BAROMETER",
     segs: [
       { until: 0.565, env: makeEnvBarometer, bg: "#C9BFA4", floorY: 0.02, sunI: 1.9,
-        camFrom: [-0.45, 2.65, 11.2], camTo: [0.1, 2.55, 10.5], target: [0, 3.05, -0.6],
+        camFrom: [-1.55, 3.05, 12.0], camTo: [0.75, 2.45, 10.0], target: [0.25, 3.1, -0.6], targetTo: [-0.2, 3.0, -0.6],
         cast: [
           { char: "CHAR_PETUGAS", x: -0.88, z: 3.0, h: 3.0, seed: 81, gesture: "point", gu: win(0.15, 0.9), propL: "PROP_BUKU" },
           { char: "CHAR_WARGA", x: 0.95, z: 2.7, h: 2.75, seed: 82, facing: -1, gesture: "surprise", gu: win(0.35, 0.95) },
           { char: "CHAR_PELAUT", x: -1.52, z: 1.0, h: 2.3, seed: 83, mode: "walk", move: [1.1, 0.4] },
         ] },
       { until: 1, env: makeEnvBarograf, bg: "#BFAE92", floorY: 0.02, sunI: 1.9,
-        camFrom: [0.45, 2.6, 11.1], camTo: [-0.1, 2.55, 10.4], target: [0, 3.0, -0.6],
+        camFrom: [1.55, 2.95, 11.9], camTo: [-0.75, 2.45, 10.0], target: [-0.25, 3.05, -0.6], targetTo: [0.2, 3.0, -0.6],
         cast: [
           { char: "CHAR_PETUGAS", x: 0.88, z: 3.0, h: 3.0, seed: 84, facing: -1, gesture: "point", gu: win(0.1, 0.9), propL: "PROP_BUKU" },
           { char: "CHAR_POLISI", x: -0.95, z: 2.7, h: 2.8, seed: 85, gesture: "orate", gu: (u) => 0.2 + 0.6 * u },
@@ -193,7 +193,7 @@ const SHOTS: Shot[] = [
   // dari tiga kali. Counter putaran dinamis sampai 3,5x.
   { id: "S09", start: 1071, end: 1215, label: "MENGELILINGI BUMI",
     segs: [{ until: 1, env: makeEnvBumi, bg: "#0E1830", floorY: 0.02, sun: "#DCE8F4", sunI: 1.6,
-      camFrom: [0.4, 2.65, 11.2], camTo: [-0.15, 2.55, 10.4], target: [0, 3.1, -0.6],
+      camFrom: [1.6, 3.05, 12.0], camTo: [-0.85, 2.4, 9.9], target: [-0.3, 3.15, -0.6], targetTo: [0.25, 3.0, -0.6],
       cast: [
         { char: "CHAR_PETUGAS", x: -0.85, z: 3.0, h: 2.95, seed: 91, gesture: "point", gu: win(0.15, 0.95), propL: "PROP_BUKU" },
         { char: "CHAR_PELAUT", x: 0.92, z: 2.8, h: 2.85, seed: 92, facing: -1, gesture: "surprise", gu: win(0.3, 0.95) },
@@ -203,14 +203,14 @@ const SHOTS: Shot[] = [
   // Pantai kosong hening, gelombang mendekat, tanpa cast.
   { id: "S10", start: 1216, end: 1326, label: "DI DEKAT KRAKATAU",
     segs: [{ until: 1, env: makeEnvHening, bg: "#9AA4A4", floorY: 0.06, sun: "#E8E2D4", sunI: 1.45,
-      camFrom: [0, 2.6, 11.0], camTo: [0, 2.5, 10.3], target: [0, 2.95, -0.6],
+      camFrom: [-1.75, 3.0, 11.9], camTo: [1.35, 2.45, 10.1], target: [0.35, 3.0, -0.6], targetTo: [-0.3, 2.9, -0.6],
       cast: [] }] },
   // S11: Tsunaminya menewaskan setidaknya tiga puluh enam ribu
   // empat ratus tujuh belas orang. Pantai rusak, cast berkabung
   // di pasir kering, nada hormat.
   { id: "S11", start: 1327, end: 1488, label: "36.417",
     segs: [{ until: 1, env: makeEnvPantaiRusak, bg: "#9AA4A4", floorY: 0.06, sun: "#E8E2D4", sunI: 1.45,
-      camFrom: [-0.4, 2.6, 11.1], camTo: [0.15, 2.5, 10.4], target: [0, 2.95, -0.6],
+      camFrom: [-1.6, 2.95, 11.8], camTo: [0.85, 2.35, 9.9], target: [0.3, 3.0, -0.6], targetTo: [-0.25, 2.9, -0.6],
       cast: [
         { char: "CHAR_PELAUT", x: -0.88, z: 3.0, h: 2.95, seed: 111, gesture: "mourn", gu: win(0.2, 0.95) },
         { char: "CHAR_WARGA", x: 0.92, z: 2.8, h: 2.85, seed: 112, facing: -1, gesture: "bow", gu: win(0.3, 0.95) },
@@ -222,14 +222,14 @@ const SHOTS: Shot[] = [
   { id: "S12", start: 1489, end: 1697, plate: "PROP_PELAT_4800",
     segs: [
       { until: 0.46, env: makeEnvFrame1, bg: "#2A2018", floorY: 0.02, sun: "#FFC98A", sunI: 1.7,
-        camFrom: [0.0, 2.45, 10.2], camTo: [0.15, 2.5, 10.55], target: [0, 2.95, -0.4],
+        camFrom: [0.85, 2.35, 9.9], camTo: [-0.35, 2.65, 10.9], target: [-0.3, 2.9, -0.4], targetTo: [0.1, 2.98, -0.4],
         cast: [
           { char: "CHAR_PELAUT", x: 0.72, z: 3.0, h: 3.3, seed: 121, facing: -1, gesture: "coverEars", gu: (u) => 0.5 * (1 - u * 0.3) },
           { char: "CHAR_PETUGAS", x: -1.35, z: 1.2, h: 2.35, seed: 122, mode: "walk", move: [0.8, 0.5], propR: "PROP_BUKU" },
           { char: "CHAR_WARGA", x: 1.5, z: 0.8, h: 2.25, seed: 123, facing: -1, gesture: "surprise", gu: win(0.2, 0.9) },
         ] },
       { until: 1, env: makeEnvFrame1, bg: "#2A2018", floorY: 0.02, sun: "#FFC98A", sunI: 1.7,
-        camFrom: [0.15, 2.5, 10.55], camTo: [0.3, 2.55, 10.9], target: [0, 2.95, -0.4],
+        camFrom: [-0.35, 2.65, 10.9], camTo: [-1.55, 2.95, 11.9], target: [0.1, 2.98, -0.4], targetTo: [0.35, 3.05, -0.4],
         cast: [
           { char: "CHAR_PELAUT", x: 0.72, z: 3.0, h: 3.3, seed: 124, facing: -1, gesture: "point", gu: win(0.1, 0.9) },
           { char: "CHAR_PETUGAS", x: -0.85, z: 1.7, h: 2.5, seed: 125, gesture: "scratch", gu: (u) => 0.25 + 0.55 * u, propL: "PROP_BUKU" },
@@ -308,6 +308,9 @@ const Stage: React.FC<{
   const camPos = staticCam
     ? new THREE.Vector3(...seg.camFrom)
     : glide(seg.camFrom, seg.camTo, u);
+  const camTarget = staticCam || !seg.targetTo
+    ? seg.target
+    : (glide(seg.target, seg.targetTo, u).toArray() as [number, number, number]);
   for (const { rig, cast } of built.rigs) {
     const dx = (cast.move?.[0] ?? 0) * u;
     const dz = (cast.move?.[1] ?? 0) * u;
@@ -346,7 +349,7 @@ const Stage: React.FC<{
         shadow-camera-top={9} shadow-camera-bottom={-9}
         shadow-camera-near={1} shadow-camera-far={48} shadow-bias={-0.0004} />
       <directionalLight position={[-7, 5, -4]} intensity={0.5} color="#DCE8F4" />
-      <CameraRig pos={camPos} target={seg.target} />
+      <CameraRig pos={camPos} target={camTarget} />
     </>
   );
 };
@@ -463,7 +466,7 @@ export const KrakatauStills: React.FC = () => {
 
 // Static camera motion gate: jalan pelaut, tutup telinga,
 // tunjuk petugas, lentera polisi malam Rodrigues.
-const MOTION_SEGS: Array<{ label: string; seg: Seg }> = [
+const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
   { label: "1 JALAN PELAUT", seg: {
       until: 1, env: makeEnvRodrigues, bg: "#CFE4DA", floorY: 0.06,
       camFrom: [0, 2.55, 10.6], camTo: [0, 2.55, 10.6], target: [0, 2.85, -0.3],
@@ -493,15 +496,29 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg }> = [
         { char: "CHAR_POLISI", x: -0.92, z: 2.9, h: 2.95, seed: 231, mode: "walk", move: [1.2, 0.25], propR: "PROP_LENTERA" },
         { char: "CHAR_PELAUT", x: 1.15, z: 2.1, h: 2.6, seed: 232, facing: -1, gesture: "point", gu: win(0.25, 0.9), propR: "PROP_TEROPONG" },
       ] } },
+  { label: "5 KAMERA DIAM", seg: {
+      until: 1, env: makeEnvRodrigues, bg: "#CFE4DA", floorY: 0.06,
+      camFrom: [0, 2.55, 10.6], camTo: [0, 2.55, 10.6], target: [0, 2.9, -0.4],
+      cast: [
+        { char: "CHAR_PELAUT", x: -0.75, z: 3.0, h: 3.0, seed: 241, gesture: "point", gu: hold },
+        { char: "CHAR_POLISI", x: 1.05, z: 0.8, h: 2.5, seed: 242, facing: -1, gesture: "surprise", gu: hold },
+      ] } },
+  { label: "6 KAMERA GLIDE", glideCam: true, seg: {
+      until: 1, env: makeEnvRodrigues, bg: "#CFE4DA", floorY: 0.06,
+      camFrom: [-1.7, 2.95, 11.8], camTo: [0.9, 2.35, 9.8], target: [0.3, 3.0, -0.5], targetTo: [-0.25, 2.9, -0.5],
+      cast: [
+        { char: "CHAR_PELAUT", x: -0.75, z: 3.0, h: 3.0, seed: 241, gesture: "point", gu: hold },
+        { char: "CHAR_POLISI", x: 1.05, z: 0.8, h: 2.5, seed: 242, facing: -1, gesture: "surprise", gu: hold },
+      ] } },
 ];
 
 
 export const KrakatauMotionTest: React.FC = () => {
   const frame = useCurrentFrame();
   const tex = useAssets();
-  const idx = Math.min(3, Math.floor(frame / 60));
+  const idx = Math.min(5, Math.floor(frame / 60));
   const local = frame - idx * 60;
-  const { label, seg } = MOTION_SEGS[idx];
+  const { label, seg, glideCam } = MOTION_SEGS[idx];
   return (
     <AbsoluteFill style={{ background: seg.bg }}>
       {tex ? (
@@ -509,7 +526,7 @@ export const KrakatauMotionTest: React.FC = () => {
           gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }}
           camera={{ fov: 42, near: 0.1, far: 160 }}>
           <Stage seg={seg} segKey={`motion-${idx}`} u={local / 59} frame={frame}
-            partTex={tex.part} propTex={tex.prop} staticCam />
+            partTex={tex.part} propTex={tex.prop} staticCam={!glideCam} />
         </ThreeCanvas>
       ) : null}
       <AbsoluteFill style={{ pointerEvents: "none" }}>
