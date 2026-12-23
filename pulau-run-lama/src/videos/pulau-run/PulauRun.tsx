@@ -114,7 +114,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_BANDA", x: -0.85, z: 3.0, h: 3.05, seed: 21, gesture: "point", gu: win(0.2, 0.95), propL: "PROP_BIJI_PALA" },
         { char: "CHAR_KULI", x: 0.92, z: 2.8, h: 2.85, seed: 22, facing: -1, mode: "walk", move: [-0.55, 0.35], propR: "PROP_KARUNG_PALA" },
-        { char: "CHAR_VOC", x: 1.5, z: 0.95, h: 2.3, seed: 23, facing: -1, gesture: "orate", gu: (u) => 0.2 + 0.6 * u },
+        { char: "CHAR_VOC", x: 0.98, z: 1.95, h: 2.35, seed: 23, facing: -1, gesture: "orate", gu: (u) => 0.2 + 0.6 * u },
       ] }] },
   // S03 peta 2,5 detik: Dulu, pala hanya tumbuh di Banda. Peta
   // Banda terbaca, Run berpin, cast menunjuk dari lantai ruangan.
@@ -122,8 +122,8 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvPetaBanda, bg: "#C9BFA4", floorY: 0.02, sunI: 1.9,
       camFrom: [-1.45, 3.1, 12.2], camTo: [0.85, 2.5, 10.2], target: [0.25, 3.25, -0.6], targetTo: [-0.2, 3.1, -0.6],
       cast: [
-        { char: "CHAR_BANDA", x: -0.88, z: 3.05, h: 2.95, seed: 31, gesture: "point", gu: hold },
-        { char: "CHAR_VOC", x: 0.92, z: 2.8, h: 2.8, seed: 32, facing: -1, gesture: "scratch", gu: (u) => 0.2 + 0.6 * u },
+        { char: "CHAR_BANDA", x: -0.72, z: 3.05, h: 2.75, seed: 31, gesture: "point", gu: hold },
+        { char: "CHAR_VOC", x: 0.72, z: 2.8, h: 2.65, seed: 32, facing: -1, gesture: "scratch", gu: (u) => 0.2 + 0.6 * u },
         { char: "CHAR_KULI", x: -1.52, z: 1.0, h: 2.3, seed: 33, mode: "walk", move: [1.0, 0.4] },
       ] }] },
   // S04: Satu pohon menghasilkan pala dan fuli, rempah mahal
@@ -169,11 +169,11 @@ const SHOTS: Shot[] = [
           { char: "CHAR_VOC", x: 1.5, z: 0.95, h: 2.3, seed: 73, facing: -1, mode: "walk", move: [-0.9, 0.4] },
         ] },
       { until: 1, env: makeEnvNewAmsterdam, bg: "#CFE4DA", floorY: 0.02,
-        camFrom: [1.65, 2.95, 11.8], camTo: [-0.9, 2.35, 9.8], target: [-0.3, 3.05, -0.5], targetTo: [0.25, 2.9, -0.5],
+        camFrom: [1.45, 2.6, 10.7], camTo: [-0.8, 2.15, 9.0], target: [-0.25, 2.75, -0.5], targetTo: [0.2, 2.65, -0.5],
         cast: [
-          { char: "CHAR_INGGRIS", x: -0.85, z: 3.0, h: 3.05, seed: 74, gesture: "point", gu: win(0.15, 0.95) },
-          { char: "CHAR_VOC", x: 0.92, z: 2.8, h: 2.85, seed: 75, facing: -1, gesture: "surprise", gu: win(0.35, 0.95) },
-          { char: "CHAR_KULI", x: -1.52, z: 1.0, h: 2.3, seed: 76, mode: "walk", move: [1.05, 0.4] },
+          { char: "CHAR_INGGRIS", x: -0.78, z: 3.0, h: 3.2, seed: 74, gesture: "point", gu: win(0.15, 0.95) },
+          { char: "CHAR_VOC", x: 0.74, z: 2.8, h: 3.0, seed: 75, facing: -1, gesture: "surprise", gu: win(0.35, 0.95) },
+          { char: "CHAR_KULI", x: -0.98, z: 1.95, h: 2.4, seed: 76, mode: "walk", move: [0.85, 0.35] },
         ] },
     ] },
   // S08: Belanda memegang Run. Benteng, bendera Belanda, kapal
@@ -193,16 +193,15 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvMejaBreda, bg: "#A89878", floorY: 0.02, sunI: 1.8,
       camFrom: [1.5, 3.0, 11.9], camTo: [-0.85, 2.45, 10.0], target: [-0.25, 3.0, -0.4], targetTo: [0.2, 2.9, -0.4],
       cast: [
-        { char: "CHAR_VOC", x: -0.92, z: 0.55, h: 3.1, seed: 91, gesture: "holdProp", gu: hold, propR: "PROP_DOKUMEN" },
-        { char: "CHAR_INGGRIS", x: 0.92, z: 0.55, h: 3.1, seed: 92, facing: -1, gesture: "point", gu: win(0.2, 0.95) },
-        { char: "CHAR_BANDA", x: -1.5, z: 1.0, h: 2.55, seed: 93, gesture: "surprise", gu: win(0.35, 0.95) },
+        { char: "CHAR_VOC", x: -1.0, z: 0.65, h: 3.3, seed: 91, gesture: "holdProp", gu: hold, propR: "PROP_DOKUMEN" },
+        { char: "CHAR_INGGRIS", x: 1.0, z: 0.65, h: 3.3, seed: 92, facing: -1, gesture: "point", gu: win(0.2, 0.95) },
       ] }] },
   // S10: Inggris mempertahankan New Netherland, termasuk
   // Manhattan. Belanda mempertahankan Run dan Suriname. Dua peta
   // berdampingan, papan STATUS QUO bertiang.
   { id: "S10", start: 1175, end: 1378,
     segs: [{ until: 1, env: makeEnvPetaDuo, bg: "#C9BFA4", floorY: 0.02, sunI: 1.9,
-      camFrom: [-1.5, 3.05, 12.1], camTo: [0.85, 2.5, 10.1], target: [0.25, 3.2, -0.6], targetTo: [-0.2, 3.05, -0.6],
+      camFrom: [-1.5, 2.9, 12.3], camTo: [0.85, 2.4, 10.4], target: [0.25, 3.0, -0.6], targetTo: [-0.2, 2.9, -0.6],
       cast: [
         { char: "CHAR_INGGRIS", x: -0.88, z: 3.0, h: 2.95, seed: 101, gesture: "point", gu: win(0.1, 0.9) },
         { char: "CHAR_VOC", x: 0.92, z: 2.85, h: 2.9, seed: 102, facing: -1, gesture: "point", gu: win(0.45, 0.98) },
@@ -500,8 +499,8 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
       until: 1, env: makeEnvMejaBreda, bg: "#A89878", floorY: 0.02, sunI: 1.8,
       camFrom: [0, 2.55, 10.6], camTo: [0, 2.55, 10.6], target: [0, 2.9, -0.3],
       cast: [
-        { char: "CHAR_VOC", x: -0.92, z: 0.55, h: 3.1, seed: 221, gesture: "holdProp", gu: hold, propR: "PROP_DOKUMEN" },
-        { char: "CHAR_INGGRIS", x: 0.92, z: 0.55, h: 3.1, seed: 222, facing: -1, gesture: "point", gu: (u) => 0.15 + 0.7 * u },
+        { char: "CHAR_VOC", x: -0.88, z: 0.65, h: 3.3, seed: 221, gesture: "holdProp", gu: hold, propR: "PROP_DOKUMEN" },
+        { char: "CHAR_INGGRIS", x: 0.88, z: 0.65, h: 3.3, seed: 222, facing: -1, gesture: "point", gu: (u) => 0.15 + 0.7 * u },
       ] } },
   { label: "4 BENDERA NAIK", seg: {
       until: 1, env: makeEnvNewAmsterdam, bg: "#CFE4DA", floorY: 0.02,

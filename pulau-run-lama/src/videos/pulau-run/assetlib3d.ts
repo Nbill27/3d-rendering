@@ -483,7 +483,7 @@ const mapBandaTex = () => ctex("prMapBanda", 1024, 1024, (g, r) => {
   mapBase(g, 1024, 1024);
   mapLand(g, [[60, 120], [300, 60], [560, 90], [820, 60], [1024, 130], [1024, 250],
     [760, 300], [520, 260], [300, 310], [90, 260], [0, 210], [0, 140]], "#5E9A44");
-  mapLabel(g, "SERAM", 512, 168, 52);
+  mapLabel(g, "SERAM", 512, 168, 64);
   // Run memanjang barat, bentuk pulau kecil 3 km
   mapLand(g, [[120, 560], [240, 520], [380, 535], [430, 585], [360, 640],
     [210, 645], [125, 615]], "#6EA84E");
@@ -507,13 +507,13 @@ const mapBandaTex = () => ctex("prMapBanda", 1024, 1024, (g, r) => {
   g.beginPath(); g.moveTo(280, 585);
   g.quadraticCurveTo(520, 470, 800, 585); g.stroke(); g.setLineDash([]);
   mapPin(g, 280, 585);
-  mapLabel(g, "PULAU RUN", 280, 452, 62);
-  mapLabel(g, "3 KM", 280, 716, 54);
-  mapLabel(g, "AI", 588, 668, 44);
-  mapLabel(g, "BANDA NEIRA", 822, 766, 46);
-  mapLabel(g, "GUNUNG API", 800, 452, 40);
-  mapLabel(g, "LAUT BANDA", 400, 860, 52, -0.06);
-  mapLabel(g, "MALUKU", 512, 390, 48);
+  mapLabel(g, "PULAU RUN", 280, 438, 78);
+  mapLabel(g, "3 KM", 280, 724, 68);
+  mapLabel(g, "AI", 588, 676, 56);
+  mapLabel(g, "BANDA NEIRA", 812, 778, 56);
+  mapLabel(g, "GUNUNG API", 800, 424, 50);
+  mapLabel(g, "LAUT BANDA", 400, 872, 62, -0.06);
+  mapLabel(g, "MALUKU", 512, 362, 58);
   mapCompass(g, 946, 392);
   g.strokeStyle = "#17384A"; g.lineWidth = 14; g.strokeRect(8, 8, 1008, 1008);
 });
@@ -565,10 +565,10 @@ const mapBoard = (g: THREE.Group, tex: THREE.Texture, w: number, h: number,
 
 // ---------------------------------------------------------------- props dunia
 function dockForeground(g: THREE.Group, ups: Updater[], dark = false) {
-  const deck = box(g, 13, 0.22, 3.4, woodMat(dark), 0, -0.11, 3.4);
+  const deck = box(g, 13, 0.22, 4.6, woodMat(dark), 0, -0.11, 3.0);
   deck.castShadow = false;
   for (let i = 0; i < 7; i++) {
-    cyl(g, 0.11, 0.13, 1.5, woodMat(true), -4.5 + i * 1.5, -0.55, 1.95, 9);
+    cyl(g, 0.11, 0.13, 1.5, woodMat(true), -4.5 + i * 1.5, -0.55, 0.95, 9);
   }
   for (const sx of [-2.9, 2.9]) {
     cyl(g, 0.09, 0.11, 1.05, woodMat(true), sx, 0.5, 2.05, 9);
@@ -861,8 +861,8 @@ export const makeEnvPetaBanda = (): Asset3D => {
   const g = new THREE.Group();
   const ups: Updater[] = [];
   interior(g, "#C9BFA4", 301, ups);
-  mapBoard(g, mapBandaTex(), 4.5, 4.5, 0, 4.35, -1.5);
-  ups.push(soundRings(g, -1.02, 4.03, -1.2, 0.85, "#F5D98A", 2));
+  mapBoard(g, mapBandaTex(), 4.7, 4.7, 0, 4.55, -1.5);
+  ups.push(soundRings(g, -1.07, 4.27, -1.2, 0.85, "#F5D98A", 2));
   sack(g, -3.0, 0.02, 1.4, 1.05);
   sack(g, 3.05, 0.02, 1.3, 0.95);
   barrelProp(g, -3.7, 0.4, 1.0, 0.02);
@@ -954,12 +954,12 @@ export const makeEnvNewAmsterdam = (): Asset3D => {
   const { g, ups } = seaBase(801, "day");
   const land = mesh(g, new THREE.CircleGeometry(12, 30), sandMat(), 0, 0.05, -2.5);
   land.rotation.x = -Math.PI / 2; land.scale.y = 0.62; land.castShadow = false;
-  house(g, -3.5, -3.2, 1.15, "#C9A878", "#6E3A2A", 803);
-  house(g, -1.4, -3.9, 1.3, "#B88A68", "#5E2E22", 805);
-  house(g, 1.0, -3.6, 1.2, "#D9BE96", "#6E3A2A", 807);
-  house(g, 3.2, -3.1, 1.05, "#C9A878", "#4E3A4E", 809);
-  fort(g, 0, -1.55, 0.92, 811);
-  const mill = new THREE.Group(); mill.position.set(4.35, 0, -2.2); g.add(mill);
+  house(g, -3.4, -2.5, 1.35, "#C9A878", "#6E3A2A", 803);
+  house(g, -1.35, -3.1, 1.55, "#B88A68", "#5E2E22", 805);
+  house(g, 1.05, -2.9, 1.45, "#D9BE96", "#6E3A2A", 807);
+  house(g, 3.15, -2.45, 1.25, "#C9A878", "#4E3A4E", 809);
+  fort(g, -0.15, -1.15, 1.05, 811);
+  const mill = new THREE.Group(); mill.position.set(3.85, 0, -1.7); mill.scale.setScalar(1.18); g.add(mill);
   cyl(mill, 0.55, 0.85, 3.6, rockMat(813, 0x9A8A76), 0, 1.8, 0, 12);
   cone(mill, 0.85, 1.0, plainMat("#6E3A2A", 0.92, 814), 0, 4.05, 0, 12);
   const blades = new THREE.Group(); blades.position.set(0, 3.55, 0.72); mill.add(blades);
@@ -973,7 +973,10 @@ export const makeEnvNewAmsterdam = (): Asset3D => {
   const flag = flagWave(g, -2.55, 1.4, -0.7, 1.85, 1.15, ["#FFFFFF"], ups, true);
   ups.push((_t, u) => { flag.position.y = 1.4 + clamp01((u ?? 0) * 1.25) * 4.35; });
   ship17(g, 4.7, -6.4, 0.62, -0.3, ups, ["#FFFFFF"], true);
-  textBoard(g, ["NEW AMSTERDAM"], "1664, INGGRIS MEREBUT", 0.7, 6.35, -1.15, 3.7);
+  textBoard(g, ["NEW AMSTERDAM"], "1664, INGGRIS MEREBUT", 0.55, 5.95, -1.15, 3.7);
+  cannon(g, -2.45, 0.9, 0.45, 0.02);
+  sack(g, 2.5, 0.02, 1.15, 1.05);
+  barrelProp(g, 3.25, 0.75, 0.95, 0.02);
   dockForeground(g, ups);
   return asset(g, 13, 9, 14, combine(ups));
 };
@@ -1003,20 +1006,20 @@ export const makeEnvMejaBreda = (): Asset3D => {
   box(g, 2.5, 0.12, 0.06, woodMat(true), -3.4, 4.7, -4.3);
   textBoard(g, ["PERJANJIAN BREDA"], "31 JULI 1667", 1.15, 6.55, -2.6, 3.8);
   // meja panjang di depan cast, cast berdiri di belakang meja
-  box(g, 4.7, 0.2, 1.25, woodMat(true), 0, 1.08, 1.55);
-  box(g, 4.35, 0.72, 0.1, plainMat("#5E1E2E", 0.92, 1003), 0, 0.68, 2.14);
+  box(g, 4.7, 0.2, 1.25, woodMat(true), 0, 0.92, 1.9);
+  box(g, 4.35, 0.58, 0.1, plainMat("#5E1E2E", 0.92, 1003), 0, 0.55, 2.49);
   for (const sx of [-2.05, 2.05]) {
-    box(g, 0.24, 1.0, 1.0, woodMat(true), sx, 0.5, 1.55);
-    contact(g, sx, 1.55, 0.62, 0.34);
+    box(g, 0.24, 0.85, 1.0, woodMat(true), sx, 0.43, 1.9);
+    contact(g, sx, 1.9, 0.62, 0.34);
   }
-  const doc = box(g, 1.55, 0.05, 1.0, plainMat("#F4EDDC", 0.92, 1005), 0, 1.21, 1.55);
+  const doc = box(g, 1.55, 0.05, 1.0, plainMat("#F4EDDC", 0.92, 1005), 0, 1.05, 1.9);
   doc.rotation.y = 0.06;
-  for (let i = 0; i < 4; i++) box(g, 1.2, 0.02, 0.06, plainMat("#8A7A5E", 0.92, 1007 + i), 0, 1.25, 1.28 + i * 0.18);
-  const seal = cyl(g, 0.2, 0.2, 0.06, plainMat("#B82A2A", 0.7, 1011), 0.48, 1.26, 1.88, 18);
+  for (let i = 0; i < 4; i++) box(g, 1.2, 0.02, 0.06, plainMat("#8A7A5E", 0.92, 1007 + i), 0, 1.09, 1.63 + i * 0.18);
+  const seal = cyl(g, 0.2, 0.2, 0.06, plainMat("#B82A2A", 0.7, 1011), 0.48, 1.1, 2.23, 18);
   seal.castShadow = false;
-  candle(g, -1.75, 1.18, 1.45, ups);
-  candle(g, 1.78, 1.18, 1.5, ups);
-  nutmegFruit(g, -1.05, 1.55, 1.7, 0.42, ups, false);
+  candle(g, -1.75, 1.02, 1.8, ups);
+  candle(g, 1.78, 1.02, 1.85, ups);
+  nutmegFruit(g, -1.05, 1.39, 2.05, 0.42, ups, false);
   const globe = sph(g, 0.62, plainMat("#2E7A96", 0.6, 1013), 3.35, 1.75, -0.9, 1);
   sph(g, 0.34, plainMat("#5E9A44", 0.9, 1015), 3.12, 1.95, -0.38, 0.8);
   cyl(g, 0.09, 0.16, 1.05, woodMat(true), 3.35, 0.55, -0.9, 10);
@@ -1027,10 +1030,10 @@ export const makeEnvPetaDuo = (): Asset3D => {
   const g = new THREE.Group();
   const ups: Updater[] = [];
   interior(g, "#C9BFA4", 1101, ups);
-  mapBoard(g, mapDuoTex(), 5.2, 3.9, 0, 4.55, -1.7);
-  textBoard(g, ["STATUS QUO"], "MASING MASING PEGANG PUNYANYA", 0, 7.35, -1.9, 3.8);
-  ups.push(soundRings(g, -0.7, 3.56, -1.35, 0.7, "#7FB6D9", 2));
-  ups.push(soundRings(g, 1.28, 5.29, -1.35, 0.7, "#F5D98A", 2));
+  mapBoard(g, mapDuoTex(), 5.0, 3.75, 0, 4.2, -1.7);
+  textBoard(g, ["STATUS QUO"], "MASING MASING PEGANG PUNYANYA", 0, 6.72, -1.9, 3.6);
+  ups.push(soundRings(g, -0.68, 3.25, -1.35, 0.7, "#7FB6D9", 2));
+  ups.push(soundRings(g, 1.23, 4.91, -1.35, 0.7, "#F5D98A", 2));
   sack(g, -3.2, 0.02, 1.2, 1.0);
   barrelProp(g, 3.35, 1.1, 1.0, 0.02);
   candle(g, -3.8, 0.9, -0.2, ups);
