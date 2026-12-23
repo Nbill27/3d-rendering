@@ -1,0 +1,66 @@
+# Krakatau stills 12 shot + motion gate 16 frame. Push TERAKHIR.
+# Shot mids batas kalimat Whisper: 65 187 320 441 559 673 765 1000 1143 1271 1407 1593.
+name: Render Krakatau stills rev2
+on:
+  push:
+    branches: [krakatau]
+    paths: [.github/workflows/render-krakatau-stills-rev2.yml]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: Krakatau, frame: 65, name: "S01" }
+          - { comp: Krakatau, frame: 187, name: "S02" }
+          - { comp: Krakatau, frame: 320, name: "S03" }
+          - { comp: Krakatau, frame: 441, name: "S04" }
+          - { comp: Krakatau, frame: 559, name: "S05" }
+          - { comp: Krakatau, frame: 673, name: "S06" }
+          - { comp: Krakatau, frame: 765, name: "S07" }
+          - { comp: Krakatau, frame: 1000, name: "S08" }
+          - { comp: Krakatau, frame: 1143, name: "S09" }
+          - { comp: Krakatau, frame: 1271, name: "S10" }
+          - { comp: Krakatau, frame: 1407, name: "S11" }
+          - { comp: Krakatau, frame: 1593, name: "S12" }
+          - { comp: KrakatauMotionTest, frame: 0, name: "motion-jalan-00" }
+          - { comp: KrakatauMotionTest, frame: 15, name: "motion-jalan-15" }
+          - { comp: KrakatauMotionTest, frame: 30, name: "motion-jalan-30" }
+          - { comp: KrakatauMotionTest, frame: 45, name: "motion-jalan-45" }
+          - { comp: KrakatauMotionTest, frame: 60, name: "motion-telinga-00" }
+          - { comp: KrakatauMotionTest, frame: 75, name: "motion-telinga-15" }
+          - { comp: KrakatauMotionTest, frame: 90, name: "motion-telinga-30" }
+          - { comp: KrakatauMotionTest, frame: 105, name: "motion-telinga-45" }
+          - { comp: KrakatauMotionTest, frame: 120, name: "motion-tunjuk-00" }
+          - { comp: KrakatauMotionTest, frame: 135, name: "motion-tunjuk-15" }
+          - { comp: KrakatauMotionTest, frame: 150, name: "motion-tunjuk-30" }
+          - { comp: KrakatauMotionTest, frame: 165, name: "motion-tunjuk-45" }
+          - { comp: KrakatauMotionTest, frame: 180, name: "motion-lentera-00" }
+          - { comp: KrakatauMotionTest, frame: 195, name: "motion-lentera-15" }
+          - { comp: KrakatauMotionTest, frame: 210, name: "motion-lentera-30" }
+          - { comp: KrakatauMotionTest, frame: 225, name: "motion-lentera-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: krakatau }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: krakatau
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: krakatau
+      - run: npx remotion browser install
+        working-directory: krakatau
+      - run: |
+          mkdir -p stills-out
+          npx remotion still src/index.ts ${{ matrix.comp }} stills-out/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: krakatau
+      - uses: actions/upload-artifact@v4
+        with:
+          name: krakatau-stills-${{ matrix.name }}
+          path: krakatau/stills-out/${{ matrix.name }}.jpg
+          retention-days: 2
