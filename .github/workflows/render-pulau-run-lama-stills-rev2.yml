@@ -1,0 +1,70 @@
+# Pulau Run lama stills rev2: fix S02 kaki dermaga, S03 label peta, S07 isi frame, S09 meja, S10 papan utuh. Push TERAKHIR.
+# Shot mids batas kalimat Whisper: 83 216 303 418 534 618 800 963 1082 1276 1483 1693.
+name: Render Pulau Run lama stills rev2
+on:
+  push:
+    branches: [pulau-run-lama]
+    paths: [.github/workflows/render-pulau-run-lama-stills-rev2.yml]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: PulauRun, frame: 83, name: "S01" }
+          - { comp: PulauRun, frame: 216, name: "S02" }
+          - { comp: PulauRun, frame: 303, name: "S03" }
+          - { comp: PulauRun, frame: 418, name: "S04" }
+          - { comp: PulauRun, frame: 534, name: "S05" }
+          - { comp: PulauRun, frame: 618, name: "S06" }
+          - { comp: PulauRun, frame: 800, name: "S07" }
+          - { comp: PulauRun, frame: 963, name: "S08" }
+          - { comp: PulauRun, frame: 1082, name: "S09" }
+          - { comp: PulauRun, frame: 1276, name: "S10" }
+          - { comp: PulauRun, frame: 1483, name: "S11" }
+          - { comp: PulauRun, frame: 1693, name: "S12" }
+          - { comp: PulauRunMotionTest, frame: 0, name: "motion-jalan-00" }
+          - { comp: PulauRunMotionTest, frame: 15, name: "motion-jalan-15" }
+          - { comp: PulauRunMotionTest, frame: 30, name: "motion-jalan-30" }
+          - { comp: PulauRunMotionTest, frame: 45, name: "motion-jalan-45" }
+          - { comp: PulauRunMotionTest, frame: 60, name: "motion-tunjuk-00" }
+          - { comp: PulauRunMotionTest, frame: 75, name: "motion-tunjuk-15" }
+          - { comp: PulauRunMotionTest, frame: 90, name: "motion-tunjuk-30" }
+          - { comp: PulauRunMotionTest, frame: 105, name: "motion-tunjuk-45" }
+          - { comp: PulauRunMotionTest, frame: 120, name: "motion-meja-00" }
+          - { comp: PulauRunMotionTest, frame: 135, name: "motion-meja-15" }
+          - { comp: PulauRunMotionTest, frame: 150, name: "motion-meja-30" }
+          - { comp: PulauRunMotionTest, frame: 165, name: "motion-meja-45" }
+          - { comp: PulauRunMotionTest, frame: 180, name: "motion-bendera-00" }
+          - { comp: PulauRunMotionTest, frame: 195, name: "motion-bendera-15" }
+          - { comp: PulauRunMotionTest, frame: 210, name: "motion-bendera-30" }
+          - { comp: PulauRunMotionTest, frame: 225, name: "motion-bendera-45" }
+          - { comp: PulauRunMotionTest, frame: 240, name: "motion-kamera-diam-00" }
+          - { comp: PulauRunMotionTest, frame: 285, name: "motion-kamera-diam-45" }
+          - { comp: PulauRunMotionTest, frame: 300, name: "motion-kamera-glide-00" }
+          - { comp: PulauRunMotionTest, frame: 345, name: "motion-kamera-glide-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: pulau-run-lama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: pulau-run-lama
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: pulau-run-lama
+      - run: npx remotion browser install
+        working-directory: pulau-run-lama
+      - run: |
+          mkdir -p stills-out
+          npx remotion still src/index.ts ${{ matrix.comp }} stills-out/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: pulau-run-lama
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pulau-run-lama-stills-rev2-${{ matrix.name }}
+          path: pulau-run-lama/stills-out/${{ matrix.name }}.jpg
+          retention-days: 2
