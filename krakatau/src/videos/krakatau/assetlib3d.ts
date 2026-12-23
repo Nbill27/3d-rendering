@@ -174,8 +174,8 @@ const mapPerthTex = () => ctex("krMapPerth", 1024, 1024, (g, r) => {
   label("SELAT SUNDA", 500, 462, 40);
   label("SUMATERA", 128, 150, 42, 0.72);
   label("JAWA", 700, 366, 46);
-  label("PERTH", 852, 792, 60);
-  label("AUSTRALIA", 902, 616, 48, 0.5);
+  label("PERTH", 505, 905, 58);
+  label("AUSTRALIA", 845, 655, 44, 0.42);
   label("SAMUDERA HINDIA", 300, 640, 44, -0.5);
   // label jarak di tengah garis, papan kecil gelap
   g.fillStyle = "rgba(20,16,10,0.92)";
@@ -342,10 +342,10 @@ const contact = (g: THREE.Group, x: number, z: number, radius: number, opacity =
 type SkyKind = "day" | "dusk" | "dark" | "grey" | "space";
 function skyDome(g: THREE.Group, kind: SkyKind) {
   const cols: Record<SkyKind, [string, string, string]> = {
-    day: ["#6FA8CC", "#CFE4DA", "#F2E3BC"],
+    day: ["#5E9CC4", "#BCD8D2", "#F2E3BC"],
     dusk: ["#3E4A6E", "#C97A4A", "#F2C98A"],
     dark: ["#1A2030", "#4A3428", "#8A4A2A"],
-    grey: ["#5E6A72", "#9AA4A4", "#C4BCA8"],
+    grey: ["#4E5A62", "#8A9494", "#B8AE9A"],
     space: ["#060A18", "#0E1830", "#1A2A4A"],
   };
   const m = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 16),
@@ -369,13 +369,19 @@ function skyDome(g: THREE.Group, kind: SkyKind) {
 function cloudPuffs(g: THREE.Group, seed: number, dark = false): Updater {
   const r = rng(seed);
   const mat = new THREE.MeshBasicMaterial({
-    color: dark ? "#6E6258" : "#FFFFFF", transparent: true, opacity: dark ? 0.6 : 0.88, fog: false,
+    color: dark ? "#5E554C" : "#FFFFFF", transparent: true, opacity: dark ? 0.72 : 0.95, fog: false,
+  });
+  const shadeMat = new THREE.MeshBasicMaterial({
+    color: dark ? "#453E36" : "#A8C4CE", transparent: true, opacity: dark ? 0.6 : 0.75, fog: false,
   });
   const clouds: Array<{ grp: THREE.Group; x: number; ph: number }> = [];
   for (const [cx, cy, cz, cs] of [[-4.6, 6.4, -10, 1.45], [0.4, 7.0, -11.5, 1.65], [4.9, 6.2, -9.5, 1.3], [-1.4, 5.8, -8.5, 1.05], [3.2, 6.7, -12, 1.2]] as Array<[number, number, number, number]>) {
     const grp = new THREE.Group(); grp.position.set(cx, cy, cz);
     for (let i = 0; i < 5; i++) {
-      const mm = sph(grp, (0.85 + r() * 0.55) * cs, mat, (i - 2) * 0.95 * cs, (r() - 0.5) * 0.35, (r() - 0.5) * 0.4, 0.52);
+      const px = (i - 2) * 0.95 * cs, py = (r() - 0.5) * 0.35, pr = (0.85 + r() * 0.55) * cs;
+      const sh = sph(grp, pr, shadeMat, px + 0.14, py - 0.3 * cs, -0.12, 0.5);
+      sh.castShadow = false; sh.receiveShadow = false;
+      const mm = sph(grp, pr, mat, px, py, (r() - 0.5) * 0.4, 0.55);
       mm.castShadow = false; mm.receiveShadow = false;
     }
     g.add(grp);
@@ -391,12 +397,12 @@ function birds(g: THREE.Group, seed: number, flee = false): Updater {
   for (let i = 0; i < 6; i++) {
     const grp = new THREE.Group();
     for (const sx of [-1, 1]) {
-      const wing = mesh(grp, new THREE.BoxGeometry(0.42, 0.05, 0.12), mat, sx * 0.22, 0, 0);
+      const wing = mesh(grp, new THREE.BoxGeometry(0.58, 0.06, 0.14), mat, sx * 0.3, 0, 0);
       wing.castShadow = false;
       wing.rotation.z = sx * 0.5;
     }
     g.add(grp);
-    flock.push({ grp, ph: i * 0.9 + seed, y: 5.2 + (i % 3) * 0.5 });
+    flock.push({ grp, ph: i * 0.9 + seed, y: 4.55 + (i % 3) * 0.55 });
   }
   return (t) => {
     flock.forEach((b, i) => {
@@ -573,8 +579,24 @@ function volcano(g: THREE.Group, x: number, z: number, s: number,
     ridge.rotation.z = Math.cos(a) * 0.62;
     ridge.rotation.x = -Math.sin(a) * 0.62;
   }
+  if (green) {
+    // tajuk pohon berlapis di lereng, gunung hijau tidak polos
+    for (let i = 0; i < 46; i++) {
+      const a = r() * Math.PI * 2, hgt = 0.35 + r() * 3.1;
+      const rad = 3.25 * (1 - hgt / 4.9) + 0.15;
+      const tx = Math.cos(a) * rad, tz = Math.sin(a) * rad * 0.82;
+      if (tz < -0.4) continue;
+      sph(grp, 0.3 + r() * 0.34, leafMat(seed + 30 + i, i % 3 ? 0x527E3A : 0x6E9A48),
+        tx, hgt, tz + 0.12, 0.82);
+    }
+    for (let i = 0; i < 10; i++) { // batu pantai kaki gunung
+      const a = -0.9 + i * 0.2;
+      sph(grp, 0.28 + r() * 0.3, rockMat(seed + 80 + i, 0x6E6258),
+        Math.sin(a) * 3.6, 0.18, Math.cos(a) * 2.9, 0.7);
+    }
+  }
   // kawah: cincin batuan + permukaan lava menyala
-  const crater = mesh(grp, new THREE.TorusGeometry(0.85, 0.34, 10, 22), rockMat(seed + 20, 0x3E342C), 0, 4.62, 0);
+  const crater = mesh(grp, new THREE.TorusGeometry(0.78, 0.24, 10, 22), rockMat(seed + 20, 0x4A3E34), 0, 4.62, 0);
   crater.rotation.x = Math.PI / 2; crater.scale.y = 0.82;
   const lavaMat = new THREE.MeshBasicMaterial({ color: "#FF7A26", fog: false });
   const lava = new THREE.Mesh(new THREE.CircleGeometry(0.82, 22), lavaMat);
@@ -582,13 +604,25 @@ function volcano(g: THREE.Group, x: number, z: number, s: number,
   const glow = new THREE.PointLight("#FF8A3A", erupt * 60, 18, 1.7);
   glow.position.set(0, 5.4, 1.2); grp.add(glow);
   // kolom abu: gumpalan naik membesar, payung abu di puncak
-  const ashMat = new THREE.MeshBasicMaterial({ color: "#4A423C", transparent: true, opacity: 0.88, fog: false });
-  const ashMat2 = new THREE.MeshBasicMaterial({ color: "#6E6258", transparent: true, opacity: 0.8, fog: false });
+  const ashMat = new THREE.MeshBasicMaterial({ color: "#574C42", transparent: true, opacity: 0.82, fog: false });
+  const ashMat2 = new THREE.MeshBasicMaterial({ color: "#7E7162", transparent: true, opacity: 0.74, fog: false });
+  const ashMat3 = new THREE.MeshBasicMaterial({ color: "#9A8A76", transparent: true, opacity: 0.62, fog: false });
+  // batang kolom abu menyatu kawah: tiga kerucut tirus bertumpuk
+  // miring searah angin, bukan cakram datar di atas gunung
+  const column: THREE.Mesh[] = [];
+  for (let i = 0; i < 3; i++) {
+    const cm = new THREE.Mesh(new THREE.CylinderGeometry(0.62 + i * 0.34, 0.34 + i * 0.2, 1.9, 14),
+      i === 0 ? ashMat : i === 1 ? ashMat2 : ashMat3);
+    cm.position.set(i * 0.34, 5.35 + i * 1.35, 0);
+    cm.rotation.z = -0.16 - i * 0.05;
+    cm.castShadow = false; cm.receiveShadow = false;
+    grp.add(cm); column.push(cm);
+  }
   const puffs: Array<{ m: THREE.Mesh; ph: number; x: number }> = [];
-  for (let i = 0; i < 16; i++) {
-    const mm = sph(grp, 0.7, i % 2 ? ashMat : ashMat2, 0, 5, 0, 0.78);
+  for (let i = 0; i < 26; i++) {
+    const mm = sph(grp, 0.52, i % 3 === 0 ? ashMat : i % 3 === 1 ? ashMat2 : ashMat3, 0, 5, 0, 0.92);
     mm.castShadow = false; mm.receiveShadow = false;
-    puffs.push({ m: mm, ph: i / 16, x: (r() - 0.5) * 0.8 });
+    puffs.push({ m: mm, ph: i / 26, x: (r() - 0.5) * 0.9 });
   }
   // bom lava melengkung keluar kawah
   const bombs: Array<{ m: THREE.Mesh; ph: number; vx: number; vz: number }> = [];
@@ -604,12 +638,22 @@ function volcano(g: THREE.Group, x: number, z: number, s: number,
     lavaMat.color.setHSL(0.06, 1, 0.42 + Math.sin(t * 7) * 0.08 + e * 0.1);
     glow.intensity = e * (55 + Math.sin(t * 9) * 14);
     lava.scale.setScalar(0.55 + e * 0.55);
+    column.forEach((cm, i) => {
+      const vis = e > 0.04;
+      cm.visible = vis;
+      const cs = (0.3 + e * 0.85) * (1 + Math.sin(t * 1.6 + i * 2.1) * 0.05);
+      cm.scale.set(cs, 0.35 + e * 0.8, cs);
+      cm.position.y = 4.95 + i * 1.3 * (0.35 + e * 0.8);
+      cm.position.x = i * 0.34 * e + Math.sin(t * 0.7 + i) * 0.05;
+    });
     for (const p of puffs) {
       const k = frac(t * 0.09 + p.ph);
-      const hgt = green && erupt < 0.2 ? 1.4 : 3.3;
-      p.m.position.set(p.x + k * k * 1.7, 4.9 + k * hgt * (0.3 + e), (p.ph - 0.5) * 0.7);
-      const sc = (0.4 + k * 1.45) * (0.25 + e * 0.95);
-      p.m.scale.set(sc, sc * 0.72, sc);
+      const hgt = green && erupt < 0.2 ? 1.4 : 3.6;
+      // gumpalan naik rapat sepanjang kolom, melebar hanya di payung atas
+      const spread = k < 0.72 ? 0.55 : 0.55 + (k - 0.72) * 3.4;
+      p.m.position.set(p.x * spread + k * k * 1.15, 4.85 + k * hgt * (0.3 + e), (p.ph - 0.5) * 0.8);
+      const sc = (0.42 + k * 0.95) * (0.25 + e * 0.9);
+      p.m.scale.set(sc * (k > 0.8 ? 1.35 : 1), sc * 0.92, sc);
       p.m.visible = e > 0.04 || k < 0.4;
     }
     for (const b of bombs) {
@@ -820,8 +864,8 @@ export const makeEnvPulauUtuh = (): Asset3D => {
   const { g, ups } = beachBase(201, "day");
   volcano(g, -0.6, -6.8, 1.12, 211, ups, 0.06, true);
   volcano(g, 4.8, -9, 0.66, 212, ups, 0.03, true);
-  const moving = ship(g, -3.4, -2.9, 0.78, 0.12, ups);
-  ups.push((t, u) => { moving.position.x = -3.4 + (u ?? 0) * 2.6 + Math.sin(t * 0.4) * 0.08; });
+  const moving = ship(g, -3.85, -2.7, 0.88, 0.12, ups);
+  ups.push((t, u) => { moving.position.x = -3.85 + (u ?? 0) * 1.7 + Math.sin(t * 0.4) * 0.08; });
   palm(g, -3.6, 1.6, 4.4, 213, ups);
   palm(g, 3.9, 1.2, 4.9, 214, ups);
   bush(g, -2.7, 2.6, 0.85, 215);
@@ -1108,31 +1152,55 @@ export const makeEnvBumi = (): Asset3D => {
 export const makeEnvHening = (): Asset3D => {
   const { g, ups } = beachBase(1001, "grey", true);
   volcano(g, -3.4, -8.6, 0.9, 1011, ups, 0.3);
-  // dinding gelombang tsunami: badan melengkung + buih puncak
+  // dinding gelombang tsunami: badan bertekstur laut, lipatan
+  // menggulung, buih crest besar berlapis dan streak buih di muka
+  // gelombang, gelombang kedua di belakang, perahu kecil skala.
   const waveGrp = new THREE.Group(); g.add(waveGrp);
-  const waveMat = presetMaterial("glass", { color: 0x2E6E7E, seed: 1012, roughness: 0.34, dirt: 0.18, repeat: [4, 2] });
-  const waveBody = sph(waveGrp, 1, waveMat, 0, 0.1, 0);
-  waveBody.scale.set(7.2, 2.55, 1.7);
-  const waveLip = sph(waveGrp, 1, waveMat, 0, 1.55, 0.85);
-  waveLip.scale.set(7.0, 1.15, 1.05);
-  const foamMat = new THREE.MeshBasicMaterial({ color: "#F4FAF6", transparent: true, opacity: 0.92 });
+  const waveMat = seaMat(true);
+  const waveBody = sph(waveGrp, 1, waveMat, 0, -0.35, -0.5);
+  waveBody.scale.set(7.4, 2.9, 1.9);
+  const waveLip = mesh(waveGrp, new THREE.TorusGeometry(1, 0.34, 12, 40), waveMat, 0, 1.95, 0.95);
+  waveLip.scale.set(6.9, 1.05, 1);
+  const waveBack = sph(waveGrp, 1, waveMat, -1.6, 0.5, -2.6);
+  waveBack.scale.set(6.2, 2.2, 1.5);
+  const foamMat = new THREE.MeshBasicMaterial({ color: "#F4FAF6", transparent: true, opacity: 0.94 });
+  const foamMat2 = new THREE.MeshBasicMaterial({ color: "#DCEEEA", transparent: true, opacity: 0.8 });
   const crest: THREE.Mesh[] = [];
   const r = rng(1013);
-  for (let i = 0; i < 22; i++) {
-    const mm = sph(waveGrp, 0.3 + r() * 0.3, foamMat, -6 + i * 0.57, 2.45 + r() * 0.3, 0.75, 0.72);
+  for (let i = 0; i < 30; i++) {
+    const mm = sph(waveGrp, 0.34 + r() * 0.42, i % 2 ? foamMat : foamMat2,
+      -6.4 + i * 0.45 + (r() - 0.5) * 0.2, 2.55 + r() * 0.45, 1.0 + (r() - 0.5) * 0.3, 0.8);
     mm.castShadow = false; crest.push(mm);
   }
+  for (let row = 0; row < 3; row++) { // streak buih menuruni muka
+    for (let i = 0; i < 16; i++) {
+      const mm = sph(waveGrp, 0.2 + r() * 0.26, row % 2 ? foamMat2 : foamMat,
+        -6 + i * 0.8 + (r() - 0.5) * 0.5, 1.75 - row * 0.62 + (r() - 0.5) * 0.2, 1.32 - row * 0.14, 0.55);
+      mm.scale.x *= 1.9; mm.castShadow = false; crest.push(mm);
+    }
+  }
+  // perahu kecil terangkat miring di kaki gelombang, skala terbaca
+  const smallBoat = new THREE.Group(); smallBoat.position.set(3.1, 0.55, 2.3);
+  smallBoat.rotation.set(0.1, -0.5, 0.34); g.add(smallBoat);
+  box(smallBoat, 1.9, 0.5, 0.72, woodMat(true), 0, 0, 0);
+  cone(smallBoat, 0.38, 0.9, woodMat(true), 1.3, 0.08, 0, 4).rotation.z = -Math.PI / 2;
+  box(smallBoat, 1.95, 0.13, 0.78, plainMat("#8A2E22", 0.9, 1021), 0, 0.28, 0);
+  cyl(smallBoat, 0.035, 0.05, 1.7, woodMat(true), -0.2, 0.95, 0, 8).rotation.z = 0.28;
+  contact(g, 3.1, 2.3, 1.25, 0.34, 0.06);
   ups.push((t, u) => {
     const k = clamp01(u ?? 0);
-    waveGrp.position.set(0, -0.5 + k * 0.75, -4.6 + k * 2.5);
-    const s = 0.72 + k * 0.5;
+    waveGrp.position.set(0, -0.55 + k * 0.8, -4.9 + k * 2.6);
+    const s = 0.7 + k * 0.52;
     waveGrp.scale.set(1, s, 1);
     crest.forEach((mm, i) => {
-      mm.position.y = 2.45 + Math.sin(t * 3.2 + i * 1.3) * 0.13;
+      if (mm.userData.baseY === undefined) mm.userData.baseY = mm.position.y;
+      mm.position.y = mm.userData.baseY + Math.sin(t * 3.2 + i * 1.3) * 0.07;
     });
+    smallBoat.position.y = 0.55 + Math.sin(t * 2.1) * 0.09 + k * 0.22;
+    smallBoat.rotation.z = 0.34 + Math.sin(t * 1.8) * 0.07;
   });
-  palm(g, -3.9, 1.4, 4.6, 1014, ups, 0.7);
-  palm(g, 4.1, 1.1, 5.0, 1015, ups, 0.85);
+  palm(g, -3.15, 1.6, 4.6, 1014, ups, 0.7);
+  palm(g, 3.35, 1.3, 5.0, 1015, ups, 0.85);
   bush(g, -3.0, 2.7, 0.85, 1016);
   bush(g, 3.1, 2.9, 0.9, 1017);
   ups.push(birds(g, 1018, true));
@@ -1171,6 +1239,7 @@ export const makeEnvPantaiRusak = (): Asset3D => {
   palm(g, 4.4, 0.6, 4.8, 1117, ups, 0.5);
   bush(g, -3.1, 2.8, 0.8, 1118);
   bush(g, 3.2, 3.0, 0.85, 1119);
+  ups.push(birds(g, 1121));
   textBoard(g, ["36.417"], "ORANG TEWAS", 0, 5.65, -1.2, 3.2, "#241E18", "#EDE6D2");
   ups.push(dustMotes(g, 20, 1120, true));
   return asset(g, 15, 9, 12, combine(ups));

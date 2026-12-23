@@ -132,9 +132,9 @@ const SHOTS: Shot[] = [
   { id: "S04", start: 395, end: 487, label: "PERTH 3.110 KM",
     segs: [{ until: 1, env: makeEnvPeta, bg: "#CFE4DA", floorY: 0.06,
       camFrom: [0.3, 2.75, 11.6], camTo: [-0.15, 2.6, 10.8], target: [0, 3.05, -0.4],
-      extra: [{ build: makePropPetaPerth, x: 0, y: 0.55, z: 0.1, s: 0.92 }],
+      extra: [{ build: makePropPetaPerth, x: 0, y: 0.95, z: 0.1, s: 0.88 }],
       cast: [
-        { char: "CHAR_PETUGAS", x: 0.72, z: 3.25, h: 2.55, seed: 41, facing: -1, gesture: "point", gu: hold },
+        { char: "CHAR_PETUGAS", x: 0.95, z: 3.25, h: 2.3, seed: 41, facing: -1, gesture: "point", gu: hold },
         { char: "CHAR_PELAUT", x: -0.95, z: 2.4, h: 2.3, seed: 42, mode: "walk", move: [0.45, 0.5], propR: "PROP_TEROPONG" },
         { char: "CHAR_WARGA", x: -1.55, z: 0.95, h: 2.3, seed: 43, mode: "walk", move: [1.1, 0.4] },
       ] }] },

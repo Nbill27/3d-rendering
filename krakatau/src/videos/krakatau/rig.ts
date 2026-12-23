@@ -436,10 +436,10 @@ export function gesturePose(kind: GestureKind, u: number, t: number, seed: numbe
       // kecil. Frame 1 Krakatau: pelaut kaget dengar ledakan.
       const tremble = Math.sin(t * 24 + seed) * 2.2 * hold;
       return {
-        armUpperL: { rot: (-102 + tremble) * hold },
-        armUpperR: { rot: (102 - tremble) * hold },
-        armLowerL: { rot: (-86 + tremble) * hold },
-        armLowerR: { rot: (86 - tremble) * hold },
+        armUpperL: { rot: (-80 + tremble) * hold, x: -0.012 * hold },
+        armUpperR: { rot: (80 - tremble) * hold, x: 0.012 * hold },
+        armLowerL: { rot: (-116 + tremble) * hold, x: 0.02 * hold },
+        armLowerR: { rot: (116 - tremble) * hold, x: -0.02 * hold },
         head: { rot: Math.sin(t * 2.2 + seed) * 3 * hold, y: -0.012 * hold },
         torso: { rot: 4 * hold, sy: 1 - 0.012 * hold },
         brow: { y: 0.012 * hold }, rootY: -0.01 * hold,
