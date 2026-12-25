@@ -1,0 +1,95 @@
+# Makanan Perang full render: 1020 frame, 9 chunk, assemble ffmpeg.
+# Push workflow ini HANYA setelah stills lolos atau waiver wowo.
+# Comp MakananPerang, 1020 frame gate persis count_frames.
+# Chunk dihitung dari total frame: ceil(1020/120) = 9, idx 00 01 02 03 04 05 06 07 08.
+# Assemble verifikasi HANYA chunk yang benar-benar ada (00 01 02 03 04 05 06 07 08).
+name: Render Makanan Perang full
+on:
+  push:
+    branches: [makanan-perang]
+    paths: [.github/workflows/render-makanan-perang-full.yml]
+  workflow_dispatch:
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        include:
+          - { idx: "00", frames: "0-119" }
+          - { idx: "01", frames: "120-239" }
+          - { idx: "02", frames: "240-359" }
+          - { idx: "03", frames: "360-479" }
+          - { idx: "04", frames: "480-599" }
+          - { idx: "05", frames: "600-719" }
+          - { idx: "06", frames: "720-839" }
+          - { idx: "07", frames: "840-959" }
+          - { idx: "08", frames: "960-1019" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: makanan-perang }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: makanan-perang
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: makanan-perang
+      - run: npx remotion browser install
+        working-directory: makanan-perang
+      - run: |
+          mkdir -p out
+          npx remotion render src/index.ts MakananPerang out/chunk-${{ matrix.idx }}.mp4 --frames=${{ matrix.frames }} --codec=h264 --crf=18 --timeout=600000
+        working-directory: makanan-perang
+      - uses: actions/upload-artifact@v4
+        with:
+          name: makanan-perang-full-chunk-${{ matrix.idx }}
+          path: makanan-perang/out/chunk-${{ matrix.idx }}.mp4
+          retention-days: 2
+          if-no-files-found: error
+  assemble:
+    needs: chunk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: makanan-perang-full-chunk-*
+          path: chunks
+          merge-multiple: true
+      - name: Verify exact chunk names
+        run: |
+          ls -la chunks
+          for i in 00 01 02 03 04 05 06 07 08; do
+            test -s "chunks/chunk-$i.mp4" || { echo "MISSING chunk-$i.mp4"; exit 1; }
+          done
+          COUNT=$(ls chunks/chunk-*.mp4 | wc -l)
+          echo "chunk count=$COUNT"
+          test "$COUNT" = "9"
+      - name: Concat and encode final
+        run: |
+          : > concat.txt
+          for i in 00 01 02 03 04 05 06 07 08; do
+            echo "file 'chunks/chunk-$i.mp4'" >> concat.txt
+          done
+          cat concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -frames:v 1020 -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -movflags +faststart FINAL_MAKANAN_PERANG.mp4
+      - name: Verify final frames and streams
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -show_entries format=duration,size -of default=noprint_wrappers=1 FINAL_MAKANAN_PERANG.mp4
+          FRAMES=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 FINAL_MAKANAN_PERANG.mp4 | tr -d ',')
+          echo "frames=$FRAMES"
+          test "$FRAMES" = "1020"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: makanan-perang-full-final
+          path: FINAL_MAKANAN_PERANG.mp4
+          retention-days: 2
+          if-no-files-found: error
