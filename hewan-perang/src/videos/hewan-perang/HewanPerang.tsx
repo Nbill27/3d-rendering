@@ -113,11 +113,11 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvKoreaIntro, bg: "#D9C4A8", floorY: 0.02, sun: "#FFD9A0", sunI: 1.85,
       camFrom: [1.65, 2.95, 12.2], camTo: [-0.9, 2.4, 10.4], target: [-0.3, 3.05, -0.5], targetTo: [0.25, 2.95, -0.5],
       cast: [
-        { char: "CHAR_MARINE", x: 0.78, z: 2.85, h: 2.9, seed: 21, facing: -1, gesture: "point", gu: win(0.15, 0.95) },
-        { char: "CHAR_MARINE", x: -1.5, z: 1.0, h: 2.3, seed: 22, mode: "walk", move: [0.95, 0.4] },
+        { char: "CHAR_MARINE", x: 1.18, z: 1.85, h: 2.45, seed: 21, facing: -1, gesture: "point", gu: win(0.15, 0.95) },
+        { char: "CHAR_MARINE", x: -1.65, z: 0.55, h: 2.05, seed: 22, mode: "walk", move: [0.55, 0.25] },
       ],
       sprites: [
-        { id: "ANIMAL_HORSE", x: -0.3, z: 2.95, h: 2.0, seed: 23, bob: 0.045, freq: 3.4, rock: 0.025 },
+        { id: "ANIMAL_HORSE", x: -0.42, z: 3.45, h: 2.75, seed: 23, bob: 0.045, freq: 3.4, rock: 0.025 },
       ] }] },
   // S03: Sehari di Korea, dia lima puluh satu kali naik membawa
   // amunisi, kebanyakan sendirian, walau terluka dua kali.
@@ -126,12 +126,12 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvKoreaClimb, bg: "#CFE4DA", floorY: 0.02,
       camFrom: [-1.65, 2.9, 12.0], camTo: [0.95, 2.5, 10.2], target: [0.3, 3.0, -0.5], targetTo: [-0.2, 3.05, -0.5],
       cast: [
-        { char: "CHAR_MARINE", x: 0.82, z: 2.95, h: 2.9, seed: 31, facing: -1, gesture: "point", gu: win(0.2, 0.95), lookAt: -1 },
-        { char: "CHAR_MARINE", x: -1.32, y: 0.55, z: 0.55, h: 2.35, seed: 32, gesture: "greet", gu: win(0.45, 0.98) },
+        { char: "CHAR_MARINE", x: 1.25, z: 1.7, h: 2.4, seed: 31, facing: -1, gesture: "point", gu: win(0.2, 0.95), lookAt: -1 },
+        { char: "CHAR_MARINE", x: -1.55, y: 0.55, z: 0.2, h: 2.05, seed: 32, gesture: "greet", gu: win(0.45, 0.98) },
       ],
       sprites: [
-        { id: "ANIMAL_HORSE", x: -0.95, y: 0.04, z: 2.7, h: 1.95, seed: 33,
-          move: [1.55, 0.95, -1.15], bob: 0.075, freq: 7.5, rock: 0.045 },
+        { id: "ANIMAL_HORSE", x: -0.72, y: 0.04, z: 3.45, h: 2.7, seed: 33,
+          move: [0.85, 0.62, -0.75], bob: 0.075, freq: 7.5, rock: 0.045 },
       ] }] },
   // S04: Nomor dua, Wojtek, beruang tercatat sebagai prajurit
   // Polandia. Reruntuhan biara Monte Cassino, prajurit Polandia
@@ -197,15 +197,15 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvFinale, bg: "#3E4A6E", floorY: 0.02, sun: "#FFD9A0", sunI: 1.8,
       camFrom: [1.5, 2.9, 12.4], camTo: [-0.8, 2.45, 10.8], target: [-0.25, 2.95, -0.4], targetTo: [0.2, 2.85, -0.4],
       cast: [
-        { char: "CHAR_MARINE", x: -1.52, z: 0.35, h: 2.35, seed: 81, gesture: "greet", gu: win(0.1, 0.9) },
-        { char: "CHAR_POLAND", x: 0.02, z: 0.12, h: 2.5, seed: 82, gesture: "oath", gu: win(0.2, 0.95) },
-        { char: "CHAR_SAILOR", x: 1.52, z: 0.35, h: 2.35, seed: 83, facing: -1, gesture: "greet", gu: win(0.3, 0.95) },
+        { char: "CHAR_MARINE", x: -1.62, z: -0.15, h: 2.15, seed: 81, gesture: "greet", gu: win(0.1, 0.9) },
+        { char: "CHAR_POLAND", x: 0.02, z: -0.3, h: 2.3, seed: 82, gesture: "oath", gu: win(0.2, 0.95) },
+        { char: "CHAR_SAILOR", x: 1.62, z: -0.15, h: 2.15, seed: 83, facing: -1, gesture: "greet", gu: win(0.3, 0.95) },
       ],
       sprites: [
-        { id: "ANIMAL_HORSE", x: -1.08, z: 1.4, h: 1.42, seed: 84, bob: 0.04, freq: 3.2, rock: 0.03 },
-        { id: "ANIMAL_BEAR", x: 0.02, z: 1.55, h: 1.85, seed: 85, bob: 0.035, freq: 2.4, rock: 0.04 },
-        { id: "ANIMAL_CAT", x: 1.08, z: 1.4, h: 1.55, seed: 86, bob: 0.04, freq: 2.8, rock: 0.04 },
-        { id: "PROP_MEDAL", x: 1.08, y: 1.78, z: 1.35, h: 0.8, seed: 87, bob: 0.045, freq: 2.4, rock: 0.14 },
+        { id: "ANIMAL_HORSE", x: -1.12, z: 2.25, h: 2.05, seed: 84, bob: 0.04, freq: 3.2, rock: 0.03 },
+        { id: "ANIMAL_BEAR", x: 0.08, z: 2.4, h: 2.35, seed: 85, bob: 0.035, freq: 2.4, rock: 0.04 },
+        { id: "ANIMAL_CAT", x: 1.18, z: 2.25, h: 2.0, seed: 86, bob: 0.04, freq: 2.8, rock: 0.04 },
+        { id: "PROP_MEDAL", x: 1.18, y: 2.25, z: 2.15, h: 0.85, seed: 87, bob: 0.045, freq: 2.4, rock: 0.14 },
       ] }] },
 ];
 
@@ -450,11 +450,11 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
       until: 1, env: makeEnvKoreaClimb, bg: "#CFE4DA", floorY: 0.02,
       camFrom: [0, 2.6, 11.2], camTo: [0, 2.6, 11.2], target: [0, 3.0, -0.4],
       cast: [
-        { char: "CHAR_MARINE", x: 0.82, z: 2.95, h: 2.9, seed: 201, facing: -1, gesture: "point", gu: win(0.2, 0.95) },
+        { char: "CHAR_MARINE", x: 1.25, z: 1.7, h: 2.4, seed: 201, facing: -1, gesture: "point", gu: win(0.2, 0.95) },
       ],
       sprites: [
-        { id: "ANIMAL_HORSE", x: -0.95, y: 0.04, z: 2.7, h: 1.95, seed: 202,
-          move: [1.55, 0.95, -1.15], bob: 0.075, freq: 7.5, rock: 0.045 },
+        { id: "ANIMAL_HORSE", x: -0.72, y: 0.04, z: 3.45, h: 2.7, seed: 202,
+          move: [0.85, 0.62, -0.75], bob: 0.075, freq: 7.5, rock: 0.045 },
       ] } },
   { label: "2 BERUANG ANGKAT", seg: {
       until: 1, env: makeEnvMonteLift, bg: "#CFE4DA", floorY: 0.02,
