@@ -1,0 +1,66 @@
+# Hewan Perang stills rev2 video1 tes 3 Paling. Push TERAKHIR.
+# Shot mids: 45 137 279 440 579 702 851 985, motion 20.
+name: Render Hewan Perang stills rev2
+on:
+  push:
+    branches: [hewan-perang]
+    paths: [.github/workflows/render-hewan-perang-stills-rev2-rev2.yml]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: HewanPerang, frame: 45, name: "S01" }
+          - { comp: HewanPerang, frame: 137, name: "S02" }
+          - { comp: HewanPerang, frame: 279, name: "S03" }
+          - { comp: HewanPerang, frame: 440, name: "S04" }
+          - { comp: HewanPerang, frame: 579, name: "S05" }
+          - { comp: HewanPerang, frame: 702, name: "S06" }
+          - { comp: HewanPerang, frame: 851, name: "S07" }
+          - { comp: HewanPerang, frame: 985, name: "S08" }
+          - { comp: HewanPerangMotionTest, frame: 0, name: "motion-jalan-00" }
+          - { comp: HewanPerangMotionTest, frame: 15, name: "motion-jalan-15" }
+          - { comp: HewanPerangMotionTest, frame: 30, name: "motion-jalan-30" }
+          - { comp: HewanPerangMotionTest, frame: 45, name: "motion-jalan-45" }
+          - { comp: HewanPerangMotionTest, frame: 60, name: "motion-tunjuk-00" }
+          - { comp: HewanPerangMotionTest, frame: 75, name: "motion-tunjuk-15" }
+          - { comp: HewanPerangMotionTest, frame: 90, name: "motion-tunjuk-30" }
+          - { comp: HewanPerangMotionTest, frame: 105, name: "motion-tunjuk-45" }
+          - { comp: HewanPerangMotionTest, frame: 120, name: "motion-meja-00" }
+          - { comp: HewanPerangMotionTest, frame: 135, name: "motion-meja-15" }
+          - { comp: HewanPerangMotionTest, frame: 150, name: "motion-meja-30" }
+          - { comp: HewanPerangMotionTest, frame: 165, name: "motion-meja-45" }
+          - { comp: HewanPerangMotionTest, frame: 180, name: "motion-bendera-00" }
+          - { comp: HewanPerangMotionTest, frame: 195, name: "motion-bendera-15" }
+          - { comp: HewanPerangMotionTest, frame: 210, name: "motion-bendera-30" }
+          - { comp: HewanPerangMotionTest, frame: 225, name: "motion-bendera-45" }
+          - { comp: HewanPerangMotionTest, frame: 240, name: "motion-kamera-diam-00" }
+          - { comp: HewanPerangMotionTest, frame: 285, name: "motion-kamera-diam-45" }
+          - { comp: HewanPerangMotionTest, frame: 300, name: "motion-kamera-glide-00" }
+          - { comp: HewanPerangMotionTest, frame: 345, name: "motion-kamera-glide-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: hewan-perang }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: hewan-perang
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: hewan-perang
+      - run: npx remotion browser install
+        working-directory: hewan-perang
+      - run: |
+          mkdir -p stills-out
+          npx remotion still src/index.ts ${{ matrix.comp }} stills-out/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: hewan-perang
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hewan-perang-stills-rev2-${{ matrix.name }}
+          path: hewan-perang/stills-out/${{ matrix.name }}.jpg
+          retention-days: 2
