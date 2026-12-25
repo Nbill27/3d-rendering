@@ -4,7 +4,7 @@ name: Render Hewan Perang stills rev2
 on:
   push:
     branches: [hewan-perang]
-    paths: [.github/workflows/render-hewan-perang-stills-rev2-rev2.yml]
+    paths: [.github/workflows/render-hewan-perang-stills-rev2.yml]
   workflow_dispatch:
 jobs:
   still:
