@@ -1,0 +1,66 @@
+# Makanan Perang stills video2 tes 3 Paling. Push TERAKHIR.
+# Shot mids: 50 163 295 445 608 747 872 980, motion 20.
+name: Render Makanan Perang stills
+on:
+  push:
+    branches: [makanan-perang]
+    paths: [.github/workflows/render-makanan-perang-stills.yml]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: MakananPerang, frame: 50, name: "S01" }
+          - { comp: MakananPerang, frame: 163, name: "S02" }
+          - { comp: MakananPerang, frame: 295, name: "S03" }
+          - { comp: MakananPerang, frame: 445, name: "S04" }
+          - { comp: MakananPerang, frame: 608, name: "S05" }
+          - { comp: MakananPerang, frame: 747, name: "S06" }
+          - { comp: MakananPerang, frame: 872, name: "S07" }
+          - { comp: MakananPerang, frame: 980, name: "S08" }
+          - { comp: MakananPerangMotionTest, frame: 0, name: "motion-masak-00" }
+          - { comp: MakananPerangMotionTest, frame: 15, name: "motion-masak-15" }
+          - { comp: MakananPerangMotionTest, frame: 30, name: "motion-masak-30" }
+          - { comp: MakananPerangMotionTest, frame: 45, name: "motion-masak-45" }
+          - { comp: MakananPerangMotionTest, frame: 60, name: "motion-iris-00" }
+          - { comp: MakananPerangMotionTest, frame: 75, name: "motion-iris-15" }
+          - { comp: MakananPerangMotionTest, frame: 90, name: "motion-iris-30" }
+          - { comp: MakananPerangMotionTest, frame: 105, name: "motion-iris-45" }
+          - { comp: MakananPerangMotionTest, frame: 120, name: "motion-conveyor-00" }
+          - { comp: MakananPerangMotionTest, frame: 135, name: "motion-conveyor-15" }
+          - { comp: MakananPerangMotionTest, frame: 150, name: "motion-conveyor-30" }
+          - { comp: MakananPerangMotionTest, frame: 165, name: "motion-conveyor-45" }
+          - { comp: MakananPerangMotionTest, frame: 180, name: "motion-jalan-00" }
+          - { comp: MakananPerangMotionTest, frame: 195, name: "motion-jalan-15" }
+          - { comp: MakananPerangMotionTest, frame: 210, name: "motion-jalan-30" }
+          - { comp: MakananPerangMotionTest, frame: 225, name: "motion-jalan-45" }
+          - { comp: MakananPerangMotionTest, frame: 240, name: "motion-kamera-diam-00" }
+          - { comp: MakananPerangMotionTest, frame: 285, name: "motion-kamera-diam-45" }
+          - { comp: MakananPerangMotionTest, frame: 300, name: "motion-kamera-glide-00" }
+          - { comp: MakananPerangMotionTest, frame: 345, name: "motion-kamera-glide-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: makanan-perang }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: makanan-perang
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: makanan-perang
+      - run: npx remotion browser install
+        working-directory: makanan-perang
+      - run: |
+          mkdir -p stills-out
+          npx remotion still src/index.ts ${{ matrix.comp }} stills-out/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: makanan-perang
+      - uses: actions/upload-artifact@v4
+        with:
+          name: makanan-perang-stills-${{ matrix.name }}
+          path: makanan-perang/stills-out/${{ matrix.name }}.jpg
+          retention-days: 2
