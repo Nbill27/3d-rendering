@@ -101,11 +101,11 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvFrame1, bg: "#3E4A6E", floorY: 0.02, sun: "#FFD9A0", sunI: 1.8,
       camFrom: [-1.6, 2.95, 11.9], camTo: [0.9, 2.35, 9.9], target: [0.35, 3.05, -0.5], targetTo: [-0.3, 2.9, -0.5],
       cast: [
-        { char: "CHAR_SAILOR", x: 0.74, z: 2.9, h: 2.95, seed: 11, facing: -1, gesture: "surprise", gu: hold, lookAt: -1 },
+        { char: "CHAR_SAILOR", x: 0.92, z: 2.9, h: 2.95, seed: 11, facing: -1, gesture: "surprise", gu: hold, lookAt: -1 },
         { char: "CHAR_SAILOR", x: -1.5, z: 1.05, h: 2.3, seed: 12, mode: "walk", move: [0.85, 0.35] },
       ],
       sprites: [
-        { id: "ANIMAL_CAT", x: -0.24, z: 3.0, h: 2.35, seed: 13, bob: 0.035, freq: 2.6, rock: 0.03 },
+        { id: "ANIMAL_CAT", x: -0.42, z: 3.05, h: 2.55, seed: 13, bob: 0.035, freq: 2.6, rock: 0.03 },
       ] }] },
   // S02: Nomor tiga, Reckless, kuda Marinir Amerika. Bukit Korea
   // fajar, parit karung pasir, Marinir menunjuk Reckless.
@@ -117,7 +117,7 @@ const SHOTS: Shot[] = [
         { char: "CHAR_MARINE", x: -1.65, z: 0.55, h: 2.05, seed: 22, mode: "walk", move: [0.55, 0.25] },
       ],
       sprites: [
-        { id: "ANIMAL_HORSE", x: -0.42, z: 3.45, h: 2.75, seed: 23, bob: 0.045, freq: 3.4, rock: 0.025 },
+        { id: "ANIMAL_HORSE", x: -0.3, z: 3.35, h: 2.55, seed: 23, bob: 0.045, freq: 3.4, rock: 0.025 },
       ] }] },
   // S03: Sehari di Korea, dia lima puluh satu kali naik membawa
   // amunisi, kebanyakan sendirian, walau terluka dua kali.
@@ -130,7 +130,7 @@ const SHOTS: Shot[] = [
         { char: "CHAR_MARINE", x: -1.55, y: 0.55, z: 0.2, h: 2.05, seed: 32, gesture: "greet", gu: win(0.45, 0.98) },
       ],
       sprites: [
-        { id: "ANIMAL_HORSE", x: -0.72, y: 0.04, z: 3.45, h: 2.7, seed: 33,
+        { id: "ANIMAL_HORSE", x: -0.62, y: 0.04, z: 3.35, h: 2.5, seed: 33,
           move: [0.85, 0.62, -0.75], bob: 0.075, freq: 7.5, rock: 0.045 },
       ] }] },
   // S04: Nomor dua, Wojtek, beruang tercatat sebagai prajurit
@@ -202,10 +202,10 @@ const SHOTS: Shot[] = [
         { char: "CHAR_SAILOR", x: 1.62, z: -0.15, h: 2.15, seed: 83, facing: -1, gesture: "greet", gu: win(0.3, 0.95) },
       ],
       sprites: [
-        { id: "ANIMAL_HORSE", x: -1.12, z: 2.25, h: 2.05, seed: 84, bob: 0.04, freq: 3.2, rock: 0.03 },
+        { id: "ANIMAL_HORSE", x: -1.28, z: 2.3, h: 1.95, seed: 84, bob: 0.04, freq: 3.2, rock: 0.03 },
         { id: "ANIMAL_BEAR", x: 0.08, z: 2.4, h: 2.35, seed: 85, bob: 0.035, freq: 2.4, rock: 0.04 },
-        { id: "ANIMAL_CAT", x: 1.18, z: 2.25, h: 2.0, seed: 86, bob: 0.04, freq: 2.8, rock: 0.04 },
-        { id: "PROP_MEDAL", x: 1.18, y: 2.25, z: 2.15, h: 0.85, seed: 87, bob: 0.045, freq: 2.4, rock: 0.14 },
+        { id: "ANIMAL_CAT", x: 1.28, z: 2.3, h: 2.05, seed: 86, bob: 0.04, freq: 2.8, rock: 0.04 },
+        { id: "PROP_MEDAL", x: 1.28, y: 2.32, z: 2.2, h: 0.8, seed: 87, bob: 0.045, freq: 2.4, rock: 0.14 },
       ] }] },
 ];
 
@@ -453,7 +453,7 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
         { char: "CHAR_MARINE", x: 1.25, z: 1.7, h: 2.4, seed: 201, facing: -1, gesture: "point", gu: win(0.2, 0.95) },
       ],
       sprites: [
-        { id: "ANIMAL_HORSE", x: -0.72, y: 0.04, z: 3.45, h: 2.7, seed: 202,
+        { id: "ANIMAL_HORSE", x: -0.62, y: 0.04, z: 3.35, h: 2.5, seed: 202,
           move: [0.85, 0.62, -0.75], bob: 0.075, freq: 7.5, rock: 0.045 },
       ] } },
   { label: "2 BERUANG ANGKAT", seg: {
