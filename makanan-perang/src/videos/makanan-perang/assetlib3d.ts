@@ -741,6 +741,13 @@ export const makeEnvAlbaSlice = (): Asset3D => {
   const topY = table(g, 0, 2.45, 7.0, 1.02, 2.0);
   // papan iris plus irisan roti bertumpuk
   box(g, 2.5, 0.09, 1.25, woodMat(), -0.35, topY + 0.05, 2.5);
+  // peti kayu di atas meja menopang loaf Giandujot sprite
+  // (x -0.72, alas loaf y 1.67) supaya label loaf di atas
+  // zona subtitle, bukan melayang.
+  box(g, 1.75, 0.42, 1.05, woodMat(true), -0.72, 1.39, 2.55);
+  box(g, 1.9, 0.09, 1.15, woodMat(), -0.72, 1.625, 2.55);
+  box(g, 1.78, 0.09, 0.05, woodMat(), -0.72, 1.28, 3.09);
+  box(g, 1.78, 0.09, 0.05, woodMat(), -0.72, 1.5, 3.09);
   for (let i = 0; i < 3; i++) {
     const slice = box(g, 0.62, 0.1, 0.72, plainMat("#EFD9A8", 0.92, 509 + i),
       1.75 + i * 0.16, topY + 0.1 + i * 0.1, 2.65, i * 0.22);
@@ -752,15 +759,15 @@ export const makeEnvAlbaSlice = (): Asset3D => {
   hangingLamp(g, 0, 7.5, 1.5, ups, 515);
   hangingLamp(g, -3.0, 7.5, 0.9, ups, 517);
   // pisau mengiris naik turun di atas papan
-  const knife = new THREE.Group(); knife.position.set(0.72, topY + 0.62, 2.55); g.add(knife);
+  const knife = new THREE.Group(); knife.position.set(-0.02, 2.78, 2.62); g.add(knife);
   const blade = box(knife, 0.95, 0.2, 0.045, metalMat("#C9CED4", 519), -0.28, 0, 0);
   blade.rotation.z = -0.1;
   const grip = cyl(knife, 0.07, 0.08, 0.62, woodMat(true), 0.52, 0.04, 0, 10);
   grip.rotation.z = Math.PI / 2 - 0.1;
   ups.push((t) => {
     const k = Math.abs(Math.sin(t * 2.6));
-    knife.position.y = topY + 0.34 + k * 0.34;
-    knife.position.x = 0.72 + Math.sin(t * 2.6) * 0.07;
+    knife.position.y = 2.62 + k * 0.32;
+    knife.position.x = -0.02 + Math.sin(t * 2.6) * 0.07;
     knife.rotation.z = -0.08 + Math.sin(t * 2.6) * 0.07;
   });
   ups.push(steamColumn(g, -2.7, topY + 0.72, 2.35, 521, 0.38));
@@ -911,6 +918,13 @@ export const makeEnvFinale = (): Asset3D => {
   shelfRow(g, -3.9, 4.85, -3.05, 2.9, 809);
   shelfRow(g, 3.9, 4.85, -3.05, 2.9, 811);
   table(g, 0, 2.5, 7.8, 1.0, 2.15);
+  // rak display di atas meja menopang tiga produk sprite
+  // (alas y 1.84, z 2.55) supaya label produk terbaca di
+  // atas kepala tiga cast di depan meja.
+  box(g, 5.2, 0.12, 1.0, woodMat(), 0, 1.78, 2.55);
+  for (const sx of [-1.9, 0, 1.9]) {
+    box(g, 0.18, 0.62, 0.85, woodMat(true), sx, 1.41, 2.55);
+  }
   const cloth = box(g, 6.2, 0.05, 1.8, plainMat("#3E6E8A", 0.95, 813), 0, 1.1, 2.5);
   cloth.castShadow = false;
   for (let i = 0; i < 8; i++) {

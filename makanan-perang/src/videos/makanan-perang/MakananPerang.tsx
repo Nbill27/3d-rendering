@@ -96,14 +96,14 @@ const SHOTS: Shot[] = [
   // hazelnut, juru masak kaget di belakang meja.
   { id: "S01", start: 0, end: 100,
     segs: [{ until: 1, env: makeEnvFrame1, bg: "#8A6A4E", floorY: 0.02, sun: "#FFD9A0", sunI: 1.9,
-      camFrom: [-1.6, 2.95, 11.9], camTo: [0.9, 2.35, 9.9], target: [0.3, 3.05, -0.5], targetTo: [-0.3, 2.9, -0.5],
+      camFrom: [-1.3, 2.9, 12.3], camTo: [0.55, 2.45, 10.6], target: [0.15, 3.0, -0.5], targetTo: [-0.1, 2.92, -0.5],
       cast: [
-        { char: "CHAR_COOK", x: 1.28, z: 1.7, h: 3.05, seed: 11, facing: -1, gesture: "surprise", gu: hold, lookAt: -1 },
+        { char: "CHAR_COOK", x: 1.05, z: 2.05, h: 2.95, seed: 11, facing: -1, gesture: "surprise", gu: hold, lookAt: -1 },
       ],
       sprites: [
-        { id: "PROP_FANTA_BOTTLE", x: -0.22, y: 1.12, z: 2.95, h: 3.0, seed: 12, bob: 0.02, freq: 2.2, rock: 0.02 },
-        { id: "PROP_SPAM_CAN", x: -1.18, y: 1.12, z: 2.5, h: 1.72, seed: 13, bob: 0.025, freq: 2.6, rock: 0.03 },
-        { id: "PROP_HAZELNUT_JAR", x: 0.72, y: 1.12, z: 2.6, h: 1.85, seed: 14, bob: 0.025, freq: 2.4, rock: 0.03 },
+        { id: "PROP_FANTA_BOTTLE", x: -0.55, y: 1.14, z: 2.95, h: 2.55, seed: 12, bob: 0.02, freq: 2.2, rock: 0.02 },
+        { id: "PROP_SPAM_CAN", x: -1.35, y: 1.14, z: 2.5, h: 1.4, seed: 13, bob: 0.025, freq: 2.6, rock: 0.03 },
+        { id: "PROP_HAZELNUT_JAR", x: 0.18, y: 1.14, z: 2.6, h: 1.15, seed: 14, bob: 0.025, freq: 2.4, rock: 0.03 },
       ] }] },
   // S02: Nomor tiga, Spam. Sudah ada sejak 1937. Dapur lapangan
   // Sekutu, juru masak mengaduk wajan, kaleng besar foreground.
@@ -148,13 +148,13 @@ const SHOTS: Shot[] = [
   // bergerak, papan GIANDUJOT 1946 NUTELLA 1964.
   { id: "S05", start: 526, end: 690,
     segs: [{ until: 1, env: makeEnvAlbaSlice, bg: "#D9BE96", floorY: 0.02, sun: "#FFE2B0", sunI: 1.9,
-      camFrom: [-1.6, 2.95, 12.0], camTo: [0.9, 2.4, 10.2], target: [0.3, 3.0, -0.5], targetTo: [-0.25, 2.95, -0.5],
+      camFrom: [-1.35, 2.9, 12.2], camTo: [0.65, 2.45, 10.5], target: [0.15, 2.88, -0.5], targetTo: [-0.1, 2.85, -0.5],
       cast: [
-        { char: "CHAR_PIETRO", x: 0.82, z: 3.45, h: 2.9, seed: 51, facing: -1, gesture: "write", gu: win(0.1, 0.98) },
+        { char: "CHAR_PIETRO", x: 0.82, z: 3.55, h: 2.75, seed: 51, facing: -1, gesture: "write", gu: win(0.1, 0.98) },
       ],
       sprites: [
-        { id: "PROP_GIANDUJOT_LOAF", x: -0.42, y: 1.2, z: 2.7, h: 1.18, seed: 52, bob: 0.02, freq: 2.6, rock: 0.025 },
-        { id: "PROP_HAZELNUT_JAR", x: -1.72, y: 1.12, z: 2.5, h: 1.55, seed: 53, bob: 0.025, freq: 2.4, rock: 0.03 },
+        { id: "PROP_GIANDUJOT_LOAF", x: -0.72, y: 1.67, z: 2.7, h: 1.22, seed: 52, bob: 0.02, freq: 2.6, rock: 0.025 },
+        { id: "PROP_HAZELNUT_JAR", x: -1.52, y: 1.14, z: 2.3, h: 1.25, seed: 53, bob: 0.025, freq: 2.4, rock: 0.03 },
       ] }] },
   // S06: Nomor satu, Fanta. Sirup Coca-Cola terblokir ke Jerman.
   // Gerbang pabrik tertutup, peti sirup berhenti, botol masa
@@ -186,16 +186,16 @@ const SHOTS: Shot[] = [
   // sejajar di meja dapur masa kini, tiga cast di belakang meja.
   { id: "S08", start: 942, end: 1019,
     segs: [{ until: 1, env: makeEnvFinale, bg: "#8A6A4E", floorY: 0.02, sun: "#FFD9A0", sunI: 1.9,
-      camFrom: [1.5, 2.9, 12.4], camTo: [-0.8, 2.45, 10.8], target: [-0.25, 2.95, -0.4], targetTo: [0.2, 2.85, -0.4],
+      camFrom: [0.85, 2.85, 13.2], camTo: [-0.42, 2.52, 12.4], target: [-0.08, 2.72, -0.4], targetTo: [0.06, 2.68, -0.4],
       cast: [
-        { char: "CHAR_COOK", x: -1.0, z: 3.45, h: 2.55, seed: 81, gesture: "greet", gu: win(0.1, 0.95) },
-        { char: "CHAR_PIETRO", x: 0.0, z: 3.5, h: 2.62, seed: 82, gesture: "orate", gu: win(0.2, 0.98) },
-        { char: "CHAR_WORKER", x: 1.0, z: 3.45, h: 2.55, seed: 83, facing: -1, gesture: "greet", gu: win(0.3, 0.95) },
+        { char: "CHAR_COOK", x: -1.06, z: 3.85, h: 2.38, seed: 81, gesture: "greet", gu: win(0.1, 0.95) },
+        { char: "CHAR_PIETRO", x: 0.0, z: 3.95, h: 2.48, seed: 82, gesture: "orate", gu: win(0.2, 0.98) },
+        { char: "CHAR_WORKER", x: 1.06, z: 3.85, h: 2.38, seed: 83, facing: -1, gesture: "greet", gu: win(0.3, 0.95) },
       ],
       sprites: [
-        { id: "PROP_SPAM_CAN", x: -1.48, y: 1.12, z: 2.6, h: 1.7, seed: 84, bob: 0.03, freq: 2.7, rock: 0.03 },
-        { id: "PROP_HAZELNUT_JAR", x: 0.52, y: 1.12, z: 2.65, h: 1.78, seed: 85, bob: 0.03, freq: 2.5, rock: 0.03 },
-        { id: "PROP_FANTA_BOTTLE", x: 1.52, y: 1.12, z: 2.6, h: 2.35, seed: 86, bob: 0.03, freq: 2.4, rock: 0.028 },
+        { id: "PROP_SPAM_CAN", x: -1.34, y: 1.84, z: 2.55, h: 1.55, seed: 84, bob: 0.03, freq: 2.7, rock: 0.03 },
+        { id: "PROP_HAZELNUT_JAR", x: 0.0, y: 1.84, z: 2.55, h: 1.8, seed: 85, bob: 0.03, freq: 2.5, rock: 0.03 },
+        { id: "PROP_FANTA_BOTTLE", x: 1.34, y: 1.84, z: 2.55, h: 2.3, seed: 86, bob: 0.03, freq: 2.4, rock: 0.028 },
       ] }] },
 ];
 
@@ -280,7 +280,7 @@ const Stage: React.FC<{
     const dx = (cast.move?.[0] ?? 0) * u;
     const dz = (cast.move?.[1] ?? 0) * u;
     const zz = cast.z + dz;
-    const maxX = zz >= 2.7 ? 1.02 : zz >= 1.8 ? 1.1 : 1.3;
+    const maxX = zz >= 2.7 ? 1.12 : zz >= 1.8 ? 1.1 : 1.3;
     const cx = Math.max(-maxX, Math.min(maxX, cast.x + dx));
     rig.root.position.set(cx, (seg.floorY ?? 0) + (cast.y ?? 0), zz);
     const travelled = Math.hypot(dx, dz);
@@ -444,10 +444,10 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
       until: 1, env: makeEnvAlbaSlice, bg: "#D9BE96", floorY: 0.02, sun: "#FFE2B0", sunI: 1.9,
       camFrom: [0, 2.6, 11.2], camTo: [0, 2.6, 11.2], target: [0, 3.0, -0.4],
       cast: [
-        { char: "CHAR_PIETRO", x: 0.82, z: 3.45, h: 2.9, seed: 211, facing: -1, gesture: "write", gu: win(0.1, 0.98) },
+        { char: "CHAR_PIETRO", x: 0.82, z: 3.55, h: 2.75, seed: 211, facing: -1, gesture: "write", gu: win(0.1, 0.98) },
       ],
       sprites: [
-        { id: "PROP_GIANDUJOT_LOAF", x: -0.42, y: 1.2, z: 2.7, h: 1.18, seed: 212, bob: 0.02, freq: 2.6, rock: 0.025 },
+        { id: "PROP_GIANDUJOT_LOAF", x: -0.72, y: 1.67, z: 2.7, h: 1.22, seed: 212, bob: 0.02, freq: 2.6, rock: 0.025 },
       ] } },
   { label: "3 CONVEYOR FANTA", seg: {
       until: 1, env: makeEnvFactoryTank, bg: "#B9B4A4", floorY: 0.02, sun: "#FFE2B0", sunI: 1.85,
@@ -472,19 +472,19 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
       until: 1, env: makeEnvFrame1, bg: "#8A6A4E", floorY: 0.02, sun: "#FFD9A0", sunI: 1.9,
       camFrom: [0, 2.6, 11.2], camTo: [0, 2.6, 11.2], target: [0, 3.0, -0.4],
       cast: [
-        { char: "CHAR_COOK", x: 1.28, z: 1.7, h: 3.05, seed: 241, facing: -1, gesture: "surprise", gu: hold },
+        { char: "CHAR_COOK", x: 1.05, z: 2.05, h: 2.95, seed: 241, facing: -1, gesture: "surprise", gu: hold },
       ],
       sprites: [
-        { id: "PROP_FANTA_BOTTLE", x: -0.45, y: 1.12, z: 2.95, h: 3.15, seed: 242, bob: 0.02, freq: 2.2, rock: 0.02 },
+        { id: "PROP_FANTA_BOTTLE", x: -0.55, y: 1.14, z: 2.95, h: 2.55, seed: 242, bob: 0.02, freq: 2.2, rock: 0.02 },
       ] } },
   { label: "6 KAMERA GLIDE", glideCam: true, seg: {
       until: 1, env: makeEnvFrame1, bg: "#8A6A4E", floorY: 0.02, sun: "#FFD9A0", sunI: 1.9,
-      camFrom: [-1.6, 2.95, 11.9], camTo: [0.9, 2.35, 9.9], target: [0.3, 3.05, -0.5], targetTo: [-0.3, 2.9, -0.5],
+      camFrom: [-1.3, 2.9, 12.3], camTo: [0.55, 2.45, 10.6], target: [0.15, 3.0, -0.5], targetTo: [-0.1, 2.92, -0.5],
       cast: [
-        { char: "CHAR_COOK", x: 1.28, z: 1.7, h: 3.05, seed: 241, facing: -1, gesture: "surprise", gu: hold },
+        { char: "CHAR_COOK", x: 1.05, z: 2.05, h: 2.95, seed: 241, facing: -1, gesture: "surprise", gu: hold },
       ],
       sprites: [
-        { id: "PROP_FANTA_BOTTLE", x: -0.45, y: 1.12, z: 2.95, h: 3.15, seed: 242, bob: 0.02, freq: 2.2, rock: 0.02 },
+        { id: "PROP_FANTA_BOTTLE", x: -0.55, y: 1.14, z: 2.95, h: 2.55, seed: 242, bob: 0.02, freq: 2.2, rock: 0.02 },
       ] } },
 ];
 
