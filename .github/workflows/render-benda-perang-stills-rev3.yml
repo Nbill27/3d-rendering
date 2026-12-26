@@ -1,0 +1,73 @@
+# Benda Perang stills video4 tes 3 Paling, gaya baru tanpa karakter tanpa teks.
+# Shot mids: 35 101 217 338 400 507 632 705 785 888 979, motion 24. Push TERAKHIR.
+name: Render Benda Perang stills rev3
+on:
+  push:
+    branches: [benda-perang]
+    paths: [.github/workflows/render-benda-perang-stills-rev3.yml]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: BendaPerang, frame: 35, name: "S01" }
+          - { comp: BendaPerang, frame: 101, name: "S02" }
+          - { comp: BendaPerang, frame: 217, name: "S03" }
+          - { comp: BendaPerang, frame: 338, name: "S04" }
+          - { comp: BendaPerang, frame: 400, name: "S05" }
+          - { comp: BendaPerang, frame: 507, name: "S06" }
+          - { comp: BendaPerang, frame: 632, name: "S07" }
+          - { comp: BendaPerang, frame: 705, name: "S08" }
+          - { comp: BendaPerang, frame: 785, name: "S09" }
+          - { comp: BendaPerang, frame: 888, name: "S10" }
+          - { comp: BendaPerang, frame: 979, name: "S11" }
+          - { comp: BendaPerangMotionTest, frame: 0, name: "motion-lakban-00" }
+          - { comp: BendaPerangMotionTest, frame: 15, name: "motion-lakban-15" }
+          - { comp: BendaPerangMotionTest, frame: 30, name: "motion-lakban-30" }
+          - { comp: BendaPerangMotionTest, frame: 45, name: "motion-lakban-45" }
+          - { comp: BendaPerangMotionTest, frame: 60, name: "motion-lem-00" }
+          - { comp: BendaPerangMotionTest, frame: 75, name: "motion-lem-15" }
+          - { comp: BendaPerangMotionTest, frame: 90, name: "motion-lem-30" }
+          - { comp: BendaPerangMotionTest, frame: 105, name: "motion-lem-45" }
+          - { comp: BendaPerangMotionTest, frame: 120, name: "motion-microwave-00" }
+          - { comp: BendaPerangMotionTest, frame: 135, name: "motion-microwave-15" }
+          - { comp: BendaPerangMotionTest, frame: 150, name: "motion-microwave-30" }
+          - { comp: BendaPerangMotionTest, frame: 165, name: "motion-microwave-45" }
+          - { comp: BendaPerangMotionTest, frame: 180, name: "motion-magnetron-00" }
+          - { comp: BendaPerangMotionTest, frame: 195, name: "motion-magnetron-15" }
+          - { comp: BendaPerangMotionTest, frame: 210, name: "motion-magnetron-30" }
+          - { comp: BendaPerangMotionTest, frame: 225, name: "motion-magnetron-45" }
+          - { comp: BendaPerangMotionTest, frame: 240, name: "motion-trio-00" }
+          - { comp: BendaPerangMotionTest, frame: 255, name: "motion-trio-15" }
+          - { comp: BendaPerangMotionTest, frame: 270, name: "motion-trio-30" }
+          - { comp: BendaPerangMotionTest, frame: 285, name: "motion-trio-45" }
+          - { comp: BendaPerangMotionTest, frame: 300, name: "motion-glide-00" }
+          - { comp: BendaPerangMotionTest, frame: 315, name: "motion-glide-15" }
+          - { comp: BendaPerangMotionTest, frame: 330, name: "motion-glide-30" }
+          - { comp: BendaPerangMotionTest, frame: 345, name: "motion-glide-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: benda-perang }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: benda-perang
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: benda-perang
+      - run: npx remotion browser install
+        working-directory: benda-perang
+      - run: |
+          mkdir -p stills-out
+          npx remotion still src/index.ts ${{ matrix.comp }} stills-out/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: benda-perang
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benda-perang-stills-rev3-${{ matrix.name }}
+          path: benda-perang/stills-out/${{ matrix.name }}.jpg
+          retention-days: 2
