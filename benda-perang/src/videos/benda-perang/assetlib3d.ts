@@ -272,16 +272,16 @@ function room(g: THREE.Group, kind: RoomKind, seed: number): Updater[] {
   // Lapisan foreground dekat kamera di tepi frame: lampu gantung
   // dan daun tanaman. Saat kamera orbit, lapisan ini menyapu
   // berlawanan dengan dinding belakang, parallax langsung terbaca.
-  for (const fx of [-2.55, 2.55]) {
-    const fg = grp(g, fx, 0, 4.7);
+  for (const fx of [-3.45, 3.45]) {
+    const fg = grp(g, fx, 0, 3.4);
     cyl(fg, 0.025, 0.025, 2.4, metalMat("#241F18"), 0, 7.4, 0, 8);
-    cone(fg, 0.72, 0.62, plainMat("#2E2620", 0.7, seed + 21), 0, 6.15, 0, 24);
-    const fbulb = sph(fg, 0.17, glowMat("#FFE9B0", 2.0), 0, 5.88, 0);
+    cone(fg, 0.52, 0.48, plainMat("#2E2620", 0.7, seed + 21), 0, 6.45, 0, 24);
+    const fbulb = sph(fg, 0.13, glowMat("#FFE9B0", 2.0), 0, 6.22, 0);
     fbulb.castShadow = false;
-    cyl(fg, 0.42, 0.32, 0.7, plainMat("#4A3428", 0.85, seed + 22), 0, 0.35, 0, 16);
+    cyl(fg, 0.32, 0.24, 0.55, plainMat("#4A3428", 0.85, seed + 22), 0, 0.28, 0, 16);
     for (let i = 0; i < 6; i++) {
-      const lf = cone(fg, 0.2, 1.5, plainMat("#33482C", 0.92, seed + 23 + i),
-        Math.cos(i * 1.05) * 0.3, 1.35, Math.sin(i * 1.05) * 0.3, 8);
+      const lf = cone(fg, 0.14, 1.05, plainMat("#33482C", 0.92, seed + 23 + i),
+        Math.cos(i * 1.05) * 0.22, 1.0, Math.sin(i * 1.05) * 0.22, 8);
       lf.rotation.z = Math.cos(i * 1.05) * 0.55;
       lf.rotation.x = Math.sin(i * 1.05) * 0.4;
     }
@@ -387,7 +387,7 @@ function microwave(g: THREE.Group, x: number, y: number, z: number, s: number,
   const doorGlow = box(door, 1.7, 1.2, 0.03, glowMat("#FFD98A", 0.55), 0, 0, -0.06);
   doorGlow.castShadow = false;
   (doorGlow.material as THREE.MeshStandardMaterial).transparent = true;
-  (doorGlow.material as THREE.MeshStandardMaterial).opacity = 0.5;
+  (doorGlow.material as THREE.MeshStandardMaterial).opacity = 0.22;
   const handle = cyl(door, 0.055, 0.055, 1.3, metalMat("#8A929A", 0.3), 1.02, 0, 0.22, 12);
   handle.rotation.x = 0;
   box(door, 0.1, 0.12, 0.22, metalMat("#8A929A", 0.3), 1.02, 0.62, 0.1);
@@ -407,7 +407,7 @@ function microwave(g: THREE.Group, x: number, y: number, z: number, s: number,
   contact(g, x, y, z + 0.4 * s, 1.9 * s, 0.3);
   const update: Updater = (t, u = 0.5) => {
     const open = smooth(win(u, 0.12, 0.55)) - smooth(win(u, 0.86, 1)) * 0.55;
-    hinge.rotation.y = -open * 1.18 + Math.sin(t * 1.4 + seed) * 0.03;
+    hinge.rotation.y = -open * 0.72 + Math.sin(t * 1.4 + seed) * 0.03;
     turn.rotation.y = t * 1.9;
     knob1.rotation.z = t * 0.5;
     dots.forEach((d, i) => {
@@ -501,16 +501,23 @@ function sightPiece(g: THREE.Group, x: number, y: number, z: number, s: number, 
   const frame = grp(p, 0, 1.45, 0);
   const pane = box(frame, 1.55, 1.5, 0.05, paneMat, 0, 0, -0.05);
   pane.castShadow = false;
-  box(frame, 1.85, 0.26, 0.22, acrylic, 0, 0.8, 0);
-  box(frame, 1.85, 0.26, 0.22, acrylic, 0, -0.8, 0);
-  box(frame, 0.26, 1.85, 0.22, acrylic, -0.82, 0, 0);
-  box(frame, 0.26, 1.85, 0.22, acrylic, 0.82, 0, 0);
-  const ring = torus(frame, 0.56, 0.11, metalMat("#22262C", 0.35, seed + 4), 0, 0, 0.03);
+  box(frame, 1.85, 0.17, 0.22, acrylic, 0, 0.82, 0);
+  box(frame, 1.85, 0.17, 0.22, acrylic, 0, -0.82, 0);
+  box(frame, 0.17, 1.85, 0.22, acrylic, -0.84, 0, 0);
+  box(frame, 0.17, 1.85, 0.22, acrylic, 0.84, 0, 0);
+  const ring = torus(frame, 0.54, 0.07, metalMat("#22262C", 0.35, seed + 4), 0, 0, 0.03);
   ring.castShadow = false;
   const crossMat = plainMat("#2E3238", 0.5, seed);
-  box(frame, 1.12, 0.09, 0.07, crossMat, 0, 0, 0.05);
-  box(frame, 0.09, 1.12, 0.07, crossMat, 0, 0, 0.05);
-  sph(frame, 0.12, glowMat("#D84A32", 1.6), 0, 0, 0.08);
+  box(frame, 1.08, 0.05, 0.07, crossMat, 0, 0, 0.05);
+  box(frame, 0.05, 1.08, 0.07, crossMat, 0, 0, 0.05);
+  sph(frame, 0.08, glowMat("#D84A32", 1.6), 0, 0, 0.08);
+  const scopeTube = cyl(frame, 0.34, 0.38, 1.15, metalMat("#22262C", 0.35, seed + 12), 0, 0, -0.62, 24);
+  scopeTube.rotation.x = Math.PI / 2;
+  const scopeLens = cyl(frame, 0.3, 0.3, 0.06, glassMat("#7AB8D8", 0.75), 0, 0, -0.12, 24);
+  scopeLens.rotation.x = Math.PI / 2;
+  cyl(frame, 0.16, 0.16, 0.22, metalMat("#3A3E46", 0.35), 0, 1.02, -0.35, 16);
+  const sideKnob = cyl(frame, 0.16, 0.16, 0.22, metalMat("#3A3E46", 0.35), 1.02, 0.25, -0.35, 16);
+  sideKnob.rotation.z = Math.PI / 2;
   const glueDrop = sph(frame, 0.17, glassMat("#D8F2FA", 0.9), 0.42, -0.62, 0.16, 1.4);
   glueDrop.castShadow = false;
   const glueStrand = cyl(frame, 0.035, 0.055, 0.72, glassMat("#D8F2FA", 0.85), 0.42, -0.28, 0.16, 8);
@@ -538,16 +545,14 @@ function magnetron(g: THREE.Group, x: number, y: number, z: number, s: number, s
   box(p, 0.05, 0.26, 0.05, plainMat("#D84A32", 0.5, seed), 0.82, 0.86, 0.96);
   const tube = grp(p, -0.15, 1.62, 0);
   cyl(tube, 0.62, 0.68, 1.7, metalMat("#A86A3E", 0.34), 0, 0.85, 0, 28);
-  for (let i = 0; i < 10; i++) {
-    const a = i / 10 * Math.PI * 2;
-    const fin = box(tube, 0.08, 1.45, 0.42, metalMat("#8A5632", 0.4, seed + i),
-      Math.cos(a) * 0.78, 0.85, Math.sin(a) * 0.78);
-    fin.rotation.y = -a;
+  for (let i = 0; i < 7; i++) {
+    cyl(tube, 0.88, 0.88, 0.07, metalMat("#8A5632", 0.4, seed + i), 0, 0.28 + i * 0.2, 0, 30);
   }
+  box(tube, 0.85, 0.55, 0.7, metalMat("#6E6258", 0.38), 0.95, 0.75, 0);
   cyl(tube, 0.4, 0.55, 0.34, metalMat("#6E6258", 0.35), 0, 1.86, 0, 22);
   cyl(tube, 0.07, 0.07, 0.85, metalMat("#C8CCD2", 0.28), 0, 2.42, 0, 10);
   sph(tube, 0.15, glowMat("#FFD98A", 2.4), 0, 2.9, 0);
-  const core = sph(tube, 0.34, glowMat("#FF9A3E", 1.9), 0, 0.9, 0.55, 1.25);
+  const core = sph(tube, 0.24, glowMat("#FF9A3E", 1.9), 0, 0.9, 0.68, 1.25);
   core.castShadow = false;
   // kabel melengkung ke kabinet
   const cablePts = [new THREE.Vector3(0.55, 1.2, 0.3), new THREE.Vector3(1.25, 0.7, 0.55),
@@ -655,11 +660,11 @@ export function makeEnvHook(): Asset3D {
   counter(g, 7.6, 1.55, -1.15, "#8A6844", "#E8DCC2", 102);
   shelfJars(g, -2.5, 4.6, -3.15, 103, ["#B84A32", "#2E6E6A", "#F2B83E", "#7A4A6E"]);
   shelfJars(g, 2.6, 4.6, -3.15, 104, ["#2E6E6A", "#F2B83E", "#B84A32", "#4A6E8A"]);
-  const mw = microwave(g, 0.15, 1.55, -0.9, 1.28, "#E8E0CC", 105);
+  const mw = microwave(g, 0, 1.55, -0.9, 1.05, "#E8E0CC", 105);
   ups.push(mw.update);
-  const choc = chocolate(g, -1.55, 1.95, 0.75, 0.92, 106);
+  const choc = chocolate(g, -1.95, 1.85, 0.55, 0.78, 106);
   ups.push(choc.update);
-  const tape = tapeRoll(g, 1.62, 2.18, 0.85, 0.95, 107);
+  const tape = tapeRoll(g, 1.85, 2.1, 0.65, 0.85, 107);
   const glue = glueBottle(g, 1.95, 1.55, -0.15, 0.78, 108);
   ups.push(glue.update);
   const kettle = grp(g, -2.55, 1.55, -1.0);
@@ -678,7 +683,7 @@ export function makeEnvHook(): Asset3D {
   }
   ups.push((t, u = 0.5) => {
     tape.roll.rotation.z = t * 1.6;
-    tape.p.position.y = 2.18 + Math.abs(Math.sin(t * 2.6)) * 0.12;
+    tape.p.position.y = 2.1 + Math.abs(Math.sin(t * 2.6)) * 0.12;
     tape.p.rotation.y = Math.sin(t * 1.1) * 0.3;
     leaves.forEach((lf, i) => { lf.rotation.x = Math.sin(t * 1.8 + i) * 0.12; });
     void u;
@@ -693,9 +698,9 @@ export function makeEnvTapeIntro(): Asset3D {
   counter(g, 7.8, 1.5, -1.3, "#5A5244", "#8A7A5E", 202);
   crateStack(g, -3.0, -2.2, 203, 3);
   crateStack(g, 3.05, -2.3, 204, 2);
-  const crate = ammoCrate(g, -0.85, 1.5, -0.75, 1.12, 205);
+  const crate = ammoCrate(g, -0.95, 1.5, -0.75, 1.0, 205);
   crate.lidHinge.rotation.x = -0.5;
-  const tape = tapeRoll(g, 1.35, 2.75, 0.55, 1.55, 206);
+  const tape = tapeRoll(g, 1.35, 2.65, 0.45, 1.3, 206);
   // strip longgar menjuntai dari gulungan
   const strip = box(g, 0.62, 1.5, 0.05, fabricMat("#646E4A"), 0.72, 1.95, 0.62);
   strip.rotation.z = 0.35;
@@ -707,7 +712,7 @@ export function makeEnvTapeIntro(): Asset3D {
   ups.push((t, u = 0.5) => {
     const enter = smooth(win(u, 0, 0.7));
     tape.p.position.x = 2.6 - enter * 1.25;
-    tape.p.position.y = 2.75 + Math.abs(Math.sin(t * 3.2)) * 0.1;
+    tape.p.position.y = 2.65 + Math.abs(Math.sin(t * 3.2)) * 0.1;
     tape.roll.rotation.z = -t * 2.4;
     tape.p.rotation.y = Math.sin(t * 1.3) * 0.22;
     strip.rotation.z = 0.35 + Math.sin(t * 2.8) * 0.14;
@@ -724,7 +729,7 @@ export function makeEnvTapeSeal(): Asset3D {
   counter(g, 7.8, 1.45, -1.25, "#5A5244", "#8A7A5E", 302);
   crateStack(g, -3.05, -2.25, 303, 2);
   crateStack(g, 3.1, -2.2, 304, 3);
-  const crate = ammoCrate(g, -0.25, 1.45, -0.55, 1.35, 305);
+  const crate = ammoCrate(g, -0.15, 1.45, -0.55, 1.15, 305);
   const tape = tapeRoll(g, -1.9, 3.85, 0.15, 1.0, 306);
   // strip penghubung gulungan ke tutup kotak
   const link = box(g, 1, 0.05, 0.52, fabricMat("#646E4A"), 0, 3.6, 0.1);
@@ -746,7 +751,7 @@ export function makeEnvTapeSeal(): Asset3D {
     crate.stripFront.scale.y = Math.max(0.001, front * 1.15);
     crate.stripFront.position.y = 1.42 - front * 0.57;
     const travel = smooth(win(u, 0.28, 0.92));
-    tape.p.position.x = -1.95 + travel * 3.5;
+    tape.p.position.x = -1.65 + travel * 3.1;
     tape.p.position.y = 3.95 + Math.sin(travel * Math.PI) * 0.22 + Math.abs(Math.sin(t * 4)) * 0.04;
     tape.roll.rotation.z = -travel * 7.5 - t * 0.4;
     const linkLen = Math.max(0.001, tape.p.position.x + 1.6);
@@ -768,7 +773,7 @@ export function makeEnvPaperTear(): Asset3D {
   counter(g, 7.8, 1.45, -1.25, "#5A5244", "#8A7A5E", 402);
   crateStack(g, 3.05, -2.25, 403, 3);
   crateStack(g, -3.1, -2.3, 404, 2);
-  const crate = ammoCrate(g, 0.35, 1.45, -0.7, 1.25, 405);
+  const crate = ammoCrate(g, 0.2, 1.45, -0.7, 1.08, 405);
   const paperMat = plainMat("#E8DCC0", 0.95, 406);
   const tabL = grp(g, -0.15, 4.35, 0.35);
   const pl = box(tabL, 1.5, 1.05, 0.05, paperMat, -0.75, 0, 0);
@@ -794,10 +799,10 @@ export function makeEnvPaperTear(): Asset3D {
   const tape = tapeRoll(g, -2.15, 2.3, 0.65, 0.85, 410);
   ups.push((t, u = 0.5) => {
     const tear = smooth(win(u, 0.18, 0.62));
-    tabL.position.x = -0.15 - tear * 0.95;
+    tabL.position.x = -0.15 - tear * 0.65;
     tabL.position.y = 4.35 - tear * 0.35 + Math.sin(t * 2.6) * 0.05;
     tabL.rotation.z = tear * 0.5;
-    tabR.position.x = -0.05 + tear * 0.95;
+    tabR.position.x = -0.05 + tear * 0.65;
     tabR.position.y = 4.35 - tear * 0.2 + Math.cos(t * 2.3) * 0.05;
     tabR.rotation.z = -tear * 0.42;
     crate.lidHinge.rotation.x = -0.28 + Math.sin(t * 11) * 0.045;
@@ -820,8 +825,8 @@ export function makeEnvGlueIntro(): Asset3D {
   counter(g, 7.8, 1.5, -1.25, "#3E5248", "#D8DCC8", 502);
   shelfJars(g, -2.55, 4.7, -3.15, 503, ["#7AB8C8", "#A8D8A8", "#E8C86A", "#C88AA8"]);
   shelfJars(g, 2.6, 4.7, -3.15, 504, ["#A8D8A8", "#E8C86A", "#7AB8C8", "#8AA8D8"]);
-  const sight = sightPiece(g, -0.45, 1.5, -0.1, 1.62, 505);
-  const glueFg = glueBottle(g, 1.8, 1.5, 0.75, 0.98, 509);
+  const sight = sightPiece(g, -0.55, 1.5, -0.1, 1.32, 505);
+  const glueFg = glueBottle(g, 1.85, 1.5, 0.55, 0.85, 509);
   ups.push(glueFg.update);
   const flask = grp(g, 2.15, 1.5, -0.9);
   cone(flask, 0.55, 1.0, glassMat("#BFE0D8", 0.55), 0, 0.5, 0, 22);
@@ -874,8 +879,8 @@ export function makeEnvGlueLab(): Asset3D {
   cyl(target, 0.38, 0.38, 0.16, plainMat("#F2EEE2", 0.8, 606), 0, 0, 0.04, 26).rotation.x = Math.PI / 2;
   cyl(target, 0.16, 0.16, 0.18, plainMat("#D84A32", 0.7, 607), 0, 0, 0.06, 20).rotation.x = Math.PI / 2;
   box(target, 0.16, 1.9, 0.16, woodMat(true), 0, -1.55, -0.1);
-  const sight = sightPiece(g, -0.35, 1.5, 0.05, 1.58, 608);
-  const glueFg = glueBottle(g, -2.2, 1.5, 0.8, 0.95, 610);
+  const sight = sightPiece(g, -0.45, 1.5, 0.05, 1.3, 608);
+  const glueFg = glueBottle(g, -2.15, 1.5, 0.6, 0.82, 610);
   ups.push(glueFg.update);
   // gelas ukur menuang cairan bening ke cetakan
   const beaker = grp(g, 1.85, 3.5, 0.35);
@@ -910,8 +915,8 @@ export function makeEnvGlueStuck(): Asset3D {
   const ups = room(g, "lab", 701);
   counter(g, 7.8, 1.5, -1.25, "#3E5248", "#D8DCC8", 702);
   shelfJars(g, -2.55, 4.7, -3.15, 703, ["#E8C86A", "#7AB8C8", "#C88AA8", "#A8D8A8"]);
-  const sight = sightPiece(g, -0.55, 2.6, 0.05, 1.42, 704);
-  const glueFg = glueBottle(g, 2.25, 1.5, 0.8, 0.95, 707);
+  const sight = sightPiece(g, -0.55, 2.6, 0.05, 1.18, 704);
+  const glueFg = glueBottle(g, 2.2, 1.5, 0.6, 0.82, 707);
   ups.push(glueFg.update);
   // untaian lem dari cetakan ke meja
   const strandMat = glassMat("#E4F4FA", 0.8);
@@ -975,9 +980,9 @@ export function makeEnvMicrowaveIntro(): Asset3D {
   counter(g, 7.6, 1.55, -1.15, "#8A6844", "#E8DCC2", 802);
   shelfJars(g, -2.5, 4.6, -3.15, 803, ["#2E6E6A", "#B84A32", "#F2B83E", "#4A6E8A"]);
   shelfJars(g, 2.6, 4.6, -3.15, 804, ["#F2B83E", "#2E6E6A", "#B84A32", "#7A4A6E"]);
-  const mw = microwave(g, -0.1, 1.55, -0.75, 1.45, "#C9CDD2", 805);
+  const mw = microwave(g, -0.35, 1.55, -0.75, 1.18, "#C9CDD2", 805);
   ups.push(mw.update);
-  const pop = popcornBowl(g, 2.15, 1.55, 0.55, 0.95, 806);
+  const pop = popcornBowl(g, 2.25, 1.55, 0.4, 0.82, 806);
   ups.push(pop.update);
   ups.push(steam(g, 2.15, 2.6, 0.55, 807, 0.85));
   const mug = grp(g, -2.45, 1.55, 0.35);
@@ -994,7 +999,7 @@ export function makeEnvRadarRoom(): Asset3D {
   const g = new THREE.Group();
   const ups = room(g, "radar", 901);
   counter(g, 7.8, 1.35, -1.5, "#33382E", "#5A6052", 902);
-  const mag = magnetron(g, -0.55, 1.35, -0.65, 1.22, 903);
+  const mag = magnetron(g, -0.65, 1.35, -0.65, 0.98, 903);
   ups.push(mag.update);
   // piringan radar di belakang kanan
   const dish = grp(g, 2.55, 3.9, -2.5);
@@ -1018,7 +1023,7 @@ export function makeEnvRadarRoom(): Asset3D {
       -0.55 + (i % 3) * 0.55, -0.45 - Math.floor(i / 3) * 0.45, 0.28);
     d.castShadow = false; panelDots.push(d);
   }
-  const choc = chocolate(g, 1.85, 1.75, 0.75, 0.8, 906);
+  const choc = chocolate(g, 1.95, 1.7, 0.5, 0.72, 906);
   ups.push(choc.update);
   ups.push((t) => {
     dish.rotation.y = Math.sin(t * 0.65) * 0.55;
@@ -1037,11 +1042,11 @@ export function makeEnvChocolateMelt(): Asset3D {
   const g = new THREE.Group();
   const ups = room(g, "radar", 1001);
   counter(g, 7.8, 1.35, -1.5, "#33382E", "#5A6052", 1002);
-  const mag = magnetron(g, -1.85, 1.35, -1.15, 1.05, 1003);
+  const mag = magnetron(g, -1.95, 1.35, -1.05, 0.88, 1003);
   ups.push(mag.update);
-  const choc = chocolate(g, 0.75, 2.05, 0.55, 1.3, 1004);
+  const choc = chocolate(g, 0.65, 1.95, 0.45, 1.08, 1004);
   ups.push(choc.update);
-  const pop = popcornBowl(g, 2.3, 1.35, 0.35, 1.0, 1005);
+  const pop = popcornBowl(g, 2.35, 1.35, 0.25, 0.85, 1005);
   ups.push(pop.update);
   ups.push(steam(g, 0.75, 4.6, 0.55, 1006, 0.9));
   ups.push(steam(g, 2.3, 2.5, 0.35, 1007, 0.8));
@@ -1066,12 +1071,12 @@ export function makeEnvFinale(): Asset3D {
   counter(g, 8.0, 1.5, -1.2, "#8A6844", "#E8DCC2", 1102);
   shelfJars(g, -2.5, 4.6, -3.15, 1103, ["#B84A32", "#F2B83E", "#2E6E6A", "#7A4A6E"]);
   shelfJars(g, 2.6, 4.6, -3.15, 1104, ["#2E6E6A", "#B84A32", "#F2B83E", "#4A6E8A"]);
-  const tape = tapeRoll(g, -1.95, 2.35, 0.35, 1.15, 1105);
-  const glue = glueBottle(g, -0.35, 1.5, 0.15, 1.0, 1106);
+  const tape = tapeRoll(g, -2.05, 2.3, 0.25, 1.0, 1105);
+  const glue = glueBottle(g, -0.55, 1.5, 0.1, 0.88, 1106);
   ups.push(glue.update);
-  const mw = microwave(g, 1.55, 1.5, -0.85, 1.02, "#E8E0CC", 1107);
+  const mw = microwave(g, 1.35, 1.5, -0.85, 0.9, "#E8E0CC", 1107);
   ups.push(mw.update);
-  const pop = popcornBowl(g, 2.5, 1.5, 0.75, 0.8, 1108);
+  const pop = popcornBowl(g, 2.55, 1.5, 0.55, 0.7, 1108);
   ups.push(pop.update);
   const plant = grp(g, -3.0, 1.5, -0.9);
   cyl(plant, 0.34, 0.26, 0.55, plainMat("#B85A3E", 0.8, 1109), 0, 0.28, 0, 16);
@@ -1083,7 +1088,7 @@ export function makeEnvFinale(): Asset3D {
   }
   ups.push((t, u = 0.5) => {
     const bounce = (ph: number) => Math.abs(Math.sin(t * 3.4 + ph)) * 0.14;
-    tape.p.position.y = 2.35 + bounce(0);
+    tape.p.position.y = 2.3 + bounce(0);
     tape.roll.rotation.z = t * 2.2;
     glue.p.position.y = 1.5 + bounce(2.1);
     mw.p.position.y = 1.5 + bounce(4.2) * 0.55;

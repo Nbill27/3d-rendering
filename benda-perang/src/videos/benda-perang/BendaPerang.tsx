@@ -41,64 +41,64 @@ type Shot = { id: string; start: number; end: number; segs: Seg[] };
 // 14.26-19.04, nempel ditolak 19.58-22.26, nomor satu
 // 22.64-23.98, 1945 radar 24.44-27.92, cokelat meleleh
 // 27.92-31.10, tanya 31.32-32.92, ekor sampai 34.0.
-// Kamera ORBIT busur plus dolly di SEMUA shot: ayunan x 5,9-6,6
-// unit, dolly masuk 3,9-4,6 unit, y turun sekitar 2 unit, target
-// melawan arah, jadi parallax foreground-background terbaca.
+// Kamera ORBIT busur plus dolly di SEMUA shot rev3: ayunan x
+// sekitar 4,6 unit, dolly masuk sekitar 3 unit, target stabil di
+// hero supaya hero utuh, foreground memberi parallax.
 const SHOTS: Shot[] = [
   // S01 hook: Tiga benda di rumahmu lahir dari perang. Microwave
   // dapur terbuka, cokelat meleleh, lakban dan lem foreground.
   { id: "S01", start: 0, end: 71,
     segs: [{ until: 1, env: makeEnvHook, bg: "#E4D6BC", sun: "#FFF1D8", sunI: 2.0,
-      camFrom: [-3.6, 4.5, 13.8], camTo: [2.7, 2.35, 9.2], target: [0.7, 3.2, -0.5], targetTo: [-0.5, 2.85, -0.5] }] },
+      camFrom: [-2.4, 4.2, 15.8], camTo: [2.3, 3.0, 12.6], target: [0, 3.05, -0.5] }] },
   // S02: Nomor tiga, lakban kain. Gulungan raksasa menggelinding
   // masuk di pabrik amunisi.
   { id: "S02", start: 72, end: 131,
     segs: [{ until: 1, env: makeEnvTapeIntro, bg: "#C8BFA4", sun: "#FFE2B0", sunI: 1.95,
-      camFrom: [3.7, 4.3, 13.6], camTo: [-2.6, 2.3, 9.4], target: [-0.6, 3.15, -0.5], targetTo: [0.45, 2.85, -0.5] }] },
+      camFrom: [2.4, 4.1, 15.4], camTo: [-2.3, 3.0, 12.4], target: [0, 3.0, -0.5] }] },
   // S03: 1943, Vesta Stoudt usul lakban kain buat menyegel
   // kotak amunisi. Gulungan berjalan, strip menutup tutup.
   { id: "S03", start: 132, end: 303,
     segs: [{ until: 1, env: makeEnvTapeSeal, bg: "#C8BFA4", sun: "#FFE2B0", sunI: 1.95,
-      camFrom: [-3.8, 4.6, 14.0], camTo: [2.8, 2.4, 9.6], target: [0.65, 3.2, -0.5], targetTo: [-0.55, 2.85, -0.5] }] },
+      camFrom: [-2.5, 4.3, 16.0], camTo: [2.4, 3.05, 12.8], target: [0, 3.05, -0.5] }] },
   // S04: karena tab kertasnya sering robek. Tab kertas robek
   // jadi dua, serpihan beterbangan.
   { id: "S04", start: 304, end: 373,
     segs: [{ until: 1, env: makeEnvPaperTear, bg: "#C8BFA4", sun: "#FFE2B0", sunI: 1.95,
-      camFrom: [3.5, 4.4, 13.2], camTo: [-2.7, 2.5, 9.2], target: [-0.55, 3.25, -0.5], targetTo: [0.45, 2.9, -0.5] }] },
+      camFrom: [2.3, 4.2, 15.2], camTo: [-2.2, 3.1, 12.4], target: [0, 3.15, -0.5] }] },
   // S05: Nomor dua, lem super. Cetakan bidikan bening di lab.
   { id: "S05", start: 374, end: 427,
     segs: [{ until: 1, env: makeEnvGlueIntro, bg: "#B8C4BC", sun: "#F2F6E8", sunI: 1.95,
-      camFrom: [-3.4, 4.2, 13.0], camTo: [2.5, 2.35, 9.0], target: [0.55, 3.15, -0.5], targetTo: [-0.45, 2.85, -0.5] }] },
+      camFrom: [-2.3, 4.0, 15.0], camTo: [2.2, 3.0, 12.2], target: [0, 3.0, -0.5] }] },
   // S06: 1942, Harry Coover cari plastik bening buat bidikan
   // senjata. Laras dan target belakang, cairan dituang.
   { id: "S06", start: 428, end: 586,
     segs: [{ until: 1, env: makeEnvGlueLab, bg: "#B8C4BC", sun: "#F2F6E8", sunI: 1.95,
-      camFrom: [3.8, 4.5, 14.0], camTo: [-2.8, 2.4, 9.5], target: [-0.65, 3.2, -0.5], targetTo: [0.55, 2.85, -0.5] }] },
+      camFrom: [2.5, 4.3, 16.0], camTo: [-2.4, 3.05, 12.8], target: [0, 3.05, -0.5] }] },
   // S07: Hasilnya nempel ke semua benda, jadi ditolak. Untaian
   // lem melar, benda ikut terangkat, silang merah turun.
   { id: "S07", start: 587, end: 678,
     segs: [{ until: 1, env: makeEnvGlueStuck, bg: "#B8C4BC", sun: "#F2F6E8", sunI: 1.95,
-      camFrom: [-3.6, 4.6, 13.6], camTo: [2.7, 2.5, 9.3], target: [0.6, 3.3, -0.5], targetTo: [-0.5, 2.95, -0.5] }] },
+      camFrom: [-2.4, 4.3, 15.6], camTo: [2.3, 3.1, 12.6], target: [0, 3.15, -0.5] }] },
   // S08: Nomor satu, microwave. Pintu membuka, piringan
   // berputar, popcorn di samping.
   { id: "S08", start: 679, end: 732,
     segs: [{ until: 1, env: makeEnvMicrowaveIntro, bg: "#E4D6BC", sun: "#FFF1D8", sunI: 2.0,
-      camFrom: [3.4, 4.1, 12.8], camTo: [-2.4, 2.3, 8.9], target: [-0.55, 3.1, -0.5], targetTo: [0.45, 2.82, -0.5] }] },
+      camFrom: [2.2, 3.9, 14.8], camTo: [-2.1, 2.95, 12.0], target: [0, 2.95, -0.5] }] },
   // S09: 1945, insinyur radar Percy Spencer. Magnetron
   // bergelombang, piringan radar berputar.
   { id: "S09", start: 733, end: 838,
     segs: [{ until: 1, env: makeEnvRadarRoom, bg: "#9AA08E", sun: "#FFE2B0", sunI: 1.9,
-      camFrom: [-3.7, 4.5, 13.8], camTo: [2.8, 2.4, 9.5], target: [0.65, 3.25, -0.5], targetTo: [-0.55, 2.9, -0.5] }] },
+      camFrom: [-2.4, 4.2, 15.8], camTo: [2.3, 3.05, 12.7], target: [0, 3.1, -0.5] }] },
   // S10: sadar cokelat di kantongnya meleleh dekat magnetron.
   // Cokelat menetes, popcorn meletup, gelombang menyapu.
   { id: "S10", start: 839, end: 938,
     segs: [{ until: 1, env: makeEnvChocolateMelt, bg: "#9AA08E", sun: "#FFE2B0", sunI: 1.9,
-      camFrom: [3.6, 4.4, 13.4], camTo: [-2.6, 2.35, 9.2], target: [-0.6, 3.2, -0.5], targetTo: [0.5, 2.85, -0.5] }] },
+      camFrom: [2.4, 4.2, 15.6], camTo: [-2.3, 3.0, 12.5], target: [0, 3.05, -0.5] }] },
   // S11: Yang mana paling sering kamu pakai? Tiga benda sejajar
   // di dapur rumah, bergantian memantul.
   { id: "S11", start: 939, end: 1019,
     segs: [{ until: 1, env: makeEnvFinale, bg: "#E4D6BC", sun: "#FFF1D8", sunI: 2.0,
-      camFrom: [-2.8, 4.3, 15.0], camTo: [2.2, 2.6, 11.8], target: [0.45, 3.15, -0.4], targetTo: [-0.35, 2.9, -0.4] }] },
+      camFrom: [-2.2, 4.1, 16.8], camTo: [2.1, 3.1, 13.8], target: [0, 3.0, -0.4] }] },
 ];
 
 // ------------------------------------------------------------------ scene
@@ -119,8 +119,8 @@ const glide = (a: [number, number, number], b: [number, number, number], u: numb
   const arc = Math.sin(u * Math.PI);
   return new THREE.Vector3(
     a[0] + (b[0] - a[0]) * k,
-    a[1] + (b[1] - a[1]) * k + arc * 0.38,
-    a[2] + (b[2] - a[2]) * k + arc * 1.15,
+    a[1] + (b[1] - a[1]) * k + arc * 0.25,
+    a[2] + (b[2] - a[2]) * k + arc * 0.7,
   );
 };
 
@@ -224,7 +224,7 @@ const BendaPerangScene: React.FC<{ frame: number; audio: boolean }> = ({ frame, 
       {ready ? (
         <ThreeCanvas width={1080} height={1920} shadows
           gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }}
-          camera={{ fov: 42, near: 0.1, far: 160 }}>
+          camera={{ fov: 50, near: 0.1, far: 160 }}>
           <Stage seg={seg} segKey={`${shot.id}-${segIdx}`} u={segU} frame={frame} />
         </ThreeCanvas>
       ) : null}
@@ -248,27 +248,26 @@ export const BendaPerangStills: React.FC = () => {
 
 // Bukti gerak kamera diam: lakban menyegel, lem melar, pintu
 // microwave, gelombang magnetron cokelat, trio penutup, lalu
-// kamera glide pembanding parallax. Label hanya di comp QA ini,
-// tidak pernah masuk video final.
-const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
-  { label: "1 LAKBAN SEGEL", seg: {
+// kamera glide pembanding parallax. Tanpa label teks sama sekali.
+const MOTION_SEGS: Array<{ seg: Seg; glideCam?: boolean }> = [
+  { seg: {
       until: 1, env: makeEnvTapeSeal, bg: "#C8BFA4", sun: "#FFE2B0", sunI: 1.95,
-      camFrom: [0, 2.7, 11.4], camTo: [0, 2.7, 11.4], target: [0, 3.0, -0.4] } },
-  { label: "2 LEM MELAR", seg: {
+      camFrom: [0, 3.0, 13.8], camTo: [0, 3.0, 13.8], target: [0, 3.0, -0.4] } },
+  { seg: {
       until: 1, env: makeEnvGlueStuck, bg: "#B8C4BC", sun: "#F2F6E8", sunI: 1.95,
-      camFrom: [0, 2.7, 11.4], camTo: [0, 2.7, 11.4], target: [0, 3.1, -0.4] } },
-  { label: "3 MICROWAVE", seg: {
+      camFrom: [0, 3.0, 13.8], camTo: [0, 3.0, 13.8], target: [0, 3.1, -0.4] } },
+  { seg: {
       until: 1, env: makeEnvMicrowaveIntro, bg: "#E4D6BC", sunI: 2.0,
-      camFrom: [0, 2.7, 11.4], camTo: [0, 2.7, 11.4], target: [0, 3.0, -0.4] } },
-  { label: "4 MAGNETRON COKELAT", seg: {
+      camFrom: [0, 3.0, 13.8], camTo: [0, 3.0, 13.8], target: [0, 3.0, -0.4] } },
+  { seg: {
       until: 1, env: makeEnvChocolateMelt, bg: "#9AA08E", sun: "#FFE2B0", sunI: 1.9,
-      camFrom: [0, 2.7, 11.4], camTo: [0, 2.7, 11.4], target: [0, 3.0, -0.4] } },
-  { label: "5 TRIO PENUTUP", seg: {
+      camFrom: [0, 3.0, 13.8], camTo: [0, 3.0, 13.8], target: [0, 3.0, -0.4] } },
+  { seg: {
       until: 1, env: makeEnvFinale, bg: "#E4D6BC", sunI: 2.0,
-      camFrom: [0, 2.7, 12.6], camTo: [0, 2.7, 12.6], target: [0, 3.0, -0.4] } },
-  { label: "6 KAMERA GLIDE", glideCam: true, seg: {
+      camFrom: [0, 3.0, 14.8], camTo: [0, 3.0, 14.8], target: [0, 3.0, -0.4] } },
+  { glideCam: true, seg: {
       until: 1, env: makeEnvHook, bg: "#E4D6BC", sunI: 2.0,
-      camFrom: [-3.6, 4.5, 13.8], camTo: [2.7, 2.35, 9.2], target: [0.7, 3.2, -0.5], targetTo: [-0.5, 2.85, -0.5] } },
+      camFrom: [-2.4, 4.2, 15.8], camTo: [2.3, 3.0, 12.6], target: [0, 3.05, -0.5] } },
 ];
 
 export const BendaPerangMotionTest: React.FC = () => {
@@ -276,26 +275,17 @@ export const BendaPerangMotionTest: React.FC = () => {
   const ready = useFont();
   const idx = Math.min(5, Math.floor(frame / 60));
   const local = frame - idx * 60;
-  const { label, seg, glideCam } = MOTION_SEGS[idx];
+  const { seg, glideCam } = MOTION_SEGS[idx];
   return (
     <AbsoluteFill style={{ background: seg.bg }}>
       {ready ? (
         <ThreeCanvas width={1080} height={1920} shadows
           gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }}
-          camera={{ fov: 42, near: 0.1, far: 160 }}>
+          camera={{ fov: 50, near: 0.1, far: 160 }}>
           <Stage seg={seg} segKey={`motion-${idx}`} u={local / 59} frame={frame}
             staticCam={!glideCam} />
         </ThreeCanvas>
       ) : null}
-      <AbsoluteFill style={{ pointerEvents: "none" }}>
-        <div style={{
-          position: "absolute", top: 110, left: 0, right: 0, textAlign: "center",
-          fontFamily: '"Poppins", sans-serif', fontWeight: 800, fontSize: 64,
-          color: "#FFFFFF", WebkitTextStroke: "7px #000000", paintOrder: "stroke fill",
-        }}>
-          {label} - {local}
-        </div>
-      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
