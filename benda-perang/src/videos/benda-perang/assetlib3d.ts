@@ -269,6 +269,23 @@ function room(g: THREE.Group, kind: RoomKind, seed: number): Updater[] {
   }
   // balok langit-langit
   for (const bx of [-3.2, 0, 3.2]) box(g, 0.34, 0.4, 11, plainMat(pal.trim, 0.85, seed + 3), bx, 7.85, 1.2);
+  // Lapisan foreground dekat kamera di tepi frame: lampu gantung
+  // dan daun tanaman. Saat kamera orbit, lapisan ini menyapu
+  // berlawanan dengan dinding belakang, parallax langsung terbaca.
+  for (const fx of [-2.55, 2.55]) {
+    const fg = grp(g, fx, 0, 4.7);
+    cyl(fg, 0.025, 0.025, 2.4, metalMat("#241F18"), 0, 7.4, 0, 8);
+    cone(fg, 0.72, 0.62, plainMat("#2E2620", 0.7, seed + 21), 0, 6.15, 0, 24);
+    const fbulb = sph(fg, 0.17, glowMat("#FFE9B0", 2.0), 0, 5.88, 0);
+    fbulb.castShadow = false;
+    cyl(fg, 0.42, 0.32, 0.7, plainMat("#4A3428", 0.85, seed + 22), 0, 0.35, 0, 16);
+    for (let i = 0; i < 6; i++) {
+      const lf = cone(fg, 0.2, 1.5, plainMat("#33482C", 0.92, seed + 23 + i),
+        Math.cos(i * 1.05) * 0.3, 1.35, Math.sin(i * 1.05) * 0.3, 8);
+      lf.rotation.z = Math.cos(i * 1.05) * 0.55;
+      lf.rotation.x = Math.sin(i * 1.05) * 0.4;
+    }
+  }
   const ups: Updater[] = [dustMotes(g, 26, seed + 7)];
   ups.push(hangingLamp(g, -1.7, 0.6, kind === "kitchen" ? "#B84A32" : "#3E5248", seed + 11));
   ups.push(hangingLamp(g, 1.9, -0.8, kind === "kitchen" ? "#2E6E6A" : "#5A4A32", seed + 13));
@@ -328,7 +345,14 @@ function microwave(g: THREE.Group, x: number, y: number, z: number, s: number,
   box(p, 3.16, 0.14, 2.06, metalMat("#2E3238", 0.4), 0, 1.99, 0);
   for (const fx of [-1.3, 1.3]) cyl(p, 0.11, 0.13, 0.12, metalMat("#22262C"), fx, 0.02, 0.8, 10);
   // rongga dalam
-  box(p, 2.05, 1.5, 0.1, plainMat("#E8E2D2", 0.6, seed + 1), -0.38, 1.0, 0.72);
+  const cavityBack = box(p, 2.05, 1.5, 0.1, glowMat("#FFD98A", 0.85), -0.38, 1.0, -0.55);
+  cavityBack.castShadow = false;
+  box(p, 2.05, 1.5, 0.06, plainMat("#F4ECD8", 0.55, seed + 1), -0.38, 1.0, -0.48);
+  for (let i = 0; i < 6; i++) {
+    box(p, 0.5, 0.05, 0.06, metalMat("#3A3E46", 0.45), 1.56, 1.62 - i * 0.17, 0.45);
+    box(p, 0.06, 0.05, 0.9, metalMat("#3A3E46", 0.45), -0.9 + i * 0.34, 2.03, 0.35);
+  }
+  box(p, 3.12, 0.16, 0.06, plainMat("#D84A32", 0.5, seed + 8), 0, 0.18, 1.01);
   box(p, 2.05, 0.1, 1.5, plainMat("#D8D0BC", 0.6, seed + 2), -0.38, 0.28, 0);
   box(p, 2.05, 0.1, 1.5, plainMat("#D8D0BC", 0.6, seed + 3), -0.38, 1.72, 0);
   box(p, 0.1, 1.5, 1.5, plainMat("#D8D0BC", 0.6, seed + 4), -1.42, 1.0, 0);
@@ -349,11 +373,21 @@ function microwave(g: THREE.Group, x: number, y: number, z: number, s: number,
   // pintu berengsel kiri
   const hinge = grp(p, -1.48, 1.0, 1.02);
   const door = grp(hinge, 1.1, 0, 0);
-  box(door, 2.2, 1.66, 0.12, body, 0, 0, 0);
+  const doorFrame = metalMat("#22262C", 0.38, seed + 7);
+  box(door, 2.2, 0.24, 0.14, doorFrame, 0, 0.74, 0);
+  box(door, 2.2, 0.24, 0.14, doorFrame, 0, -0.74, 0);
+  box(door, 0.24, 1.66, 0.14, doorFrame, -0.99, 0, 0);
+  box(door, 0.24, 1.66, 0.14, doorFrame, 0.99, 0, 0);
   const winTex = meshDoorTex().clone(); winTex.needsUpdate = true;
   const winMesh = mesh(door, new THREE.PlaneGeometry(1.78, 1.28),
-    new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.35, metalness: 0.3 }), 0, 0, 0.07);
+    new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.25, metalness: 0.25,
+      transparent: true, opacity: 0.62, emissive: "#FFC46A", emissiveIntensity: 0.38,
+      side: THREE.DoubleSide }), 0, 0, 0.02);
   winMesh.castShadow = false;
+  const doorGlow = box(door, 1.7, 1.2, 0.03, glowMat("#FFD98A", 0.55), 0, 0, -0.06);
+  doorGlow.castShadow = false;
+  (doorGlow.material as THREE.MeshStandardMaterial).transparent = true;
+  (doorGlow.material as THREE.MeshStandardMaterial).opacity = 0.5;
   const handle = cyl(door, 0.055, 0.055, 1.3, metalMat("#8A929A", 0.3), 1.02, 0, 0.22, 12);
   handle.rotation.x = 0;
   box(door, 0.1, 0.12, 0.22, metalMat("#8A929A", 0.3), 1.02, 0.62, 0.1);
@@ -373,7 +407,7 @@ function microwave(g: THREE.Group, x: number, y: number, z: number, s: number,
   contact(g, x, y, z + 0.4 * s, 1.9 * s, 0.3);
   const update: Updater = (t, u = 0.5) => {
     const open = smooth(win(u, 0.12, 0.55)) - smooth(win(u, 0.86, 1)) * 0.55;
-    hinge.rotation.y = -open * 1.85 + Math.sin(t * 1.4 + seed) * 0.03;
+    hinge.rotation.y = -open * 1.18 + Math.sin(t * 1.4 + seed) * 0.03;
     turn.rotation.y = t * 1.9;
     knob1.rotation.z = t * 0.5;
     dots.forEach((d, i) => {
@@ -459,21 +493,28 @@ function glueBottle(g: THREE.Group, x: number, y: number, z: number, s: number, 
 function sightPiece(g: THREE.Group, x: number, y: number, z: number, s: number, seed: number) {
   const p = grp(g, x, y, z);
   p.scale.setScalar(s);
-  const acrylic = glassMat("#CDE4EA", 0.42);
+  const acrylic = metalMat("#1F5A56", 0.38, seed + 3);
+  const paneMat = glassMat("#A8D8E8", 0.3);
   box(p, 1.7, 0.14, 0.9, metalMat("#3A3E46", 0.4), 0, 0.07, 0);
   box(p, 0.14, 0.85, 0.14, metalMat("#4A4E54", 0.4), -0.62, 0.55, 0);
   box(p, 0.14, 0.85, 0.14, metalMat("#4A4E54", 0.4), 0.62, 0.55, 0);
   const frame = grp(p, 0, 1.45, 0);
-  box(frame, 1.75, 0.16, 0.16, acrylic, 0, 0.78, 0);
-  box(frame, 1.75, 0.16, 0.16, acrylic, 0, -0.78, 0);
-  box(frame, 0.16, 1.7, 0.16, acrylic, -0.8, 0, 0);
-  box(frame, 0.16, 1.7, 0.16, acrylic, 0.8, 0, 0);
-  const ring = torus(frame, 0.56, 0.075, acrylic, 0, 0, 0);
+  const pane = box(frame, 1.55, 1.5, 0.05, paneMat, 0, 0, -0.05);
+  pane.castShadow = false;
+  box(frame, 1.85, 0.26, 0.22, acrylic, 0, 0.8, 0);
+  box(frame, 1.85, 0.26, 0.22, acrylic, 0, -0.8, 0);
+  box(frame, 0.26, 1.85, 0.22, acrylic, -0.82, 0, 0);
+  box(frame, 0.26, 1.85, 0.22, acrylic, 0.82, 0, 0);
+  const ring = torus(frame, 0.56, 0.11, metalMat("#22262C", 0.35, seed + 4), 0, 0, 0.03);
   ring.castShadow = false;
   const crossMat = plainMat("#2E3238", 0.5, seed);
-  box(frame, 1.06, 0.045, 0.045, crossMat, 0, 0, 0);
-  box(frame, 0.045, 1.06, 0.045, crossMat, 0, 0, 0);
-  sph(frame, 0.07, glowMat("#D84A32", 1.2), 0, 0, 0.03);
+  box(frame, 1.12, 0.09, 0.07, crossMat, 0, 0, 0.05);
+  box(frame, 0.09, 1.12, 0.07, crossMat, 0, 0, 0.05);
+  sph(frame, 0.12, glowMat("#D84A32", 1.6), 0, 0, 0.08);
+  const glueDrop = sph(frame, 0.17, glassMat("#D8F2FA", 0.9), 0.42, -0.62, 0.16, 1.4);
+  glueDrop.castShadow = false;
+  const glueStrand = cyl(frame, 0.035, 0.055, 0.72, glassMat("#D8F2FA", 0.85), 0.42, -0.28, 0.16, 8);
+  glueStrand.castShadow = false;
   for (const [cx, cy] of [[-0.8, 0.78], [0.8, 0.78], [-0.8, -0.78], [0.8, -0.78]] as Array<[number, number]>) {
     const bolt = cyl(frame, 0.09, 0.09, 0.22, metalMat("#8A929A", 0.3), cx, cy, 0, 12);
     bolt.rotation.x = Math.PI / 2;
@@ -614,7 +655,7 @@ export function makeEnvHook(): Asset3D {
   counter(g, 7.6, 1.55, -1.15, "#8A6844", "#E8DCC2", 102);
   shelfJars(g, -2.5, 4.6, -3.15, 103, ["#B84A32", "#2E6E6A", "#F2B83E", "#7A4A6E"]);
   shelfJars(g, 2.6, 4.6, -3.15, 104, ["#2E6E6A", "#F2B83E", "#B84A32", "#4A6E8A"]);
-  const mw = microwave(g, 0.15, 1.55, -0.9, 1.28, "#D84A32", 105);
+  const mw = microwave(g, 0.15, 1.55, -0.9, 1.28, "#E8E0CC", 105);
   ups.push(mw.update);
   const choc = chocolate(g, -1.55, 1.95, 0.75, 0.92, 106);
   ups.push(choc.update);
@@ -779,7 +820,9 @@ export function makeEnvGlueIntro(): Asset3D {
   counter(g, 7.8, 1.5, -1.25, "#3E5248", "#D8DCC8", 502);
   shelfJars(g, -2.55, 4.7, -3.15, 503, ["#7AB8C8", "#A8D8A8", "#E8C86A", "#C88AA8"]);
   shelfJars(g, 2.6, 4.7, -3.15, 504, ["#A8D8A8", "#E8C86A", "#7AB8C8", "#8AA8D8"]);
-  const sight = sightPiece(g, -0.2, 1.5, -0.35, 1.5, 505);
+  const sight = sightPiece(g, -0.45, 1.5, -0.1, 1.62, 505);
+  const glueFg = glueBottle(g, 1.8, 1.5, 0.75, 0.98, 509);
+  ups.push(glueFg.update);
   const flask = grp(g, 2.15, 1.5, -0.9);
   cone(flask, 0.55, 1.0, glassMat("#BFE0D8", 0.55), 0, 0.5, 0, 22);
   cyl(flask, 0.16, 0.16, 0.7, glassMat("#BFE0D8", 0.55), 0, 1.25, 0, 14);
@@ -831,7 +874,9 @@ export function makeEnvGlueLab(): Asset3D {
   cyl(target, 0.38, 0.38, 0.16, plainMat("#F2EEE2", 0.8, 606), 0, 0, 0.04, 26).rotation.x = Math.PI / 2;
   cyl(target, 0.16, 0.16, 0.18, plainMat("#D84A32", 0.7, 607), 0, 0, 0.06, 20).rotation.x = Math.PI / 2;
   box(target, 0.16, 1.9, 0.16, woodMat(true), 0, -1.55, -0.1);
-  const sight = sightPiece(g, -0.35, 1.5, -0.2, 1.45, 608);
+  const sight = sightPiece(g, -0.35, 1.5, 0.05, 1.58, 608);
+  const glueFg = glueBottle(g, -2.2, 1.5, 0.8, 0.95, 610);
+  ups.push(glueFg.update);
   // gelas ukur menuang cairan bening ke cetakan
   const beaker = grp(g, 1.85, 3.5, 0.35);
   cyl(beaker, 0.42, 0.36, 0.95, glassMat("#D8ECF2", 0.5), 0, 0, 0, 20);
@@ -865,7 +910,9 @@ export function makeEnvGlueStuck(): Asset3D {
   const ups = room(g, "lab", 701);
   counter(g, 7.8, 1.5, -1.25, "#3E5248", "#D8DCC8", 702);
   shelfJars(g, -2.55, 4.7, -3.15, 703, ["#E8C86A", "#7AB8C8", "#C88AA8", "#A8D8A8"]);
-  const sight = sightPiece(g, -0.55, 2.6, -0.1, 1.3, 704);
+  const sight = sightPiece(g, -0.55, 2.6, 0.05, 1.42, 704);
+  const glueFg = glueBottle(g, 2.25, 1.5, 0.8, 0.95, 707);
+  ups.push(glueFg.update);
   // untaian lem dari cetakan ke meja
   const strandMat = glassMat("#E4F4FA", 0.8);
   const strands: THREE.Mesh[] = [];
@@ -928,7 +975,7 @@ export function makeEnvMicrowaveIntro(): Asset3D {
   counter(g, 7.6, 1.55, -1.15, "#8A6844", "#E8DCC2", 802);
   shelfJars(g, -2.5, 4.6, -3.15, 803, ["#2E6E6A", "#B84A32", "#F2B83E", "#4A6E8A"]);
   shelfJars(g, 2.6, 4.6, -3.15, 804, ["#F2B83E", "#2E6E6A", "#B84A32", "#7A4A6E"]);
-  const mw = microwave(g, -0.1, 1.55, -0.75, 1.45, "#2E6E6A", 805);
+  const mw = microwave(g, -0.1, 1.55, -0.75, 1.45, "#C9CDD2", 805);
   ups.push(mw.update);
   const pop = popcornBowl(g, 2.15, 1.55, 0.55, 0.95, 806);
   ups.push(pop.update);
@@ -1022,7 +1069,7 @@ export function makeEnvFinale(): Asset3D {
   const tape = tapeRoll(g, -1.95, 2.35, 0.35, 1.15, 1105);
   const glue = glueBottle(g, -0.35, 1.5, 0.15, 1.0, 1106);
   ups.push(glue.update);
-  const mw = microwave(g, 1.55, 1.5, -0.85, 1.02, "#D84A32", 1107);
+  const mw = microwave(g, 1.55, 1.5, -0.85, 1.02, "#E8E0CC", 1107);
   ups.push(mw.update);
   const pop = popcornBowl(g, 2.5, 1.5, 0.75, 0.8, 1108);
   ups.push(pop.update);
