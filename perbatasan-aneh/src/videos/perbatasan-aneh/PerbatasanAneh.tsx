@@ -103,11 +103,11 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvFrame1, bg: "#BCD8D2", floorY: 0.02, sun: "#FFF1D8", sunI: 2.0,
       camFrom: [-1.35, 2.9, 12.3], camTo: [0.6, 2.45, 10.7], target: [0.1, 3.05, -0.5], targetTo: [-0.15, 2.95, -0.5],
       cast: [
-        { char: "CHAR_BAARLE", x: 1.05, z: 3.25, h: 2.9, seed: 11, facing: -1, gesture: "surprise", gu: hold, lookAt: -1 },
+        { char: "CHAR_BAARLE", x: 1.18, z: 3.25, h: 2.9, seed: 11, facing: -1, gesture: "surprise", gu: hold, lookAt: -1 },
       ],
       sprites: [
-        { id: "PROP_FLAG_NL", x: -1.28, z: 0.75, h: 2.35, seed: 12, bob: 0.012, freq: 2.2, rock: 0.018 },
-        { id: "PROP_FLAG_BE", x: 0.58, z: 0.75, h: 2.35, seed: 13, bob: 0.012, freq: 2.5, rock: 0.018 },
+        { id: "PROP_FLAG_NL", x: -1.02, z: 0.6, h: 2.0, seed: 12, bob: 0.012, freq: 2.2, rock: 0.018 },
+        { id: "PROP_FLAG_BE", x: 0.2, z: 0.6, h: 2.0, seed: 13, bob: 0.012, freq: 2.5, rock: 0.018 },
       ] }] },
   // S02: Nomor tiga, Nahwa. Desa Uni Emirat Arab di dalam Madha
   // milik Oman. Desa Hajar, warga Nahwa menyapa, bendera Uni
@@ -117,11 +117,11 @@ const SHOTS: Shot[] = [
       camFrom: [1.65, 2.95, 12.2], camTo: [-0.9, 2.4, 10.4], target: [-0.3, 3.05, -0.5], targetTo: [0.25, 2.95, -0.5],
       cast: [
         { char: "CHAR_NAHWA", x: 0.82, z: 3.0, h: 2.92, seed: 21, facing: -1, gesture: "greet", gu: win(0.08, 0.95), lookAt: -1 },
-        { char: "CHAR_NAHWA", x: -1.45, z: 1.05, h: 2.25, seed: 22, mode: "walk", move: [0.85, 0.35] },
+        { char: "CHAR_NAHWA", x: -0.78, z: 1.2, h: 2.25, seed: 22, mode: "walk", move: [0.5, 0.25] },
       ],
       sprites: [
-        { id: "PROP_FLAG_UAE", x: -1.12, z: 1.55, h: 2.5, seed: 23, bob: 0.012, freq: 2.3, rock: 0.018 },
-        { id: "PROP_FLAG_OMAN", x: 1.42, z: 0.65, h: 2.0, seed: 24, bob: 0.012, freq: 2.6, rock: 0.018 },
+        { id: "PROP_FLAG_UAE", x: -1.22, z: 0.45, h: 2.05, seed: 23, bob: 0.012, freq: 2.3, rock: 0.018 },
+        { id: "PROP_FLAG_OMAN", x: 1.32, z: 0.55, h: 1.85, seed: 24, bob: 0.012, freq: 2.6, rock: 0.018 },
       ] }] },
   // S03: Tapi Madha sendiri dikelilingi Uni Emirat Arab. Relief
   // peta tiga lapis bersarang berlabel, warga Nahwa menunjuk.
@@ -129,10 +129,10 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvNestedMap, bg: "#BCD8D2", floorY: 0.02, sunI: 2.0,
       camFrom: [-1.6, 3.15, 12.1], camTo: [0.85, 2.6, 10.5], target: [0.25, 2.95, -0.5], targetTo: [-0.2, 2.9, -0.5],
       cast: [
-        { char: "CHAR_NAHWA", x: 1.02, z: 3.2, h: 2.88, seed: 31, facing: -1, gesture: "point", gu: win(0.1, 0.98), lookAt: -1 },
+        { char: "CHAR_NAHWA", x: 1.14, z: 3.2, h: 2.88, seed: 31, facing: -1, gesture: "point", gu: win(0.1, 0.98), lookAt: -1 },
       ],
       sprites: [
-        { id: "PROP_FLAG_UAE", x: -1.32, z: 2.6, h: 2.2, seed: 32, bob: 0.012, freq: 2.4, rock: 0.018 },
+        { id: "PROP_FLAG_UAE", x: -1.08, z: 1.7, h: 1.95, seed: 32, bob: 0.012, freq: 2.4, rock: 0.018 },
       ] }] },
   // S04: Nomor dua, Baarle. Jalan rumah bata, garis batas zigzag
   // di trotoar, warga Baarle menyapa, bendera Belgia dan Belanda.
@@ -157,8 +157,8 @@ const SHOTS: Shot[] = [
         { char: "CHAR_BAARLE", x: -0.95, z: 3.0, h: 2.92, seed: 51, mode: "walk", move: [1.85, 0.15] },
       ],
       sprites: [
-        { id: "PROP_FLAG_NL", x: -1.32, z: 0.85, h: 2.25, seed: 52, bob: 0.012, freq: 2.4, rock: 0.018 },
-        { id: "PROP_FLAG_BE", x: 1.32, z: 0.85, h: 2.25, seed: 53, bob: 0.012, freq: 2.7, rock: 0.018 },
+        { id: "PROP_FLAG_NL", x: -1.22, z: 0.7, h: 1.95, seed: 52, bob: 0.012, freq: 2.4, rock: 0.018 },
+        { id: "PROP_FLAG_BE", x: 1.22, z: 0.7, h: 1.95, seed: 53, bob: 0.012, freq: 2.7, rock: 0.018 },
       ] }] },
   // S06: Negara rumah ditentukan pintu depannya. Interior
   // terbelah garis, warga berjalan dari ruang tamu ke dapur
@@ -190,24 +190,24 @@ const SHOTS: Shot[] = [
         { char: "CHAR_PENJELAJAH", x: 0.0, z: 3.2, h: 2.95, seed: 81, gesture: "surprise", gu: win(0.12, 0.95) },
       ],
       sprites: [
-        { id: "PROP_FLAG_EG", x: -1.38, z: 1.7, h: 2.15, seed: 82, bob: 0.012, freq: 2.4, rock: 0.018 },
-        { id: "PROP_FLAG_SD", x: 1.38, z: 1.7, h: 2.15, seed: 83, bob: 0.012, freq: 2.7, rock: 0.018 },
+        { id: "PROP_FLAG_EG", x: -1.24, z: 2.1, h: 1.65, seed: 82, bob: 0.012, freq: 2.4, rock: 0.018 },
+        { id: "PROP_FLAG_SD", x: 1.24, z: 2.1, h: 1.65, seed: 83, bob: 0.012, freq: 2.7, rock: 0.018 },
       ] }] },
   // S09: Kamu mau tinggal di yang mana? Tiga lokasi sejajar,
   // rumah Baarle di tengah, tanda tanya besar, tiga cast depan.
   { id: "S09", start: 919, end: 989,
     segs: [{ until: 1, env: makeEnvFinale, bg: "#BCD8D2", floorY: 0.02, sun: "#FFF1D8", sunI: 2.0,
-      camFrom: [0.85, 2.85, 13.2], camTo: [-0.42, 2.52, 12.4], target: [-0.08, 2.85, -0.4], targetTo: [0.06, 2.8, -0.4],
+      camFrom: [0.7, 2.95, 13.9], camTo: [-0.35, 2.62, 13.1], target: [-0.05, 2.95, -0.4], targetTo: [0.05, 2.9, -0.4],
       cast: [
-        { char: "CHAR_NAHWA", x: -1.06, z: 3.85, h: 2.38, seed: 91, gesture: "greet", gu: win(0.1, 0.95) },
-        { char: "CHAR_BAARLE", x: 0.0, z: 3.95, h: 2.48, seed: 92, gesture: "orate", gu: win(0.2, 0.98) },
-        { char: "CHAR_PENJELAJAH", x: 1.06, z: 3.85, h: 2.38, seed: 93, facing: -1, gesture: "greet", gu: win(0.3, 0.95) },
+        { char: "CHAR_NAHWA", x: -1.3, z: 3.65, h: 2.28, seed: 91, gesture: "greet", gu: win(0.1, 0.95) },
+        { char: "CHAR_BAARLE", x: 0.0, z: 3.8, h: 2.38, seed: 92, gesture: "orate", gu: win(0.2, 0.98) },
+        { char: "CHAR_PENJELAJAH", x: 1.3, z: 3.65, h: 2.28, seed: 93, facing: -1, gesture: "greet", gu: win(0.3, 0.95) },
       ],
       sprites: [
-        { id: "PROP_FLAG_UAE", x: -1.5, z: 1.7, h: 1.95, seed: 94, bob: 0.012, freq: 2.5, rock: 0.018 },
-        { id: "PROP_FLAG_NL", x: -0.52, z: 1.45, h: 1.75, seed: 95, bob: 0.012, freq: 2.3, rock: 0.018 },
-        { id: "PROP_FLAG_BE", x: 0.52, z: 1.45, h: 1.75, seed: 96, bob: 0.012, freq: 2.7, rock: 0.018 },
-        { id: "PROP_FLAG_EG", x: 1.5, z: 1.7, h: 1.95, seed: 97, bob: 0.012, freq: 2.4, rock: 0.018 },
+        { id: "PROP_FLAG_UAE", x: -1.58, z: 2.2, h: 1.9, seed: 94, bob: 0.012, freq: 2.5, rock: 0.018 },
+        { id: "PROP_FLAG_NL", x: -0.6, z: 1.25, h: 1.6, seed: 95, bob: 0.012, freq: 2.3, rock: 0.018 },
+        { id: "PROP_FLAG_BE", x: 0.6, z: 1.25, h: 1.6, seed: 96, bob: 0.012, freq: 2.7, rock: 0.018 },
+        { id: "PROP_FLAG_EG", x: 1.58, z: 2.2, h: 1.9, seed: 97, bob: 0.012, freq: 2.4, rock: 0.018 },
         { id: "PROP_QUESTION", x: 0.0, y: 3.3, z: 2.1, h: 1.7, seed: 98, bob: 0.055, freq: 2.6, rock: 0.04, appear: [0.05, 0.3] },
       ] }] },
 ];
@@ -294,7 +294,7 @@ const Stage: React.FC<{
     const dx = (cast.move?.[0] ?? 0) * u;
     const dz = (cast.move?.[1] ?? 0) * u;
     const zz = cast.z + dz;
-    const maxX = zz >= 2.7 ? 1.12 : zz >= 1.8 ? 1.1 : 1.3;
+    const maxX = zz >= 2.7 ? 1.34 : zz >= 1.8 ? 1.18 : 1.3;
     const cx = Math.max(-maxX, Math.min(maxX, cast.x + dx));
     rig.root.position.set(cx, (seg.floorY ?? 0) + (cast.y ?? 0), zz);
     const travelled = Math.hypot(dx, dz);
@@ -452,17 +452,17 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
         { char: "CHAR_BAARLE", x: -0.95, z: 3.0, h: 2.92, seed: 201, mode: "walk", move: [1.85, 0.15] },
       ],
       sprites: [
-        { id: "PROP_FLAG_NL", x: -1.32, z: 0.85, h: 2.25, seed: 202, bob: 0.012, freq: 2.4, rock: 0.018 },
-        { id: "PROP_FLAG_BE", x: 1.32, z: 0.85, h: 2.25, seed: 203, bob: 0.012, freq: 2.7, rock: 0.018 },
+        { id: "PROP_FLAG_NL", x: -1.22, z: 0.7, h: 1.95, seed: 202, bob: 0.012, freq: 2.4, rock: 0.018 },
+        { id: "PROP_FLAG_BE", x: 1.22, z: 0.7, h: 1.95, seed: 203, bob: 0.012, freq: 2.7, rock: 0.018 },
       ] } },
   { label: "2 PETA BERSARANG", seg: {
       until: 1, env: makeEnvNestedMap, bg: "#BCD8D2", floorY: 0.02, sunI: 2.0,
       camFrom: [0, 2.6, 11.2], camTo: [0, 2.6, 11.2], target: [0, 3.0, -0.4],
       cast: [
-        { char: "CHAR_NAHWA", x: 1.02, z: 3.2, h: 2.88, seed: 211, facing: -1, gesture: "point", gu: win(0.1, 0.98), lookAt: -1 },
+        { char: "CHAR_NAHWA", x: 1.14, z: 3.2, h: 2.88, seed: 211, facing: -1, gesture: "point", gu: win(0.1, 0.98), lookAt: -1 },
       ],
       sprites: [
-        { id: "PROP_FLAG_UAE", x: -1.32, z: 2.6, h: 2.2, seed: 212, bob: 0.012, freq: 2.4, rock: 0.018 },
+        { id: "PROP_FLAG_UAE", x: -1.08, z: 1.7, h: 1.95, seed: 212, bob: 0.012, freq: 2.4, rock: 0.018 },
       ] } },
   { label: "3 GURUN PAPAN ARAH", seg: {
       until: 1, env: makeEnvBirTawilSigns, bg: "#D8DCC2", floorY: 0.02, sun: "#FFF1D8", sunI: 2.05,
@@ -471,8 +471,8 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
         { char: "CHAR_PENJELAJAH", x: -0.85, z: 3.05, h: 2.92, seed: 221, mode: "walk", move: [1.7, 0.15] },
       ],
       sprites: [
-        { id: "PROP_FLAG_EG", x: -1.38, z: 1.7, h: 2.15, seed: 222, bob: 0.012, freq: 2.4, rock: 0.018 },
-        { id: "PROP_FLAG_SD", x: 1.38, z: 1.7, h: 2.15, seed: 223, bob: 0.012, freq: 2.7, rock: 0.018 },
+        { id: "PROP_FLAG_EG", x: -1.24, z: 2.1, h: 1.65, seed: 222, bob: 0.012, freq: 2.4, rock: 0.018 },
+        { id: "PROP_FLAG_SD", x: 1.24, z: 2.1, h: 1.65, seed: 223, bob: 0.012, freq: 2.7, rock: 0.018 },
       ] } },
   { label: "4 RUANG KE DAPUR", seg: {
       until: 1, env: makeEnvBaarleInterior, bg: "#D9BE96", floorY: 0.02, sun: "#FFE2B0", sunI: 1.9,
@@ -485,21 +485,21 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
       until: 1, env: makeEnvFrame1, bg: "#BCD8D2", floorY: 0.02, sun: "#FFF1D8", sunI: 2.0,
       camFrom: [0, 2.6, 11.2], camTo: [0, 2.6, 11.2], target: [0, 3.0, -0.4],
       cast: [
-        { char: "CHAR_BAARLE", x: 1.05, z: 3.25, h: 2.9, seed: 241, facing: -1, gesture: "surprise", gu: hold },
+        { char: "CHAR_BAARLE", x: 1.18, z: 3.25, h: 2.9, seed: 241, facing: -1, gesture: "surprise", gu: hold },
       ],
       sprites: [
-        { id: "PROP_FLAG_NL", x: -1.28, z: 0.75, h: 2.35, seed: 242, bob: 0.012, freq: 2.2, rock: 0.018 },
-        { id: "PROP_FLAG_BE", x: 0.58, z: 0.75, h: 2.35, seed: 243, bob: 0.012, freq: 2.5, rock: 0.018 },
+        { id: "PROP_FLAG_NL", x: -1.02, z: 0.6, h: 2.0, seed: 242, bob: 0.012, freq: 2.2, rock: 0.018 },
+        { id: "PROP_FLAG_BE", x: 0.2, z: 0.6, h: 2.0, seed: 243, bob: 0.012, freq: 2.5, rock: 0.018 },
       ] } },
   { label: "6 KAMERA GLIDE", glideCam: true, seg: {
       until: 1, env: makeEnvFrame1, bg: "#BCD8D2", floorY: 0.02, sun: "#FFF1D8", sunI: 2.0,
       camFrom: [-1.35, 2.9, 12.3], camTo: [0.6, 2.45, 10.7], target: [0.1, 3.05, -0.5], targetTo: [-0.15, 2.95, -0.5],
       cast: [
-        { char: "CHAR_BAARLE", x: 1.05, z: 3.25, h: 2.9, seed: 241, facing: -1, gesture: "surprise", gu: hold },
+        { char: "CHAR_BAARLE", x: 1.18, z: 3.25, h: 2.9, seed: 241, facing: -1, gesture: "surprise", gu: hold },
       ],
       sprites: [
-        { id: "PROP_FLAG_NL", x: -1.28, z: 0.75, h: 2.35, seed: 242, bob: 0.012, freq: 2.2, rock: 0.018 },
-        { id: "PROP_FLAG_BE", x: 0.58, z: 0.75, h: 2.35, seed: 243, bob: 0.012, freq: 2.5, rock: 0.018 },
+        { id: "PROP_FLAG_NL", x: -1.02, z: 0.6, h: 2.0, seed: 242, bob: 0.012, freq: 2.2, rock: 0.018 },
+        { id: "PROP_FLAG_BE", x: 0.2, z: 0.6, h: 2.0, seed: 243, bob: 0.012, freq: 2.5, rock: 0.018 },
       ] } },
 ];
 

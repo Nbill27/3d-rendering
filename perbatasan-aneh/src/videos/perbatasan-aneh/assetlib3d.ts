@@ -399,6 +399,28 @@ function wallPlate(g: THREE.Group, text: string, x: number, y: number, z: number
   mm.castShadow = false;
   return mm;
 }
+// Label teks datar proporsi bebas, font menyesuaikan panjang
+// kata supaya teks utuh tidak kepotong dan tidak gepeng.
+const labelTex = (text: string, bg: string, fg: string) =>
+  ctex("paLabel" + text + bg, 1024, 256, (g, r) => {
+    g.fillStyle = bg; g.fillRect(0, 0, 1024, 256);
+    noiseOver(g, r, 1024, 256, 90);
+    g.strokeStyle = fg; g.lineWidth = 9; g.strokeRect(16, 16, 992, 224);
+    g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
+    const size = Math.min(158, Math.floor(920 / (text.length * 0.64)));
+    g.font = `800 ${size}px Poppins, sans-serif`;
+    g.fillText(text, 512, 134);
+  });
+function flatLabel(g: THREE.Group, text: string, x: number, y: number, z: number,
+  w: number, h: number, bg: string, fg: string) {
+  const tex = labelTex(text, bg, fg);
+  box(g, w + 0.07, h + 0.07, 0.05, woodMat(true), x, y, z - 0.02);
+  const mm = mesh(g, new THREE.PlaneGeometry(w, h),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, emissive: "#FFFFFF", emissiveMap: tex, emissiveIntensity: 0.16 }),
+    x, y, z + 0.02);
+  mm.castShadow = false;
+  return mm;
+}
 // Garis batas putih di tanah, dari z0 ke z1 pada x tetap.
 function borderLineGround(g: THREE.Group, x: number, z0: number, z1: number, w = 0.17) {
   const len = Math.abs(z1 - z0);
@@ -520,11 +542,13 @@ function sandHouse(g: THREE.Group, x: number, z: number, w: number, h: number,
   seed: number, base = "#D9BE96") {
   const grp = new THREE.Group(); grp.position.set(x, 0, z); g.add(grp);
   box(grp, w, h, 1.1, plasterMat(base, seed), 0, h / 2, 0);
-  box(grp, w + 0.22, 0.3, 1.32, plasterMat("#C9A87E", seed + 1), 0, h + 0.1, 0);
+  box(grp, w + 0.22, 0.3, 1.32, plasterMat("#B46A44", seed + 1), 0, h + 0.1, 0);
   cyl(grp, 0.34, 0.34, 0.72, plainMat("#E8E2D2", 0.8, seed + 2), -w * 0.3, h + 0.6, -0.1, 14);
   box(grp, 0.62, 0.5, 0.34, metalMat("#B9BEC4", seed + 3), w * 0.32, h + 0.48, 0.1);
   box(grp, 0.8, 1.7, 0.1, woodMat(true), -w * 0.22, 0.85, 0.58);
-  box(grp, 0.66, 1.56, 0.08, plainMat("#5E4026", 0.8, seed + 4), -w * 0.22, 0.82, 0.62);
+  box(grp, 0.66, 1.56, 0.08, plainMat("#1E6E6A", 0.78, seed + 4), -w * 0.22, 0.82, 0.62);
+  box(grp, w * 0.92, 0.22, 0.06, plainMat("#B46A44", 0.88, seed + 6), 0, h - 0.34, 0.58);
+  sph(grp, 0.05, metalMat("#C9A23E", seed + 7), -w * 0.22 + 0.2, 0.85, 0.68, 1);
   for (const wx of [w * 0.24, w * 0.4]) {
     box(grp, 0.52, 0.72, 0.08, woodMat(true), wx - w * 0.12, h * 0.62, 0.57);
     box(grp, 0.4, 0.6, 0.06, glassMat("#FFE9B8"), wx - w * 0.12, h * 0.62, 0.6);
@@ -535,7 +559,7 @@ function sandHouse(g: THREE.Group, x: number, z: number, w: number, h: number,
 }
 // Pegunungan Hajar: kerucut batu berfaset berlapis.
 function hajarMountains(g: THREE.Group, seed: number) {
-  const cols = [0x8A7460, 0x7A6452, 0x96826A, 0x6E5A48];
+  const cols = [0x7E7268, 0x6E6258, 0x8A7E72, 0x60544C];
   const peaks: Array<[number, number, number, number]> = [
     [-6.5, -9.5, 4.6, 6.4], [-3.2, -10.5, 5.4, 7.6], [0.4, -11, 6.0, 8.4],
     [3.8, -10.2, 5.2, 7.2], [6.8, -9.2, 4.4, 6.0], [-1.6, -8.2, 3.6, 5.2],
@@ -577,26 +601,50 @@ function duneField(g: THREE.Group, seed: number) {
     bush(g, x, z, 0.42 + r() * 0.3, seed + 40 + i);
   }
 }
-// Kucing jalan melintasi trotoar, ekor bergoyang.
-function catWalker(g: THREE.Group, z: number, ups: Updater[], seed: number, color = "#3A3A42") {
+// Kucing jalan melintasi trotoar: kepala besar berwajah, dada
+// dan moncong putih, garis punggung, ekor naik, kaki berkaus
+// putih, terbaca kucing dari samping bukan gumpalan.
+function catWalker(g: THREE.Group, z: number, ups: Updater[], seed: number,
+  color = "#D9822E", phase?: number) {
   const grp = new THREE.Group(); g.add(grp);
-  const body = sph(grp, 0.3, plainMat(color, 0.92, seed), 0, 0.34, 0, 0.78);
-  body.scale.x = 1.5;
-  sph(grp, 0.21, plainMat(color, 0.92, seed + 1), 0.48, 0.48, 0, 0.95);
-  for (const ez of [-0.11, 0.11]) cone(grp, 0.08, 0.18, plainMat(color, 0.92, seed + 2), 0.44, 0.7, ez, 6);
-  const legs: THREE.Mesh[] = [];
-  for (const lx of [-0.3, 0.3]) for (const lz of [-0.14, 0.14]) {
-    legs.push(cyl(grp, 0.05, 0.045, 0.32, plainMat(color, 0.92, seed + 3), lx, 0.16, lz, 8));
+  const fur = plainMat(color, 0.92, seed);
+  const cream = plainMat("#F6EEDC", 0.92, seed + 20);
+  const body = sph(grp, 0.34, fur, 0, 0.42, 0, 0.8);
+  body.scale.x = 1.45;
+  const chest = sph(grp, 0.24, cream, 0.34, 0.38, 0, 0.85);
+  chest.scale.x = 0.9;
+  for (let i = 0; i < 3; i++) {
+    const stripe = mesh(grp, new THREE.TorusGeometry(0.3 - i * 0.02, 0.035, 7, 18),
+      plainMat("#8A4A16", 0.92, seed + 21 + i), -0.28 + i * 0.26, 0.44, 0);
+    stripe.rotation.y = Math.PI / 2;
+    stripe.scale.y = 0.82;
   }
-  const tail = cyl(grp, 0.04, 0.05, 0.55, plainMat(color, 0.92, seed + 4), -0.52, 0.55, 0, 8);
-  tail.rotation.z = 0.7;
+  sph(grp, 0.27, fur, 0.56, 0.6, 0, 0.95);
+  const muzzle = sph(grp, 0.16, cream, 0.76, 0.52, 0, 0.8);
+  muzzle.scale.x = 0.9;
+  sph(grp, 0.045, plainMat("#C0392B", 0.7, seed + 24), 0.9, 0.58, 0, 0.8);
+  for (const ez of [-0.15, 0.15]) {
+    cone(grp, 0.11, 0.26, fur, 0.5, 0.92, ez, 6);
+    cone(grp, 0.06, 0.16, plainMat("#E88AA0", 0.85, seed + 25), 0.53, 0.9, ez, 6);
+    sph(grp, 0.045, plainMat("#1E1A16", 0.6, seed + 26), 0.76, 0.68, ez * 1.25, 1);
+  }
+  const legs: THREE.Mesh[] = [];
+  for (const lx of [-0.34, 0.34]) for (const lz of [-0.16, 0.16]) {
+    legs.push(cyl(grp, 0.06, 0.055, 0.36, fur, lx, 0.2, lz, 8));
+    sph(grp, 0.075, cream, lx + 0.03, 0.05, lz, 0.65);
+  }
+  const tailBase = cyl(grp, 0.05, 0.065, 0.62, fur, -0.58, 0.72, 0, 8);
+  tailBase.rotation.z = 0.55;
+  const tailTip = sph(grp, 0.09, cream, -0.74, 1.02, 0, 1);
+  tailTip.scale.y = 1.25;
+  const ph = phase ?? seed * 0.13;
   ups.push((t) => {
-    const k = frac(t * 0.055 + seed * 0.13);
+    const k = frac(t * 0.055 + ph);
     const dir = k < 0.5 ? 1 : -1;
     const u = k < 0.5 ? k * 2 : (1 - k) * 2;
     grp.position.set(-4.6 + u * 9.2, Math.abs(Math.sin(t * 7 + seed)) * 0.03, z);
     grp.scale.x = dir;
-    tail.rotation.x = Math.sin(t * 3.2 + seed) * 0.4;
+    tailBase.rotation.x = Math.sin(t * 3.2 + seed) * 0.35;
     legs.forEach((leg, i) => { leg.rotation.z = Math.sin(t * 7 + i * 1.7) * 0.4; });
   });
   return grp;
@@ -657,7 +705,7 @@ function bicycle(g: THREE.Group, x: number, z: number, ry: number, seed: number)
   return grp;
 }
 // Mobil kecil lewat di jalan belakang.
-function carPass(g: THREE.Group, z: number, ups: Updater[], seed: number, color = "#3E6E8A") {
+function carPass(g: THREE.Group, z: number, ups: Updater[], seed: number, color = "#3E6E8A", phase?: number) {
   const grp = new THREE.Group(); g.add(grp);
   const body = box(grp, 2.2, 0.55, 1.0, metalMat(color, seed), 0, 0.55, 0);
   body.castShadow = true;
@@ -673,7 +721,7 @@ function carPass(g: THREE.Group, z: number, ups: Updater[], seed: number, color 
     sph(grp, 0.1, glassMat("#FFE9B8"), 1.12, 0.58, hz, 0.8);
   }
   ups.push((t) => {
-    const k = frac(t * 0.045 + seed * 0.21);
+    const k = frac(t * 0.045 + (phase ?? seed * 0.21));
     grp.position.set(-8.5 + k * 17, Math.abs(Math.sin(t * 9 + seed)) * 0.012, z);
     wheels.forEach((w) => { w.rotation.y = t * 6; });
   });
@@ -855,15 +903,15 @@ export const makeEnvFrame1 = (): Asset3D => {
   brickHouse(g, -4.9, -2.7, 3.6, 3.3, 1, 105, "#7A3A32");
   brickHouse(g, 4.35, -2.7, 3.8, 3.45, 0, 107, "#26355E");
   // garis batas putih membelah fasad dan turun ke trotoar
-  const facade = box(g, 0.17, 4.6, 0.06, plainMat("#F8F6EE", 0.82, 109), -0.35, 2.3, -1.82);
+  const facade = box(g, 0.27, 4.6, 0.07, plainMat("#F8F6EE", 0.82, 109), -0.35, 2.3, -1.8);
   facade.castShadow = false;
   for (let y = 0.5; y < 4.4; y += 0.72) {
     const dot = sph(g, 0.075, plainMat("#C8102E", 0.8, 110), -0.35, y, -1.78, 1);
     dot.castShadow = false;
   }
   borderLineGround(g, -0.35, -1.8, 4.4);
-  wallPlate(g, "BELANDA", -1.62, 2.62, -1.86, 1.3, "#F4ECD6", "#1C3C82");
-  wallPlate(g, "BELGIA", 0.92, 2.62, -1.86, 1.3, "#2A2A2A", "#FAC828");
+  flatLabel(g, "BELANDA", -1.08, 2.92, -1.8, 1.12, 0.46, "#F4ECD6", "#1C3C82");
+  flatLabel(g, "BELGIA", 0.38, 2.92, -1.8, 1.12, 0.46, "#2A2A2A", "#FAC828");
   // pagar tanaman dan pot bunga terbelah garis
   for (const hx of [-2.5, 1.85]) bush(g, hx, -1.15, 1.05, 111 + hx * 10);
   for (const px of [-1.15, 0.45]) {
@@ -883,10 +931,10 @@ export const makeEnvFrame1 = (): Asset3D => {
 export const makeEnvNahwaVillage = (): Asset3D => {
   const { g, ups } = outdoorBase(201, "dawn", "sand");
   hajarMountains(g, 203);
-  sandHouse(g, -0.5, -2.5, 4.4, 3.1, 205, "#D9BE96");
-  sandHouse(g, -4.3, -2.8, 3.2, 2.6, 207, "#E0C8A2");
-  sandHouse(g, 3.6, -2.8, 3.4, 2.75, 209, "#D2B088");
-  sandHouse(g, 5.6, -1.6, 2.6, 2.2, 211, "#D9BE96");
+  sandHouse(g, -0.5, -2.5, 4.4, 3.1, 205, "#EFE0C2");
+  sandHouse(g, -4.3, -2.8, 3.2, 2.6, 207, "#F2E4C6");
+  sandHouse(g, 3.6, -2.8, 3.4, 2.75, 209, "#EAD8B4");
+  sandHouse(g, 5.6, -1.6, 2.6, 2.2, 211, "#EFE0C2");
   palmTree(g, -3.15, -0.7, 1.12, ups, 213, 0.1);
   palmTree(g, 2.85, -0.9, 1.02, ups, 215, -0.13);
   palmTree(g, -5.2, 0.9, 0.9, ups, 217, 0.16);
@@ -921,99 +969,83 @@ export const makeEnvNahwaVillage = (): Asset3D => {
   textBoard(g, ["NOMOR 3", "NAHWA"], "UNI EMIRAT ARAB", 0.15, 6.15, -1.15, 3.9);
   return asset(g, 13, 9, 14, combine(ups));
 };
-// S03 peta lapis bersarang: relief peta di meja tanah, Nahwa di
-// dalam Madha di dalam Uni Emirat Arab, label berplat bertiang
-// dengan garis penunjuk, kompas berputar, semut garis batas.
+// S03 peta konsentris tegak di easel menghadap kamera: lapis
+// luar Uni Emirat Arab, tengah Madha Oman, dalam Nahwa, label
+// besar utuh di dalam tiap lapis, pin merah, kompas, titik
+// putih mengelilingi lapis Nahwa. Bukan relief meja miring.
 export const makeEnvNestedMap = (): Asset3D => {
   const { g, ups } = outdoorBase(301, "day", "sand");
   hajarMountains(g, 303);
   palmTree(g, -4.9, -0.6, 1.0, ups, 305, 0.12);
   palmTree(g, 5.0, -0.8, 0.95, ups, 307, -0.12);
-  // alas peta relief miring ringan ke kamera
-  const mapGrp = new THREE.Group();
-  mapGrp.position.set(-0.25, 0.32, -0.35);
-  mapGrp.rotation.x = -0.1;
-  g.add(mapGrp);
-  box(mapGrp, 6.9, 0.34, 5.0, woodMat(true), 0, -0.17, 0);
-  const mapTop = box(mapGrp, 6.6, 0.1, 4.7, plainMat("#E8D9B0", 0.94, 309), 0, 0.05, 0);
-  mapTop.castShadow = false;
-  for (const sx of [-3.1, 3.1]) for (const sz of [-2.1, 2.1]) {
-    box(g, 0.24, 0.42, 0.24, woodMat(true), -0.25 + sx, 0.21, -0.35 + sz);
+  const cx = -0.35, cy = 3.02, cz = -1.55;
+  // easel: dua kaki miring, palang bawah, papan belakang
+  for (const sx of [-1.85, 1.85]) {
+    const leg = cyl(g, 0.07, 0.09, 2.1, woodMat(true), cx + sx, 0.95, cz - 0.12, 9);
+    leg.rotation.z = sx < 0 ? 0.1 : -0.1;
+    contact(g, cx + sx * 1.08, cz - 0.12, 0.3, 0.3);
   }
-  const layer = (pts: Array<[number, number]>, y: number, color: string, seed: number) => {
+  box(g, 4.55, 0.18, 0.34, woodMat(true), cx, 1.32, cz + 0.12);
+  box(g, 4.5, 3.42, 0.14, woodMat(true), cx, cy, cz - 0.1);
+  const roundLayer = (w: number, h: number, y: number, z: number,
+    color: string, seed: number) => {
+    const r = Math.min(w, h) * 0.24;
     const shape = new THREE.Shape();
-    pts.forEach(([x, z], i) => { if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z); });
-    shape.closePath();
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: false });
-    const m = mesh(mapGrp, geo, plainMat(color, 0.92, seed), 0, y, 0);
-    m.rotation.x = Math.PI / 2;
+    shape.moveTo(-w / 2 + r, -h / 2);
+    shape.lineTo(w / 2 - r, -h / 2); shape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+    shape.lineTo(w / 2, h / 2 - r); shape.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+    shape.lineTo(-w / 2 + r, h / 2); shape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+    shape.lineTo(-w / 2, -h / 2 + r); shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+    const m = mesh(g, new THREE.ExtrudeGeometry(shape, { depth: 0.13, bevelEnabled: false }),
+      plainMat(color, 0.92, seed), cx, y, z);
+    m.castShadow = false;
     return m;
   };
-  // lapis luar Uni Emirat Arab, tengah Madha Oman, dalam Nahwa
-  layer([[-2.9, -1.9], [-1.2, -2.05], [0.9, -1.75], [2.75, -2.0], [3.05, -0.7],
-    [2.45, 0.55], [2.9, 1.65], [1.1, 2.0], [-0.9, 1.8], [-2.7, 2.05], [-3.05, 0.6],
-    [-2.5, -0.8]], 0.26, "#7FA85E", 311);
-  layer([[-1.85, -1.25], [-0.4, -1.45], [1.35, -1.2], [1.95, -0.25], [1.45, 0.85],
-    [1.8, 1.45], [0.2, 1.62], [-1.35, 1.4], [-1.95, 0.45], [-1.55, -0.55]], 0.44, "#D9822E", 313);
-  const nahwaPts: Array<[number, number]> = [[-0.85, -0.62], [0.25, -0.78], [0.95, -0.3],
-    [0.72, 0.52], [0.95, 0.95], [-0.05, 1.05], [-0.8, 0.72], [-1.0, 0.05]];
-  layer(nahwaPts, 0.62, "#2E7A4A", 315);
-  // rumah kecil dan palem mini di lapis Nahwa
-  const miniHouse = sandHouse(mapGrp, -0.15, 0.15, 0.85, 0.62, 317, "#E8D9B0");
-  miniHouse.position.y = 0.62;
-  // garis penunjuk label ke tiap lapis
-  const leader = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
-    const from = new THREE.Vector3(x0, y0, z0);
-    const to = new THREE.Vector3(x1, y1, z1);
-    const len = from.distanceTo(to);
-    const line = cyl(g, 0.028, 0.028, len, plainMat("#F8F6EE", 0.7, 319),
-      (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, 7);
-    line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0),
-      to.clone().sub(from).normalize());
-    line.castShadow = false;
-    sph(g, 0.09, plainMat("#C8102E", 0.7, 320), x1, y1, z1, 1).castShadow = false;
-  };
-  textBoard(g, ["NAHWA"], undefined, -2.55, 2.55, 1.95, 1.85, "#14532D", "#FFFFFF");
-  leader(-1.9, 2.35, 1.95, -0.75, 0.95, 0.35);
-  textBoard(g, ["MADHA"], "OMAN", 2.35, 2.95, 1.75, 1.85, "#8A4A16", "#FFFFFF");
-  leader(1.85, 2.7, 1.75, 1.35, 0.8, 0.75);
-  textBoard(g, ["UNI EMIRAT", "ARAB"], undefined, -2.7, 4.35, 0.9, 2.1, "#1C4A2E", "#F5D98A");
-  leader(-2.15, 4.05, 0.9, -2.5, 0.62, -1.15);
-  // pin merah bobbing di Nahwa
-  const pin = new THREE.Group(); pin.position.set(-0.2, 1.35, 0.1); g.add(pin);
-  sph(pin, 0.24, plainMat("#C8102E", 0.55, 321), 0, 0.3, 0, 1);
-  const pinTip = cone(pin, 0.16, 0.55, plainMat("#C8102E", 0.55, 322), 0, -0.12, 0, 14);
+  // garis putih pemisah tiap lapis, lalu lapis berwarna
+  roundLayer(4.28, 3.2, cy, cz, "#F8F6EE", 309);
+  roundLayer(4.12, 3.04, cy, cz + 0.05, "#7FA85E", 311);
+  roundLayer(3.08, 2.26, cy - 0.24, cz + 0.16, "#F8F6EE", 312);
+  roundLayer(2.92, 2.1, cy - 0.24, cz + 0.21, "#D9822E", 313);
+  roundLayer(1.86, 1.38, cy - 0.5, cz + 0.32, "#F8F6EE", 314);
+  roundLayer(1.7, 1.22, cy - 0.5, cz + 0.37, "#1E6E42", 315);
+  // label utuh di pita atas tiap lapis, tidak di tepi frame
+  flatLabel(g, "UNI EMIRAT ARAB", cx, cy + 1.28, cz + 0.22, 3.1, 0.5, "#14532D", "#FFFFFF");
+  flatLabel(g, "MADHA OMAN", cx, cy + 0.62, cz + 0.38, 2.2, 0.46, "#8A4A16", "#FFFFFF");
+  flatLabel(g, "NAHWA", cx, cy - 0.28, cz + 0.54, 1.42, 0.5, "#0E3A22", "#F5D98A");
+  // rumah mini dan palem mini di lapis Nahwa bawah label
+  const mini = sandHouse(g, cx - 0.34, cz + 0.62, 0.62, 0.46, 317, "#EFE0C2");
+  mini.position.y = cy - 1.08;
+  sph(g, 0.17, leafMat(318, 0x4A7434), cx + 0.48, cy - 0.88, cz + 0.66, 0.9);
+  cyl(g, 0.035, 0.045, 0.34, woodMat(true), cx + 0.48, cy - 1.05, cz + 0.66, 7);
+  // pin merah bobbing menunjuk lapis Nahwa
+  const pin = new THREE.Group(); pin.position.set(cx + 0.62, cy - 0.02, cz + 0.85); g.add(pin);
+  sph(pin, 0.21, plainMat("#C8102E", 0.55, 321), 0, 0.26, 0, 1);
+  const pinTip = cone(pin, 0.14, 0.48, plainMat("#C8102E", 0.55, 322), 0, -0.1, 0, 14);
   pinTip.rotation.x = Math.PI;
-  sph(pin, 0.1, plainMat("#FFFFFF", 0.6, 323), 0, 0.32, 0.17, 1);
-  // kompas di sudut peta berputar pelan
-  const compass = new THREE.Group(); compass.position.set(2.55, 0.47, -1.85); g.add(compass);
-  cyl(compass, 0.42, 0.42, 0.08, plainMat("#F4ECD6", 0.8, 325), 0, 0, 0, 22);
-  const needle = box(compass, 0.09, 0.05, 0.72, plainMat("#C8102E", 0.6, 326), 0, 0.07, 0);
+  sph(pin, 0.09, plainMat("#FFFFFF", 0.6, 323), 0, 0.28, 0.15, 1);
+  // kompas di sudut kanan atas papan
+  const compass = new THREE.Group(); compass.position.set(cx + 1.8, cy + 1.02, cz + 0.3); g.add(compass);
+  cyl(compass, 0.3, 0.3, 0.07, plainMat("#F4ECD6", 0.8, 325), 0, 0, 0, 22).rotation.x = Math.PI / 2;
+  const needle = box(compass, 0.07, 0.5, 0.05, plainMat("#C8102E", 0.6, 326), 0, 0, 0.06);
   needle.castShadow = false;
-  box(compass, 0.09, 0.05, 0.4, plainMat("#26355E", 0.6, 327), 0, 0.07, 0.18).castShadow = false;
-  // semut garis batas: titik putih jalan mengelilingi Nahwa
+  // titik putih jalan mengelilingi lapis Nahwa
   const ants: THREE.Mesh[] = [];
-  for (let i = 0; i < 14; i++) {
-    const ant = sph(g, 0.07, plainMat("#FFFFFF", 0.6, 329), 0, 1.02, 0, 1);
+  for (let i = 0; i < 16; i++) {
+    const ant = sph(g, 0.06, plainMat("#FFFFFF", 0.6, 329), 0, 0, 0, 1);
     ant.castShadow = false;
     ants.push(ant);
   }
-  const perim: Array<[number, number]> = [];
-  nahwaPts.forEach(([x, z], i) => {
-    const [nx, nz] = nahwaPts[(i + 1) % nahwaPts.length];
-    for (let k = 0; k < 4; k++) perim.push([x + (nx - x) * k / 4, z + (nz - z) * k / 4]);
-  });
   ups.push((t) => {
-    pin.position.y = 1.35 + Math.abs(Math.sin(t * 2.2)) * 0.22;
-    compass.rotation.y = Math.sin(t * 0.7) * 0.7;
+    pin.position.y = cy - 0.02 + Math.abs(Math.sin(t * 2.2)) * 0.2;
+    compass.rotation.z = Math.sin(t * 0.7) * 0.6;
     ants.forEach((ant, i) => {
-      const idx = Math.floor(frac(t * 0.06 + i / ants.length) * perim.length) % perim.length;
-      const [px, pz] = perim[idx];
-      ant.position.set(-0.25 + px, 1.02, -0.35 - pz);
+      const a = t * 0.55 + (i / ants.length) * Math.PI * 2;
+      ant.position.set(cx + Math.cos(a) * 1.02, cy - 0.5 + Math.sin(a) * 0.78, cz + 0.62);
     });
   });
   goat(g, 3.6, 2.2, ups, 331, "#E8E0CC");
-  textBoard(g, ["DI DALAM,", "DI DALAM LAGI"], "NAHWA - MADHA - UNI EMIRAT ARAB", 0.1, 6.2, -1.2, 4.0);
+  bush(g, -3.9, 2.4, 0.8, 333);
+  textBoard(g, ["DI DALAM,", "DI DALAM LAGI"], "NAHWA DI DALAM MADHA", 0.1, 6.2, -1.2, 4.0);
   return asset(g, 13, 9, 14, combine(ups));
 };
 // S04 nomor 2 Baarle: jalan rumah bata, garis batas zigzag di
@@ -1050,7 +1082,7 @@ export const makeEnvBaarleStreet = (): Asset3D => {
   streetLamp(g, 2.9, 1.7, ups, 417);
   bicycle(g, -3.15, -0.7, -0.18, 419);
   carPass(g, 3.35, ups, 421, "#3E6E8A");
-  catWalker(g, 1.15, ups, 423, "#3A3A42");
+  catWalker(g, 1.15, ups, 423, "#D9822E", 0.556);
   bush(g, -1.9, -1.25, 0.9, 425);
   bush(g, 2.2, -1.25, 0.85, 427);
   textBoard(g, ["NOMOR 2", "BAARLE"], "BELGIA DI DALAM BELANDA", 0.1, 6.15, -1.15, 3.9);
@@ -1067,8 +1099,8 @@ export const makeEnvBaarleLine = (): Asset3D => {
   const facade = box(g, 0.17, 4.5, 0.06, plainMat("#F8F6EE", 0.82, 509), 0, 2.25, -1.92);
   facade.castShadow = false;
   borderLineGround(g, 0, -1.9, 4.4);
-  wallPlate(g, "BELANDA 12", -1.45, 2.7, -1.96, 1.55, "#F4ECD6", "#1C3C82");
-  wallPlate(g, "BELGIA 12", 1.45, 2.7, -1.96, 1.55, "#2A2A2A", "#FAC828");
+  flatLabel(g, "BELANDA 12", -1.08, 3.08, -1.9, 1.42, 0.5, "#F4ECD6", "#1C3C82");
+  flatLabel(g, "BELGIA 12", 1.08, 3.08, -1.9, 1.42, 0.5, "#2A2A2A", "#FAC828");
   // kotak surat dua warna di dua sisi garis
   for (const [mx, col] of [[-0.85, "#C8102E"], [0.85, "#FAC828"]] as Array<[number, string]>) {
     cyl(g, 0.045, 0.055, 0.95, woodMat(true), mx, 0.48, -0.75, 8);
@@ -1085,18 +1117,28 @@ export const makeEnvBaarleLine = (): Asset3D => {
   treeRound(g, 3.9, 0.6, 1.05, ups, 521);
   streetLamp(g, -2.95, 1.7, ups, 523);
   bicycle(g, 3.1, -0.6, 0.2, 525);
-  carPass(g, 3.4, ups, 527, "#B83A32");
-  catWalker(g, 1.3, ups, 529, "#E8E0CC");
+  carPass(g, 3.4, ups, 527, "#B83A32", 0.797);
+  catWalker(g, 1.3, ups, 529, "#8A9298");
   textBoard(g, ["22 POTONG", "BELGIA"], "DI DALAM BELANDA", 0.05, 6.15, -1.15, 3.9);
   return asset(g, 13, 9, 14, combine(ups));
 };
 // S06 interior Baarle terbelah: ruang tamu Belanda kiri, dapur
-// Belgia kanan, garis putih di lantai, pintu depan tengah
-// belakang dengan plat dua negara, papan PINTU DEPAN.
+// Belgia kanan, semua perabot di zona terlihat kamera, garis
+// putih di lantai, pintu depan tengah belakang, plat dua negara
+// utuh bebas tiang papan, papan PINTU DEPAN MENENTUKAN.
 export const makeEnvBaarleInterior = (): Asset3D => {
   const { g, ups } = interiorBase(601);
-  windowGlow(g, -4.1, 4.7, -3.22, 2.1, 2.6, ups, 603);
-  windowGlow(g, 4.1, 4.7, -3.22, 2.1, 2.6, ups, 605);
+  windowGlow(g, -2.85, 4.55, -3.22, 1.7, 2.3, ups, 603);
+  windowGlow(g, 2.85, 4.55, -3.22, 1.7, 2.3, ups, 605);
+  // panel dinding dan lukisan mengisi dinding belakang
+  for (const px of [-2.85, 2.85]) {
+    box(g, 2.2, 1.5, 0.06, plasterMat("#D8C4A0", 600 + px * 10), px, 1.55, -3.2).castShadow = false;
+  }
+  for (const [px, col] of [[-1.95, "#3E6E8A"], [1.95, "#B46A44"]] as Array<[number, string]>) {
+    box(g, 0.85, 1.05, 0.08, woodMat(true), px, 4.5, -3.18);
+    box(g, 0.68, 0.88, 0.06, plainMat(col, 0.9, 602), px, 4.5, -3.13).castShadow = false;
+    sph(g, 0.17, plainMat("#F5D98A", 0.85, 604), px, 4.72, -3.09, 1).castShadow = false;
+  }
   // pintu depan tengah di dinding belakang, terbelah garis
   box(g, 1.35, 2.9, 0.16, woodMat(true), 0, 1.45, -3.22);
   box(g, 0.56, 2.72, 0.12, plainMat("#2E5E4A", 0.72, 607), -0.29, 1.4, -3.14);
@@ -1104,95 +1146,95 @@ export const makeEnvBaarleInterior = (): Asset3D => {
   box(g, 0.08, 2.72, 0.06, plainMat("#F8F6EE", 0.82, 610), 0, 1.4, -3.06).castShadow = false;
   sph(g, 0.06, metalMat("#C9A23E", 611), -0.12, 1.4, -3.04, 1);
   sph(g, 0.06, metalMat("#C9A23E", 612), 0.12, 1.4, -3.04, 1);
-  wallPlate(g, "BELANDA", -1.55, 3.25, -3.2, 1.45, "#F4ECD6", "#1C3C82");
-  wallPlate(g, "BELGIA", 1.55, 3.25, -3.2, 1.45, "#2A2A2A", "#FAC828");
+  flatLabel(g, "BELANDA", -1.22, 3.32, -3.16, 1.28, 0.5, "#F4ECD6", "#1C3C82");
+  flatLabel(g, "BELGIA", 1.22, 3.32, -3.16, 1.28, 0.5, "#2A2A2A", "#FAC828");
   // keset terbelah dua warna
   box(g, 0.85, 0.04, 0.7, plainMat("#1C3C82", 0.95, 613), -0.44, 0.03, -2.55).castShadow = false;
   box(g, 0.85, 0.04, 0.7, plainMat("#FAC828", 0.95, 614), 0.44, 0.03, -2.55).castShadow = false;
   // garis putih di lantai dari pintu ke kamera
   borderLineGround(g, 0, -2.9, 4.6);
-  // ruang tamu kiri: sofa, karpet, lampu lantai, rak buku
-  const rug = box(g, 3.4, 0.04, 2.6, plainMat("#8A3A3A", 0.96, 615), -3.1, 0.03, 0.6);
+  // ruang tamu kiri terlihat: sofa, karpet, meja kopi, lampu, rak
+  const rug = box(g, 2.9, 0.04, 2.5, plainMat("#8A3A3A", 0.96, 615), -1.95, 0.03, 0.55);
   rug.castShadow = false;
-  box(g, 2.7, 0.65, 1.05, plainMat("#3E6E8A", 0.92, 617), -3.3, 0.55, -1.15);
-  box(g, 2.7, 0.95, 0.32, plainMat("#355E78", 0.92, 618), -3.3, 1.05, -1.55);
-  for (const ax of [-4.55, -2.05]) box(g, 0.4, 0.85, 1.05, plainMat("#355E78", 0.92, 619), ax, 0.72, -1.15);
-  for (const cx of [-3.95, -2.65]) box(g, 1.1, 0.22, 0.85, plainMat("#4A7E9E", 0.92, 620), cx, 0.95, -1.1);
-  box(g, 0.55, 0.55, 0.16, plainMat("#FAC828", 0.92, 621), -3.95, 1.2, -1.32);
-  contact(g, -3.3, -1.15, 1.6, 0.3);
-  cyl(g, 0.05, 0.07, 1.9, metalMat("#33383F", 623), -5.15, 0.95, -0.5, 9);
-  cone(g, 0.42, 0.5, plainMat("#F2D9A8", 0.9, 624), -5.15, 2.1, -0.5, 16);
-  for (let i = 0; i < 3; i++) {
-    box(g, 1.9, 0.09, 0.45, woodMat(true), -4.6, 2.6 + i * 0.75, -3.05);
+  box(g, 2.35, 0.65, 1.0, plainMat("#3E6E8A", 0.92, 617), -2.15, 0.55, -1.05);
+  box(g, 2.35, 0.95, 0.32, plainMat("#355E78", 0.92, 618), -2.15, 1.05, -1.45);
+  for (const ax of [-3.18, -1.12]) box(g, 0.38, 0.85, 1.0, plainMat("#355E78", 0.92, 619), ax, 0.72, -1.05);
+  for (const cx of [-2.68, -1.62]) box(g, 0.95, 0.22, 0.82, plainMat("#4A7E9E", 0.92, 620), cx, 0.95, -1.0);
+  box(g, 0.52, 0.52, 0.16, plainMat("#FAC828", 0.92, 621), -2.68, 1.2, -1.22);
+  box(g, 0.52, 0.52, 0.16, plainMat("#C0392B", 0.92, 622), -1.62, 1.2, -1.22);
+  contact(g, -2.15, -1.05, 1.45, 0.3);
+  box(g, 1.5, 0.1, 0.8, woodMat(), -1.95, 0.52, 0.55);
+  for (const lx of [-2.6, -1.3]) for (const lz of [0.28, 0.82]) {
+    box(g, 0.11, 0.5, 0.11, woodMat(true), lx, 0.26, lz);
+  }
+  cyl(g, 0.2, 0.14, 0.34, plainMat("#B83A32", 0.85, 623), -2.25, 0.75, 0.55, 12);
+  sph(g, 0.24, leafMat(624, 0x527E3A), -2.25, 1.08, 0.55, 0.9);
+  box(g, 0.55, 0.09, 0.4, plainMat("#26355E", 0.9, 625), -1.55, 0.62, 0.55);
+  cyl(g, 0.05, 0.07, 1.9, metalMat("#33383F", 626), -3.45, 0.95, 0.15, 9);
+  cone(g, 0.42, 0.5, plainMat("#F2D9A8", 0.9, 627), -3.45, 2.1, 0.15, 16);
+  for (let i = 0; i < 2; i++) {
+    box(g, 1.7, 0.09, 0.42, woodMat(true), -2.85, 2.08 + i * 0.68, -3.02);
     for (let b = 0; b < 6; b++) {
-      box(g, 0.16, 0.52, 0.34,
-        plainMat(["#B83A32", "#2E5E4A", "#26355E", "#C9A23E", "#7A4A6E", "#3E6E8A"][b], 0.9, 625 + b),
-        -5.35 + b * 0.3, 2.92 + i * 0.75, -3.05);
+      box(g, 0.16, 0.5, 0.32,
+        plainMat(["#B83A32", "#2E5E4A", "#26355E", "#C9A23E", "#7A4A6E", "#3E6E8A"][b], 0.9, 628 + b),
+        -3.5 + b * 0.27, 2.38 + i * 0.68, -3.02);
     }
   }
-  // dapur kanan: kabinet, kompor ketel beruap, kulkas, meja makan
-  box(g, 3.6, 1.05, 0.95, plainMat("#E8E2D2", 0.85, 631), 3.6, 0.53, -2.75);
-  box(g, 3.7, 0.12, 1.05, woodMat(), 3.6, 1.12, -2.75);
+  // dapur kanan terlihat: kabinet, kompor ketel beruap, kulkas
+  box(g, 3.0, 1.05, 0.95, plainMat("#E8E2D2", 0.85, 631), 2.45, 0.53, -2.7);
+  box(g, 3.1, 0.12, 1.05, woodMat(), 2.45, 1.12, -2.7);
   for (let i = 0; i < 4; i++) {
-    box(g, 0.72, 0.8, 0.05, plainMat("#D8CFB8", 0.88, 632), 2.35 + i * 0.85, 0.55, -2.25);
-    sph(g, 0.045, metalMat("#8A9298", 633), 2.35 + i * 0.85, 0.85, -2.2, 1);
+    box(g, 0.62, 0.8, 0.05, plainMat("#D8CFB8", 0.88, 632), 1.35 + i * 0.72, 0.55, -2.2);
+    sph(g, 0.045, metalMat("#8A9298", 633), 1.35 + i * 0.72, 0.85, -2.15, 1);
   }
-  box(g, 1.15, 0.95, 0.9, metalMat("#454B54", 635), 4.85, 0.48, -1.35);
-  for (const bx of [4.6, 5.1]) cyl(g, 0.17, 0.17, 0.05, metalMat("#24282F", 636), bx, 0.98, -1.35, 14);
-  const kettle = sph(g, 0.3, metalMat("#B9BEC4", 637), 4.85, 1.22, -1.35, 0.85);
+  for (let i = 0; i < 3; i++) {
+    cyl(g, 0.13, 0.13, 0.34, plainMat(["#C0392B", "#2E7A4A", "#C9A23E"][i], 0.85, 634 + i),
+      1.5 + i * 0.42, 1.36, -2.85, 12);
+  }
+  box(g, 2.4, 0.85, 0.5, plainMat("#D8CFB8", 0.88, 635), 2.45, 2.35, -2.95);
+  box(g, 1.05, 0.95, 0.9, metalMat("#454B54", 636), 3.55, 0.48, -1.15);
+  for (const bx of [3.32, 3.78]) cyl(g, 0.17, 0.17, 0.05, metalMat("#24282F", 637), bx, 0.98, -1.15, 14);
+  const kettle = sph(g, 0.3, metalMat("#B9BEC4", 638), 3.55, 1.22, -1.15, 0.85);
   kettle.castShadow = true;
-  cone(g, 0.09, 0.3, metalMat("#9AA0A6", 638), 5.14, 1.32, -1.35, 10).rotation.z = -0.9;
-  ups.push(steamColumn(g, 5.3, 1.55, -1.35, 639, 0.42));
-  box(g, 1.05, 2.5, 0.95, plainMat("#DDE4E6", 0.6, 641), 5.55, 1.25, 0.35);
-  box(g, 1.07, 0.06, 0.97, metalMat("#9AA0A6", 642), 5.55, 1.78, 0.35);
+  cone(g, 0.09, 0.3, metalMat("#9AA0A6", 639), 3.84, 1.32, -1.15, 10).rotation.z = -0.9;
+  ups.push(steamColumn(g, 4.0, 1.55, -1.15, 640, 0.42));
+  box(g, 0.95, 2.4, 0.9, plainMat("#DDE4E6", 0.6, 641), 3.75, 1.2, 0.55);
+  box(g, 0.97, 0.06, 0.92, metalMat("#9AA0A6", 642), 3.75, 1.72, 0.55);
   for (let i = 0; i < 4; i++) {
     box(g, 0.2, 0.26, 0.04, plainMat(["#FAC828", "#B83A32", "#2E7A4A", "#3E6E8A"][i], 0.85, 643 + i),
-      5.3 + (i % 2) * 0.45, 2.05 - Math.floor(i / 2) * 0.45, 0.85);
+      3.52 + (i % 2) * 0.42, 2.0 - Math.floor(i / 2) * 0.45, 1.02);
   }
-  contact(g, 5.55, 0.35, 0.8, 0.3);
+  contact(g, 3.75, 0.55, 0.75, 0.3);
   // meja makan kanan depan plus kursi dan mangkuk buah
-  box(g, 2.3, 0.13, 1.25, woodMat(), 3.15, 1.0, 1.15);
-  for (const lx of [2.25, 4.05]) for (const lz of [0.7, 1.6]) {
+  box(g, 1.95, 0.13, 1.15, woodMat(), 2.05, 1.0, 1.35);
+  for (const lx of [1.3, 2.8]) for (const lz of [0.95, 1.75]) {
     box(g, 0.14, 0.95, 0.14, woodMat(true), lx, 0.48, lz);
   }
-  for (const cx of [2.55, 3.75]) {
-    box(g, 0.62, 0.09, 0.58, woodMat(), cx, 0.58, 2.15);
-    box(g, 0.62, 0.85, 0.09, woodMat(), cx, 1.05, 2.42);
-    for (const lx of [cx - 0.24, cx + 0.24]) box(g, 0.09, 0.58, 0.09, woodMat(true), lx, 0.29, 2.15);
+  for (const cx of [1.55, 2.55]) {
+    box(g, 0.6, 0.09, 0.55, woodMat(), cx, 0.58, 2.25);
+    box(g, 0.6, 0.85, 0.09, woodMat(), cx, 1.05, 2.5);
+    for (const lx of [cx - 0.23, cx + 0.23]) box(g, 0.09, 0.58, 0.09, woodMat(true), lx, 0.29, 2.25);
   }
-  cyl(g, 0.42, 0.26, 0.22, plainMat("#B83A32", 0.8, 645), 3.15, 1.18, 1.15, 16);
+  cyl(g, 0.4, 0.25, 0.22, plainMat("#B83A32", 0.8, 645), 2.05, 1.18, 1.35, 16);
   for (let i = 0; i < 5; i++) {
     sph(g, 0.13, plainMat(i % 2 ? "#D9822E" : "#C0392B", 0.8, 646 + i),
-      2.95 + (i % 3) * 0.22, 1.34 + Math.floor(i / 3) * 0.16, 1.08 + (i % 2) * 0.16, 0.95);
+      1.86 + (i % 3) * 0.2, 1.34 + Math.floor(i / 3) * 0.16, 1.28 + (i % 2) * 0.16, 0.95);
   }
-  contact(g, 3.15, 1.15, 1.35, 0.3);
-  // jam bandul dinding dan kipas langit-langit
-  cyl(g, 0.52, 0.52, 0.1, woodMat(true), -2.6, 4.6, -3.18, 22).rotation.x = Math.PI / 2;
-  cyl(g, 0.44, 0.44, 0.06, plainMat("#F8F2E2", 0.85, 647), -2.6, 4.6, -3.12, 22).rotation.x = Math.PI / 2;
-  const hourHand = box(g, 0.06, 0.3, 0.04, plainMat("#2E2A24", 0.8, 648), -2.6, 4.72, -3.06);
+  contact(g, 2.05, 1.35, 1.2, 0.3);
+  // tanaman pot kiri depan dan jam bandul terlihat
+  cyl(g, 0.34, 0.27, 0.55, plainMat("#A85A3E", 0.92, 648), -3.15, 0.28, 1.9, 13);
+  bush(g, -3.15, 1.9, 0.85, 649);
+  cyl(g, 0.46, 0.46, 0.1, woodMat(true), -1.95, 5.55, -3.18, 22).rotation.x = Math.PI / 2;
+  cyl(g, 0.39, 0.39, 0.06, plainMat("#F8F2E2", 0.85, 650), -1.95, 5.55, -3.12, 22).rotation.x = Math.PI / 2;
+  const hourHand = box(g, 0.06, 0.28, 0.04, plainMat("#2E2A24", 0.8, 651), -1.95, 5.66, -3.06);
   hourHand.rotation.z = -0.7;
-  const pendulum = new THREE.Group(); pendulum.position.set(-2.6, 4.15, -3.12); g.add(pendulum);
-  cyl(pendulum, 0.03, 0.03, 0.85, metalMat("#C9A23E", 649), 0, -0.42, 0, 8);
-  sph(pendulum, 0.17, metalMat("#C9A23E", 650), 0, -0.9, 0, 0.5);
-  const fan = new THREE.Group(); fan.position.set(0, 7.15, 1.6); g.add(fan);
-  cyl(fan, 0.05, 0.05, 0.55, metalMat("#33383F", 651), 0, 0.3, 0, 8);
-  const blades = new THREE.Group(); fan.add(blades);
-  for (let i = 0; i < 4; i++) {
-    const blade = box(blades, 1.7, 0.05, 0.42, woodMat(), 0.95, 0, 0);
-    const holder = new THREE.Group();
-    holder.rotation.y = i * Math.PI / 2;
-    blades.remove(blade);
-    holder.add(blade);
-    blades.add(holder);
-  }
-  sph(fan, 0.2, metalMat("#454B54", 652), 0, -0.05, 0, 0.8);
-  hangingLamp(g, -3.2, 7.5, 1.3, ups, 653);
-  hangingLamp(g, 3.2, 7.5, 1.3, ups, 655);
-  catWalker(g, 2.9, ups, 657, "#D9822E");
-  ups.push((t) => {
-    pendulum.rotation.z = Math.sin(t * 2.1) * 0.32;
-    blades.rotation.y = t * 5.2;
-  });
+  const pendulum = new THREE.Group(); pendulum.position.set(-1.95, 5.12, -3.12); g.add(pendulum);
+  cyl(pendulum, 0.03, 0.03, 0.7, metalMat("#C9A23E", 652), 0, -0.35, 0, 8);
+  sph(pendulum, 0.15, metalMat("#C9A23E", 653), 0, -0.76, 0, 0.5);
+  hangingLamp(g, -2.1, 7.3, 0.9, ups, 654);
+  hangingLamp(g, 2.1, 7.3, 0.9, ups, 655);
+  catWalker(g, 2.75, ups, 657, "#D9822E", 0.023);
+  ups.push((t) => { pendulum.rotation.z = Math.sin(t * 2.1) * 0.32; });
   textBoard(g, ["PINTU DEPAN", "MENENTUKAN"], "NEGARA RUMAHNYA", 0.05, 6.25, -1.2, 4.0);
   return asset(g, 13, 9, 14, combine(ups));
 };
@@ -1202,14 +1244,13 @@ export const makeEnvBaarleInterior = (): Asset3D => {
 export const makeEnvBirTawilWide = (): Asset3D => {
   const { g, ups } = outdoorBase(701, "hot", "sandPale");
   duneField(g, 703);
-  const farPeaks: Array<[number, number, number, number]> = [
-    [-7.5, -11, 4.2, 4.6], [7.6, -11, 4.4, 4.9], [0.5, -12.5, 5.4, 5.2],
-  ];
-  farPeaks.forEach(([x, z, r, h], i) => {
-    const peak = cone(g, r, h, rockMat(705 + i, 0xA08A6E), x, h / 2 - 0.8, z, 7);
-    peak.scale.z = 0.7;
-    peak.rotation.y = i * 0.9;
-  });
+  // horizon hanya punggung pasir rendah membulat, tanpa
+  // kerucut jauh yang terbaca piramida di Bir Tawil
+  for (const [rx, rz, rr] of [[-6.8, -9.5, 5.4], [0.4, -11, 6.8], [7.0, -9.5, 5.6]] as Array<[number, number, number]>) {
+    const ridge = sph(g, rr, groundMat("sand"), rx, -rr * 0.3, rz, 0.34);
+    ridge.castShadow = false;
+    ridge.scale.x = 1.45;
+  }
   // jejak ban lama melengkung hilang di pasir
   for (let i = 0; i < 12; i++) {
     const x = -3.4 + i * 0.55, z = 3.9 - i * 0.42 + Math.sin(i * 0.7) * 0.3;
@@ -1239,24 +1280,24 @@ export const makeEnvBirTawilWide = (): Asset3D => {
 };
 // Papan arah panah di tiang, teks negara, menunjuk menjauh.
 function arrowSign(g: THREE.Group, text: string, x: number, z: number, dir: 1 | -1,
-  ups: Updater[], seed: number, bg = "#2E1C10", fg = "#F5D98A") {
-  cyl(g, 0.07, 0.09, 2.5, woodMat(true), x, 1.25, z, 10);
+  ups: Updater[], seed: number, bg = "#2E1C10", fg = "#F5D98A", len = 1.95, y = 2.28) {
+  cyl(g, 0.07, 0.09, y, woodMat(true), x, y / 2, z, 10);
   contact(g, x, z, 0.34, 0.32);
-  const grp = new THREE.Group(); grp.position.set(x, 2.28, z); g.add(grp);
+  const grp = new THREE.Group(); grp.position.set(x, y, z); g.add(grp);
   const shape = new THREE.Shape();
-  shape.moveTo(0, -0.34);
-  shape.lineTo(dir * 1.55, -0.34);
-  shape.lineTo(dir * 1.95, 0);
-  shape.lineTo(dir * 1.55, 0.34);
-  shape.lineTo(0, 0.34);
+  shape.moveTo(0, -0.36);
+  shape.lineTo(dir * (len - 0.42), -0.36);
+  shape.lineTo(dir * len, 0);
+  shape.lineTo(dir * (len - 0.42), 0.36);
+  shape.lineTo(0, 0.36);
   shape.closePath();
   const board = mesh(grp, new THREE.ExtrudeGeometry(shape, { depth: 0.09, bevelEnabled: false }),
     woodMat(), 0, 0, -0.045);
   board.castShadow = true;
   const tex = boardTex("paArrow" + text, [text], bg, fg);
-  const label = mesh(grp, new THREE.PlaneGeometry(1.45, 0.54),
+  const label = mesh(grp, new THREE.PlaneGeometry(len - 0.34, 0.6),
     new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, emissive: "#FFFFFF", emissiveMap: tex, emissiveIntensity: 0.15 }),
-    dir * 0.82, 0, 0.06);
+    dir * ((len - 0.34) / 2 + 0.04), 0, 0.06);
   label.castShadow = false;
   ups.push((t) => { grp.rotation.z = Math.sin(t * 1.3 + seed) * 0.022; });
   return grp;
@@ -1266,8 +1307,8 @@ function arrowSign(g: THREE.Group, text: string, x: number, z: number, dir: 1 | 
 export const makeEnvBirTawilSigns = (): Asset3D => {
   const { g, ups } = outdoorBase(801, "hot", "sandPale");
   duneField(g, 803);
-  arrowSign(g, "MESIR", -0.55, 0.55, -1, ups, 805, "#7A1410", "#FFFFFF");
-  arrowSign(g, "SUDAN", 0.55, 0.55, 1, ups, 807, "#14532D", "#FFFFFF");
+  arrowSign(g, "MESIR", -0.82, -0.35, -1, ups, 805, "#7A1410", "#FFFFFF", 1.52, 2.82);
+  arrowSign(g, "SUDAN", 0.82, -0.35, 1, ups, 807, "#14532D", "#FFFFFF", 1.52, 2.82);
   // batu batas retak di tengah, tidak ada yang merawat
   const stone = box(g, 0.72, 1.05, 0.5, rockMat(809, 0xA89478), 0, 0.5, -0.55);
   stone.rotation.z = 0.09;
@@ -1282,11 +1323,10 @@ export const makeEnvBirTawilSigns = (): Asset3D => {
   textBoard(g, ["TIDAK DIKLAIM", "SIAPA PUN"], "MESIR DAN SUDAN MENOLAK", 0.05, 6.15, -1.15, 4.0);
   return asset(g, 13, 9, 14, combine(ups));
 };
-// S09 penutup: tiga lokasi sejajar, rumah Nahwa dan palem kiri,
-// rumah Baarle terbelah tengah, gurun dan papan arah kanan.
+// S09 penutup: tiga zona sejajar berlabel utuh NAHWA, BAARLE,
+// BIR TAWIL, rumah masuk frame, cast tersebar tidak menumpuk.
 export const makeEnvFinale = (): Asset3D => {
   const { g, ups } = outdoorBase(901, "day", "grass");
-  // tiga zona tanah: pasir, ubin, pasir gurun
   const zoneL = box(g, 5.4, 0.09, 7.5, groundMat("sand"), -4.1, 0.045, 0.4);
   zoneL.castShadow = false;
   const zoneC = box(g, 5.2, 0.09, 7.5, groundMat("cobble"), 0, 0.045, 0.4);
@@ -1297,25 +1337,26 @@ export const makeEnvFinale = (): Asset3D => {
     box(g, 0.14, 0.05, 7.5, plainMat("#F8F6EE", 0.85, 903), dx, 0.11, 0.4).castShadow = false;
   }
   hajarMountains(g, 905);
-  sandHouse(g, -3.55, -2.35, 3.1, 2.55, 907, "#D9BE96");
-  palmTree(g, -5.15, -0.8, 0.98, ups, 909, 0.12);
-  goat(g, -2.75, 0.9, ups, 911, "#E8E0CC");
+  sandHouse(g, -2.9, -2.45, 2.8, 2.4, 907, "#EFE0C2");
+  palmTree(g, -4.15, -0.9, 0.92, ups, 909, 0.12);
+  goat(g, -2.35, 0.85, ups, 911, "#E8E0CC");
   brickHouse(g, 0, -2.5, 3.7, 3.15, 1, 913, "#7A3A32");
-  const facade = box(g, 0.15, 3.7, 0.06, plainMat("#F8F6EE", 0.82, 915), 0, 1.85, -2.02);
+  const facade = box(g, 0.16, 3.7, 0.06, plainMat("#F8F6EE", 0.82, 915), 0, 1.85, -2.0);
   facade.castShadow = false;
   borderLineGround(g, 0, -2.0, 3.6);
-  wallPlate(g, "BELANDA", -1.05, 2.35, -2.06, 1.05, "#F4ECD6", "#1C3C82");
-  wallPlate(g, "BELGIA", 1.05, 2.35, -2.06, 1.05, "#2A2A2A", "#FAC828");
-  treeRound(g, -2.15, -0.7, 0.92, ups, 917);
-  // zona gurun kanan: gundukan, papan arah kecil, semak guling
-  const dune = sph(g, 2.7, groundMat("sandPale"), 4.7, -0.72, -2.5, 0.36);
+  flatLabel(g, "BELANDA", -0.82, 2.62, -1.98, 0.98, 0.4, "#F4ECD6", "#1C3C82");
+  flatLabel(g, "BELGIA", 0.82, 2.62, -1.98, 0.98, 0.4, "#2A2A2A", "#FAC828");
+  treeRound(g, -1.8, -0.85, 0.8, ups, 917);
+  const dune = sph(g, 2.7, groundMat("sandPale"), 4.4, -0.72, -2.6, 0.36);
   dune.castShadow = false;
   dune.scale.x = 1.3;
-  arrowSign(g, "MESIR", 3.35, -0.85, -1, ups, 919, "#7A1410", "#FFFFFF");
-  arrowSign(g, "SUDAN", 4.55, -0.85, 1, ups, 921, "#14532D", "#FFFFFF");
-  bush(g, 5.5, 0.9, 0.62, 923);
+  bush(g, 3.6, 0.7, 0.62, 923);
+  bush(g, 2.55, -0.5, 0.5, 924);
   tumbleweed(g, 2.5, ups, 925);
-  catWalker(g, 1.55, ups, 927, "#3A3A42");
+  catWalker(g, 1.55, ups, 927, "#D9822E", 0.531);
+  // label zona utuh di dalam frame, bertiang sampai tanah
+  textBoard(g, ["NAHWA"], undefined, -1.95, 3.85, -1.05, 1.65, "#14532D", "#FFFFFF");
+  textBoard(g, ["BIR TAWIL"], undefined, 1.95, 3.85, -1.05, 1.85, "#8A4A16", "#FFFFFF");
   textBoard(g, ["MAU TINGGAL", "DI MANA?"], undefined, 0, 6.3, -1.2, 3.9);
   return asset(g, 13, 9, 14, combine(ups));
 };
