@@ -1,0 +1,67 @@
+# Perbatasan Aneh stills rev2 video3 tes 3 Paling. Push TERAKHIR setelah source rev2.
+# Shot mids: 35 158 294 371 486 613 724 858 954, motion 20.
+name: Render Perbatasan Aneh stills rev2
+on:
+  push:
+    branches: [perbatasan-aneh]
+    paths: [.github/workflows/render-perbatasan-aneh-stills-rev2.yml]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: PerbatasanAneh, frame: 35, name: "S01" }
+          - { comp: PerbatasanAneh, frame: 158, name: "S02" }
+          - { comp: PerbatasanAneh, frame: 294, name: "S03" }
+          - { comp: PerbatasanAneh, frame: 371, name: "S04" }
+          - { comp: PerbatasanAneh, frame: 486, name: "S05" }
+          - { comp: PerbatasanAneh, frame: 613, name: "S06" }
+          - { comp: PerbatasanAneh, frame: 724, name: "S07" }
+          - { comp: PerbatasanAneh, frame: 858, name: "S08" }
+          - { comp: PerbatasanAneh, frame: 954, name: "S09" }
+          - { comp: PerbatasanAnehMotionTest, frame: 0, name: "motion-garis-00" }
+          - { comp: PerbatasanAnehMotionTest, frame: 15, name: "motion-garis-15" }
+          - { comp: PerbatasanAnehMotionTest, frame: 30, name: "motion-garis-30" }
+          - { comp: PerbatasanAnehMotionTest, frame: 45, name: "motion-garis-45" }
+          - { comp: PerbatasanAnehMotionTest, frame: 60, name: "motion-peta-00" }
+          - { comp: PerbatasanAnehMotionTest, frame: 75, name: "motion-peta-15" }
+          - { comp: PerbatasanAnehMotionTest, frame: 90, name: "motion-peta-30" }
+          - { comp: PerbatasanAnehMotionTest, frame: 105, name: "motion-peta-45" }
+          - { comp: PerbatasanAnehMotionTest, frame: 120, name: "motion-gurun-00" }
+          - { comp: PerbatasanAnehMotionTest, frame: 135, name: "motion-gurun-15" }
+          - { comp: PerbatasanAnehMotionTest, frame: 150, name: "motion-gurun-30" }
+          - { comp: PerbatasanAnehMotionTest, frame: 165, name: "motion-gurun-45" }
+          - { comp: PerbatasanAnehMotionTest, frame: 180, name: "motion-dapur-00" }
+          - { comp: PerbatasanAnehMotionTest, frame: 195, name: "motion-dapur-15" }
+          - { comp: PerbatasanAnehMotionTest, frame: 210, name: "motion-dapur-30" }
+          - { comp: PerbatasanAnehMotionTest, frame: 225, name: "motion-dapur-45" }
+          - { comp: PerbatasanAnehMotionTest, frame: 240, name: "motion-kamera-diam-00" }
+          - { comp: PerbatasanAnehMotionTest, frame: 285, name: "motion-kamera-diam-45" }
+          - { comp: PerbatasanAnehMotionTest, frame: 300, name: "motion-kamera-glide-00" }
+          - { comp: PerbatasanAnehMotionTest, frame: 345, name: "motion-kamera-glide-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: perbatasan-aneh }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: perbatasan-aneh
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: perbatasan-aneh
+      - run: npx remotion browser install
+        working-directory: perbatasan-aneh
+      - run: |
+          mkdir -p stills-out
+          npx remotion still src/index.ts ${{ matrix.comp }} stills-out/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: perbatasan-aneh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: perbatasan-aneh-stills-rev2-${{ matrix.name }}
+          path: perbatasan-aneh/stills-out/${{ matrix.name }}.jpg
+          retention-days: 2
