@@ -1,0 +1,11 @@
+/* Poppins ExtraBold (OFL, Poppins Project) hanya untuk subtitle
+   Full Ricks satu kata. Gaya baru tanpa teks di layar, jadi
+   tidak ada font display lain. File lokal di public/fonts/
+   (URL relatif supaya ikut bundle), tanpa CDN webfont. */
+@font-face {
+  font-family: "Poppins";
+  src: url("../public/fonts/Poppins-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
