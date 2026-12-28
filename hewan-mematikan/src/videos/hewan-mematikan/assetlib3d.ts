@@ -535,19 +535,19 @@ const scaleMat = (seed: number, color = 0x4A5A3A) => cached(`scale${seed}${color
 function crocodile(g: THREE.Group, ups: Updater[], x: number, y: number, z: number,
   s: number, seed: number, flip = 1) {
   const grp = new THREE.Group(); grp.position.set(x, y, z); grp.scale.setScalar(s);
-  grp.rotation.y = flip > 0 ? 0.22 : Math.PI - 0.22;
+  grp.rotation.y = flip > 0 ? 0.38 : Math.PI - 0.38;
   g.add(grp);
-  const skin = scaleMat(seed, 0x46543A);
-  const belly = plainMat("#8A8A68", 0.85, seed + 1);
-  const body = sph(grp, 0.62, skin, 0, 0.3, 0, 0.62);
+  const skin = scaleMat(seed, 0x5C6E42);
+  const belly = plainMat("#B0AC7E", 0.85, seed + 1);
+  const body = sph(grp, 0.68, skin, 0, 0.42, 0, 0.72);
   body.scale.x = 2.1;
-  const chest = sph(grp, 0.55, belly, 0.55, 0.2, 0, 0.55);
+  const chest = sph(grp, 0.58, belly, 0.55, 0.3, 0, 0.62);
   chest.scale.x = 1.5;
   // punggung bergerigi dua baris
   for (let i = 0; i < 9; i++) {
     for (const sz of [-1, 1]) {
-      const scute = cone(grp, 0.11, 0.24, scaleMat(seed + i, 0x3A4A30),
-        0.85 - i * 0.24, 0.66 - Math.abs(i - 3) * 0.02, sz * 0.17, 6);
+      const scute = cone(grp, 0.15, 0.34, scaleMat(seed + i, 0x44542F),
+        0.85 - i * 0.24, 0.82 - Math.abs(i - 3) * 0.02, sz * 0.19, 6);
       scute.rotation.x = sz * 0.25;
     }
   }
@@ -560,19 +560,19 @@ function crocodile(g: THREE.Group, ups: Updater[], x: number, y: number, z: numb
     parent.add(seg); tailSegs.push(seg);
     const m = sph(seg, 0.34 - i * 0.05, skin, -0.26, 0, 0, 0.72);
     m.scale.x = 1.7;
-    const fin = cone(seg, 0.1, 0.26 - i * 0.03, scaleMat(seed + 20 + i, 0x3A4A30), -0.26, 0.26, 0, 6);
+    const fin = cone(seg, 0.13, 0.34 - i * 0.03, scaleMat(seed + 20 + i, 0x44542F), -0.26, 0.32, 0, 6);
     fin.scale.z = 0.45;
     parent = seg; px = -0.52;
   }
   // kepala: moncong lebar, mata menonjol, rahang bergigi
-  const head = new THREE.Group(); head.position.set(1.25, 0.42, 0); grp.add(head);
+  const head = new THREE.Group(); head.position.set(1.28, 0.58, 0); head.scale.setScalar(1.18); grp.add(head);
   const skull = sph(head, 0.42, skin, 0, 0.05, 0, 0.72); skull.scale.x = 1.35;
   const snout = box(head, 0.95, 0.3, 0.62, skin, 0.62, -0.02, 0);
   snout.rotation.y = 0.0;
   const nose = sph(head, 0.2, skin, 1.08, 0.08, 0, 0.7); nose.scale.x = 1.2;
   for (const sz of [-1, 1]) {
     sph(head, 0.13, scaleMat(seed + 30, 0x3A4A30), 0.08, 0.34, sz * 0.24, 0.9);
-    const eye = sph(head, 0.085, plainMat("#1C1A14", 0.35, seed + 31), 0.1, 0.4, sz * 0.26, 1);
+    const eye = sph(head, 0.105, plainMat("#C78A1E", 0.3, seed + 31), 0.1, 0.42, sz * 0.27, 1);
     eye.castShadow = false;
     sph(head, 0.05, plainMat("#2A2A20", 0.6, seed + 32), 1.12, 0.2, sz * 0.13, 0.8);
   }
@@ -580,10 +580,10 @@ function crocodile(g: THREE.Group, ups: Updater[], x: number, y: number, z: numb
   box(jaw, 1.05, 0.16, 0.54, belly, 0.55, -0.05, 0);
   for (let i = 0; i < 7; i++) {
     for (const sz of [-1, 1]) {
-      const toothU = cone(head, 0.035, 0.15, plainMat("#F2ECD8", 0.5, seed + 40),
+      const toothU = cone(head, 0.045, 0.2, plainMat("#F2ECD8", 0.5, seed + 40),
         0.25 + i * 0.14, -0.22, sz * 0.27, 6);
       toothU.rotation.x = Math.PI;
-      cone(jaw, 0.03, 0.13, plainMat("#F2ECD8", 0.5, seed + 41),
+      cone(jaw, 0.04, 0.17, plainMat("#F2ECD8", 0.5, seed + 41),
         0.2 + i * 0.14, 0.08, sz * 0.23, 6);
     }
   }
@@ -603,7 +603,7 @@ function crocodile(g: THREE.Group, ups: Updater[], x: number, y: number, z: numb
       seg.rotation.y = Math.sin(t * 1.5 - i * 0.65 + seed) * (0.1 + i * 0.055);
     });
     head.rotation.z = Math.sin(t * 0.8 + seed) * 0.045;
-    head.position.y = 0.42 + Math.sin(t * 1.1 + seed) * 0.03;
+    head.position.y = 0.58 + Math.sin(t * 1.1 + seed) * 0.03;
     jaw.rotation.z = -(0.04 + Math.max(0, Math.sin(t * 0.55 + seed + u * 2.2)) * 0.16);
     grp.position.y = y + Math.sin(t * 0.9 + seed) * 0.025 * s;
     grp.rotation.z = Math.sin(t * 0.7 + seed) * 0.012;
@@ -681,8 +681,8 @@ function kingCobra(g: THREE.Group, ups: Updater[], x: number, y: number, z: numb
 function mosquito(g: THREE.Group, ups: Updater[], cx: number, cy: number, cz: number,
   s: number, seed: number, radius = 0.55) {
   const grp = new THREE.Group(); grp.scale.setScalar(s); g.add(grp);
-  const bodyMat = plainMat("#3A3230", 0.7, seed);
-  const stripeMat = plainMat("#D8CFA8", 0.75, seed + 1);
+  const bodyMat = plainMat("#241D1A", 0.65, seed);
+  const stripeMat = plainMat("#F0D98A", 0.7, seed + 1);
   // perut bersegmen bergaris miring ke belakang bawah
   const abdomen = new THREE.Group(); abdomen.position.set(-0.12, 0, 0);
   abdomen.rotation.z = 0.5; grp.add(abdomen);
@@ -697,7 +697,7 @@ function mosquito(g: THREE.Group, ups: Updater[], cx: number, cy: number, cz: nu
   const head = sph(grp, 0.17, bodyMat, 0.44, 0.16, 0, 0.95);
   head.scale.x = 1.1;
   for (const sz of [-1, 1]) {
-    const eye = sph(grp, 0.085, plainMat("#6E1F28", 0.35, seed + 3), 0.5, 0.22, sz * 0.11, 1);
+    const eye = sph(grp, 0.12, plainMat("#C02030", 0.3, seed + 3), 0.5, 0.24, sz * 0.13, 1);
     eye.castShadow = false;
     const ant = cyl(grp, 0.012, 0.008, 0.42, bodyMat, 0.58, 0.42, sz * 0.12, 6);
     ant.rotation.z = -0.65; ant.rotation.x = sz * 0.4; ant.castShadow = false;
@@ -710,8 +710,8 @@ function mosquito(g: THREE.Group, ups: Updater[], cx: number, cy: number, cz: nu
     const wingGrp = new THREE.Group(); wingGrp.position.set(0.05, 0.3, sz * 0.08);
     grp.add(wingGrp); wings.push(wingGrp);
     const wing = sph(wingGrp, 0.42, new THREE.MeshStandardMaterial({
-      color: "#E8F0EE", transparent: true, opacity: 0.42, roughness: 0.25,
-      emissive: "#FFFFFF", emissiveIntensity: 0.22, side: THREE.DoubleSide,
+      color: "#F4FBF8", transparent: true, opacity: 0.62, roughness: 0.2,
+      emissive: "#FFFFFF", emissiveIntensity: 0.38, side: THREE.DoubleSide,
     }), -0.18, 0.1, sz * 0.42, 0.16);
     wing.scale.set(1.5, 0.16, 0.62);
     wing.rotation.y = sz * 0.5;
@@ -806,9 +806,9 @@ function riverBase(seed: number): { g: THREE.Group; ups: Updater[] } {
 export const makeEnvFrame1 = (): Asset3D => {
   const { g, ups } = forestBase(101);
   heroBoard(g, 0, 5.85, -2.1, 4.55);
-  crocodile(g, ups, -1.55, 0.12, 0.55, 0.82, 111, 1);
+  crocodile(g, ups, -1.28, 0.16, 1.25, 1.02, 111, 1);
   kingCobra(g, ups, 1.72, 0.02, -0.35, 0.92, 113);
-  mosquito(g, ups, -0.42, 3.35, 1.55, 1.28, 117, 0.34);
+  mosquito(g, ups, -0.55, 3.15, 2.75, 1.95, 117, 0.16);
   reeds(g, ups, 119, 16);
   return asset(g, 9, 8, 8, combine(ups));
 };
@@ -816,7 +816,7 @@ export const makeEnvFrame1 = (): Asset3D => {
 export const makeEnvRiverIntro = (): Asset3D => {
   const { g, ups } = riverBase(201);
   textBoard(g, ["3"], "BUAYA MUARA", -1.72, 4.35, -1.9, 2.1, "#173F3A", "#F5D98A");
-  crocodile(g, ups, 0.55, 0.05, -0.25, 1.02, 211, -1);
+  crocodile(g, ups, 0.42, 0.08, 0.75, 1.32, 211, -1);
   boat(g, ups, -0.95, 2.95, 213);
   return asset(g, 9, 8, 8, combine(ups));
 };
@@ -824,14 +824,14 @@ export const makeEnvRiverIntro = (): Asset3D => {
 export const makeEnvRiverWide = (): Asset3D => {
   const { g, ups } = riverBase(301);
   textBoard(g, ["BUAYA MUARA"], "LEWAT 6 METER", 0, 5.15, -2.3, 3.9);
-  crocodile(g, ups, -0.25, 0.02, 0.35, 1.12, 311, 1);
+  crocodile(g, ups, -0.38, 0.05, 1.0, 1.48, 311, 1);
   boat(g, ups, 1.05, 3.05, 313);
   return asset(g, 9, 8, 8, combine(ups));
 };
 // S04 menunggu tepi sungai: kepala buaya besar dekat kamera.
 export const makeEnvRiverClose = (): Asset3D => {
   const { g, ups } = riverBase(401);
-  crocodile(g, ups, -0.72, 0.0, 1.15, 1.3, 411, 1);
+  crocodile(g, ups, -0.82, 0.02, 1.55, 1.58, 411, 1);
   boat(g, ups, 1.18, 3.1, 413);
   mosquito(g, ups, 1.35, 3.6, 1.4, 0.34, 417, 0.5);
   return asset(g, 9, 8, 8, combine(ups));
@@ -1026,9 +1026,9 @@ export const makeEnvBedroomPlate = (): Asset3D => {
 export const makeEnvFinale = (): Asset3D => {
   const { g, ups } = forestBase(1101);
   textBoard(g, ["YANG MANA"], "PALING KAMU TAKUTI?", 0, 5.95, -2.5, 4.15, "#173F3A", "#F5D98A");
-  crocodile(g, ups, -1.72, 0.1, 0.35, 0.78, 1111, 1);
+  crocodile(g, ups, -1.55, 0.14, 0.95, 0.98, 1111, 1);
   kingCobra(g, ups, 1.78, 0.02, 0.1, 0.88, 1113);
-  mosquito(g, ups, 0, 4.15, 2.6, 1.22, 1117, 0.42);
+  mosquito(g, ups, -0.25, 4.0, 2.8, 1.55, 1117, 0.25);
   reeds(g, ups, 1119, 14);
   return asset(g, 9, 8, 8, combine(ups));
 };
