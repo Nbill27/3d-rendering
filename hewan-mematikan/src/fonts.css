@@ -1,0 +1,33 @@
+/* Bundled display fonts for the on-screen kinetic labels (shots 5 and 19).
+   Local files in public/fonts/ (relative URL so the bundler includes them):
+   no webfont CDN, so the GitHub Actions runners (and the offline VM still
+   renders) load them from the bundle. Anton (OFL, Anton Project) is the
+   primary label face: ultra-condensed, single-weight black display cut, the
+   TikTok kinetic-word look. Archivo Black (OFL, Omnibus-Type) is the fallback
+   if Anton fails. */
+@font-face {
+  font-family: "Anton";
+  src: url("../public/fonts/Anton-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Archivo Black";
+  src: url("../public/fonts/ArchivoBlack-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Poppins ExtraBold (OFL, Poppins Project) for the Karansebes text system:
+   big per-beat keywords, the top year/place label, and the burned-in subtitles
+   (the .ass burn-in uses the same file via ffmpeg fontsdir). Weight 800. */
+@font-face {
+  font-family: "Poppins";
+  src: url("../public/fonts/Poppins-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
