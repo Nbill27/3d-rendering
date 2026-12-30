@@ -1,6 +1,6 @@
 // HewanMematikan.tsx - gaya normal INFOIN AJA, tes 3 paling video 5.
 // Karakter 2D part-rig baru (nelayan muara caping, warga kaos
-// kuning, anak piyama bando) plus hewan 3D dari kode (buaya muara,
+// kuning, anak piyama bando) plus hewan 2D asset kode (buaya muara,
 // king cobra, nyamuk) hidup di dunia 3D code-built realism, papan
 // label boleh, bukan kit Ricks, bukan gaya tanpa karakter video 4.
 // 11 shot, 990 frame, VO Helio 32,4 detik, subtitle Full Ricks satu
@@ -40,6 +40,12 @@ export const MOTION_FRAMES = 360;
 // tinggi dari ukuran file asli.
 const SPRITE_ASPECT: Record<string, number> = {
   PROP_QUESTION: 460 / 620,
+  ANIMAL_BUAYA: 1800 / 1000,
+  ANIMAL_BUAYA_B: 1800 / 1000,
+  ANIMAL_ULAR: 1000 / 1600,
+  ANIMAL_ULAR_B: 1000 / 1600,
+  ANIMAL_NYAMUK: 1600 / 1100,
+  ANIMAL_NYAMUK_B: 1600 / 1100,
 };
 type TexMap = Map<string, THREE.Texture>;
 let spritePromise: Promise<TexMap> | null = null;
@@ -73,7 +79,25 @@ type Sprite = {
   rock?: number;
   flip?: boolean;
   appear?: [number, number];
+  altId?: string;
+  altEvery?: number;
 };
+// Sprite hewan 2D rev5: varian B buat animasi frame-swap (rahang
+// buaya, lidah cobra, sayap nyamuk).
+const buaya = (x: number, y: number, z: number, h: number, seed: number): Sprite => ({
+  id: "ANIMAL_BUAYA", altId: "ANIMAL_BUAYA_B", altEvery: 14,
+  x, y, z, h, seed, bob: 0.018, freq: 1.7, rock: 0.012,
+  move: [0.16, 0, 0.1],
+});
+const ular = (x: number, y: number, z: number, h: number, seed: number): Sprite => ({
+  id: "ANIMAL_ULAR", altId: "ANIMAL_ULAR_B", altEvery: 11,
+  x, y, z, h, seed, bob: 0.012, freq: 1.5, rock: 0.035,
+});
+const nyamuk = (x: number, y: number, z: number, h: number, seed: number,
+  move: [number, number, number] = [0.42, 0.14, 0.12]): Sprite => ({
+  id: "ANIMAL_NYAMUK", altId: "ANIMAL_NYAMUK_B", altEvery: 3,
+  x, y, z, h, seed, bob: 0.075, freq: 5.2, rock: 0.045, move,
+});
 type Seg = {
   until: number; env: () => Asset3D; cast: Cast[]; sprites: Sprite[];
   floorY?: number;
@@ -102,7 +126,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_WARGA", x: 1.05, z: 3.3, h: 2.85, seed: 11, facing: -1, gesture: "surprise", gu: hold, lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [buaya(-0.78, 0.04, 2.15, 1.18, 12), ular(0.92, 0.0, 1.05, 2.65, 13), nyamuk(-0.42, 2.62, 2.95, 1.5, 14)] }] },
   // S02: Nomor tiga, buaya muara. Muara fajar, nelayan di perahu
   // kayu foreground parallax, buaya muncul di air.
   { id: "S02", start: 146, end: 203,
@@ -111,7 +135,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_NELAYAN", x: -1.42, z: 3.25, y: 0.62, h: 2.45, seed: 21, gesture: "point", gu: win(0.1, 0.95), lookAt: 1 },
       ],
-      sprites: [] }] },
+      sprites: [buaya(0.12, 0.08, 2.35, 1.38, 22)] }] },
   // S03: Reptil hidup terbesar. Buaya utuh setengah terendam,
   // papan BUAYA MUARA LEWAT 6 METER, nelayan perahu kanan depan.
   { id: "S03", start: 204, end: 257,
@@ -120,7 +144,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_NELAYAN", x: 1.48, z: 3.3, y: 0.62, h: 2.45, seed: 31, facing: -1, gesture: "surprise", gu: win(0.1, 0.95), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [buaya(-0.28, 0.08, 2.45, 1.52, 32)] }] },
   // S04: jantannya bisa lewat enam meter, menunggu di tepi sungai.
   // Kepala buaya besar dekat kamera rendah sejajar air, ekor
   // menyapu, nelayan mundur di perahu.
@@ -130,7 +154,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_NELAYAN", x: 1.5, z: 3.35, y: 0.62, h: 2.4, seed: 41, facing: -1, gesture: "surprise", gu: win(0.15, 0.98), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [buaya(-0.38, 0.06, 2.6, 1.72, 42), nyamuk(1.15, 3.55, 1.3, 0.5, 43)] }] },
   // S05: Nomor dua, king cobra. Lantai hutan lembap, cobra
   // menegak, warga mundur selangkah ke kanan.
   { id: "S05", start: 366, end: 423,
@@ -139,7 +163,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_WARGA", x: 0.72, z: 3.05, h: 2.85, seed: 51, facing: -1, mode: "walk", move: [0.55, 0.3], lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [ular(-0.68, 0.0, 0.7, 3.05, 52)] }] },
   // S06: Ular berbisa terpanjang, rekornya 5,85 meter. Papan
   // KING COBRA REKOR 5,85 METER, warga menunjuk dari kanan.
   { id: "S06", start: 424, end: 548,
@@ -148,7 +172,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_WARGA", x: 1.08, z: 3.1, h: 2.85, seed: 61, facing: -1, gesture: "point", gu: win(0.1, 0.98), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [ular(-0.58, 0.0, 0.85, 3.15, 62)] }] },
   // S07: bisa menegakkan badan dan melebarkan tudungnya. Cobra
   // dekat bergoyang tudung melebar, daun foreground menyapu,
   // warga kaget tepi kanan, kamera orbit glide.
@@ -158,7 +182,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_WARGA", x: 1.12, z: 3.15, h: 2.8, seed: 71, facing: -1, gesture: "surprise", gu: win(0.1, 0.95), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [ular(-0.62, 0.0, 1.15, 3.55, 72)] }] },
   // S08: Nomor satu, nyamuk. Kamar tidur malam ruangan asli,
   // anak di ranjang kelambu, nyamuk melintasi cahaya lampu.
   { id: "S08", start: 638, end: 690,
@@ -167,7 +191,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_ANAK_RUMAH", x: -0.75, z: 0.55, y: 0.98, h: 2.15, seed: 81, mode: "sit", gesture: "surprise", gu: win(0.15, 0.95), lookAt: 1 },
       ],
-      sprites: [] }] },
+      sprites: [nyamuk(0.28, 2.78, 1.8, 1.62, 82)] }] },
   // S09: Lewat malaria saja. Nyamuk lebih dekat kelambu, kipas
   // berputar, anak menunjuk nyamuk.
   { id: "S09", start: 691, end: 731,
@@ -176,7 +200,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_ANAK_RUMAH", x: -0.75, z: 0.55, y: 0.98, h: 2.15, seed: 91, mode: "sit", gesture: "point", gu: win(0.1, 0.95), lookAt: 1 },
       ],
-      sprites: [] }] },
+      sprites: [nyamuk(0.02, 2.88, 1.9, 1.72, 92), nyamuk(-1.25, 3.85, 0.7, 0.72, 93, [-0.3, -0.12, 0.1])] }] },
   // S10: WHO mencatat sekitar 610 ribu kematian dunia pada 2024.
   // Plate dinding 610 RIBU KEMATIAN DUNIA 2024 WHO, wajib dunia.
   { id: "S10", start: 732, end: 898,
@@ -185,7 +209,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_ANAK_RUMAH", x: -0.75, z: 0.55, y: 0.98, h: 2.15, seed: 101, mode: "sit", gesture: "surprise", gu: win(0.2, 0.98), lookAt: 1 },
       ],
-      sprites: [] }] },
+      sprites: [nyamuk(0.68, 2.68, 2.0, 1.78, 102)] }] },
   // S11: Yang mana paling kamu takuti di dekat rumah? Tiga hewan
   // sejajar, warga tengah, nyamuk paling depan paling besar di
   // atasnya, tanda tanya, kamera glide mundur membuka ketiganya.
@@ -196,18 +220,20 @@ const SHOTS: Shot[] = [
         { char: "CHAR_WARGA", x: 0.08, z: 3.35, h: 2.42, seed: 111, gesture: "orate", gu: win(0.15, 0.98) },
       ],
       sprites: [
+        buaya(-0.88, 0.04, 2.3, 1.02, 112), ular(1.02, 0.0, 1.0, 2.55, 113),
+        nyamuk(-0.48, 3.18, 2.95, 1.46, 114),
         { id: "PROP_QUESTION", x: 1.28, y: 3.35, z: 2.2, h: 1.3, seed: 112, bob: 0.055, freq: 2.6, rock: 0.04, appear: [0.05, 0.3] },
       ] }] },
 ];
 
 // ------------------------------------------------------------------ scene
-type BuiltSprite = { root: THREE.Group; plane: THREE.Mesh; sprite: Sprite };
+type BuiltSprite = { root: THREE.Group; plane: THREE.Mesh; sprite: Sprite; altTex?: THREE.Texture };
 type Built = {
   key: string; env: Asset3D;
   rigs: Array<{ rig: Rig; cast: Cast }>;
   sprites: BuiltSprite[];
 };
-const buildSprite = (sprite: Sprite, tex: THREE.Texture): BuiltSprite => {
+const buildSprite = (sprite: Sprite, tex: THREE.Texture, altTex?: THREE.Texture): BuiltSprite => {
   const root = new THREE.Group();
   const w = sprite.h * (SPRITE_ASPECT[sprite.id] ?? 1);
   const geo = new THREE.PlaneGeometry(w, sprite.h);
@@ -221,7 +247,7 @@ const buildSprite = (sprite: Sprite, tex: THREE.Texture): BuiltSprite => {
     depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.1,
   });
   root.add(plane);
-  if ((sprite.y ?? 0) > 0.5) return { root, plane, sprite };
+  if ((sprite.y ?? 0) > 0.5) return { root, plane, sprite, altTex };
   const shadow = new THREE.Mesh(
     new THREE.CircleGeometry(w * 0.42, 28),
     new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.3, depthWrite: false }),
@@ -230,7 +256,7 @@ const buildSprite = (sprite: Sprite, tex: THREE.Texture): BuiltSprite => {
   shadow.position.y = 0.008;
   shadow.scale.set(1, 0.55, 1);
   root.add(shadow);
-  return { root, plane, sprite };
+  return { root, plane, sprite, altTex };
 };
 const buildSeg = (key: string, seg: Seg, partTex: TexMap, spriteTex: TexMap): Built => {
   const env = seg.env();
@@ -240,7 +266,7 @@ const buildSeg = (key: string, seg: Seg, partTex: TexMap, spriteTex: TexMap): Bu
   });
   const sprites = seg.sprites
     .filter((sprite) => spriteTex.get(sprite.id))
-    .map((sprite) => buildSprite(sprite, spriteTex.get(sprite.id)!));
+    .map((sprite) => buildSprite(sprite, spriteTex.get(sprite.id)!, sprite.altId ? spriteTex.get(sprite.altId) : undefined));
   return { key, env, rigs, sprites };
 };
 
@@ -302,7 +328,13 @@ const Stage: React.FC<{
     });
     billboardRig(rig, camPos);
   }
-  for (const { root, plane, sprite } of built.sprites) {
+  for (const { root, plane, sprite, altTex } of built.sprites) {
+    if (altTex) {
+      const mat = plane.material as THREE.MeshStandardMaterial;
+      const useAlt = Math.floor(frame / (sprite.altEvery ?? 6)) % 2 === 1;
+      const want = useAlt ? altTex : spriteTex.get(sprite.id)!;
+      if (mat.map !== want) { mat.map = want; mat.emissiveMap = want; mat.needsUpdate = true; }
+    }
     const k = smooth(Math.min(1, Math.max(0, u)));
     const bob = Math.abs(Math.sin(t * (sprite.freq ?? 2.6) + sprite.seed)) * (sprite.bob ?? 0.03);
     root.position.set(
@@ -439,42 +471,42 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
       cast: [
         { char: "CHAR_NELAYAN", x: 1.05, z: 3.05, y: 0.62, h: 2.55, seed: 201, facing: -1, gesture: "surprise", gu: win(0.1, 0.95) },
       ],
-      sprites: [] } },
+      sprites: [buaya(-0.28, 0.08, 2.45, 1.52, 202)] } },
   { label: "2 TUDUNG COBRA", seg: {
       until: 1, env: makeEnvCobraHood, bg: "#BCD8D2", floorY: 0.02, sunI: 2.0,
       camFrom: [0, 2.6, 11.4], camTo: [0, 2.6, 11.4], target: [0, 3.0, -0.4],
       cast: [
         { char: "CHAR_WARGA", x: 1.12, z: 3.15, h: 2.8, seed: 211, facing: -1, gesture: "surprise", gu: win(0.1, 0.95) },
       ],
-      sprites: [] } },
+      sprites: [ular(-0.62, 0.0, 1.15, 3.55, 212)] } },
   { label: "3 NYAMUK TERBANG", seg: {
       until: 1, env: makeEnvBedroomPlate, bg: "#2E3A56", floorY: 0.02, sun: "#FFE2B0", sunI: 1.55,
       camFrom: [0, 2.6, 11.4], camTo: [0, 2.6, 11.4], target: [0, 3.0, -0.4],
       cast: [
         { char: "CHAR_ANAK_RUMAH", x: -0.75, z: 0.55, y: 0.98, h: 2.15, seed: 221, mode: "sit", gesture: "point", gu: win(0.1, 0.95) },
       ],
-      sprites: [] } },
+      sprites: [nyamuk(0.68, 2.68, 2.0, 1.78, 222)] } },
   { label: "4 PERAHU NELAYAN", seg: {
       until: 1, env: makeEnvRiverIntro, bg: "#D99A6A", floorY: 0.02, sun: "#FFD9A0", sunI: 1.95,
       camFrom: [0, 2.6, 11.4], camTo: [0, 2.6, 11.4], target: [0, 3.0, -0.4],
       cast: [
         { char: "CHAR_NELAYAN", x: -0.95, z: 2.95, y: 0.62, h: 2.55, seed: 231, gesture: "point", gu: win(0.1, 0.95) },
       ],
-      sprites: [] } },
+      sprites: [buaya(0.12, 0.08, 2.35, 1.38, 232)] } },
   { label: "5 KAMERA DIAM", seg: {
       until: 1, env: makeEnvFrame1, bg: "#BCD8D2", floorY: 0.02, sun: "#FFF1D8", sunI: 2.0,
       camFrom: [0, 2.6, 11.4], camTo: [0, 2.6, 11.4], target: [0, 3.1, -0.4],
       cast: [
         { char: "CHAR_WARGA", x: 1.05, z: 3.3, h: 2.85, seed: 241, facing: -1, gesture: "surprise", gu: hold },
       ],
-      sprites: [] } },
+      sprites: [buaya(-0.78, 0.04, 2.15, 1.18, 242), ular(0.92, 0.0, 1.05, 2.65, 243), nyamuk(-0.42, 2.62, 2.95, 1.5, 244)] } },
   { label: "6 KAMERA GLIDE", glideCam: true, seg: {
       until: 1, env: makeEnvFrame1, bg: "#BCD8D2", floorY: 0.02, sun: "#FFF1D8", sunI: 2.0,
       camFrom: [-1.25, 2.95, 12.6], camTo: [0.55, 2.5, 11.1], target: [0.05, 3.15, -0.5], targetTo: [-0.1, 3.05, -0.5],
       cast: [
         { char: "CHAR_WARGA", x: 1.05, z: 3.3, h: 2.85, seed: 241, facing: -1, gesture: "surprise", gu: hold },
       ],
-      sprites: [] } },
+      sprites: [buaya(-0.78, 0.04, 2.15, 1.18, 242), ular(0.92, 0.0, 1.05, 2.65, 243), nyamuk(-0.42, 2.62, 2.95, 1.5, 244)] } },
 ];
 
 export const HewanMematikanMotionTest: React.FC = () => {
