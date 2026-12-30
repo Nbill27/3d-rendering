@@ -533,21 +533,41 @@ function boat(g: THREE.Group, ups: Updater[], x: number, z: number, seed: number
 const scaleMat = (seed: number, color = 0x4A5A3A) => cached(`scale${seed}${color}`, () =>
   presetMaterial("foliage", { color, seed, repeat: [3, 3], dirt: 0.5, roughness: 0.72, variation: 0.9 }));
 function crocodile(g: THREE.Group, ups: Updater[], x: number, y: number, z: number,
-  s: number, seed: number, flip = 1) {
+  s: number, seed: number, flip = 1, wake = false) {
   const grp = new THREE.Group(); grp.position.set(x, y, z); grp.scale.setScalar(s);
-  grp.rotation.y = flip > 0 ? 0.38 : Math.PI - 0.38;
+  // Rev3: badan menyamping tiga perempat, kepala terangkat ke kamera.
+  // Skala shot dikecilkan supaya kepala, rahang, badan, ekor utuh di frame.
+  grp.rotation.y = flip > 0 ? 0.24 : Math.PI - 0.24;
   g.add(grp);
-  const skin = scaleMat(seed, 0x5C6E42);
-  const belly = plainMat("#B0AC7E", 0.85, seed + 1);
-  const body = sph(grp, 0.68, skin, 0, 0.42, 0, 0.72);
-  body.scale.x = 2.1;
-  const chest = sph(grp, 0.58, belly, 0.55, 0.3, 0, 0.62);
+  const skin = scaleMat(seed, 0x71804A);
+  const belly = plainMat("#D8C99A", 0.85, seed + 1);
+  if (wake) {
+    for (const [wr, wo] of [[2.15, 0.55], [1.65, 0.8]] as Array<[number, number]>) {
+      const foam = mesh(grp, new THREE.TorusGeometry(wr, 0.045, 6, 44),
+        new THREE.MeshBasicMaterial({ color: "#EAF6E8", transparent: true, opacity: wo }),
+        -0.15, 0.035, 0);
+      foam.rotation.x = Math.PI / 2;
+      foam.scale.set(1.25, 0.42, 1);
+      foam.castShadow = false;
+    }
+  }
+  const body = sph(grp, 0.68, skin, 0, 0.56, 0, 0.78);
+  body.scale.x = 2.0;
+  const chest = sph(grp, 0.58, belly, 0.55, 0.42, 0.18, 0.66);
   chest.scale.x = 1.5;
+  const neck = sph(grp, 0.46, skin, 1.02, 0.72, 0, 0.82);
+  neck.scale.x = 1.25;
+  // Bercak terang di sisi badan yang menghadap kamera.
+  for (let i = 0; i < 7; i++) {
+    const spot = sph(grp, 0.13, plainMat("#A8B06A", 0.85, seed + 60 + i),
+      0.78 - i * 0.3, 0.58 + (i % 2) * 0.14, 0.56, 0.72);
+    spot.scale.x = 1.35; spot.castShadow = false;
+  }
   // punggung bergerigi dua baris
   for (let i = 0; i < 9; i++) {
     for (const sz of [-1, 1]) {
-      const scute = cone(grp, 0.15, 0.34, scaleMat(seed + i, 0x44542F),
-        0.85 - i * 0.24, 0.82 - Math.abs(i - 3) * 0.02, sz * 0.19, 6);
+      const scute = cone(grp, 0.17, 0.44, scaleMat(seed + i, 0x93A05C),
+        0.85 - i * 0.24, 0.98 - Math.abs(i - 3) * 0.02, sz * 0.2, 6);
       scute.rotation.x = sz * 0.25;
     }
   }
@@ -556,35 +576,38 @@ function crocodile(g: THREE.Group, ups: Updater[], x: number, y: number, z: numb
   let parent: THREE.Group = grp;
   let px = -1.15;
   for (let i = 0; i < 5; i++) {
-    const seg = new THREE.Group(); seg.position.set(px, 0.3 - i * 0.015, 0);
+    const seg = new THREE.Group(); seg.position.set(px, 0.46 - i * 0.01, 0);
     parent.add(seg); tailSegs.push(seg);
     const m = sph(seg, 0.34 - i * 0.05, skin, -0.26, 0, 0, 0.72);
     m.scale.x = 1.7;
-    const fin = cone(seg, 0.13, 0.34 - i * 0.03, scaleMat(seed + 20 + i, 0x44542F), -0.26, 0.32, 0, 6);
+    const fin = cone(seg, 0.15, 0.42 - i * 0.03, scaleMat(seed + 20 + i, 0x93A05C), -0.26, 0.38, 0, 6);
     fin.scale.z = 0.45;
     parent = seg; px = -0.52;
   }
   // kepala: moncong lebar, mata menonjol, rahang bergigi
-  const head = new THREE.Group(); head.position.set(1.28, 0.58, 0); head.scale.setScalar(1.18); grp.add(head);
+  const head = new THREE.Group(); head.position.set(1.3, 0.88, 0.08); head.scale.setScalar(1.22);
+  head.rotation.y = -0.18; grp.add(head);
   const skull = sph(head, 0.42, skin, 0, 0.05, 0, 0.72); skull.scale.x = 1.35;
   const snout = box(head, 0.95, 0.3, 0.62, skin, 0.62, -0.02, 0);
   snout.rotation.y = 0.0;
   const nose = sph(head, 0.2, skin, 1.08, 0.08, 0, 0.7); nose.scale.x = 1.2;
   for (const sz of [-1, 1]) {
-    sph(head, 0.13, scaleMat(seed + 30, 0x3A4A30), 0.08, 0.34, sz * 0.24, 0.9);
-    const eye = sph(head, 0.105, plainMat("#C78A1E", 0.3, seed + 31), 0.1, 0.42, sz * 0.27, 1);
+    sph(head, 0.15, scaleMat(seed + 30, 0x46543A), 0.08, 0.36, sz * 0.25, 0.9);
+    const eye = sph(head, 0.13, plainMat("#E8A820", 0.3, seed + 31), 0.1, 0.46, sz * 0.28, 1);
     eye.castShadow = false;
+    const pupil = sph(head, 0.055, plainMat("#181410", 0.35, seed + 33), 0.16, 0.48, sz * 0.37, 1.25);
+    pupil.castShadow = false;
     sph(head, 0.05, plainMat("#2A2A20", 0.6, seed + 32), 1.12, 0.2, sz * 0.13, 0.8);
   }
   const jaw = new THREE.Group(); jaw.position.set(0.05, -0.16, 0); head.add(jaw);
   box(jaw, 1.05, 0.16, 0.54, belly, 0.55, -0.05, 0);
   for (let i = 0; i < 7; i++) {
     for (const sz of [-1, 1]) {
-      const toothU = cone(head, 0.045, 0.2, plainMat("#F2ECD8", 0.5, seed + 40),
-        0.25 + i * 0.14, -0.22, sz * 0.27, 6);
+      const toothU = cone(head, 0.062, 0.3, plainMat("#FFF6DC", 0.45, seed + 40),
+        0.22 + i * 0.15, -0.27, sz * 0.29, 6);
       toothU.rotation.x = Math.PI;
-      cone(jaw, 0.04, 0.17, plainMat("#F2ECD8", 0.5, seed + 41),
-        0.2 + i * 0.14, 0.08, sz * 0.23, 6);
+      cone(jaw, 0.055, 0.24, plainMat("#FFF6DC", 0.45, seed + 41),
+        0.18 + i * 0.15, 0.12, sz * 0.25, 6);
     }
   }
   // kaki pendek bercakar
@@ -603,8 +626,8 @@ function crocodile(g: THREE.Group, ups: Updater[], x: number, y: number, z: numb
       seg.rotation.y = Math.sin(t * 1.5 - i * 0.65 + seed) * (0.1 + i * 0.055);
     });
     head.rotation.z = Math.sin(t * 0.8 + seed) * 0.045;
-    head.position.y = 0.58 + Math.sin(t * 1.1 + seed) * 0.03;
-    jaw.rotation.z = -(0.04 + Math.max(0, Math.sin(t * 0.55 + seed + u * 2.2)) * 0.16);
+    head.position.y = 0.88 + Math.sin(t * 1.1 + seed) * 0.035;
+    jaw.rotation.z = -(0.2 + Math.max(0, Math.sin(t * 0.55 + seed + u * 2.2)) * 0.14);
     grp.position.y = y + Math.sin(t * 0.9 + seed) * 0.025 * s;
     grp.rotation.z = Math.sin(t * 0.7 + seed) * 0.012;
   });
@@ -805,10 +828,10 @@ function riverBase(seed: number): { g: THREE.Group; ups: Updater[] } {
 // raksasa tengah depan, buaya kiri bawah, tudung king cobra kanan.
 export const makeEnvFrame1 = (): Asset3D => {
   const { g, ups } = forestBase(101);
-  heroBoard(g, 0, 5.85, -2.1, 4.55);
-  crocodile(g, ups, -1.28, 0.16, 1.25, 1.02, 111, 1);
-  kingCobra(g, ups, 1.72, 0.02, -0.35, 0.92, 113);
-  mosquito(g, ups, -0.55, 3.15, 2.75, 1.95, 117, 0.16);
+  heroBoard(g, 0, 6.05, -2.2, 4.7);
+  crocodile(g, ups, -1.18, 0.14, 1.9, 0.8, 111, 1);
+  kingCobra(g, ups, 1.62, 0.02, 0.45, 1.0, 113);
+  mosquito(g, ups, -0.42, 2.72, 2.95, 1.42, 117, 0.1);
   reeds(g, ups, 119, 16);
   return asset(g, 9, 8, 8, combine(ups));
 };
@@ -816,23 +839,23 @@ export const makeEnvFrame1 = (): Asset3D => {
 export const makeEnvRiverIntro = (): Asset3D => {
   const { g, ups } = riverBase(201);
   textBoard(g, ["3"], "BUAYA MUARA", -1.72, 4.35, -1.9, 2.1, "#173F3A", "#F5D98A");
-  crocodile(g, ups, 0.42, 0.08, 0.75, 1.32, 211, -1);
-  boat(g, ups, -0.95, 2.95, 213);
+  crocodile(g, ups, 0.72, 0.1, 1.35, 0.94, 211, -1, true);
+  boat(g, ups, -1.42, 3.25, 213);
   return asset(g, 9, 8, 8, combine(ups));
 };
 // S03 reptil terbesar: buaya utuh setengah terendam, label ukuran.
 export const makeEnvRiverWide = (): Asset3D => {
   const { g, ups } = riverBase(301);
   textBoard(g, ["BUAYA MUARA"], "LEWAT 6 METER", 0, 5.15, -2.3, 3.9);
-  crocodile(g, ups, -0.38, 0.05, 1.0, 1.48, 311, 1);
-  boat(g, ups, 1.05, 3.05, 313);
+  crocodile(g, ups, -0.55, 0.1, 1.45, 1.02, 311, 1, true);
+  boat(g, ups, 1.48, 3.3, 313);
   return asset(g, 9, 8, 8, combine(ups));
 };
 // S04 menunggu tepi sungai: kepala buaya besar dekat kamera.
 export const makeEnvRiverClose = (): Asset3D => {
   const { g, ups } = riverBase(401);
-  crocodile(g, ups, -0.82, 0.02, 1.55, 1.58, 411, 1);
-  boat(g, ups, 1.18, 3.1, 413);
+  crocodile(g, ups, -0.48, 0.08, 1.75, 1.14, 411, 1, true);
+  boat(g, ups, 1.5, 3.35, 413);
   mosquito(g, ups, 1.35, 3.6, 1.4, 0.34, 417, 0.5);
   return asset(g, 9, 8, 8, combine(ups));
 };
@@ -855,9 +878,9 @@ export const makeEnvCobraHood = (): Asset3D => {
   const { g, ups } = forestBase(701);
   kingCobra(g, ups, -0.55, 0.02, 0.85, 1.32, 711);
   for (const sx of [-1, 1]) {
-    const leaf = sph(g, 0.85, leafMat(720 + sx, 0x4A7434), sx * 2.05, 1.15, 3.6, 0.32);
+    const leaf = sph(g, 0.72, leafMat(720 + sx, 0x4A7434), sx * 2.45, 1.0, 3.6, 0.32);
     leaf.scale.x = 1.7; leaf.rotation.z = sx * -0.5;
-    const leaf2 = sph(g, 0.62, leafMat(724 + sx, 0x5E8A3E), sx * 1.95, 3.4, 3.7, 0.3);
+    const leaf2 = sph(g, 0.52, leafMat(724 + sx, 0x5E8A3E), sx * 2.4, 3.55, 3.7, 0.3);
     leaf2.scale.x = 1.6; leaf2.rotation.z = sx * 0.45;
   }
   ups.push((t) => {
@@ -1005,7 +1028,7 @@ function bedroomBase(seed: number, plate: boolean): { g: THREE.Group; ups: Updat
 // S08 nomor satu nyamuk: kamar malam, nyamuk melintasi lampu.
 export const makeEnvBedroomIntro = (): Asset3D => {
   const { g, ups } = bedroomBase(801, false);
-  mosquito(g, ups, 0.85, 3.15, 1.15, 0.72, 811, 0.85);
+  mosquito(g, ups, 0.42, 3.25, 1.55, 0.98, 811, 0.5);
   return asset(g, 9, 8, 8, combine(ups));
 };
 // S09 lewat malaria saja: nyamuk lebih dekat kelambu.
@@ -1025,10 +1048,10 @@ export const makeEnvBedroomPlate = (): Asset3D => {
 // besar di atas karakter tengah, buaya kiri, king cobra kanan.
 export const makeEnvFinale = (): Asset3D => {
   const { g, ups } = forestBase(1101);
-  textBoard(g, ["YANG MANA"], "PALING KAMU TAKUTI?", 0, 5.95, -2.5, 4.15, "#173F3A", "#F5D98A");
-  crocodile(g, ups, -1.55, 0.14, 0.95, 0.98, 1111, 1);
-  kingCobra(g, ups, 1.78, 0.02, 0.1, 0.88, 1113);
-  mosquito(g, ups, -0.25, 4.0, 2.8, 1.55, 1117, 0.25);
+  textBoard(g, ["YANG MANA"], "PALING KAMU TAKUTI?", 0, 6.2, -2.6, 4.15, "#173F3A", "#F5D98A");
+  crocodile(g, ups, -1.22, 0.14, 1.65, 0.78, 1111, 1);
+  kingCobra(g, ups, 1.58, 0.02, 0.55, 0.96, 1113);
+  mosquito(g, ups, -0.58, 3.42, 2.95, 1.24, 1117, 0.14);
   reeds(g, ups, 1119, 14);
   return asset(g, 9, 8, 8, combine(ups));
 };

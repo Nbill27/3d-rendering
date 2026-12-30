@@ -107,18 +107,18 @@ const SHOTS: Shot[] = [
   // kayu foreground parallax, buaya muncul di air.
   { id: "S02", start: 146, end: 203,
     segs: [{ until: 1, env: makeEnvRiverIntro, bg: "#D99A6A", floorY: 0.02, sun: "#FFD9A0", sunI: 1.95,
-      camFrom: [1.5, 2.7, 12.4], camTo: [-0.8, 2.3, 10.9], target: [-0.2, 2.95, -0.5], targetTo: [0.2, 2.85, -0.5],
+      camFrom: [1.35, 2.55, 12.4], camTo: [-0.65, 2.2, 10.9], target: [0.05, 2.72, -0.3], targetTo: [0.25, 2.62, -0.3],
       cast: [
-        { char: "CHAR_NELAYAN", x: -0.95, z: 2.95, y: 0.62, h: 2.55, seed: 21, gesture: "point", gu: win(0.1, 0.95), lookAt: 1 },
+        { char: "CHAR_NELAYAN", x: -1.42, z: 3.25, y: 0.62, h: 2.45, seed: 21, gesture: "point", gu: win(0.1, 0.95), lookAt: 1 },
       ],
       sprites: [] }] },
   // S03: Reptil hidup terbesar. Buaya utuh setengah terendam,
   // papan BUAYA MUARA LEWAT 6 METER, nelayan perahu kanan depan.
   { id: "S03", start: 204, end: 257,
     segs: [{ until: 1, env: makeEnvRiverWide, bg: "#D99A6A", floorY: 0.02, sun: "#FFD9A0", sunI: 1.95,
-      camFrom: [-1.55, 2.85, 12.7], camTo: [0.8, 2.45, 11.2], target: [0.2, 3.0, -0.5], targetTo: [-0.15, 2.9, -0.5],
+      camFrom: [-1.4, 2.7, 12.7], camTo: [0.65, 2.32, 11.2], target: [-0.05, 2.78, -0.3], targetTo: [-0.25, 2.68, -0.3],
       cast: [
-        { char: "CHAR_NELAYAN", x: 1.05, z: 3.05, y: 0.62, h: 2.55, seed: 31, facing: -1, gesture: "surprise", gu: win(0.1, 0.95), lookAt: -1 },
+        { char: "CHAR_NELAYAN", x: 1.48, z: 3.3, y: 0.62, h: 2.45, seed: 31, facing: -1, gesture: "surprise", gu: win(0.1, 0.95), lookAt: -1 },
       ],
       sprites: [] }] },
   // S04: jantannya bisa lewat enam meter, menunggu di tepi sungai.
@@ -126,9 +126,9 @@ const SHOTS: Shot[] = [
   // menyapu, nelayan mundur di perahu.
   { id: "S04", start: 258, end: 365,
     segs: [{ until: 1, env: makeEnvRiverClose, bg: "#D99A6A", floorY: 0.02, sun: "#FFD9A0", sunI: 1.95,
-      camFrom: [1.45, 2.35, 12.2], camTo: [-0.75, 2.05, 10.8], target: [-0.25, 2.55, -0.3], targetTo: [0.15, 2.45, -0.3],
+      camFrom: [1.3, 2.3, 12.2], camTo: [-0.6, 2.0, 10.8], target: [-0.15, 2.42, -0.2], targetTo: [0.05, 2.34, -0.2],
       cast: [
-        { char: "CHAR_NELAYAN", x: 1.18, z: 3.1, y: 0.62, h: 2.5, seed: 41, facing: -1, gesture: "surprise", gu: win(0.15, 0.98), lookAt: -1 },
+        { char: "CHAR_NELAYAN", x: 1.5, z: 3.35, y: 0.62, h: 2.4, seed: 41, facing: -1, gesture: "surprise", gu: win(0.15, 0.98), lookAt: -1 },
       ],
       sprites: [] }] },
   // S05: Nomor dua, king cobra. Lantai hutan lembap, cobra
@@ -193,10 +193,10 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvFinale, bg: "#BCD8D2", floorY: 0.02, sun: "#FFF1D8", sunI: 2.0,
       camFrom: [0.85, 2.95, 13.6], camTo: [-0.45, 2.6, 12.9], target: [-0.05, 3.0, -0.4], targetTo: [0.05, 2.92, -0.4],
       cast: [
-        { char: "CHAR_WARGA", x: 0.0, z: 3.35, h: 2.6, seed: 111, gesture: "orate", gu: win(0.15, 0.98) },
+        { char: "CHAR_WARGA", x: 0.08, z: 3.35, h: 2.42, seed: 111, gesture: "orate", gu: win(0.15, 0.98) },
       ],
       sprites: [
-        { id: "PROP_QUESTION", x: 1.18, y: 3.55, z: 2.2, h: 1.45, seed: 112, bob: 0.055, freq: 2.6, rock: 0.04, appear: [0.05, 0.3] },
+        { id: "PROP_QUESTION", x: 1.28, y: 3.35, z: 2.2, h: 1.3, seed: 112, bob: 0.055, freq: 2.6, rock: 0.04, appear: [0.05, 0.3] },
       ] }] },
 ];
 
