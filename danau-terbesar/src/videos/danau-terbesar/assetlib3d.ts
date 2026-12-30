@@ -734,7 +734,7 @@ export const makeEnvFrame1 = (): Asset3D => {
   hillRing(g, ups, 111, true);
   heroBoard(g, 0, 5.95, -2.35, 4.55);
   samosirIsland(g, ups, -0.62, -1.05, 1.12, 117);
-  labelOnPosts(g, "DANAU TOBA", -1.28, 1.5, 2.05, 2.25, "#173F3A", "#F5D98A");
+  labelOnPosts(g, "DANAU TOBA", -1.02, 1.42, 2.05, 1.95, "#173F3A", "#F5D98A");
   pineTree(g, ups, -3.15, 1.9, 1.0, 121);
   pineTree(g, ups, 3.25, 1.65, 0.9, 123);
   reeds(g, ups, 127, 16);
@@ -843,14 +843,14 @@ export const makeEnvTobaIntro = (): Asset3D => {
 // hijau memanjang persis di tengah, papan angka di bukit belakang.
 export const makeEnvTobaAerial = (): Asset3D => {
   const { g, ups } = aerialLake(901, 1.28);
-  textBoard(g, ["DANAU TOBA"], "1.130 KM2", 0, 5.6, -3.1, 4.1, "#8A2432", "#F8F2DC");
+  textBoard(g, ["DANAU TOBA"], "1.130 KM2", 0, 5.25, -3.1, 4.1, "#8A2432", "#F8F2DC");
   return asset(g, 10, 8, 9, combine(ups));
 };
 // S10 ada Pulau Samosir di tengahnya: aerial lebih dekat, pulau
 // paling besar, papan PULAU SAMOSIR, rumah dan pinus di pulau.
 export const makeEnvSamosirAerial = (): Asset3D => {
   const { g, ups } = aerialLake(1001, 1.58);
-  textBoard(g, ["PULAU SAMOSIR"], "DI TENGAH TOBA", 0, 5.75, -3.2, 4.15, "#173F3A", "#F5D98A");
+  textBoard(g, ["PULAU SAMOSIR"], "DI TENGAH TOBA", 0, 5.35, -3.2, 4.15, "#173F3A", "#F5D98A");
   return asset(g, 10, 8, 9, combine(ups));
 };
 // S11 penutup tepi Toba: loop visual frame 1, Samosir tengah,
@@ -860,7 +860,6 @@ export const makeEnvFinale = (): Asset3D => {
   hillRing(g, ups, 1111, true);
   textBoard(g, ["TOBA ATAU"], "TOWUTI?", 0, 5.85, -2.55, 4.0, "#173F3A", "#F5D98A");
   samosirIsland(g, ups, -0.55, -1.1, 1.05, 1117);
-  labelOnPosts(g, "DANAU TOBA", -1.55, 1.45, 2.0, 2.05, "#173F3A", "#F5D98A");
   pineTree(g, ups, -3.2, 1.85, 1.0, 1121);
   pineTree(g, ups, 3.25, 1.7, 0.92, 1123);
   reeds(g, ups, 1127, 16);

@@ -38,6 +38,9 @@ export const MOTION_FRAMES = 360;
 // tinggi dari ukuran file asli.
 const SPRITE_ASPECT: Record<string, number> = {
   PROP_QUESTION: 460 / 620,
+  ASSET_DANAU_SAMOSIR: 1800 / 1150,
+  ASSET_RUMAH_BOLON: 1400 / 1250,
+  ASSET_RUMAH_PANGGUNG: 1400 / 1250,
 };
 type TexMap = Map<string, THREE.Texture>;
 let spritePromise: Promise<TexMap> | null = null;
@@ -98,7 +101,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: 1.05, z: 3.35, h: 2.85, seed: 11, facing: -1, gesture: "surprise", gu: hold, lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [{ id: "ASSET_DANAU_SAMOSIR", x: -0.62, y: 0.62, z: 0.15, h: 2.05, seed: 12, bob: 0.02, freq: 1.6, rock: 0.008 }] }] },
   // S02: nomor satunya bekas ledakan gunung raksasa. Kerucut
   // kaldera berasap belakang danau, presenter menunjuk ke atas.
   { id: "S02", start: 62, end: 151,
@@ -107,7 +110,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: 1.02, z: 3.35, h: 2.85, seed: 21, facing: -1, gesture: "point", gu: win(0.1, 0.95), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [{ id: "ASSET_DANAU_SAMOSIR", x: -0.85, y: 0.55, z: 0.1, h: 1.75, seed: 22, bob: 0.02, freq: 1.6, rock: 0.008 }] }] },
   // S03: Nomor tiga, Danau Tempe di Sulawesi Selatan. Nelayan di
   // perahu kecil ilalang dan teratai, rumah panggung belakang.
   { id: "S03", start: 152, end: 246,
@@ -116,7 +119,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_NELAYAN_SULAWESI", x: -0.85, z: 2.9, y: 0.62, h: 2.55, seed: 31, gesture: "point", gu: win(0.1, 0.95), lookAt: 1 },
       ],
-      sprites: [] }] },
+      sprites: [{ id: "ASSET_RUMAH_PANGGUNG", x: 1.18, y: 0.32, z: -0.7, h: 2.65, seed: 32, bob: 0.008, freq: 1.4, rock: 0.004 }] }] },
   // S04: luasnya sekitar 350 kilometer persegi. Papan 350 KM2,
   // nelayan perahu kanan, danau dangkal membentang.
   { id: "S04", start: 247, end: 344,
@@ -125,7 +128,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_NELAYAN_SULAWESI", x: 1.02, z: 2.95, y: 0.62, h: 2.55, seed: 41, facing: -1, gesture: "orate", gu: win(0.1, 0.98), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [{ id: "ASSET_RUMAH_PANGGUNG", x: -1.22, y: 0.32, z: -0.7, h: 2.55, seed: 42, bob: 0.008, freq: 1.4, rock: 0.004 }] }] },
   // S05: dalamnya cuma sekitar 5 meter. Tongkat ukur merah putih,
   // dasar pasir terlihat, nelayan kaget di perahu kanan.
   { id: "S05", start: 345, end: 417,
@@ -161,7 +164,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: 1.02, z: 3.35, h: 2.85, seed: 81, facing: -1, gesture: "point", gu: win(0.1, 0.95), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [{ id: "ASSET_RUMAH_BOLON", x: -1.02, y: 0.28, z: 0.0, h: 2.95, seed: 82, bob: 0.006, freq: 1.3, rock: 0.003 }] }] },
   // S09: 1.130 kilometer persegi dari atas. Danau oval biru,
   // Samosir hijau memanjang di tengah, papan 1.130 KM2.
   { id: "S09", start: 642, end: 720,
@@ -170,7 +173,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: 1.08, z: 3.6, h: 2.55, seed: 91, facing: -1, gesture: "surprise", gu: win(0.1, 0.95), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [{ id: "ASSET_DANAU_SAMOSIR", x: -0.25, y: 0.85, z: 0.5, h: 2.55, seed: 92, bob: 0.025, freq: 1.5, rock: 0.008 }] }] },
   // S10: ada Pulau Samosir di tengahnya. Aerial lebih dekat,
   // pulau paling besar, presenter kiri menunjuk pulau.
   { id: "S10", start: 721, end: 790,
@@ -179,7 +182,7 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: -1.05, z: 3.6, h: 2.55, seed: 101, gesture: "point", gu: win(0.1, 0.95), lookAt: 1 },
       ],
-      sprites: [] }] },
+      sprites: [{ id: "ASSET_DANAU_SAMOSIR", x: 0.3, y: 0.85, z: 0.5, h: 2.75, seed: 102, bob: 0.025, freq: 1.5, rock: 0.008 }] }] },
   // S11: Kamu sudah pernah ke Toba, atau baru dengar Towuti?
   // Tepi Toba loop frame 1, presenter tengah menoleh kamera,
   // nelayan kiri, tanda tanya kanan atas.
@@ -191,6 +194,7 @@ const SHOTS: Shot[] = [
         { char: "CHAR_NELAYAN_SULAWESI", x: -1.02, z: 3.15, h: 2.45, seed: 113, gesture: "point", gu: win(0.2, 0.98), lookAt: 1 },
       ],
       sprites: [
+        { id: "ASSET_DANAU_SAMOSIR", x: -0.7, y: 1.05, z: -0.3, h: 1.85, seed: 110, bob: 0.02, freq: 1.6, rock: 0.008 },
         { id: "PROP_QUESTION", x: 1.2, y: 3.6, z: 2.2, h: 1.45, seed: 112, bob: 0.055, freq: 2.6, rock: 0.04, appear: [0.05, 0.3] },
       ] }] },
 ];
@@ -434,7 +438,7 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
       cast: [
         { char: "CHAR_NELAYAN_SULAWESI", x: -0.85, z: 2.9, y: 0.62, h: 2.55, seed: 201, gesture: "point", gu: win(0.1, 0.95) },
       ],
-      sprites: [] } },
+      sprites: [{ id: "ASSET_RUMAH_PANGGUNG", x: 1.18, y: 0.32, z: -0.7, h: 2.65, seed: 202, bob: 0.008, freq: 1.4, rock: 0.004 }] } },
   { label: "2 TONGKAT 5 METER", seg: {
       until: 1, env: makeEnvTempeShallow, bg: "#D8DCC2", floorY: 0.2, sunI: 2.05,
       camFrom: [0, 2.6, 11.4], camTo: [0, 2.6, 11.4], target: [0, 3.0, -0.4],
@@ -455,21 +459,21 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: -1.05, z: 3.6, h: 2.55, seed: 231, gesture: "point", gu: win(0.1, 0.95) },
       ],
-      sprites: [] } },
+      sprites: [{ id: "ASSET_DANAU_SAMOSIR", x: 0.3, y: 0.85, z: 0.5, h: 2.75, seed: 232, bob: 0.025, freq: 1.5, rock: 0.008 }] } },
   { label: "5 KAMERA DIAM", seg: {
       until: 1, env: makeEnvFrame1, bg: "#BCD8D2", floorY: 0.2, sun: "#FFF1D8", sunI: 2.0,
       camFrom: [0, 2.6, 11.4], camTo: [0, 2.6, 11.4], target: [0, 3.1, -0.4],
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: 1.05, z: 3.35, h: 2.85, seed: 241, facing: -1, gesture: "surprise", gu: hold },
       ],
-      sprites: [] } },
+      sprites: [{ id: "ASSET_DANAU_SAMOSIR", x: -0.62, y: 0.62, z: 0.15, h: 2.05, seed: 242, bob: 0.02, freq: 1.6, rock: 0.008 }] } },
   { label: "6 KAMERA GLIDE", glideCam: true, seg: {
       until: 1, env: makeEnvFrame1, bg: "#BCD8D2", floorY: 0.2, sun: "#FFF1D8", sunI: 2.0,
       camFrom: [-1.25, 2.95, 12.6], camTo: [0.55, 2.5, 11.1], target: [0.05, 3.15, -0.5], targetTo: [-0.1, 3.05, -0.5],
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: 1.05, z: 3.35, h: 2.85, seed: 241, facing: -1, gesture: "surprise", gu: hold },
       ],
-      sprites: [] } },
+      sprites: [{ id: "ASSET_DANAU_SAMOSIR", x: -0.62, y: 0.62, z: 0.15, h: 2.05, seed: 242, bob: 0.02, freq: 1.6, rock: 0.008 }] } },
 ];
 
 export const DanauTerbesarMotionTest: React.FC = () => {
