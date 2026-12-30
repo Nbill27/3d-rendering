@@ -1,0 +1,69 @@
+# Hewan Mematikan stills rev5 video5 tes 3 Paling. Push TERAKHIR.
+# Shot mids: 72 174 230 311 394 486 593 664 711 815 944, motion 20.
+name: Render Hewan Mematikan stills rev5
+on:
+  push:
+    branches: [hewan-mematikan]
+    paths: [.github/workflows/render-hewan-mematikan-stills-rev5.yml]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: HewanMematikan, frame: 72, name: "S01" }
+          - { comp: HewanMematikan, frame: 174, name: "S02" }
+          - { comp: HewanMematikan, frame: 230, name: "S03" }
+          - { comp: HewanMematikan, frame: 311, name: "S04" }
+          - { comp: HewanMematikan, frame: 394, name: "S05" }
+          - { comp: HewanMematikan, frame: 486, name: "S06" }
+          - { comp: HewanMematikan, frame: 593, name: "S07" }
+          - { comp: HewanMematikan, frame: 664, name: "S08" }
+          - { comp: HewanMematikan, frame: 711, name: "S09" }
+          - { comp: HewanMematikan, frame: 815, name: "S10" }
+          - { comp: HewanMematikan, frame: 944, name: "S11" }
+          - { comp: HewanMematikanMotionTest, frame: 0, name: "motion-buaya-00" }
+          - { comp: HewanMematikanMotionTest, frame: 15, name: "motion-buaya-15" }
+          - { comp: HewanMematikanMotionTest, frame: 30, name: "motion-buaya-30" }
+          - { comp: HewanMematikanMotionTest, frame: 45, name: "motion-buaya-45" }
+          - { comp: HewanMematikanMotionTest, frame: 60, name: "motion-cobra-00" }
+          - { comp: HewanMematikanMotionTest, frame: 75, name: "motion-cobra-15" }
+          - { comp: HewanMematikanMotionTest, frame: 90, name: "motion-cobra-30" }
+          - { comp: HewanMematikanMotionTest, frame: 105, name: "motion-cobra-45" }
+          - { comp: HewanMematikanMotionTest, frame: 120, name: "motion-nyamuk-00" }
+          - { comp: HewanMematikanMotionTest, frame: 135, name: "motion-nyamuk-15" }
+          - { comp: HewanMematikanMotionTest, frame: 150, name: "motion-nyamuk-30" }
+          - { comp: HewanMematikanMotionTest, frame: 165, name: "motion-nyamuk-45" }
+          - { comp: HewanMematikanMotionTest, frame: 180, name: "motion-perahu-00" }
+          - { comp: HewanMematikanMotionTest, frame: 195, name: "motion-perahu-15" }
+          - { comp: HewanMematikanMotionTest, frame: 210, name: "motion-perahu-30" }
+          - { comp: HewanMematikanMotionTest, frame: 225, name: "motion-perahu-45" }
+          - { comp: HewanMematikanMotionTest, frame: 240, name: "motion-kamera-diam-00" }
+          - { comp: HewanMematikanMotionTest, frame: 285, name: "motion-kamera-diam-45" }
+          - { comp: HewanMematikanMotionTest, frame: 300, name: "motion-kamera-glide-00" }
+          - { comp: HewanMematikanMotionTest, frame: 345, name: "motion-kamera-glide-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: hewan-mematikan }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: hewan-mematikan
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: hewan-mematikan
+      - run: npx remotion browser install
+        working-directory: hewan-mematikan
+      - run: |
+          mkdir -p stills-out
+          npx remotion still src/index.ts ${{ matrix.comp }} stills-out/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: hewan-mematikan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hewan-mematikan-stills-rev5-${{ matrix.name }}
+          path: hewan-mematikan/stills-out/${{ matrix.name }}.jpg
+          retention-days: 2
