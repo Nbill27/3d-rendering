@@ -1,0 +1,69 @@
+# Danau Terbesar stills slot 31 Des tes 3 paling. Push TERAKHIR.
+# Shot mids: 30 106 199 295 381 447 525 607 681 755 860, motion 20.
+name: Render Danau Terbesar stills rev3
+on:
+  push:
+    branches: [danau-terbesar]
+    paths: [.github/workflows/render-danau-terbesar-stills-rev3.yml]
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - { comp: DanauTerbesar, frame: 30, name: "S01" }
+          - { comp: DanauTerbesar, frame: 106, name: "S02" }
+          - { comp: DanauTerbesar, frame: 199, name: "S03" }
+          - { comp: DanauTerbesar, frame: 295, name: "S04" }
+          - { comp: DanauTerbesar, frame: 381, name: "S05" }
+          - { comp: DanauTerbesar, frame: 447, name: "S06" }
+          - { comp: DanauTerbesar, frame: 525, name: "S07" }
+          - { comp: DanauTerbesar, frame: 607, name: "S08" }
+          - { comp: DanauTerbesar, frame: 681, name: "S09" }
+          - { comp: DanauTerbesar, frame: 755, name: "S10" }
+          - { comp: DanauTerbesar, frame: 860, name: "S11" }
+          - { comp: DanauTerbesarMotionTest, frame: 0, name: "motion-perahu-00" }
+          - { comp: DanauTerbesarMotionTest, frame: 15, name: "motion-perahu-15" }
+          - { comp: DanauTerbesarMotionTest, frame: 30, name: "motion-perahu-30" }
+          - { comp: DanauTerbesarMotionTest, frame: 45, name: "motion-perahu-45" }
+          - { comp: DanauTerbesarMotionTest, frame: 60, name: "motion-tongkat-00" }
+          - { comp: DanauTerbesarMotionTest, frame: 75, name: "motion-tongkat-15" }
+          - { comp: DanauTerbesarMotionTest, frame: 90, name: "motion-tongkat-30" }
+          - { comp: DanauTerbesarMotionTest, frame: 105, name: "motion-tongkat-45" }
+          - { comp: DanauTerbesarMotionTest, frame: 120, name: "motion-hutan-00" }
+          - { comp: DanauTerbesarMotionTest, frame: 135, name: "motion-hutan-15" }
+          - { comp: DanauTerbesarMotionTest, frame: 150, name: "motion-hutan-30" }
+          - { comp: DanauTerbesarMotionTest, frame: 165, name: "motion-hutan-45" }
+          - { comp: DanauTerbesarMotionTest, frame: 180, name: "motion-aerial-00" }
+          - { comp: DanauTerbesarMotionTest, frame: 195, name: "motion-aerial-15" }
+          - { comp: DanauTerbesarMotionTest, frame: 210, name: "motion-aerial-30" }
+          - { comp: DanauTerbesarMotionTest, frame: 225, name: "motion-aerial-45" }
+          - { comp: DanauTerbesarMotionTest, frame: 240, name: "motion-kamera-diam-00" }
+          - { comp: DanauTerbesarMotionTest, frame: 285, name: "motion-kamera-diam-45" }
+          - { comp: DanauTerbesarMotionTest, frame: 300, name: "motion-kamera-glide-00" }
+          - { comp: DanauTerbesarMotionTest, frame: 345, name: "motion-kamera-glide-45" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: danau-terbesar }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: danau-terbesar
+      - run: |
+          for f in public/fonts/*.ttf.b64; do base64 -d "$f" > "${f%.b64}"; done
+        working-directory: danau-terbesar
+      - run: npx remotion browser install
+        working-directory: danau-terbesar
+      - run: |
+          mkdir -p stills-out
+          npx remotion still src/index.ts ${{ matrix.comp }} stills-out/${{ matrix.name }}.jpg --frame=${{ matrix.frame }} --timeout=600000
+        working-directory: danau-terbesar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: danau-terbesar-stills-rev3-${{ matrix.name }}
+          path: danau-terbesar/stills-out/${{ matrix.name }}.jpg
+          retention-days: 2
