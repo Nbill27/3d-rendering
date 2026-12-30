@@ -107,7 +107,7 @@ const SHOTS: Shot[] = [
   // kayu foreground parallax, buaya muncul di air.
   { id: "S02", start: 146, end: 203,
     segs: [{ until: 1, env: makeEnvRiverIntro, bg: "#D99A6A", floorY: 0.02, sun: "#FFD9A0", sunI: 1.95,
-      camFrom: [1.35, 2.55, 12.4], camTo: [-0.65, 2.2, 10.9], target: [0.05, 2.72, -0.3], targetTo: [0.25, 2.62, -0.3],
+      camFrom: [1.35, 2.4, 12.4], camTo: [-0.65, 2.05, 10.9], target: [0.05, 2.48, -0.3], targetTo: [0.25, 2.4, -0.3],
       cast: [
         { char: "CHAR_NELAYAN", x: -1.42, z: 3.25, y: 0.62, h: 2.45, seed: 21, gesture: "point", gu: win(0.1, 0.95), lookAt: 1 },
       ],
@@ -116,7 +116,7 @@ const SHOTS: Shot[] = [
   // papan BUAYA MUARA LEWAT 6 METER, nelayan perahu kanan depan.
   { id: "S03", start: 204, end: 257,
     segs: [{ until: 1, env: makeEnvRiverWide, bg: "#D99A6A", floorY: 0.02, sun: "#FFD9A0", sunI: 1.95,
-      camFrom: [-1.4, 2.7, 12.7], camTo: [0.65, 2.32, 11.2], target: [-0.05, 2.78, -0.3], targetTo: [-0.25, 2.68, -0.3],
+      camFrom: [-1.4, 2.55, 12.7], camTo: [0.65, 2.18, 11.2], target: [-0.05, 2.55, -0.3], targetTo: [-0.25, 2.46, -0.3],
       cast: [
         { char: "CHAR_NELAYAN", x: 1.48, z: 3.3, y: 0.62, h: 2.45, seed: 31, facing: -1, gesture: "surprise", gu: win(0.1, 0.95), lookAt: -1 },
       ],
@@ -126,7 +126,7 @@ const SHOTS: Shot[] = [
   // menyapu, nelayan mundur di perahu.
   { id: "S04", start: 258, end: 365,
     segs: [{ until: 1, env: makeEnvRiverClose, bg: "#D99A6A", floorY: 0.02, sun: "#FFD9A0", sunI: 1.95,
-      camFrom: [1.3, 2.3, 12.2], camTo: [-0.6, 2.0, 10.8], target: [-0.15, 2.42, -0.2], targetTo: [0.05, 2.34, -0.2],
+      camFrom: [1.3, 2.15, 12.2], camTo: [-0.6, 1.88, 10.8], target: [-0.15, 2.22, -0.2], targetTo: [0.05, 2.15, -0.2],
       cast: [
         { char: "CHAR_NELAYAN", x: 1.5, z: 3.35, y: 0.62, h: 2.4, seed: 41, facing: -1, gesture: "surprise", gu: win(0.15, 0.98), lookAt: -1 },
       ],
