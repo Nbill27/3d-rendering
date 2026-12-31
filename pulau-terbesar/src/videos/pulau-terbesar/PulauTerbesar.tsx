@@ -1,4 +1,5 @@
-// PulauTerbesar.tsx - gaya normal INFOIN AJA, slot 31 Des 2026.
+// PulauTerbesar.tsx rev2 - gaya normal INFOIN AJA, slot 1 Jan 2027.
+// Asset peta pulau proper PNG kode Pillow mengganti poligon lama.
 // Karakter 2D part-rig baru (presenter Batak sortali selempang
 // ulos, nelayan Sulawesi ikat kepala) di dunia 3D code-built
 // realism, papan label boleh, bukan kit Ricks, bukan gaya tanpa
@@ -38,6 +39,10 @@ export const MOTION_FRAMES = 360;
 // tinggi dari ukuran file asli.
 const SPRITE_ASPECT: Record<string, number> = {
   PROP_QUESTION: 460 / 620,
+  ASSET_PETA_SUMATERA: 1600 / 1400,
+  ASSET_PETA_KALIMANTAN: 1600 / 1400,
+  ASSET_PETA_PAPUA: 1600 / 1400,
+  ASSET_PETA_JAWA: 1600 / 1400,
 };
 type TexMap = Map<string, THREE.Texture>;
 let spritePromise: Promise<TexMap> | null = null;
@@ -98,7 +103,9 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: 1.05, z: 3.35, h: 2.85, seed: 11, facing: -1, gesture: "surprise", gu: hold, lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [
+        { id: "ASSET_PETA_PAPUA", x: -0.78, y: 0.12, z: -0.85, h: 3.55, seed: 12, bob: 0.008, freq: 1.3, rock: 0.003 },
+      ] }] },
   // S02: nomor satunya bekas ledakan gunung raksasa. Kerucut
   // kaldera berasap belakang danau, presenter menunjuk ke atas.
   { id: "S02", start: 61, end: 120,
@@ -107,7 +114,9 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: 1.02, z: 3.35, h: 2.85, seed: 21, facing: -1, gesture: "point", gu: win(0.1, 0.95), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [
+        { id: "ASSET_PETA_JAWA", x: -0.78, y: 0.12, z: -0.85, h: 3.55, seed: 22, bob: 0.008, freq: 1.3, rock: 0.003 },
+      ] }] },
   // S03: Nomor tiga, Danau Tempe di Sulawesi Selatan. Nelayan di
   // perahu kecil ilalang dan teratai, rumah panggung belakang.
   { id: "S03", start: 121, end: 164,
@@ -116,7 +125,9 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_NELAYAN_SULAWESI", x: -0.85, z: 2.9, y: 0.62, h: 2.55, seed: 31, gesture: "point", gu: win(0.1, 0.95), lookAt: 1 },
       ],
-      sprites: [] }] },
+      sprites: [
+        { id: "ASSET_PETA_SUMATERA", x: 0.28, y: 0.12, z: -0.85, h: 3.55, seed: 32, bob: 0.008, freq: 1.3, rock: 0.003 },
+      ] }] },
   // S04: luasnya sekitar 350 kilometer persegi. Papan 350 KM2,
   // nelayan perahu kanan, danau dangkal membentang.
   { id: "S04", start: 165, end: 285,
@@ -125,7 +136,9 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_NELAYAN_SULAWESI", x: 1.02, z: 2.95, y: 0.62, h: 2.55, seed: 41, facing: -1, gesture: "orate", gu: win(0.1, 0.98), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [
+        { id: "ASSET_PETA_SUMATERA", x: -0.78, y: 0.12, z: -0.85, h: 3.55, seed: 42, bob: 0.008, freq: 1.3, rock: 0.003 },
+      ] }] },
   // S05: dalamnya cuma sekitar 5 meter. Tongkat ukur merah putih,
   // dasar pasir terlihat, nelayan kaget di perahu kanan.
   { id: "S05", start: 286, end: 388,
@@ -134,7 +147,9 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_NELAYAN_SULAWESI", x: 1.08, z: 3.0, y: 0.62, h: 2.5, seed: 51, facing: -1, gesture: "surprise", gu: win(0.1, 0.95), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [
+        { id: "ASSET_PETA_SUMATERA", x: -0.78, y: 0.12, z: -0.85, h: 3.55, seed: 52, bob: 0.008, freq: 1.3, rock: 0.003 },
+      ] }] },
   // S06: Nomor dua, Danau Towuti. Hutan Sulawesi rapat, kabut
   // tipis, nelayan perahu kiri menunjuk papan.
   { id: "S06", start: 389, end: 566,
@@ -143,7 +158,10 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_NELAYAN_SULAWESI", x: -0.9, z: 2.9, y: 0.62, h: 2.55, seed: 61, gesture: "point", gu: win(0.1, 0.95), lookAt: 1 },
       ],
-      sprites: [] }] },
+      sprites: [
+        { id: "ASSET_PETA_SUMATERA", x: -0.55, y: 0.3, z: -0.9, h: 3.3, seed: 62, bob: 0.008, freq: 1.3, rock: 0.003 },
+        { id: "ASSET_PETA_JAWA", x: 1.28, y: 0.05, z: 0.15, h: 1.6, seed: 63, bob: 0.01, freq: 1.5, rock: 0.004 },
+      ] }] },
   // S07: luasnya 561 kilometer persegi. Papan 561 KM2, hutan
   // bukit, perahu kecil tengah, nelayan tepi kanan menunjuk.
   { id: "S07", start: 567, end: 611,
@@ -152,7 +170,9 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_NELAYAN_SULAWESI", x: 1.08, z: 3.35, h: 2.7, seed: 71, facing: -1, gesture: "point", gu: win(0.1, 0.98), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [
+        { id: "ASSET_PETA_KALIMANTAN", x: -0.78, y: 0.12, z: -0.85, h: 3.55, seed: 72, bob: 0.008, freq: 1.3, rock: 0.003 },
+      ] }] },
   // S08: Nomor satu, Danau Toba. Rumah bolon kiri, pinus, Samosir
   // tengah belakang, presenter menunjuk papan nomor satu.
   { id: "S08", start: 612, end: 782,
@@ -161,7 +181,9 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: 1.02, z: 3.35, h: 2.85, seed: 81, facing: -1, gesture: "point", gu: win(0.1, 0.95), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [
+        { id: "ASSET_PETA_KALIMANTAN", x: -0.78, y: 0.12, z: -0.85, h: 3.55, seed: 82, bob: 0.008, freq: 1.3, rock: 0.003 },
+      ] }] },
   // S09: 1.130 kilometer persegi dari atas. Danau oval biru,
   // Samosir hijau memanjang di tengah, papan 1.130 KM2.
   { id: "S09", start: 783, end: 835,
@@ -170,7 +192,9 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: 1.08, z: 3.6, h: 2.55, seed: 91, facing: -1, gesture: "surprise", gu: win(0.1, 0.95), lookAt: -1 },
       ],
-      sprites: [] }] },
+      sprites: [
+        { id: "ASSET_PETA_PAPUA", x: -0.78, y: 0.12, z: -0.85, h: 3.55, seed: 92, bob: 0.008, freq: 1.3, rock: 0.003 },
+      ] }] },
   // S10: ada Pulau Samosir di tengahnya. Aerial lebih dekat,
   // pulau paling besar, presenter kiri menunjuk pulau.
   { id: "S10", start: 836, end: 991,
@@ -179,7 +203,9 @@ const SHOTS: Shot[] = [
       cast: [
         { char: "CHAR_PRESENTER_BATAK", x: -1.05, z: 3.6, h: 2.55, seed: 101, gesture: "point", gu: win(0.1, 0.95), lookAt: 1 },
       ],
-      sprites: [] }] },
+      sprites: [
+        { id: "ASSET_PETA_PAPUA", x: 0.18, y: 0.12, z: -0.85, h: 3.55, seed: 102, bob: 0.008, freq: 1.3, rock: 0.003 },
+      ] }] },
   // S11: Kamu sudah pernah ke Toba, atau baru dengar Towuti?
   // Tepi Toba loop frame 1, presenter tengah menoleh kamera,
   // nelayan kiri, tanda tanya kanan atas.
@@ -187,10 +213,11 @@ const SHOTS: Shot[] = [
     segs: [{ until: 1, env: makeEnvFinale, bg: "#BCD8D2", floorY: 0.2, sun: "#FFF1D8", sunI: 2.0,
       camFrom: [0.85, 2.95, 13.4], camTo: [-0.45, 2.6, 12.7], target: [-0.05, 3.05, -0.4], targetTo: [0.05, 2.95, -0.4],
       cast: [
-        { char: "CHAR_PRESENTER_BATAK", x: 0.18, z: 3.4, h: 2.75, seed: 111, gesture: "orate", gu: win(0.15, 0.98) },
-        { char: "CHAR_NELAYAN_SULAWESI", x: -1.02, z: 3.15, h: 2.45, seed: 113, gesture: "point", gu: win(0.2, 0.98), lookAt: 1 },
+        { char: "CHAR_PRESENTER_BATAK", x: 0.95, z: 3.4, h: 2.75, seed: 111, gesture: "orate", gu: win(0.15, 0.98) },
+        { char: "CHAR_NELAYAN_SULAWESI", x: -1.2, z: 3.15, h: 2.45, seed: 113, gesture: "point", gu: win(0.2, 0.98), lookAt: 1 },
       ],
       sprites: [
+        { id: "ASSET_PETA_PAPUA", x: -0.3, y: 0.35, z: -0.9, h: 3.25, seed: 110, bob: 0.008, freq: 1.3, rock: 0.003 },
         { id: "PROP_QUESTION", x: 1.2, y: 3.6, z: 2.2, h: 1.45, seed: 112, bob: 0.055, freq: 2.6, rock: 0.04, appear: [0.05, 0.3] },
       ] }] },
 ];
@@ -434,7 +461,7 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
       cast: [
         { char: "CHAR_NELAYAN_SULAWESI", x: -0.85, z: 2.9, y: 0.62, h: 2.55, seed: 201, gesture: "point", gu: win(0.1, 0.95) },
       ],
-      sprites: [] } },
+      sprites: [{ id: "ASSET_PETA_SUMATERA", x: 0.28, y: 0.12, z: -0.85, h: 3.55, seed: 202, bob: 0.008, freq: 1.3, rock: 0.003 }] } },
   { label: "2 TONGKAT 5 METER", seg: {
       until: 1, env: makeEnvTempeShallow, bg: "#D8DCC2", floorY: 0.2, sunI: 2.05,
       camFrom: [0, 2.6, 11.4], camTo: [0, 2.6, 11.4], target: [0, 3.0, -0.4],
@@ -448,7 +475,7 @@ const MOTION_SEGS: Array<{ label: string; seg: Seg; glideCam?: boolean }> = [
       cast: [
         { char: "CHAR_NELAYAN_SULAWESI", x: 1.08, z: 3.35, h: 2.7, seed: 221, facing: -1, gesture: "point", gu: win(0.1, 0.95) },
       ],
-      sprites: [] } },
+      sprites: [{ id: "ASSET_PETA_KALIMANTAN", x: -0.78, y: 0.12, z: -0.85, h: 3.55, seed: 222, bob: 0.008, freq: 1.3, rock: 0.003 }] } },
   { label: "4 AERIAL SAMOSIR", seg: {
       until: 1, env: makeEnvSamosirAerial, bg: "#BCD8D2", floorY: 0.2, sun: "#FFF1D8", sunI: 2.0,
       camFrom: [0, 7.8, 12.0], camTo: [0, 7.8, 12.0], target: [0, 1.4, -0.7],

@@ -671,15 +671,6 @@ export function depthGauge(g: THREE.Group, ups: Updater[], x: number, z: number,
     grp.rotation.z = Math.sin(t * 0.9 + seed) * 0.016;
   });
 }
-function labelOnPosts(g: THREE.Group, text: string, x: number, y: number,
-  z: number, w: number, bg: string, fg: string) {
-  flatLabel(g, text, x, y, z, w, w * 0.27, bg, fg);
-  for (const sx of [-w / 2 + 0.22, w / 2 - 0.22]) {
-    const postH = Math.max(0.4, y - w * 0.14);
-    cyl(g, 0.055, 0.075, postH, woodMat(true), x + sx, postH / 2, z - 0.08, 9);
-    contact(g, x + sx, z - 0.08, 0.2, 0.3, 0.2);
-  }
-}
 function lakeBase(seed: number, sky: SkyKind, water = "#2E7E96",
   ground: "sand" | "sandPale" | "grass" = "grass"): { g: THREE.Group; ups: Updater[] } {
   const { g, ups } = outdoorBase(seed, sky, ground);
@@ -691,14 +682,14 @@ function lakeBase(seed: number, sky: SkyKind, water = "#2E7E96",
 function forestLakeBase(seed: number): { g: THREE.Group; ups: Updater[] } {
   const { g, ups } = lakeBase(seed, "day", "#2E6E72");
   hillRing(g, ups, seed + 11, false);
-  for (const [x, z, s] of [[-3.5, -1.5, 1.25], [3.6, -1.7, 1.35], [-2.9, 0.4, 0.95],
-    [3.0, 0.2, 1.0]] as Array<[number, number, number]>) {
+  for (const [x, z, s] of [[-4.4, -1.5, 1.25], [4.5, -1.7, 1.35], [-4.0, 0.4, 0.95],
+    [4.1, 0.2, 1.0]] as Array<[number, number, number]>) {
     treeRound(g, x, z, s, ups, seed + Math.round(x * 13));
   }
-  bush(g, -2.75, 1.15, 0.8, seed + 29);
-  bush(g, 2.8, 1.0, 0.85, seed + 30);
-  palmTree(g, -3.3, 1.7, 0.9, ups, seed + 31, 0.15);
-  palmTree(g, 3.35, 1.55, 0.85, ups, seed + 37, -0.14);
+  bush(g, -3.6, 1.15, 0.8, seed + 29);
+  bush(g, 3.65, 1.0, 0.85, seed + 30);
+  palmTree(g, -4.0, 1.7, 0.9, ups, seed + 31, 0.15);
+  palmTree(g, 4.05, 1.55, 0.85, ups, seed + 37, -0.14);
   fallingLeaves(g, ups, seed + 41);
   ups.push(steamColumn(g, -2.2, 0.5, -2.6, seed + 43, 0.85));
   ups.push(steamColumn(g, 2.4, 0.5, -2.9, seed + 47, 0.7));
@@ -727,43 +718,14 @@ export function aerialLake(seed: number, islandScale: number): { g: THREE.Group;
 }
 
 
-// Peta pulau poligon kode di papan easel bertiang, bentuk terbaca.
-const ISLAND_SHAPES: Record<string, Array<[number, number]>> = {
-  sumatera: [[-1.7,1.25],[-1.25,1.45],[-0.75,1.05],[-0.15,0.55],[0.45,0.05],[1.05,-0.5],[1.65,-1.05],[1.45,-1.35],[0.85,-0.95],[0.2,-0.45],[-0.45,0.05],[-1.05,0.55],[-1.55,0.85]],
-  kalimantan: [[-1.5,0.75],[-1.05,1.25],[-0.25,1.45],[0.65,1.25],[1.45,1.5],[1.7,1.05],[1.25,0.65],[1.55,0.05],[1.15,-0.75],[0.45,-1.3],[-0.45,-1.35],[-1.25,-0.85],[-1.65,-0.1]],
-  papua: [[-2.05,0.75],[-1.75,1.25],[-1.25,1.15],[-1.05,0.7],[-0.55,0.85],[0.25,0.75],[1.05,0.45],[1.95,-0.25],[2.15,-0.65],[1.35,-0.55],[0.45,-0.45],[-0.45,-0.35],[-1.15,-0.15],[-1.65,0.25]],
-  jawa: [[-1.8,0.25],[-1.2,0.5],[-0.3,0.42],[0.7,0.48],[1.8,0.2],[1.65,-0.25],[0.6,-0.42],[-0.7,-0.4],[-1.7,-0.2]],
-};
-function islandMap(g: THREE.Group, ups: Updater[], kind: string, x: number, y: number, z: number, s: number, seed: number, color = 0x527E3A) {
-  const grp = new THREE.Group(); grp.position.set(x, y, z); grp.scale.setScalar(s); g.add(grp);
-  box(grp, 4.7, 3.35, 0.14, woodMat(true), 0, 0, -0.1);
-  const sea = mesh(grp, new THREE.PlaneGeometry(4.45, 3.1), new THREE.MeshStandardMaterial({ color: "#2E7E96", roughness: 0.35, emissive: "#2E7E96", emissiveIntensity: 0.16 }), 0, 0, 0.0);
-  sea.castShadow = false;
-  const pts = ISLAND_SHAPES[kind];
-  for (const [scale, mat, zz] of [[1.08, plainMat("#D9BE8E", 0.95, seed), 0.03], [1.0, leafMat(seed + 2, color), 0.09]] as Array<[number, THREE.Material, number]>) {
-    const shape = new THREE.Shape();
-    pts.forEach(([px, py], i) => { if (i === 0) shape.moveTo(px * scale, py * scale); else shape.lineTo(px * scale, py * scale); });
-    shape.closePath();
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 });
-    mesh(grp, geo, mat, 0, 0, zz);
-  }
-  for (const [px, py] of [[-0.9, 0.45], [0.1, -0.1], [0.95, 0.35]] as Array<[number, number]>) {
-    cone(grp, 0.22, 0.55, leafMat(seed + 5, 0x2E5A38), px, py, 0.32, 10).rotation.x = Math.PI / 2;
-  }
-  for (const sx of [-1.75, 1.75]) {
-    cyl(g, 0.07, 0.09, Math.max(0.5, y - 1.55 * s), woodMat(true), x + sx * s, Math.max(0.25, (y - 1.55 * s) / 2), z - 0.18, 9);
-  }
-  ups.push((t) => { grp.rotation.z = Math.sin(t * 0.7 + seed) * 0.008; });
-  return grp;
-}
+// Peta pulau asset PNG proper dipasang sebagai sprite di
+// PulauTerbesar.tsx, poligon lama dan label bawah dihapus rev2.
 
 // ---------------------------------------------------------------- envs
 export const makeEnvFrame1 = (): Asset3D => {
   const { g, ups } = lakeBase(101, "day");
   hillRing(g, ups, 111, false);
   heroBoard(g, 0, 6.05, -2.5, 4.55);
-  islandMap(g, ups, "papua", -0.75, 2.65, -1.15, 0.82, 117);
-  labelOnPosts(g, "PULAU PAPUA", -1.28, 1.15, 2.05, 2.25, "#173F3A", "#F5D98A");
   palmTree(g, -3.15, 1.9, 0.95, ups, 121, 0.14);
   palmTree(g, 3.25, 1.65, 0.88, ups, 123, -0.13);
   reeds(g, ups, 127, 14);
@@ -774,8 +736,6 @@ export const makeEnvCaldera = (): Asset3D => {
   const { g, ups } = lakeBase(201, "dawn", "#3A7E8E");
   hillRing(g, ups, 217, false);
   textBoard(g, ["BUKAN"], "JAWA", 0.55, 5.5, -2.5, 3.8, "#5E2A22", "#F5D98A");
-  islandMap(g, ups, "jawa", -0.85, 2.55, -1.1, 0.78, 219, 0x6E8A3A);
-  labelOnPosts(g, "PULAU JAWA", -1.25, 1.1, 2.0, 2.1, "#5E2A22", "#F5D98A");
   palmTree(g, 3.1, 1.7, 0.92, ups, 221, -0.12);
   reeds(g, ups, 223, 14);
   return asset(g, 9, 8, 8, combine(ups));
@@ -784,7 +744,6 @@ export const makeEnvTempeIntro = (): Asset3D => {
   const { g, ups } = lakeBase(301, "hot", "#4E8A72");
   hillRing(g, ups, 311, false);
   textBoard(g, ["3"], "SUMATERA", 1.68, 4.65, -2.0, 2.3, "#2E5A38", "#F5D98A");
-  islandMap(g, ups, "sumatera", -0.95, 2.65, -1.1, 0.82, 313);
   reeds(g, ups, 317, 22);
   boat(g, ups, -0.85, 2.9, 321);
   fishJump(g, ups, 1.35, 0.55, 323);
@@ -794,7 +753,6 @@ export const makeEnvTempeWide = (): Asset3D => {
   const { g, ups } = lakeBase(401, "hot", "#4E8A72");
   hillRing(g, ups, 411, false);
   textBoard(g, ["SUMATERA"], "473 RIBU KM2", 0, 5.45, -2.4, 4.05, "#2E5A38", "#F5D98A");
-  islandMap(g, ups, "sumatera", -0.65, 2.55, -1.15, 0.88, 413);
   reeds(g, ups, 417, 24);
   boat(g, ups, 1.02, 2.95, 421);
   fishJump(g, ups, -1.5, 0.7, 423);
@@ -804,8 +762,6 @@ export const makeEnvTempeShallow = (): Asset3D => {
   const { g, ups } = lakeBase(501, "hot", "#5E9A7E");
   hillRing(g, ups, 511, false);
   textBoard(g, ["SELURUHNYA"], "MILIK INDONESIA", 0.35, 5.45, -2.45, 4.0, "#2E5A38", "#F5D98A");
-  islandMap(g, ups, "sumatera", -0.85, 2.6, -1.1, 0.85, 513);
-  labelOnPosts(g, "SUMATERA", -1.35, 1.05, 2.0, 1.95, "#173F3A", "#F5D98A");
   reeds(g, ups, 517, 20);
   boat(g, ups, 1.08, 3.0, 521);
   fishJump(g, ups, 0.15, 0.35, 523);
@@ -814,8 +770,6 @@ export const makeEnvTempeShallow = (): Asset3D => {
 export const makeEnvTowutiIntro = (): Asset3D => {
   const { g, ups } = forestLakeBase(601);
   textBoard(g, ["JAWA 128 RIBU"], "SUMATERA 4X JAWA", 0, 5.5, -2.45, 4.15, "#5E2A22", "#F5D98A");
-  islandMap(g, ups, "sumatera", -1.05, 2.75, -1.1, 0.72, 613);
-  islandMap(g, ups, "jawa", 1.35, 1.65, -0.55, 0.42, 615, 0x6E8A3A);
   reeds(g, ups, 617, 18);
   boat(g, ups, -0.9, 2.9, 621);
   fishJump(g, ups, 1.45, 0.6, 623);
@@ -824,7 +778,6 @@ export const makeEnvTowutiIntro = (): Asset3D => {
 export const makeEnvTowutiWide = (): Asset3D => {
   const { g, ups } = forestLakeBase(701);
   textBoard(g, ["2"], "KALIMANTAN", 1.68, 4.65, -2.0, 2.35, "#173F3A", "#F5D98A");
-  islandMap(g, ups, "kalimantan", -0.95, 2.65, -1.1, 0.82, 713);
   reeds(g, ups, 717, 20);
   boat(g, ups, -0.55, 1.15, 721);
   fishJump(g, ups, 1.6, 0.45, 725);
@@ -834,8 +787,6 @@ export const makeEnvTobaIntro = (): Asset3D => {
   const { g, ups } = lakeBase(801, "day");
   hillRing(g, ups, 811, false);
   textBoard(g, ["KALIMANTAN"], "743 RIBU KM2", 0, 5.5, -2.45, 4.1, "#173F3A", "#F5D98A");
-  islandMap(g, ups, "kalimantan", -0.75, 2.6, -1.15, 0.86, 813);
-  labelOnPosts(g, "MALAYSIA BRUNEI", -1.3, 1.05, 2.0, 2.35, "#173F3A", "#F5D98A");
   palmTree(g, 3.2, 1.75, 0.92, ups, 821, -0.12);
   reeds(g, ups, 827, 14);
   return asset(g, 9, 8, 8, combine(ups));
@@ -844,7 +795,6 @@ export const makeEnvTobaAerial = (): Asset3D => {
   const { g, ups } = lakeBase(901, "day");
   hillRing(g, ups, 911, false);
   textBoard(g, ["1"], "PAPUA", 1.68, 4.65, -2.0, 2.2, "#8A2432", "#F8F2DC");
-  islandMap(g, ups, "papua", -0.95, 2.65, -1.1, 0.82, 913);
   palmTree(g, -3.2, 1.85, 0.95, ups, 921, 0.13);
   palmTree(g, 3.25, 1.7, 0.9, ups, 923, -0.12);
   reeds(g, ups, 927, 14);
@@ -855,8 +805,6 @@ export const makeEnvSamosirAerial = (): Asset3D => {
   const { g, ups } = lakeBase(1001, "day");
   hillRing(g, ups, 1011, false);
   textBoard(g, ["PAPUA"], "786 RIBU KM2", 0, 5.5, -2.45, 4.1, "#8A2432", "#F8F2DC");
-  islandMap(g, ups, "papua", -0.7, 2.6, -1.15, 0.88, 1013);
-  labelOnPosts(g, "PAPUA NUGINI", -1.3, 1.05, 2.0, 2.2, "#8A2432", "#F8F2DC");
   palmTree(g, 3.2, 1.75, 0.92, ups, 1021, -0.12);
   reeds(g, ups, 1027, 14);
   fishJump(g, ups, 1.55, 0.6, 1029);
@@ -866,8 +814,6 @@ export const makeEnvFinale = (): Asset3D => {
   const { g, ups } = lakeBase(1101, "day");
   hillRing(g, ups, 1111, false);
   textBoard(g, ["KAMU TINGGAL"], "DI PULAU MANA?", 0, 5.85, -2.55, 4.1, "#173F3A", "#F5D98A");
-  islandMap(g, ups, "papua", -0.65, 2.65, -1.15, 0.84, 1117);
-  labelOnPosts(g, "PULAU PAPUA", -1.55, 1.1, 2.0, 2.05, "#173F3A", "#F5D98A");
   palmTree(g, -3.2, 1.85, 0.95, ups, 1121, 0.13);
   palmTree(g, 3.25, 1.7, 0.9, ups, 1123, -0.12);
   reeds(g, ups, 1127, 14);
