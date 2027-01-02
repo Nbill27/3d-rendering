@@ -795,7 +795,7 @@ function volcanoMesh(o: VolcanoOpts): THREE.Mesh {
   }
   for (let j = 0; j < RINGS; j++) for (let i = 0; i < SEG; i++) {
     const a = j * (SEG + 1) + i, b = a + 1, c2 = a + SEG + 1, d = c2 + 1;
-    idx.push(a, c2, b, b, c2, d);
+    idx.push(a, b, c2, b, d, c2);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -804,8 +804,8 @@ function volcanoMesh(o: VolcanoOpts): THREE.Mesh {
   geo.setIndex(idx);
   geo.computeVertexNormals();
   const mat = presetMaterial("wall", {
-    color: 0xe8e2d4, seed: o.seed, repeat: [6, 3], dirt: 0.5,
-    roughness: 0.98, variation: 0.85, bumpScale: 0.9,
+    color: 0xf7f1e3, seed: o.seed, repeat: [6, 3], dirt: 0.3,
+    roughness: 0.98, variation: 0.55, bumpScale: 0.55,
   });
   mat.vertexColors = true;
   const m = new THREE.Mesh(geo, mat);
@@ -818,7 +818,7 @@ function slopePines(g: THREE.Group, o: VolcanoOpts, cx: number, cz: number,
   const coneGeo = new THREE.ConeGeometry(0.105, 0.42, 8);
   coneGeo.translate(0, 0.21, 0);
   const inst = new THREE.InstancedMesh(coneGeo,
-    presetMaterial("foliage", { color: 0x2e5230, seed, repeat: [2, 2], dirt: 0.3, variation: 0.9 }), count);
+    presetMaterial("foliage", { color: 0x406f3c, seed, repeat: [2, 2], dirt: 0.3, variation: 0.9 }), count);
   const r = rng(seed);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
   for (let i = 0; i < count; i++) {
@@ -840,27 +840,27 @@ function smokePlume(g: THREE.Group, ups: Updater[], x: number, y: number, z: num
   const grp = new THREE.Group(); grp.position.set(x, y, z); g.add(grp);
   const puffs: Array<{ m: THREE.Mesh; ph: number; ox: number }> = [];
   const r = rng(seed);
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; i < 10; i++) {
     const shade = 0.72 + r() * 0.28;
     const mat = presetMaterial("wall", {
       color: new THREE.Color(shade, shade * 0.99, shade * 0.97).getHex(),
       seed: seed + i, repeat: [2, 2], dirt: 0.35, roughness: 1, variation: 0.7,
     });
-    mat.transparent = true; mat.opacity = 0.96;
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.25 * scale, 14, 11), mat);
+    mat.transparent = true; mat.opacity = 0.8;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.2 * scale, 14, 11), mat);
     m.castShadow = false; m.receiveShadow = false;
     grp.add(m);
-    puffs.push({ m, ph: i / 13, ox: (r() - 0.5) * 0.35 * scale });
+    puffs.push({ m, ph: i / 10, ox: (r() - 0.5) * 0.35 * scale });
   }
   ups.push((t) => {
     for (const p of puffs) {
       const k = frac(t * 0.07 + p.ph);
       p.m.position.set(
-        p.ox + Math.pow(k, 1.6) * 1.35 * scale * lean + Math.sin(t * 0.5 + p.ph * 11) * 0.07,
-        k * 0.95 * scale, (Math.sin(p.ph * 23) * 0.16) * scale);
-      const s = (0.5 + k * 1.15) * scale;
+        p.ox + Math.pow(k, 1.35) * 1.95 * scale * lean + Math.sin(t * 0.5 + p.ph * 11) * 0.07,
+        k * 0.6 * scale, (Math.sin(p.ph * 23) * 0.16) * scale);
+      const s = (0.45 + k * 0.85) * scale;
       p.m.scale.set(s, s * 0.82, s);
-      (p.m.material as THREE.MeshStandardMaterial).opacity = 0.96 * Math.min(1, k * 9) * (1 - Math.max(0, k - 0.72) * 2.6);
+      (p.m.material as THREE.MeshStandardMaterial).opacity = 0.8 * Math.min(1, k * 9) * (1 - Math.max(0, k - 0.72) * 2.6);
     }
   });
   return grp;
@@ -871,13 +871,13 @@ function cloudBand(g: THREE.Group, ups: Updater[], x: number, y: number, z: numb
   const grp = new THREE.Group(); grp.position.set(x, y, z); g.add(grp);
   const r = rng(seed);
   const mat = presetMaterial("wall", { color: 0xf4f1e8, seed, repeat: [2, 2], dirt: 0.12, roughness: 1, variation: 0.5 });
-  mat.transparent = true; mat.opacity = 0.68;
-  for (let i = 0; i < 12; i++) {
-    const th = (i / 12) * Math.PI * 2 + (r() - 0.5) * 0.16;
+  mat.transparent = true; mat.opacity = 0.48;
+  for (let i = 0; i < 10; i++) {
+    const th = (i / 10) * Math.PI * 2 + (r() - 0.5) * 0.16;
     const rr = radius * (0.86 + r() * 0.3);
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.24 + r() * 0.2, 14, 11), mat);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.19 + r() * 0.15, 14, 11), mat);
     m.position.set(Math.cos(th) * rr, (r() - 0.5) * 0.34, Math.sin(th) * rr * 0.72);
-    m.scale.set(1.65, 0.5, 1);
+    m.scale.set(1.4, 0.45, 1);
     m.castShadow = false;
     grp.add(m);
   }
@@ -891,10 +891,10 @@ const SEMERU: VolcanoOpts = {
   R: 3.55, H: 3.55, seed: 501, crater: 0.055, gullies: 17, gullyDepth: 0.075, rough: 0.05,
   palette: (h, gully, n) => {
     // kaki hutan gelap, tengah abu coklat beralur, puncak abu terang
-    let c = lerpC(new THREE.Color("#2c4a2c"), new THREE.Color("#5d5648"), clamp01((h - 0.03) / 0.2));
-    c = lerpC(c, new THREE.Color("#8d8578"), clamp01((h - 0.3) / 0.36));
-    c = lerpC(c, new THREE.Color("#b3aa9c"), clamp01((h - 0.8) / 0.2));
-    c.multiplyScalar((1 - gully * 0.42) * (0.82 + n * 0.36));
+    let c = lerpC(new THREE.Color("#47703f"), new THREE.Color("#8a7d68"), clamp01((h - 0.03) / 0.2));
+    c = lerpC(c, new THREE.Color("#b8ab96"), clamp01((h - 0.3) / 0.36));
+    c = lerpC(c, new THREE.Color("#d8cdb8"), clamp01((h - 0.8) / 0.2));
+    c.multiplyScalar((1 - gully * 0.2) * (0.92 + n * 0.16));
     return c;
   },
 };
@@ -903,21 +903,21 @@ function semeru3D(g: THREE.Group, ups: Updater[], x: number, z: number, s = 1) {
   grp.add(volcanoMesh(SEMERU));
   // lautan pasir hitam di kaki depan seperti referensi
   const sand = mesh(grp, new THREE.CircleGeometry(3.9, 36),
-    presetMaterial("asphalt", { color: 0x35322e, seed: 519, repeat: [7, 7], dirt: 0.55, roughness: 1 }),
+    presetMaterial("asphalt", { color: 0x5a554d, seed: 519, repeat: [7, 7], dirt: 0.55, roughness: 1 }),
     0, 0.015, 0.7);
   sand.rotation.x = -Math.PI / 2; sand.scale.set(1.25, 0.8, 1); sand.castShadow = false;
   slopePines(grp, SEMERU, 0, 0, 42, 0.74, 0.97, 523);
-  smokePlume(grp, ups, 0, SEMERU.H * 0.98, 0, 531, 0.72, 1);
+  smokePlume(grp, ups, 0, SEMERU.H * 0.98, -0.95, 531, 0.6, -1);
   contact(g, x, z, 4.2 * s, 0.32);
   return grp;
 }
 const KERINCI: VolcanoOpts = {
   R: 4.15, H: 2.95, seed: 701, crater: 0.045, gullies: 13, gullyDepth: 0.05, rough: 0.045,
   palette: (h, gully, n) => {
-    let c = lerpC(new THREE.Color("#33582e"), new THREE.Color("#4a6e3c"), clamp01(h / 0.5));
-    c = lerpC(c, new THREE.Color("#6e7263"), clamp01((h - 0.42) / 0.34));
-    c = lerpC(c, new THREE.Color("#98907e"), clamp01((h - 0.86) / 0.14));
-    c.multiplyScalar((1 - gully * 0.34) * (0.84 + n * 0.32));
+    let c = lerpC(new THREE.Color("#4f7f42"), new THREE.Color("#74a057"), clamp01(h / 0.5));
+    c = lerpC(c, new THREE.Color("#a3a583"), clamp01((h - 0.42) / 0.34));
+    c = lerpC(c, new THREE.Color("#c9bfa6"), clamp01((h - 0.86) / 0.14));
+    c.multiplyScalar((1 - gully * 0.18) * (0.92 + n * 0.16));
     return c;
   },
 };
@@ -952,8 +952,8 @@ function kerinci3D(g: THREE.Group, ups: Updater[], x: number, z: number, s = 1, 
   const grp = new THREE.Group(); grp.position.set(x, 0, z); grp.scale.set(s * 1.3, s * 1.68, s); g.add(grp);
   grp.add(volcanoMesh(KERINCI));
   slopePines(grp, KERINCI, 0, 0, 34, 0.72, 0.95, 723);
-  cloudBand(grp, ups, 0.25, KERINCI.H * 0.8, 0, 1.55, 731);
-  smokePlume(grp, ups, 0, KERINCI.H * 0.99, 0, 737, 0.42, 1);
+  cloudBand(grp, ups, 0.25, KERINCI.H * 0.86, -0.35, 1.55, 731);
+  smokePlume(grp, ups, 0, KERINCI.H * 0.99, -0.95, 737, 0.36, -1);
   contact(g, x, z, 4.6 * s, 0.3);
   if (tea) teaFields(g, 741);
   return grp;
@@ -994,17 +994,17 @@ function rinjani3D(g: THREE.Group, ups: Updater[], x: number, z: number, s = 1) 
       h = Math.max(0, h);
       pos.push(Math.cos(th) * s2 * R, h, Math.sin(th) * s2 * R * 0.88);
       const n = fbm2(Math.cos(th) * 5 + s2 * 8, Math.sin(th) * 5 + s2 * 8, 829);
-      let c = lerpC(new THREE.Color("#3d5c33"), new THREE.Color("#6d5a44"), clamp01(h / 2.1));
-      c = lerpC(c, new THREE.Color("#8a7a66"), clamp01((h - 1.9) / 1.1));
-      if (s2 < 0.72) c = lerpC(c, new THREE.Color("#7a5a48"), 0.35); // dinding kaldera kemerahan
-      c.multiplyScalar((1 - gully * 0.36) * (0.84 + n * 0.32));
+      let c = lerpC(new THREE.Color("#5d8449"), new THREE.Color("#97795c"), clamp01(h / 2.1));
+      c = lerpC(c, new THREE.Color("#bca487"), clamp01((h - 1.9) / 1.1));
+      if (s2 < 0.72) c = lerpC(c, new THREE.Color("#a37a5c"), 0.35); // dinding kaldera kemerahan
+      c.multiplyScalar((1 - gully * 0.2) * (0.92 + n * 0.16));
       col.push(c.r, c.g, c.b);
       uv.push(i / SEG * 10, s2 * 5);
     }
   }
   for (let j = 0; j < RINGS; j++) for (let i = 0; i < SEG; i++) {
     const a = j * (SEG + 1) + i, b = a + 1, c2 = a + SEG + 1, d = c2 + 1;
-    idx.push(a, c2, b, b, c2, d);
+    idx.push(a, b, c2, b, d, c2);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -1013,8 +1013,8 @@ function rinjani3D(g: THREE.Group, ups: Updater[], x: number, z: number, s = 1) 
   geo.setIndex(idx);
   geo.computeVertexNormals();
   const mat = presetMaterial("wall", {
-    color: 0xe8e2d4, seed: 811, repeat: [6, 3], dirt: 0.52,
-    roughness: 0.98, variation: 0.85, bumpScale: 0.9,
+    color: 0xf7f1e3, seed: 811, repeat: [6, 3], dirt: 0.3,
+    roughness: 0.98, variation: 0.55, bumpScale: 0.55,
   });
   mat.vertexColors = true;
   const caldera = new THREE.Mesh(geo, mat);
@@ -1032,16 +1032,16 @@ function rinjani3D(g: THREE.Group, ups: Updater[], x: number, z: number, s = 1) 
   const BARUJARI: VolcanoOpts = {
     R: 1.05, H: 0.85, seed: 841, crater: 0.12, gullies: 9, gullyDepth: 0.09, rough: 0.07,
     palette: (h, gully, n) => {
-      let c = lerpC(new THREE.Color("#4a3428"), new THREE.Color("#7a4a38"), clamp01(h));
-      c = lerpC(c, new THREE.Color("#3a2e2a"), clamp01((h - 0.7) / 0.3));
-      c.multiplyScalar((1 - gully * 0.4) * (0.84 + n * 0.32));
+      let c = lerpC(new THREE.Color("#73503c"), new THREE.Color("#a37052"), clamp01(h));
+      c = lerpC(c, new THREE.Color("#64483a"), clamp01((h - 0.7) / 0.3));
+      c.multiplyScalar((1 - gully * 0.22) * (0.92 + n * 0.16));
       return c;
     },
   };
   const baru = volcanoMesh(BARUJARI);
   baru.position.set(0.28, 0.98, 0.18);
   grp.add(baru);
-  smokePlume(grp, ups, 0.28, 1.85, 0.18, 853, 0.38, 1);
+  smokePlume(grp, ups, 0.28, 1.85, -0.35, 853, 0.32, -1);
   contact(g, x, z, 4.4 * s, 0.3);
   return grp;
 }
@@ -1062,7 +1062,7 @@ function mountainBase(seed: number, sky: SkyKind, ground: "sand" | "grass"): { g
 export const makeEnvFrame1 = (): Asset3D => {
   const { g, ups } = mountainBase(101, "dawn", "sand");
   semeru3D(g, ups, -0.8, -1.65, 1.02);
-  heroBoard(g, -0.2, 6.6, -2.6, 4.55);
+  heroBoard(g, -0.2, 6.9, -2.6, 4.55);
   pineTree(g, ups, -3.76, 1.15, 0.55, 121);
   pineTree(g, ups, 3.88, 1.15, 0.55, 123);
   bush(g, -3.78, 0.35, 0.55, 125); bush(g, 3.89, 0.35, 0.55, 127);
@@ -1071,7 +1071,7 @@ export const makeEnvFrame1 = (): Asset3D => {
 export const makeEnvSemeruTwist = (): Asset3D => {
   const { g, ups } = mountainBase(201, "dawn", "sand");
   semeru3D(g, ups, -0.8, -1.65, 1.02);
-  textBoard(g, ["CUMA NOMOR 3"], "SEMERU", 0, 6.1, -2.5, 4.1, "#5E2A22", "#F5D98A");
+  textBoard(g, ["CUMA NOMOR 3"], "SEMERU", 0, 6.4, -2.5, 4.1, "#5E2A22", "#F5D98A");
   pineTree(g, ups, 3.76, 1.15, 0.55, 221);
   bush(g, -3.89, 0.35, 0.55, 223);
   return asset(g, 9, 8, 8, combine(ups));
@@ -1079,7 +1079,7 @@ export const makeEnvSemeruTwist = (): Asset3D => {
 export const makeEnvSemeruIntro = (): Asset3D => {
   const { g, ups } = mountainBase(301, "hot", "sand");
   semeru3D(g, ups, 0.25, -1.65, 1.02);
-  textBoard(g, ["3"], "SEMERU JAWA TIMUR", 1.68, 5.45, -2.0, 2.5, "#2E5A38", "#F5D98A");
+  textBoard(g, ["3"], "SEMERU JAWA TIMUR", 1.68, 5.7, -2.0, 2.5, "#2E5A38", "#F5D98A");
   pineTree(g, ups, -3.88, 1.15, 0.55, 321);
   bush(g, 3.89, 0.35, 0.55, 323);
   return asset(g, 9, 8, 8, combine(ups));
@@ -1087,7 +1087,7 @@ export const makeEnvSemeruIntro = (): Asset3D => {
 export const makeEnvSemeruHeight = (): Asset3D => {
   const { g, ups } = mountainBase(401, "hot", "sand");
   semeru3D(g, ups, -0.8, -1.65, 1.02);
-  textBoard(g, ["3.676"], "METER DI ATAS LAUT", 0, 6.1, -2.45, 4.15, "#2E5A38", "#F5D98A");
+  textBoard(g, ["3.676"], "METER DI ATAS LAUT", 0, 6.4, -2.45, 4.15, "#2E5A38", "#F5D98A");
   pineTree(g, ups, 3.82, 1.15, 0.55, 421);
   bush(g, -3.89, 0.35, 0.55, 423);
   return asset(g, 9, 8, 8, combine(ups));
@@ -1095,7 +1095,7 @@ export const makeEnvSemeruHeight = (): Asset3D => {
 export const makeEnvMahameru = (): Asset3D => {
   const { g, ups } = mountainBase(501, "dawn", "sand");
   semeru3D(g, ups, -0.8, -1.6, 1.08);
-  textBoard(g, ["MAHAMERU"], "ATAP PULAU JAWA", 0, 6.1, -2.45, 4.15, "#5E2A22", "#F5D98A");
+  textBoard(g, ["MAHAMERU"], "ATAP PULAU JAWA", 0, 6.4, -2.45, 4.15, "#5E2A22", "#F5D98A");
   pineTree(g, ups, -3.82, 1.15, 0.55, 521);
   bush(g, 3.89, 0.35, 0.55, 523);
   return asset(g, 9, 8, 8, combine(ups));
@@ -1103,7 +1103,7 @@ export const makeEnvMahameru = (): Asset3D => {
 export const makeEnvRinjaniIntro = (): Asset3D => {
   const { g, ups } = mountainBase(601, "day", "grass");
   rinjani3D(g, ups, 0.25, -1.6, 1.0);
-  textBoard(g, ["2"], "RINJANI LOMBOK", 1.68, 5.45, -2.0, 2.5, "#173F3A", "#F5D98A");
+  textBoard(g, ["2"], "RINJANI LOMBOK", 1.68, 5.7, -2.0, 2.5, "#173F3A", "#F5D98A");
   pineTree(g, ups, -3.88, 1.15, 0.55, 621);
   bush(g, 3.89, 0.35, 0.55, 623);
   return asset(g, 9, 8, 8, combine(ups));
@@ -1111,7 +1111,7 @@ export const makeEnvRinjaniIntro = (): Asset3D => {
 export const makeEnvRinjaniHeight = (): Asset3D => {
   const { g, ups } = mountainBase(701, "day", "grass");
   rinjani3D(g, ups, -0.75, -1.6, 1.0);
-  textBoard(g, ["3.726"], "METER DI ATAS LAUT", 0, 6.1, -2.45, 4.15, "#173F3A", "#F5D98A");
+  textBoard(g, ["3.726"], "METER DI ATAS LAUT", 0, 6.4, -2.45, 4.15, "#173F3A", "#F5D98A");
   pineTree(g, ups, 3.82, 1.15, 0.55, 721);
   bush(g, -3.89, 0.35, 0.55, 723);
   return asset(g, 9, 8, 8, combine(ups));
@@ -1119,7 +1119,7 @@ export const makeEnvRinjaniHeight = (): Asset3D => {
 export const makeEnvSegaraAnak = (): Asset3D => {
   const { g, ups } = mountainBase(801, "day", "grass");
   rinjani3D(g, ups, -0.75, -1.55, 1.06);
-  textBoard(g, ["SEGARA ANAK"], "DANAU DI KAWAH RINJANI", 0, 6.1, -2.45, 4.2, "#173F3A", "#F5D98A");
+  textBoard(g, ["SEGARA ANAK"], "DANAU DI KAWAH RINJANI", 0, 6.4, -2.45, 4.2, "#173F3A", "#F5D98A");
   pineTree(g, ups, -3.82, 1.15, 0.55, 821);
   bush(g, 3.89, 0.35, 0.55, 823);
   return asset(g, 9, 8, 8, combine(ups));
@@ -1127,7 +1127,7 @@ export const makeEnvSegaraAnak = (): Asset3D => {
 export const makeEnvKerinciIntro = (): Asset3D => {
   const { g, ups } = mountainBase(901, "day", "grass");
   kerinci3D(g, ups, 0.2, -1.85, 1.0);
-  textBoard(g, ["1"], "KERINCI SUMATERA", 1.68, 5.45, -2.0, 2.5, "#8A2432", "#F8F2DC");
+  textBoard(g, ["1"], "KERINCI SUMATERA", 1.68, 5.7, -2.0, 2.5, "#8A2432", "#F8F2DC");
   pineTree(g, ups, -3.88, 1.15, 0.55, 921);
   bush(g, 3.89, 0.35, 0.55, 923);
   return asset(g, 9, 8, 8, combine(ups));
@@ -1135,7 +1135,7 @@ export const makeEnvKerinciIntro = (): Asset3D => {
 export const makeEnvKerinciHeight = (): Asset3D => {
   const { g, ups } = mountainBase(1001, "day", "grass");
   kerinci3D(g, ups, -0.65, -1.8, 1.03);
-  textBoard(g, ["3.805"], "TERTINGGI DI INDONESIA", 0, 6.1, -2.45, 4.2, "#8A2432", "#F8F2DC");
+  textBoard(g, ["3.805"], "TERTINGGI DI INDONESIA", 0, 6.4, -2.45, 4.2, "#8A2432", "#F8F2DC");
   pineTree(g, ups, 3.82, 1.15, 0.55, 1021);
   bush(g, -3.89, 0.35, 0.55, 1023);
   return asset(g, 9, 8, 8, combine(ups));
@@ -1143,7 +1143,7 @@ export const makeEnvKerinciHeight = (): Asset3D => {
 export const makeEnvFinale = (): Asset3D => {
   const { g, ups } = mountainBase(1101, "dawn", "grass");
   kerinci3D(g, ups, -0.3, -1.95, 1.02, false);
-  textBoard(g, ["MENDAKI SATU"], "KAMU PILIH YANG MANA?", 0, 6.35, -2.55, 4.2, "#173F3A", "#F5D98A");
+  textBoard(g, ["MENDAKI SATU"], "KAMU PILIH YANG MANA?", 0, 6.6, -2.55, 4.2, "#173F3A", "#F5D98A");
   pineTree(g, ups, -3.82, 1.15, 0.55, 1121);
   pineTree(g, ups, 3.88, 1.15, 0.55, 1123);
   bush(g, -3.89, 0.35, 0.55, 1125); bush(g, 3.94, 0.35, 0.55, 1127);
